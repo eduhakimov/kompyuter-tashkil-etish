@@ -1,0 +1,450 @@
+<!--meta
+{
+  "lead": "Ma’ruzada uzilish qanday qayta ishlanishini qadamma-qadam ko‘rdingiz. Bugun uzilishlar kontrolleri «pultida» o‘tirasiz: 8259 PIC registrlarini (IRR, IMR, ISR) o‘zingiz boshqarasiz, ustuvorlik va ichma-ich uzilishlarni simulyatorda kuzatasiz, Windows’da uzilishlar yuklamasini o‘lchash usullarini o‘rganasiz va hammasini Python bilan hisoblaysiz.",
+  "goals": [
+    "8259 uzilish kontrollerining IRR, IMR va ISR registrlari vazifasini tushuntirib, ularni ikkilik va o‘n oltilik ko‘rinishda o‘qiy va yoza olasiz",
+    "qat’iy ustuvorlik va ichma-ich (nested) uzilishlar qanday ishlashini simulyatorda kuzatib, natijani bashorat qila olasiz",
+    "polling, uzilish va DMA usullari bo‘yicha protsessor vaqtini hisoblab, mos usulni tanlay olasiz",
+    "Windows’da «System interrupts», msinfo32 va LatencyMon yordamida uzilishlar yuklamasini va muammoli drayverlarni aniqlay olasiz",
+    "ustuvorlikli uzilishlarga xizmat ko‘rsatish tartibini modellashtiruvchi Python dastur yoza olasiz"
+  ],
+  "z": "Kim birinchi — ustuvorlik hal qiladi",
+  "pyto": "Bugun ikkilik sanoq yana kerak bo‘ladi: IMR registridagi har bir bit — bitta IRQ liniyasining «eshigi». 1 — yopiq (maskalangan), 0 — ochiq. Bitlarni o‘ngdan chapga sanang: 0-bit — IRQ0."
+}
+-->
+<div class="hook"><b class="q">Musiqa nega «chirsillaydi», sichqoncha nega «sakraydi»?</b><p>Kompyuter yangi, protsessor kuchli, lekin quloqchinda vaqti-vaqti bilan «chirt» eshitiladi, o‘yinda esa sichqoncha bir lahzaga qotadi. Ko‘pincha aybdor — protsessor emas, balki uzilishlar navbatida juda uzoq «o‘tirib qolgan» bitta drayver (ko‘pincha Wi-Fi yoki eskirgan videodrayver). Uzilishlar qanday navbatga turishini, kim kimni to‘xtata olishini tushunsangiz, bunday muammolarni o‘zingiz topa olasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"IRR (Interrupt Request Register)","d":"8259 kontrollerining so‘rovlar registri: qaysi IRQ liniyalarida xizmat kutayotgan so‘rov bor (1 — bor)."},
+   {"t":"IMR (Interrupt Mask Register)","d":"Maska registri: 1 bo‘lgan bit — shu IRQ taqiqlangan. Port 0x21 (master) orqali o‘qiladi va yoziladi."},
+   {"t":"ISR (In-Service Register)","d":"Kontroller registri: hozir qaysi IRQ’larga xizmat ko‘rsatilmoqda. EOI kelguncha bit 1 bo‘lib turadi. (ISR — Interrupt Service Routine bilan adashtirmang!)"},
+   {"t":"Ustuvorlik hal qiluvchi (priority resolver)","d":"IRR va IMR ga qarab, ISR’dagi joriy xizmatdan yuqoriroq ustuvorlikdagi so‘rovni tanlovchi sxema. Sukut bo‘yicha IRQ0 — eng yuqori."},
+   {"t":"Ichma-ich uzilish (nested)","d":"Bir ISR bajarilayotganda yuqoriroq ustuvorlikdagi uzilish uni to‘xtatib, o‘zi bajariladi; tugagach avvalgisi davom etadi."},
+   {"t":"EOI (End Of Interrupt)","d":"Ishlov tugaganini bildiruvchi buyruq: 8259 da <code>OUT 20h, 20h</code>. ISR registridagi bitni tozalaydi."},
+   {"t":"DPC (Deferred Procedure Call)","d":"Windows’da uzilishning «kechiktirilgan» qismi: ISR qisqa ish qiladi, asosiy ish DPC navbatida bajariladi."},
+   {"t":"LatencyMon","d":"Windows uchun bepul utilita: har bir drayverning ISR va DPC bajarilish vaqtini (mikrosekundlarda) o‘lchab, real vaqt audio uchun yaroqlilikni baholaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <figure class="fig">
+    <svg viewBox="0 0 760 220" role="img" aria-label="8259 PIC ichki tuzilishi">
+      <defs><marker id="a13a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#22D3EE"/></marker></defs>
+      <g font-family="Share Tech Mono, monospace" font-size="12">
+        <text x="40" y="24" fill="#9FC3D6">IRQ0…IRQ7</text>
+        <g stroke="#FB923C" stroke-width="2"><line x1="20" y1="40" x2="110" y2="40"/><line x1="20" y1="60" x2="110" y2="60"/><line x1="20" y1="80" x2="110" y2="80"/><line x1="20" y1="100" x2="110" y2="100"/><line x1="20" y1="120" x2="110" y2="120"/><line x1="20" y1="140" x2="110" y2="140"/><line x1="20" y1="160" x2="110" y2="160"/><line x1="20" y1="180" x2="110" y2="180"/></g>
+        <rect x="112" y="30" width="120" height="160" rx="10" fill="rgba(251,146,60,.15)" stroke="#FB923C" stroke-width="2"/><text x="172" y="105" text-anchor="middle" fill="#FB923C">IRR</text><text x="172" y="124" text-anchor="middle" fill="#9FC3D6" font-size="11">so‘rovlar</text>
+        <rect x="290" y="30" width="150" height="70" rx="10" fill="rgba(167,139,250,.15)" stroke="#A78BFA" stroke-width="2"/><text x="365" y="62" text-anchor="middle" fill="#A78BFA">IMR</text><text x="365" y="82" text-anchor="middle" fill="#9FC3D6" font-size="11">maska (1 = yopiq)</text>
+        <rect x="290" y="120" width="150" height="70" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="365" y="150" text-anchor="middle" fill="#22D3EE">Ustuvorlik</text><text x="365" y="170" text-anchor="middle" fill="#22D3EE">hal qiluvchi</text>
+        <rect x="500" y="120" width="120" height="70" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"/><text x="560" y="150" text-anchor="middle" fill="#34D399">ISR</text><text x="560" y="170" text-anchor="middle" fill="#9FC3D6" font-size="11">xizmatda</text>
+        <rect x="660" y="60" width="90" height="100" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="705" y="105" text-anchor="middle" fill="#22D3EE">CPU</text><text x="705" y="125" text-anchor="middle" fill="#9FC3D6" font-size="11">INTR / INTA</text>
+        <g stroke="#22D3EE" stroke-width="2" marker-end="url(#a13a1)"><line x1="234" y1="150" x2="286" y2="150"/><line x1="365" y1="102" x2="365" y2="116"/><line x1="442" y1="155" x2="496" y2="155"/><line x1="622" y1="140" x2="656" y2="125"/></g>
+        <text x="560" y="210" text-anchor="middle" fill="#5F8196" font-size="11">EOI → ISR biti tozalanadi</text>
+      </g>
+    </svg>
+    <figcaption><b>13.1-rasm.</b> 8259 PIC: so‘rov IRR’ga yoziladi, IMR filtrlaydi, ustuvorlik hal qiluvchi tanlaydi, ISR xizmatdagi IRQ’ni belgilaydi</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">13.1-jadval. 8259 PIC ning asosiy registrlari va portlari (master)</div>
+  <table><thead><tr><th>Registr</th><th>Kim yozadi</th><th>Qanday o‘qiladi/yoziladi</th></tr></thead><tbody>
+    <tr><td>IRR</td><td>qurilmalar (IRQ liniyalari)</td><td>OCW3 buyrug‘i (0x0A) port 0x20 ga, so‘ng 0x20 dan o‘qish</td></tr>
+    <tr><td>ISR</td><td>kontroller (INTA da 1, EOI da 0)</td><td>OCW3 (0x0B) port 0x20 ga, so‘ng 0x20 dan o‘qish</td></tr>
+    <tr><td>IMR</td><td>dastur (OT, drayver)</td><td>port 0x21 dan o‘qish va unga yozish</td></tr>
+    <tr><td>EOI buyrug‘i</td><td>ISR oxirida dastur</td><td><code>MOV AL, 20h</code> / <code>OUT 20h, AL</code></td></tr>
+  </tbody></table></div>
+  <p><b>Qoidalar:</b> (1) maskalangan IRQ (IMR biti = 1) protsessorga yetib bormaydi, lekin IRR’da qoladi; (2) qat’iy rejimda kichik raqam — yuqori ustuvorlik; (3) yangi so‘rov faqat ISR’dagi eng yuqori xizmatdan <b>yuqoriroq</b> bo‘lsa protsessorni uzadi; (4) EOI kelmaguncha ISR biti tozalanmaydi.</p>
+  <pre class="code"><span class="code-cap">Maskani o‘rnatish: faqat IRQ0 (taymer) va IRQ1 (klaviatura) ochiq</span><span class="tk">MOV</span> AL, <span class="tn">11111100b</span>   <span class="tc">; 1 = yopiq: IRQ2..IRQ7 taqiqlandi</span>
+<span class="tk">OUT</span> <span class="tn">21h</span>, AL          <span class="tc">; IMR ga yozish (= 0xFC)</span></pre>
+</section>
+
+<section class="sec" data-toc="Uzilishlar bilan ishlash" data-sub="13-amaliy">
+  <h2>Uzilishlar bilan ishlash prinsipini o‘rganish</h2>
+  <p class="lead-p"><b>Ish maqsadi:</b> uzilish kontrollerining registrlari, ustuvorlik va maskalash mexanizmlarini amalda o‘rganish; uzilishlar yuklamasini hisoblash va Windows’da o‘lchash. <b>Kerakli vositalar:</b> ushbu sahifadagi PIC simulyatori va Python; Windows kompyuterda — Task Manager, msinfo32, bepul LatencyMon utilitasi.</p>
+
+  <h3>Namunaviy topshiriq 1. IMR qiymatini hisoblash</h3>
+  <ol class="steps">
+    <li><div class="st-title">Vazifa</div><p>Faqat taymer (IRQ0), klaviatura (IRQ1) va kaskad (IRQ2) ochiq bo‘lsin, qolganlari yopiq.</p></li>
+    <li><div class="st-title">Bitlarni yozing (7 → 0)</div><p>IRQ7..IRQ3 = 1 (yopiq), IRQ2..IRQ0 = 0 (ochiq): <code>1111 1000</code>.</p></li>
+    <li><div class="st-title">O‘n oltilikka o‘tkazing</div><p>1111 = F, 1000 = 8 → <b>0xF8</b>. Buyruq: <code>MOV AL, 0F8h</code> / <code>OUT 21h, AL</code>.</p></li>
+    <li><div class="st-title">Tekshiring</div><p>Teskari yo‘l: 0xF8 → 11111000 → 0 bo‘lgan bitlar 0, 1, 2 → ochiq IRQ’lar: 0, 1, 2. ✓</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna: maska kalkulyatori" data-desc="Ochiq qoladigan IRQ’lar ro‘yxatini o‘zgartirib, IMR qiymatini kuzating.">
+  <script type="text/plain" class="kod">
+ochiq = [0, 1, 2]           # ruxsat etilgan IRQ’lar
+imr = 0
+for irq in range(8):
+    if irq not in ochiq:
+        imr |= 1 << irq     # yopiq liniya bitini 1 qilamiz
+print(f"IMR = 0x{imr:02X} ({imr:08b})")
+for irq in range(8):
+    holat = "yopiq" if imr >> irq & 1 else "ochiq"
+    print(f"IRQ{irq}: {holat}")
+  </script></div>
+
+  <h3>Simulyator: 8259 PIC boshqaruv pulti</h3>
+  <p>Har bir IRQ uchun «so‘rov» tugmasi bor. Pastdagi bitlarni bosib IMR’ni o‘zgartiring. «Takt» har bosilganda vaqt 1 birlikka oldinga yuradi. Har bir ISR’ning davomiyligi: IRQ0 — 2, IRQ1 — 3, IRQ3 — 4, IRQ5 — 5, qolganlari — 3 birlik. Avval «Ssenariy»ni ishga tushirib kuzating: kim kimni to‘xtatadi?</p>
+  <div class="card" id="a13-pic">
+    <style>
+      #a13-pic .a13-regs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+      @media (max-width:700px){#a13-pic .a13-regs{grid-template-columns:1fr}}
+      #a13-pic .a13-reg{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:8px}
+      #a13-pic .a13-reg h5{margin:0 0 6px;font:700 .82rem var(--f-mono);color:var(--accent)}
+      #a13-pic .a13-bits{display:flex;gap:3px}
+      #a13-pic .a13-bits span{flex:1;text-align:center;font:600 .8rem var(--f-mono);padding:4px 0;border-radius:5px;background:rgba(255,255,255,.08);color:#9FC3D6}
+      #a13-pic .a13-bits span.on{background:#FB923C;color:#1a0c02}
+      #a13-pic .a13-imr span{cursor:pointer}
+      #a13-pic .a13-imr span.on{background:#A78BFA;color:#140a2a}
+      #a13-pic .a13-isr span.on{background:#34D399;color:#04131c}
+      #a13-pic .a13-hex{font:700 .9rem var(--f-mono);color:var(--warn);margin-top:4px}
+      #a13-pic .a13-cpu{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-family:var(--f-mono);padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+      #a13-pic .a13-cpu b{color:var(--accent)}
+      #a13-pic .a13-gantt{display:flex;gap:2px;margin:10px 0;min-height:34px;flex-wrap:wrap}
+      #a13-pic .a13-gantt i{width:30px;height:30px;border-radius:4px;font:600 .7rem var(--f-mono);display:flex;align-items:center;justify-content:center;font-style:normal}
+      #a13-pic .a13-log{font:.84rem var(--f-mono);background:var(--code-bg);color:#9FC3D6;border-radius:10px;padding:8px 10px;height:140px;overflow:auto;white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">:ik-sozlama: 8259 PIC: IRR, IMR, ISR</h4>
+    <div class="row a13-req"></div>
+    <div class="a13-regs">
+      <div class="a13-reg"><h5>IRR (so‘rovlar)</h5><div class="a13-bits a13-irr"></div><div class="a13-hex a13-hirr"></div></div>
+      <div class="a13-reg"><h5>IMR (maska) — bosing</h5><div class="a13-bits a13-imr"></div><div class="a13-hex a13-himr"></div></div>
+      <div class="a13-reg"><h5>ISR (xizmatda)</h5><div class="a13-bits a13-isr"></div><div class="a13-hex a13-hisr"></div></div>
+    </div>
+    <div class="a13-cpu">Vaqt: <b class="a13-t">0</b> | CPU: <b class="a13-run">asosiy dastur</b> | Stek: <b class="a13-stk">—</b></div>
+    <div class="a13-gantt"></div>
+    <div class="row"><button class="btn sm primary a13-tick" type="button">:ik-oldinga: Takt</button><button class="btn sm a13-sc" type="button">:ik-ijro: Ssenariy</button><button class="btn sm a13-rs" type="button">:ik-takror: Qaytadan</button></div>
+    <div class="a13-log" style="margin-top:8px">; jurnal</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a13-pic'); if(!w) return;
+    var DUR=[2,3,3,4,3,5,3,3], COL=['#22D3EE','#FB923C','#9FC3D6','#FBBF24','#F472B6','#34D399','#60A5FA','#A78BFA'];
+    var NAM=['taymer','klaviatura','kaskad','COM2','COM1','audio','disketa','printer'];
+    var S, timer=null;
+    function init(){ S={t:0,irr:0,imr:0,isr:0,stack:[],cur:-1,rem:{},g:[]}; w.querySelector('.a13-log').textContent='; jurnal'; render(); }
+    function L(s){ var l=w.querySelector('.a13-log'); l.textContent+='\n['+S.t+'] '+s; l.scrollTop=l.scrollHeight; }
+    function bits(el,val,cls){ var h=''; for(var i=7;i>=0;i--) h+='<span data-b="'+i+'" class="'+((val>>i)&1?'on':'')+'">'+i+'</span>'; el.innerHTML=h; }
+    function hex(v){ return '0x'+('0'+v.toString(16).toUpperCase()).slice(-2)+'  ('+('0000000'+v.toString(2)).slice(-8)+')'; }
+    function render(){
+      bits(w.querySelector('.a13-irr'),S.irr); bits(w.querySelector('.a13-imr'),S.imr); bits(w.querySelector('.a13-isr'),S.isr);
+      w.querySelector('.a13-hirr').textContent=hex(S.irr); w.querySelector('.a13-himr').textContent=hex(S.imr); w.querySelector('.a13-hisr').textContent=hex(S.isr);
+      w.querySelectorAll('.a13-imr span').forEach(function(sp){ sp.addEventListener('click',function(){ var b=+sp.dataset.b; S.imr^=(1<<b); L('IMR: IRQ'+b+((S.imr>>b)&1?' maskalandi (yopiq)':' ochildi')); render(); }); });
+      w.querySelector('.a13-t').textContent=S.t;
+      w.querySelector('.a13-run').textContent=S.cur<0?'asosiy dastur':('ISR IRQ'+S.cur+' ('+NAM[S.cur]+'), qoldi '+S.rem[S.cur]);
+      w.querySelector('.a13-stk').textContent=S.stack.length?S.stack.map(function(k){return 'IRQ'+k;}).join(' ← '):'—';
+      w.querySelector('.a13-gantt').innerHTML=S.g.map(function(k){ return k<0?'<i style="background:rgba(255,255,255,.08);color:#5F8196">M</i>':'<i style="background:'+COL[k]+';color:#04131c">'+k+'</i>'; }).join('');
+    }
+    function req(k){ if((S.irr>>k)&1){ L('IRQ'+k+' allaqachon IRR’da kutmoqda — yangi so‘rov birlashtirildi'); return; } S.irr|=(1<<k); L('so‘rov: IRQ'+k+' ('+NAM[k]+') → IRR'+((S.imr>>k)&1?' — lekin maskalangan, protsessorga bormaydi':'')); render(); }
+    function highestIsr(){ for(var i=0;i<8;i++) if((S.isr>>i)&1) return i; return 8; }
+    function tick(){
+      var cand=-1, lim=highestIsr();
+      for(var i=0;i<8;i++){ if(((S.irr>>i)&1) && !((S.imr>>i)&1)){ cand=i; break; } }
+      if(cand>=0 && cand<lim){
+        if(S.cur>=0){ S.stack.push(S.cur); L('IRQ'+cand+' yuqoriroq → IRQ'+S.cur+' to‘xtatildi (ichma-ich), kontekst stekka'); }
+        S.irr&=~(1<<cand); S.isr|=(1<<cand); S.cur=cand; S.rem[cand]=DUR[cand];
+        L('INTA: IRQ'+cand+' xizmatga olindi (IRR→ISR), vektor '+('0'+(8+cand).toString(16).toUpperCase()).slice(-2)+'h');
+      } else if(cand>=0 && S.cur>=0){ L('IRQ'+cand+' kutmoqda: ISR’da yuqoriroq yoki teng (IRQ'+lim+') xizmatda'); }
+      S.g.push(S.cur); if(S.g.length>40) S.g.shift();
+      if(S.cur>=0){ S.rem[S.cur]--; if(S.rem[S.cur]<=0){ var k=S.cur; S.isr&=~(1<<k); L('IRQ'+k+' ISR tugadi → EOI (ISR biti tozalandi)'+(S.stack.length?', IRET → IRQ'+S.stack[S.stack.length-1]+' davom etadi':', IRET → asosiy dastur'));
+          S.cur=S.stack.length?S.stack.pop():-1; } }
+      S.t++; render();
+    }
+    var q=w.querySelector('.a13-req'), h='';
+    for(var i=0;i<8;i++) h+='<button class="btn sm" type="button" data-r="'+i+'">IRQ'+i+'</button>';
+    q.innerHTML=h; q.querySelectorAll('[data-r]').forEach(function(b){ b.addEventListener('click',function(){ req(+b.dataset.r); }); });
+    w.querySelector('.a13-tick').addEventListener('click',tick);
+    w.querySelector('.a13-rs').addEventListener('click',function(){ if(timer){clearInterval(timer);timer=null;} init(); });
+    w.querySelector('.a13-sc').addEventListener('click',function(){
+      if(timer){clearInterval(timer);} init(); S.imr=0x40; L('Ssenariy: IMR=0x40 (IRQ6 yopiq). t=0: IRQ5, t=1: IRQ3, t=2: IRQ6, t=3: IRQ0, t=5: IRQ1');
+      var plan={0:[5],1:[3],2:[6],3:[0],5:[1]};
+      timer=setInterval(function(){ (plan[S.t]||[]).forEach(req); tick(); if(S.t>22){ clearInterval(timer); timer=null; L('Ssenariy tugadi. IRQ6 hali ham IRR’da: uni ochish uchun IMR’dagi 6-bitni bosing va «Takt»ni bosing.'); } },600);
+    });
+    init();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 2. Windows’da uzilishlarni kuzatish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Task Manager: «System interrupts»</div><p><code>Ctrl + Shift + Esc</code> → «Processes» → pastda «System interrupts». Bu jarayon emas, balki apparat uzilishlari va DPC’larga sarflangan protsessor vaqti. Odatda 0–1 %. Doimiy 3–5 % dan yuqori — drayver muammosi belgisi.</p></li>
+    <li><div class="st-title">msinfo32: IRQ ro‘yxati</div><p>«Hardware Resources → IRQs» — qaysi qurilma qaysi IRQ’da; «Conflicts/Sharing» — umumiy IRQ’lar.</p></li>
+    <li><div class="st-title">LatencyMon bilan o‘lchash</div><p>Dasturni ishga tushirib, 5–10 daqiqa odatiy ish qiling (brauzer, musiqa, Wi-Fi’dan yuklab olish). «Drivers» yorlig‘ida «Highest execution (µs)» bo‘yicha saralang.</p></li>
+    <li><div class="st-title">Natijani baholang</div><p>Real vaqt audio uchun ISR/DPC bajarilishi bir necha yuz µs dan oshmasligi ma’qul; 1000 µs (1 ms) dan oshgan drayver — «chirsillash» va kechikish manbai.</p></li>
+  </ol>
+
+  <h3>Simulyator: drayverlar kechikishi hisoboti (o‘quv nusxasi)</h3>
+  <p>LatencyMon’ning «Drivers» yorlig‘iga o‘xshash jadval (namunaviy qiymatlar). Ustun sarlavhasini bosib saralang va muammoli drayverni toping.</p>
+  <div class="card" id="a13-lat">
+    <style>
+      #a13-lat table{width:100%;border-collapse:collapse;font:.84rem var(--f-mono)}
+      #a13-lat th{cursor:pointer;text-align:left;padding:5px 6px;background:#101826;color:#cfe7f3;border-bottom:1px solid var(--line-2);white-space:nowrap}
+      #a13-lat td{padding:4px 6px;border-bottom:1px solid var(--line)}
+      #a13-lat tr.hi td{background:rgba(251,113,133,.15)}
+      #a13-lat tr.md td{background:rgba(251,191,36,.1)}
+      #a13-lat .a13l-v{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+      #a13-lat .a13l-wrap{overflow-x:auto}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: Drivers — ISR / DPC execution</h4>
+    <div class="a13l-wrap"><table><thead><tr><th data-c="0">Drayver</th><th data-c="1">Vazifasi</th><th data-c="2">ISR soni</th><th data-c="3">ISR max, µs</th><th data-c="4">DPC soni</th><th data-c="5">DPC max, µs</th></tr></thead><tbody></tbody></table></div>
+    <div class="a13l-v">Sarlavhani bosib saralang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a13-lat'); if(!w) return;
+    var R=[["ndis.sys","tarmoq drayverlari interfeysi",0,0,48210,312],["rtwlane.sys","Realtek Wi-Fi adapteri",1520,96,22140,2156],["nvlddmkm.sys","NVIDIA videodrayveri",8240,58,31570,486],["dxgkrnl.sys","DirectX grafika yadrosi",0,0,40510,221],["storport.sys","NVMe/SATA saqlash porti",15320,12,15320,145],["USBXHCI.SYS","USB 3 xost-kontrolleri",26100,9,26090,98],["HDAudBus.sys","HD Audio shinasi",9800,6,9800,64],["Wdf01000.sys","drayverlar freymvorki",0,0,12230,188],["ACPI.sys","quvvatni boshqarish",420,22,880,640],["tcpip.sys","TCP/IP steki",0,0,18760,276]];
+    var tb=w.querySelector('tbody'), dir=1, col=5;
+    function draw(){
+      var r=R.slice().sort(function(a,b){ return (a[col]>b[col]?1:a[col]<b[col]?-1:0)*dir; });
+      tb.innerHTML=r.map(function(x){ var c=x[5]>1000||x[3]>1000?'hi':(x[5]>500?'md':''); return '<tr class="'+c+'"><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td>'+x[3]+'</td><td>'+x[4]+'</td><td>'+x[5]+'</td></tr>'; }).join('');
+      var top=R.slice().sort(function(a,b){return b[5]-a[5];})[0];
+      w.querySelector('.a13l-v').innerHTML=':ik-ogoh: Eng uzun DPC: <b>'+top[0]+'</b> ('+top[1]+') — '+top[5]+' µs (> 1000 µs). Real vaqt audio uchun xavfli: drayverni yangilang yoki Wi-Fi quvvat tejash rejimini o‘chirib qayta o‘lchang. ACPI.sys (640 µs) — chegaraga yaqin.';
+    }
+    w.querySelectorAll('th').forEach(function(th){ th.addEventListener('click',function(){ var c=+th.dataset.c; dir=(c===col)?-dir:(c>=2?-1:1); col=c; draw(); }); });
+    dir=-1; draw();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Maskalangan so‘rov","task":"<p>Simulyatorda IMR’ning 1-bitini bosing (IRQ1 yopiq), so‘ng «IRQ1» so‘rovini yuborib, 3 marta «Takt»ni bosing.</p>","predict":{"q":"IRQ1 ga nima bo‘ladi?","o":["IRR’da kutib turadi, protsessorga bormaydi","Yo‘qoladi","Darhol xizmat ko‘rsatiladi","IRQ0 ga aylanadi"],"a":0},"result":"IRR’ning 1-biti 1 bo‘lib qoladi, ISR bo‘sh","why":"Maska so‘rovni o‘chirmaydi — faqat protsessorga o‘tkazmaydi. IMR bitini qayta 0 qilsangiz, keyingi taktda xizmat boshlanadi.","more":"Bitta liniyadagi takroriy so‘rovlar IRR’da bitta bitga birlashadi — shuning uchun uzoq maskalash hodisalarni yo‘qotishi mumkin."},
+   {"t":"Pastroq ustuvorlik kutadi","task":"<p>IRQ1 ga xizmat ko‘rsatilayotganda IRQ5 so‘rovini yuboring.</p>","predict":{"q":"IRQ5 qachon xizmat oladi?","o":["IRQ1 ning EOI sidan keyin","Darhol, IRQ1 ni to‘xtatib","Hech qachon","Faqat IRQ0 kelganda"],"a":0},"result":"IRQ5 IRR’da kutadi, IRQ1 tugagach boshlanadi","why":"Faqat ISR’dagi joriy xizmatdan yuqoriroq (kichik raqamli) so‘rov uni uza oladi.","more":"Shuning uchun taymer (IRQ0) har doim o‘z vaqtida ishlaydi, printer (IRQ7) esa kutishga majbur."},
+   {"t":"Ichma-ich uzilish","task":"<p>IRQ5 xizmatda (5 birlik) bo‘lganda IRQ0 keladi (2 birlik).</p>","predict":{"q":"Stekda nima ko‘rinadi?","o":["IRQ5 (to‘xtatilgan holda)","IRQ0","Hech narsa","IRQ0 va IRQ5 ikkalasi"],"a":0},"result":"Stek: IRQ5; CPU: IRQ0. IRQ0 tugagach IRQ5 davom etadi","why":"Yuqoriroq ustuvorlik joriy ISR ni uzadi, kontekst stekka saqlanadi — bu ichma-ich uzilish.","more":"ISR registrida bir vaqtda ikkita bit (0 va 5) 1 bo‘lib turadi."},
+   {"t":"EOI unutildi","task":"<p>Faraz qiling, IRQ3 drayveri EOI yubormadi.</p>","predict":{"q":"Nima bo‘ladi?","o":["IRQ3 va undan past ustuvorlikdagi barcha uzilishlar bloklanadi","Hech narsa","Faqat IRQ3 qayta ishlaydi","Barcha uzilishlar bloklanadi, taymer ham"],"a":0},"result":"ISR’ning 3-biti 1 bo‘lib qoladi: IRQ3–IRQ7 endi xizmat ololmaydi","why":"Ustuvorlik hal qiluvchi ISR’dagi eng yuqori bitdan pastini o‘tkazmaydi. IRQ0–IRQ2 esa ishlashda davom etadi.","more":"Bu — drayverlardagi klassik «qotish» xatosi."}]
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar</h3>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. Python’da <code>input()</code> ni taklif matnisiz yozing.</p>
+
+  <div class="w-py" data-title="1. IMR ni hisoblash" data-desc="Yopiladigan (maskalanadigan) IRQ raqamlari bitta qatorda bo‘sh joy bilan kiritiladi (0–7; bo‘sh qator — hech biri yopilmaydi). IMR ni chiqaring: «IMR = 0xFA (11111010)»." data-stdin="1 3 4 5 6 7">
+  <script type="text/plain" class="kod">
+s = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 3 4 5 6 7","out":"IMR = 0xFA (11111010)"},{"in":"2 3 4 5 6 7","out":"IMR = 0xFC (11111100)","nom":"faqat 0 va 1 ochiq"},{"in":"","out":"IMR = 0x00 (00000000)","nom":"hammasi ochiq"},{"in":"7","out":"IMR = 0x80 (10000000)"},{"in":"0 1 2 3 4 5 6 7","out":"IMR = 0xFF (11111111)","nom":"hammasi yopiq"}]</script>
+  <script type="text/plain" class="yechim">
+s = input()
+imr = 0
+for x in s.split():
+    imr |= 1 << int(x)
+print(f"IMR = 0x{imr:02X} ({imr:08b})")
+  </script></div>
+
+  <div class="w-py" data-title="2. Qaysi IRQ’lar ochiq?" data-desc="IMR qiymati o‘n oltilik ko‘rinishda (masalan, 0xB8) kiritiladi. Ochiq IRQ raqamlarini o‘sish tartibida chiqaring: «Ochiq: 0 1 2 6». Hammasi yopiq bo‘lsa — «Ochiq: yo‘q»." data-stdin="0xB8">
+  <script type="text/plain" class="kod">
+imr = int(input(), 16)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0xB8","out":"Ochiq: 0 1 2 6"},{"in":"0xFC","out":"Ochiq: 0 1"},{"in":"0x00","out":"Ochiq: 0 1 2 3 4 5 6 7"},{"in":"0xFF","out":"Ochiq: yo‘q"},{"in":"0x7F","out":"Ochiq: 7"}]</script>
+  <script type="text/plain" class="yechim">
+imr = int(input(), 16)
+ochiq = [str(i) for i in range(8) if not (imr >> i) & 1]
+if ochiq:
+    print("Ochiq:", " ".join(ochiq))
+else:
+    print("Ochiq: yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="3. Kimga xizmat ko‘rsatiladi?" data-desc="Uchta o‘n oltilik qiymat alohida qatorlarda: IRR, IMR va ISR. Qat’iy ustuvorlik bo‘yicha protsessorga yuboriladigan IRQ ni toping: IRR’da bor, IMR’da ochiq va ISR’dagi eng yuqori (eng kichik raqamli) xizmatdan yuqoriroq bo‘lishi kerak. «Xizmat: IRQ k» yoki «Kutish: yuboriladigan uzilish yo‘q»." data-stdin="0x2A\n0x02\n0x00">
+  <script type="text/plain" class="kod">
+irr = int(input(), 16)
+imr = int(input(), 16)
+isr = int(input(), 16)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0x2A\n0x02\n0x00","out":"Xizmat: IRQ 3","nom":"IRQ1 maskalangan"},{"in":"0x21\n0x00\n0x00","out":"Xizmat: IRQ 0"},{"in":"0x20\n0x00\n0x08","out":"Kutish: yuboriladigan uzilish yo‘q","nom":"IRQ3 xizmatda, IRQ5 past"},{"in":"0x01\n0x00\n0x08","out":"Xizmat: IRQ 0","nom":"ichma-ich"},{"in":"0x80\n0x80\n0x00","out":"Kutish: yuboriladigan uzilish yo‘q","nom":"yagona so‘rov yopiq"},{"in":"0x0C\n0x00\n0x04","out":"Kutish: yuboriladigan uzilish yo‘q","nom":"teng ustuvorlik uzmaydi"}]</script>
+  <script type="text/plain" class="yechim">
+irr = int(input(), 16)
+imr = int(input(), 16)
+isr = int(input(), 16)
+chegara = 8
+for i in range(8):
+    if isr >> i & 1:
+        chegara = i
+        break
+javob = None
+for i in range(chegara):
+    if irr >> i & 1 and not imr >> i & 1:
+        javob = i
+        break
+if javob is None:
+    print("Kutish: yuboriladigan uzilish yo‘q")
+else:
+    print("Xizmat: IRQ", javob)
+  </script></div>
+
+  <div class="w-py" data-title="4. Polling, uzilish yoki DMA?" data-desc="Ketma-ket: N (bayt), v (qurilma tezligi, bayt/s), w (so‘z, bayt), t_int (bitta uzilish, µs), t_set (DMA sozlash, µs). Uchala usul uchun protsessor band vaqtini ms’da 3 xona aniqlikda chiqaring va eng yaxshisini ayting. Model: polling = N/v; uzilish = (N/w)·t_int; DMA = t_set + t_int." data-stdin="1000000\n100000000\n4\n2\n5">
+  <script type="text/plain" class="kod">
+N = int(input())
+v = int(input())
+w = int(input())
+t_int = float(input())
+t_set = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1000000\n100000000\n4\n2\n5","out":"Polling: 10.000 ms\nUzilish: 500.000 ms\nDMA: 0.007 ms\nEng yaxshi: DMA","nom":"tez qurilma, katta blok"},{"in":"20\n10\n1\n2\n5","out":"Polling: 2000.000 ms\nUzilish: 0.040 ms\nDMA: 0.007 ms\nEng yaxshi: DMA","nom":"klaviatura"},{"in":"4\n1000000\n4\n2\n50","out":"Polling: 0.004 ms\nUzilish: 0.002 ms\nDMA: 0.052 ms\nEng yaxshi: Uzilish","nom":"bitta so‘z"},{"in":"64\n1000000000\n4\n2\n20","out":"Polling: 0.000 ms\nUzilish: 0.032 ms\nDMA: 0.022 ms\nEng yaxshi: Polling","nom":"juda tez, juda kichik"}]</script>
+  <script type="text/plain" class="yechim">
+N = int(input())
+v = int(input())
+w = int(input())
+t_int = float(input())
+t_set = float(input())
+p = N / v * 1000
+u = N / w * t_int / 1000
+d = (t_set + t_int) / 1000
+print(f"Polling: {p:.3f} ms")
+print(f"Uzilish: {u:.3f} ms")
+print(f"DMA: {d:.3f} ms")
+eng = min([(p, "Polling"), (u, "Uzilish"), (d, "DMA")])
+print("Eng yaxshi:", eng[1])
+  </script></div>
+
+  <div class="w-py" data-title="5. LatencyMon hisobotini tahlil qilish" data-desc="Birinchi qatorda drayverlar soni n, keyin har qatorda: nom, ISR max (µs) va DPC max (µs) bo‘sh joy bilan. Eng katta bajarilish vaqti (ISR yoki DPC, qaysi katta bo‘lsa) bo‘yicha eng yomon drayverni toping: «Eng sekin: nom (X µs)». Keyin: X > 1000 bo‘lsa «Audio uchun xavfli», X > 500 bo‘lsa «Chegarada», aks holda «Yaxshi»." data-stdin="3\nndis.sys 0 312\nrtwlane.sys 96 2156\nnvlddmkm.sys 58 486">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nndis.sys 0 312\nrtwlane.sys 96 2156\nnvlddmkm.sys 58 486","out":"Eng sekin: rtwlane.sys (2156 µs)\nAudio uchun xavfli"},{"in":"2\nACPI.sys 22 640\nHDAudBus.sys 6 64","out":"Eng sekin: ACPI.sys (640 µs)\nChegarada"},{"in":"2\nstorport.sys 1200 145\nUSBXHCI.SYS 9 98","out":"Eng sekin: storport.sys (1200 µs)\nAudio uchun xavfli","nom":"ISR katta"},{"in":"1\ntcpip.sys 0 276","out":"Eng sekin: tcpip.sys (276 µs)\nYaxshi"},{"in":"2\na.sys 0 500\nb.sys 0 100","out":"Eng sekin: a.sys (500 µs)\nYaxshi","nom":"aynan 500"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+eng_nom, eng = "", -1
+for _ in range(n):
+    nom, isr, dpc = input().split()
+    x = max(int(isr), int(dpc))
+    if x > eng:
+        eng_nom, eng = nom, x
+print(f"Eng sekin: {eng_nom} ({eng} µs)")
+if eng > 1000:
+    print("Audio uchun xavfli")
+elif eng > 500:
+    print("Chegarada")
+else:
+    print("Yaxshi")
+  </script></div>
+
+  <div class="w-order" data-title="6. 8259 ichidagi ketma-ketlik" data-desc="Bitta so‘rovning kontroller ichidagi yo‘lini tartiblang."><script type="application/json">
+  ["Qurilma IRQ liniyasini faollashtiradi — IRR’da bit 1 bo‘ladi","IMR tekshiriladi: bit 0 bo‘lsa so‘rov o‘tadi","Ustuvorlik hal qiluvchi ISR’dagi joriy xizmat bilan solishtiradi","Kontroller protsessorga INTR signalini beradi","Protsessor INTA bilan javob beradi: IRR biti 0, ISR biti 1 bo‘ladi","Kontroller vektor raqamini shinaga qo‘yadi","Dastur ISR oxirida EOI yuboradi — ISR biti tozalanadi"]
+  </script></div>
+
+  <div class="w-match" data-title="7. Registr, buyruq va ma’nosi"><script type="application/json">
+  [["IRR","Kutayotgan so‘rovlar"],["IMR","Taqiqlangan liniyalar (1 = yopiq)"],["ISR (registr)","Hozir xizmat ko‘rsatilayotgan IRQ’lar"],["OUT 20h, 20h","EOI — ishlov tugadi"],["OUT 21h, AL","Maskani o‘rnatish"],["CLI","Protsessorda barcha maskalanadigan uzilishlarni taqiqlash"]]
+  </script></div>
+
+  <h3>O‘z kompyuteringizda: bajarish tartibi va hisobot</h3>
+  <ol class="steps">
+    <li><div class="st-title">Bo‘sh holat</div><p>Barcha dasturlarni yoping. Task Manager’da «System interrupts» ning 1 daqiqadagi o‘rtacha qiymatini yozing.</p></li>
+    <li><div class="st-title">Yuklama ostida</div><p>Bir vaqtda: YouTube’da video, katta fayl yuklab olish (Wi-Fi yoki Ethernet), fleshkaga nusxa. Yana «System interrupts» qiymatini yozing.</p></li>
+    <li><div class="st-title">LatencyMon</div><p>Yuqoridagi yuklama ostida 5 daqiqa o‘lchang. «Main» yorlig‘idagi xulosani va «Drivers» dagi eng sekin 3 ta drayverni (ISR/DPC max) yozing.</p></li>
+    <li><div class="st-title">Tahlil</div><p>Eng sekin drayver qaysi qurilmaga tegishli? Dispetcherda u qaysi IRQ’da (liniya yoki MSI)? Drayverni yangilash yoki quvvat tejash rejimini o‘chirish natijani o‘zgartirdimi?</p></li>
+  </ol>
+  <ul class="checklist">
+    <li data-pts="2">IMR hisoblari: 3 ta vazifa uchun ikkilik va o‘n oltilik qiymatlar, teskari tekshiruv bilan</li>
+    <li data-pts="2">PIC simulyatori ssenariysi bo‘yicha jadval: har bir IRQ qachon kelgan, qachon boshlangan, qachon tugagan, kim kimni to‘xtatgan</li>
+    <li data-pts="2">«System interrupts» qiymatlari: bo‘sh holat va yuklama ostida (ekran rasmlari)</li>
+    <li data-pts="2">LatencyMon natijalari: eng sekin 3 ta drayver, ularning qurilmalari va IRQ turi</li>
+    <li data-pts="1">Polling / uzilish / DMA hisobi bitta real qurilma uchun (formulalar bilan)</li>
+    <li data-pts="1">Xulosa: kompyuteringiz real vaqt audio uchun yaroqlimi va nima uchun</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>IMR’da 1 = «ochiq» deb o‘ylash</td><td>maska teskari chiqadi</td><td>1 — yopiq (maskalangan), 0 — ochiq</td></tr>
+    <tr><td>Bitlarni chapdan sanash</td><td>IRQ0 va IRQ7 almashib qoladi</td><td>0-bit — eng o‘ngdagi, IRQ0 ga mos</td></tr>
+    <tr><td>ISR registri va ISR dasturini adashtirish</td><td>tushuntirishda chalkashlik</td><td>In-Service Register — kontroller registri; Interrupt Service Routine — dastur</td></tr>
+    <tr><td>Teng ustuvorlik ham uzadi deb hisoblash</td><td>simulyatsiya natijasi noto‘g‘ri</td><td>faqat qat’iy yuqoriroq (kichik raqamli) so‘rov uzadi</td></tr>
+    <tr><td>«System interrupts» ni virus deb o‘chirishga urinish</td><td>vaqt yo‘qotish</td><td>bu OT ning hisob yozuvi; sababini drayverlardan qidiring</td></tr>
+    <tr><td>µs va ms ni adashtirish</td><td>LatencyMon natijasi 1000 marta noto‘g‘ri talqin</td><td>1 ms = 1000 µs; audio uchun chegara ~1000 µs</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: ustuvorlikli uzilishlar rejalashtiruvchisi</h3>
+    <p>Birinchi qatorda hodisalar soni n, keyin har qatorda: <code>kelish_vaqti IRQ davomiylik</code> (butun sonlar). Protsessor har bir vaqt birligida <b>kelgan va tugamagan</b> uzilishlar ichidan eng yuqori ustuvorligini (eng kichik IRQ raqami; teng bo‘lsa — avval kelgani) bajaradi — bu ichma-ich uzilishlarning modeli. Uzilish bo‘lmasa, protsessor asosiy dasturni bajaradi. Har bir uzilish tugashi bilan <code>IRQk: vaqt</code> chiqaring (tugash tartibida), oxirida <code>Asosiy dastur: X birlik</code> — oxirgi uzilish tugaguncha asosiy dasturga qolgan vaqt. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Uzilishlar rejalashtiruvchisi" data-stdin="3\n0 3 4\n1 1 2\n2 0 1" data-rows="16">
+    <script type="text/plain" class="kod">
+n = int(input())
+hodisalar = []
+for i in range(n):
+    t, irq, d = map(int, input().split())
+    hodisalar.append((t, irq, d, i))
+# simulyatsiyani yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"3\n0 3 4\n1 1 2\n2 0 1","out":"IRQ0: 3\nIRQ1: 4\nIRQ3: 7\nAsosiy dastur: 0 birlik","nom":"ichma-ich zanjir"},{"in":"2\n0 5 2\n4 1 1","out":"IRQ5: 2\nIRQ1: 5\nAsosiy dastur: 2 birlik","nom":"bo‘sh oraliq"},{"in":"3\n0 2 3\n0 2 2\n1 4 1","out":"IRQ2: 3\nIRQ2: 5\nIRQ4: 6\nAsosiy dastur: 0 birlik","nom":"bir xil IRQ — FIFO"},{"in":"4\n0 7 5\n1 3 2\n2 0 1\n10 1 1","out":"IRQ0: 3\nIRQ3: 4\nIRQ7: 8\nIRQ1: 11\nAsosiy dastur: 2 birlik","nom":"to‘rt hodisa"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+hodisalar = []
+for i in range(n):
+    t, irq, d = map(int, input().split())
+    hodisalar.append((t, irq, d, i))
+qoldiq = {h[3]: h[2] for h in hodisalar}
+tugadi = 0
+vaqt = 0
+bosh = 0
+while tugadi < n:
+    tayyor = [h for h in hodisalar if h[0] <= vaqt and qoldiq[h[3]] > 0]
+    if not tayyor:
+        bosh += 1
+    else:
+        tanlov = min(tayyor, key=lambda h: (h[1], h[0], h[3]))
+        qoldiq[tanlov[3]] -= 1
+        if qoldiq[tanlov[3]] == 0:
+            tugadi += 1
+            print(f"IRQ{tanlov[1]}: {vaqt + 1}")
+    vaqt += 1
+print(f"Asosiy dastur: {bosh} birlik")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"IMR = 0xFD. Qaysi IRQ ochiq?","o":["Faqat IRQ1","Faqat IRQ0","IRQ0 va IRQ2","Hammasi"],"a":0,"e":"0xFD = 11111101 → faqat 1-bit 0."},
+   {"q":"ISR registrida 3-bit 1. IRQ5 va IRQ1 so‘rovlari keldi (maska yo‘q). Kim xizmat oladi?","o":["IRQ1 (ichma-ich, IRQ3 ni to‘xtatib)","IRQ5","Ikkalasi bir vaqtda","Hech kim"],"a":0,"e":"Faqat 3 dan kichik raqamli so‘rov uza oladi."},
+   {"q":"8259 uchun EOI buyrug‘i qaysi?","o":["OUT 20h, 20h (AL = 20h)","OUT 21h, FFh","CLI","IRET"],"a":0,"e":"Port 0x20 ga 0x20 (non-specific EOI)."},
+   {"q":"LatencyMon’da drayver DPC max = 2156 µs. Bu nimani anglatadi?","o":["Real vaqt audio uchun xavfli: chirsillash ehtimoli","Hammasi juda yaxshi","Drayver ishlamayapti","Bu disk tezligi"],"a":0,"e":"2,156 ms — audio buferi davriga yaqin yoki undan katta."},
+   {"q":"Juda tez qurilmadan katta blok uzatishda eng kam protsessor vaqti qaysi usulda?","o":["DMA","Har so‘zda uzilish","Polling","Barchasi teng"],"a":0,"e":"DMA: faqat sozlash va bitta yakuniy uzilish."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>8259 kontrollerining IRR, IMR va ISR registrlari nimani saqlaydi?</summary><p>IRR — kutayotgan so‘rovlar; IMR — taqiqlangan liniyalar (1 = yopiq); ISR — hozir xizmat ko‘rsatilayotgan IRQ’lar (EOI gacha).</p></details>
+    <details class="qa"><summary>IMR qiymati qanday hisoblanadi? Misol keltiring.</summary><p>Yopiq liniyalarning bitlari 1 qilinadi: IRQ3–IRQ7 yopiq bo‘lsa 11111000 = 0xF8.</p></details>
+    <details class="qa"><summary>Qat’iy ustuvorlik rejimida kim kimni uza oladi?</summary><p>Faqat ISR’dagi eng yuqori xizmatdan qat’iy yuqoriroq (kichik raqamli) so‘rov; teng yoki pastrog‘i EOI gacha kutadi.</p></details>
+    <details class="qa"><summary>Ichma-ich uzilishda kontekst qanday saqlanadi?</summary><p>To‘xtatilgan ISR ning qaytish manzili va bayroqlari stekka yoziladi; yuqori ustuvorlikdagi ISR tugagach IRET ular yordamida qaytaradi.</p></details>
+    <details class="qa"><summary>EOI yuborilmasa nima sodir bo‘ladi?</summary><p>ISR biti tozalanmaydi: shu va pastroq ustuvorlikdagi barcha uzilishlar bloklanadi.</p></details>
+    <details class="qa"><summary>Task Manager’dagi «System interrupts» nimani ko‘rsatadi?</summary><p>Apparat uzilishlari va DPC’larga sarflangan protsessor vaqtini; doimiy yuqori qiymat — drayver yoki apparat muammosi belgisi.</p></details>
+    <details class="qa"><summary>LatencyMon natijalari qanday talqin qilinadi?</summary><p>Har bir drayverning ISR va DPC maksimal bajarilish vaqti; ~1000 µs dan oshganlari real vaqt audio uchun xavfli.</p></details>
+    <details class="qa"><summary>Polling, uzilish va DMA qachon qo‘llanadi?</summary><p>Polling — juda tez javob beradigan qurilmada qisqa amal; uzilish — sekin va kam uchraydigan hodisalar; DMA — katta ma’lumot bloklari.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«DMA texnologiyasi va katta hajmdagi ma’lumotlarni uzatish»</b> (2 soat). Variantingizdagi stsenariy uchun polling, uzilish va DMA usullarini protsessor vaqti bo‘yicha hisoblang (4-topshiriqdagi modeldan foydalaning), DMA uzatish tugaganini bildiruvchi uzilish qanday qayta ishlanishini tavsiflang va yakuniy tavsiya bering.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["NVMe SSD’dan 2 GB video faylni o‘qish (3500 MB/s)","Gigabit Ethernet orqali 700 MB fayl qabul qilish","USB 2.0 fleshkadan 4 GB nusxalash (35 MB/s)","Audio interfeys: 48 kHz, 24 bit, stereo, 1 soatlik yozuv","Veb-kamera 1080p30 MJPEG (10 MB/s), 10 daqiqalik dars","Klaviatura: 1 soatda 3000 ta tugma bosilishi","Tasvir qabul qilish kartasi 4K30 (300 MB/s), 1 daqiqa","SATA HDD’dan 50 GB zaxira nusxa (150 MB/s)","Wi-Fi 6 orqali 1,5 GB o‘yin yangilanishi (100 MB/s)","Printerga 20 sahifalik PDF (5 MB) yuborish","Sensorli ekran: 120 Hz da har bir hisobot 16 bayt, 1 soat","Videokartaga 8 GB teksturalarni yuklash (PCIe 4.0 x16, 25 GB/s)"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Uch usul bo‘yicha hisob to‘g‘ri (formula, birliklar)</td><td>2</td></tr>
+    <tr><td>DMA bosqichlari va yakuniy uzilishning qayta ishlanishi to‘g‘ri tavsiflangan</td><td>1</td></tr>
+    <tr><td>Tavsiya asoslangan (qurilma tezligi, blok hajmi, kechikish talabi)</td><td>1</td></tr>
+    <tr><td>Rasmiylashtirish va manbalar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Uch registr</b>IRR — kutayotganlar, IMR — taqiqlanganlar, ISR — xizmatdagilar.</div>
+    <div><b>Maska</b>1 = yopiq, 0 = ochiq; 0-bit — IRQ0; port 0x21.</div>
+    <div><b>Ustuvorlik</b>Kichik raqam — yuqori; faqat qat’iy yuqoriroq so‘rov uzadi (ichma-ich).</div>
+    <div><b>EOI</b>Usiz ISR biti qoladi va past ustuvorlikdagilar bloklanadi.</div>
+    <div><b>Usul tanlash</b>Polling — qisqa; uzilish — sekin hodisalar; DMA — katta bloklar.</div>
+    <div><b>Windows’da</b>System interrupts, msinfo32, LatencyMon: ISR/DPC &gt; 1000 µs — muammo.</div>
+    <div><b>Keyingi qadam</b>GPU texnik parametrlari — 14-amaliy mashg‘ulot.</div>
+  </div>
+</section>

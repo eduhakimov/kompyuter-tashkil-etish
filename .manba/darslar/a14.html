@@ -1,0 +1,385 @@
+<!--meta
+{
+  "lead": "Do‘kondagi narx yorlig‘ida «RTX 4060, 8 GB» deb yozilgan — lekin bu kartaning haqiqiy kuchini bildiradimi? Bugun videokartaning «pasporti»ni o‘qishni o‘rganasiz: NVIDIA Control Panel, AIDA64 va GPU-Z oynalaridagi har bir qator nimani anglatishini simulyatorlarda ko‘rasiz, TFLOPS, xotira o‘tkazish qobiliyati va fillrate’ni o‘zingiz hisoblaysiz, so‘ng o‘z kompyuteringiz GPU’sini tahlil qilasiz.",
+  "goals": [
+    "NVIDIA Control Panel, AIDA64 va GPU-Z oynalaridan GPU’ning asosiy texnik parametrlarini topib, to‘g‘ri o‘qiy olasiz",
+    "nazariy FP32 unumdorlik, piksel va tekstura to‘ldirish tezligini (fillrate) hisoblay olasiz",
+    "xotira turi va GPU-Z ko‘rsatgan chastotadan samarali tezlik va o‘tkazish qobiliyatini aniqlay olasiz",
+    "PCIe avlodi va liniyalar sonining videokarta uchun ahamiyatini baholay olasiz",
+    "bir nechta videokartani parametrlari bo‘yicha taqqoslab, vazifaga mosini asoslay olasiz",
+    "o‘z kompyuteringiz GPU’si bo‘yicha texnik hisobot tuza olasiz"
+  ],
+  "z": "GPU pasportini o‘qiymiz",
+  "pyto": "Bugungi simulyatorlar mashhur dasturlarning o‘quv nusxasi. Raqamlar ishlab chiqaruvchi spetsifikatsiyalariga yaqin, lekin drayver versiyasi kabi qatorlar namunaviy. Har bir qiymatni formula bilan qayta hisoblab ko‘ring — dastur xato qilmaganini tekshirish ham muhandis ishi."
+}
+-->
+<div class="hook"><b class="q">8 GB li karta 12 GB li kartadan tezroq bo‘lishi mumkinmi?</b><p>Ha! RTX 4060 (8 GB) ko‘pchilik o‘yinlarda RTX 3060 (12 GB) dan tezroq ishlaydi: uning chastotasi yuqori, L2 keshi 8 barobar katta va arxitekturasi yangi. Lekin 4K video montajda yoki katta AI modellarda 12 GB lik karta yutishi mumkin. Videoxotira hajmi — bor-yo‘g‘i bitta qator. Kartani to‘g‘ri baholash uchun uning to‘liq «pasporti»ni o‘qish va undagi raqamlarni bog‘lay olish kerak.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"GPU kod nomi (code name)","d":"Grafik protsessor kristallining nomi: GA106, AD107, TU117. Bir kristall bir nechta model kartada ishlatilishi mumkin."},
+   {"t":"Texnologik jarayon (nm)","d":"Tranzistorlar ishlab chiqarilgan texnologiya: 12 nm, 8 nm, 5 nm (TSMC 4N). Kichikroq — odatda tejamkorroq va zichroq."},
+   {"t":"Base / Boost clock","d":"Bazaviy va kafolatlangan maksimal (boost) chastota, MHz. Haqiqiy chastota harorat va quvvatga qarab o‘zgaradi."},
+   {"t":"Shaders (CUDA cores)","d":"Unifikatsiyalangan hisoblash yadrolari soni. TFLOPS hisobida asosiy ko‘paytuvchi."},
+   {"t":"ROP / TMU","d":"ROP — piksellarni kadr buferiga yozuvchi bloklar; TMU — tekstura bloklari. Fillrate shu sonlarga bog‘liq."},
+   {"t":"Pixel / Texture fillrate","d":"Sekundiga yoziladigan piksellar (GPixel/s = ROP × chastota) va o‘qiladigan teksellar (GTexel/s = TMU × chastota)."},
+   {"t":"Memory clock (GPU-Z)","d":"GPU-Z ko‘rsatadigan xotira chastotasi. Samarali tezlik: GDDR5 — ×4, GDDR6 — ×8, GDDR6X — ×16 (Gbit/s ga o‘tkazish uchun MHz/1000 ga ham bo‘lish kerak)."},
+   {"t":"Bus interface","d":"Kartaning PCIe ulanishi: masalan, «PCIe x16 4.0 @ x8 3.0» — karta x16 4.0 ni qo‘llaydi, hozir x8 3.0 rejimida ishlayapti."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">14.1-jadval. GPU parametrlari uchun formulalar</div>
+  <table><thead><tr><th>Ko‘rsatkich</th><th>Formula</th><th>RTX 3060 misolida</th></tr></thead><tbody>
+    <tr><td>FP32 unumdorlik</td><td>yadrolar × boost (GHz) × 2</td><td>3584 × 1,777 × 2 = 12 738 GFLOPS ≈ 12,74 TFLOPS</td></tr>
+    <tr><td>Samarali xotira tezligi</td><td>GPU-Z chastotasi × ko‘paytuvchi</td><td>GDDR6: 1875 MHz × 8 = 15 000 Mbit/s = 15 Gbit/s</td></tr>
+    <tr><td>Xotira o‘tkazish qobiliyati</td><td>shina (bit) / 8 × samarali tezlik (Gbit/s)</td><td>192 / 8 × 15 = 360 GB/s</td></tr>
+    <tr><td>Piksel fillrate</td><td>ROP × boost (GHz)</td><td>48 × 1,777 = 85,3 GPixel/s</td></tr>
+    <tr><td>Tekstura fillrate</td><td>TMU × boost (GHz)</td><td>112 × 1,777 = 199,0 GTexel/s</td></tr>
+    <tr><td>PCIe o‘tkazish qobiliyati (bir yo‘nalish)</td><td>GT/s × liniyalar × 128/130 / 8</td><td>PCIe 4.0 x16: 16 × 16 × 128/130 / 8 ≈ 31,5 GB/s</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">14.2-jadval. Videoxotira turlari (taxminiy, 2026-yil holatiga ko‘ra)</div>
+  <table><thead><tr><th>Tur</th><th>Pin tezligi</th><th>GPU-Z ko‘paytuvchisi</th><th>Qayerda</th></tr></thead><tbody>
+    <tr><td>GDDR5</td><td>6–9 Gbit/s</td><td>× 4</td><td>GTX 10 seriyasi, GTX 1650</td></tr>
+    <tr><td>GDDR6</td><td>12–20 Gbit/s</td><td>× 8</td><td>RTX 20/30/40, Radeon RX 6000/7000</td></tr>
+    <tr><td>GDDR6X</td><td>19–23 Gbit/s</td><td>× 16 (PAM4 signal)</td><td>RTX 3080/3090, RTX 4080/4090</td></tr>
+    <tr><td>GDDR7</td><td>28–32+ Gbit/s</td><td>PAM3 signal (GPU-Z ko‘paytuvchisi versiyaga bog‘liq)</td><td>RTX 50 seriyasi (2025-yildan)</td></tr>
+    <tr><td>HBM2e / HBM3</td><td>3–6 Gbit/s, lekin 1024 bitli shina har stekda</td><td>—</td><td>server va AI tezlatkichlari</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="GPU parametrlari" data-sub="14-amaliy">
+  <h2>GPU texnik parametrlarini aniqlash va tahlil qilish. (NVIDIA Control Panel, AIDA64 dasturlari misolida)</h2>
+  <p class="lead-p"><b>Ish maqsadi:</b> videokartaning texnik parametrlarini maxsus dasturlar yordamida aniqlash, ularni formulalar bilan tekshirish va turli GPU’larni taqqoslash. <b>Kerakli vositalar:</b> NVIDIA videokartali kompyuter (AMD/Intel bo‘lsa — AMD Software yoki Intel Arc Control), NVIDIA Control Panel, AIDA64 (sinov versiyasi yetarli), bepul GPU-Z; brauzerda — simulyator va Python.</p>
+
+  <h3>Namunaviy topshiriq 1. NVIDIA Control Panel’da tizim ma’lumoti</h3>
+  <ol class="steps">
+    <li><div class="st-title">Dasturni oching</div><p>Ish stolida sichqonchaning o‘ng tugmasi → «NVIDIA Control Panel» (yoki Pusk menyusidan qidiring).</p></li>
+    <li><div class="st-title">System Information</div><p>Chap pastki burchakdagi «System Information» havolasini (yoki «Help → System Information») bosing. «Display» yorlig‘ida karta ma’lumotlari chiqadi.</p></li>
+    <li><div class="st-title">Kerakli qatorlarni yozing</div><p>GPU processor, Driver version, CUDA Cores, Graphics boost clock, Memory data rate, Memory interface, Memory bandwidth, Dedicated video memory, Bus.</p></li>
+    <li><div class="st-title">Formulani tekshiring</div><p>Memory bandwidth = interface / 8 × data rate. Masalan, 192 / 8 × 15,00 = 360 GB/s — dastur ko‘rsatgani bilan solishtiring.</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq 2. AIDA64 va GPU-Z</h3>
+  <ol class="steps">
+    <li><div class="st-title">AIDA64: Display → GPU</div><p>Chap menyuda «Display» (Отображение) → «GPU». «Graphics Processor Properties», «Architecture» va «Memory Bus Properties» bloklarini o‘qing: kod nomi, tranzistorlar, jarayon, ROP/TMU, shina kengligi, real va samarali chastota.</p></li>
+    <li><div class="st-title">GPU-Z: Graphics Card yorlig‘i</div><p>Bir oynada barcha asosiy parametrlar. Diqqat: «Bus Interface» qatori — kartaning <b>hozirgi</b> PCIe rejimi. Energiya tejashda u «@ x16 1.1» ga tushishi mumkin; «?» tugmasi bilan yuklama berib, haqiqiy rejimni ko‘ring.</p></li>
+    <li><div class="st-title">Sensors yorlig‘i</div><p>GPU Clock, Memory Clock, Temperature, GPU Load, Memory Used, Board Power. Bo‘sh holatda va o‘yin/benchmark paytida qiymatlarni solishtiring.</p></li>
+  </ol>
+
+  <h3>Simulyator: GPU pasporti (o‘quv nusxasi)</h3>
+  <p>Kartani tanlang va to‘rtta ko‘rinishni almashtiring. Topshiriqlarning javoblari shu yerda.</p>
+  <div class="card" id="a14-gpu">
+    <style>
+      #a14-gpu{padding:0;overflow:hidden}
+      #a14-gpu .a14-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:#1b2433;border-bottom:1px solid var(--line)}
+      #a14-gpu .a14-top select{font:600 .9rem var(--f-mono);padding:4px 6px;border-radius:6px;background:var(--bg-2);color:var(--text);border:1px solid var(--line-2)}
+      #a14-gpu .a14-top .btn.on{outline:2px solid var(--accent)}
+      #a14-gpu .a14-body{padding:10px 12px;min-height:360px}
+      #a14-gpu .gz{max-width:520px;margin:0 auto;background:#e9ecef;color:#111;border-radius:6px;padding:8px;font:12px Tahoma,Segoe UI,sans-serif}
+      #a14-gpu .gz .r{display:grid;grid-template-columns:118px 1fr 92px 1fr;gap:3px;margin:3px 0;align-items:center}
+      #a14-gpu .gz .r2{display:grid;grid-template-columns:118px 1fr;gap:3px;margin:3px 0;align-items:center}
+      #a14-gpu .gz label{text-align:right;color:#222;padding-right:4px}
+      #a14-gpu .gz span{background:#fff;border:1px solid #9aa4ad;padding:2px 5px;min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #a14-gpu .gz .hd{background:linear-gradient(#56636e,#3b454d);color:#fff;padding:4px 8px;border-radius:4px;font-weight:700;display:flex;justify-content:space-between}
+      #a14-gpu .gz .ck{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+      #a14-gpu .gz .ck b{font-weight:400}
+      #a14-gpu .gz .ck b.y:before{content:"\2713  ";color:#14873a;font-weight:700}
+      #a14-gpu .gz .ck b.n:before{content:"\2715  ";color:#b42318;font-weight:700}
+      #a14-gpu .nv{max-width:560px;margin:0 auto;background:#f3f3f3;color:#111;border-radius:6px;font:12.5px Segoe UI,Tahoma,sans-serif;overflow:hidden}
+      #a14-gpu .nv .t{background:#76b900;color:#fff;padding:6px 10px;font-weight:700}
+      #a14-gpu .nv table{width:100%;border-collapse:collapse}
+      #a14-gpu .nv td{padding:3px 10px;border-bottom:1px solid #ddd}
+      #a14-gpu .nv td:first-child{width:46%;color:#333}
+      #a14-gpu .ai{max-width:600px;margin:0 auto;background:#fff;color:#111;border:1px solid #b7c2cc;font:12.5px Segoe UI,Tahoma,sans-serif}
+      #a14-gpu .ai .g{background:#dfe8f1;font-weight:700;padding:4px 8px;border-top:1px solid #b7c2cc}
+      #a14-gpu .ai .rw{display:grid;grid-template-columns:46% 54%;padding:2px 8px 2px 22px}
+      #a14-gpu .ai .rw:nth-child(odd){background:#f6f9fb}
+      #a14-gpu .sn{max-width:520px;margin:0 auto;font:13px var(--f-mono)}
+      #a14-gpu .sn .rw{display:grid;grid-template-columns:150px 90px 1fr;gap:8px;align-items:center;margin:5px 0}
+      #a14-gpu .sn .bar{height:16px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+      #a14-gpu .sn .bar i{display:block;height:100%;background:#FB7185}
+      #a14-gpu .a14-ld{margin-top:8px;text-align:center}
+    </style>
+    <div class="a14-top">
+      <select class="a14-sel" aria-label="Videokarta"><option value="0">GeForce RTX 3060 (12 GB)</option><option value="1">GeForce RTX 4060 (8 GB)</option><option value="2">GeForce GTX 1650 (4 GB)</option></select>
+      <button class="btn sm on" type="button" data-t="gz">GPU-Z</button><button class="btn sm" type="button" data-t="nv">NVIDIA Control Panel</button><button class="btn sm" type="button" data-t="ai">AIDA64: Display → GPU</button><button class="btn sm" type="button" data-t="sn">Sensors</button>
+    </div>
+    <div class="a14-body"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a14-gpu'); if(!w) return;
+    var C=[
+      {n:"NVIDIA GeForce RTX 3060",g:"GA106",rev:"A1",nm:"8 nm",die:"276 mm²",tr:"12000M",rel:"Jan 12, 2021",bus:"PCIe x16 4.0 @ x16 4.0",rop:48,tmu:112,sh:3584,dx:"12 (12_2)",mt:"GDDR6 (Samsung)",bw:192,ms:12288,base:1320,boost:1777,mclk:1875,mult:8,tdp:170,dev:"10DE 2504",rt:"28",tc:"112",l2:"3 MB",bios:"94.06.2F.00.9A",idle:[34,2,410,15]},
+      {n:"NVIDIA GeForce RTX 4060",g:"AD107",rev:"A1",nm:"5 nm",die:"159 mm²",tr:"18900M",rel:"Jun 29, 2023",bus:"PCIe x8 4.0 @ x8 4.0",rop:48,tmu:96,sh:3072,dx:"12 (12_2)",mt:"GDDR6 (Micron)",bw:128,ms:8192,base:1830,boost:2460,mclk:2125,mult:8,tdp:115,dev:"10DE 2882",rt:"24",tc:"96",l2:"24 MB",bios:"95.07.36.00.5C",idle:[32,1,380,9]},
+      {n:"NVIDIA GeForce GTX 1650",g:"TU117",rev:"A1",nm:"12 nm",die:"200 mm²",tr:"4700M",rel:"Apr 23, 2019",bus:"PCIe x16 3.0 @ x16 3.0",rop:32,tmu:56,sh:896,dx:"12 (12_1)",mt:"GDDR5 (Samsung)",bw:128,ms:4096,base:1485,boost:1665,mclk:2001,mult:4,tdp:75,dev:"10DE 1F82",rt:"—",tc:"—",l2:"1 MB",bios:"90.17.3D.00.4E",idle:[38,3,330,7]}
+    ];
+    var body=w.querySelector('.a14-body'), cur=0, tab='gz', timer=null, load=false;
+    function f1(x){return x.toFixed(1);}
+    function calc(c){ var eff=c.mclk*c.mult/1000; return {eff:eff,bwgs:c.bw/8*eff,pix:c.rop*c.boost/1000,tex:c.tmu*c.boost/1000,tf:c.sh*c.boost*2/1e6}; }
+    function gz(c){ var k=calc(c);
+      return '<div class="gz"><div class="hd"><span>Graphics Card</span><span>o‘quv nusxasi</span></div>'+
+      '<div class="r2"><label>Name</label><span>'+c.n+'</span></div>'+
+      '<div class="r"><label>GPU</label><span>'+c.g+'</span><label>Revision</label><span>'+c.rev+'</span></div>'+
+      '<div class="r"><label>Technology</label><span>'+c.nm+'</span><label>Die Size</label><span>'+c.die+'</span></div>'+
+      '<div class="r"><label>Release Date</label><span>'+c.rel+'</span><label>Transistors</label><span>'+c.tr+'</span></div>'+
+      '<div class="r"><label>BIOS Version</label><span>'+c.bios+'</span><label>Device ID</label><span>'+c.dev+'</span></div>'+
+      '<div class="r2"><label>Bus Interface</label><span>'+c.bus+'</span></div>'+
+      '<div class="r"><label>ROPs/TMUs</label><span>'+c.rop+' / '+c.tmu+'</span><label>Shaders</label><span>'+c.sh+' Unified</span></div>'+
+      '<div class="r"><label>DirectX Support</label><span>'+c.dx+'</span><label>Driver</label><span>31.0.15.xxxx</span></div>'+
+      '<div class="r"><label>Pixel Fillrate</label><span>'+f1(k.pix)+' GPixel/s</span><label>Texture Fillrate</label><span>'+f1(k.tex)+' GTexel/s</span></div>'+
+      '<div class="r"><label>Memory Type</label><span>'+c.mt+'</span><label>Bus Width</label><span>'+c.bw+' bit</span></div>'+
+      '<div class="r"><label>Memory Size</label><span>'+c.ms+' MB</span><label>Bandwidth</label><span>'+f1(k.bwgs)+' GB/s</span></div>'+
+      '<div class="r"><label>GPU Clock</label><span>'+c.base+' MHz</span><label>Memory</label><span>'+c.mclk+' MHz</span></div>'+
+      '<div class="r"><label>Boost</label><span>'+c.boost+' MHz</span><label>TDP</label><span>'+c.tdp+' W</span></div>'+
+      '<div class="ck"><b class="y">OpenCL</b><b class="y">CUDA</b><b class="y">DirectCompute</b><b class="'+(c.rt==='—'?'n':'y')+'">Ray Tracing</b><b class="y">Vulkan</b><b class="y">PhysX</b></div></div>'; }
+    function nv(c){ var k=calc(c);
+      var rows=[["GPU processor:",c.n.replace('NVIDIA ','')],["Driver version:","5xx.xx (namunaviy)"],["Driver Type:","DCH"],["Direct3D feature level:",c.dx.replace(/.*\(/,'').replace(')','')],["CUDA Cores:",c.sh],["Graphics boost clock:",c.boost+" MHz"],["Memory data rate:",k.eff.toFixed(2)+" Gbps"],["Memory interface:",c.bw+"-bit"],["Memory bandwidth:",k.bwgs.toFixed(2)+" GB/s"],["Total available graphics memory:",(c.ms+16304)+" MB"],["Dedicated video memory:",c.ms+" MB "+c.mt.split(' ')[0]],["System video memory:","0 MB"],["Shared system memory:","16304 MB"],["Video BIOS version:",c.bios],["IRQ:","Not used"],["Bus:",c.bus.indexOf('x8')>0?"PCI Express x8 Gen4":(c.bus.indexOf('3.0')>0?"PCI Express x16 Gen3":"PCI Express x16 Gen4")]];
+      return '<div class="nv"><div class="t">System Information — Display</div><table>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</table></div>'; }
+    function ai(c){ var k=calc(c);
+      function g(t,rows){ return '<div class="g">'+t+'</div>'+rows.map(function(r){return '<div class="rw"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>';}).join(''); }
+      return '<div class="ai">'+g('Graphics Processor Properties',[["Video Adapter",c.n],["GPU Code Name",c.g+" ("+c.rev+")"],["PCI Device",c.dev.replace(' ','-')],["Transistors",(parseInt(c.tr)/1000).toFixed(1)+" billion"],["Process Technology",c.nm],["Die Size",c.die],["Bus Type",c.bus.split(' @')[0]],["Memory Size",(c.ms/1024)+" GB"],["GPU Clock (Boost)",c.boost+" MHz"],["L2 Cache",c.l2]])+
+        g('Architecture',[["Unified Shaders",c.sh],["ROP Units",c.rop],["TMU Units",c.tmu],["RT Cores",c.rt],["Tensor Cores",c.tc],["Pixel Fillrate",f1(k.pix)+" GPixel/s"],["Texel Fillrate",f1(k.tex)+" GTexel/s"],["FP32 Performance",(k.tf).toFixed(2)+" TFLOPS"]])+
+        g('Memory Bus Properties',[["Bus Type",c.mt.split(' ')[0]],["Bus Width",c.bw+"-bit"],["Real Clock",c.mclk+" MHz"],["Effective Clock",Math.round(c.mclk*c.mult)+" MHz"],["Bandwidth",Math.round(k.bwgs*1000)+" MB/s"]])+'</div>'; }
+    function sn(c){ return '<div class="sn">'+['GPU Clock','Memory Clock','GPU Temperature','GPU Load','Memory Used','Board Power'].map(function(x,i){return '<div class="rw"><span>'+x+'</span><b class="v'+i+'">—</b><div class="bar"><i class="b'+i+'" style="width:0"></i></div></div>';}).join('')+'<div class="a14-ld"><button class="btn sm primary a14-l" type="button">:ik-olov: Yuklama berish (o‘yin)</button></div></div>'; }
+    function tickS(){
+      var c=C[cur], r=function(a,b){return a+Math.random()*(b-a);};
+      var v=load?[c.boost+Math.round(r(40,140)),c.mclk,Math.round(r(66,74)),Math.round(r(95,99)),Math.round(c.ms*r(0.62,0.8)),Math.round(c.tdp*r(0.9,1))]:[c.idle[2]+Math.round(r(-20,40)),c.mult===4?405:405,c.idle[0]+Math.round(r(0,2)),c.idle[1]+Math.round(r(0,3)),Math.round(r(500,900)),c.idle[3]+Math.round(r(0,4))];
+      var u=[' MHz',' MHz',' °C',' %',' MB',' W'], mx=[c.boost+250,c.mclk,90,100,c.ms,c.tdp*1.1];
+      for(var i=0;i<6;i++){ var e=body.querySelector('.v'+i); if(!e) return; e.textContent=v[i]+u[i]; body.querySelector('.b'+i).style.width=Math.min(100,v[i]/mx[i]*100)+'%'; }
+    }
+    function render(){
+      clearInterval(timer); var c=C[cur];
+      body.innerHTML=tab==='gz'?gz(c):tab==='nv'?nv(c):tab==='ai'?ai(c):sn(c);
+      if(tab==='sn'){ var b=body.querySelector('.a14-l'); b.addEventListener('click',function(){ load=!load; b.innerHTML=load?':ik-pauza: Yuklamani olib tashlash':':ik-olov: Yuklama berish (o‘yin)'; tickS(); }); tickS(); timer=setInterval(tickS,1000); }
+    }
+    w.querySelector('.a14-sel').addEventListener('change',function(e){ cur=+e.target.value; render(); });
+    w.querySelectorAll('[data-t]').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('[data-t]').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); tab=b.dataset.t; render(); }); });
+    render();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"GDDR5 va GDDR6 chastotasi","task":"<p>GTX 1650 da GPU-Z «Memory 2001 MHz», RTX 3060 da «1875 MHz» ko‘rsatadi.</p>","predict":{"q":"Qaysi kartaning xotirasi tezroq (Gbit/s)?","o":["RTX 3060 (15 Gbit/s) — GDDR6 ko‘paytuvchisi 8","GTX 1650 — chastotasi katta","Ikkalasi teng","Aniqlab bo‘lmaydi"],"a":0},"result":"GTX 1650: 2001 × 4 ≈ 8 Gbit/s; RTX 3060: 1875 × 8 = 15 Gbit/s","why":"GPU-Z xotira turining «ichki» chastotasini ko‘rsatadi. Har bir tur bir taktda turlicha bit uzatadi.","more":"Shuning uchun chastotalarni turli xotira turlari orasida to‘g‘ridan-to‘g‘ri solishtirmang."},
+   {"t":"x8 karta eski platada","task":"<p>RTX 4060 (PCIe 4.0 x8) PCIe 3.0 li anakartga o‘rnatildi.</p>","predict":{"q":"Bus Interface qatori qanday bo‘ladi va o‘tkazish qobiliyati?","o":["PCIe x8 4.0 @ x8 3.0 — ~7,9 GB/s","PCIe x16 4.0 @ x16 4.0 — 31,5 GB/s","PCIe x8 4.0 @ x16 3.0 — 15,8 GB/s","Karta ishlamaydi"],"a":0},"result":"@ x8 3.0: 8 GT/s × 8 × 128/130 / 8 ≈ 7,9 GB/s","why":"Liniyalar soni kartaning o‘zi bilan cheklangan (x8), avlod esa plataga qarab tushadi.","more":"Videoxotirasi kam (8 GB) kartalarda bu o‘yinlarda sezilarli bo‘lishi mumkin: teksturalar PCIe orqali tez-tez almashadi."},
+   {"t":"Bo‘sh holatdagi chastota","task":"<p>Simulyatorda «Sensors» ni oching, yuklamasiz holatni kuzating.</p>","predict":{"q":"Nega GPU Clock boost’dan ancha past?","o":["Energiya tejash: yuklama yo‘q — chastota va kuchlanish tushirilgan","Karta buzilgan","Drayver o‘rnatilmagan","Monitor o‘chiq"],"a":0},"result":"Bo‘sh holatda ~300–500 MHz, yuklamada boost’dan ham yuqori bo‘lishi mumkin","why":"Zamonaviy GPU dinamik chastota boshqaruvi (GPU Boost) bilan ishlaydi: harorat va quvvat imkon bersa, «Boost» qiymatidan ham yuqori chastotada ishlaydi.","more":"Shuning uchun texnik hisobotda chastotani ham bo‘sh, ham yuklama holatida yozing."}]
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar</h3>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. Python’da <code>input()</code> ni taklif matnisiz yozing.</p>
+
+  <div class="w-quiz" data-title="1. Simulyatordan javob toping"><script type="application/json">
+  [{"q":"RTX 4060 qaysi GPU kristalliga asoslangan?","o":["AD107","GA106","TU117","AD102"],"a":0,"e":"GPU-Z → GPU qatori."},
+   {"q":"GTX 1650 ning xotira turi va shina kengligi?","o":["GDDR5, 128 bit","GDDR6, 192 bit","GDDR6, 128 bit","GDDR6X, 256 bit"],"a":0,"e":"Memory Type va Bus Width qatorlari."},
+   {"q":"RTX 3060 uchun NVIDIA Control Panel ko‘rsatgan Memory data rate?","o":["15.00 Gbps","1875 MHz","360 GB/s","8.00 Gbps"],"a":0,"e":"1875 × 8 = 15 000 Mbit/s."},
+   {"q":"Qaysi kartada RT va tensor yadrolari yo‘q?","o":["GTX 1650","RTX 3060","RTX 4060","Hammasida bor"],"a":0,"e":"Turing’ning GTX 16 seriyasi RT/tensor bloklarsiz chiqarilgan."},
+   {"q":"AIDA64 bo‘yicha RTX 4060 ning L2 keshi?","o":["24 MB","3 MB","1 MB","72 MB"],"a":0,"e":"Ada Lovelace katta L2 kesh bilan tor xotira shinasini qoplaydi."},
+   {"q":"Qaysi karta PCIe x8 ulanishga ega?","o":["RTX 4060","RTX 3060","GTX 1650","Hech biri"],"a":0,"e":"Bus Interface: PCIe x8 4.0."}]
+  </script></div>
+
+  <div class="w-py" data-title="2. Nazariy FP32 unumdorlik" data-desc="Shaderlar (CUDA yadrolari) soni va boost chastotasi (MHz) kiritiladi. «FP32: 12.74 TFLOPS» ko‘rinishida 2 xona aniqlikda chiqaring." data-stdin="3584\n1777">
+  <script type="text/plain" class="kod">
+sh = int(input())
+mhz = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3584\n1777","out":"FP32: 12.74 TFLOPS","nom":"RTX 3060"},{"in":"3072\n2460","out":"FP32: 15.11 TFLOPS","nom":"RTX 4060"},{"in":"896\n1665","out":"FP32: 2.98 TFLOPS","nom":"GTX 1650"},{"in":"16384\n2520","out":"FP32: 82.58 TFLOPS","nom":"RTX 4090"}]</script>
+  <script type="text/plain" class="yechim">
+sh = int(input())
+mhz = int(input())
+print(f"FP32: {sh * mhz * 2 / 1e6:.2f} TFLOPS")
+  </script></div>
+
+  <div class="w-py" data-title="3. GPU-Z chastotasidan o‘tkazish qobiliyatigacha" data-desc="Xotira turi (GDDR5, GDDR6 yoki GDDR6X), GPU-Z ko‘rsatgan Memory chastotasi (MHz) va shina kengligi (bit) kiritiladi. Samarali tezlikni (Gbit/s, 2 xona) va o‘tkazish qobiliyatini (GB/s, 1 xona) chiqaring." data-stdin="GDDR6\n1875\n192">
+  <script type="text/plain" class="kod">
+tur = input()
+mhz = int(input())
+bit = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"GDDR6\n1875\n192","out":"Samarali: 15.00 Gbit/s\nBandwidth: 360.0 GB/s","nom":"RTX 3060"},{"in":"GDDR5\n2001\n128","out":"Samarali: 8.00 Gbit/s\nBandwidth: 128.1 GB/s","nom":"GTX 1650"},{"in":"GDDR6X\n1313\n384","out":"Samarali: 21.01 Gbit/s\nBandwidth: 1008.4 GB/s","nom":"RTX 4090"},{"in":"GDDR6\n2125\n128","out":"Samarali: 17.00 Gbit/s\nBandwidth: 272.0 GB/s","nom":"RTX 4060"}]</script>
+  <script type="text/plain" class="yechim">
+tur = input()
+mhz = int(input())
+bit = int(input())
+k = {"GDDR5": 4, "GDDR6": 8, "GDDR6X": 16}[tur]
+gbps = mhz * k / 1000
+print(f"Samarali: {gbps:.2f} Gbit/s")
+print(f"Bandwidth: {bit / 8 * gbps:.1f} GB/s")
+  </script></div>
+
+  <div class="w-py" data-title="4. Fillrate" data-desc="ROP soni, TMU soni va boost chastotasi (MHz) kiritiladi. «Pixel: 85.3 GPixel/s» va «Texture: 199.0 GTexel/s» ni 1 xona aniqlikda chiqaring." data-stdin="48\n112\n1777">
+  <script type="text/plain" class="kod">
+rop = int(input())
+tmu = int(input())
+mhz = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"48\n112\n1777","out":"Pixel: 85.3 GPixel/s\nTexture: 199.0 GTexel/s","nom":"RTX 3060"},{"in":"48\n96\n2460","out":"Pixel: 118.1 GPixel/s\nTexture: 236.2 GTexel/s","nom":"RTX 4060"},{"in":"32\n56\n1665","out":"Pixel: 53.3 GPixel/s\nTexture: 93.2 GTexel/s","nom":"GTX 1650"}]</script>
+  <script type="text/plain" class="yechim">
+rop = int(input())
+tmu = int(input())
+mhz = int(input())
+print(f"Pixel: {rop * mhz / 1000:.1f} GPixel/s")
+print(f"Texture: {tmu * mhz / 1000:.1f} GTexel/s")
+  </script></div>
+
+  <div class="w-py" data-title="5. PCIe o‘tkazish qobiliyati" data-desc="PCIe avlodi (3, 4 yoki 5) va liniyalar soni (1, 4, 8, 16) kiritiladi. Bir liniya tezligi: 3.0 — 8 GT/s, 4.0 — 16, 5.0 — 32; kodlash 128b/130b. Bir yo‘nalishdagi tezlikni «PCIe 4.0 x16: 31.5 GB/s» ko‘rinishida 1 xona aniqlikda chiqaring." data-stdin="4\n16">
+  <script type="text/plain" class="kod">
+gen = int(input())
+x = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n16","out":"PCIe 4.0 x16: 31.5 GB/s"},{"in":"4\n8","out":"PCIe 4.0 x8: 15.8 GB/s","nom":"RTX 4060"},{"in":"3\n8","out":"PCIe 3.0 x8: 7.9 GB/s","nom":"RTX 4060 eski platada"},{"in":"5\n16","out":"PCIe 5.0 x16: 63.0 GB/s"},{"in":"3\n4","out":"PCIe 3.0 x4: 3.9 GB/s","nom":"NVMe 3.0"}]</script>
+  <script type="text/plain" class="yechim">
+gen = int(input())
+x = int(input())
+gt = {3: 8, 4: 16, 5: 32}[gen]
+gbs = gt * x * 128 / 130 / 8
+print(f"PCIe {gen}.0 x{x}: {gbs:.1f} GB/s")
+  </script></div>
+
+  <div class="w-py" data-title="6. Narx–unumdorlik reytingi" data-desc="Kartalar soni n, keyin har qatorda: nom (bo‘sh joysiz), shaderlar, boost MHz va narx (ming so‘mda). Har bir karta uchun 1 million so‘mga to‘g‘ri keladigan GFLOPS ni hisoblang va eng foydalisini chiqaring: «Eng foydali: RTX4060 (3778 GFLOPS / mln so‘m)» (butun qismi)." data-stdin="3\nRTX3060 3584 1777 4200\nRTX4060 3072 2460 4000\nGTX1650 896 1665 2100">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nRTX3060 3584 1777 4200\nRTX4060 3072 2460 4000\nGTX1650 896 1665 2100","out":"Eng foydali: RTX4060 (3778 GFLOPS / mln so‘m)"},{"in":"2\nA 1000 2000 1000\nB 2000 1000 900","out":"Eng foydali: B (4444 GFLOPS / mln so‘m)"},{"in":"1\nRTX4090 16384 2520 25000","out":"Eng foydali: RTX4090 (3303 GFLOPS / mln so‘m)"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+eng_nom, eng = "", -1
+for _ in range(n):
+    nom, sh, mhz, narx = input().split()
+    gflops = int(sh) * int(mhz) * 2 / 1000
+    q = gflops / (int(narx) / 1000)
+    if q > eng:
+        eng_nom, eng = nom, q
+print(f"Eng foydali: {eng_nom} ({int(eng)} GFLOPS / mln so‘m)")
+  </script></div>
+
+  <div class="w-match" data-title="7. Parametr va u nimaga ta’sir qiladi"><script type="application/json">
+  [["Shaders × Boost","Nazariy hisoblash unumdorligi (TFLOPS)"],["Bus Width × Memory speed","Xotira o‘tkazish qobiliyati"],["Memory Size","Teksturalar, modellar sig‘imi"],["ROPs","Piksel yozish tezligi (yuqori ruxsatda)"],["Bus Interface","CPU ↔ GPU ma’lumot almashinuvi"],["TDP","Quvvat bloki va sovitishga talab"]]
+  </script></div>
+
+  <h3>O‘z kompyuteringizda: bajarish tartibi va hisobot</h3>
+  <div class="w-order" data-title="Ish tartibini tiklang"><script type="application/json">
+  ["Task Manager → Performance → GPU: model, drayver versiyasi, ajratilgan va umumiy xotirani yozish","NVIDIA Control Panel → System Information: CUDA Cores, boost, data rate, interfeys, bandwidth","AIDA64 → Display → GPU: kod nomi, jarayon, tranzistorlar, ROP/TMU, real va samarali chastota","GPU-Z: Bus Interface’ni yuklama ostida tekshirish va Sensors’dan bo‘sh holat qiymatlarini olish","Formulalar bilan TFLOPS, bandwidth va fillrate’ni hisoblab, dastur qiymatlari bilan solishtirish","Natijalarni jadvalga keltirib, xulosa yozish"]
+  </script></div>
+  <div class="callout info"><span class="ct">AMD yoki Intel GPU bo‘lsa</span><p>NVIDIA Control Panel o‘rniga <b>AMD Software: Adrenalin</b> (Performance → Metrics; System → Hardware) yoki <b>Intel Arc Control / Graphics Command Center</b> dan foydalaning. AIDA64 va GPU-Z barcha ishlab chiqaruvchilarni qo‘llaydi. Shaderlar o‘rniga «Stream Processors» (AMD) yoki «Xe-cores × 128» (Intel) yoziladi.</p></div>
+  <ul class="checklist">
+    <li data-pts="2">Uchta dasturdan olingan parametrlar jadvali (kamida 15 qator) va ekran rasmlari</li>
+    <li data-pts="2">TFLOPS, xotira o‘tkazish qobiliyati va ikkala fillrate formulalar bilan hisoblangan, dastur qiymatlari bilan solishtirilgan</li>
+    <li data-pts="1">PCIe rejimi (Bus Interface) bo‘sh holat va yuklama ostida; nazariy PCIe o‘tkazish qobiliyati</li>
+    <li data-pts="2">Sensors: bo‘sh holat va yuklama ostidagi chastota, harorat, quvvat, xotira sarfi</li>
+    <li data-pts="2">Kartangizni simulyatordagi uchta kartadan biri bilan taqqoslash (jadval + 3–4 gaplik xulosa)</li>
+    <li data-pts="1">Xulosa: kartangiz qaysi multimedia vazifalari uchun mos va uning «zaif nuqtasi» qayerda</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>GPU-Z Memory chastotasini Gbit/s deb olish</td><td>bandwidth 8–16 marta kam chiqadi</td><td>xotira turiga mos ko‘paytuvchini qo‘llang (×4, ×8, ×16)</td></tr>
+    <tr><td>TFLOPS’ni base clock bilan hisoblash</td><td>ishlab chiqaruvchi qiymatidan past</td><td>spetsifikatsiyalarda boost clock ishlatiladi</td></tr>
+    <tr><td>«@ x16 1.1» ni nosozlik deb o‘ylash</td><td>keraksiz tashvish</td><td>energiya tejash: yuklama bering va qayta qarang</td></tr>
+    <tr><td>Faqat VRAM hajmiga qarab karta tanlash</td><td>sekin kartani tanlash xavfi</td><td>TFLOPS, bandwidth, arxitektura va benchmark’ni birga ko‘ring</td></tr>
+    <tr><td>«Shared system memory» ni videoxotira deb hisoblash</td><td>noto‘g‘ri xulosa: «karta 24 GB»</td><td>bu RAM’dan zarur bo‘lganda ajratiladigan qism; tezligi VRAM’dan ancha past</td></tr>
+    <tr><td>Turli avlod kartalarini faqat yadrolar soni bilan solishtirish</td><td>noto‘g‘ri reyting</td><td>arxitektura va chastota farqini hisobga oling, benchmark bilan tekshiring</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: GPU pasport generatori</h3>
+    <p>Bitta qatorda bo‘sh joy bilan: nom, shaderlar, TMU, ROP, boost (MHz), xotira turi, GPU-Z xotira chastotasi (MHz), shina (bit). Quyidagi 6 qatorni chiqaring (formatga e’tibor bering): <span class="xp">+60 XP</span></p>
+    <ol class="num-list">
+      <li><code>Nom: …</code></li>
+      <li><code>FP32: X.XX TFLOPS</code></li>
+      <li><code>Bandwidth: X.X GB/s</code></li>
+      <li><code>Fillrate: X.X GPixel/s, X.X GTexel/s</code></li>
+      <li><code>FLOP/bayt: N</code> — FP32 (FLOPS) / bandwidth (bayt/s), butun qismi</li>
+      <li><code>Xulosa: …</code> — FLOP/bayt 50 dan katta bo‘lsa «xotira o‘tkazish qobiliyati cheklovchi», aks holda «muvozanatli»</li>
+    </ol>
+    <div class="w-py" data-title="GPU pasporti" data-stdin="RTX3060 3584 112 48 1777 GDDR6 1875 192" data-rows="14">
+    <script type="text/plain" class="kod">
+q = input().split()
+# davom ettiring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"RTX3060 3584 112 48 1777 GDDR6 1875 192","out":"Nom: RTX3060\nFP32: 12.74 TFLOPS\nBandwidth: 360.0 GB/s\nFillrate: 85.3 GPixel/s, 199.0 GTexel/s\nFLOP/bayt: 35\nXulosa: muvozanatli"},{"in":"RTX4060 3072 96 48 2460 GDDR6 2125 128","out":"Nom: RTX4060\nFP32: 15.11 TFLOPS\nBandwidth: 272.0 GB/s\nFillrate: 118.1 GPixel/s, 236.2 GTexel/s\nFLOP/bayt: 55\nXulosa: xotira o‘tkazish qobiliyati cheklovchi"},{"in":"GTX1650 896 56 32 1665 GDDR5 2001 128","out":"Nom: GTX1650\nFP32: 2.98 TFLOPS\nBandwidth: 128.1 GB/s\nFillrate: 53.3 GPixel/s, 93.2 GTexel/s\nFLOP/bayt: 23\nXulosa: muvozanatli"},{"in":"RTX4090 16384 512 176 2520 GDDR6X 1313 384","out":"Nom: RTX4090\nFP32: 82.58 TFLOPS\nBandwidth: 1008.4 GB/s\nFillrate: 443.5 GPixel/s, 1290.2 GTexel/s\nFLOP/bayt: 81\nXulosa: xotira o‘tkazish qobiliyati cheklovchi"}]</script>
+    <script type="text/plain" class="yechim">
+q = input().split()
+nom = q[0]
+sh, tmu, rop, mhz = int(q[1]), int(q[2]), int(q[3]), int(q[4])
+tur, mclk, bit = q[5], int(q[6]), int(q[7])
+k = {"GDDR5": 4, "GDDR6": 8, "GDDR6X": 16}[tur]
+tflops = sh * mhz * 2 / 1e6
+bw = bit / 8 * mclk * k / 1000
+print("Nom:", nom)
+print(f"FP32: {tflops:.2f} TFLOPS")
+print(f"Bandwidth: {bw:.1f} GB/s")
+print(f"Fillrate: {rop * mhz / 1000:.1f} GPixel/s, {tmu * mhz / 1000:.1f} GTexel/s")
+nisbat = int(tflops * 1e12 / (bw * 1e9))
+print("FLOP/bayt:", nisbat)
+if nisbat > 50:
+    print("Xulosa: xotira o‘tkazish qobiliyati cheklovchi")
+else:
+    print("Xulosa: muvozanatli")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"GPU-Z: GDDR6, Memory 1750 MHz, 256 bit. O‘tkazish qobiliyati?","o":["448 GB/s","56 GB/s","224 GB/s","896 GB/s"],"a":0,"e":"1750 × 8 = 14 Gbit/s; 256 / 8 × 14 = 448 GB/s."},
+   {"q":"2560 yadro, 1800 MHz boost. Nazariy FP32?","o":["≈ 9,2 TFLOPS","≈ 4,6 TFLOPS","≈ 18,4 TFLOPS","≈ 2,6 TFLOPS"],"a":0,"e":"2560 × 1,8 × 2 = 9216 GFLOPS."},
+   {"q":"«PCIe x16 4.0 @ x16 1.1» bo‘sh holatda nimani bildiradi?","o":["Energiya tejash uchun shina avlodi vaqtincha tushirilgan","Karta noto‘g‘ri slotga o‘rnatilgan","Karta buzilgan","Anakart faqat PCIe 1.1 ni qo‘llaydi"],"a":0,"e":"Yuklama berilganda 4.0 ga qaytadi."},
+   {"q":"Piksel fillrate qaysi blok soniga bog‘liq?","o":["ROP","TMU","Tensor yadrolar","NVENC"],"a":0,"e":"ROP × chastota."},
+   {"q":"NVIDIA Control Panel’dagi «Shared system memory» nima?","o":["Zarur bo‘lganda GPU foydalana oladigan operativ xotira qismi","Videokartadagi qo‘shimcha VRAM","L2 kesh","Disk keshi"],"a":0,"e":"Bu RAM; VRAM’dan ancha sekin."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>GPU parametrlarini qaysi dasturlar orqali aniqlash mumkin?</summary><p>NVIDIA Control Panel (System Information), AIDA64 (Display → GPU), GPU-Z, Task Manager (Performance → GPU), dxdiag; AMD/Intel uchun — AMD Software, Intel Arc Control.</p></details>
+    <details class="qa"><summary>Nazariy FP32 unumdorlik qanday hisoblanadi va nega × 2?</summary><p>Yadrolar × boost chastota × 2; har bir yadro taktiga bitta FMA (ko‘paytirish + qo‘shish) — 2 ta amal.</p></details>
+    <details class="qa"><summary>GPU-Z’dagi xotira chastotasidan o‘tkazish qobiliyatini qanday topasiz?</summary><p>Chastotani xotira turi ko‘paytuvchisiga (GDDR5 — 4, GDDR6 — 8, GDDR6X — 16) ko‘paytirib Gbit/s topiladi, so‘ng shina/8 ga ko‘paytiriladi.</p></details>
+    <details class="qa"><summary>Pixel va texture fillrate nima?</summary><p>Sekundiga yoziladigan piksellar (ROP × chastota) va o‘qiladigan teksellar (TMU × chastota).</p></details>
+    <details class="qa"><summary>Bus Interface qatorini qanday o‘qiysiz?</summary><p>«@» dan oldin — karta qo‘llaydigan maksimal rejim, keyin — hozirgi rejim. Liniyalar soni yoki avlod kamaygan bo‘lsa, slot yoki plata cheklovini tekshiring.</p></details>
+    <details class="qa"><summary>Nega 8 GB li karta 12 GB li kartadan tez bo‘lishi mumkin?</summary><p>Tezlik hajmga emas, yadrolar, chastota, arxitektura, kesh va xotira o‘tkazish qobiliyatiga bog‘liq. Hajm faqat ma’lumot sig‘masa muhim bo‘ladi.</p></details>
+    <details class="qa"><summary>Sensors yorlig‘idagi qaysi qiymatlar hisobot uchun muhim?</summary><p>GPU va xotira chastotasi, harorat, GPU yuklamasi, ishlatilgan xotira va quvvat — bo‘sh holatda va yuklama ostida.</p></details>
+    <details class="qa"><summary>FLOP/bayt nisbati nimani ko‘rsatadi?</summary><p>GPU har bir bayt ma’lumotga qancha amal bajarishga «qodir». Nisbat katta bo‘lsa, ko‘p dasturlar xotira o‘tkazish qobiliyatiga bog‘lanib qoladi (memory-bound).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Videoxotira va grafik ma’lumotlarni saqlash texnologiyalari»</b> (2 soat). Variantingizdagi videokartaning videoxotirasini tahlil qiling: turi, hajmi, shina kengligi, samarali tezligi va o‘tkazish qobiliyati (hisob bilan), L2 kesh hajmi; shu xotira 4K video montaj va zamonaviy o‘yin uchun yetarlimi — asoslang.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["GeForce GTX 1060 6 GB (GDDR5)","GeForce GTX 1660 Super (GDDR6)","GeForce RTX 2060 (GDDR6)","GeForce RTX 3050 (GDDR6)","GeForce RTX 3070 (GDDR6)","GeForce RTX 3080 10 GB (GDDR6X)","GeForce RTX 4060 Ti 16 GB (GDDR6)","GeForce RTX 4070 (GDDR6X)","Radeon RX 6600 (GDDR6, Infinity Cache)","Radeon RX 7800 XT (GDDR6)","Intel Arc A770 16 GB (GDDR6)","Ma’lumot markazi tezlatkichi (HBM xotirali, masalan NVIDIA A100)"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Xotira parametrlari to‘liq va manbaga havola bilan</td><td>1</td></tr>
+    <tr><td>Samarali tezlik va o‘tkazish qobiliyati to‘g‘ri hisoblangan</td><td>1</td></tr>
+    <tr><td>Xotira turi (GDDR5/6/6X/HBM) xususiyatlari to‘g‘ri tushuntirilgan</td><td>1</td></tr>
+    <tr><td>4K montaj va o‘yin uchun yetarliligi asoslangan</td><td>1</td></tr>
+    <tr><td>Rasmiylashtirish va xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Uch vosita</b>NVIDIA Control Panel — tez ko‘rish; AIDA64 — batafsil; GPU-Z — bitta oynada pasport va sensorlar.</div>
+    <div><b>TFLOPS</b>Shaderlar × boost × 2.</div>
+    <div><b>Xotira</b>GPU-Z MHz × (4 / 8 / 16) = Mbit/s; bandwidth = shina/8 × Gbit/s.</div>
+    <div><b>Fillrate</b>ROP × chastota — piksel; TMU × chastota — tekstura.</div>
+    <div><b>PCIe</b>«@» dan keyingisi — hozirgi rejim; x8 karta eski platada ikki barobar sekin shina oladi.</div>
+    <div><b>Hajm ≠ tezlik</b>VRAM — sig‘im; tezlik arxitektura, chastota va o‘tkazish qobiliyatida.</div>
+    <div><b>Keyingi qadam</b>Nazariy raqamlarni benchmark bilan tekshirish — 15-amaliy mashg‘ulot.</div>
+  </div>
+</section>

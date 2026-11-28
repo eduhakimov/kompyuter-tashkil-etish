@@ -1,0 +1,632 @@
+<!--meta
+{
+  "lead": "Kompyuter qancha elektr «yeydi», u issiqlikka qayerda aylanadi va protsessor qachon o‘zini-o‘zi sekinlashtiradi? Bugun <b>HWiNFO</b> datchiklari nusxasida quvvat va haroratni kuzatamiz, sovitish va xona haroratini o‘zgartirib <b>throttling</b>ni ko‘ramiz, energiya xarajatini so‘mda hisoblaymiz va Python’da issiqlik zaxirasi hamda blok quvvatini (PSU) tanlash dasturlarini yozamiz.",
+  "goals": [
+    "TDP, PL1/PL2, PPT, TGP tushunchalarini farqlab, komponentning haqiqiy quvvat sarfini baholay olasiz",
+    "HWiNFO yordamida CPU, GPU va disk quvvati, harorati, chastotasi va throttling belgilarini o‘qiy olasiz",
+    "PSU samaradorligi (80 PLUS) asosida rozetkadan olinadigan quvvat va yo‘qotishlarni hisoblay olasiz",
+    "energiya (kVt·soat) va uning narxini so‘mda hisoblay olasiz",
+    "issiqlik zaxirasini (TjMax − harorat) aniqlab, sovitish tizimini baholay olasiz",
+    "quvvat bloki (PSU) quvvatini zaxira bilan tanlay olasiz"
+  ],
+  "z": "Har bir vatt — issiqlik",
+  "pyto": "Fizikaning oddiy qonuni: kompyuter iste’mol qilgan <b>deyarli barcha</b> elektr energiyasi oxir-oqibat issiqlikka aylanadi. 400 W iste’mol qilayotgan kompyuter — xonadagi 400 W li isitgich. Shuning uchun quvvat va harorat doim birga tahlil qilinadi."
+}
+-->
+<div class="hook"><b class="q">Nega iyul oyida render 20% sekinlashdi, dekabrda esa hammasi joyida edi?</b><p>Andijondagi kichik videostudiyada yozda xona harorati 35 °C dan oshadi. Montajchi Nodira bir xil loyihani dekabrda 25 daqiqada render qilgan bo‘lsa, iyulda — 30 daqiqadan ortiq. Kompyuter o‘sha, dastur o‘sha. HWiNFO’ni ochishganda hammasi ayon bo‘ldi: protsessor harorati <b>100 °C</b> ga yetib, «Thermal Throttling: Yes» yozuvi paydo bo‘lgan — protsessor o‘zini kuyib qolishdan himoya qilib, chastotasini pasaytirgan. Kuler changdan tozalanib, termopasta almashtirilgach va xonaga shamollatish qo‘shilgach, muammo yo‘qoldi. Bugun ana shunday «sirli» sekinlashishlarni raqamlar bilan tushuntirishni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="10 ta atama"><script type="application/json">
+  [
+   {"t":"TDP (Thermal Design Power)","d":"Sovitish tizimi uzoq vaqt chiqarib yuborishi kerak bo‘lgan issiqlik quvvati (W). Bu <b>maksimal iste’mol emas</b> — turbo rejimda protsessor undan ancha ko‘p olishi mumkin."},
+   {"t":"PL1 / PL2 (Intel)","d":"Intel quvvat chegaralari: PL1 — uzoq muddatli (Processor Base Power), PL2 — qisqa muddatli turbo (Maximum Turbo Power). Masalan, Core i7-13700K: 125 W / 253 W."},
+   {"t":"PPT (AMD)","d":"Package Power Tracking — AMD protsessorining paket quvvati chegarasi. AM4/AM5’da odatda TDP × 1.35: 65 W → 88 W, 105 W → 142 W, 170 W → 230 W."},
+   {"t":"TGP / TBP (GPU)","d":"Total Graphics/Board Power — videokartaning to‘liq quvvati (W). Masalan, RTX 4070 — 200 W. Qisqa muddatli sakrashlar (transient) undan ham yuqori bo‘lishi mumkin."},
+   {"t":"TjMax","d":"Kristallning ruxsat etilgan maksimal harorati. Intel Core 13/14-avlod — 100 °C, AMD Ryzen 7000/9000 — 95 °C. Unga yetganda throttling boshlanadi."},
+   {"t":"Throttling (троттлинг)","d":"Qizib ketish (thermal) yoki quvvat chegarasi (power limit) sababli chastotaning avtomatik pasayishi. Tizim ishlaydi, lekin sekinroq."},
+   {"t":"Issiqlik zaxirasi (thermal headroom)","d":"TjMax va kuzatilgan maksimal harorat orasidagi farq: zaxira = TjMax − Tmax. Kichik zaxira — yozgi issiqda muammo kafolati."},
+   {"t":"Issiqlik qarshiligi (Rθ)","d":"Sovitgich samaradorligi: 1 W issiqlik haroratni necha °C ga ko‘taradi (°C/W). Taxminiy model: T ≈ T<sub>havo</sub> + P × Rθ."},
+   {"t":"80 PLUS","d":"Quvvat bloki samaradorligi sertifikati: Bronze, Silver, Gold, Platinum, Titanium. Gold blok 50% yuklamada taxminan 90% samarali — rozetkadan olingan quvvatning ~10% i issiqlikka ketadi."},
+   {"t":"kVt·soat (kWh)","d":"Elektr energiyasi birligi: 1 kW quvvat 1 soat davomida. 250 W × 4 soat = 1 kVt·soat. Elektr hisoblagich aynan shuni sanaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>14-ma’ruzada energiya sarfi va issiqlik boshqaruvi nazariyasini ko‘rdingiz, 19-amaliyotda esa yuklamani kuzatdingiz. Bugun yuklamaning «narxi»ni o‘lchaymiz: vatt, gradus va so‘m.</p>
+  <div class="grid c2">
+    <div class="card"><h4>Quvvat zanjiri</h4><p><b>Rozetka (230 V, AC)</b> → quvvat bloki (PSU) → +12 V, +5 V, +3.3 V (DC) → CPU kuchlanish regulyatori (VRM), GPU, disklar, ventilyatorlar. Har bir bosqichda bir qism energiya issiqlikka aylanadi.</p>
+    <p style="font-family:var(--f-mono)">P<sub>rozetka</sub> = P<sub>DC</sub> / η &nbsp;&nbsp; Yo‘qotish = P<sub>rozetka</sub> − P<sub>DC</sub></p></div>
+    <div class="card"><h4>Energiya va narx</h4><p>Energiya — quvvatning vaqtga ko‘paytmasi. Hisob-kitobni vattdan kilovattga o‘tkazishni unutmang.</p>
+    <p style="font-family:var(--f-mono)">E (kVt·soat) = P (W) × t (soat) / 1000<br>Narx = E × tarif (so‘m/kVt·soat)</p></div>
+  </div>
+  <div class="table-wrap"><div class="cap">20.1-jadval. 80 PLUS sertifikati: taxminiy minimal samaradorlik (115 V ichki standart; 230 V tarmoqlarda biroz yuqoriroq)</div>
+  <table><thead><tr><th>Daraja</th><th>20% yuklama</th><th>50% yuklama</th><th>100% yuklama</th></tr></thead><tbody>
+    <tr><td>80 PLUS (oddiy)</td><td>80%</td><td>80%</td><td>80%</td></tr>
+    <tr><td>Bronze</td><td>82%</td><td>85%</td><td>82%</td></tr>
+    <tr><td>Gold</td><td>87%</td><td>90%</td><td>87%</td></tr>
+    <tr><td>Platinum</td><td>90%</td><td>92%</td><td>89%</td></tr>
+    <tr><td>Titanium</td><td>92%</td><td>94%</td><td>90%</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">20.2-jadval. Harorat bo‘yicha taxminiy mo‘ljallar (aniq chegaralar ishlab chiqaruvchi hujjatida)</div>
+  <table><thead><tr><th>Komponent</th><th>Qulay</th><th>Og‘ir yuklamada me’yor</th><th>Xavf / throttling</th></tr></thead><tbody>
+    <tr><td>CPU (Intel 13/14-avlod)</td><td>&lt; 70 °C</td><td>70–90 °C</td><td>100 °C (TjMax)</td></tr>
+    <tr><td>CPU (AMD Ryzen 7000/9000)</td><td>&lt; 70 °C</td><td>70–90 °C</td><td>95 °C (TjMax)</td></tr>
+    <tr><td>GPU (yadro)</td><td>&lt; 70 °C</td><td>65–83 °C</td><td>~83–90 °C dan chastota pasayadi</td></tr>
+    <tr><td>NVMe SSD</td><td>&lt; 50 °C</td><td>50–70 °C</td><td>~70–80 °C dan tezlik pasayadi</td></tr>
+    <tr><td>HDD</td><td>30–45 °C</td><td>45–50 °C</td><td>&gt; 55 °C — umri qisqaradi</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Dasturiy datchik ≠ hisoblagich</span><p>HWiNFO’dagi «CPU Package Power» va «GPU Power» — komponentning o‘z hisob-kitobi. U <b>quvvat bloki yo‘qotishlarini, plata, ventilyator va disklarni</b> o‘z ichiga olmaydi. Butun tizimning haqiqiy iste’molini faqat rozetka bilan kompyuter orasiga ulanadigan <b>vattmetr</b> (rozetkali energiya o‘lchagich) ko‘rsatadi.</p></div>
+  <div class="w-tf" data-title="Isinish: 5 ta fikr"><script type="application/json">
+  [{"s":"TDP = 125 W bo‘lgan protsessor hech qachon 125 W dan ko‘p iste’mol qilmaydi.","a":false,"e":"TDP — sovitish uchun mo‘ljal. Turbo rejimda (PL2/PPT) iste’mol ancha yuqori bo‘ladi: Core i7-13700K da 253 W gacha."},
+   {"s":"Gold sertifikatli 750 W blok 400 W yuklamada rozetkadan taxminan 445 W oladi.","a":true,"e":"400 / 0.90 ≈ 444 W. Farq (~44 W) blok ichida issiqlikka aylanadi."},
+   {"s":"Xona harorati 10 °C ko‘tarilsa, protsessor harorati ham taxminan shuncha ko‘tariladi.","a":true,"e":"Sovitgich issiqlikni havoga beradi; havo issiq bo‘lsa, komponent harorati ham deyarli bir xil miqdorda oshadi."},
+   {"s":"Protsessor 100 °C ga yetsa, u darhol ishdan chiqadi.","a":false,"e":"TjMax’da himoya — throttling ishga tushadi: chastota pasayadi. Favqulodda holatda tizim o‘chadi. Lekin doimiy ishlash uchun bu yomon rejim."},
+   {"s":"Kompyuter iste’mol qilgan elektr energiyasining katta qismi oxir-oqibat issiqlikka aylanadi.","a":true,"e":"Foydali «ish» — hisoblash — ham issiqlik bilan tugaydi; faqat juda oz qismi yorug‘lik (monitor) va tovush sifatida chiqadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Quvvat va harorat tahlili" data-sub="20.1-mavzu">
+  <h2>Kompyuter tizimining quvvat sarfi va haroratini tahlil qilish</h2>
+  <p class="lead-p">Avval simulyatorda HWiNFO datchiklarini «o‘qish»ni va throttling sabablarini o‘rganamiz, keyin o‘z kompyuteringizda xavfsiz tartibda o‘lchov o‘tkazasiz, oxirida natijalarni Python’da hisoblaysiz: energiya, so‘mdagi xarajat, issiqlik zaxirasi va PSU tanlovi.</p>
+
+  <div class="grid c2">
+    <div class="card"><h4>:ik-maqsad: Ish maqsadi</h4><p>Multimedia yuklamasi ostida kompyuter komponentlarining quvvat sarfi va haroratini o‘lchash, throttling belgilarini aniqlash, energiya xarajatini hisoblash, sovitish tizimi va quvvat blokining yetarliligini baholash.</p></div>
+    <div class="card"><h4>:ik-asbob: Jihozlar va dasturlar</h4><ul>
+      <li>Windows kompyuter yoki noutbuk</li>
+      <li><b>HWiNFO64</b> (bepul; «Sensors-only» rejimi) — CPU, GPU, disk datchiklari va CSV jurnal</li>
+      <li>Ixtiyoriy: GPU-Z, <code>nvidia-smi</code>, Cinebench yoki Blender (barqaror yuklama uchun)</li>
+      <li>Ixtiyoriy: rozetkali vattmetr (butun tizim iste’moli uchun)</li>
+      <li>Multimedia dastur: HandBrake, DaVinci Resolve, Blender</li>
+    </ul></div>
+  </div>
+
+  <h3>Simulyator 1: HWiNFO datchiklari va throttling laboratoriyasi</h3>
+  <p>Namuna tizim: <b>Intel Core i7-13700K</b> (PL1 125 W, PL2 253 W, TjMax 100 °C), <b>NVIDIA GeForce RTX 4070</b> (TGP 200 W), <b>750 W 80 PLUS Gold</b> blok. Yuklamani, kulerni, korpus havo oqimini va xona haroratini o‘zgartiring. Jadval HWiNFO kabi <b>joriy, min, maks, o‘rtacha</b> qiymatlarni ko‘rsatadi. «×10 tezlik» vaqtni tezlashtiradi — harorat barqarorlashishini kutish shart emas. Model soddalashtirilgan (T ≈ T<sub>havo</sub> + P × Rθ, inersiya bilan), lekin raqamlar real tizimlarga yaqin.</p>
+
+  <div class="card" id="a20-hw">
+    <style>
+      #a20-hw{padding:14px}
+      #a20-hw .a20-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 12px}
+      #a20-hw label{display:block;font-size:.9rem;color:var(--text-2)}
+      #a20-hw select,#a20-hw input[type=number]{width:100%;background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;font:inherit}
+      #a20-hw input[type=range]{width:100%;accent-color:#FB923C}
+      #a20-hw .a20-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;align-items:center}
+      #a20-hw .a20-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+      #a20-hw .a20-kpi div{background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:.85rem;color:var(--text-2)}
+      #a20-hw .a20-kpi b{display:block;font:700 1.15rem var(--f-mono);color:var(--text)}
+      #a20-hw .a20-tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+      #a20-hw table{width:100%;border-collapse:collapse;font-size:.88rem;font-family:var(--f-mono)}
+      #a20-hw th,#a20-hw td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+      #a20-hw th{font-family:var(--f-body);background:var(--surface-2)}
+      #a20-hw th:first-child,#a20-hw td:first-child{text-align:left}
+      #a20-hw tr.a20-g td{background:rgba(var(--accent-rgb),.10);color:var(--accent);font-family:var(--f-body);font-weight:700}
+      #a20-hw td.a20-w{color:var(--warn)}
+      #a20-hw td.a20-r{color:var(--bad);font-weight:700}
+      #a20-hw .a20-hr{margin-top:10px}
+      #a20-hw .a20-hr .a20-bar{height:12px;border-radius:6px;background:var(--surface-2);overflow:hidden}
+      #a20-hw .a20-hr .a20-bar i{display:block;height:100%;transition:width .4s}
+      #a20-hw .a20-msg{margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);font-weight:600}
+      #a20-hw textarea{width:100%;min-height:90px;margin-top:6px;background:var(--code-bg);color:#CFE8F5;border:1px solid var(--line-2);border-radius:8px;font:.82rem var(--f-mono);padding:8px}
+    </style>
+    <div class="a20-ctl">
+      <div><label>Yuklama</label><select class="a20-wl"></select></div>
+      <div><label>CPU kuleri</label><select class="a20-cl"></select></div>
+      <div><label>Korpus havo oqimi</label><select class="a20-air"><option value="4">Yaxshi (3 ta kirish, 2 ta chiqish ventilyatori)</option><option value="11">Yomon (chang bosgan filtr, 1 ta ventilyator)</option></select></div>
+      <div><label>Xona harorati: <b class="a20-rv">25</b> °C</label><input type="range" class="a20-room" min="18" max="40" value="25" aria-label="Xona harorati"></div>
+      <div><label>Tarif (namuna), so‘m/kVt·soat</label><input type="number" class="a20-tar" value="1000" min="0" step="50"></div>
+    </div>
+    <div class="a20-row">
+      <button class="btn sm a20-pause" type="button">:ik-pauza: Pauza</button>
+      <button class="btn sm a20-fast" type="button">:ik-tez: ×10 tezlik</button>
+      <button class="btn sm a20-reset" type="button">:ik-takror: Min/Maks/O‘rtachani tiklash</button>
+      <button class="btn sm primary a20-log" type="button">:ik-ijro: Jurnal (Boss formatida)</button>
+      <span class="a20-time" style="font-family:var(--f-mono);font-size:.85rem;color:var(--text-2)"></span>
+    </div>
+    <div class="a20-kpi"></div>
+    <div class="a20-tw"><table><thead><tr><th>Datchik (Sensor)</th><th>Joriy</th><th>Min</th><th>Maks</th><th>O‘rtacha</th></tr></thead><tbody class="a20-tb"></tbody></table></div>
+    <div class="a20-hr"><div style="display:flex;justify-content:space-between;font-size:.9rem"><span>CPU issiqlik zaxirasi (TjMax − harorat)</span><b class="a20-hv" style="font-family:var(--f-mono)"></b></div><div class="a20-bar"><i></i></div></div>
+    <div class="a20-msg"></div>
+    <textarea class="a20-ta" readonly aria-label="Quvvat jurnali" placeholder="«Jurnal» tugmasini bosing: oxirgi o‘lchovlar Boss topshirig‘i formatida yoziladi"></textarea>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a20-hw'); if(!w) return;
+    var WL=[{n:"Bo‘sh turish (ish stoli)",c:14,g:12,gl:2,ve:0},{n:"Video eksport: x264 (CPU kodlash)",c:225,g:38,gl:12,ve:0},{n:"Video eksport: NVENC (GPU kodlash)",c:72,g:85,gl:35,ve:78},{n:"Blender: GPU render (OptiX)",c:28,g:195,gl:99,ve:0},{n:"Stress: CPU + GPU birga (eng og‘ir holat)",c:250,g:200,gl:99,ve:0}];
+    var CL=[{n:"Kichik minora kuler (1×92 mm)",r:0.38},{n:"Minora kuler (1×120 mm)",r:0.27},{n:"Ikki minorali kuler (2×140 mm)",r:0.21},{n:"Suyuqlikli AIO 360 mm",r:0.17}];
+    var sw=w.querySelector('.a20-wl'), sc=w.querySelector('.a20-cl');
+    WL.forEach(function(x,i){ var o=document.createElement('option'); o.value=i; o.textContent=x.n; sw.appendChild(o); });
+    CL.forEach(function(x,i){ var o=document.createElement('option'); o.value=i; o.textContent=x.n+' — Rθ '+x.r+' °C/W'; sc.appendChild(o); }); sc.value=1;
+    var st, paused=false, fast=false, hist=[];
+    function init(){ st={t:0,Tc:38,Tg:36,Ts:36,f:1,gf:1,Wh:0,S:{}}; hist=[]; }
+    function noise(a){ return (Math.random()*2-1)*a; }
+    function eff(x){ var p=[[0,0.70],[0.1,0.82],[0.2,0.87],[0.5,0.90],[1,0.87],[1.3,0.85]]; for(var i=1;i<p.length;i++){ if(x<=p[i][0]){ var k=(x-p[i-1][0])/(p[i][0]-p[i-1][0]); return p[i-1][1]+k*(p[i][1]-p[i-1][1]); } } return 0.85; }
+    function rec(k,v){ var s=st.S[k]; if(!s){ s=st.S[k]={min:v,max:v,sum:0,n:0}; } s.min=Math.min(s.min,v); s.max=Math.max(s.max,v); s.sum+=v; s.n++; s.cur=v; }
+    function step(){ var wl=WL[+sw.value], cl=CL[+sc.value], room=+w.querySelector('.a20-room').value, Tin=room+(+w.querySelector('.a20-air').value);
+      var load=wl.c>20;
+      var Pc=Math.max(8,(wl.c+noise(wl.c*0.03))*(load?st.f:1));
+      var tgt=Tin+6+Pc*cl.r; st.Tc+=(tgt-st.Tc)*0.12+noise(0.6);
+      if(st.Tc>=100){ st.Tc=100; if(load) st.f=Math.max(0.45,st.f-0.035); } else if(st.Tc<97) st.f=Math.min(1,st.f+0.01);
+      var Pg=Math.max(6,(wl.g+noise(wl.g*0.03))*st.gf), tg=Tin+8+Pg*0.2; st.Tg+=(tg-st.Tg)*0.1+noise(0.4);
+      if(st.Tg>83){ st.gf=Math.max(0.8,st.gf-0.01); } else st.gf=Math.min(1,st.gf+0.005);
+      var Ts=Tin+10+(wl.n.indexOf('eksport')>=0?14:3); st.Ts+=(Ts-st.Ts)*0.05;
+      var thr=load&&st.f<0.995, gthr=st.gf<0.995;
+      var clk=load? 5300*(0.62+0.38*st.f)+noise(30) : 800+Math.random()*4600;
+      var gclk=wl.g>20? 2610*(0.88+0.12*st.gf)+noise(15) : 210+Math.random()*80;
+      var fan=st.Tg<50? 0 : Math.round(800+(st.Tg-50)*45);
+      var cfan=Math.round(500+Math.max(0,st.Tc-40)*28);
+      var DC=Pc+Pg+45+noise(2), e=eff(DC/750), wall=DC/e;
+      st.Wh+=wall/3600; st.t++;
+      rec('cpuP',Pc); rec('cpuIA',Pc*0.86); rec('cpuT',st.Tc); rec('cpuMax',Math.min(100,st.Tc+3+noise(1))); rec('clk',clk); rec('thr',thr?1:0); rec('pl',(load&&Pc>=244)?1:0); rec('cfan',cfan);
+      rec('gP',Pg); rec('gT',st.Tg); rec('gH',st.Tg+7+Pg*0.05); rec('gL',Math.max(0,Math.min(100,wl.gl+noise(2)))); rec('gV',Math.max(0,wl.ve+noise(3))); rec('gC',gclk); rec('gF',fan); rec('gThr',gthr?1:0);
+      rec('ssd',st.Ts); rec('dc',DC); rec('wall',wall); rec('eff',e*100);
+      hist.push([Math.round(Pc),Math.round(Pg),45,Math.round(st.Tc)]); if(hist.length>30) hist.shift(); }
+    function f(v,d){ return v.toFixed(d); }
+    var ROWS=[
+      ['g','CPU [#0]: Intel Core i7-13700K'],['cpuP','CPU Package Power','W',1,200,240],['cpuIA','IA Cores Power','W',1,180,220],['cpuT','CPU Package','°C',0,90,99],['cpuMax','Core Max','°C',0,90,99],['clk','P-core 0 Clock','MHz',0,1e9,1e9],['thr','Core Thermal Throttling','yn'],['pl','Package/Ring Power Limit Exceeded','yn'],['cfan','CPU Fan','RPM',0,1e9,1e9],
+      ['g','GPU [#0]: NVIDIA GeForce RTX 4070'],['gP','GPU Power','W',1,190,200],['gT','GPU Temperature','°C',0,80,85],['gH','GPU Hot Spot Temperature','°C',0,90,98],['gL','GPU Core Load','%',0,95,1e9],['gV','GPU Video Engine Load','%',0,1e9,1e9],['gC','GPU Clock','MHz',0,1e9,1e9],['gF','GPU Fan1','RPM',0,1e9,1e9],['gThr','Performance Limit - Thermal','yn'],
+      ['g','S.M.A.R.T.: NVMe SSD 1 TB'],['ssd','Drive Temperature','°C',0,65,75],
+      ['g','Quvvat bloki (hisoblangan, 750 W Gold)'],['dc','DC yuklama (komponentlar + 45 W boshqa)','W',0,600,680],['eff','Samaradorlik (η)','%',1,1e9,1e9],['wall','Rozetkadan olinadigan quvvat','W',0,650,750]
+    ];
+    function cls(r,v){ if(r[2]==='yn') return v?'a20-r':''; return v>=r[5]?'a20-r':v>=r[4]?'a20-w':''; }
+    function draw(){ var h='';
+      ROWS.forEach(function(r){ if(r[0]==='g'){ h+='<tr class="a20-g"><td colspan="5">'+r[1]+'</td></tr>'; return; } var s=st.S[r[0]]; if(!s) return;
+        if(r[2]==='yn'){ var yn=function(v){ return v>=0.5?'Yes':'No'; }; h+='<tr><td>'+r[1]+'</td><td class="'+cls(r,s.cur)+'">'+yn(s.cur)+'</td><td>'+yn(s.min)+'</td><td class="'+cls(r,s.max)+'">'+yn(s.max)+'</td><td>'+(s.sum/s.n>=0.005?(s.sum/s.n*100).toFixed(0)+'% vaqt':'No')+'</td></tr>'; return; }
+        h+='<tr><td>'+r[1]+'</td><td class="'+cls(r,s.cur)+'">'+f(s.cur,r[3])+' '+r[2]+'</td><td>'+f(s.min,r[3])+'</td><td class="'+cls(r,s.max)+'">'+f(s.max,r[3])+'</td><td>'+f(s.sum/s.n,r[3])+'</td></tr>'; });
+      w.querySelector('.a20-tb').innerHTML=h;
+      var tar=+w.querySelector('.a20-tar').value||0, S=st.S, avgW=S.wall.sum/S.wall.n;
+      var mo=avgW*8*30/1000;
+      w.querySelector('.a20-kpi').innerHTML='<div>Rozetkadan (joriy)<b>'+f(S.wall.cur,0)+' W</b></div><div>Sarflangan energiya<b>'+f(st.Wh,1)+' Wh</b></div><div>Shu rejimda 8 soat × 30 kun<b>'+f(mo,1)+' kVt·soat</b></div><div>Oylik xarajat (namuna tarif)<b>'+Math.round(mo*tar).toLocaleString('ru-RU')+' so‘m</b></div><div>Blokdagi yo‘qotish (issiqlik)<b>'+f(S.wall.cur-S.dc.cur,0)+' W</b></div>';
+      var hv=100-S.cpuT.cur, bar=w.querySelector('.a20-hr i'); w.querySelector('.a20-hv').textContent=f(hv,0)+' °C';
+      bar.style.width=Math.max(2,Math.min(100,hv/60*100))+'%'; bar.style.background=hv>=20?'#34D399':hv>=10?'#FBBF24':'#FB7185';
+      var m;
+      if(S.thr.cur) m=':ik-olov: <b>Thermal throttling!</b> CPU '+f(S.cpuT.cur,0)+' °C ga yetdi, quvvat '+f(S.cpuP.cur,0)+' W gacha, chastota '+f(S.clk.cur,0)+' MHz gacha tushdi. Kuchliroq kuler, yaxshiroq havo oqimi yoki salqinroq xona kerak.';
+      else if(hv<10) m=':ik-ogoh: Issiqlik zaxirasi juda kichik ('+f(hv,0)+' °C). Yozda xona isisa, throttling boshlanadi.';
+      else if(S.gThr.cur) m=':ik-ogoh: GPU harorat chegarasiga yetdi — videokarta boost chastotasini pasaytiryapti.';
+      else m=':ik-ok: Tizim barqaror: CPU zaxirasi '+f(hv,0)+' °C, rozetkadan ~'+f(S.wall.cur,0)+' W.';
+      w.querySelector('.a20-msg').innerHTML=m;
+      var mm=Math.floor(st.t/60), ss=st.t%60; w.querySelector('.a20-time').textContent='Vaqt: '+mm+' daq '+(ss<10?'0':'')+ss+' s'; }
+    function tick(){ if(paused) return; var k=fast?10:1; for(var i=0;i<k;i++) step(); draw(); }
+    w.querySelector('.a20-room').addEventListener('input',function(){ w.querySelector('.a20-rv').textContent=this.value; });
+    w.querySelector('.a20-pause').addEventListener('click',function(){ paused=!paused; this.innerHTML=paused?':ik-ijro: Davom ettirish':':ik-pauza: Pauza'; });
+    w.querySelector('.a20-fast').addEventListener('click',function(){ fast=!fast; this.innerHTML=fast?':ik-soat: ×1 tezlik':':ik-tez: ×10 tezlik'; });
+    w.querySelector('.a20-reset').addEventListener('click',function(){ var keep={Tc:st.Tc,Tg:st.Tg,Ts:st.Ts,f:st.f,gf:st.gf}; init(); for(var k in keep) st[k]=keep[k]; step(); draw(); });
+    w.querySelector('.a20-log').addEventListener('click',function(){ var tar=+w.querySelector('.a20-tar').value||1000; var t='100\n750\n90\n'+tar+'\n8\n'+hist.length+'\n'+hist.map(function(r){ return r.join(' '); }).join('\n'); w.querySelector('.a20-ta').value=t; try{ navigator.clipboard.writeText(t); }catch(e){} });
+    init(); step(); draw(); setInterval(tick,1000);
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 1. Throttlingni «qo‘lga tushirish»</h3>
+  <p><b>Shart:</b> «Video eksport: x264» yuklamasida minora kuler (1×120 mm) bilan tizim barqarormi? Xona harorati 25 °C dan 38 °C ga ko‘tarilsa va havo oqimi yomonlashsa nima bo‘ladi? Qaysi o‘zgartirish muammoni hal qiladi?</p>
+  <ol class="steps">
+    <li><div class="st-title">Boshlang‘ich holat</div><p>Yuklama — x264, kuler — 1×120 mm, havo oqimi — yaxshi, xona — 25 °C. «×10 tezlik» bilan 1–2 daqiqa kuting: CPU Package ~90–95 °C atrofida barqarorlashadi, quvvat ~225 W, «Core Thermal Throttling — No». Zaxira kichik, lekin ishlaydi.</p></li>
+    <li><div class="st-title">«Yoz» rejimi</div><p>Xona haroratini 38 °C ga, havo oqimini «Yomon»ga qo‘ying. Kutilgan harorat: 38 + 11 + 6 + 225 × 0.27 ≈ 116 °C — bu TjMax’dan yuqori. Protsessor 100 °C da to‘xtaydi va <b>quvvatni kamaytiradi</b>: Throttling — Yes, P-core chastotasi pasayadi.</p></li>
+    <li><div class="st-title">Natijani o‘lchang</div><p>Min/Maks/O‘rtachani tiklang va 1 daqiqa kuting. «CPU Package Power» o‘rtachasi va «P-core 0 Clock» o‘rtachasini yozing. Eksport tezligi taxminan quvvat va chastota pasaygan ulushda kamayadi.</p></li>
+    <li><div class="st-title">Yechimlarni sinang</div><p>Bittadan o‘zgartiring: (a) havo oqimini «Yaxshi»ga qaytaring; (b) ikki minorali kuler; (c) AIO 360 mm. Har birida throttling yo‘qoladimi va zaxira necha gradus bo‘lishini jadvalga yozing.</p></li>
+    <li><div class="st-title">Xulosa</div><p>Yuqori quvvatli CPU’ni issiq iqlimda barqaror ishlatish uchun sovitishni <b>xona haroratining eng yomon holatiga</b> qarab tanlash kerak. Muqobil yo‘l — BIOS’da quvvat chegarasini (PL1/PL2) kamaytirish: biroz sekinroq, lekin barqaror va salqin.</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq 2. O‘z kompyuteringizda HWiNFO bilan o‘lchov</h3>
+  <ol class="steps">
+    <li><div class="st-title">HWiNFO’ni ishga tushiring</div><p>Rasmiy saytdan yuklab oling, ishga tushirishda <b>«Sensors-only»</b> belgisini qo‘ying. Datchiklar oynasida ustunlar: Current, Minimum, Maximum, Average. Pastdagi «soat» tugmasi min/maks/o‘rtachani tiklaydi.</p></li>
+    <li><div class="st-title">Kerakli datchiklarni toping</div><p>CPU: «CPU Package Power», «CPU Package» yoki «CPU (Tctl/Tdie)» (AMD), «Core Max», yadro chastotalari, throttling qatorlari (Yes/No). GPU: «GPU Power», «GPU Temperature», «GPU Hot Spot», «GPU Clock», «Performance Limit» qatorlari. Disk: «Drive Temperature». Nomlar versiya va protsessor turiga qarab biroz farq qilishi mumkin.</p></li>
+    <li><div class="st-title">Jurnalni yoqing</div><p>Datchiklar oynasidagi «Start Logging» tugmasi barcha datchiklarni CSV faylga yozadi (standart oraliq ~2 s; sozlamalardan 1 s qilish mumkin). Avval 2 daqiqa bo‘sh turish, so‘ng 5–10 daqiqa multimedia yuklamasi (eksport yoki render).</p></li>
+    <li><div class="st-title">Xavfsizlik qoidalari</div><p>Noutbukni qattiq, tekis yuzaga qo‘ying (ko‘rpa ustida emas). Harorat TjMax’ga yaqinlashsa yoki tizim beqaror bo‘lsa — yuklamani darhol to‘xtating. Korpusni ochish faqat o‘chirilgan va tarmoqdan uzilgan holatda; <b>quvvat blokini hech qachon ochmang</b> — kondensatorlarda xavfli kuchlanish saqlanib qoladi.</p></li>
+    <li><div class="st-title">Vattmetr bo‘lsa</div><p>Rozetka va kompyuter orasiga ulang: bo‘sh turish va yuklama paytidagi umumiy quvvatni yozing. Uni HWiNFO’dagi CPU + GPU yig‘indisi bilan solishtiring — farq plata, xotira, disklar, ventilyatorlar va blok yo‘qotishlaridan iborat.</p></li>
+    <li><div class="st-title">Tahlil</div><p>CSV’dan quvvat va harorat ustunlarini oling va pastdagi Python topshiriqlarida hisoblang: o‘rtacha quvvat, energiya (Wh), oylik xarajat, issiqlik zaxirasi, throttling ulushi.</p></li>
+  </ol>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Qo‘shimcha o‘lchov buyruqlari</span></div><pre><span class="tc"># NVIDIA: quvvat, chegara, harorat, chastota — har 1 soniyada</span>
+nvidia-smi --query-gpu=power.draw,power.limit,temperature.gpu,clocks.sm,clocks_throttle_reasons.active --format=csv -l 1
+
+<span class="tc"># Windows: batareya va quvvat iste’moli hisoboti (noutbuk) — HTML fayl</span>
+powercfg /batteryreport
+powercfg /energy        <span class="tc"># 60 s kuzatuv va energiya samaradorligi bo‘yicha diagnostika</span>
+
+<span class="tc"># Linux (Intel/AMD): paket quvvati va chastotalar</span>
+sudo turbostat --quiet --show PkgWatt,PkgTmp,Bzy_MHz --interval 1</pre></div>
+
+  <h3>Simulyator 2: energiya va xarajat kalkulyatori</h3>
+  <p>Komponentlar iste’moli (DC) ma’lum. Quvvat bloki sertifikati, kunlik ish soati va tarif bo‘yicha oylik va yillik xarajatni hisoblang. <b>Tarif — namuna qiymat</b>: haqiqiy tarifni elektr ta’minoti korxonasi hisob-fakturasidan yoki rasmiy e’lonlardan oling.</p>
+  <div class="card" id="a20-kw">
+    <style>
+      #a20-kw{padding:14px}
+      #a20-kw .a20k-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 14px}
+      #a20-kw label{display:block;font-size:.9rem;color:var(--text-2)}
+      #a20-kw label b{color:var(--text);font-family:var(--f-mono)}
+      #a20-kw input[type=range]{width:100%;accent-color:#22D3EE}
+      #a20-kw select,#a20-kw input[type=number]{width:100%;background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;font:inherit}
+      #a20-kw .a20k-o{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+      #a20-kw .a20k-o div{background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:.85rem;color:var(--text-2)}
+      #a20-kw .a20k-o b{display:block;font:700 1.15rem var(--f-mono);color:var(--text)}
+      #a20-kw .a20k-n{margin-top:10px;font-size:.92rem}
+    </style>
+    <div class="a20k-g">
+      <div><label>Komponentlar iste’moli (DC): <b class="a20k-pv">350</b> W</label><input type="range" class="a20k-p" min="40" max="900" step="10" value="350" aria-label="DC quvvat"></div>
+      <div><label>Kuniga ish soati: <b class="a20k-hv">8</b></label><input type="range" class="a20k-h" min="1" max="24" value="8" aria-label="Soat"></div>
+      <div><label>Oyiga ish kuni: <b class="a20k-dv">26</b></label><input type="range" class="a20k-d" min="1" max="31" value="26" aria-label="Kun"></div>
+      <div><label>Quvvat bloki</label><select class="a20k-e"><option value="80">80 PLUS (oddiy) ~80%</option><option value="85">Bronze ~85%</option><option value="90" selected>Gold ~90%</option><option value="92">Platinum ~92%</option><option value="94">Titanium ~94%</option></select></div>
+      <div><label>Tarif (namuna), so‘m/kVt·soat</label><input type="number" class="a20k-t" value="1000" min="0" step="50"></div>
+    </div>
+    <div class="a20k-o"></div>
+    <div class="a20k-n"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a20-kw'); if(!w) return;
+    function g(c){ return w.querySelector(c); }
+    function fmt(v){ return Math.round(v).toLocaleString('ru-RU'); }
+    function upd(){ var p=+g('.a20k-p').value, h=+g('.a20k-h').value, d=+g('.a20k-d').value, e=+g('.a20k-e').value, t=+g('.a20k-t').value||0;
+      g('.a20k-pv').textContent=p; g('.a20k-hv').textContent=h; g('.a20k-dv').textContent=d;
+      var wall=p*100/e, kwh=wall*h*d/1000, cost=kwh*t, wallB=p*100/85, yB=wallB*h*d*12/1000*t, yC=cost*12;
+      g('.a20k-o').innerHTML='<div>Rozetkadan<b>'+wall.toFixed(0)+' W</b></div><div>Blokdagi yo‘qotish<b>'+(wall-p).toFixed(0)+' W</b></div><div>Oylik energiya<b>'+kwh.toFixed(1)+' kVt·soat</b></div><div>Oylik xarajat<b>'+fmt(cost)+' so‘m</b></div><div>Yillik xarajat<b>'+fmt(yC)+' so‘m</b></div><div>Xonaga issiqlik<b>'+wall.toFixed(0)+' W</b></div>';
+      var n=':ik-info: Bronze (85%) blokka nisbatan yillik farq: <b>'+fmt(yB-yC)+' so‘m</b>'+(yB-yC>0?' tejaladi.':(yB-yC<0?' ortiqcha sarflanadi.':'.'))+' Kunlik ish vaqti qancha ko‘p bo‘lsa, samarali blok shuncha tez «o‘zini oqlaydi». Barcha narxlar namuna.';
+      g('.a20k-n').innerHTML=n; }
+    w.querySelectorAll('input,select').forEach(function(x){ x.addEventListener('input',upd); x.addEventListener('change',upd); });
+    upd();
+  })();
+  </script>
+
+  <div class="w-match" data-title="Datchik → nimani bildiradi"><script type="application/json">
+  [["CPU Package Power","Protsessor paketining joriy quvvati (W)"],
+   ["Core Thermal Throttling: Yes","Qizib ketgani uchun chastota pasaytirilgan"],
+   ["Package/Ring Power Limit Exceeded: Yes","Quvvat chegarasi (PL1/PL2) ga yetilgan"],
+   ["GPU Hot Spot Temperature","GPU kristalidagi eng issiq nuqta harorati"],
+   ["Performance Limit - Power","GPU quvvat chegarasi sababli boost cheklangan"],
+   ["Drive Temperature","Disk (SSD/HDD) harorati"]]
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Rozetkadan qancha?","task":"<p>Komponentlar jami 450 W iste’mol qilmoqda. Blok — 80 PLUS Gold, shu yuklamada samaradorlik 90%.</p>","predict":{"q":"Rozetkadan olinadigan quvvat?","o":["500 W","450 W","405 W","540 W"],"a":0},"result":"<b>500 W</b>","why":"P = 450 / 0.90 = 500 W. 50 W blok ichida issiqlikka aylanadi.","more":"Shu sababli quvvatli tizimlarda samarali blok ham elektr, ham issiqlik jihatidan foydali."},
+   {"t":"Xona isidi","task":"<p>Protsessor 25 °C li xonada 82 °C da barqaror ishlaydi. Yozda xona 37 °C ga isidi, yuklama va kuler o‘zgarmadi.</p>","predict":{"q":"Taxminiy yangi harorat?","o":["~94 °C","~82 °C","~85 °C","~120 °C"],"a":0},"result":"<b>~94 °C</b>","why":"T ≈ T<sub>havo</sub> + P × Rθ. P × Rθ o‘zgarmagan (57 °C), havo 12 °C isidi: 37 + 57 = 94 °C.","more":"TjMax 100 °C bo‘lsa, zaxira 18 °C dan 6 °C ga tushadi — keyingi issiq kunda throttling."},
+   {"t":"Tezroq — tejamkorroq?","task":"<p>Render: noutbuk 60 W da 50 daqiqada tugatadi, ish stansiyasi 300 W da 8 daqiqada.</p>","predict":{"q":"Qaysi biri kamroq energiya sarflaydi?","o":["Ish stansiyasi","Noutbuk","Teng","Aniqlab bo‘lmaydi"],"a":0},"result":"<b>Ish stansiyasi</b>: 40 Wh, noutbuk: 50 Wh","why":"E = P × t: 300 × 8/60 = 40 Wh; 60 × 50/60 = 50 Wh. Kuchliroq tizim ishni tez tugatib, bo‘sh holatga o‘tadi.","more":"Bu tamoyil inglizcha «race to idle» deb ataladi. Lekin bo‘sh turishdagi iste’mol ham hisobga olinishi kerak."},
+   {"t":"Throttling — kim aybdor?","task":"<p>HWiNFO: CPU Package 78 °C, «Core Thermal Throttling — No», lekin «Package/Ring Power Limit Exceeded — Yes», chastota kutilganidan past.</p>","predict":{"q":"Chastotani nima cheklayapti?","o":["Quvvat chegarasi (PL1/PL2)","Harorat","Disk","RAM"],"a":0},"result":"<b>Quvvat chegarasi</b>","why":"Harorat past, issiqlik throttlingi yo‘q. Chastotani BIOS’da o‘rnatilgan PL1/PL2 chegarasi ushlab turibdi.","more":"Noutbuk va ixcham kompyuterlarda bu odatiy: ishlab chiqaruvchi shovqin va harorat uchun chegarani pasaytiradi."}]
+  </script></div>
+
+  <div class="hayot">
+    <div><span class="e">:ik-quyosh:</span><b>Andijon yozi</b>Konditsionersiz xonada 35–40 °C — kompyuter harorati ham shuncha yuqori. Sovitishni yozgi «eng yomon kun»ga qarab tanlang.</div>
+    <div><span class="e">:ik-vilka:</span><b>UPS (ИБП)</b>Elektr uzilsa, render yo‘qolmasligi uchun uzluksiz quvvat manbai kerak. Uning quvvati (W) tizimning cho‘qqi iste’molidan katta bo‘lishi lozim — buni bugungi o‘lchovlar aytadi.</div>
+    <div><span class="e">:ik-pul:</span><b>Studiya byudjeti</b>10 ta kompyuterli o‘quv markazida har bir kompyuterning 100 W ortiqcha iste’moli oyiga yuzlab kVt·soatga aylanadi.</div>
+    <div><span class="e">:ik-noutbuk:</span><b>Noutbuk</b>Batareyada ishlaganda quvvat chegarasi pasayadi — render sekinlashadi. Og‘ir ish uchun zaryadlovchini ulang.</div>
+  </div>
+
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Tizim tavsifi: CPU (TDP/PL1/PL2 yoki PPT, TjMax), GPU (TGP), quvvat bloki (W va sertifikat), kuler turi.</li>
+    <li data-pts="2">HWiNFO skrinshotlari: bo‘sh turish va multimedia yuklamasi (joriy/min/maks/o‘rtacha ustunlari bilan).</li>
+    <li data-pts="2">Quvvat va harorat jurnali (CSV) hamda Python’da hisoblangan: o‘rtacha quvvat, energiya, issiqlik zaxirasi, throttling ulushi.</li>
+    <li data-pts="1">Rozetkadan olinadigan quvvat (vattmetr yoki samaradorlik orqali hisob) va oylik xarajat (namuna tarif bilan, belgilab).</li>
+    <li data-pts="2">Sovitish tizimi va quvvat bloki bo‘yicha xulosa: yetarlimi, yozgi sharoitda nima bo‘ladi, qanday tavsiya.</li>
+    <li data-pts="1">Xavfsizlik qoidalariga rioya qilingani haqida qayd (harorat chegarasi, noutbuk holati).</li>
+  </ul>
+
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>TDP — sovitish mo‘ljali, maksimal iste’mol emas: PL2/PPT undan yuqori.</li>
+    <li>P<sub>rozetka</sub> = P<sub>DC</sub> / η; farq — blokdagi issiqlik.</li>
+    <li>E (kVt·soat) = W × soat / 1000; narx = E × tarif.</li>
+    <li>T ≈ T<sub>havo</sub> + P × Rθ: xona isisa — komponent ham isiydi.</li>
+    <li>Zaxira = TjMax − T<sub>maks</sub>; 10 °C dan kam — xavfli.</li>
+    <li>Throttling ikki xil: issiqlik (thermal) va quvvat chegarasi (power limit).</li>
+  </ol></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq: energiya, xarajat, issiqlik zaxirasi, throttling va quvvat bloki tanlovi. <code>input()</code> ni taklif matnisiz yozing. Barcha narxlar va tariflar — namuna.</p>
+
+  <div class="w-py" data-title="1. Energiya va xarajat" data-desc="Kiritish: o‘rtacha quvvat P (W, butun), kuniga ish soati (kasr bo‘lishi mumkin), kunlar soni (butun), tarif (so‘m/kVt·soat, butun; namuna). Chiqaring: «Energiya: X.XX kVt·soat» va «Xarajat: Y so‘m» (Y = round(kVt·soat × tarif))." data-stdin="350\n6\n30\n1000">
+  <script type="text/plain" class="kod">
+p = int(input())
+soat = float(input())
+kun = int(input())
+tarif = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"350\n6\n30\n1000","out":"Energiya: 63.00 kVt·soat\nXarajat: 63000 so‘m"},{"in":"120\n2.5\n22\n800","out":"Energiya: 6.60 kVt·soat\nXarajat: 5280 so‘m","nom":"kasr soat"},{"in":"65\n24\n30\n1000","out":"Energiya: 46.80 kVt·soat\nXarajat: 46800 so‘m","nom":"24/7 ishlaydigan mini-server"}]</script>
+  <script type="text/plain" class="yechim">
+p = int(input())
+soat = float(input())
+kun = int(input())
+tarif = int(input())
+kwh = p * soat * kun / 1000
+print(f"Energiya: {kwh:.2f} kVt·soat")
+print(f"Xarajat: {round(kwh * tarif)} so‘m")
+  </script></div>
+
+  <div class="w-py" data-title="2. Rozetkadan olinadigan quvvat" data-desc="Kiritish: komponentlarning DC quvvati (W, butun) va blok samaradorligi (%, butun). Chiqaring: «Rozetkadan: X.X W» (P·100/η) va «Issiqlikka yo‘qotish: Y.Y W»." data-stdin="400\n90">
+  <script type="text/plain" class="kod">
+p = int(input())
+eta = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"400\n90","out":"Rozetkadan: 444.4 W\nIssiqlikka yo‘qotish: 44.4 W","nom":"Gold"},{"in":"250\n85","out":"Rozetkadan: 294.1 W\nIssiqlikka yo‘qotish: 44.1 W","nom":"Bronze"},{"in":"100\n80","out":"Rozetkadan: 125.0 W\nIssiqlikka yo‘qotish: 25.0 W","nom":"oddiy 80 PLUS"}]</script>
+  <script type="text/plain" class="yechim">
+p = int(input())
+eta = int(input())
+devor = p * 100 / eta
+print(f"Rozetkadan: {devor:.1f} W")
+print(f"Issiqlikka yo‘qotish: {devor - p:.1f} W")
+  </script></div>
+
+  <div class="w-py" data-title="3. Issiqlik zaxirasi" data-desc="Kiritish: TjMax (°C), o‘lchovlar soni n, so‘ng bir qatorda n ta harorat (butun). Chiqaring: «Maks: T °C», «Zaxira: H °C» (H = TjMax − T). Holat: H ≥ 20 — «Holat: xavfsiz»; 10 ≤ H &lt; 20 — «Holat: me’yorida»; 0 &lt; H &lt; 10 — «Holat: chegarada»; H ≤ 0 — «Holat: throttling»." data-stdin="100\n5\n72 85 91 88 90">
+  <script type="text/plain" class="kod">
+tj = int(input())
+n = int(input())
+q = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"100\n5\n72 85 91 88 90","out":"Maks: 91 °C\nZaxira: 9 °C\nHolat: chegarada"},{"in":"95\n4\n60 66 70 74","out":"Maks: 74 °C\nZaxira: 21 °C\nHolat: xavfsiz","nom":"AMD, TjMax 95"},{"in":"100\n3\n100 99 100","out":"Maks: 100 °C\nZaxira: 0 °C\nHolat: throttling"},{"in":"90\n3\n70 78 80","out":"Maks: 80 °C\nZaxira: 10 °C\nHolat: me’yorida","nom":"chegara: aynan 10"}]</script>
+  <script type="text/plain" class="yechim">
+tj = int(input())
+n = int(input())
+q = list(map(int, input().split()))
+t = max(q)
+h = tj - t
+print(f"Maks: {t} °C")
+print(f"Zaxira: {h} °C")
+if h >= 20:
+    print("Holat: xavfsiz")
+elif h >= 10:
+    print("Holat: me’yorida")
+elif h > 0:
+    print("Holat: chegarada")
+else:
+    print("Holat: throttling")
+  </script></div>
+
+  <div class="w-py" data-title="4. Quvvat jurnalidan energiya" data-desc="Kiritish: o‘lchov oralig‘i dt (s), o‘lchovlar soni n, so‘ng bir qatorda n ta quvvat qiymati (W). Har bir o‘lchov dt soniya davom etgan deb hisoblang. Chiqaring: «O‘rtacha quvvat: X.X W», «Cho‘qqi: Y W», «Energiya: Z.ZZ Wh» (Z = ΣP·dt / 3600)." data-stdin="60\n6\n100 250 260 255 240 110">
+  <script type="text/plain" class="kod">
+dt = int(input())
+n = int(input())
+q = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"60\n6\n100 250 260 255 240 110","out":"O‘rtacha quvvat: 202.5 W\nCho‘qqi: 260 W\nEnergiya: 20.25 Wh","nom":"har daqiqada"},{"in":"1\n4\n360 360 360 360","out":"O‘rtacha quvvat: 360.0 W\nCho‘qqi: 360 W\nEnergiya: 0.40 Wh","nom":"har soniyada"},{"in":"10\n3\n90 180 270","out":"O‘rtacha quvvat: 180.0 W\nCho‘qqi: 270 W\nEnergiya: 1.50 Wh"}]</script>
+  <script type="text/plain" class="yechim">
+dt = int(input())
+n = int(input())
+q = list(map(int, input().split()))
+print(f"O‘rtacha quvvat: {sum(q) / n:.1f} W")
+print(f"Cho‘qqi: {max(q)} W")
+print(f"Energiya: {sum(q) * dt / 3600:.2f} Wh")
+  </script></div>
+
+  <div class="w-py" data-title="5. Quvvat blokini tanlash" data-desc="Kiritish: n, so‘ng n qator «nom W» (komponentlarning cho‘qqi iste’moli). Chiqaring: «Jami yuklama: X W», «Zaxira bilan (×1.3): Y W» (Y — X·1.3 ning yuqoriga yaxlitlangani: (X·13 + 9) // 10), so‘ng standart qatordan [450, 550, 650, 750, 850, 1000, 1200, 1600] Y dan kichik bo‘lmagan eng kichigi: «Tavsiya: Z W blok» va «Cho‘qqi yuklama ulushi: P%» (P = X·100 // Z). Mos blok bo‘lmasa: «Tavsiya: 1600 W dan katta — ikki blok yoki server PSU»." data-stdin="4\nCPU 253\nGPU 200\nPlata_RAM 35\nSSD_fanlar 15">
+  <script type="text/plain" class="kod">
+QATOR = [450, 550, 650, 750, 850, 1000, 1200, 1600]
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nCPU 253\nGPU 200\nPlata_RAM 35\nSSD_fanlar 15","out":"Jami yuklama: 503 W\nZaxira bilan (×1.3): 654 W\nTavsiya: 750 W blok\nCho‘qqi yuklama ulushi: 67%"},{"in":"3\nCPU 88\nGPU 145\nBoshqa 40","out":"Jami yuklama: 273 W\nZaxira bilan (×1.3): 355 W\nTavsiya: 450 W blok\nCho‘qqi yuklama ulushi: 60%"},{"in":"3\nCPU 253\nGPU 575\nBoshqa 60","out":"Jami yuklama: 888 W\nZaxira bilan (×1.3): 1155 W\nTavsiya: 1200 W blok\nCho‘qqi yuklama ulushi: 74%","nom":"flagman GPU"},{"in":"1\nHammasi 500","out":"Jami yuklama: 500 W\nZaxira bilan (×1.3): 650 W\nTavsiya: 650 W blok\nCho‘qqi yuklama ulushi: 76%","nom":"aynan 650"},{"in":"3\nGPU1 575\nGPU2 575\nCPU 150","out":"Jami yuklama: 1300 W\nZaxira bilan (×1.3): 1690 W\nTavsiya: 1600 W dan katta — ikki blok yoki server PSU","nom":"ikki GPU"}]</script>
+  <script type="text/plain" class="yechim">
+QATOR = [450, 550, 650, 750, 850, 1000, 1200, 1600]
+n = int(input())
+x = 0
+for _ in range(n):
+    nom, w = input().split()
+    x += int(w)
+y = (x * 13 + 9) // 10
+print(f"Jami yuklama: {x} W")
+print(f"Zaxira bilan (×1.3): {y} W")
+mos = [z for z in QATOR if z >= y]
+if mos:
+    z = mos[0]
+    print(f"Tavsiya: {z} W blok")
+    print(f"Cho‘qqi yuklama ulushi: {x * 100 // z}%")
+else:
+    print("Tavsiya: 1600 W dan katta — ikki blok yoki server PSU")
+  </script></div>
+
+  <div class="w-py" data-title="6. Throttling detektori" data-desc="Kiritish: TjMax, n, so‘ng n qator «harorat chastota_MHz». Harorat ≥ TjMax bo‘lgan o‘lchov — throttling. Throttling bo‘lsa: «Throttling: k ta o‘lchov», «Birinchisi: i-soniya» (1 dan sanab), «O‘rtacha chastota: X MHz», «Throttling paytida: Y MHz». Bo‘lmasa: «Throttling: yo‘q» va «O‘rtacha chastota: X MHz». X va Y — round() bilan butun." data-stdin="100\n6\n85 5300\n95 5300\n100 4800\n100 4600\n99 4900\n100 4500">
+  <script type="text/plain" class="kod">
+tj = int(input())
+n = int(input())
+for i in range(1, n + 1):
+    t, f = map(int, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"100\n6\n85 5300\n95 5300\n100 4800\n100 4600\n99 4900\n100 4500","out":"Throttling: 3 ta o‘lchov\nBirinchisi: 3-soniya\nO‘rtacha chastota: 4900 MHz\nThrottling paytida: 4633 MHz"},{"in":"95\n3\n70 5000\n80 5100\n90 5050","out":"Throttling: yo‘q\nO‘rtacha chastota: 5050 MHz","nom":"sovuq tizim"},{"in":"95\n4\n95 4000\n96 3900\n95 4100\n97 3800","out":"Throttling: 4 ta o‘lchov\nBirinchisi: 1-soniya\nO‘rtacha chastota: 3950 MHz\nThrottling paytida: 3950 MHz","nom":"doimiy throttling"}]</script>
+  <script type="text/plain" class="yechim">
+tj = int(input())
+n = int(input())
+hammasi = []
+thr = []
+birinchi = 0
+for i in range(1, n + 1):
+    t, f = map(int, input().split())
+    hammasi.append(f)
+    if t >= tj:
+        thr.append(f)
+        if birinchi == 0:
+            birinchi = i
+if thr:
+    print(f"Throttling: {len(thr)} ta o‘lchov")
+    print(f"Birinchisi: {birinchi}-soniya")
+    print(f"O‘rtacha chastota: {round(sum(hammasi) / n)} MHz")
+    print(f"Throttling paytida: {round(sum(thr) / len(thr))} MHz")
+else:
+    print("Throttling: yo‘q")
+    print(f"O‘rtacha chastota: {round(sum(hammasi) / n)} MHz")
+  </script></div>
+
+  <div class="w-py" data-title="7. Qaysi tizim tejamkorroq?" data-desc="Ikki qator: «nom quvvat_W vaqt_s» — bir xil vazifani bajargan ikki tizim. Har biri uchun «nom: X.X Wh» (W·s/3600). So‘ng «Samaraliroq: nom (Z% kam energiya)», Z = round((1 − Emin/Emax)·100). Energiyalar teng bo‘lsa (W·s ko‘paytmalari teng) — «Samaraliroq: teng»." data-stdin="Noutbuk 65 1800\nStansiya 320 300">
+  <script type="text/plain" class="kod">
+nom1, w1, s1 = input().split()
+nom2, w2, s2 = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Noutbuk 65 1800\nStansiya 320 300","out":"Noutbuk: 32.5 Wh\nStansiya: 26.7 Wh\nSamaraliroq: Stansiya (18% kam energiya)"},{"in":"CPU 200 900\nGPU 280 240","out":"CPU: 50.0 Wh\nGPU: 18.7 Wh\nSamaraliroq: GPU (63% kam energiya)","nom":"GPU render"},{"in":"A 100 360\nB 200 180","out":"A: 10.0 Wh\nB: 10.0 Wh\nSamaraliroq: teng","nom":"teng"},{"in":"Eski 450 600\nYangi 180 1200","out":"Eski: 75.0 Wh\nYangi: 60.0 Wh\nSamaraliroq: Yangi (20% kam energiya)","nom":"sekinroq, lekin tejamkor"}]</script>
+  <script type="text/plain" class="yechim">
+nom1, w1, s1 = input().split()
+nom2, w2, s2 = input().split()
+j1 = int(w1) * int(s1)
+j2 = int(w2) * int(s2)
+print(f"{nom1}: {j1 / 3600:.1f} Wh")
+print(f"{nom2}: {j2 / 3600:.1f} Wh")
+if j1 == j2:
+    print("Samaraliroq: teng")
+else:
+    kam, kop = min(j1, j2), max(j1, j2)
+    nom = nom1 if j1 < j2 else nom2
+    print(f"Samaraliroq: {nom} ({round((1 - kam / kop) * 100)}% kam energiya)")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>TDP’ni maksimal iste’mol deb olish</td><td>blok va sovitish kuchsiz tanlanadi</td><td>Intel uchun PL2 (Maximum Turbo Power), AMD uchun PPT</td></tr>
+    <tr><td>W va kW ni aralashtirish</td><td>xarajat 1000 marta katta chiqadi</td><td>E (kVt·soat) = W × soat / 1000</td></tr>
+    <tr><td>Dasturiy datchikni butun tizim iste’moli deb hisoblash</td><td>blok yo‘qotishlari, plata, disklar e’tibordan chetda</td><td>vattmetr yoki DC + ~40–60 W, so‘ng / η</td></tr>
+    <tr><td>Blokni «aynan yetadigan» qilib tanlash</td><td>qisqa sakrashlarda (transient) o‘chib qolish, shovqin, past samaradorlik</td><td>cho‘qqi yuklama × 1.3 va undan katta</td></tr>
+    <tr><td>Haroratni faqat bo‘sh turishda o‘lchash</td><td>«40 °C — zo‘r» degan noto‘g‘ri xulosa</td><td>kamida 10 daqiqalik barqaror og‘ir yuklama</td></tr>
+    <tr><td>Throttlingni faqat haroratdan qidirish</td><td>quvvat chegarasi (power limit) sababi ko‘rinmay qoladi</td><td>HWiNFO’dagi Power Limit va Performance Limit qatorlari</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: oylik elektr xarajati" data-desc="1-topshiriqdagi dastur: P (W), kuniga soat, kunlar, tarif. «Energiya: X.XX kVt·soat» va «Xarajat: Y so‘m» (Y = round(kVt·soat × tarif)) chiqishi kerak. 3 ta xatoni toping." data-stdin="350\n6\n30\n1000">
+  <script type="text/plain" class="kod">
+p = int(input())
+soat = float(input())
+kun = int(input())
+tarif = int(input())
+kwh = p * soat * kun
+narx = int(kwh) * tarif
+print(f"Energiya: {kwh} kVt·soat")
+print(f"Xarajat: {narx} so‘m")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"350\n6\n30\n1000","out":"Energiya: 63.00 kVt·soat\nXarajat: 63000 so‘m"},{"in":"75\n3\n20\n1000","out":"Energiya: 4.50 kVt·soat\nXarajat: 4500 so‘m","nom":"kasr kVt·soat (int() xatosi)"},{"in":"200\n1.5\n10\n900","out":"Energiya: 3.00 kVt·soat\nXarajat: 2700 so‘m"}]</script>
+  <script type="text/plain" class="yechim">
+p = int(input())
+soat = float(input())
+kun = int(input())
+tarif = int(input())
+kwh = p * soat * kun / 1000
+narx = round(kwh * tarif)
+print(f"Energiya: {kwh:.2f} kVt·soat")
+print(f"Xarajat: {narx} so‘m")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: ish stansiyasining energetik va issiqlik auditi</h3>
+    <p>O‘quv markazi har bir montaj kompyuterini tekshiradi: blok yetarlimi, sovitish yozga chidaydimi, oyiga qancha elektr ketadi? <span class="xp">+60 XP</span></p>
+    <p><b>Kiritish</b> (har biri alohida qatorda): TjMax (°C), blok quvvati (W), blok samaradorligi (%), tarif (so‘m/kVt·soat, namuna), kuniga ish soati (kasr bo‘lishi mumkin), o‘lchovlar soni n, so‘ng n qator «cpu_W gpu_W boshqa_W cpu_harorat» (butun sonlar). Simulyator 1 dagi «Jurnal» tugmasi aynan shu formatni beradi.</p>
+    <p><b>Chiqarish:</b> DC quvvat = cpu + gpu + boshqa.</p>
+    <ol class="num-list">
+      <li><code>O‘rtacha DC quvvat: X.X W</code> va <code>Cho‘qqi DC quvvat: Y W</code></li>
+      <li><code>PSU yuklamasi (cho‘qqi): P%</code> — Y·100 // blok</li>
+      <li><code>Rozetkadan (o‘rtacha): R.R W</code> — o‘rtacha DC · 100 / samaradorlik</li>
+      <li><code>Oylik energiya: E.E kVt·soat</code> — R · soat · 30 / 1000 (30 kun) va <code>Oylik xarajat: C so‘m</code> — round(E × tarif), E yaxlitlanmagan holda</li>
+      <li><code>Issiqlik zaxirasi: H °C</code> — TjMax − maksimal harorat</li>
+      <li>Ogohlantirishlar (shu tartibda): P &gt; 80 bo‘lsa <code>Ogohlantirish: PSU zaxirasi kam</code>; H &lt; 10 bo‘lsa <code>Ogohlantirish: sovitish yetarli emas</code>; ikkalasi ham bo‘lmasa <code>Holat: tizim me’yorida</code></li>
+    </ol>
+    <div class="w-py" data-title="Energetik audit" data-stdin="100\n750\n90\n1000\n8\n4\n180 150 45 88\n220 190 45 92\n225 195 45 94\n200 170 45 91" data-rows="18">
+    <script type="text/plain" class="kod">
+tj = int(input())
+psu = int(input())
+eff = int(input())
+tarif = int(input())
+soat = float(input())
+n = int(input())
+# n ta o‘lchovni o‘qing va auditni chiqaring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"100\n750\n90\n1000\n8\n4\n180 150 45 88\n220 190 45 92\n225 195 45 94\n200 170 45 91","out":"O‘rtacha DC quvvat: 427.5 W\nCho‘qqi DC quvvat: 465 W\nPSU yuklamasi (cho‘qqi): 62%\nRozetkadan (o‘rtacha): 475.0 W\nOylik energiya: 114.0 kVt·soat\nOylik xarajat: 114000 so‘m\nIssiqlik zaxirasi: 6 °C\nOgohlantirish: sovitish yetarli emas","nom":"issiq protsessor"},{"in":"95\n650\n85\n800\n6\n3\n80 110 40 70\n90 120 40 72\n85 115 40 71","out":"O‘rtacha DC quvvat: 240.0 W\nCho‘qqi DC quvvat: 250 W\nPSU yuklamasi (cho‘qqi): 38%\nRozetkadan (o‘rtacha): 282.4 W\nOylik energiya: 50.8 kVt·soat\nOylik xarajat: 40659 so‘m\nIssiqlik zaxirasi: 23 °C\nHolat: tizim me’yorida","nom":"muvozanatli tizim"},{"in":"100\n550\n88\n1000\n10\n4\n240 200 50 99\n245 200 50 100\n230 195 50 100\n120 100 50 92","out":"O‘rtacha DC quvvat: 432.5 W\nCho‘qqi DC quvvat: 495 W\nPSU yuklamasi (cho‘qqi): 90%\nRozetkadan (o‘rtacha): 491.5 W\nOylik energiya: 147.4 kVt·soat\nOylik xarajat: 147443 so‘m\nIssiqlik zaxirasi: 0 °C\nOgohlantirish: PSU zaxirasi kam\nOgohlantirish: sovitish yetarli emas","nom":"ikkala muammo"},{"in":"100\n850\n92\n1200\n4\n2\n30 20 40 45\n34 22 40 47","out":"O‘rtacha DC quvvat: 93.0 W\nCho‘qqi DC quvvat: 96 W\nPSU yuklamasi (cho‘qqi): 11%\nRozetkadan (o‘rtacha): 101.1 W\nOylik energiya: 12.1 kVt·soat\nOylik xarajat: 14557 so‘m\nIssiqlik zaxirasi: 53 °C\nHolat: tizim me’yorida","nom":"bo‘sh turish"}]</script>
+    <script type="text/plain" class="yechim">
+tj = int(input())
+psu = int(input())
+eff = int(input())
+tarif = int(input())
+soat = float(input())
+n = int(input())
+dc, harorat = [], []
+for _ in range(n):
+    c, g, b, t = map(int, input().split())
+    dc.append(c + g + b)
+    harorat.append(t)
+o = sum(dc) / n
+m = max(dc)
+yuk = m * 100 // psu
+devor = o * 100 / eff
+kwh = devor * soat * 30 / 1000
+zax = tj - max(harorat)
+print(f"O‘rtacha DC quvvat: {o:.1f} W")
+print(f"Cho‘qqi DC quvvat: {m} W")
+print(f"PSU yuklamasi (cho‘qqi): {yuk}%")
+print(f"Rozetkadan (o‘rtacha): {devor:.1f} W")
+print(f"Oylik energiya: {kwh:.1f} kVt·soat")
+print(f"Oylik xarajat: {round(kwh * tarif)} so‘m")
+print(f"Issiqlik zaxirasi: {zax} °C")
+yaxshi = True
+if yuk > 80:
+    print("Ogohlantirish: PSU zaxirasi kam")
+    yaxshi = False
+if zax < 10:
+    print("Ogohlantirish: sovitish yetarli emas")
+    yaxshi = False
+if yaxshi:
+    print("Holat: tizim me’yorida")
+    </script></div>
+    <p><b>Qo‘shimcha (+20 XP):</b> auditga «Yozgi prognoz» qatorini qo‘shing: xona harorati 12 °C ko‘tarilsa, zaxira qancha bo‘ladi (H − 12) va throttling xavfi bormi?</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Komponentlar 300 W iste’mol qilyapti, blok samaradorligi 85%. Rozetkadan qancha olinadi?","o":["~353 W","300 W","~255 W","~385 W"],"a":0,"e":"300 / 0.85 ≈ 352.9 W."},
+   {"q":"Kompyuter kuniga 5 soat 400 W iste’mol qiladi. 30 kunda qancha energiya?","o":["60 kVt·soat","60 000 kVt·soat","6 kVt·soat","2 kVt·soat"],"a":0,"e":"400 × 5 × 30 / 1000 = 60 kVt·soat."},
+   {"q":"HWiNFO: harorat 72 °C, «Power Limit Exceeded: Yes», chastota past. Sabab?","o":["Quvvat chegarasi (PL1/PL2)","Thermal throttling","SSD qizib ketgan","RAM yetmayapti"],"a":0,"e":"Harorat past — issiqlik emas. Chastotani o‘rnatilgan quvvat chegarasi cheklayapti."},
+   {"q":"Cho‘qqi yuklama 520 W. ×1.3 zaxira bilan standart qatordan qaysi blok mos?","o":["750 W","550 W","650 W","1000 W"],"a":0,"e":"520 × 1.3 = 676 W → 650 yetmaydi, 750 W mos."},
+   {"q":"AMD Ryzen protsessori TDP 105 W. Uning standart PPT chegarasi taxminan qancha?","o":["142 W","105 W","88 W","230 W"],"a":0,"e":"AM4/AM5 uchun PPT ≈ TDP × 1.35: 105 × 1.35 ≈ 142 W."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>TDP, PL1, PL2 va PPT qanday farqlanadi?</summary><p>TDP — sovitish tizimi uchun mo‘ljal. Intel’da PL1 — uzoq muddatli quvvat chegarasi (Processor Base Power), PL2 — qisqa muddatli turbo chegarasi (Maximum Turbo Power). AMD’da PPT — paket quvvatining chegarasi (odatda TDP × 1.35).</p></details>
+    <details class="qa"><summary>Rozetkadan olinadigan quvvat qanday hisoblanadi va farq qayerga ketadi?</summary><p>P<sub>rozetka</sub> = P<sub>DC</sub> / η. Farq quvvat bloki ichida (transformator, tranzistorlar, kondensatorlar) issiqlikka aylanadi va blok ventilyatori orqali chiqariladi.</p></details>
+    <details class="qa"><summary>Thermal throttling va power limit throttling qanday farqlanadi?</summary><p>Thermal — harorat TjMax’ga yetgani uchun chastota pasayadi. Power limit — harorat me’yorida, lekin quvvat chegarasi (PL1/PL2, GPU power limit) chastotani cheklaydi. HWiNFO ikkalasini alohida Yes/No qatorlarida ko‘rsatadi.</p></details>
+    <details class="qa"><summary>Issiqlik zaxirasi nima va nega yozda u muhim?</summary><p>Zaxira = TjMax − kuzatilgan maksimal harorat. Xona harorati ko‘tarilsa, komponent harorati ham deyarli shuncha oshadi; kichik zaxira yozda throttlingga olib keladi.</p></details>
+    <details class="qa"><summary>HWiNFO’dagi CPU va GPU quvvatlarini qo‘shsak, butun tizim iste’moli chiqadimi?</summary><p>Yo‘q. Plata, xotira, disklar, ventilyatorlar, USB qurilmalar va eng asosiysi — quvvat bloki yo‘qotishlari hisobga olinmaydi. Aniq qiymatni rozetkali vattmetr beradi.</p></details>
+    <details class="qa"><summary>Quvvat blokini tanlashda nega zaxira qoldiriladi?</summary><p>Zamonaviy GPU’larning qisqa muddatli sakrashlari (transient) o‘rtacha quvvatdan yuqori; blokning eng yuqori samaradorligi 40–60% yuklamada; zaxira kelajakdagi yangilanish va qarish uchun ham kerak.</p></details>
+    <details class="qa"><summary>Haroratni pasaytirishning qanday usullarini bilasiz?</summary><p>Kulerni changdan tozalash, termopastani almashtirish, korpusga kirish/chiqish ventilyatorlarini to‘g‘ri joylash, kuchliroq kuler yoki AIO, xona haroratini pasaytirish, BIOS’da quvvat chegarasini kamaytirish yoki undervolting.</p></details>
+    <details class="qa"><summary>«Race to idle» tamoyili nimani anglatadi?</summary><p>Kuchliroq (ko‘proq quvvatli) tizim vazifani tezroq tugatib bo‘sh holatga o‘tadi va natijada umumiy energiyani (W × vaqt) kamroq sarflashi mumkin. Taqqoslash quvvat bo‘yicha emas, energiya bo‘yicha qilinadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Multimedia ish stansiyalarini loyihalash: CPU, GPU, RAM, NVMe, interfeyslar, quvvat va sovitish tizimlarini tanlash va asoslash»</b> (6 soat). Bu amaliyotda mavzuning <b>quvvat va sovitish</b> qismini bajarasiz; to‘liq loyiha 21-amaliy mashg‘ulotda yakunlanadi. Variantingizdagi tizim uchun quvvat byudjeti, quvvat bloki, sovitish va oylik energiya xarajatini (namuna tarif bilan) hisoblab, asoslang.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Ryzen 5 7600 (65 W TDP) + RTX 5060 (145 W): 1080p montaj uchun ixcham tizim. Quvvat bloki, kuler, kuniga 6 soat ishda oylik xarajat.",
+   "Core i7-14700K (PL2 253 W) + RTX 4070 SUPER (220 W): 4K montaj. Xona 38 °C bo‘lganda qaysi kuler kerak? PSU tanlang.",
+   "Ryzen 9 7950X (PPT 230 W) + RTX 5080 (360 W): 3D render stansiyasi. Blok va sovitish, kuniga 10 soat render — oylik energiya.",
+   "Core Ultra 7 265K (250 W) + RTX 5070 Ti (300 W): striming va montaj. Bronze va Gold bloklarni yillik xarajat bo‘yicha solishtiring.",
+   "Noutbuk (CPU 45 W + GPU 115 W, 230 W adapter): soatlik render — iste’mol, harorat va zaryadlovchi yetarliligi.",
+   "Ryzen 7 9700X (88 W PPT) + iGPU, NVMe: podkast va audio studiya. Passiv (shovqinsiz) sovitish mumkinmi? Kuniga 12 soat.",
+   "10 ta kompyuterli o‘quv markazi (har biri o‘rtacha 180 W): oylik energiya, UPS tanlovi va xonani sovitish uchun issiqlik yuklamasi.",
+   "Core i5-13400F (148 W MTP) + RX 7800 XT (263 W): o‘yin striming. Korpus havo oqimini rejalashtiring (ventilyatorlar soni va yo‘nalishi).",
+   "Ryzen 9 9950X (230 W PPT) + RTX 5090 (575 W): flagman stansiya. 12V-2x6 ulagichli blok, ×1.3 zaxira, xona sovitish yuklamasi.",
+   "Mini-PC (Core Ultra, 65 W) + tashqi SSD: ofis va 1080p montaj. Kuniga 8 soat ishda katta stansiyaga nisbatan yillik tejov.",
+   "Eski tizim (Core i7-4770, 84 W + GTX 970, 145 W) va yangi tizim (Ryzen 5 7600 + RTX 5060): bir xil eksport vaqti va energiyasini solishtiring.",
+   "Render-server (2 ta RTX 4090, 450 W dan + Threadripper 350 W): blok(lar), sovitish va kuniga 24 soat ishlaganda oylik energiya."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Komponentlarning quvvat ko‘rsatkichlari (TDP/PL2/PPT, TGP) manba bilan to‘g‘ri olingan</td><td>1</td></tr>
+    <tr><td>Quvvat byudjeti va blok tanlovi (×1.3 zaxira, sertifikat, ulagichlar)</td><td>1</td></tr>
+    <tr><td>Sovitish tanlovi: Rθ yoki ishlab chiqaruvchi tavsiyasi, yozgi sharoit hisobga olingan</td><td>1</td></tr>
+    <tr><td>Oylik/yillik energiya va xarajat (namuna tarif belgilangan), Python hisobi ilova qilingan</td><td>1</td></tr>
+    <tr><td>Xulosa va asoslash: nega aynan shu yechim</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>TDP ≠ iste’mol</b>Haqiqiy cho‘qqi — PL2 (Intel) yoki PPT (AMD); GPU uchun TGP va qisqa sakrashlar.</div>
+    <div><b>Quvvat zanjiri</b>Rozetka → blok (η) → komponentlar. P<sub>rozetka</sub> = P<sub>DC</sub> / η.</div>
+    <div><b>Energiya va so‘m</b>kVt·soat = W × soat / 1000; xarajat = kVt·soat × tarif (namuna qiymatni belgilang).</div>
+    <div><b>Harorat modeli</b>T ≈ T<sub>havo</sub> + P × Rθ — kuler, havo oqimi va xona harorati birga ta’sir qiladi.</div>
+    <div><b>Zaxira</b>TjMax − T<sub>maks</sub>: 10 °C dan kam bo‘lsa, yozda throttling kutiladi.</div>
+    <div><b>Ikki xil throttling</b>Issiqlik (thermal) va quvvat chegarasi (power limit) — HWiNFO’da alohida.</div>
+    <div><b>Keyingi qadam</b>21-amaliyotda bularning barchasini birlashtirib, to‘liq multimedia ish stansiyasini tanlaymiz.</div>
+  </div>
+</section>

@@ -1,0 +1,457 @@
+<!--meta
+{
+  "lead": "Bir xil Blender sahnasi protsessorda 9 daqiqa, videokartada esa 48 soniyada render bo‘ladi. Lekin 7-Zip arxivini GPU umuman tezlashtirmaydi, kichik massivni esa hatto sekinlashtiradi. Bugun «GPU tezroq» degan gapni raqamlar bilan tekshiramiz: nazariy FLOPS ni hisoblaymiz, benchmark stendida o‘lchaymiz, tezlanish, Amdal qonuni va roofline modeli bilan natijani tahlil qilamiz.",
+  "goals": [
+    "CPU va GPU ning nazariy hisoblash unumdorligini (GFLOPS/TFLOPS) texnik parametrlardan hisoblay olasiz",
+    "benchmark natijalaridan tezlanish, samaradorlik va geometrik o‘rtachani hisoblay olasiz",
+    "Amdal qonuni va ma’lumot ko‘chirish xarajati orqali real tezlanish nima uchun nazariydan kam ekanini tushuntira olasiz",
+    "roofline modeli yordamida vazifa hisob yoki xotira bilan cheklanganini aniqlay olasiz",
+    "o‘z kompyuteringizda Blender Benchmark va Geekbench bilan CPU va GPU ni to‘g‘ri taqqoslab, hisobot tayyorlay olasiz"
+  ],
+  "z": "Raqam bilan isbotla",
+  "pyto": "Amaliyot qoidasi: har bir o‘lchovda <b>uchta savol</b> bering — qaysi vazifa, qaysi aniqlik (FP32/FP16), ma’lumot ko‘chirish hisobga olinganmi? Stenddagi natijalarni pastdagi Python topshiriqlarida ishlatamiz, shuning uchun ularni saqlab qo‘ying :ik-saqlash:"
+}
+-->
+<div class="hook"><b class="q">GPU da 3072 ta yadro, CPU da 8 ta. Demak, GPU 384 marta tezmi?</b><p>Agar shunday bo‘lganida, hamma dasturlar allaqachon faqat videokartada ishlardi. Haqiqatda GPU yadrosi CPU yadrosidan ancha sodda va sekin, ular faqat <b>hammasi bir xil ishni</b> qilganda kuchli. Bundan tashqari ma’lumotni videokartaga olib borish ham vaqt talab qiladi. Bugun ikki qurilmani adolatli «ringga» chiqaramiz va kim, qayerda, necha marta yutishini o‘zimiz o‘lchaymiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Tezlanish (speedup)","d":"S = T(eski) / T(yangi). Masalan, CPU 560 s, GPU 48 s bo‘lsa, S = 11,7 marta."},
+   {"t":"Samaradorlik (efficiency)","d":"E = S / N — N ta yadro yoki qurilma qanchalik «halol» ishlatilgani. Ideal holda 100%."},
+   {"t":"Nazariy FLOPS","d":"Yadrolar × chastota × bir taktdagi suzuvchi nuqtali amallar. Real dastur bunga hech qachon to‘liq yetmaydi."},
+   {"t":"FMA (fused multiply–add)","d":"a × b + c ni bitta buyruqda bajarish — 2 ta amal hisoblanadi. Shu sababli GPU FLOPS formulasida «× 2» bor."},
+   {"t":"Amdal qonuni","d":"S = 1 / ((1 − p) + p / N): dasturning parallel bo‘lmagan qismi (1 − p) tezlanishning yuqori chegarasini belgilaydi."},
+   {"t":"Arifmetik intensivlik","d":"Bir bayt ma’lumotga to‘g‘ri keladigan amallar soni (FLOP/bayt). Past bo‘lsa — vazifa xotira tezligiga tiqiladi."},
+   {"t":"Roofline modeli","d":"Erishiladigan unumdorlik = min(Peak FLOPS, AI × xotira o‘tkazuvchanligi). Vazifa «tom» ostidami yoki «qiyalik»dami — shuni ko‘rsatadi."},
+   {"t":"Isitish o‘tishi (warm-up)","d":"Benchmarkdagi birinchi, hisobga olinmaydigan ishga tushirish: drayver, kesh va chastota barqarorlashadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">16.1-jadval. Amaliyotda kerak bo‘ladigan formulalar</div>
+  <table><thead><tr><th>Kattalik</th><th>Formula</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>CPU nazariy unumdorligi</td><td>yadrolar × GHz × FLOP/takt</td><td>8 × 4,5 × 32 = 1152 GFLOPS (FP32, AVX2: 2 ta FMA × 8 son × 2)</td></tr>
+    <tr><td>GPU nazariy unumdorligi</td><td>sheyder yadrolar × GHz × 2</td><td>3072 × 2,46 × 2 ≈ 15 100 GFLOPS ≈ 15,1 TFLOPS</td></tr>
+    <tr><td>Tezlanish</td><td>S = T<sub>CPU</sub> / T<sub>GPU</sub></td><td>560 / 48 ≈ 11,7</td></tr>
+    <tr><td>Amdal qonuni</td><td>S = 1 / ((1 − p) + p / N)</td><td>p = 0,95, N = 1000 → S ≈ 19,6 (chegara 20)</td></tr>
+    <tr><td>GPU ga topshirish vaqti</td><td>T = T<sub>H→D</sub> + T<sub>yadro</sub> + T<sub>D→H</sub></td><td>192 MB / 25 GB/s ≈ 7,7 ms ko‘chirish</td></tr>
+    <tr><td>Roofline</td><td>P = min(P<sub>peak</sub>, AI × BW)</td><td>AI = 0,25, BW = 272 GB/s → 68 GFLOPS (xotira chegarasi)</td></tr>
+    <tr><td>Unumdorlik / vatt</td><td>ball / W yoki FLOPS / W</td><td>Bir xil ishni kam energiya bilan bajargan qurilma «yashil»roq</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"GPU ning nazariy FLOPS i CPU nikidan 10 barobar katta bo‘lsa, har qanday dastur GPU da 10 barobar tez ishlaydi.","a":false,"e":"Faqat yaxshi parallellanadigan, hisob bilan cheklangan vazifalarda shunga yaqinlashadi."},
+   {"s":"FMA buyrug‘i ikkita suzuvchi nuqtali amal sifatida hisoblanadi.","a":true,"e":"Ko‘paytirish + qo‘shish."},
+   {"s":"Amdal qonuniga ko‘ra, dasturning 10% qismi ketma-ket bo‘lsa, tezlanish 10 dan oshmaydi.","a":true,"e":"Chegara 1 / (1 − p) = 1 / 0,1 = 10."},
+   {"s":"Benchmarkni bir marta o‘tkazish yetarli.","a":false,"e":"Kamida 3 marta (isitish o‘tishidan keyin) va mediana olinadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="CPU va GPU taqqoslash" data-sub="16-amaliy">
+  <h2>CPU va GPU hisoblash unumdorligini taqqoslash</h2>
+  <p class="lead-p">Ish uch qismdan iborat: (1) texnik parametrlardan nazariy unumdorlikni hisoblash, (2) benchmark stendida turli vazifalarni o‘lchash, (3) natijalarni tahlil qilish. Haqiqiy dasturlar (Blender, Geekbench) brauzerda ishlamaydi, shuning uchun ularning ishlashini realistik ma’lumotlar bilan takrorlovchi stenddan foydalanamiz; uyda esa xuddi shu ishni o‘z kompyuteringizda bajarasiz.</p>
+
+  <h3>Namunaviy topshiriq 1. Nazariy unumdorlikni hisoblash</h3>
+  <p><b>Shart:</b> stenddagi kompyuter: 8 yadroli protsessor, barqaror chastota 4,5 GHz, har yadro bir taktda 32 ta FP32 amal bajaradi; videokartada 3072 ta CUDA yadro, chastota 2,46 GHz. Qaysi biri nazariy jihatdan kuchliroq va necha marta?</p>
+  <ol class="steps">
+    <li><div class="st-title">CPU uchun FLOP/takt ni aniqlang</div><p>AVX2: bitta 256 bitli registrda 8 ta FP32 son; yadroda 2 ta FMA bloki; FMA = 2 amal → 8 × 2 × 2 = <b>32 FLOP/takt</b>.</p></li>
+    <li><div class="st-title">CPU GFLOPS</div><p>8 × 4,5 × 32 = <b>1152 GFLOPS</b> ≈ 1,15 TFLOPS.</p></li>
+    <li><div class="st-title">GPU TFLOPS</div><p>Har CUDA yadro taktda 1 ta FMA = 2 amal: 3072 × 2,46 × 2 = 15 114 GFLOPS ≈ <b>15,1 TFLOPS</b>.</p></li>
+    <li><div class="st-title">Nisbat va xulosa</div><p>15 114 / 1152 ≈ <b>13,1 marta</b>. Bu — <i>yuqori chegara</i>. Real vazifada farq ko‘chirish, parallellik va xotira tufayli kichikroq (yoki teskari!) bo‘ladi.</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq 2. Benchmark stendi</h3>
+  <p>Stendda ikki xil kompyuter bor: <b>A</b> — ish stoli (8 yadroli CPU + diskret GPU, PCIe orqali ulangan) va <b>B</b> — noutbuk (4 yadroli CPU + o‘rnatilgan iGPU, umumiy xotira). Vazifani tanlab, «Ishga tushirish»ni bosing. Natijalar jadvalga yoziladi; pastdagi «matn ko‘rinishi»dan 6-topshiriqda foydalanasiz. Kamida 5 ta vazifani ikkala stendda sinang.</p>
+  <div class="card" id="a16-bench">
+    <style>
+      #a16-bench .a16-top{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      #a16-bench select{width:100%;padding:7px;border-radius:9px;background:var(--surface);color:var(--text);border:1px solid var(--line-2);font:600 .95rem var(--f-body)}
+      #a16-bench label{font-size:.85rem;color:var(--text-2)}
+      #a16-bench .a16-run{margin-top:10px;display:grid;gap:8px}
+      #a16-bench .a16-ln{display:grid;grid-template-columns:70px 1fr 120px;gap:8px;align-items:center;font-family:var(--f-mono);font-size:.9rem}
+      #a16-bench .a16-tr{height:18px;border-radius:9px;background:var(--surface-2);overflow:hidden;position:relative}
+      #a16-bench .a16-tr i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent-2)}
+      #a16-bench .a16-tr i.g{background:var(--accent)}
+      #a16-bench .a16-tr b{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(251,113,133,.55)}
+      #a16-bench .a16-msg{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--surface-2);font-size:.95rem}
+      #a16-bench table{width:100%;font-size:.88rem}
+      #a16-bench textarea{width:100%;min-height:90px;font-family:var(--f-mono);font-size:.85rem;background:var(--code-bg);color:#E6F6FF;border-radius:10px;border:1px solid var(--line-2);padding:8px}
+      @media (max-width:640px){#a16-bench .a16-top{grid-template-columns:1fr}}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: Hisoblash stendi (ma’lumotlar — taxminiy, haqiqiy tizimlar tartibida)</h4>
+    <div class="a16-top">
+      <div><label>Stend</label><select class="a16-sys"><option value="A">A: 8 yadro CPU 4,5 GHz + diskret GPU 3072 yadro (PCIe 4.0)</option><option value="B">B: 4 yadro CPU 4,2 GHz + iGPU 768 yadro (umumiy xotira)</option></select></div>
+      <div><label>Vazifa</label><select class="a16-task"></select></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary a16-go" type="button">▶ Ishga tushirish</button><button class="btn sm a16-clr" type="button">Jadvalni tozalash</button></div>
+    <div class="a16-run">
+      <div class="a16-ln"><span>CPU</span><div class="a16-tr"><i class="c"></i></div><span class="a16-tc">–</span></div>
+      <div class="a16-ln"><span>GPU</span><div class="a16-tr"><b></b><i class="g"></i></div><span class="a16-tg">–</span></div>
+    </div>
+    <p style="margin:.3em 0 0;font-size:.82rem;color:var(--text-2)">GPU chizig‘idagi qizil qism — ma’lumotni videokartaga ko‘chirish va natijani qaytarish vaqti.</p>
+    <div class="a16-msg">Vazifani tanlang.</div>
+    <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Stend</th><th>Vazifa</th><th>CPU, s</th><th>GPU, s</th><th>Tezlanish</th></tr></thead><tbody class="a16-tb"></tbody></table></div>
+    <label>Matn ko‘rinishi (nom cpu_s gpu_s) — 6-topshiriq uchun nusxalang:</label>
+    <textarea class="a16-txt" readonly></textarea>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a16-bench'); if(!w) return;
+    var K=[
+      {id:'SGEMM',n:'Matritsa ko‘paytmasi 4096×4096 (FP32)',A:[0.180,0.012,0.008],B:[0.450,0.090,0],e:'Klassik «GPU uchun yaratilgan» vazifa: 137 mlrd amal, hammasi mustaqil.'},
+      {id:'Blur4K',n:'4K kadrni Gauss xiralashtirish',A:[0.045,0.0012,0.0010],B:[0.110,0.0060,0],e:'Har piksel alohida — ideal parallellik; diskret GPU da ko‘chirish yadrodan uzoqroq!'},
+      {id:'Blender',n:'Blender Cycles render (sahna)',A:[560,47.5,0.5],B:[1380,420,0],e:'Nur kuzatish (ray tracing) — millionlab mustaqil nurlar; GPU RT yadrolari yordam beradi.'},
+      {id:'Sort100M',n:'100 mln butun sonni saralash',A:[1.10,0.060,0.032],B:[2.60,0.60,0],e:'Radix-saralash GPU da tez, ammo 400 MB ni ikki tomonga ko‘chirish 32 ms oladi.'},
+      {id:'ZIP2GB',n:'2 GB faylni ZIP ga siqish',A:[38,null,0],B:[95,null,0],e:'Siqish algoritmi ketma-ket bog‘liqliklarga to‘la — GPU versiyasi amalda yo‘q.'},
+      {id:'Sum10K',n:'10 ming sonni yig‘ish',A:[0.000004,0.000012,0.000040],B:[0.000006,0.000015,0],e:'Ish juda kichik: yadroni ishga tushirish va ko‘chirish xarajati hisobning o‘zidan 10 barobar katta.'}
+    ];
+    var ts=w.querySelector('.a16-task'), sy=w.querySelector('.a16-sys'), rows=[], busy=false, seen={};
+    K.forEach(function(k,i){ var o=document.createElement('option'); o.value=i; o.textContent=k.n; ts.appendChild(o); });
+    function f(s){ if(s===null) return 'yo‘q'; if(s<0.001) return (s*1e6).toFixed(0)+' µs'; if(s<1) return (s*1000).toFixed(1)+' ms'; return s.toFixed(1)+' s'; }
+    function tbl(){
+      w.querySelector('.a16-tb').innerHTML=rows.map(function(r){ return '<tr><td>'+r.s+'</td><td>'+r.n+'</td><td>'+r.c+'</td><td>'+(r.g===null?'—':r.g)+'</td><td>'+(r.g===null?'faqat CPU':(r.c/r.g).toFixed(2)+'×')+'</td></tr>'; }).join('');
+      w.querySelector('.a16-txt').value=rows.map(function(r){ return r.s+'_'+r.id+' '+r.c+' '+(r.g===null?'-':r.g); }).join('\n');
+    }
+    w.querySelector('.a16-go').addEventListener('click',function(){
+      if(busy) return; busy=true;
+      var k=K[+ts.value], s=sy.value, d=k[s], tc=d[0], tg=d[1]===null?null:d[1]+d[2];
+      var ic=w.querySelector('i.c'), ig=w.querySelector('i.g'), ib=w.querySelector('.a16-tr b');
+      [ic,ig,ib].forEach(function(x){ x.style.transition='none'; x.style.width='0'; });
+      w.querySelector('.a16-tc').textContent='…'; w.querySelector('.a16-tg').textContent='…';
+      var mx=Math.max(tc,tg||0), D=2200;
+      setTimeout(function(){
+        var dc=Math.max(250,D*tc/mx);
+        ic.style.transition='width '+dc+'ms linear'; ic.style.width='100%';
+        if(tg!==null){ var dg=Math.max(250,D*tg/mx), fr=d[2]/tg*100;
+          ib.style.transition='width '+(dg*fr/100)+'ms linear'; ib.style.width=fr+'%';
+          ig.style.transition='width '+dg+'ms linear'; ig.style.left='0'; ig.style.width='100%'; ig.style.opacity='.85';
+          setTimeout(function(){ w.querySelector('.a16-tg').textContent=f(tg); },dg); }
+        else { w.querySelector('.a16-tg').textContent='qo‘llanmaydi'; }
+        setTimeout(function(){ w.querySelector('.a16-tc').textContent=f(tc); },dc);
+        setTimeout(function(){
+          busy=false;
+          var m=w.querySelector('.a16-msg');
+          if(tg===null) m.innerHTML=':ik-info: '+k.e;
+          else { var S=tc/tg; m.innerHTML=(S>=1?':ik-ok: GPU <b>'+S.toFixed(1)+' marta</b> tez. ':':ik-ogoh: CPU <b>'+(1/S).toFixed(1)+' marta</b> tez! ')+k.e+(d[2]>0?' Ko‘chirish ulushi: '+(d[2]/tg*100).toFixed(0)+'%.':' Umumiy xotira — ko‘chirish yo‘q.'); }
+          var c=+tc.toPrecision(3), g=tg===null?null:+tg.toPrecision(3);
+          rows=rows.filter(function(r){ return !(r.s===s&&r.id===k.id); }); rows.push({s:s,id:k.id,n:k.n,c:c,g:g}); tbl();
+          seen[s+k.id]=1; if(Object.keys(seen).length>=5 && window.KG && window.KG.setScore) window.KG.setScore('a16-bench',1,1,'Benchmark stendi');
+        },D+150);
+      },30);
+    });
+    w.querySelector('.a16-clr').addEventListener('click',function(){ rows=[]; tbl(); });
+  })();
+  </script>
+
+  <div class="w-trials" data-title="Stendda bashorat qiling, keyin o‘lchang"><script type="application/json">
+  [{"t":"Kichik vazifa","task":"<p>Stend A, «10 ming sonni yig‘ish».</p>","predict":{"q":"Kim yutadi?","o":["CPU","GPU","Teng","GPU 100 marta tez"],"a":0},"result":"CPU ≈ 4 µs, GPU ≈ 52 µs","why":"Hisob juda kichik, GPU ga ma’lumot olib borish va yadroni ishga tushirish (o‘nlab mikrosekund) hisobdan qimmat.","more":"Xuddi shuni B stendida sinang: iGPU da ko‘chirish yo‘q, lekin baribir yadroni ishga tushirish narxi bor."},
+   {"t":"Xiralashtirish: yadro va ko‘chirish","task":"<p>Stend A, «4K kadrni Gauss xiralashtirish».</p>","predict":{"q":"GPU umumiy vaqtining qancha qismi ko‘chirishga ketadi?","o":["Taxminan yarmi","1% dan kam","Hammasi","Ko‘chirish yo‘q"],"a":0},"result":"1,0 ms ko‘chirish + 1,2 ms hisob","why":"Filtr juda yengil — 12 MB kadrni PCIe orqali tashish hisob bilan teng. Shu sabab montaj dasturlari bir nechta effektni GPU da ketma-ket qo‘llaydi va kadrni qaytarmaydi.","more":"B stendida ko‘chirish yo‘q — iGPU sekinroq bo‘lsa ham farq kichrayadi."},
+   {"t":"ZIP siqish","task":"<p>Istalgan stend, «2 GB faylni ZIP ga siqish».</p>","predict":{"q":"GPU qanday natija beradi?","o":["Qo‘llanmaydi — vazifa CPU da qoladi","10 marta tez","2 marta tez","Ozgina sekin"],"a":0},"result":"GPU versiyasi yo‘q","why":"Siqish algoritmi (LZ77 + Huffman) har bir qadamda oldingi ma’lumotga qaraydi — ketma-ket bog‘liqlik. Yadrolar soni emas, bitta yadro tezligi va kesh muhim.","more":"7-Zip ichki benchmarki aynan CPU ni (va xotira kechikishini) baholaydi."},
+   {"t":"Blender: diskret va o‘rnatilgan GPU","task":"<p>Blender vazifasini A va B stendlarida ishga tushiring.</p>","predict":{"q":"B stendida (iGPU) GPU tezlanishi A dagiga nisbatan qanday?","o":["Ancha kichik (≈ 3×)","Kattaroq (≈ 20×)","Bir xil","iGPU da render bo‘lmaydi"],"a":0},"result":"A: ≈ 11,7×, B: ≈ 3,3×","why":"iGPU da yadrolar 4 barobar kam, umumiy xotira esa GDDR6 dan sekinroq. Ammo B da ham GPU CPU dan tez — render juda yaxshi parallellanadi.","more":"Natijalarni jadvaldan ko‘chirib oling — 6-topshiriqda kerak bo‘ladi."}]
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Vektorlashtirish: sof Python va numpy</h3>
+  <p>CPU ning o‘zi ham «kichik GPU» bo‘la oladi — SIMD buyruqlari va ko‘p oqimli kutubxonalar orqali. Quyidagi kod 100×100 matritsalarni ikki usulda ko‘paytiradi: sof Python sikllari (bitta oqim, har amal alohida) va numpy (ichida optimallashtirilgan BLAS — SIMD va keshga mos bloklar). Natija bir xil, vaqt esa yuzlab barobar farq qiladi. GPU (masalan, CuPy yoki PyTorch CUDA) bu farqni yana bir pog‘ona oshiradi.</p>
+  <div class="w-py" data-tez data-title="Sof Python va numpy: matritsa ko‘paytmasi" data-desc="Ishga tushiring (numpy birinchi marta yuklanishi bir necha soniya). n ni 60 yoki 150 ga o‘zgartirib, vaqt qanday o‘sishini kuzating: sikl uchun n³.">
+  <script type="text/plain" class="kod">
+import time
+import numpy as np
+
+n = 100
+A = np.random.rand(n, n)
+B = np.random.rand(n, n)
+Al, Bl = A.tolist(), B.tolist()
+
+t0 = time.perf_counter()
+C = [[0.0] * n for _ in range(n)]
+for i in range(n):
+    Ai, Ci = Al[i], C[i]
+    for k in range(n):
+        a = Ai[k]
+        Bk = Bl[k]
+        for j in range(n):
+            Ci[j] += a * Bk[j]
+t_py = time.perf_counter() - t0
+
+t0 = time.perf_counter()
+for _ in range(100):
+    D = A @ B
+t_np = (time.perf_counter() - t0) / 100
+
+amal = 2 * n ** 3
+print(f"Sof Python: {t_py*1000:9.2f} ms  ~ {amal / t_py / 1e9:.3f} GFLOPS")
+print(f"numpy:      {t_np*1000:9.3f} ms  ~ {amal / t_np / 1e9:.2f} GFLOPS")
+print(f"Tezlanish: {t_py / t_np:.0f} marta")
+print("Natijalar bir xilmi?", np.allclose(np.array(C), D))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 4. O‘z kompyuteringizda bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Tayyorgarlik</div><p>Noutbukni zaryadga ulang, Windows quvvat rejimini «Eng yuqori unumdorlik»ga qo‘ying, brauzer va fon dasturlarini yoping. Videokarta drayveri yangi ekanini tekshiring. Xona haroratini yozib qo‘ying.</p></li>
+    <li><div class="st-title">Parametrlarni yig‘ing</div><p>CPU-Z (yadrolar, oqimlar, chastota, buyruqlar to‘plami: AVX2/AVX-512) va GPU-Z yoki Vazifalar menejeri (GPU modeli, xotira) orqali. 1-topshiriqdagidek nazariy GFLOPS ni hisoblang.</p></li>
+    <li><div class="st-title">Blender Benchmark</div><p>blender.org dan Blender Benchmark Launcher ni o‘rnating. Bir xil sahnalarni avval <b>CPU</b> da, so‘ng <b>GPU</b> da (CUDA/OptiX, HIP yoki oneAPI) ishga tushiring. Natija — «samples per minute» (daqiqadagi namunalar soni): qancha katta bo‘lsa, shuncha yaxshi.</p></li>
+    <li><div class="st-title">Geekbench 6</div><p>CPU testi (Single-Core va Multi-Core) va GPU Compute testi (OpenCL va Vulkan). Ballarni jadvalga yozing.</p></li>
+    <li><div class="st-title">Kuzatish</div><p>Testlar paytida Vazifalar menejeri → Unumdorlik: CPU yuklamasi, GPU «3D»/«Compute» grafiklari, harorat (HWiNFO). Skrinshot oling.</p></li>
+    <li><div class="st-title">Takrorlash va tahlil</div><p>Har bir testni 3 marta o‘tkazib, mediana oling. Tezlanishni (GPU / CPU), unumdorlik/vattni hisoblang va nazariy nisbat bilan taqqoslang.</p></li>
+  </ol>
+  <div class="callout warn"><span class="ct">Adolatli taqqoslash</span><p>Ballarni turli birliklarda taqqoslamang: Blender’da «samples/min» (katta — yaxshi), vaqt o‘lchovida esa sekund (kichik — yaxshi). Tezlanish: <code>S = ball(GPU) / ball(CPU)</code> yoki <code>S = T(CPU) / T(GPU)</code>.</p></div>
+
+  <h3>Hisobot tarkibi</h3>
+  <ul class="checklist">
+    <li data-pts="1">Tizim parametrlari jadvali (CPU, GPU, xotira, drayver versiyasi, xona harorati)</li>
+    <li data-pts="2">CPU va GPU nazariy GFLOPS hisobi (formulalar bilan)</li>
+    <li data-pts="2">Blender Benchmark: CPU va GPU natijalari (3 tadan o‘lchov, mediana)</li>
+    <li data-pts="1">Geekbench 6: CPU va GPU Compute ballari</li>
+    <li data-pts="2">Tezlanish, unumdorlik/vatt va nazariy nisbat bilan taqqoslash</li>
+    <li data-pts="1">Vazifalar menejeri/HWiNFO skrinshotlari (yuklama va harorat)</li>
+    <li data-pts="1">Xulosa: qaysi vazifalar GPU ga, qaysilari CPU ga mos va nima uchun</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. <code>input()</code> ni taklif matnisiz yozing; chiqish formati shartdagidek bo‘lsin. Har birida :ik-tekshir: Tekshirish tugmasini bosing.</p>
+
+  <div class="w-py" data-title="1. CPU nazariy unumdorligi" data-desc="Kiriting: yadrolar soni, chastota (GHz), bir yadroning FLOP/takt qiymati. Chiqish: «CPU: X GFLOPS» (1 xona aniqlik)." data-stdin="8\n4.5\n32">
+  <script type="text/plain" class="kod">
+yadro = int(input())
+ghz = float(input())
+flop_takt = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"8\n4.5\n32","out":"CPU: 1152.0 GFLOPS"},{"in":"16\n3.8\n32","out":"CPU: 1945.6 GFLOPS"},{"in":"4\n3.0\n16","out":"CPU: 192.0 GFLOPS"},{"in":"24\n2.9\n64","out":"CPU: 4454.4 GFLOPS","nom":"AVX-512"}]</script>
+  <script type="text/plain" class="yechim">
+yadro = int(input())
+ghz = float(input())
+flop_takt = int(input())
+print(f"CPU: {yadro * ghz * flop_takt:.1f} GFLOPS")
+  </script></div>
+
+  <div class="w-py" data-title="2. GPU TFLOPS va nazariy ustunlik" data-desc="Kiriting: GPU sheyder yadrolari soni, chastota (GHz), CPU ning GFLOPS qiymati. GPU har yadroda taktda 2 amal bajaradi. Chiqish: «GPU: X TFLOPS» (2 xona) va «Nazariy ustunlik: Y marta» (1 xona)." data-stdin="3072\n2.46\n1152">
+  <script type="text/plain" class="kod">
+yadro = int(input())
+ghz = float(input())
+cpu_gflops = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3072\n2.46\n1152","out":"GPU: 15.11 TFLOPS\nNazariy ustunlik: 13.1 marta"},{"in":"5888\n2.475\n1945.6","out":"GPU: 29.15 TFLOPS\nNazariy ustunlik: 15.0 marta"},{"in":"768\n2.0\n537.6","out":"GPU: 3.07 TFLOPS\nNazariy ustunlik: 5.7 marta","nom":"iGPU"}]</script>
+  <script type="text/plain" class="yechim">
+yadro = int(input())
+ghz = float(input())
+cpu_gflops = float(input())
+gpu_gflops = yadro * ghz * 2
+print(f"GPU: {gpu_gflops / 1000:.2f} TFLOPS")
+print(f"Nazariy ustunlik: {gpu_gflops / cpu_gflops:.1f} marta")
+  </script></div>
+
+  <div class="w-py" data-title="3. Tezlanish va g‘olib" data-desc="Kiriting: CPU vaqti va GPU vaqti (sekund). Chiqish: «Tezlanish: X» (2 xona, CPU/GPU) va «GPU tezroq», «CPU tezroq» yoki «Teng»." data-stdin="560\n48">
+  <script type="text/plain" class="kod">
+t_cpu = float(input())
+t_gpu = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"560\n48","out":"Tezlanish: 11.67\nGPU tezroq"},{"in":"0.004\n0.052","out":"Tezlanish: 0.08\nCPU tezroq","nom":"kichik vazifa"},{"in":"12\n12","out":"Tezlanish: 1.00\nTeng"}]</script>
+  <script type="text/plain" class="yechim">
+t_cpu = float(input())
+t_gpu = float(input())
+s = t_cpu / t_gpu
+print(f"Tezlanish: {s:.2f}")
+if t_gpu < t_cpu:
+    print("GPU tezroq")
+elif t_cpu < t_gpu:
+    print("CPU tezroq")
+else:
+    print("Teng")
+  </script></div>
+
+  <div class="w-py" data-title="4. Amdal qonuni" data-desc="Kiriting: parallel qism foizi p (masalan, 95) va protsessorlar soni N. Chiqish: «Tezlanish: X» (2 xona) va «Chegara: Y» (2 xona; N cheksiz bo‘lganda; p = 100 bo‘lsa «Chegara: cheksiz»)." data-stdin="95\n1000">
+  <script type="text/plain" class="kod">
+p = float(input()) / 100
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"95\n1000","out":"Tezlanish: 19.63\nChegara: 20.00"},{"in":"50\n8","out":"Tezlanish: 1.78\nChegara: 2.00"},{"in":"99\n3072","out":"Tezlanish: 96.88\nChegara: 100.00"},{"in":"100\n16","out":"Tezlanish: 16.00\nChegara: cheksiz","nom":"to‘liq parallel"}]</script>
+  <script type="text/plain" class="yechim">
+p = float(input()) / 100
+n = int(input())
+s = 1 / ((1 - p) + p / n)
+print(f"Tezlanish: {s:.2f}")
+if p >= 1:
+    print("Chegara: cheksiz")
+else:
+    print(f"Chegara: {1 / (1 - p):.2f}")
+  </script></div>
+
+  <div class="w-py" data-title="5. GPU ga topshirish arziydimi?" data-desc="Kiriting: ma’lumot hajmi (MB, ikki tomonga ham shuncha ko‘chadi), PCIe tezligi (GB/s), CPU vaqti (ms), GPU yadro vaqti (ms). 1 GB = 1000 MB. Chiqish: «Ko‘chirish: X ms» (2 xona, ikki tomon jami), «GPU jami: Y ms» (2 xona) va «Qaror: GPU» yoki «Qaror: CPU» (teng bo‘lsa CPU)." data-stdin="12.4\n25\n45\n1.2">
+  <script type="text/plain" class="kod">
+hajm = float(input())
+pcie = float(input())
+t_cpu = float(input())
+t_yadro = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"12.4\n25\n45\n1.2","out":"Ko‘chirish: 0.99 ms\nGPU jami: 2.19 ms\nQaror: GPU"},{"in":"400\n12\n80\n10","out":"Ko‘chirish: 66.67 ms\nGPU jami: 76.67 ms\nQaror: GPU","nom":"PCIe 3.0, chegarada"},{"in":"400\n12\n70\n10","out":"Ko‘chirish: 66.67 ms\nGPU jami: 76.67 ms\nQaror: CPU","nom":"ko‘chirish qimmat"},{"in":"0.04\n25\n0.004\n0.01","out":"Ko‘chirish: 0.00 ms\nGPU jami: 0.01 ms\nQaror: CPU","nom":"juda kichik"}]</script>
+  <script type="text/plain" class="yechim">
+hajm = float(input())
+pcie = float(input())
+t_cpu = float(input())
+t_yadro = float(input())
+kochir = 2 * hajm / (pcie * 1000) * 1000
+jami = kochir + t_yadro
+print(f"Ko‘chirish: {kochir:.2f} ms")
+print(f"GPU jami: {jami:.2f} ms")
+print("Qaror: GPU" if jami < t_cpu else "Qaror: CPU")
+  </script></div>
+
+  <div class="w-py" data-title="6. Stend natijalari tahlili" data-desc="Birinchi qatorda n, keyin n qator: «nom cpu_s gpu_s» (GPU qo‘llanmasa gpu_s o‘rnida «-»). Har qator uchun: «nom: GPU X.XXx» (GPU tezroq yoki teng), «nom: CPU X.XXx» (CPU tezroq, X = gpu/cpu) yoki «nom: faqat CPU». Oxirida GPU mavjud vazifalar bo‘yicha tezlanishlar (cpu/gpu) ning geometrik o‘rtachasi: «Geometrik o‘rtacha: X.XX». Stenddagi matn ko‘rinishini ham kiritib ko‘ring." data-stdin="4\nA_SGEMM 0.18 0.02\nA_Blender 560 48\nA_ZIP2GB 38 -\nA_Sum10K 0.000004 0.000052">
+  <script type="text/plain" class="kod">
+import math
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nA_SGEMM 0.18 0.02\nA_Blender 560 48\nA_ZIP2GB 38 -\nA_Sum10K 0.000004 0.000052","out":"A_SGEMM: GPU 9.00x\nA_Blender: GPU 11.67x\nA_ZIP2GB: faqat CPU\nA_Sum10K: CPU 13.00x\nGeometrik o‘rtacha: 2.01"},{"in":"2\nB_SGEMM 0.45 0.09\nB_Blender 1380 420","out":"B_SGEMM: GPU 5.00x\nB_Blender: GPU 3.29x\nGeometrik o‘rtacha: 4.05"},{"in":"1\nX 5 5","out":"X: GPU 1.00x\nGeometrik o‘rtacha: 1.00","nom":"teng"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+n = int(input())
+s_list = []
+for _ in range(n):
+    nom, c, g = input().split()
+    c = float(c)
+    if g == "-":
+        print(f"{nom}: faqat CPU")
+        continue
+    g = float(g)
+    s = c / g
+    s_list.append(s)
+    if s >= 1:
+        print(f"{nom}: GPU {s:.2f}x")
+    else:
+        print(f"{nom}: CPU {g / c:.2f}x")
+if s_list:
+    gm = math.exp(sum(math.log(x) for x in s_list) / len(s_list))
+    print(f"Geometrik o‘rtacha: {gm:.2f}")
+  </script></div>
+
+  <div class="w-py" data-title="7. Roofline: hisobmi yoki xotirami?" data-desc="Kiriting: qurilmaning peak unumdorligi (GFLOPS), xotira o‘tkazuvchanligi (GB/s), vazifaning arifmetik intensivligi (FLOP/bayt). Chiqish: «Erishiladigan: X GFLOPS» (1 xona) va «Xotira bilan cheklangan» yoki «Hisob bilan cheklangan» (AI × BW ≥ peak bo‘lsa hisob)." data-stdin="15100\n272\n0.25">
+  <script type="text/plain" class="kod">
+peak = float(input())
+bw = float(input())
+ai = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"15100\n272\n0.25","out":"Erishiladigan: 68.0 GFLOPS\nXotira bilan cheklangan","nom":"vektor qo‘shish (GPU)"},{"in":"15100\n272\n80","out":"Erishiladigan: 15100.0 GFLOPS\nHisob bilan cheklangan","nom":"katta SGEMM (GPU)"},{"in":"1152\n80\n2","out":"Erishiladigan: 160.0 GFLOPS\nXotira bilan cheklangan","nom":"filtr (CPU)"},{"in":"1152\n80\n14.4","out":"Erishiladigan: 1152.0 GFLOPS\nHisob bilan cheklangan","nom":"aynan burchak nuqtasi"}]</script>
+  <script type="text/plain" class="yechim">
+peak = float(input())
+bw = float(input())
+ai = float(input())
+xotira = ai * bw
+p = min(peak, xotira)
+print(f"Erishiladigan: {p:.1f} GFLOPS")
+print("Hisob bilan cheklangan" if xotira >= peak else "Xotira bilan cheklangan")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Faqat yadrolar sonini taqqoslash</td><td>«384 marta tez» kabi absurd xulosa</td><td>FLOPS = yadro × chastota × amal/takt; real vazifada o‘lchash</td></tr>
+    <tr><td>FP32 va FP16 (yoki INT8) natijalarini aralashtirish</td><td>GPU 2–4 barobar «kuchli» ko‘rinadi</td><td>Bir xil aniqlikdagi ko‘rsatkichlarni taqqoslang</td></tr>
+    <tr><td>GPU vaqtiga ko‘chirishni qo‘shmaslik</td><td>Tezlanish oshirib ko‘rsatiladi</td><td>T = H→D + yadro + D→H</td></tr>
+    <tr><td>Birinchi (isitish) o‘tishni hisobga olish</td><td>Drayver kompilyatsiyasi tufayli GPU sekin ko‘rinadi</td><td>Isitishdan keyin 3+ o‘lchov, mediana</td></tr>
+    <tr><td>Noutbuk batareyada</td><td>Chastota cheklanadi, natija past</td><td>Zaryadga ulang, unumdorlik rejimi</td></tr>
+    <tr><td>Arifmetik o‘rtacha tezlanish</td><td>Bitta katta qiymat natijani buzadi</td><td>Nisbatlar uchun geometrik o‘rtacha</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: benchmark hisoboti generatori</h3>
+    <p>Har bir vazifa uchun CPU va GPU da 3 tadan o‘lchov bor (isitishdan keyingi). Dastur har vazifa uchun mediana vaqtlarni, tezlanishni va <b>energiya</b>ni (E = P × t) hisoblab, energiya bo‘yicha qurilma tanlasin. <span class="xp">+50 XP</span></p>
+    <p><b>Kirish:</b> 1-qator — <code>P_cpu P_gpu</code> (W, butun); 2-qator — n; keyin n qator: <code>nom c1 c2 c3 g1 g2 g3</code> (sekund). <b>Chiqish</b> har vazifa uchun:<br><code>nom: CPU X s, GPU Y s, tezlanish Z.ZZx, energiya A J / B J -&gt; GPU</code><br>bu yerda X, Y — mediana (2 xona), A, B — energiya (1 xona); tanlov: energiyasi kam qurilma (teng bo‘lsa CPU). Oxirida: <code>Jami energiya tejaldi: T J</code> (1 xona) — har vazifada CPU energiyasidan tanlangan qurilma energiyasi ayirmasining yig‘indisi.</p>
+    <div class="w-py" data-title="Hisobot generatori" data-stdin="95 160\n3\nRender 560 562 558 48 47 49\nSort 1.10 1.12 1.08 0.09 0.10 0.09\nKichik 0.00040 0.00041 0.00040 0.0050 0.0052 0.0051" data-rows="16">
+    <script type="text/plain" class="kod">
+p_cpu, p_gpu = map(int, input().split())
+n = int(input())
+# mediana: saralangan 3 ta qiymatning o‘rtasi
+    </script>
+    <script type="application/json" class="testlar">[{"in":"95 160\n3\nRender 560 562 558 48 47 49\nSort 1.10 1.12 1.08 0.09 0.10 0.09\nKichik 0.00040 0.00041 0.00040 0.0050 0.0052 0.0051","out":"Render: CPU 560.00 s, GPU 48.00 s, tezlanish 11.67x, energiya 53200.0 J / 7680.0 J -> GPU\nSort: CPU 1.10 s, GPU 0.09 s, tezlanish 12.22x, energiya 104.5 J / 14.4 J -> GPU\nKichik: CPU 0.00 s, GPU 0.01 s, tezlanish 0.08x, energiya 0.0 J / 0.8 J -> CPU\nJami energiya tejaldi: 45610.1 J"},{"in":"100 200\n1\nFiltr 10 12 11 6 5 7","out":"Filtr: CPU 11.00 s, GPU 6.00 s, tezlanish 1.83x, energiya 1100.0 J / 1200.0 J -> CPU\nJami energiya tejaldi: 0.0 J","nom":"GPU tez, lekin ko‘p energiya"}]</script>
+    <script type="text/plain" class="yechim">
+p_cpu, p_gpu = map(int, input().split())
+n = int(input())
+tejaldi = 0.0
+for _ in range(n):
+    q = input().split()
+    nom = q[0]
+    c = sorted(map(float, q[1:4]))[1]
+    g = sorted(map(float, q[4:7]))[1]
+    ec = p_cpu * c
+    eg = p_gpu * g
+    tanlov = "GPU" if eg < ec else "CPU"
+    if tanlov == "GPU":
+        tejaldi += ec - eg
+    print(f"{nom}: CPU {c:.2f} s, GPU {g:.2f} s, tezlanish {c / g:.2f}x, energiya {ec:.1f} J / {eg:.1f} J -> {tanlov}")
+print(f"Jami energiya tejaldi: {tejaldi:.1f} J")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"12 yadroli CPU, 4,0 GHz, 32 FLOP/takt. Nazariy unumdorlik?","o":["1536 GFLOPS","384 GFLOPS","48 GFLOPS","15,36 TFLOPS"],"a":0,"e":"12 × 4 × 32 = 1536."},
+   {"q":"Dasturning 80% qismi parallel. 16 ta yadroda tezlanish taxminan qancha?","o":["4","16","12,8","5"],"a":0,"e":"1 / (0,2 + 0,8/16) = 1 / 0,25 = 4."},
+   {"q":"Qaysi vazifa GPU da eng kam foyda beradi?","o":["Fayllarni ZIP ga siqish","Matritsa ko‘paytmasi","Gauss filtri","Nur kuzatish bilan render"],"a":0,"e":"Siqish — ketma-ket bog‘liq algoritm."},
+   {"q":"Roofline modelida vazifa «qiyalik» qismida bo‘lsa, bu nimani bildiradi?","o":["Xotira o‘tkazuvchanligi bilan cheklangan","Hisob bilan cheklangan","Ko‘chirish yo‘q","Vazifa ketma-ket"],"a":0,"e":"P = AI × BW — xotira chegarasi."},
+   {"q":"Benchmark tezlanishlarini birlashtirish uchun qaysi o‘rtacha to‘g‘ri?","o":["Geometrik o‘rtacha","Arifmetik o‘rtacha","Maksimum","Eng birinchi natija"],"a":0,"e":"Nisbatlar uchun geometrik o‘rtacha ishlatiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>CPU va GPU ning nazariy FLOPS i qanday hisoblanadi?</summary><p>CPU: yadrolar × chastota × FLOP/takt (SIMD kengligi × FMA bloklar × 2). GPU: sheyder yadrolar × chastota × 2 (FMA).</p></details>
+    <details class="qa"><summary>Tezlanish va samaradorlik qanday aniqlanadi?</summary><p>S = T(eski)/T(yangi), E = S/N. Masalan, 8 yadroda 6 marta tezlanish — 75% samaradorlik.</p></details>
+    <details class="qa"><summary>Amdal qonuni nimani ko‘rsatadi?</summary><p>Dasturning ketma-ket qismi tezlanishni cheklaydi: S ≤ 1/(1 − p) har qancha protsessor bo‘lsa ham.</p></details>
+    <details class="qa"><summary>Nima uchun diskret GPU da kichik vazifalar sekin bo‘ladi?</summary><p>PCIe orqali ko‘chirish va yadroni ishga tushirish xarajati hisobdan katta bo‘lib qoladi.</p></details>
+    <details class="qa"><summary>Roofline modeli qanday ishlaydi?</summary><p>Erishiladigan unumdorlik = min(peak, AI × BW). AI past bo‘lsa — xotira bilan, yuqori bo‘lsa — hisob bilan cheklangan.</p></details>
+    <details class="qa"><summary>Blender Benchmark natijasi qanday birlikda va qanday taqqoslanadi?</summary><p>Daqiqadagi namunalar soni (samples per minute); katta — yaxshi. Tezlanish = GPU balli / CPU balli.</p></details>
+    <details class="qa"><summary>Benchmarkni to‘g‘ri o‘tkazish qoidalarini sanang.</summary><p>Zaryad va unumdorlik rejimi, fon dasturlarini yopish, isitish o‘tishi, 3+ o‘lchov va mediana, harorat va drayver versiyasini qayd etish.</p></details>
+    <details class="qa"><summary>Unumdorlik/vatt nima uchun muhim?</summary><p>Bir xil ishni kam energiya bilan bajarish — noutbuk batareyasi, elektr hisobi va issiqlik uchun hal qiluvchi. Tezroq qurilma har doim ham tejamkor emas.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«GPU va CPU arxitekturalarining qiyosiy tahlili»</b> (2 soat) va <b>«CUDA, OpenCL va GPU hisoblash platformalarining imkoniyatlari»</b> (2 soat). Variantingizdagi juftlik uchun nazariy unumdorlikni hisoblang, mavjud ochiq benchmark natijalari (Blender Open Data, Geekbench Browser) bilan taqqoslang va qaysi hisoblash platformasini (CUDA, OpenCL, HIP, oneAPI, Metal) qo‘llab-quvvatlashini jadvalda ko‘rsating.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Intel Core i5 (6 yadro) + NVIDIA GeForce RTX 3050",
+   "AMD Ryzen 5 (6 yadro) + AMD Radeon RX 6600",
+   "Intel Core i7 (8+ yadro) + NVIDIA GeForce RTX 4060",
+   "AMD Ryzen 7 (8 yadro) + NVIDIA GeForce RTX 4070",
+   "Intel Core i9 (24 yadro) + NVIDIA GeForce RTX 4080",
+   "AMD Ryzen 9 (16 yadro) + AMD Radeon RX 7900 XT",
+   "Intel Core Ultra noutbuk: CPU va o‘rnatilgan Arc grafika",
+   "AMD Ryzen APU noutbuk: CPU va o‘rnatilgan Radeon grafika",
+   "Apple M seriyali noutbuk: CPU va GPU (Metal)",
+   "Intel Core i5 + Intel Arc A750",
+   "Ofis kompyuteri: Intel Core i3 + o‘rnatilgan UHD Graphics",
+   "O‘z kompyuteringiz (yoki kompyuter sinfidagi PC)"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Nazariy GFLOPS to‘g‘ri hisoblangan (manbalar bilan)</td><td>2</td></tr>
+    <tr><td>Benchmark natijalari va tezlanish tahlili</td><td>1</td></tr>
+    <tr><td>Hisoblash platformalari (CUDA, OpenCL va b.) jadvali</td><td>1</td></tr>
+    <tr><td>Xulosa: qaysi vazifalar uchun qaysi qurilma</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Nazariy chegara</b>CPU: yadro × GHz × FLOP/takt; GPU: yadro × GHz × 2.</div>
+    <div><b>Real o‘lchov</b>Tezlanish real vazifada o‘lchanadi; ko‘chirish vaqti albatta qo‘shiladi.</div>
+    <div><b>Amdal</b>Ketma-ket qism tezlanishni cheklaydi: S ≤ 1/(1 − p).</div>
+    <div><b>Roofline</b>Past AI — xotira, yuqori AI — hisob chegarasi.</div>
+    <div><b>GPU uchun</b>Matritsa, filtr, render, saralash — katta va mustaqil ishlar.</div>
+    <div><b>CPU uchun</b>Siqish, mantiq, kichik vazifalar.</div>
+    <div><b>To‘g‘ri benchmark</b>Isitish, 3+ o‘lchov, mediana, geometrik o‘rtacha, energiya.</div>
+  </div>
+</section>

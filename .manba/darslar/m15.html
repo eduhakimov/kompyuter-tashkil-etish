@@ -1,0 +1,461 @@
+<!--meta
+{
+  "lead": "Telefoningiz qop-qorong‘i xonada ham tiniq surat oladi, videoqo‘ng‘iroqda orqangizdagi tartibsiz xonani xiralashtiradi, ovozingizdagi shovqinni o‘chiradi — va bularning hammasi batareyani deyarli sezdirmay bo‘ladi. Sababi — protsessor ichidagi yangi «mutaxassis»: <b>NPU</b>. Bu yakunlovchi ma’ruzada zamonaviy multimedia platformasining barcha ishchilarini — CPU, GPU, NPU va boshqa AI akseleratorlarni — bir jamoa sifatida ko‘rib chiqamiz.",
+  "goals": [
+    "zamonaviy multimedia platformalari (ish stoli, noutbuk SoC, smartfon, server, edge) tarkibini va CPU hamda GPU ning ulardagi o‘rnini tushuntira olasiz",
+    "NPU va AI akseleratorlarining ishlash prinsipini (MAC amallari, sistolik massiv, past aniqlik, chip ichidagi xotira) izohlay olasiz",
+    "TOPS ko‘rsatkichini hisoblab, uning cheklovlarini (aniqlik, xotira o‘tkazuvchanligi, yuklanish) baholay olasiz",
+    "multimedia va SI vazifalarini CPU, GPU, NPU va media bloklar o‘rtasida kechikish va energiya mezonlari bo‘yicha taqsimlay olasiz",
+    "maxsus apparat platformalaridan (ISP, Tensor yadrolar, NPU, video ASIC, Jetson) foydalanishga real misollar keltira olasiz",
+    "vazifaga mos platformani vaznli mezonlar asosida tanlay olasiz"
+  ],
+  "z": "Har chipda — butun jamoa",
+  "pyto": "Bugun ikkita o‘yin bor: <b>sistolik massiv</b>da matritsa ko‘paytmasi qanday «oqishini» qadamma-qadam ko‘rasiz va <b>vazifa dispetcheri</b> bo‘lib, sakkizta ishni CPU, GPU, NPU va media blok o‘rtasida taqsimlaysiz :ik-robot:"
+}
+-->
+<style>
+  .m15f text{font-family:var(--f-mono);font-size:12.5px;fill:var(--text)}
+  .m15f .mut{fill:var(--text-2);font-size:11px}
+  .m15f .box{fill:var(--surface-2);stroke:var(--line-2);stroke-width:1.5}
+  .m15f .c1{stroke:var(--accent-2);fill:rgba(251,146,60,.12);stroke-width:2}
+  .m15f .c2{stroke:var(--accent);fill:rgba(var(--accent-rgb),.10);stroke-width:2}
+  .m15f .c3{stroke:var(--ok);fill:rgba(52,211,153,.12);stroke-width:2}
+  .m15f .c4{stroke:#A78BFA;fill:rgba(167,139,250,.12);stroke-width:2}
+  .m15f .c5{stroke:var(--warn);fill:rgba(251,191,36,.10);stroke-width:2}
+  .m15f .ttl{font-weight:700;fill:var(--accent)}
+</style>
+
+<div class="hook"><b class="q">Nega 2024-yildan noutbuk reklamalarida «GHz» o‘rniga «TOPS» yozila boshladi?</b><p>2026-yil holatiga ko‘ra Microsoft «Copilot+ PC» belgisini faqat <b>sekundiga 40 trilliondan ortiq</b> amal (40+ TOPS) bajara oladigan NPU li kompyuterlarga beradi. Intel, AMD, Qualcomm va Apple protsessorlarida endi alohida neyron protsessor bor. Nega? Chunki videoqo‘ng‘iroqdagi fon xiralashtirish, jonli subtitr, rasmni kattalashtirish kabi SI vazifalari kun bo‘yi uzluksiz ishlaydi — ularni CPU yoki GPU da bajarish batareyani bir necha soatda tugatadi. Bugun bu yangi «ishchi»ning ichiga qaraymiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"SoC (System on Chip)","d":"Bitta kristalldagi butun tizim: CPU yadrolari, GPU, NPU, ISP, media bloklar, xotira kontrolleri. Smartfon va zamonaviy noutbuklarning asosi."},
+   {"t":"NPU (Neural Processing Unit)","d":"Neyron tarmoqlarni bajarish (inferens) uchun maxsus protsessor: ko‘p sonli MAC bloklari, past aniqlikdagi hisob, kam quvvat."},
+   {"t":"AI akselerator","d":"SI hisoblarini tezlashtiruvchi har qanday maxsus apparat: NPU, Google TPU, NVIDIA Tensor yadrolari, Intel XMX, edge-akseleratorlar."},
+   {"t":"MAC (multiply–accumulate)","d":"«Ko‘paytir va qo‘sh» amali: <code>acc = acc + a × b</code>. Neyron tarmoq hisoblarining asosiy g‘ishti; 1 MAC = 2 amal."},
+   {"t":"TOPS","d":"Tera Operations Per Second — sekundiga trillion amal. Odatda INT8 aniqlikda beriladi: TOPS = 2 × MAC bloklar soni × chastota."},
+   {"t":"Sistolik massiv (systolic array)","d":"MAC bloklari panjarasi: ma’lumot yurak urishidek ritmda qo‘shni bloklarga oqib o‘tadi, xotiraga qayta-qayta murojaat kamayadi. TPU va ko‘p NPU larning asosi."},
+   {"t":"Kvantlash (quantization)","d":"Model og‘irliklarini FP32 dan INT8 yoki INT4 ga o‘tkazish: hajm va energiya bir necha marta kamayadi, aniqlik ozgina pasayadi."},
+   {"t":"Inferens va o‘qitish","d":"O‘qitish (training) — modelni ma’lumotda o‘rgatish (asosan kuchli GPU larda); inferens — tayyor modeldan foydalanib natija chiqarish (NPU ning asosiy ishi)."},
+   {"t":"ISP (Image Signal Processor)","d":"Kamera sensoridan kelgan xom signalni rasmga aylantiruvchi maxsus protsessor: shovqin tozalash, rang, HDR, avtofokus."},
+   {"t":"Edge AI (chekka SI)","d":"SI ni bulutda emas, qurilmaning o‘zida bajarish: kamera, telefon, avtomobil. Kechikish kam, maxfiylik yuqori, internet shart emas."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="CPU va GPU platformalari" data-sub="15.1-mavzu">
+  <h2>Zamonaviy multimedia tizimlarida CPU va GPU platformalarining o‘rni</h2>
+  <p class="lead-p">Avvalgi ma’ruzalarda CPU, xotira, shinalar va GPU ni alohida o‘rgandik. Endi ularni yaxlit «platforma» sifatida ko‘ramiz: qaysi qurilmada qanday komponentlar to‘plami bor va multimedia uchun ularning har biri qanday rol o‘ynaydi.</p>
+
+  <h3>Platforma turlari</h3>
+  <div class="table-wrap"><div class="cap">15.1-jadval. Zamonaviy multimedia platformalari</div>
+  <table><thead><tr><th>Platforma</th><th>Tarkibi</th><th>Misollar</th><th>Multimedia uchun kuchli tomoni</th></tr></thead><tbody>
+    <tr><td>Ish stoli / ish stansiyasi</td><td>x86-64 CPU + diskret GPU (PCIe) + alohida xotiralar</td><td>Intel Core / AMD Ryzen + NVIDIA GeForce RTX, AMD Radeon, Intel Arc</td><td>Eng yuqori unumdorlik, kengaytirish imkoniyati; 3D, 8K montaj, render</td></tr>
+    <tr><td>Noutbuk SoC / APU</td><td>CPU + iGPU + NPU + media bloklar, umumiy xotira</td><td>Intel Core Ultra, AMD Ryzen AI, Apple M seriyasi, Snapdragon X</td><td>Unumdorlik/vatt, batareya, jim ishlash</td></tr>
+    <tr><td>Smartfon SoC</td><td>ARM CPU klasterlari + GPU + NPU + ISP + modem</td><td>Apple A, Snapdragon 8, MediaTek Dimensity, Google Tensor</td><td>Kamera (hisoblovchi fotografiya), 4K/8K yozuv, juda kam quvvat</td></tr>
+    <tr><td>Server / ma’lumot markazi</td><td>Ko‘p yadroli CPU + bir nechta hisoblash GPU yoki ASIC</td><td>Intel Xeon, AMD EPYC + NVIDIA data center GPU, Google TPU</td><td>Ommaviy transkodlash, SI modellari, striming xizmatlari</td></tr>
+    <tr><td>Edge qurilmalar</td><td>Kichik SoC + NPU/GPU</td><td>NVIDIA Jetson, Raspberry Pi + akselerator</td><td>Aqlli kameralar, robotlar, joyida video tahlil</td></tr>
+  </tbody></table></div>
+
+  <figure class="fig m15f">
+    <svg viewBox="0 0 760 270" role="img" aria-label="Zamonaviy SoC blok sxemasi">
+      <rect class="box" x="10" y="10" width="740" height="250" rx="16"/>
+      <text class="ttl" x="380" y="32" text-anchor="middle">Zamonaviy noutbuk / smartfon SoC (soddalashtirilgan)</text>
+      <rect class="c1" x="30" y="50" width="160" height="90" rx="10"/><text x="110" y="74" text-anchor="middle">CPU</text><text class="mut" x="110" y="94" text-anchor="middle">P-yadrolar (tez)</text><text class="mut" x="110" y="110" text-anchor="middle">E-yadrolar (tejamkor)</text><text class="mut" x="110" y="126" text-anchor="middle">boshqaruv, OS, audio</text>
+      <rect class="c2" x="205" y="50" width="160" height="90" rx="10"/><text x="285" y="74" text-anchor="middle">GPU</text><text class="mut" x="285" y="94" text-anchor="middle">grafika, effektlar</text><text class="mut" x="285" y="110" text-anchor="middle">og‘ir SI (burst)</text><text class="mut" x="285" y="126" text-anchor="middle">hisoblash (compute)</text>
+      <rect class="c3" x="380" y="50" width="160" height="90" rx="10"/><text x="460" y="74" text-anchor="middle">NPU</text><text class="mut" x="460" y="94" text-anchor="middle">MAC massivlari</text><text class="mut" x="460" y="110" text-anchor="middle">INT8/INT4, kam W</text><text class="mut" x="460" y="126" text-anchor="middle">uzluksiz SI</text>
+      <rect class="c4" x="555" y="50" width="175" height="40" rx="10"/><text x="642" y="75" text-anchor="middle">ISP (kamera)</text>
+      <rect class="c4" x="555" y="100" width="175" height="40" rx="10"/><text x="642" y="125" text-anchor="middle">Media: enc/dec</text>
+      <rect class="c5" x="30" y="160" width="510" height="34" rx="8"/><text x="285" y="182" text-anchor="middle">Umumiy kesh (SLC) va chip ichidagi tarmoq (fabric)</text>
+      <rect class="box" x="555" y="160" width="175" height="34" rx="8"/><text x="642" y="182" text-anchor="middle">Displey, USB, PCIe</text>
+      <rect class="c5" x="30" y="206" width="700" height="38" rx="8"/><text x="380" y="230" text-anchor="middle">Xotira kontrolleri → umumiy LPDDR5X operativ xotira (barcha bloklar uchun bitta)</text>
+    </svg>
+    <figcaption><b>15.1-rasm.</b> SoC ichidagi «jamoa»: har bir blok o‘z ishiga ixtisoslashgan, ma’lumot umumiy xotira orqali almashinadi</figcaption>
+  </figure>
+
+  <h3>CPU va GPU ning bugungi roli</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">:ik-kompyuter: CPU — dirijyor</h4><ul>
+      <li>Operatsion tizim, ilova mantiqi, fayl va tarmoq</li>
+      <li>Boshqa bloklarga ish topshirish (drayverlar, API)</li>
+      <li>Audio qayta ishlash, kichik va tartibsiz hisoblar</li>
+      <li>Gibrid yadrolar: P-yadrolar og‘ir ishga, E-yadrolar fon vazifalariga (Intel 2021-yildan, ARM big.LITTLE undan ancha oldin)</li>
+    </ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-rasm: GPU — ishchi armiyasi</h4><ul>
+      <li>2D/3D grafika, interfeys, video effektlar</li>
+      <li>Montaj dasturlarida real vaqtli ko‘rib chiqish (preview)</li>
+      <li>Og‘ir SI: rasm generatsiyasi, katta til modellari, o‘qitish</li>
+      <li>Ichida media bloklar (NVENC/NVDEC) va SI yadrolari (Tensor, XMX)</li>
+    </ul></div>
+  </div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Arxitekturalar ham «platforma» tanlovining bir qismi: kompyuterlarda an’anaviy <b>x86-64</b>, telefonlarda va Apple Mac larda <b>ARM</b> (AArch64), mikrokontroller va ba’zi yangi chiplarda ochiq <b>RISC-V</b>. 2-ma’ruzada ko‘rganimizdek, arxitektura (ISA) bir xil bo‘lsa ham mikroarxitektura har xil bo‘lishi mumkin.</p></div>
+</section>
+
+<section class="sec" data-toc="NPU va AI akseleratorlar" data-sub="15.2-mavzu">
+  <h2>NPU va AI akseleratorlarining asosiy vazifalari va ishlash prinsiplari</h2>
+  <p class="lead-p">Neyron tarmoq qanchalik «aqlli» ko‘rinmasin, apparat nuqtai nazaridan u — ulkan matritsalar ko‘paytmasi. Rasmni tanish, ovozni tozalash yoki subtitr chiqarish milliardlab bir xil «ko‘paytir-qo‘sh» (MAC) amallaridan iborat. NPU aynan shu bitta amalni minglab nusxada, juda tejamkor bajarish uchun yasalgan.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>NPU (neyron protsessor)</strong> — sun’iy neyron tarmoqlarning inferensini bajarishga ixtisoslashgan akselerator. Asosiy xususiyatlari: <b>ko‘p sonli MAC bloklari</b> (massiv ko‘rinishida), <b>past aniqlikdagi</b> hisob (INT8, INT4, FP16), og‘irlik va oraliq natijalar uchun <b>chip ichidagi tezkor SRAM</b>, faollashtirish funksiyalari (ReLU va b.) uchun maxsus bloklar.</p></div>
+
+  <h3>Neyron qatlam = matritsa ko‘paytmasi</h3>
+  <pre class="code"><span class="code-cap">bitta to‘liq bog‘langan qatlam</span>y = f(W · x + b)        <span class="tc"># W — og‘irliklar matritsasi, x — kirish, f — faollashtirish</span>
+<span class="tc"># 1024 kirish, 1024 chiqish: 1024 × 1024 ≈ 1 mln MAC = 2 mln amal</span>
+<span class="tc"># 1080p kadrga konvolyutsion tarmoq: o‘nlab GMAC — 30 kadr/s da sekundiga 1+ trillion amal</span></pre>
+
+  <h3>Nega CPU yoki GPU emas?</h3>
+  <div class="table-wrap"><div class="cap">15.2-jadval. Bir xil SI vazifasi uchun qurilmalar (sifat bo‘yicha taqqoslash)</div>
+  <table><thead><tr><th>Qurilma</th><th>Tezlik</th><th>Quvvat</th><th>Qachon tanlanadi</th></tr></thead><tbody>
+    <tr><td>CPU</td><td>Past–o‘rta (SIMD, AMX/VNNI kabi kengaytmalar yordam beradi)</td><td>O‘rta</td><td>Kichik modellar, kam ishlatiladigan funksiyalar, moslashuvchanlik kerak bo‘lsa</td></tr>
+    <tr><td>GPU</td><td>Juda yuqori</td><td>Yuqori (o‘nlab–yuzlab W)</td><td>Og‘ir, qisqa muddatli ish: rasm generatsiyasi, katta modellar, o‘qitish</td></tr>
+    <tr><td>NPU</td><td>Yuqori (o‘z sinfidagi modellarda)</td><td>Juda past (bir necha W)</td><td>Uzluksiz, uzoq ishlaydigan SI: kamera effektlari, shovqin bostirish, subtitr</td></tr>
+  </tbody></table></div>
+
+  <h3>Sistolik massiv: ma’lumot «yurak urishi» bilan oqadi</h3>
+  <p>Oddiy protsessorda har bir ko‘paytirish uchun ikki son xotiradan o‘qiladi — bu eng qimmat qism. Sistolik massivda esa A matritsa qatorlari chapdan, B matritsa ustunlari yuqoridan kiradi va har bir takt qo‘shni MAC blokka uzatiladi. Har bir son xotiradan <b>bir marta</b> o‘qilib, ko‘plab bloklarda qayta ishlatiladi. Google TPU ana shunday 128×128 (va undan katta) massivlarga asoslangan.</p>
+  <div class="card" id="m15-sys">
+    <style>
+      #m15-sys .m15-g{display:grid;grid-template-columns:auto auto;gap:14px;justify-content:center;align-items:start}
+      #m15-sys .m15-arr{display:grid;grid-template-columns:repeat(3,92px);gap:8px}
+      #m15-sys .m15-pe{height:80px;border-radius:12px;border:2px solid var(--line-2);background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--f-mono);transition:all .25s}
+      #m15-sys .m15-pe.act{border-color:var(--accent);background:rgba(var(--accent-rgb),.18)}
+      #m15-sys .m15-pe.fin{border-color:var(--ok)}
+      #m15-sys .m15-pe small{font-size:.75rem;color:var(--text-2)}
+      #m15-sys .m15-pe b{font-size:1.25rem;color:var(--accent)}
+      #m15-sys .m15-mt{font-family:var(--f-mono);font-size:.9rem;background:var(--surface-2);border-radius:10px;padding:8px 12px;white-space:pre}
+      #m15-sys .m15-o{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--surface-2)}
+      @media (max-width:640px){#m15-sys .m15-g{grid-template-columns:1fr}#m15-sys .m15-arr{grid-template-columns:repeat(3,1fr)}}
+    </style>
+    <h4 style="margin-top:0">:ik-kubik: 3×3 sistolik massiv: C = A × B</h4>
+    <div class="m15-g">
+      <div class="m15-mt">A = [1 2 0]   B = [2 1 0]
+    [0 1 3]       [1 0 2]
+    [2 0 1]       [0 3 1]</div>
+      <div class="m15-arr"></div>
+    </div>
+    <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+      <button class="btn sm primary m15-st" type="button">▶ Keyingi takt</button>
+      <button class="btn sm m15-all" type="button">Oxirigacha</button>
+      <button class="btn sm m15-rs" type="button">↻ Qaytadan</button>
+    </div>
+    <div class="m15-o">Takt 0. Har bir katak — bitta MAC blok. «Keyingi takt»ni bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m15-sys'); if(!w) return;
+    var A=[[1,2,0],[0,1,3],[2,0,1]], B=[[2,1,0],[1,0,2],[0,3,1]], n=3, t=0, acc, cells=[], done=false;
+    var arr=w.querySelector('.m15-arr'), o=w.querySelector('.m15-o');
+    for(var i=0;i<9;i++){ var d=document.createElement('div'); d.className='m15-pe'; arr.appendChild(d); cells.push(d); }
+    function reset(){ t=0; acc=[[0,0,0],[0,0,0],[0,0,0]]; draw(-1); o.textContent='Takt 0. Har bir katak — bitta MAC blok. «Keyingi takt»ni bosing.'; }
+    function draw(tt){
+      for(var i=0;i<n;i++)for(var j=0;j<n;j++){
+        var k=tt-i-j, c=cells[i*n+j], act=(k>=0&&k<n);
+        c.className='m15-pe'+(act?' act':'')+(tt>=0&&tt-i-j>=n-1?' fin':'');
+        c.innerHTML='<small>PE('+(i+1)+','+(j+1)+')</small>'+(act?'<small>'+A[i][k]+' × '+B[k][j]+'</small>':'<small>&nbsp;</small>')+'<b>'+acc[i][j]+'</b>';
+      }
+    }
+    function step(){
+      if(t>=3*n-2){ return; }
+      var used=0;
+      for(var i=0;i<n;i++)for(var j=0;j<n;j++){ var k=t-i-j; if(k>=0&&k<n){ acc[i][j]+=A[i][k]*B[k][j]; used++; } }
+      draw(t); t++;
+      if(t>=3*n-2){ o.innerHTML=':ik-ok: <b>'+t+' taktda</b> tayyor: C = ['+acc.map(function(r){return r.join(' ');}).join(' | ')+']. Jami 27 ta MAC amali bajarildi, lekin har bir A va B elementi xotiradan faqat bir marta o‘qildi. Umumiy formula: n×n massiv uchun 3n − 2 takt.';
+        if(!done&&window.KG&&window.KG.setScore){done=true;window.KG.setScore('m15-sys',1,1,'Sistolik massiv');} }
+      else o.textContent='Takt '+t+': shu taktda '+used+' ta MAC blok bir vaqtda ishladi. Ma’lumot «to‘lqin»i diagonal bo‘ylab siljiyapti.';
+    }
+    w.querySelector('.m15-st').addEventListener('click',step);
+    w.querySelector('.m15-all').addEventListener('click',function(){ while(t<3*n-2) step(); });
+    w.querySelector('.m15-rs').addEventListener('click',reset);
+    reset();
+  })();
+  </script>
+
+  <h3>TOPS: hisoblash va to‘g‘ri tushunish</h3>
+  <p><code>TOPS = 2 × (MAC bloklar soni) × (chastota, GHz) / 1000</code>. Masalan, 4096 ta INT8 MAC blokli NPU 1,4 GHz da: 2 × 4096 × 1,4 / 1000 ≈ <b>11,5 TOPS</b>. Ishlab chiqaruvchilar e’lon qilgan raqamlar (2024-yil avlodlari; 2025–2026-yillardagi yangi avlodlarda ko‘rsatkichlar yana oshgan, joriy qiymatni ishlab chiqaruvchi saytidan tekshiring): Snapdragon X Elite NPU — 45 TOPS, Intel Core Ultra 200V (Lunar Lake) NPU — 48 TOPS, AMD Ryzen AI 300 NPU — 50 TOPS, Apple M4 Neural Engine — 38 TOPS.</p>
+  <div class="callout warn"><span class="ct">TOPS ga ko‘r-ko‘rona ishonmang</span><p>1) Raqam qaysi aniqlikda: INT8 mi, INT4 mi (INT4 da TOPS ikki barobar «chiroyli» ko‘rinadi)? 2) Siyrak (sparse) hisob bilanmi? 3) Model xotira o‘tkazuvchanligiga «tiqilib» qolmaydimi? Real modelda massiv odatda 30–70% yuklanadi. Shuning uchun haqiqiy vazifadagi kechikish (ms) va energiya (J) — eng ishonchli o‘lchov.</p></div>
+  <div class="w-py" data-title="NPU necha TOPS?" data-desc="Kiriting: MAC bloklar soni, chastota (GHz), real yuklanish foizi va model hajmi (GOPS — bir kadr uchun mlrd amal). Chiqish: «Nazariy: X TOPS» (1 xona), «Real: Y TOPS» (1 xona), «Kadr vaqti: Z ms» (2 xona), «Maksimal: K kadr/s» (butun, pastga yaxlitlangan)." data-stdin="4096\n1.4\n50\n8">
+  <script type="text/plain" class="kod">
+mac = int(input())
+ghz = float(input())
+yuklanish = float(input())   # foiz
+gops = float(input())        # bir kadr uchun mlrd amal
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4096\n1.4\n50\n8","out":"Nazariy: 11.5 TOPS\nReal: 5.7 TOPS\nKadr vaqti: 1.40 ms\nMaksimal: 716 kadr/s"},{"in":"16384\n1.5\n40\n60","out":"Nazariy: 49.2 TOPS\nReal: 19.7 TOPS\nKadr vaqti: 3.05 ms\nMaksimal: 327 kadr/s"},{"in":"1024\n1.0\n100\n2","out":"Nazariy: 2.0 TOPS\nReal: 2.0 TOPS\nKadr vaqti: 0.98 ms\nMaksimal: 1024 kadr/s"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+mac = int(input())
+ghz = float(input())
+yuklanish = float(input())
+gops = float(input())
+nazariy = 2 * mac * ghz / 1000
+real = nazariy * yuklanish / 100
+vaqt_ms = gops / (real * 1000) * 1000
+print(f"Nazariy: {nazariy:.1f} TOPS")
+print(f"Real: {real:.1f} TOPS")
+print(f"Kadr vaqti: {vaqt_ms:.2f} ms")
+print(f"Maksimal: {math.floor(1000 / vaqt_ms)} kadr/s")
+  </script></div>
+
+  <h3>Boshqa AI akseleratorlari</h3>
+  <div class="table-wrap"><div class="cap">15.3-jadval. AI akseleratorlari oilasi</div>
+  <table><thead><tr><th>Akselerator</th><th>Qayerda</th><th>Xususiyati</th></tr></thead><tbody>
+    <tr><td>NVIDIA Tensor yadrolari</td><td>GPU ichida (2017-yil, Volta arxitekturasidan beri)</td><td>Kichik matritsa bloklarini bir taktda ko‘paytiradi; DLSS, NVIDIA Broadcast, SI modellari</td></tr>
+    <tr><td>Google TPU</td><td>Google ma’lumot markazlari, Cloud</td><td>Katta sistolik massivlar; o‘qitish va inferens</td></tr>
+    <tr><td>Intel XMX / AMX</td><td>Arc GPU (XMX), Xeon CPU (AMX)</td><td>Matritsa kengaytmalari; XeSS kattalashtirish</td></tr>
+    <tr><td>Apple Neural Engine</td><td>A va M seriyali chiplar</td><td>Face ID, kamera, Live Text, matnni tanish</td></tr>
+    <tr><td>Edge akseleratorlar</td><td>Aqlli kameralar, robotlar (NVIDIA Jetson, Google Coral, Hailo)</td><td>Bir necha vattda real vaqtli obyekt aniqlash</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Vazifalarni taqsimlash" data-sub="15.3-mavzu">
+  <h2>CPU, GPU, NPU va AI akseleratorlari o‘rtasida hisoblash vazifalarini taqsimlash</h2>
+  <p class="lead-p">Bitta noutbukda to‘rt xil «ishchi» bor. Ishni kimga berish uchta savolga bog‘liq: <b>qancha tez</b> kerak (kechikish), <b>qancha davom etadi</b> (uzluksiz yoki bir martalik) va <b>batareya qancha</b> chidashi kerak (energiya).</p>
+
+  <h3>Taqsimlash qoidalari</h3>
+  <ol class="steps">
+    <li><div class="st-title">Ish turini aniqlang</div><p>Neyron tarmoqmi (MAC lar), piksel parallel ishmi, kodek ishimi yoki tartibsiz mantiqmi?</p></li>
+    <li><div class="st-title">Davomiyligini baholang</div><p>Uzluksiz (soatlab: kamera effekti, shovqin bostirish) → eng tejamkor qurilma (NPU, media blok). Qisqa, og‘ir (rasm generatsiyasi) → eng tez qurilma (GPU).</p></li>
+    <li><div class="st-title">Ma’lumot qayerda?</div><p>Kadr allaqachon GPU xotirasida bo‘lsa, effektni ham GPU da bajarish ko‘chirishdan arzonroq (13-ma’ruza).</p></li>
+    <li><div class="st-title">Model qurilmaga mosmi?</div><p>NPU barcha qatlam turlarini qo‘llab-quvvatlamasligi mumkin; mos kelmagan qismlar CPU/GPU ga qaytariladi (fallback).</p></li>
+    <li><div class="st-title">O‘lchang</div><p>Nazariy TOPS emas — real kechikish va quvvatni Vazifalar menejeri (NPU grafigi) yoki profiler bilan tekshiring.</p></li>
+  </ol>
+
+  <h3>Dasturiy «dispetcherlar»</h3>
+  <p>Dasturchi har bir qurilma uchun alohida kod yozmaydi: oraliq freymvorklar modelni mavjud apparatga moslab beradi. <b>ONNX Runtime</b> «execution provider»lar orqali (CPU, CUDA, DirectML, OpenVINO, Qualcomm QNN), <b>Windows ML</b> (DirectML ustiga qurilgan, 2026-yil holatiga ko‘ra Microsoft tavsiya etadigan interfeys) — Windows dagi GPU va NPU uchun, <b>OpenVINO</b> — Intel CPU/GPU/NPU uchun, <b>Core ML</b> — Apple qurilmalarida (CPU, GPU yoki Neural Engine ni o‘zi tanlaydi), Android’da esa <b>LiteRT</b> (avvalgi TensorFlow Lite) delegatlari.</p>
+
+  <h3>O‘yin: vazifa dispetcheri</h3>
+  <p>Sakkizta vazifani to‘rtta qurilmaga taqsimlang. Har bir tanlovda simulyator taxminiy kechikish va quvvatni ko‘rsatadi. Maqsad: talab qilingan tezlikni bajargan holda <b>eng kam energiya</b>. Hammasini tanlab, «Tekshirish»ni bosing.</p>
+  <div class="card" id="m15-disp">
+    <style>
+      #m15-disp .m15-t{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+      #m15-disp .m15-t b{font-size:.95rem}
+      #m15-disp .m15-t small{display:block;color:var(--text-2);font-size:.8rem}
+      #m15-disp .m15-t button{padding:6px 2px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:600 .82rem var(--f-body);cursor:pointer}
+      #m15-disp .m15-t button.on{background:rgba(var(--accent-rgb),.22);border-color:var(--accent)}
+      #m15-disp .m15-t button.ok{background:rgba(52,211,153,.22);border-color:var(--ok)}
+      #m15-disp .m15-t button.no{background:rgba(251,113,133,.2);border-color:var(--bad)}
+      #m15-disp .m15-t .m15-i{grid-column:1/-1;font-size:.85rem;color:var(--text-2);font-family:var(--f-mono)}
+      #m15-disp .m15-sum{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2)}
+      @media (max-width:640px){#m15-disp .m15-t{grid-template-columns:repeat(4,1fr)}#m15-disp .m15-t b{grid-column:1/-1}}
+    </style>
+    <h4 style="margin-top:0">:ik-royxat: 8 ta vazifa → CPU / GPU / NPU / Media blok</h4>
+    <div class="m15-list"></div>
+    <div class="row" style="margin-top:10px;gap:8px"><button class="btn sm primary m15-chk" type="button">:ik-tekshir: Tekshirish</button><button class="btn sm m15-clr" type="button">↻ Tozalash</button></div>
+    <div class="m15-sum">Har bir vazifa uchun qurilma tanlang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m15-disp'); if(!w) return;
+    var D=['CPU','GPU','NPU','Media'];
+    var T=[
+      {n:'Videoqo‘ng‘iroqda fonni xiralashtirish',r:'uzluksiz, 30 kadr/s, 3 soat',v:[[28,15],[4,22],[6,1.5],null],best:2,why:'Uzluksiz SI effekti — NPU 1,5 W bilan bajaradi, GPU esa 15 barobar ko‘p yeydi.'},
+      {n:'Rasm generatsiyasi (diffuziya modeli)',r:'bir martalik, og‘ir, imkon qadar tez',v:[[240000,45],[4000,180],[30000,6],null],best:1,why:'Og‘ir burst ish: GPU 4 s da tugatadi; NPU 30 s, CPU 4 daqiqa. Energiya: GPU 720 J — NPU (180 J) dan ko‘p, lekin talab «imkon qadar tez».'},
+      {n:'ZIP arxivni ochish',r:'tartibsiz mantiq, fayllar',v:[[900,25],null,null,null],best:0,why:'Neyron tarmoq ham, piksel ham emas — faqat CPU.'},
+      {n:'Mikrofon shovqinini bostirish',r:'uzluksiz, 10 ms dan kam kechikish',v:[[3,6],[2,18],[2,0.8],null],best:2,why:'Kichik uzluksiz audio model — NPU eng tejamkor, kechikish ham yetarli.'},
+      {n:'O‘yin kadrini chizish (3D)',r:'60 kadr/s',v:[[400,60],[8,150],null,null],best:1,why:'Rasterizatsiya va sheyderlar — GPU ning asosiy ishi.'},
+      {n:'4K videoni HEVC ga eksport',r:'10 daqiqalik video',v:[[1500000,95],[900000,160],null,[150000,12]],best:3,why:'Kodlash — media blokning (NVENC/QSV/VCN) ishi: 2,5 daqiqa va 12 W.'},
+      {n:'Galereyada yuzlarni topish (fon rejimida)',r:'tunda, zaryadda, 5000 rasm',v:[[600000,20],[60000,70],[120000,3],null],best:2,why:'Shoshilinch emas, lekin uzoq: NPU 360 J, GPU 4200 J, CPU 12 000 J.'},
+      {n:'Videodagi nutqdan subtitr yaratish (jonli)',r:'uzluksiz, real vaqt',v:[[900,30],[120,60],[250,4],null],best:2,why:'Real vaqt uchun 250 ms kechikish yetarli, NPU 4 W — butun dars davomida batareyani saqlaydi.'}
+    ];
+    var pick=T.map(function(){return -1;}), list=w.querySelector('.m15-list'), sum=w.querySelector('.m15-sum');
+    function fmt(ms){ return ms>=60000?(ms/60000).toFixed(1)+' daq':ms>=1000?(ms/1000).toFixed(1)+' s':ms+' ms'; }
+    function render(chk){
+      var h='';
+      T.forEach(function(t,i){
+        h+='<div class="m15-t"><b>'+(i+1)+'. '+t.n+'<small>'+t.r+'</small></b>';
+        D.forEach(function(d,k){ var v=t.v[k], cls=pick[i]===k?(chk?(k===t.best?' ok':' no'):' on'):(chk&&k===t.best?' ok':''); h+='<button type="button" data-i="'+i+'" data-k="'+k+'" class="'+cls+'"'+(v?'':' disabled style="opacity:.3"')+'>'+d+'</button>'; });
+        if(pick[i]>=0){ var v=t.v[pick[i]]; h+='<div class="m15-i">'+D[pick[i]]+': '+fmt(v[0])+', '+v[1]+' W'+(chk?' — '+t.why:'')+'</div>'; }
+        h+='</div>';
+      });
+      list.innerHTML=h;
+    }
+    list.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b||b.disabled) return; pick[+b.dataset.i]=+b.dataset.k; render(false); sum.textContent='Tanlandi: '+pick.filter(function(p){return p>=0;}).length+' / 8'; });
+    w.querySelector('.m15-chk').addEventListener('click',function(){
+      if(pick.indexOf(-1)>=0){ sum.innerHTML=':ik-ogoh: Avval barcha 8 ta vazifaga qurilma tanlang.'; return; }
+      var g=0; T.forEach(function(t,i){ if(pick[i]===t.best) g++; });
+      render(true);
+      sum.innerHTML=(g===8?':ik-kubok: ':':ik-info: ')+'Natija: <b>'+g+' / 8</b>. '+(g===8?'Zo‘r dispetcher! Qoidani sezdingiz: uzluksiz SI → NPU, og‘ir burst → GPU, kodek → media blok, tartibsiz mantiq → CPU.':'Yashil — tavsiya etilgan qurilma. Izohlarni o‘qing va qayta urinib ko‘ring.');
+      if(window.KG&&window.KG.setScore) window.KG.setScore('m15-disp',g,8,'Vazifa dispetcheri');
+    });
+    w.querySelector('.m15-clr').addEventListener('click',function(){ pick=T.map(function(){return -1;}); render(false); sum.textContent='Har bir vazifa uchun qurilma tanlang.'; });
+    render(false);
+  })();
+  </script>
+
+  <div class="w-match" data-title="Vazifa va eng mos qurilma"><script type="application/json">
+  [["Kun bo‘yi ishlaydigan kamera effekti","NPU"],["Katta modelni o‘qitish","Bir nechta kuchli GPU"],["Videoni H.265 ga kodlash","Media blok (NVENC / QSV / VCN)"],["Kamera sensoridan xom signalni rasmga aylantirish","ISP"],["Operatsion tizim va ilova mantiqi","CPU"],["3D sahna rasterizatsiyasi","GPU"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Maxsus platformalar amalda" data-sub="15.4-mavzu">
+  <h2>Multimedia ma’lumotlarini qayta ishlashda maxsus apparat platformalaridan foydalanish</h2>
+  <p class="lead-p">Nazariya tayyor — endi bu bloklar har kuni qayerda ishlayotganini ko‘ramiz. Ehtimol, ularning ko‘pchiligi bugun ertalab ham sizga xizmat qilgan.</p>
+
+  <h3>Hisoblovchi fotografiya: smartfon kamerasi</h3>
+  <figure class="fig m15f">
+    <svg viewBox="0 0 760 150" role="img" aria-label="Smartfon kamera konveyeri">
+      <defs><marker id="m15ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--text-2)"/></marker></defs>
+      <rect class="box" x="10" y="40" width="120" height="60" rx="10"/><text x="70" y="66" text-anchor="middle">Sensor</text><text class="mut" x="70" y="86" text-anchor="middle">8–10 ta kadr</text>
+      <rect class="c4" x="160" y="40" width="130" height="60" rx="10"/><text x="225" y="66" text-anchor="middle">ISP</text><text class="mut" x="225" y="86" text-anchor="middle">demozaika, shovqin</text>
+      <rect class="c3" x="320" y="40" width="130" height="60" rx="10"/><text x="385" y="66" text-anchor="middle">NPU</text><text class="mut" x="385" y="86" text-anchor="middle">sahna, yuz, osmon</text>
+      <rect class="c2" x="480" y="40" width="130" height="60" rx="10"/><text x="545" y="66" text-anchor="middle">GPU / DSP</text><text class="mut" x="545" y="86" text-anchor="middle">birlashtirish (HDR)</text>
+      <rect class="c4" x="640" y="40" width="110" height="60" rx="10"/><text x="695" y="66" text-anchor="middle">Kodek</text><text class="mut" x="695" y="86" text-anchor="middle">HEIF / JPEG</text>
+      <path stroke="var(--text-2)" style="stroke:var(--text-2)" stroke-width="1.6" fill="none" d="M130 70 H158" marker-end="url(#m15ar)"/><path style="stroke:var(--text-2)" stroke-width="1.6" fill="none" d="M290 70 H318" marker-end="url(#m15ar)"/><path style="stroke:var(--text-2)" stroke-width="1.6" fill="none" d="M450 70 H478" marker-end="url(#m15ar)"/><path style="stroke:var(--text-2)" stroke-width="1.6" fill="none" d="M610 70 H638" marker-end="url(#m15ar)"/>
+      <text class="mut" x="380" y="130" text-anchor="middle">Tugmani bosgandan keyin bir soniyadan kam vaqtda — beshta ixtisoslashgan blok ishlaydi</text>
+    </svg>
+    <figcaption><b>15.2-rasm.</b> Tungi rejim: bir nechta kadr ISP da tozalanadi, NPU sahnani tushunadi, so‘ng kadrlar birlashtiriladi</figcaption>
+  </figure>
+
+  <h3>Real foydalanish misollari</h3>
+  <div class="table-wrap"><div class="cap">15.4-jadval. Maxsus apparat multimedia ishida</div>
+  <table><thead><tr><th>Vazifa</th><th>Apparat</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Videoqo‘ng‘iroq effektlari (fon xiralashtirish, ko‘z kontakti, avtomatik kadrlash)</td><td>NPU</td><td>Windows Studio Effects (NPU li kompyuterlarda)</td></tr>
+    <tr><td>Shovqin va ovozni tozalash, virtual fon</td><td>GPU Tensor yadrolari</td><td>NVIDIA Broadcast</td></tr>
+    <tr><td>O‘yinda SI kattalashtirish va kadr generatsiyasi</td><td>Tensor yadrolari / XMX</td><td>NVIDIA DLSS, Intel XeSS</td></tr>
+    <tr><td>Brauzerdagi past sifatli videoni kattalashtirish</td><td>GPU SI bloklari</td><td>RTX Video Super Resolution</td></tr>
+    <tr><td>Montajda niqob, ovozni ajratish, sahnani aniqlash</td><td>GPU / NPU</td><td>DaVinci Resolve Neural Engine funksiyalari</td></tr>
+    <tr><td>Ommaviy video transkodlash</td><td>Maxsus video ASIC</td><td>YouTube uchun Google ishlab chiqqan VCU (Argos)</td></tr>
+    <tr><td>Aqlli kuzatuv kamerasi (yuz, avtomobil raqami)</td><td>Edge SoC + NPU</td><td>NVIDIA Jetson asosidagi videoanalitika</td></tr>
+  </tbody></table></div>
+
+  <div class="callout tip"><span class="ct">Kvantlash amalda</span><p>FP32 modeldagi har bir og‘irlik 4 bayt, INT8 da — 1 bayt. 100 mln parametrli model: FP32 da 400 MB, INT8 da 100 MB. Xotiradan o‘qiladigan ma’lumot 4 barobar kamayadi — NPU tez va tejamkor bo‘lishining asosiy sabablaridan biri shu. Aniqlik odatda bir necha foizga kamayadi; buni maxsus kalibrlash bilan kamaytirishadi.</p></div>
+
+  <h3>Platforma tanlash: vaznli baholash</h3>
+  <p>Muhandislik qarori «his-tuyg‘u» bilan emas, mezonlar bilan qabul qilinadi: har bir mezonga vazn beriladi (yig‘indisi 1), har bir platforma 1–10 ball bilan baholanadi, so‘ng <code>jami = Σ vazn × ball</code>. 21-amaliy mashg‘ulotda xuddi shu usul bilan multimedia stansiyasini tanlaysiz.</p>
+  <div class="w-py" data-title="Eng mos platforma" data-desc="Birinchi qatorda 4 ta vazn (unumdorlik, energiya, narx, ixchamlik) bo‘sh joy bilan. Keyin platformalar soni n va n qator: «nom u e n i» (4 ta ball). Chiqish: har platforma «nom: X» (2 xona) va oxirida «Tanlov: nom». Teng bo‘lsa — birinchi kelgani." data-stdin="0.4 0.3 0.2 0.1\n3\nStansiya 10 4 5 2\nNoutbukSoC 7 9 7 9\nMiniPC 5 8 9 10">
+  <script type="text/plain" class="kod">
+vaznlar = list(map(float, input().split()))
+n = int(input())
+# har qator: nom va 4 ta ball
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0.4 0.3 0.2 0.1\n3\nStansiya 10 4 5 2\nNoutbukSoC 7 9 7 9\nMiniPC 5 8 9 10","out":"Stansiya: 6.40\nNoutbukSoC: 7.80\nMiniPC: 7.20\nTanlov: NoutbukSoC"},{"in":"0.7 0.1 0.1 0.1\n2\nStansiya 10 4 5 2\nNoutbukSoC 7 9 7 9","out":"Stansiya: 8.10\nNoutbukSoC: 7.40\nTanlov: Stansiya"},{"in":"0.25 0.25 0.25 0.25\n2\nA 8 6 6 8\nB 6 8 8 6","out":"A: 7.00\nB: 7.00\nTanlov: A","nom":"teng ball"}]</script>
+  <script type="text/plain" class="yechim">
+vaznlar = list(map(float, input().split()))
+n = int(input())
+eng_nom, eng = None, -1
+for _ in range(n):
+    q = input().split()
+    nom = q[0]
+    ball = list(map(float, q[1:5]))
+    jami = sum(v * b for v, b in zip(vaznlar, ball))
+    print(f"{nom}: {jami:.2f}")
+    if jami > eng + 1e-9:
+        eng_nom, eng = nom, jami
+print("Tanlov:", eng_nom)
+  </script></div>
+
+  <div class="hayot">
+    <div><span class="e">:ik-telefon:</span><b>Smartfon kamerasi</b>Portret rejimidagi fon xiraligi — NPU odamni fon dan ajratadi, ISP va GPU effektni chizadi.</div>
+    <div><span class="e">:ik-noutbuk:</span><b>Onlayn dars</b>Fon xiralashtirish va shovqin bostirish NPU da — noutbuk butun juftlik davomida jim va sovuq qoladi.</div>
+    <div><span class="e">:ik-mashina:</span><b>Yo‘l kameralari</b>Avtomobil raqamini tanish kamera ichidagi edge SoC da bajariladi — serverga faqat natija yuboriladi.</div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri tasavvur</th><th>Aslida</th></tr></thead><tbody>
+    <tr><td>«NPU GPU ning o‘rnini bosadi»</td><td>NPU uzluksiz, kam quvvatli inferens uchun. Og‘ir modellar, o‘qitish va grafika hamon GPU ning ishi.</td></tr>
+    <tr><td>«TOPS qancha katta bo‘lsa, har qanday SI shuncha tez»</td><td>Aniqlik (INT8/INT4), xotira o‘tkazuvchanligi, model qatlamlarining qo‘llab-quvvatlanishi va real yuklanish natijani belgilaydi.</td></tr>
+    <tr><td>«SI faqat bulutda ishlaydi»</td><td>Ko‘p multimedia SI funksiyalari qurilmaning o‘zida (edge) bajariladi — tezroq va maxfiyroq.</td></tr>
+    <tr><td>«NPU bo‘lsa, barcha dasturlar avtomatik undan foydalanadi»</td><td>Dastur NPU ni qo‘llab-quvvatlovchi freymvork (DirectML, OpenVINO, Core ML, QNN) orqali yozilgan bo‘lishi kerak.</td></tr>
+    <tr><td>«Kvantlash modelni buzadi»</td><td>To‘g‘ri kalibrlangan INT8 model ko‘p vazifalarda deyarli bir xil sifat beradi, lekin 4 barobar kichik.</td></tr>
+    <tr><td>«CPU endi kerak emas»</td><td>CPU — dirijyor: OS, ilova mantiqi va boshqa bloklarni boshqarish usiz bo‘lmaydi.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Platformalar: ish stoli (CPU + dGPU), noutbuk SoC, smartfon SoC, server, edge.</li>
+    <li>CPU — dirijyor, GPU — parallel ishchi armiyasi, NPU — tejamkor SI mutaxassisi, media blok — kodek ustasi, ISP — kamera ustasi.</li>
+    <li>NPU: MAC massivlari, INT8/INT4, chip ichidagi SRAM; sistolik massivda n×n uchun 3n − 2 takt.</li>
+    <li>TOPS = 2 × MAC × GHz / 1000; real yuklanish va aniqlikni hisobga oling.</li>
+    <li>Taqsimlash: uzluksiz SI → NPU, og‘ir burst → GPU, kodek → media blok, mantiq → CPU.</li>
+    <li>Tanlov — vaznli mezonlar bilan: jami = Σ vazn × ball.</li>
+  </ol></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"1 MAC amali 2 ta amal (ko‘paytirish va qo‘shish) sifatida hisoblanadi.","a":true,"e":"Shuning uchun TOPS formulasida 2 ko‘paytuvchi bor."},
+   {"s":"Sistolik massivda har bir ko‘paytirish uchun ikkala son operativ xotiradan qayta o‘qiladi.","a":false,"e":"Aksincha: sonlar qo‘shni bloklarga uzatilib, qayta ishlatiladi."},
+   {"s":"INT4 da e’lon qilingan TOPS odatda INT8 dagidan ikki barobar katta ko‘rinadi.","a":true,"e":"Shuning uchun TOPS ni taqqoslashda aniqlikka e’tibor bering."},
+   {"s":"Uzluksiz ishlaydigan kamera effekti uchun eng tejamkor qurilma — kuchli diskret GPU.","a":false,"e":"Uzluksiz va kam quvvatli SI uchun NPU mo‘ljallangan."},
+   {"s":"ISP kamera sensoridan kelgan xom signalni rasmga aylantiradi.","a":true,"e":"Demozaika, shovqin tozalash, rang va ekspozitsiya — ISP ning ishi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="15-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"NPU ning asosiy vazifasi nima?","o":["Neyron tarmoqlar inferensini kam quvvat bilan bajarish","3D grafika chizish","Fayl tizimini boshqarish","Videoni H.264 ga kodlash"],"a":0,"e":"NPU — SI inferensi uchun ixtisoslashgan akselerator."},
+   {"q":"8192 ta MAC blokli NPU 1,0 GHz da necha TOPS beradi?","o":["≈ 16,4 TOPS","≈ 8,2 TOPS","≈ 32,8 TOPS","≈ 1,6 TOPS"],"a":0,"e":"2 × 8192 × 1,0 / 1000 = 16,4."},
+   {"q":"Sistolik massivning asosiy afzalligi?","o":["Ma’lumot qo‘shni bloklarga uzatilib qayta ishlatiladi, xotiraga murojaat kamayadi","Har bir blok alohida dastur bajaradi","Yuqori aniqlikdagi FP64 hisob","Kesh xotira kerak emas bo‘lib qoladi"],"a":0,"e":"Ma’lumotni qayta ishlatish — energiya tejashning kaliti."},
+   {"q":"4×4 sistolik massivda matritsa ko‘paytmasi necha taktda tugaydi?","o":["10","16","4","64"],"a":0,"e":"3n − 2 = 10."},
+   {"q":"Kvantlash (FP32 → INT8) nima beradi?","o":["Model hajmi va xotira trafigi ≈ 4 marta kamayadi","Aniqlik doim oshadi","Model o‘qitishni tezlashtiradi","GPU kerak bo‘lmaydi"],"a":0,"e":"4 bayt → 1 bayt."},
+   {"q":"Videoqo‘ng‘iroqda 3 soat ishlaydigan fon xiralashtirish uchun eng mos qurilma?","o":["NPU","Diskret GPU","CPU ning bitta yadrosi","Media enkoder bloki"],"a":0,"e":"Uzluksiz, kam quvvatli SI — NPU."},
+   {"q":"Rasm generatsiyasi (diffuziya modeli) eng tez qayerda bajariladi?","o":["Kuchli GPU da","NPU da","ISP da","Media blokda"],"a":0,"e":"Og‘ir burst ish — GPU."},
+   {"q":"Kamera sensoridan kelgan xom signalni rasmga aylantiruvchi blok?","o":["ISP","NPU","NVENC","PCIe kontroller"],"a":0,"e":"Image Signal Processor."},
+   {"q":"Windows’da ilovalar GPU va NPU dan foydalanishi uchun Microsoft taklif qilgan SI interfeysi?","o":["DirectML / Windows ML","Core ML","CUDA","VA-API"],"a":0,"e":"Core ML — Apple, CUDA — NVIDIA, VA-API — video tezlashtirish."},
+   {"q":"Vaznlar 0,5 / 0,5; A platforma ballari 8 va 6, B — 6 va 9. Qaysi tanlanadi?","o":["B (7,5)","A (7,0)","Teng","Aniqlab bo‘lmaydi"],"a":0,"e":"A: 0,5·8 + 0,5·6 = 7,0; B: 0,5·6 + 0,5·9 = 7,5."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Zamonaviy multimedia platformalarining qanday turlari bor?</summary><p>Ish stoli/ish stansiyasi (CPU + diskret GPU), noutbuk SoC/APU, smartfon SoC, server/ma’lumot markazi, edge qurilmalar.</p></details>
+    <details class="qa"><summary>SoC tarkibiga qanday bloklar kiradi?</summary><p>CPU yadro klasterlari, GPU, NPU, ISP, media kodek bloklari, displey va I/O kontrollerlari, umumiy kesh, xotira kontrolleri.</p></details>
+    <details class="qa"><summary>NPU ning arxitektura xususiyatlarini sanab bering.</summary><p>Ko‘p sonli MAC bloklar (massiv), past aniqlikdagi hisob (INT8/INT4/FP16), chip ichidagi SRAM, faollashtirish funksiyalari uchun maxsus bloklar, kam quvvat.</p></details>
+    <details class="qa"><summary>Sistolik massiv qanday ishlaydi?</summary><p>A matritsa qatorlari chapdan, B ustunlari yuqoridan kirib, har taktda qo‘shni MAC bloklarga uzatiladi; har bir blok o‘z yig‘indisini to‘playdi. n×n massivda ko‘paytma 3n − 2 taktda tugaydi.</p></details>
+    <details class="qa"><summary>TOPS qanday hisoblanadi va uning cheklovlari qanday?</summary><p>TOPS = 2 × MAC soni × chastota. Cheklovlar: aniqlik turi, siyrak hisob, xotira o‘tkazuvchanligi, real yuklanish, qatlamlarni qo‘llab-quvvatlash.</p></details>
+    <details class="qa"><summary>NPU, GPU va CPU o‘rtasida SI vazifalari qanday taqsimlanadi?</summary><p>Uzluksiz va kam quvvatli inferens — NPU; og‘ir, qisqa muddatli va o‘qitish — GPU; kichik, tartibsiz va boshqaruv ishlari — CPU.</p></details>
+    <details class="qa"><summary>Vazifalarni qurilmalarga avtomatik taqsimlovchi dasturiy vositalarni ayting.</summary><p>ONNX Runtime (execution providers), DirectML/Windows ML, OpenVINO, Core ML, LiteRT delegatlari.</p></details>
+    <details class="qa"><summary>Hisoblovchi fotografiyada qaysi bloklar ishtirok etadi?</summary><p>Sensor → ISP (tozalash, rang) → NPU (sahna, yuz) → GPU/DSP (kadrlarni birlashtirish) → kodek (HEIF/JPEG).</p></details>
+    <details class="qa"><summary>Kvantlash nima uchun kerak?</summary><p>Model hajmi va xotira trafigini kamaytirib, NPU da tez va tejamkor inferensga imkon beradi; aniqlik biroz kamayadi.</p></details>
+    <details class="qa"><summary>Platformani vaznli mezonlar bilan tanlash qanday bajariladi?</summary><p>Mezonlarga vazn beriladi (yig‘indisi 1), platformalar har mezon bo‘yicha baholanadi, jami = Σ vazn × ball; eng katta jami tanlanadi va asoslanadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«GPU, parallel hisoblash va multimedia ma’lumotlarini qayta ishlash texnologiyalarining kompleks tahlili»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi qurilma yoki vazifa uchun platforma tarkibini (CPU, GPU, NPU, media bloklar, xotira) ishlab chiqaruvchi ma’lumotlari asosida jadvalga keltiring.</li>
+    <li>Vazifalarni qurilmalar o‘rtasida taqsimlang va har birini kechikish hamda energiya nuqtai nazaridan asoslang.</li>
+    <li>Kamida 3 ta platformani vaznli mezonlar usulida taqqoslang (Python dasturi yoki jadval bilan) va xulosa chiqaring.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Onlayn ta’lim uchun noutbuk: videoqo‘ng‘iroq effektlari, ekran yozuvi va montaj — NPU li va NPU siz platformalar.",
+   "Mobil blogger smartfoni: 4K video yozish, stabilizatsiya va telefonda montaj.",
+   "Strimer kompyuteri: o‘yin, NVENC kodlash, shovqin bostirish va virtual fon.",
+   "Video studiya ish stansiyasi: 8K montaj, rang korreksiyasi va SI niqoblash.",
+   "Aqlli kuzatuv tizimi (32 kamera): edge SoC yoki markaziy GPU server.",
+   "Musiqa studiyasi: audio qayta ishlash, shovqin tozalash va SI asosida ovoz ajratish.",
+   "Fotostudiya: RAW fayllar, SI bilan retush va kattalashtirish.",
+   "Ma’lumot markazi: kuniga 10 000 soat video transkodlash — CPU, GPU yoki video ASIC.",
+   "Raqamli kino teatr va LED ekranlar: 4K HDR pleyback platformasi.",
+   "Avtomobil kamerasi tizimi: yo‘l belgilari va piyodalarni real vaqtda aniqlash.",
+   "Maktab uchun arzon kompyuter sinfi: video darslar va SI yordamchilari.",
+   "Subtitr va tarjima xizmati: nutqni matnga aylantirish lokal (NPU/GPU) yoki bulutda."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Platforma tarkibi to‘g‘ri va manbalar bilan tasdiqlangan</td><td>1</td></tr>
+    <tr><td>Vazifalar taqsimoti kechikish va energiya bo‘yicha asoslangan</td><td>2</td></tr>
+    <tr><td>Vaznli taqqoslash (kamida 3 platforma) va xulosa</td><td>1</td></tr>
+    <tr><td>Atamalar to‘g‘ri, ish aniq va tushunarli rasmiylashtirilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Platforma — jamoa</b>CPU, GPU, NPU, ISP, media bloklar bitta tizimda birgalikda ishlaydi.</div>
+    <div><b>CPU</b>Dirijyor: OS, mantiq, boshqaruv, kichik va tartibsiz hisoblar.</div>
+    <div><b>GPU</b>Parallel ishchi armiyasi: grafika, effektlar, og‘ir SI va o‘qitish.</div>
+    <div><b>NPU</b>MAC massivlari + INT8 + SRAM: uzluksiz SI ni bir necha vattda bajaradi.</div>
+    <div><b>Sistolik massiv</b>Ma’lumot qo‘shnilarga oqadi; n×n uchun 3n − 2 takt.</div>
+    <div><b>TOPS</b>2 × MAC × chastota; aniqlik va real yuklanishni unutmang.</div>
+    <div><b>Taqsimlash</b>Uzluksiz SI → NPU, burst → GPU, kodek → media blok, mantiq → CPU.</div>
+    <div><b>Tanlov</b>Vaznli mezonlar bilan asoslangan muhandislik qarori.</div>
+  </div>
+</section>

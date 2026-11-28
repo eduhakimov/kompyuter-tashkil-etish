@@ -1,0 +1,411 @@
+<!--meta
+{
+  "lead": "Task Manager «6 cores, 12 logical processors» deydi. Bu 12 ta «protsessor»ning qaysi ikkitasi aslida bitta yadro? Dastur oqimlarini qaysi yadrolarga «qamab» qo‘ysa bo‘ladi va bu tezlikka qanday ta’sir qiladi? Bugun yadro va oqimlarni amalda tahlil qilamiz: tizim buyruqlari bilan pasportni olamiz, Task Manager’ning Details yorlig‘ida oqimlarni sanaymiz, <b>affinity</b> (yadrolarga bog‘lash) bilan tajriba o‘tkazamiz va natijalarni Python’da hisoblaymiz.",
+  "goals": [
+    "fizik yadro, mantiqiy protsessor va dastur oqimi tushunchalarini amalda farqlay olasiz",
+    "Task Manager, Resource Monitor, PowerShell va Python yordamida yadro va oqimlar sonini aniqlay olasiz",
+    "jarayonning oqimlar sonini kuzatib, uni yuklanish grafiklari bilan bog‘lay olasiz",
+    "affinity niqobini (bitmask) tuzib va o‘qib, jarayonni muayyan mantiqiy protsessorlarga bog‘lay olasiz",
+    "SMT (Hyper-Threading) foydasini o‘lchov natijalaridan hisoblay olasiz",
+    "gibrid protsessorlarda oqimlar sonini va yadro turlarini tahlil qila olasiz"
+  ],
+  "z": "Yadro — temir, oqim — ish",
+  "pyto": "Bugungi asosiy panel — Task Manager’ning <b>Details</b> yorlig‘i va <b>Set affinity</b> oynasi replikasi. Bir xil sonli mantiqiy protsessorni ikki xil tanlab ko‘ring: «har yadrodan bittadan» va «ikki yadroning hammasi». Natija sizni hayron qoldiradi."
+}
+-->
+<div class="hook"><b class="q">4 ta mantiqiy protsessor = 4 ta yadro kuchimi?</b><p>Agar siz ularni to‘g‘ri tanlasangiz — deyarli ha. Noto‘g‘ri tanlasangiz — atigi 2 ta yadro kuchi va ozgina SMT bonusi. Farq — mantiqiy protsessorlar qaysi <b>fizik yadroga</b> tegishli ekanida. Bugun buni o‘zingiz o‘lchab ko‘rasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Fizik yadro (physical core)","d":"Kristalldagi haqiqiy hisoblash bloki: o‘z konveyeri, ALU lari, L1/L2 keshi bor."},
+   {"t":"Mantiqiy protsessor (logical processor)","d":"OT ko‘radigan «protsessor»: SMT bo‘lsa bitta fizik yadro 2 ta mantiqiy protsessor beradi."},
+   {"t":"Dastur oqimi (software thread)","d":"Jarayon ichidagi bajarilish ketma-ketligi. Tizimda minglab oqim bo‘ladi, ularni OT mantiqiy protsessorlarga navbat bilan joylaydi."},
+   {"t":"Affinity (bog‘lanish)","d":"Jarayon yoki oqim bajarilishi mumkin bo‘lgan mantiqiy protsessorlar to‘plami. Bit-niqob (mask) bilan beriladi."},
+   {"t":"Affinity niqobi (mask)","d":"Har bir bit bitta mantiqiy protsessorni bildiradi: 0, 2, 4 → 2⁰ + 2² + 2⁴ = 21 = 0x15."},
+   {"t":"Prioritet (priority)","d":"Rejalashtiruvchi oqimga qanchalik ustunlik berishi: Low, Below normal, Normal, Above normal, High, Realtime."},
+   {"t":"Kontekst almashtirish (context switch)","d":"Yadroda bir oqimdan boshqasiga o‘tish: registrlar holati saqlanib, boshqasiniki yuklanadi."},
+   {"t":"Resource Monitor","d":"Windows’dagi kengaytirilgan monitoring vositasi (resmon): jarayonlar, oqimlar soni, har bir protsessor grafigi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">5.1-jadval. Uch daraja: temir, OT va dastur</div>
+  <table><thead><tr><th>Daraja</th><th>Nima</th><th>Qayerda ko‘rinadi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Fizik yadrolar</td><td>Haqiqiy hisoblash bloklari</td><td>Task Manager: <b>Cores</b></td><td>6</td></tr>
+    <tr><td>Mantiqiy protsessorlar</td><td>Yadrolar × SMT oqimlari (gibridda yig‘indi)</td><td>Task Manager: <b>Logical processors</b></td><td>12</td></tr>
+    <tr><td>Dastur oqimlari</td><td>Barcha jarayonlarning oqimlari</td><td>Task Manager: <b>Threads</b>; Details → Threads ustuni</td><td>1800+</td></tr>
+  </tbody></table></div>
+  <p>Windows odatda bir fizik yadroning ikki SMT oqimini <b>qo‘shni raqamlar</b> bilan belgilaydi: mantiqiy protsessor 0 va 1 — 0-yadro, 2 va 3 — 1-yadro va h.k. (aniq tartibni Sysinternals Coreinfo kabi vositalar ko‘rsatadi). Bugungi tajribalarda shu odatiy tartibdan foydalanamiz.</p>
+  <div class="callout info"><span class="ct">Gibrid protsessorlar</span><p>Masalan, Intel Core i7-12700: 8 ta P-yadro (SMT bilan 16 oqim) + 4 ta E-yadro (SMT siz) = 12 yadro, 20 mantiqiy protsessor. Bunday protsessorda Task Manager «Cores: 12, Logical processors: 20» ko‘rsatadi — 12 × 2 emas!</p></div>
+  <div class="w-tf" data-title="Isinish"><script type="application/json">
+  [{"s":"Task Manager’dagi «Threads» qiymati mantiqiy protsessorlar soniga teng.","a":false,"e":"Threads — tizimdagi barcha dastur oqimlari (minglab); mantiqiy protsessorlar esa «Logical processors» qatorida."},
+   {"s":"8 yadroli SMT siz protsessorda 8 ta mantiqiy protsessor bo‘ladi.","a":true,"e":"SMT bo‘lmasa, har bir yadro bitta mantiqiy protsessor."},
+   {"s":"Affinity niqobi 0x3 bo‘lsa, jarayon faqat 0- va 1-mantiqiy protsessorda ishlaydi.","a":true,"e":"0x3 = 0b11: 0- va 1-bitlar yoqilgan."},
+   {"s":"Prioritetni «Realtime» ga qo‘yish har doim xavfsiz va foydali.","a":false,"e":"Realtime tizim oqimlarini (sichqoncha, klaviatura) ham siqib chiqarib, kompyuterni «qotirishi» mumkin."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yadro va oqimlar tahlili" data-sub="5-amaliy">
+  <h2>Protsessor yadrolari va oqimlarining ishlashini tahlil qilish</h2>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Ish maqsadi</h4><p>Yadrolar, mantiqiy protsessorlar va oqimlar sonini aniqlash; affinity va SMT ning unumdorlikka ta’sirini kuzatish.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Jihozlar</h4><p>Windows 10/11 li kompyuter; ko‘p oqimli dastur (masalan, 7-Zip yoki video konverter) va Python.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Vositalar</h4><p>Task Manager (Performance, Details), Resource Monitor, PowerShell, Python <code>os.cpu_count()</code>, shu sahifadagi replika.</p></div>
+  </div>
+
+  <h3>1-qadam: tizim pasportini buyruqlar bilan olish</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">PowerShell</h4><pre class="code">Get-CimInstance Win32_Processor |
+  Select-Object Name, NumberOfCores,
+                NumberOfLogicalProcessors</pre></div>
+    <div class="card"><h4 style="margin-top:0">Buyruq satri (cmd) va Python</h4><pre class="code">echo %NUMBER_OF_PROCESSORS%
+
+python -c "import os; print(os.cpu_count())"</pre><p style="margin:0">Ikkalasi ham <b>mantiqiy</b> protsessorlar sonini beradi.</p></div>
+  </div>
+  <div class="term"><pre>PS C:\Users\talaba&gt; Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors
+
+Name                                  NumberOfCores NumberOfLogicalProcessors
+----                                  ------------- -------------------------
+AMD Ryzen 5 5600X 6-Core Processor                6                        12</pre></div>
+
+  <h3>2-qadam: replika — Details yorlig‘i va Set affinity</h3>
+  <p>Real Task Manager’da: <b>Details</b> yorlig‘i → ustun sarlavhasini o‘ng tugma bilan bosing → <b>Select columns</b> → <b>Threads</b> ni belgilang. Jarayonni o‘ng tugma bilan bosib <b>Set affinity</b> ni tanlasangiz, mantiqiy protsessorlar ro‘yxati chiqadi. Replikada <code>render.exe</code> 12 ta oqim bilan video render qilmoqda. Affinity’ni o‘zgartirib, grafiklar va render tezligini kuzating.</p>
+  <div class="callout note"><span class="ct">Replika modeli</span><p>Bitta yadroda bitta oqim ishlasa — 1,0 birlik ish; ikkala SMT oqimi ishlasa — jami 1,25 birlik (SMT bonusi 25% deb olingan — haqiqiy qiymat yuklamaga qarab farq qiladi). Render tezligi = jami birliklar × 6 kadr/s.</p></div>
+
+  <div class="card" id="a05-aff">
+    <style>
+      #a05-aff .tm{background:#1F1F1F;color:#E8E8E8;border-radius:10px;border:1px solid #3A3A3A;font-family:"Segoe UI",system-ui,sans-serif;font-size:.84rem;overflow:hidden;position:relative}
+      #a05-aff .tm-top{display:flex;gap:16px;padding:6px 12px;background:#2B2B2B;color:#C8C8C8;flex-wrap:wrap}
+      #a05-aff .tm-top span.on{color:#fff;border-bottom:2px solid #4FA3DA}
+      #a05-aff table{width:100%;border-collapse:collapse}
+      #a05-aff th{text-align:left;font-weight:500;color:#BDBDBD;border-bottom:1px solid #3A3A3A;padding:4px 8px}
+      #a05-aff td{padding:4px 8px;border-bottom:1px solid #2A2A2A}
+      #a05-aff tr.sel td{background:#36424F}
+      #a05-aff tr.p{cursor:pointer}
+      #a05-aff .grid12{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px 10px}
+      #a05-aff .lp{border:1px solid #2F6FA0;border-radius:4px;height:54px;position:relative;background:#1B1B1B;overflow:hidden}
+      #a05-aff .lp i{position:absolute;left:0;right:0;bottom:0;background:rgba(17,125,187,.55);transition:height .5s}
+      #a05-aff .lp b{position:absolute;left:4px;top:2px;font-weight:500;font-size:.72rem;color:#CFCFCF;z-index:1}
+      #a05-aff .lp.off{border-color:#444}
+      #a05-aff .core-lbl{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:0 10px;font-size:.7rem;color:#9A9A9A;text-align:center}
+      #a05-aff .dlg{border:1px solid #4A4A4A;background:#262626;border-radius:8px;margin:8px 10px;padding:10px}
+      #a05-aff .dlg h5{margin:0 0 6px;font-size:.9rem;color:#fff;font-weight:600}
+      #a05-aff .cbs{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 10px}
+      #a05-aff .cbs label{display:flex;gap:6px;align-items:center;cursor:pointer}
+      #a05-aff .stat{display:flex;flex-wrap:wrap;gap:8px;padding:8px 10px}
+      #a05-aff .stat div{padding:5px 10px;border-radius:6px;background:#2C2C2C;font-family:var(--f-mono)}
+      #a05-aff .pre{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 10px}
+      #a05-aff .pre button{font:inherit;font-size:.78rem;padding:3px 8px;border-radius:5px;border:1px solid #555;background:#333;color:#EEE;cursor:pointer}
+    </style>
+    <div class="tm">
+      <div class="tm-top"><span>Processes</span><span>Performance</span><span class="on">Details</span><span>Services</span></div>
+      <table><thead><tr><th>Name</th><th>PID</th><th>Status</th><th>CPU</th><th>Threads</th></tr></thead><tbody class="a05-pl"></tbody></table>
+      <div class="dlg">
+        <h5>Processor affinity — <span class="a05-pn">render.exe</span></h5>
+        <div style="color:#BDBDBD;margin-bottom:6px">Which processors are allowed to run «render.exe»?</div>
+        <div class="cbs a05-cb"></div>
+        <div class="stat"><div class="a05-mask">Niqob: 0xFFF</div><div class="a05-cores"></div><div class="a05-fps"></div><div class="a05-time"></div></div>
+      </div>
+      <div class="pre"><span style="color:#AAA">Tez tanlash:</span>
+        <button type="button" data-m="4095">Hammasi (12)</button>
+        <button type="button" data-m="85">0,2,4,6 (4 ta yadro)</button>
+        <button type="button" data-m="15">0,1,2,3 (2 ta yadro)</button>
+        <button type="button" data-m="1365">Juftlar 0,2,…,10 (6 yadro)</button>
+        <button type="button" data-m="1">Faqat CPU 0</button>
+      </div>
+      <div class="grid12 a05-g"></div>
+      <div class="core-lbl"><span>yadro 0</span><span>yadro 1</span><span>yadro 2</span><span>yadro 3</span><span>yadro 4</span><span>yadro 5</span></div>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a05-aff'); if(!w) return;
+    var N=12, mask=4095, sel=0, THR=12;
+    var P=[['render.exe',7316,'Running',null,THR],['chrome.exe',10240,'Running',1,38],['Telegram.exe',8812,'Running',0,52],['explorer.exe',5544,'Running',0,96],['System',4,'Running',0,186],['python.exe',12908,'Running',null,1]];
+    var cb=w.querySelector('.a05-cb'), g=w.querySelector('.a05-g');
+    var h=''; for(var i=0;i<N;i++) h+='<label><input type="checkbox" data-i="'+i+'" checked> CPU '+i+'</label>'; cb.innerHTML=h;
+    h=''; var order=[0,2,4,6,8,10,1,3,5,7,9,11];
+    for(i=0;i<N;i++) h+='<div class="lp" data-i="'+order[i]+'"><b>CPU '+order[i]+'</b><i style="height:5%"></i></div>';
+    g.innerHTML=h;
+    function bits(m){ var r=[]; for(var i=0;i<N;i++) if(m>>i&1) r.push(i); return r; }
+    function model(){
+      var lps=bits(mask), cores={}, work=0;
+      if(P[sel][0]==='python.exe'){ lps=lps.slice(0,1); }
+      var thr=P[sel][0]==='python.exe'?1:THR;
+      var active=lps.slice(0,Math.min(thr,lps.length));
+      active.forEach(function(l){ var c=l>>1; cores[c]=(cores[c]||0)+1; });
+      Object.keys(cores).forEach(function(c){ work+= cores[c]===2?1.25:1; });
+      return {act:active,cores:Object.keys(cores).length,work:work};
+    }
+    function draw(){
+      Array.prototype.forEach.call(cb.querySelectorAll('input'),function(x){ x.checked=!!(mask>>(+x.dataset.i)&1); });
+      var m=model(), pl='';
+      var cpuR=Math.round(m.act.length/N*100);
+      P.forEach(function(p,i){ var c=p[3]===null?(i===0?cpuR:Math.round(100/N)):p[3]; pl+='<tr class="p'+(i===sel?' sel':'')+'" data-i="'+i+'"><td>'+p[0]+'</td><td>'+p[1]+'</td><td>'+p[2]+'</td><td>'+(c<10?'0':'')+c+'</td><td>'+p[4]+'</td></tr>'; });
+      w.querySelector('.a05-pl').innerHTML=pl;
+      Array.prototype.forEach.call(w.querySelectorAll('.a05-pl tr'),function(r){ r.addEventListener('click',function(){ sel=+r.dataset.i; if(P[sel][3]!==null && sel!==0 && sel!==5) sel=0; w.querySelector('.a05-pn').textContent=P[sel][0]; draw(); }); });
+      Array.prototype.forEach.call(g.querySelectorAll('.lp'),function(d){ var i=+d.dataset.i, on=m.act.indexOf(i)>=0, allowed=!!(mask>>i&1); d.classList.toggle('off',!allowed); var load=on?96:(3+((i*7)%5)); d.querySelector('i').style.height=load+'%'; });
+      w.querySelector('.a05-mask').textContent='Niqob: 0x'+mask.toString(16).toUpperCase()+' ('+bits(mask).length+' ta mantiqiy protsessor)';
+      w.querySelector('.a05-cores').textContent='Band fizik yadrolar: '+m.cores;
+      var fps=m.work*6; w.querySelector('.a05-fps').textContent='Ish: '+m.work.toFixed(2)+' birlik · '+fps.toFixed(1)+' kadr/s';
+      w.querySelector('.a05-time').textContent=fps?('1800 kadr: '+(1800/fps).toFixed(0)+' s'):'—';
+    }
+    cb.addEventListener('change',function(e){ var i=+e.target.dataset.i; var nm=e.target.checked?(mask|(1<<i)):(mask&~(1<<i)); if(!nm){ e.target.checked=true; return; } mask=nm; draw(); });
+    Array.prototype.forEach.call(w.querySelectorAll('.pre button'),function(b){ b.addEventListener('click',function(){ mask=+b.dataset.m; draw(); }); });
+    draw();
+  })();
+  </script>
+
+  <div class="w-trials" data-title="Replikada sinang: avval bashorat"><script type="application/json">
+  [{"t":"Bir xil son — har xil kuch","task":"<p>Avval «0,2,4,6 (4 ta yadro)», keyin «0,1,2,3 (2 ta yadro)» tugmasini bosing.</p>","predict":{"q":"Qaysi variantda render tezroq?","o":["0,2,4,6","0,1,2,3","Bir xil — ikkalasida ham 4 ta mantiqiy protsessor","Farq 2 marta emas, 10 marta"],"a":0},"result":"0,2,4,6: 4,0 birlik (24 kadr/s); 0,1,2,3: 2,5 birlik (15 kadr/s)","why":"Birinchi holatda 4 ta alohida fizik yadro ishlaydi. Ikkinchisida 2 ta yadro, har birida 2 ta SMT oqimi — faqat 25% bonus.","more":"OT rejalashtiruvchisi ham shu sababli oqimlarni avval turli fizik yadrolarga tarqatishga harakat qiladi."},
+   {"t":"SMT qancha qo‘shadi?","task":"<p>«Juftlar 0,2,…,10 (6 yadro)» va «Hammasi (12)» ni solishtiring.</p>","predict":{"q":"12 ta mantiqiy protsessor 6 tasidan necha marta tez?","o":["2 marta","1,25 marta","1 marta","6 marta"],"a":1},"result":"6,0 birlik → 7,5 birlik: 1,25 marta","why":"Qo‘shilgan 6 ta mantiqiy protsessor yangi yadro emas, mavjud yadrolarning ikkinchi oqimi.","more":"Real o‘lchovda bu bonus vazifaga qarab 0–30% atrofida bo‘ladi — 7-topshiriqda o‘z natijangizdan hisoblaysiz."},
+   {"t":"Bir oqimli dastur","task":"<p>Jadvalda <code>python.exe</code> qatorini bosing (Threads = 1) va «Hammasi (12)» ni tanlang.</p>","predict":{"q":"Nechta mantiqiy protsessor band bo‘ladi?","o":["12","6","1","0"],"a":2},"result":"Faqat bitta mantiqiy protsessor 96% band, umumiy CPU ≈ 8%","why":"Dastur bitta oqimli bo‘lsa, affinity’da qancha protsessor ruxsat etilmasin, faqat bittasi ishlaydi.","more":"Shuning uchun Python’dagi oddiy sikl Task Manager’da atigi 8% (100/12) yuklanish ko‘rsatadi."}]
+  </script></div>
+
+  <h3>3-qadam: o‘z kompyuteringizda tajriba</h3>
+  <ol class="steps">
+    <li><div class="st-title">Pasport</div><p>PowerShell buyrug‘i va Task Manager → Performance → CPU dan yadrolar, mantiqiy protsessorlar va keshlar sonini yozing. Ular mos kelishini tekshiring.</p></li>
+    <li><div class="st-title">Oqimlarni sanash</div><p>Details yorlig‘ida Threads ustunini yoqing. Eng ko‘p oqimli 5 ta jarayonni yozing. Resource Monitor’ni (<b>Win + R → resmon</b>) ochib, CPU yorlig‘ida xuddi shu jarayonlarning Threads qiymatini solishtiring.</p></li>
+    <li><div class="st-title">Ko‘p oqimli yuklama</div><p>7-Zip’ni oching: <b>Tools → Benchmark</b>. U barcha mantiqiy protsessorlarni yuklaydi. Task Manager’da Logical processors grafigini kuzating va natijani (MIPS) yozing.</p></li>
+    <li><div class="st-title">Affinity tajribasi</div><p>7-Zip benchmark ishlab turganda Details → <code>7zFM.exe</code> → <b>Set affinity</b>: (a) hamma, (b) har yadrodan bittadan (juft raqamlar), (c) ikki yadroning to‘rt oqimi. Har holatda natijani yozing.</p></li>
+    <li><div class="st-title">Hisob-kitob</div><p>Pastdagi Python topshiriqlari bilan SMT bonusini, affinity niqobini va masshtablanishni hisoblang.</p></li>
+    <li><div class="st-title">Tiklash</div><p>Tajriba oxirida affinity’ni «All processors» ga qaytaring (dastur qayta ochilganda o‘zi ham tiklanadi).</p></li>
+  </ol>
+  <div class="w-match" data-title="Vosita va u ko‘rsatadigan ma’lumot"><script type="application/json">
+  [["Task Manager → Performance → CPU","Cores, Logical processors, keshlar, umumiy yuklanish"],["Task Manager → Details → Threads","Har bir jarayonning oqimlar soni"],["Set affinity","Jarayon qaysi mantiqiy protsessorlarda ishlashi"],["Resource Monitor (resmon)","Har bir mantiqiy protsessor grafigi va jarayonlar oqimlari"],["Get-CimInstance Win32_Processor","NumberOfCores va NumberOfLogicalProcessors"],["os.cpu_count()","Python’dan mantiqiy protsessorlar soni"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq, oson → qiyin. <code>input()</code> taklifsiz. Mantiqiy protsessorlar odatiy tartibda: 2k va 2k+1 — k-yadro (SMT bo‘lsa).</p>
+
+  <div class="w-py" data-title="1. Yadroda nechta oqim?" data-desc="Yadrolar va mantiqiy protsessorlar soni kiritiladi. Agar teng bo‘lsa — «SMT: yo‘q», mantiqiy = 2 × yadro bo‘lsa — «SMT: bor (har yadroda 2 oqim)», boshqa holatda — «Gibrid yoki nostandart konfiguratsiya»." data-stdin="6\n12">
+  <script type="text/plain" class="kod">
+yadro = int(input())
+mantiqiy = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\n12","out":"SMT: bor (har yadroda 2 oqim)"},{"in":"8\n8","out":"SMT: yo‘q"},{"in":"12\n20","out":"Gibrid yoki nostandart konfiguratsiya","nom":"i7-12700"},{"in":"4\n8","out":"SMT: bor (har yadroda 2 oqim)"}]</script>
+  <script type="text/plain" class="yechim">
+yadro = int(input())
+mantiqiy = int(input())
+if mantiqiy == yadro:
+    print("SMT: yo‘q")
+elif mantiqiy == 2 * yadro:
+    print("SMT: bor (har yadroda 2 oqim)")
+else:
+    print("Gibrid yoki nostandart konfiguratsiya")
+  </script></div>
+
+  <div class="w-py" data-title="2. Gibrid protsessor oqimlari" data-desc="P-yadrolar soni, E-yadrolar soni va P-yadrolarda SMT bor-yo‘qligi (1 yoki 0) kiritiladi. E-yadrolarda SMT yo‘q. «Yadrolar: X, oqimlar: Y» deb chiqaring." data-stdin="8\n4\n1">
+  <script type="text/plain" class="kod">
+p = int(input())
+e = int(input())
+smt = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"8\n4\n1","out":"Yadrolar: 12, oqimlar: 20","nom":"i7-12700"},{"in":"6\n8\n1","out":"Yadrolar: 14, oqimlar: 20","nom":"i5-13600K"},{"in":"8\n16\n1","out":"Yadrolar: 24, oqimlar: 32","nom":"i9-13900K"},{"in":"4\n4\n0","out":"Yadrolar: 8, oqimlar: 8","nom":"SMT siz"}]</script>
+  <script type="text/plain" class="yechim">
+p = int(input())
+e = int(input())
+smt = int(input())
+print(f"Yadrolar: {p + e}, oqimlar: {p * (2 if smt else 1) + e}")
+  </script></div>
+
+  <div class="w-py" data-title="3. Affinity niqobini tuzish" data-desc="Bir qatorda mantiqiy protsessor raqamlari bo‘sh joy bilan kiritiladi. Niqobni o‘n oltilik ko‘rinishda katta harflar bilan chiqaring: «Niqob: 0x55»." data-stdin="0 2 4 6">
+  <script type="text/plain" class="kod">
+raqamlar = list(map(int, input().split()))
+# har bir raqam uchun 1 << raqam bitini yoqing
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0 2 4 6","out":"Niqob: 0x55"},{"in":"0 1 2 3","out":"Niqob: 0xF"},{"in":"11 10 9 8 7 6 5 4 3 2 1 0","out":"Niqob: 0xFFF","nom":"hammasi"},{"in":"5","out":"Niqob: 0x20"},{"in":"2 2 3","out":"Niqob: 0xC","nom":"takror raqam"}]</script>
+  <script type="text/plain" class="yechim">
+raqamlar = list(map(int, input().split()))
+m = 0
+for r in raqamlar:
+    m |= 1 << r
+print(f"Niqob: 0x{m:X}")
+  </script></div>
+
+  <div class="w-py" data-title="4. Niqobni o‘qish" data-desc="O‘n oltilik niqob kiritiladi (masalan 0x15 yoki 15). Ruxsat etilgan mantiqiy protsessorlarni o‘sish tartibida «CPU: 0, 2, 4» ko‘rinishida, keyin «Soni: 3» chiqaring." data-stdin="0x15">
+  <script type="text/plain" class="kod">
+s = input().strip()
+m = int(s, 16)   # "0x15" ham, "15" ham o'qiladi
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0x15","out":"CPU: 0, 2, 4\nSoni: 3"},{"in":"FFF","out":"CPU: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11\nSoni: 12"},{"in":"0xA0","out":"CPU: 5, 7\nSoni: 2"},{"in":"1","out":"CPU: 0\nSoni: 1"}]</script>
+  <script type="text/plain" class="yechim">
+s = input().strip()
+m = int(s, 16)
+r = [i for i in range(64) if m >> i & 1]
+print("CPU:", ", ".join(map(str, r)))
+print("Soni:", len(r))
+  </script></div>
+
+  <div class="w-py" data-title="5. Qaysi fizik yadrolar band?" data-desc="Birinchi qatorda mantiqiy protsessorlar soni n (juft), ikkinchi qatorda n ta yuklanish (%) bo‘sh joy bilan. Mantiqiy 2k va 2k+1 — k-yadro. Yadro band deb hisoblanadi, agar uning ikki oqimidan kamida bittasi 50% dan yuqori bo‘lsa. «Band yadrolar: 0, 3» (yoki «yo‘q») va «Soni: 2» chiqaring." data-stdin="12\n97 4 3 2 5 6 99 98 3 2 4 1">
+  <script type="text/plain" class="kod">
+n = int(input())
+yuk = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"12\n97 4 3 2 5 6 99 98 3 2 4 1","out":"Band yadrolar: 0, 3\nSoni: 2"},{"in":"8\n1 2 3 4 5 6 7 8","out":"Band yadrolar: yo‘q\nSoni: 0"},{"in":"4\n51 0 0 50","out":"Band yadrolar: 0\nSoni: 1","nom":"50 ning o‘zi band emas"},{"in":"6\n100 100 100 100 100 100","out":"Band yadrolar: 0, 1, 2\nSoni: 3"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+yuk = list(map(int, input().split()))
+band = [k for k in range(n // 2) if yuk[2 * k] > 50 or yuk[2 * k + 1] > 50]
+print("Band yadrolar:", ", ".join(map(str, band)) if band else "yo‘q")
+print("Soni:", len(band))
+  </script></div>
+
+  <div class="w-py" data-title="6. SMT bonusini o‘lchovdan hisoblash" data-desc="7-Zip natijasi (MIPS): faqat juft mantiqiy protsessorlar (har yadroda 1 oqim) va barcha mantiqiy protsessorlar bilan. «SMT bonusi: X%» (1 xona) chiqaring; bonus 5% dan kam bo‘lsa, ikkinchi qatorda «Bu vazifada SMT deyarli foyda bermaydi»." data-stdin="52000\n63500">
+  <script type="text/plain" class="kod">
+bir = int(input())
+ikki = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"52000\n63500","out":"SMT bonusi: 22.1%"},{"in":"40000\n41200","out":"SMT bonusi: 3.0%\nBu vazifada SMT deyarli foyda bermaydi"},{"in":"30000\n29100","out":"SMT bonusi: -3.0%\nBu vazifada SMT deyarli foyda bermaydi","nom":"hatto sekinlashdi"}]</script>
+  <script type="text/plain" class="yechim">
+bir = int(input())
+ikki = int(input())
+b = (ikki / bir - 1) * 100
+print(f"SMT bonusi: {b:.1f}%")
+if b < 5:
+    print("Bu vazifada SMT deyarli foyda bermaydi")
+  </script></div>
+
+  <div class="w-py" data-title="7. Bitta yadroda navbat (round-robin)" data-desc="Bitta mantiqiy protsessor oqimlarni navbat bilan, har biriga q ms vaqt kvanti berib bajaradi. Birinchi qatorda q, ikkinchisida oqimlarning ishlash vaqtlari (ms). Har bir oqim tugaganda «T1 tugadi: 7 ms» ko‘rinishida chiqaring (tugash tartibida), oxirida «Kontekst almashtirishlar: X» — bir oqimdan boshqa oqimga o‘tishlar soni." data-stdin="3\n7 2 4">
+  <script type="text/plain" class="kod">
+q = int(input())
+vaqtlar = list(map(int, input().split()))
+# navbat: [(nom, qolgan_vaqt), ...]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\n7 2 4","out":"T2 tugadi: 5 ms\nT3 tugadi: 12 ms\nT1 tugadi: 13 ms\nKontekst almashtirishlar: 5"},{"in":"5\n5","out":"T1 tugadi: 5 ms\nKontekst almashtirishlar: 0","nom":"bitta oqim"},{"in":"2\n4 4","out":"T1 tugadi: 6 ms\nT2 tugadi: 8 ms\nKontekst almashtirishlar: 3"}]</script>
+  <script type="text/plain" class="yechim">
+q = int(input())
+vaqtlar = list(map(int, input().split()))
+navbat = [["T" + str(i + 1), v] for i, v in enumerate(vaqtlar)]
+t = 0
+almash = 0
+oldingi = None
+while navbat:
+    nom, qolgan = navbat.pop(0)
+    if oldingi is not None and oldingi != nom:
+        almash += 1
+    oldingi = nom
+    ish = min(q, qolgan)
+    t += ish
+    qolgan -= ish
+    if qolgan == 0:
+        print(f"{nom} tugadi: {t} ms")
+    else:
+        navbat.append([nom, qolgan])
+print("Kontekst almashtirishlar:", almash)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«Threads: 1874» ni protsessor oqimlari deb o‘qish</td><td>Noto‘g‘ri pasport</td><td>Mantiqiy protsessorlar — «Logical processors» qatorida</td></tr>
+    <tr><td><code>os.cpu_count()</code> ni yadrolar soni deb hisoblash</td><td>SMT bo‘lsa, ikki baravar ko‘p chiqadi</td><td>U mantiqiy protsessorlar sonini beradi</td></tr>
+    <tr><td>Affinity’da bitta yadroning ikki oqimini tanlash</td><td>Kutilganidan ancha past tezlik</td><td>Avval turli fizik yadrolarni tanlang</td></tr>
+    <tr><td>Gibrid protsessorda oqimlarni «yadro × 2» deb hisoblash</td><td>Noto‘g‘ri son (E-yadrolarda SMT yo‘q)</td><td>P × 2 + E</td></tr>
+    <tr><td>Prioritetni «Realtime» qilish</td><td>Tizim qotib qolishi</td><td>Tajriba uchun «High» yetarli</td></tr>
+    <tr><td>Affinity’ni tiklamaslik</td><td>Dastur keyin ham sekin ishlaydi</td><td>Tajriba oxirida «All processors»</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: aqlli affinity tanlovchi</h3>
+    <p>Yadrolar soni <code>c</code> (har birida SMT bilan 2 oqim, mantiqiy 2k va 2k+1 — k-yadro) va dasturga kerak bo‘lgan oqimlar soni <code>t</code> (1 ≤ t ≤ 2c) kiritiladi. Eng tez variantni tanlang: avval <b>har bir yadrodan bittadan</b> (0, 2, 4, …), ular tugasa — ikkinchi oqimlar (1, 3, 5, …). Chiqaring:<br><code>CPU: 0, 2, 4, 6</code> (o‘sish tartibida)<br><code>Niqob: 0x55</code><br><code>Ish: 4.00 birlik</code> — bitta oqimli yadro 1,0, ikki oqimli yadro 1,25 birlik. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Affinity tanlovchi" data-stdin="6\n4" data-rows="14">
+    <script type="text/plain" class="kod">
+c = int(input())
+t = int(input())
+# shu yerdan davom ettiring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"6\n4","out":"CPU: 0, 2, 4, 6\nNiqob: 0x55\nIsh: 4.00 birlik"},{"in":"6\n8","out":"CPU: 0, 1, 2, 3, 4, 6, 8, 10\nNiqob: 0x55F\nIsh: 6.50 birlik"},{"in":"4\n8","out":"CPU: 0, 1, 2, 3, 4, 5, 6, 7\nNiqob: 0xFF\nIsh: 5.00 birlik"},{"in":"8\n1","out":"CPU: 0\nNiqob: 0x1\nIsh: 1.00 birlik"}]</script>
+    <script type="text/plain" class="yechim">
+c = int(input())
+t = int(input())
+tartib = [2 * k for k in range(c)] + [2 * k + 1 for k in range(c)]
+tanlov = sorted(tartib[:t])
+m = 0
+for r in tanlov:
+    m |= 1 << r
+ish = 0.0
+for k in range(c):
+    soni = (2 * k in tanlov) + (2 * k + 1 in tanlov)
+    if soni == 2:
+        ish += 1.25
+    elif soni == 1:
+        ish += 1.0
+print("CPU:", ", ".join(map(str, tanlov)))
+print(f"Niqob: 0x{m:X}")
+print(f"Ish: {ish:.2f} birlik")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Task Manager: Cores 8, Logical processors 16. Bu nimani bildiradi?","o":["8 ta fizik yadro, SMT yoqilgan","16 ta fizik yadro","8 ta yadro, 2 ta protsessor","Gibrid protsessor"],"a":0,"e":"Har bir yadroda 2 ta mantiqiy protsessor."},
+   {"q":"Mantiqiy protsessorlar 1, 3, 5 uchun affinity niqobi:","o":["0x2A","0x15","0x7","0x35"],"a":0,"e":"2 + 8 + 32 = 42 = 0x2A."},
+   {"q":"Bir oqimli dastur 16 mantiqiy protsessorli kompyuterda to‘liq ishlaganda umumiy CPU Utilization taxminan:","o":["6%","100%","50%","16%"],"a":0,"e":"100 / 16 ≈ 6%."},
+   {"q":"4 ta mantiqiy protsessor uchun eng tez affinity tanlovi (6 yadro, SMT):","o":["0, 2, 4, 6","0, 1, 2, 3","8, 9, 10, 11","0, 1, 10, 11"],"a":0,"e":"To‘rtta alohida fizik yadro."},
+   {"q":"Jarayonning oqimlar sonini Task Manager’da qayerda ko‘rasiz?","o":["Details → Select columns → Threads","Performance → Memory","Startup apps","Services"],"a":0,"e":"Threads ustunini Details yorlig‘ida yoqish kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Fizik yadro, mantiqiy protsessor va dastur oqimi o‘rtasidagi farq nima?</summary><p>Fizik yadro — apparat bloki; mantiqiy protsessor — OT ko‘radigan bajarish joyi (SMT da yadroga 2 ta); dastur oqimi — dasturdagi bajariladigan ketma-ketlik, OT uni mantiqiy protsessorga joylaydi.</p></details>
+    <details class="qa"><summary>Yadrolar va mantiqiy protsessorlar sonini qanday usullar bilan aniqlash mumkin?</summary><p>Task Manager → Performance → CPU; PowerShell <code>Get-CimInstance Win32_Processor</code>; <code>%NUMBER_OF_PROCESSORS%</code>; Python <code>os.cpu_count()</code>; CPU-Z/HWiNFO.</p></details>
+    <details class="qa"><summary>Affinity nima va u qachon foydali?</summary><p>Jarayon bajarilishi mumkin bo‘lgan mantiqiy protsessorlar to‘plami. Tajriba, eski dasturlar bilan moslik, fon vazifasini cheklash yoki muhim dasturga yadrolarni ajratish uchun.</p></details>
+    <details class="qa"><summary>Affinity niqobi qanday tuziladi? 0, 4, 5 uchun niqobni toping.</summary><p>Har bir protsessor raqami bitga mos: 2⁰ + 2⁴ + 2⁵ = 1 + 16 + 32 = 49 = 0x31.</p></details>
+    <details class="qa"><summary>Nega 0,2,4,6 tanlovi 0,1,2,3 dan tez ishlaydi?</summary><p>Birinchisi 4 ta fizik yadroni band qiladi, ikkinchisi 2 ta yadroning SMT oqimlarini — SMT faqat qisman qo‘shimcha unumdorlik beradi.</p></details>
+    <details class="qa"><summary>SMT bonusini qanday o‘lchaysiz?</summary><p>Bir xil testni har yadroda 1 oqim (juft raqamlar) va barcha mantiqiy protsessorlar bilan bajarib: (ikkinchi / birinchi − 1) × 100%.</p></details>
+    <details class="qa"><summary>Kontekst almashtirish nima va u nega «qimmat»?</summary><p>Yadroda bajarilayotgan oqimni almashtirish: registrlar holatini saqlash va tiklash, keshning «sovushi» — bu vaqt foydali ishga sarflanmaydi.</p></details>
+    <details class="qa"><summary>Gibrid protsessorda oqimlar soni qanday hisoblanadi?</summary><p>P-yadrolar × 2 (SMT bo‘lsa) + E-yadrolar × 1. Masalan, 6P + 8E → 12 + 8 = 20.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Intel va AMD zamonaviy protsessorlarining arxitektura xususiyatlari»</b> (2 soat). Variantingizdagi ikki protsessorni rasmiy manbalar asosida taqqoslang va o‘z kompyuteringizdagi tajriba natijalari bilan hisobot topshiring.</p>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="2">Pasport: PowerShell chiqishi va Task Manager CPU oynasi (ekran rasmlari), ular mosligi tahlili</li>
+    <li data-pts="2">Eng ko‘p oqimli 5 ta jarayon jadvali (Task Manager va Resource Monitor bo‘yicha)</li>
+    <li data-pts="3">7-Zip (yoki boshqa ko‘p oqimli dastur) affinity tajribasi: 3 ta holat natijasi va niqoblar</li>
+    <li data-pts="2">SMT bonusi hisob-kitobi va izohi</li>
+    <li data-pts="3">Variantdagi Intel va AMD protsessorlarini taqqoslash jadvali: yadro turlari, oqimlar, keshlar, texnologik jarayon, TDP</li>
+    <li data-pts="2">Xulosa: qaysi protsessor qaysi multimedia vazifasi uchun mosroq va nima uchun</li>
+  </ul>
+  <div class="w-variant" data-title="Individual topshiriq (taqqoslanadigan protsessorlar)"><script type="application/json">
+  ["Intel Core i5-12400 va AMD Ryzen 5 5600","Intel Core i5-13600K va AMD Ryzen 5 7600X","Intel Core i7-12700K va AMD Ryzen 7 5800X","Intel Core i7-13700K va AMD Ryzen 7 7700X","Intel Core i9-13900K va AMD Ryzen 9 7950X","Intel Core i3-12100 va AMD Ryzen 3 4100","Intel Core i5-1235U (noutbuk) va AMD Ryzen 5 5625U","Intel Core i7-1360P va AMD Ryzen 7 7840U","Intel Core Ultra 7 155H va AMD Ryzen 7 8845HS","Intel Core i5-14400 va AMD Ryzen 5 7500F","Intel Core i7-14700K va AMD Ryzen 7 7800X3D","Intel Core i9-12900H va AMD Ryzen 9 6900HX"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Hisobot shakli bandlari</td><td>14</td></tr>
+    <tr><td>Mustaqil topshiriqlar (avtomatik tekshiruv)</td><td>4</td></tr>
+    <tr><td>Boss level</td><td>2</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Uch daraja</b>Fizik yadrolar → mantiqiy protsessorlar → dastur oqimlari.</div>
+    <div><b>Pasport</b>Task Manager, PowerShell, os.cpu_count() — mantiqiy va fizik sonlarni farqlang.</div>
+    <div><b>Details</b>Threads ustuni jarayonning oqimlar sonini ko‘rsatadi.</div>
+    <div><b>Affinity</b>Bit-niqob: 0,2,4,6 → 0x55; tajribadan keyin tiklang.</div>
+    <div><b>Fizik yadro avval</b>Bir xil sondagi mantiqiy protsessorlarni turli yadrolardan tanlash tezroq.</div>
+    <div><b>SMT</b>Qo‘shimcha unumdorlik yuklamaga bog‘liq, odatda 0–30%.</div>
+    <div><b>Gibrid</b>Oqimlar = P × 2 + E.</div>
+  </div>
+</section>

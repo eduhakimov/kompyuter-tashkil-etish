@@ -1,0 +1,511 @@
+<!--meta
+{
+  "lead": "Iyul oyi, Andijonda soyada +40°C. Kecha 12 daqiqada render bo‘lgan loyiha bugun 16 daqiqa ketdi — kompyuter o‘zgarmagan, xona isib ketgan. Bu darsda kompyuter tezligini qanday <b>o‘lchash</b>, u qancha <b>energiya</b> yeyishini va issiqlik qanday qilib tezlikni «o‘g‘irlashini» o‘rganasiz. Simulyatorda protsessorni o‘zingiz qizitib, troting (throttling) qanday boshlanishini ko‘rasiz.",
+  "goals": [
+    "bajarilish vaqti, o‘tkazuvchanlik, kechikish, IPC, FLOPS, kadr vaqti kabi unumdorlik ko‘rsatkichlarini farqlay va hisoblay olasiz",
+    "protsessor unumdorligi tenglamasidan (T = IC × CPI / f) foydalanib ikki tizimni taqqoslay olasiz",
+    "dinamik va statik quvvat, TDP, PL1/PL2, DVFS tushunchalarini izohlab, unumdorlik/vatt ni baholay olasiz",
+    "issiqlik yo‘lini va issiqlik qarshiligi modelini qo‘llab, protsessor haroratini taxmin qila olasiz",
+    "troting turlarini va ularning sabablarini aniqlay olasiz",
+    "uzoq muddatli render va strimingda tizim barqarorligini ta’minlash choralarini reja qilib bera olasiz"
+  ],
+  "z": "Tezlik + Vatt + Gradus",
+  "pyto": "Bugungi asosiy simulyator — <b>issiqlik kamerasi</b>: sovutgichni, xona haroratini va changni o‘zgartirib, protsessor qachon «nafas qisib» qolishini kuzating. Uyda HWiNFO bilan xuddi shu grafiklarni haqiqiy kompyuteringizda ko‘rishingiz mumkin :ik-olov:"
+}
+-->
+<style>
+  .m14f text{font-family:var(--f-mono);font-size:13px;fill:var(--text)}
+  .m14f .mut{fill:var(--text-2);font-size:11.5px}
+  .m14f .box{fill:var(--surface-2);stroke:var(--line-2);stroke-width:1.5}
+  .m14f .hot{stroke:var(--bad);fill:rgba(251,113,133,.14);stroke-width:2}
+  .m14f .warm{stroke:var(--accent-2);fill:rgba(251,146,60,.12);stroke-width:2}
+  .m14f .cool{stroke:var(--accent);fill:rgba(var(--accent-rgb),.10);stroke-width:2}
+  .m14f .ln{stroke:var(--text-2);stroke-width:1.6;fill:none}
+  .m14f .ttl{font-weight:700;fill:var(--accent)}
+</style>
+
+<div class="hook"><b class="q">Kompyuter qachon «tez», qachon «sekin»? Va buni kim hal qiladi — siz, benchmark yoki termometr?</b><p>Do‘kondagi noutbuk yorlig‘ida «5,4 GHz gacha» deb yozilgan. Amalda esa render boshlanganidan 30 soniya o‘tib chastota 3,2 GHz ga tushadi, ventilyator chinqiradi. Aldashmi? Yo‘q — bu fizika: har bir gigagers <b>vatt</b> talab qiladi, har bir vatt esa <b>issiqlik</b>ka aylanadi. Bugun uch savolga javob topamiz: tezlik qanday o‘lchanadi, energiya nimaga ketadi va issiqlik bilan qanday kurashiladi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Unumdorlik (performance)","d":"Tizim ishni qanchalik tez bajarishi. Asosiy o‘lchov — <b>bajarilish vaqti</b>: vaqt qancha kam bo‘lsa, unumdorlik shuncha yuqori."},
+   {"t":"O‘tkazuvchanlik (throughput)","d":"Vaqt birligida bajarilgan ish miqdori: kadr/s, so‘rov/s, GB/s."},
+   {"t":"Kechikish (latency)","d":"Bitta ishning boshidan oxirigacha ketgan vaqt: kadr vaqti (ms), audio kechikishi, tugma bosilgandan reaksiyagacha."},
+   {"t":"IPC / CPI","d":"IPC — bir taktda bajariladigan buyruqlar soni; CPI — bitta buyruqqa ketadigan taktlar soni. CPI = 1 / IPC."},
+   {"t":"FLOPS","d":"Sekundiga bajariladigan suzuvchi nuqtali amallar soni. GPU va SI akseleratorlari uchun asosiy nazariy ko‘rsatkich (TFLOPS)."},
+   {"t":"Benchmark","d":"Unumdorlikni o‘lchash uchun standart sinov dasturi: Cinebench, Geekbench, 3DMark, AIDA64, Blender Benchmark."},
+   {"t":"TDP (Thermal Design Power)","d":"Sovutish tizimi loyihalanadigan issiqlik quvvati (W). Bu maksimal iste’mol emas: protsessor qisqa vaqt TDP dan ko‘p yeyishi mumkin."},
+   {"t":"DVFS","d":"Dynamic Voltage and Frequency Scaling — yuklamaga qarab kuchlanish va chastotani dinamik o‘zgartirish. Energiya tejashning asosiy usuli."},
+   {"t":"Troting (throttling)","d":"Harorat yoki quvvat chegarasiga yetganda protsessor/GPU chastotasini avtomatik pasaytirishi — o‘zini himoya qilish."},
+   {"t":"Issiqlik qarshiligi (thermal resistance)","d":"°C/W da o‘lchanadi: har bir vatt issiqlik harorat farqini necha gradusga oshirishi. Sovutgich qancha yaxshi bo‘lsa, qarshilik shuncha kichik."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Unumdorlik ko‘rsatkichlari" data-sub="14.1-mavzu">
+  <h2>Kompyuter tizimlarining unumdorlik ko‘rsatkichlari</h2>
+  <p class="lead-p">«Qaysi kompyuter tezroq?» degan savolga javob — «qaysi ishda?» degan qarshi savol. O‘yinchi uchun kadr/s, montajchi uchun render vaqti, server uchun so‘rov/s, ovoz muhandisi uchun esa audio kechikishi muhim.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Unumdorlik</strong> — tizimning berilgan ishni bajarish tezligi. Eng ishonchli o‘lchov — <b>real ishning bajarilish vaqti</b>. <code>Unumdorlik = 1 / Bajarilish vaqti</code>; A tizim B dan n marta tez, agar <code>T(B) / T(A) = n</code> bo‘lsa.</p></div>
+
+  <h3>Protsessor unumdorligi tenglamasi</h3>
+  <p>Dastur bajarilishiga ketgan CPU vaqti uchta omilga bog‘liq: buyruqlar soni (IC — instruction count), bitta buyruqqa o‘rtacha takt (CPI) va takt chastotasi (f):</p>
+  <pre class="code"><span class="code-cap">asosiy formula</span>T = IC × CPI / f        <span class="tc"># sekund</span>
+IPC = 1 / CPI
+MIPS = f / (CPI × 10⁶)  = IC / (T × 10⁶)</pre>
+  <p>Misol: render dasturi 600 mlrd buyruq bajaradi. A protsessor: 4,0 GHz, IPC = 2,5 (CPI = 0,4) → T = 600·10⁹ × 0,4 / 4·10⁹ = <b>60 s</b>. B protsessor: 5,0 GHz, IPC = 1,6 → T = 600·10⁹ × 0,625 / 5·10⁹ = <b>75 s</b>. Chastotasi yuqori B <b>sekinroq</b> chiqdi — 4-ma’ruzada ko‘rgan konveyer va superskalyarlik (yuqori IPC) shuning uchun muhim.</p>
+  <div class="w-py" data-title="Qaysi protsessor tezroq?" data-desc="Kiriting: buyruqlar soni (mlrd), keyin A ning chastotasi (GHz) va IPC si, keyin B ning chastotasi va IPC si. Chiqish: «A: X s», «B: Y s» (1 xona aniqlikda) va «A tezroq Z marta» yoki «B tezroq Z marta» (2 xona). Teng bo‘lsa — «Teng»." data-stdin="600\n4.0\n2.5\n5.0\n1.6">
+  <script type="text/plain" class="kod">
+ic = float(input()) * 1e9
+fa = float(input()) * 1e9
+ipca = float(input())
+fb = float(input()) * 1e9
+ipcb = float(input())
+# T = IC * CPI / f,  CPI = 1 / IPC
+  </script>
+  <script type="application/json" class="testlar">[{"in":"600\n4.0\n2.5\n5.0\n1.6","out":"A: 60.0 s\nB: 75.0 s\nA tezroq 1.25 marta","nom":"misol"},{"in":"100\n3.0\n2.0\n4.5\n2.0","out":"A: 16.7 s\nB: 11.1 s\nB tezroq 1.50 marta","nom":"B tez"},{"in":"50\n4.0\n2.0\n2.0\n4.0","out":"A: 6.2 s\nB: 6.2 s\nTeng","nom":"teng"}]</script>
+  <script type="text/plain" class="yechim">
+ic = float(input()) * 1e9
+fa = float(input()) * 1e9
+ipca = float(input())
+fb = float(input()) * 1e9
+ipcb = float(input())
+ta = ic / ipca / fa
+tb = ic / ipcb / fb
+print(f"A: {ta:.1f} s")
+print(f"B: {tb:.1f} s")
+if abs(ta - tb) < 1e-9:
+    print("Teng")
+elif ta < tb:
+    print(f"A tezroq {tb / ta:.2f} marta")
+else:
+    print(f"B tezroq {ta / tb:.2f} marta")
+  </script></div>
+
+  <h3>Multimedia uchun asosiy ko‘rsatkichlar</h3>
+  <div class="table-wrap"><div class="cap">14.1-jadval. Unumdorlik ko‘rsatkichlari va ularning o‘lchov birliklari</div>
+  <table><thead><tr><th>Ko‘rsatkich</th><th>Birlik</th><th>Nima ko‘rsatadi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Bajarilish vaqti</td><td>s, daqiqa</td><td>Real ish qancha davom etdi</td><td>Blender sahnasi 4 daq 12 s da render bo‘ldi</td></tr>
+    <tr><td>Kadr tezligi</td><td>kadr/s (FPS)</td><td>O‘rtacha o‘tkazuvchanlik</td><td>O‘yin 1080p da 120 FPS</td></tr>
+    <tr><td>Kadr vaqti, 1% low</td><td>ms, FPS</td><td>Silliqlik: eng sekin kadrlar</td><td>O‘rtacha 120 FPS, lekin 1% low 45 FPS — «qotishlar» bor</td></tr>
+    <tr><td>Kodlash tezligi</td><td>kadr/s, «× real vaqt»</td><td>Video eksport tezligi</td><td>NVENC 1080p da 400 kadr/s ≈ 13× real vaqt (30 kadr/s video)</td></tr>
+    <tr><td>FLOPS</td><td>GFLOPS, TFLOPS</td><td>Nazariy hisoblash quvvati</td><td>FP32: yadrolar × chastota × 2 (FMA)</td></tr>
+    <tr><td>Xotira o‘tkazuvchanligi</td><td>GB/s</td><td>Ma’lumot oqimi tezligi</td><td>DDR5-6000 ikki kanal ≈ 96 GB/s</td></tr>
+    <tr><td>Audio kechikish</td><td>ms</td><td>Bufer o‘lchami / diskretlash chastotasi</td><td>256 namuna / 48 kHz ≈ 5,3 ms</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Diqqat: o‘rtacha FPS aldaydi</span><p>60 FPS = har kadrga <b>16,7 ms</b>. Agar 100 kadrdan 99 tasi 10 ms da, bittasi esa 200 ms da chiqsa, o‘rtacha FPS yaxshi ko‘rinadi, lekin ko‘z «qotish»ni sezadi. Shuning uchun sharhlovchilar <b>1% low</b> (eng sekin 1% kadrlar asosidagi FPS) va kadr vaqti grafigini ham ko‘rsatadi.</p></div>
+
+  <h3>Benchmark turlari</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Sintetik</h4><p>Maxsus yuklama yaratadi: AIDA64 (xotira, kesh), Cinebench (CPU render), 3DMark (GPU), Geekbench. Taqqoslash oson, lekin real dasturni to‘liq aks ettirmaydi.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Real ilova</h4><p>Haqiqiy dastur ishi vaqtini o‘lchaydi: HandBrake eksporti, Blender Benchmark, PugetBench (Premiere, Resolve uchun). Eng ishonchli.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Standart to‘plamlar</h4><p>SPEC CPU kabi ko‘plab dasturlar to‘plami; natijalar <b>geometrik o‘rtacha</b> bilan birlashtiriladi, toki bitta test natijani «tortib ketmasin».</p></div>
+  </div>
+  <div class="callout tip"><span class="ct">To‘g‘ri o‘lchash qoidalari</span><p>Testni kamida 3 marta takrorlang va <b>mediana</b>ni oling; fon dasturlarini yoping; noutbukni zaryadga ulang va «Yuqori unumdorlik» rejimini tanlang; xona haroratini yozib qo‘ying; bitta qisqa test emas, <b>uzoq (10+ daqiqa)</b> test ham o‘tkazing — aks holda troting ko‘rinmaydi.</p></div>
+</section>
+
+<section class="sec" data-toc="Energiya sarfi" data-sub="14.2-mavzu">
+  <h2>Protsessor va boshqa komponentlarning energiya sarfi</h2>
+  <p class="lead-p">Protsessor ichida milliardlab tranzistor har taktda zaryadlanib-razryadlanadi. Har bir bunday «chiq-chiq» — energiya. Shuning uchun quvvat chastota bilan va, eng muhimi, <b>kuchlanishning kvadrati</b> bilan oshadi.</p>
+  <div class="callout def"><span class="ct">Formula</span><p><strong>Dinamik quvvat:</strong> <code>P<sub>din</sub> = α · C · V² · f</code>, bu yerda α — faollik koeffitsienti (taktda qayta ulanadigan tranzistorlar ulushi), C — sig‘im, V — kuchlanish, f — chastota. <strong>Statik quvvat</strong> (oqish, leakage) — tranzistor «o‘chiq» holatda ham sizib o‘tadigan tok; u harorat oshgani sari ko‘payadi. Jami: <code>P = P<sub>din</sub> + P<sub>stat</sub></code>.</p></div>
+  <p>Chastotani oshirish uchun kuchlanishni ham ko‘tarish kerak. Shu sababli yuqori chastotalarda quvvat taxminan <b>f³</b> ga mutanosib o‘sadi: oxirgi 10% tezlik uchun 30–40% ko‘proq quvvat to‘lanadi. Noutbuklar va «Eco» rejimlar aynan shu egri chiziqning tejamkor qismida ishlaydi.</p>
+
+  <h3>Simulyator: DVFS — chastota, kuchlanish va vatt</h3>
+  <div class="card" id="m14-dvfs">
+    <style>
+      #m14-dvfs canvas{width:100%;max-width:640px;display:block;margin:8px auto;border-radius:10px;background:var(--surface-2)}
+      #m14-dvfs input[type=range]{width:100%;accent-color:var(--accent)}
+      #m14-dvfs .m14-k{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
+      #m14-dvfs .m14-k div{background:var(--surface-2);border-radius:12px;padding:8px;text-align:center}
+      #m14-dvfs .m14-k b{display:block;font:700 1.2rem var(--f-mono);color:var(--accent)}
+      #m14-dvfs .m14-k span{font-size:.78rem;color:var(--text-2)}
+      #m14-dvfs .m14-n{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--surface-2)}
+      @media (max-width:640px){#m14-dvfs .m14-k{grid-template-columns:1fr 1fr}}
+    </style>
+    <h4 style="margin-top:0">:ik-sozlama: 8 yadroli protsessor: chastotani suring</h4>
+    <div class="row"><span>Chastota:</span> <b class="m14-fv" style="font-family:var(--f-mono);color:var(--accent)">4.0 GHz</b></div>
+    <input type="range" min="1.0" max="5.6" step="0.1" value="4.0" aria-label="chastota">
+    <canvas width="640" height="260" aria-label="Quvvat va samaradorlik grafigi"></canvas>
+    <div class="m14-k">
+      <div><b class="m14-v">–</b><span>kuchlanish, V</span></div>
+      <div><b class="m14-p">–</b><span>quvvat, W</span></div>
+      <div><b class="m14-s">–</b><span>benchmark balli</span></div>
+      <div><b class="m14-e">–</b><span>ball / W</span></div>
+      <div><b class="m14-t">–</b><span>render, s</span></div>
+    </div>
+    <div class="m14-n">Slayderni suring va «ball / W» eng katta bo‘ladigan nuqtani toping.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m14-dvfs'); if(!w) return;
+    var sl=w.querySelector('input'), cv=w.querySelector('canvas'), cx=cv.getContext('2d'), best=0, got=false;
+    function V(f){ return 0.72+0.10*(f-1)+0.06*Math.pow(Math.max(0,f-4),2); }
+    function P(f){ var v=V(f); return 24.5*v*v*f + 25*v; }
+    function S(f){ return Math.round(f*4000); }
+    function eff(f){ return S(f)/P(f); }
+    for(var f=1;f<=5.61;f+=0.1){ if(eff(f)>best) best=eff(f); }
+    function plot(fc){
+      var Wd=cv.width,Ht=cv.height,L=46,R=Wd-46,T=16,B=Ht-30;
+      cx.clearRect(0,0,Wd,Ht); cx.font='12px monospace'; cx.lineWidth=1;
+      cx.strokeStyle='rgba(159,195,214,.3)'; cx.strokeRect(L,T,R-L,B-T);
+      function X(f){ return L+(f-1)/4.6*(R-L); }
+      var pm=P(5.6), em=best*1.1;
+      cx.fillStyle='#9FC3D6'; cx.textAlign='center';
+      for(var g=1;g<=5.6;g+=1){ cx.fillText(g.toFixed(0)+' GHz',X(g),B+18); }
+      cx.textAlign='left'; cx.fillStyle='#FB7185'; cx.fillText('Quvvat, W (0–'+Math.round(pm)+')',L+6,T+14);
+      cx.fillStyle='#22D3EE'; cx.fillText('ball / W',L+6,T+30);
+      cx.lineWidth=2.5; cx.strokeStyle='#FB7185'; cx.beginPath();
+      for(var f=1;f<=5.6001;f+=0.05){ var y=B-P(f)/pm*(B-T); if(f===1) cx.moveTo(X(f),y); else cx.lineTo(X(f),y); } cx.stroke();
+      cx.strokeStyle='#22D3EE'; cx.beginPath();
+      for(var f2=1;f2<=5.6001;f2+=0.05){ var y2=B-eff(f2)/em*(B-T); if(f2===1) cx.moveTo(X(f2),y2); else cx.lineTo(X(f2),y2); } cx.stroke();
+      cx.strokeStyle='#FBBF24'; cx.setLineDash([5,4]); cx.beginPath(); cx.moveTo(X(fc),T); cx.lineTo(X(fc),B); cx.stroke(); cx.setLineDash([]);
+    }
+    function upd(){
+      var f=parseFloat(sl.value), p=P(f), s=S(f), e=s/p;
+      w.querySelector('.m14-fv').textContent=f.toFixed(1)+' GHz';
+      w.querySelector('.m14-v').textContent=V(f).toFixed(2);
+      w.querySelector('.m14-p').textContent=p.toFixed(0);
+      w.querySelector('.m14-s').textContent=s;
+      w.querySelector('.m14-e').textContent=e.toFixed(1);
+      w.querySelector('.m14-t').textContent=(600*4.0/f).toFixed(0);
+      var n=w.querySelector('.m14-n');
+      if(e>=best*0.995){ n.innerHTML=':ik-ok: Eng samarali nuqta topildi: <b>'+f.toFixed(1)+' GHz</b>. Bu yerdan yuqorida har bir qo‘shimcha ball tobora qimmatlashadi.'; if(!got&&window.KG&&window.KG.setScore){got=true;window.KG.setScore('m14-dvfs',1,1,'DVFS simulyatori');} }
+      else if(f>=5.0) n.innerHTML=':ik-olov: '+f.toFixed(1)+' GHz: quvvat '+p.toFixed(0)+' W. 4,0 GHz ga nisbatan tezlik '+(f/4*100-100).toFixed(0)+'% oshdi, quvvat esa '+(p/P(4)*100-100).toFixed(0)+'% oshdi.';
+      else n.textContent='Kuchlanish '+V(f).toFixed(2)+' V. Quvvat V² ga mutanosib — chastota kichik bo‘lsa ham, statik quvvat (oqish, kesh va kontrollerlar — «uncore») tufayli past chastotada ham ball/W cheksiz o‘smaydi.';
+      plot(f);
+    }
+    sl.addEventListener('input',upd); upd();
+  })();
+  </script>
+
+  <h3>TDP, PL1/PL2 va boshqa «quvvat yorliqlari»</h3>
+  <div class="table-wrap"><div class="cap">14.2-jadval. Ishlab chiqaruvchilarning quvvat chegaralari</div>
+  <table><thead><tr><th>Atama</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td>TDP</td><td>Sovutgich uzoq vaqt chiqarib tashlashi kerak bo‘lgan issiqlik quvvati — sovutish tizimini loyihalash uchun ko‘rsatkich</td></tr>
+    <tr><td>Intel PL1 / PL2 (Base / Maximum Turbo Power)</td><td>PL1 — uzoq muddatli chegara, PL2 — qisqa muddatli (o‘nlab soniya) yuqori chegara. Render boshida protsessor PL2 da «yuguradi», keyin PL1 ga tushadi</td></tr>
+    <tr><td>AMD PPT</td><td>Package Power Tracking — protsessor paketiga beriladigan quvvat chegarasi (odatda TDP dan yuqori)</td></tr>
+    <tr><td>GPU TGP / TBP</td><td>Grafik chip yoki butun kartaning quvvati. Noutbuk GPU lari bir xil nom bilan turli TGP da chiqadi — tezligi ham har xil!</td></tr>
+  </tbody></table></div>
+
+  <h3>Butun tizimning quvvat byudjeti</h3>
+  <div class="table-wrap"><div class="cap">14.3-jadval. Montaj stansiyasining taxminiy quvvat sarfi (to‘liq yuklamada)</div>
+  <table><thead><tr><th>Komponent</th><th>Taxminiy quvvat</th></tr></thead><tbody>
+    <tr><td>CPU (8–16 yadro)</td><td>65–250 W</td></tr>
+    <tr><td>GPU (o‘rta–yuqori sinf)</td><td>150–450 W</td></tr>
+    <tr><td>Anakart, chipset, VRM yo‘qotishlari</td><td>20–50 W</td></tr>
+    <tr><td>Operativ xotira (har modul)</td><td>3–8 W</td></tr>
+    <tr><td>NVMe SSD</td><td>5–10 W (yozishda)</td></tr>
+    <tr><td>Ventilyatorlar, nasos, yoritish</td><td>5–25 W</td></tr>
+  </tbody></table></div>
+  <p>Quvvat bloki (PSU) tanlashda yig‘indiga 30–40% zaxira qo‘shiladi: GPU lar millisekundlik «sakrashlar» (transient spikes) beradi, blok esa yuklamaning 50–70% qismida eng yuqori FIK (samaradorlik, 80 PLUS sertifikati) bilan ishlaydi.</p>
+  <div class="callout info"><span class="ct">Unumdorlik / vatt</span><p>Ma’lumot markazlari, noutbuk va smartfonlar uchun asosiy ko‘rsatkich — <b>bir vattga to‘g‘ri keladigan unumdorlik</b> (masalan, kadr/s / W yoki ball / W). 13-ma’ruzadagi apparat kodlovchilar aynan shu ko‘rsatkich bo‘yicha CPU dan o‘nlab marta ustun.</p></div>
+  <div class="w-py" data-title="Render qancha turadi?" data-desc="Kiriting: tizim o‘rtacha quvvati (W), render vaqti (soat), tarif (so‘m / kVt·soat). Chiqish: «Energiya: X kVt·soat» (2 xona) va «Narx: Y so‘m» (butun, yaxlitlangan). Tarif — misol uchun 1000 so‘m." data-stdin="450\n8\n1000">
+  <script type="text/plain" class="kod">
+quvvat = float(input())
+soat = float(input())
+tarif = float(input())
+# E (kVt·soat) = P (W) * t (soat) / 1000
+  </script>
+  <script type="application/json" class="testlar">[{"in":"450\n8\n1000","out":"Energiya: 3.60 kVt·soat\nNarx: 3600 so‘m"},{"in":"120\n2.5\n800","out":"Energiya: 0.30 kVt·soat\nNarx: 240 so‘m"},{"in":"650\n24\n1150","out":"Energiya: 15.60 kVt·soat\nNarx: 17940 so‘m"}]</script>
+  <script type="text/plain" class="yechim">
+quvvat = float(input())
+soat = float(input())
+tarif = float(input())
+e = quvvat * soat / 1000
+print(f"Energiya: {e:.2f} kVt·soat")
+print(f"Narx: {round(e * tarif)} so‘m")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Issiqlik boshqaruvi" data-sub="14.3-mavzu">
+  <h2>Kompyuter komponentlarida issiqlik ajralishi va issiqlikni boshqarish</h2>
+  <p class="lead-p">Protsessor iste’mol qilgan elektr energiyasining deyarli hammasi issiqlikka aylanadi. 200 W lik protsessor — bu kichik elektr isitgich, faqat uning yuzasi tirnoq kattaligida. Vazifa: shu issiqlikni kristalldan xonaga imkon qadar tez chiqarish.</p>
+
+  <h3>Issiqlik yo‘li va issiqlik qarshiligi modeli</h3>
+  <figure class="fig m14f">
+    <svg viewBox="0 0 760 200" role="img" aria-label="Issiqlik yo‘li">
+      <defs><marker id="m14ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--text-2)"/></marker></defs>
+      <rect class="hot" x="10" y="50" width="110" height="60" rx="10"/><text x="65" y="76" text-anchor="middle">Kristall</text><text class="mut" x="65" y="96" text-anchor="middle">T_j ≈ 85°C</text>
+      <rect class="warm" x="150" y="50" width="110" height="60" rx="10"/><text x="205" y="76" text-anchor="middle">Qopqoq (IHS)</text><text class="mut" x="205" y="96" text-anchor="middle">+ termopasta</text>
+      <rect class="warm" x="290" y="50" width="130" height="60" rx="10"/><text x="355" y="76" text-anchor="middle">Radiator asosi</text><text class="mut" x="355" y="96" text-anchor="middle">issiqlik quvurlari</text>
+      <rect class="cool" x="450" y="50" width="130" height="60" rx="10"/><text x="515" y="76" text-anchor="middle">Qovurg‘alar</text><text class="mut" x="515" y="96" text-anchor="middle">+ ventilyator</text>
+      <rect class="cool" x="610" y="50" width="140" height="60" rx="10"/><text x="680" y="76" text-anchor="middle">Korpus → xona</text><text class="mut" x="680" y="96" text-anchor="middle">T_amb ≈ 25–40°C</text>
+      <path class="ln" d="M120 80 H148" marker-end="url(#m14ar)"/><path class="ln" d="M260 80 H288" marker-end="url(#m14ar)"/><path class="ln" d="M420 80 H448" marker-end="url(#m14ar)"/><path class="ln" d="M580 80 H608" marker-end="url(#m14ar)"/>
+      <text class="ttl" x="380" y="150" text-anchor="middle">T_j = T_amb + P × (R₁ + R₂ + R₃ + …) = T_amb + P × R_jami</text>
+      <text class="mut" x="380" y="176" text-anchor="middle">Masalan: 30°C + 200 W × 0,25 °C/W = 80°C</text>
+    </svg>
+    <figcaption><b>14.1-rasm.</b> Issiqlik kristalldan xonaga ketma-ket «qarshiliklar» orqali o‘tadi — elektr zanjiridagi kabi</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">14.4-jadval. Sovutish usullari (issiqlik qarshiligi — taxminiy, tartib uchun)</div>
+  <table><thead><tr><th>Usul</th><th>R, °C/W</th><th>Qayerda</th><th>Izoh</th></tr></thead><tbody>
+    <tr><td>Passiv radiator</td><td>1,0 va undan yuqori</td><td>Smartfon, planshet, mini-PC</td><td>Ventilyatorsiz — faqat kam quvvatli chiplar</td></tr>
+    <tr><td>Standart «box» kuler</td><td>≈ 0,4–0,5</td><td>Ofis kompyuterlari</td><td>65 W gacha qulay, renderda troting</td></tr>
+    <tr><td>Minorali havo kuleri (tower)</td><td>≈ 0,15–0,25</td><td>Ish stansiyalari</td><td>Issiqlik quvurlari + katta qovurg‘alar</td></tr>
+    <tr><td>Suyuqlikli AIO (240/360 mm)</td><td>≈ 0,1–0,15</td><td>Yuqori quvvatli CPU</td><td>Issiqlikni korpus chetidagi radiatorga olib chiqadi</td></tr>
+    <tr><td>Bug‘ kamerasi (vapor chamber)</td><td>—</td><td>Noutbuklar, videokartalar</td><td>Tekis «issiqlik quvuri» — issiqlikni keng yuzaga tarqatadi</td></tr>
+  </tbody></table></div>
+
+  <h3>Himoya mexanizmlari: troting</h3>
+  <div class="table-wrap"><div class="cap">14.5-jadval. Troting turlari</div>
+  <table><thead><tr><th>Tur</th><th>Qachon ishga tushadi</th><th>Natija</th></tr></thead><tbody>
+    <tr><td>Issiqlik (thermal)</td><td>Kristall harorati maksimal ruxsat etilgan T<sub>jmax</sub> ga yetganda (ko‘p Intel protsessorlarida 100°C, AMD Ryzen 7000 da 95°C)</td><td>Chastota va kuchlanish pasayadi</td></tr>
+    <tr><td>Quvvat (power limit)</td><td>PL1/PL2/PPT chegarasiga yetganda</td><td>Harorat past bo‘lsa ham chastota cheklanadi</td></tr>
+    <tr><td>Tok (current/EDC)</td><td>Ta’minot zanjiri (VRM) tok chegarasida</td><td>Qisqa muddatli pasayish</td></tr>
+    <tr><td>VRM harorati</td><td>Anakartdagi kuchlanish regulyatorlari qizib ketganda</td><td>Arzon anakartda kuchli CPU sekinlashadi</td></tr>
+    <tr><td>Avariya o‘chishi</td><td>Harorat xavfli darajaga yetsa (THERMTRIP)</td><td>Kompyuter darhol o‘chadi — qurilmani saqlash uchun</td></tr>
+  </tbody></table></div>
+
+  <h3>Simulyator: issiqlik kamerasi</h3>
+  <p>120 soniyalik render davomida protsessor harorati va chastotasini kuzatamiz. Sovutgich turini, xona haroratini va «chang» holatini tanlang. Protsessor T<sub>jmax</sub> = 100°C ga yetsa, o‘zini sekinlashtiradi. Avval taxmin qiling: «box» kuler bilan Andijon yozida (40°C) render qancha sekinlashadi?</p>
+  <div class="card" id="m14-therm">
+    <style>
+      #m14-therm canvas{width:100%;max-width:660px;display:block;margin:8px auto;border-radius:10px;background:var(--surface-2)}
+      #m14-therm .m14-c{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+      #m14-therm select,#m14-therm input[type=range]{width:100%}
+      #m14-therm select{padding:6px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--line-2);font:600 .95rem var(--f-body)}
+      #m14-therm label{font-size:.88rem;color:var(--text-2)}
+      #m14-therm .m14-r{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+      #m14-therm .m14-r div{background:var(--surface-2);border-radius:12px;padding:8px;text-align:center}
+      #m14-therm .m14-r b{display:block;font:700 1.2rem var(--f-mono);color:var(--accent)}
+      #m14-therm .m14-r span{font-size:.78rem;color:var(--text-2)}
+      #m14-therm .m14-msg{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--surface-2)}
+      @media (max-width:640px){#m14-therm .m14-c,#m14-therm .m14-r{grid-template-columns:1fr 1fr}}
+    </style>
+    <h4 style="margin-top:0">:ik-olov: Render: 120 soniya, to‘liq yuklama</h4>
+    <div class="m14-c">
+      <div><label>Sovutgich</label><select class="m14-cool"><option value="0.45">Standart box kuler (0,45 °C/W)</option><option value="0.22" selected>Minorali kuler (0,22 °C/W)</option><option value="0.14">AIO 360 mm (0,14 °C/W)</option></select></div>
+      <div><label>Xona harorati: <b class="m14-av">25</b>°C</label><input class="m14-amb" type="range" min="18" max="45" value="25"></div>
+      <div><label>Holat</label><select class="m14-dust"><option value="0">Toza, yangi termopasta</option><option value="0.12">1 yil chang bosgan</option><option value="0.25">2 yil: chang + qurigan pasta</option></select></div>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="btn sm primary m14-go" type="button">▶ Renderni boshlash</button></div>
+    <canvas width="660" height="260" aria-label="Harorat va chastota grafigi"></canvas>
+    <div class="m14-r">
+      <div><b class="m14-tmax">–</b><span>maks. harorat, °C</span></div>
+      <div><b class="m14-favg">–</b><span>o‘rtacha chastota, GHz</span></div>
+      <div><b class="m14-pavg">–</b><span>o‘rtacha quvvat, W</span></div>
+      <div><b class="m14-loss">–</b><span>tezlik yo‘qotilishi</span></div>
+    </div>
+    <div class="m14-msg">Sozlamalarni tanlab, renderni boshlang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m14-therm'); if(!w) return;
+    var cv=w.querySelector('canvas'), cx=cv.getContext('2d'), tm=null, runs={};
+    var amb=w.querySelector('.m14-amb');
+    amb.addEventListener('input',function(){ w.querySelector('.m14-av').textContent=amb.value; });
+    function V(f){ return 0.72+0.10*(f-1)+0.06*Math.pow(Math.max(0,f-4),2); }
+    function P(f,T){ var v=V(f); return 24.5*v*v*f + 9*v*(1+Math.max(0,T-50)/100); }
+    function axes(){
+      var Wd=cv.width,Ht=cv.height; cx.clearRect(0,0,Wd,Ht); cx.font='12px monospace';
+      cx.strokeStyle='rgba(159,195,214,.3)'; cx.lineWidth=1; cx.strokeRect(46,12,Wd-92,Ht-40);
+      cx.fillStyle='#FB7185'; cx.textAlign='left'; cx.fillText('Harorat °C (20–110)',52,26);
+      cx.fillStyle='#22D3EE'; cx.textAlign='right'; cx.fillText('Chastota GHz (0–6)',Wd-52,26);
+      cx.fillStyle='#9FC3D6'; cx.textAlign='center'; for(var s=0;s<=120;s+=30) cx.fillText(s+' s',46+s/120*(Wd-92),Ht-12);
+      var y100=12+(1-(100-20)/90)*(Ht-40); cx.strokeStyle='rgba(251,113,133,.6)'; cx.setLineDash([6,4]); cx.beginPath(); cx.moveTo(46,y100); cx.lineTo(Wd-46,y100); cx.stroke(); cx.setLineDash([]);
+      cx.fillStyle='#FB7185'; cx.textAlign='left'; cx.fillText('Tjmax 100°C',52,y100-4);
+    }
+    function run(){
+      clearInterval(tm);
+      var R=parseFloat(w.querySelector('.m14-cool').value)+parseFloat(w.querySelector('.m14-dust').value);
+      var Ta=parseFloat(amb.value), T=Ta+5, f=5.5, C=60, dt=0.5, t=0, hist=[], fsum=0, psum=0, n=0, tmax=0;
+      axes();
+      var Wd=cv.width,Ht=cv.height;
+      function X(s){ return 46+s/120*(Wd-92); } function YT(v){ return 12+(1-(v-20)/90)*(Ht-40); } function YF(v){ return 12+(1-v/6)*(Ht-40); }
+      tm=setInterval(function(){
+        for(var k=0;k<4;k++){
+          var p=P(f,T); T+= (p-(T-Ta)/R)/C*dt;
+          if(T>=98.5){ f=Math.max(1.5,f-0.15); } else if(T<96 && f<5.5){ f=Math.min(5.5,f+0.05); }
+          if(T>tmax) tmax=T; fsum+=f; psum+=p; n++; t+=dt; hist.push([t,T,f]);
+          if(t>=120) break;
+        }
+        axes();
+        cx.lineWidth=2.5; cx.strokeStyle='#FB7185'; cx.beginPath(); hist.forEach(function(h,i){ if(i===0) cx.moveTo(X(h[0]),YT(h[1])); else cx.lineTo(X(h[0]),YT(h[1])); }); cx.stroke();
+        cx.strokeStyle='#22D3EE'; cx.beginPath(); hist.forEach(function(h,i){ if(i===0) cx.moveTo(X(h[0]),YF(h[2])); else cx.lineTo(X(h[0]),YF(h[2])); }); cx.stroke();
+        var fa=fsum/n; w.querySelector('.m14-tmax').textContent=tmax.toFixed(0);
+        w.querySelector('.m14-favg').textContent=fa.toFixed(2);
+        w.querySelector('.m14-pavg').textContent=(psum/n).toFixed(0);
+        w.querySelector('.m14-loss').textContent=(100-fa/5.5*100).toFixed(0)+'%';
+        if(t>=120){ clearInterval(tm);
+          var loss=100-fa/5.5*100, m=w.querySelector('.m14-msg');
+          if(loss<1) m.innerHTML=':ik-ok: Troting yo‘q: sovutgich '+(psum/n).toFixed(0)+' W issiqlikni bemalol chiqaryapti. Barqaror harorat ≈ '+(Ta+P(5.5,tmax)*R).toFixed(0)+'°C.';
+          else m.innerHTML=':ik-ogoh: Troting! Protsessor 100°C da ushlanib, chastotani o‘rtacha '+fa.toFixed(2)+' GHz gacha tushirdi. Render taxminan <b>'+(5.5/fa*100-100).toFixed(0)+'% uzoqroq</b> davom etadi. Sabab: '+Ta+'°C + P × '+R.toFixed(2)+' °C/W > 100°C.';
+          runs[R.toFixed(2)+'_'+Ta]=1; if(Object.keys(runs).length>=3 && window.KG && window.KG.setScore) window.KG.setScore('m14-therm',1,1,'Issiqlik kamerasi');
+        }
+      },60);
+    }
+    w.querySelector('.m14-go').addEventListener('click',run);
+    axes();
+  })();
+  </script>
+  <div class="w-trials" data-title="Issiqlik kamerasida tajribalar"><script type="application/json">
+  [{"t":"Box kuler va Andijon yozi","task":"<p>«Standart box kuler», xona 40°C, «Toza» holat — renderni boshlang.</p>","predict":{"q":"Nima bo‘ladi?","o":["Troting: chastota sezilarli tushadi","Harorat 70°C dan oshmaydi","Kompyuter darhol o‘chadi","Chastota 6 GHz ga ko‘tariladi"],"a":0},"result":"Harorat 100°C ga yetib, chastota ≈ 4 GHz atrofida ushlanadi","why":"40 + 230 W × 0,45 ≈ 143°C bo‘lishi kerak edi — bu T<sub>jmax</sub> dan ancha yuqori. Protsessor quvvatni shunchalik kamaytiradiki, 40 + P × 0,45 ≈ 100 bo‘lsin, ya’ni P ≈ 130 W.","more":"Xuddi shuni 25°C da sinang — farqni yozib oling."},
+   {"t":"Chang bosgan minorali kuler","task":"<p>«Minorali kuler», 30°C, «2 yil: chang + qurigan pasta».</p>","predict":{"q":"Troting bo‘ladimi?","o":["Ha, chunki R 0,22 dan 0,47 ga oshdi","Yo‘q, minorali kuler doim yetadi","Faqat GPU da bo‘ladi","Harorat pasayadi"],"a":0},"result":"Ha — toza holatda yo‘q bo‘lgan troting paydo bo‘ladi","why":"Chang qovurg‘alar orasidagi havo oqimini to‘sadi, qurigan pasta esa kontaktni yomonlashtiradi — ikkalasi issiqlik qarshiligini oshiradi.","more":"Shu sabab ish stansiyalari har 6–12 oyda tozalanadi."},
+   {"t":"AIO va issiq xona","task":"<p>«AIO 360 mm», 45°C, «Toza».</p>","predict":{"q":"Maksimal harorat qancha atrofida bo‘ladi?","o":["≈ 79°C, troting yo‘q","≈ 100°C, troting bor","≈ 45°C","≈ 120°C"],"a":0},"result":"≈ 79°C","why":"45 + ≈ 245 W × 0,14 ≈ 79°C. Yaxshi sovutgich xona issiqligining ta’sirini kamaytiradi, lekin yo‘qotmaydi: xona 1°C isisa, protsessor ham ≈ 1°C isiydi.","more":"Konditsionerli xona — eng arzon «sovutgich yangilash»."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Uzoq muddatli barqarorlik" data-sub="14.4-mavzu">
+  <h2>Uzoq muddatli hisoblash va multimedia jarayonlarida tizim barqarorligini ta’minlash</h2>
+  <p class="lead-p">To‘y videosini kechasi 6 soat render qilish yoki 4 soatlik strim — bu sprint emas, marafon. Qisqa benchmarkda «a’lo» ko‘ringan kompyuter uzoq yuklamada sekinlashishi, qotib qolishi yoki o‘chib qolishi mumkin. Barqarorlik — unumdorlikning ajralmas qismi.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-tez: Qisqa (burst) unumdorlik</h4><p>Birinchi 10–60 soniya: protsessor PL2/turbo chastotada, sovutgich hali «sovuq». Qisqa testlar (bitta Cinebench o‘tishi) asosan shuni o‘lchaydi.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-vaqt: Barqaror (sustained) unumdorlik</h4><p>10+ daqiqadan keyin: PL1 chegarasi, sovutgich va korpus isigan. Render va strim uchun aynan shu raqam muhim. Noutbuklarda farq 30–50% gacha bo‘lishi mumkin.</p></div>
+  </div>
+
+  <h3>Barqarorlikni tekshirish: stress-testlar va monitoring</h3>
+  <div class="table-wrap"><div class="cap">14.6-jadval. Barqarorlik vositalari</div>
+  <table><thead><tr><th>Vosita</th><th>Nima uchun</th></tr></thead><tbody>
+    <tr><td>HWiNFO</td><td>Harorat, chastota, quvvat, ventilyator aylanishi; troting belgilarini (thermal/power limit) yozib boradi, CSV ga saqlaydi</td></tr>
+    <tr><td>AIDA64 System Stability Test</td><td>CPU, FPU, kesh, xotira, GPU ga birgalikda yuklama + grafiklar</td></tr>
+    <tr><td>OCCT, Prime95</td><td>CPU va xotirani maksimal yuklab, hisob xatolarini qidiradi</td></tr>
+    <tr><td>3DMark Stress Test</td><td>GPU sahnasini 20 marta takrorlaydi; kadr barqarorligi 97% dan past bo‘lsa — test o‘tmaydi</td></tr>
+    <tr><td>MSI Afterburner</td><td>GPU monitoringi, ekranda FPS/harorat ko‘rsatish, ventilyator egri chizig‘i</td></tr>
+  </tbody></table></div>
+
+  <h3>Barqarorlikni ta’minlash choralari</h3>
+  <div class="table-wrap"><div class="cap">14.7-jadval. Muammo → chora</div>
+  <table><thead><tr><th>Xavf</th><th>Chora</th></tr></thead><tbody>
+    <tr><td>Issiqlik trotingi, ventilyator shovqini</td><td>Yetarli sovutgich, korpusda havo oqimi (oldindan kiradi, orqa/yuqoridan chiqadi), 6–12 oyda chang tozalash, termopastani almashtirish</td></tr>
+    <tr><td>Elektr uzilishi, kuchlanish sakrashi</td><td>UPS (uzluksiz ta’minot manbai), stabilizator — tarmoq kuchlanishi o‘zgarib turadigan hududlarda ayniqsa muhim</td></tr>
+    <tr><td>Quvvat bloki yetmasligi</td><td>Zaxirali (30–40%) va sifatli (80 PLUS Gold va yuqori) PSU</td></tr>
+    <tr><td>Beqaror overklok, «undervolt» xatolari</td><td>Ish kompyuterida zavod sozlamalari; o‘zgartirishdan keyin soatlab stress-test</td></tr>
+    <tr><td>Xotira xatolari (uzoq hisobda)</td><td>Professional stansiyalarda ECC xotira; XMP/EXPO profilini barqarorlikka tekshirish</td></tr>
+    <tr><td>Ish yo‘qolishi</td><td>Avtosaqlash, loyihani bo‘laklarga bo‘lib render qilish, render navbati</td></tr>
+  </tbody></table></div>
+
+  <div class="w-order" data-title="Render paytida kompyuter o‘chib qoldi: diagnostika tartibi" data-desc="Mantiqiy tartibga keltiring: avval ma’lumot yig‘iladi, keyin eng ehtimolli sabablar tekshiriladi."><script type="application/json">
+  ["Hodisalar jurnalini (Event Viewer) va xato vaqtini yozib olish","HWiNFO da log yoqib, renderni qayta ishga tushirish","Harorat va troting belgilarini log bo‘yicha tahlil qilish","Changni tozalash, ventilyatorlar ishlashini tekshirish","Overklok/XMP ni o‘chirib, stress-test o‘tkazish","Quvvat bloki va UPS ni tekshirish yoki almashtirib sinash"]
+  </script></div>
+
+  <div class="w-py" data-title="Barqaror rejim modeli" data-desc="Oddiy model: protsessor T = T_amb + P × R qoidasiga bo‘ysunadi, T 100°C dan oshmasligi uchun quvvat cheklanadi. Parametrlarni o‘zgartirib, qaysi sovutgichda troting yo‘qolishini toping.">
+  <script type="text/plain" class="kod">
+t_amb = 35        # xona, °C
+p_talab = 230     # protsessor to‘liq quvvati, W
+tjmax = 100
+
+for nom, r in [("box", 0.45), ("tower", 0.22), ("AIO 360", 0.14)]:
+    t = t_amb + p_talab * r
+    if t <= tjmax:
+        print(f"{nom:8}: {t:5.1f} °C, troting yo‘q, quvvat {p_talab} W")
+    else:
+        p_ruxsat = (tjmax - t_amb) / r
+        print(f"{nom:8}: 100.0 °C, TROTING, quvvat {p_ruxsat:.0f} W ga tushadi")
+  </script></div>
+
+  <div class="hayot">
+    <div><span class="e">:ik-video:</span><b>To‘y videostudiyasi</b>Kechasi navbat bilan render: UPS, chang tozalangan korpus va konditsioner — ertalab tayyor fayl.</div>
+    <div><span class="e">:ik-oyin:</span><b>Kibersport klubi</b>20 ta kompyuter yozda kun bo‘yi ishlaydi: issiqlik — FPS tushishi va «qotish»larning birinchi sababi.</div>
+    <div><span class="e">:ik-server:</span><b>Ma’lumot markazi</b>Elektr hisobining katta qismi sovutishga ketadi; shuning uchun «unumdorlik/vatt» server tanlashda asosiy mezon.</div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri tasavvur</th><th>Aslida</th></tr></thead><tbody>
+    <tr><td>«GHz qancha ko‘p bo‘lsa, protsessor shuncha tez»</td><td>T = IC × CPI / f: IPC (arxitektura) va buyruqlar soni ham muhim. Turli avlodlarni GHz bo‘yicha taqqoslab bo‘lmaydi.</td></tr>
+    <tr><td>«TDP — protsessorning maksimal iste’moli»</td><td>TDP — sovutish loyihasi uchun ko‘rsatkich; PL2/PPT rejimida iste’mol undan ancha yuqori bo‘lishi mumkin.</td></tr>
+    <tr><td>«Bitta qisqa benchmark — to‘liq baho»</td><td>Qisqa test troting va barqaror rejimni ko‘rsatmaydi. Uzoq test va real ilova kerak.</td></tr>
+    <tr><td>«O‘rtacha FPS yuqori — demak silliq»</td><td>Silliqlikni kadr vaqti va 1% low belgilaydi.</td></tr>
+    <tr><td>«Kuchli PSU ko‘p elektr yeydi»</td><td>Blok faqat tizim so‘raganini beradi; aksincha, zaxirali blok samaraliroq zonada ishlaydi.</td></tr>
+    <tr><td>«95°C — protsessor buzilyapti»</td><td>Ba’zi zamonaviy protsessorlar T<sub>jmax</sub> gacha ataylab «chiqib» ishlaydi; muhimi — troting bormi va unumdorlik barqarormi.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Unumdorlik = 1 / vaqt; CPU vaqti T = IC × CPI / f.</li>
+    <li>Multimedia ko‘rsatkichlari: FPS, kadr vaqti, 1% low, kodlash tezligi, TFLOPS, GB/s.</li>
+    <li>P<sub>din</sub> = α·C·V²·f; yuqori chastotada quvvat ≈ f³ ga o‘sadi.</li>
+    <li>TDP — sovutish uchun; PL1/PL2/PPT — haqiqiy quvvat chegaralari.</li>
+    <li>T<sub>j</sub> = T<sub>amb</sub> + P × R; T<sub>jmax</sub> ga yetsa — troting.</li>
+    <li>Barqarorlik: uzoq test, monitoring (HWiNFO), sovutish, chang, UPS, sifatli PSU.</li>
+  </ol></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Kuchlanish 10% oshsa, dinamik quvvat taxminan 21% oshadi (chastota o‘zgarmasa).","a":true,"e":"P ~ V²: 1,1² = 1,21."},
+   {"s":"Xona harorati 10°C oshsa, protsessor harorati ham taxminan 10°C oshadi.","a":true,"e":"T<sub>j</sub> = T<sub>amb</sub> + P × R — T<sub>amb</sub> to‘g‘ridan-to‘g‘ri qo‘shiladi."},
+   {"s":"Quvvat chegarasi (power limit) trotingi faqat harorat yuqori bo‘lganda bo‘ladi.","a":false,"e":"Harorat past bo‘lsa ham PL1/PPT chegarasi chastotani cheklaydi."},
+   {"s":"Noutbuk GPU ning nomi bir xil bo‘lsa, TGP qanday bo‘lishidan qat’i nazar tezligi bir xil.","a":false,"e":"Bir xil nomli mobil GPU turli TGP da sezilarli farqli tezlik beradi."},
+   {"s":"Geometrik o‘rtacha bitta juda katta natija umumiy bahoni «tortib ketishiga» yo‘l qo‘ymaydi.","a":true,"e":"Shu sabab SPEC kabi to‘plamlar geometrik o‘rtachadan foydalanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="14-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Dastur 200 mlrd buyruqdan iborat, CPI = 0,5, chastota 4 GHz. Bajarilish vaqti?","o":["25 s","100 s","50 s","12,5 s"],"a":0,"e":"200·10⁹ × 0,5 / 4·10⁹ = 25 s."},
+   {"q":"IPC = 2 bo‘lsa, CPI nechaga teng?","o":["0,5","2","4","1"],"a":0,"e":"CPI = 1 / IPC."},
+   {"q":"60 FPS da bitta kadrga qancha vaqt to‘g‘ri keladi?","o":["≈ 16,7 ms","60 ms","1,67 ms","6 ms"],"a":0,"e":"1000 / 60 ≈ 16,7 ms."},
+   {"q":"Dinamik quvvat formulasi qaysi?","o":["P = α·C·V²·f","P = V·f²","P = C·V/f","P = α·f/V²"],"a":0,"e":"Kuchlanish kvadrati va chastotaga mutanosib."},
+   {"q":"TDP nimani bildiradi?","o":["Sovutish tizimi loyihalanadigan issiqlik quvvatini","Protsessorning eng katta qisqa muddatli iste’molini","Quvvat bloki quvvatini","Maksimal haroratni"],"a":0,"e":"Thermal Design Power — sovutish uchun ko‘rsatkich."},
+   {"q":"Xona 30°C, protsessor 150 W, R = 0,3 °C/W. Barqaror kristall harorati?","o":["75°C","45°C","120°C","60°C"],"a":0,"e":"30 + 150 × 0,3 = 75°C."},
+   {"q":"Protsessor harorati T<sub>jmax</sub> ga yetganda nima bo‘ladi?","o":["Chastota va kuchlanish avtomatik pasayadi (troting)","Chastota oshadi","Hech narsa","Xotira o‘chadi"],"a":0,"e":"Bu o‘z-o‘zini himoya qilish mexanizmi."},
+   {"q":"Render paytida protsessor kam qizigan holda ham chastotasi pasaydi. Eng ehtimolli sabab?","o":["Quvvat chegarasi (PL1/PPT) trotingi","Issiqlik trotingi","Xotira yetishmasligi","Monitor chastotasi"],"a":0,"e":"Quvvat chegarasi harorat past bo‘lsa ham ishlaydi."},
+   {"q":"GPU barqarorligini tekshiruvchi va 97% chegarasidan foydalanadigan test?","o":["3DMark Stress Test","Prime95","CrystalDiskMark","CPU-Z"],"a":0,"e":"3DMark Stress Test kadr barqarorligini foizda baholaydi."},
+   {"q":"Elektr kuchlanishi o‘zgarib turadigan joyda uzoq render uchun eng muhim qurilma?","o":["UPS (uzluksiz ta’minot manbai)","Ikkinchi monitor","Tezroq sichqoncha","Qo‘shimcha HDD"],"a":0,"e":"UPS uzilish va sakrashlardan himoya qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Unumdorlik qanday ta’riflanadi va ikki tizim qanday taqqoslanadi?</summary><p>Unumdorlik = 1 / bajarilish vaqti. A tizim B dan n marta tez, agar T(B) / T(A) = n.</p></details>
+    <details class="qa"><summary>Protsessor unumdorligi tenglamasini yozing va har bir omilni izohlang.</summary><p>T = IC × CPI / f: IC — buyruqlar soni (dastur va kompilyator), CPI — buyruqqa takt (mikroarxitektura), f — chastota (texnologiya va quvvat).</p></details>
+    <details class="qa"><summary>O‘tkazuvchanlik va kechikishning farqi nimada? Multimedia misolini keltiring.</summary><p>O‘tkazuvchanlik — vaqt birligidagi ish (kadr/s), kechikish — bitta ish vaqti (kadr vaqti ms, audio kechikishi). Strimda yuqori FPS bilan birga kichik kechikish ham kerak.</p></details>
+    <details class="qa"><summary>Nima uchun o‘rtacha FPS yetarli ko‘rsatkich emas?</summary><p>U alohida juda sekin kadrlarni yashiradi; silliqlikni kadr vaqti grafigi va 1% low ko‘rsatadi.</p></details>
+    <details class="qa"><summary>Dinamik va statik quvvatning farqi nimada?</summary><p>Dinamik — tranzistorlar qayta ulanishidan (α·C·V²·f), statik — oqish toki, u harorat va kuchlanish bilan oshadi.</p></details>
+    <details class="qa"><summary>DVFS nima va u nima uchun samarali?</summary><p>Yuklamaga qarab kuchlanish va chastotani o‘zgartirish. Kuchlanish kvadrat bilan ta’sir qilgani uchun uni biroz pasaytirish quvvatni sezilarli kamaytiradi.</p></details>
+    <details class="qa"><summary>TDP, PL1, PL2 va PPT ni farqlang.</summary><p>TDP — sovutish loyihasi; PL1 — uzoq muddatli quvvat chegarasi, PL2 — qisqa muddatli; PPT — AMD paket quvvati chegarasi.</p></details>
+    <details class="qa"><summary>Issiqlik qarshiligi modeli qanday ishlaydi?</summary><p>T<sub>j</sub> = T<sub>amb</sub> + P × R<sub>jami</sub>, R<sub>jami</sub> — kristall, pasta, radiator, havo qarshiliklari yig‘indisi.</p></details>
+    <details class="qa"><summary>Troting turlarini sanab bering.</summary><p>Issiqlik, quvvat chegarasi, tok (EDC), VRM harorati; avariya holatida — THERMTRIP o‘chishi.</p></details>
+    <details class="qa"><summary>Uzoq render uchun tizim barqarorligini qanday ta’minlaysiz?</summary><p>Uzoq stress-test va monitoring, yetarli sovutish va havo oqimi, chang tozalash, UPS, sifatli PSU, zavod sozlamalari, ECC (kerak bo‘lsa), avtosaqlash.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Kompyuter tizimlarining unumdorligini baholash va benchmark texnologiyalari»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi tizim uchun unumdorlik ko‘rsatkichlarini tanlang va asoslang (qaysi benchmark, qaysi real ilova testi).</li>
+    <li>Imkon bo‘lsa, o‘z kompyuteringizda qisqa (1 o‘tish) va uzoq (10 daqiqa) Cinebench yoki Blender Benchmark o‘tkazing; HWiNFO da harorat, chastota va quvvatni yozib oling; natijalar farqini troting nuqtai nazaridan tahlil qiling.</li>
+    <li>Tizimning quvvat byudjetini hisoblang va PSU hamda sovutgich tanlovini asoslang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Ofis kompyuteri (Core i5, box kuler): video darslarni montaj qilishda barqarorlik tahlili.",
+   "O‘yin noutbuki (RTX GPU, 140 W TGP): 3 soatlik strim davomidagi troting va energiya sarfi.",
+   "Montaj stansiyasi (16 yadro CPU, RTX GPU): 8 soatlik 4K render uchun quvvat byudjeti va UPS tanlash.",
+   "Kibersport klubi (20 ta PC): yozgi issiqlikda unumdorlik va konditsioner zarurati.",
+   "Mini-PC (35 W protsessor): uy media-serveri sifatida barqarorlik va tejamkorlik.",
+   "Apple MacBook Air (ventilyatorsiz): uzoq eksportda passiv sovutish cheklovlari.",
+   "Ma’lumot markazidagi transkodlash serveri: unumdorlik/vatt bo‘yicha CPU va GPU taqqoslovi.",
+   "Talaba noutbuki: «Batareya tejash» va «Yuqori unumdorlik» rejimlarida eksport vaqti va quvvat.",
+   "3D vizualizatsiya studiyasi: GPU render fermasi (4 ta GPU) uchun quvvat va issiqlik rejasi.",
+   "Strimer kompyuteri: bitta PC da o‘yin + NVENC kodlash, barqaror FPS va harorat nazorati.",
+   "Overklok qilingan PC: barqarorlikni tekshirish metodikasi (stress-testlar, loglar, mezonlar).",
+   "Telefon: uzoq 4K video yozuvda qizish va kamera ilovasining avtomatik cheklovlari."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Ko‘rsatkichlar va benchmarklar to‘g‘ri tanlangan va asoslangan</td><td>2</td></tr>
+    <tr><td>Quvvat byudjeti va issiqlik hisobi (formulalar bilan)</td><td>1</td></tr>
+    <tr><td>O‘lchov natijalari yoki asoslangan taxminiy ma’lumotlar tahlili</td><td>1</td></tr>
+    <tr><td>Barqarorlik bo‘yicha aniq tavsiyalar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Vaqt — asosiy o‘lchov</b>Unumdorlik = 1 / vaqt; T = IC × CPI / f.</div>
+    <div><b>To‘g‘ri ko‘rsatkich</b>FPS, kadr vaqti, 1% low, kodlash tezligi, TFLOPS — vazifaga qarab.</div>
+    <div><b>Benchmark</b>Sintetik + real ilova; takrorlash, mediana, uzoq test.</div>
+    <div><b>Quvvat</b>P = α·C·V²·f + oqish; DVFS — tejashning asosiy vositasi.</div>
+    <div><b>Yorliqlar</b>TDP sovutish uchun; PL1/PL2/PPT — haqiqiy chegaralar.</div>
+    <div><b>Issiqlik</b>T<sub>j</sub> = T<sub>amb</sub> + P × R; chang va issiq xona R va T<sub>amb</sub> ni oshiradi.</div>
+    <div><b>Troting</b>Issiqlik, quvvat, tok, VRM — tezlikni avtomatik cheklaydi.</div>
+    <div><b>Barqarorlik</b>Marafon uchun: monitoring, sovutish, UPS, sifatli PSU, avtosaqlash.</div>
+  </div>
+</section>

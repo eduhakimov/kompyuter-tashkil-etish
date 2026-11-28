@@ -1,0 +1,433 @@
+<!--meta
+{
+  "lead": "Intel Core va AMD Ryzen — raqobatchi firmalar, ichki tuzilishi butunlay boshqa. Lekin Windows ham, Telegram Desktop ham, CapCut ham ikkalasida o‘zgarishsiz ishlaydi. Nega? Chunki ular bir xil <b>arxitektura</b>ga (x86-64) amal qiladi, ammo uni har xil <b>mikroarxitektura</b> bilan amalga oshiradi. Bu darsda shu ikki tushunchani ajratishni, ularning chegarasini va zamonaviy protsessorlarda qanday «birga yashashini» o‘rganasiz.",
+  "goals": [
+    "kompyuter arxitekturasi (ISA) tushunchasi va uning tarkibiy qismlarini tushuntira olasiz",
+    "RISC va CISC yondashuvlarini, x86-64, ARM va RISC-V arxitekturalarini taqqoslay olasiz",
+    "mikroarxitektura nima ekanini va protsessor yadrosining ichki bloklarini sanab bera olasiz",
+    "arxitektura va mikroarxitektura o‘rtasidagi farqni misollar bilan ko‘rsata olasiz",
+    "protsessor unumdorligining asosiy tenglamasi (IC × CPI × T) bilan hisob-kitob qila olasiz",
+    "o‘z kompyuteringiz protsessorining arxitekturasini PowerShell orqali aniqlay olasiz"
+  ],
+  "z": "Til bitta — talaffuz har xil",
+  "pyto": "Bugungi kalit g‘oya: <b>arxitektura — bu «nima»</b> (protsessor qanday buyruqlarni tushunadi), <b>mikroarxitektura — bu «qanday»</b> (o‘sha buyruqlar ichkarida qanday bajariladi). Darsning oxirigacha shu ikki so‘zni chalkashtirmasangiz — maqsadga erishdik."
+}
+-->
+<div class="hook"><b class="q">Bitta o‘yin — ikki xil protsessor. Qanday qilib?</b><p>Kibersport klubida yarim kompyuterlar Intel, yarmi AMD protsessorida. Administrator bitta o‘yin o‘rnatuvchisini hamma kompyuterlarga o‘rnatdi — hammasi ishladi. Ammo ARM protsessorli Android planshetga xuddi shu <code>.exe</code> faylni ko‘chirsangiz — ishga tushmaydi. Demak, Intel va AMD «bir tilda gaplashadi», ARM esa boshqa tilda. Bu «til» — <b>buyruqlar tizimi arxitekturasi</b>. «Talaffuz» esa — har bir firmaning o‘z <b>mikroarxitekturasi</b>.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Kartani bosishdan oldin ta’rifni o‘zingiz aytib ko‘ring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Buyruqlar tizimi arxitekturasi (ISA)","d":"Instruction Set Architecture — protsessor tushunadigan buyruqlar, registrlar, ma’lumot turlari, adreslash usullari va xotira modeli. Dasturiy ta’minot va apparat o‘rtasidagi «shartnoma»."},
+   {"t":"Mikroarxitektura (microarchitecture)","d":"ISA’ni amalga oshiruvchi ichki tuzilma: konveyer, kesh, bajarish bloklari, bashorat qilgich. Masalan, Zen 4, Golden Cove, Cortex-X4."},
+   {"t":"Mashina buyrug‘i","d":"Protsessor bevosita bajaradigan ikkilik kod: amal kodi (opcode) va operandlar."},
+   {"t":"Opcode","d":"Buyruqning qaysi amal ekanini bildiruvchi qism (qo‘shish, o‘qish, o‘tish…)."},
+   {"t":"RISC","d":"Reduced Instruction Set Computer — oddiy, bir xil uzunlikdagi buyruqlar, ko‘p registr, xotiraga faqat LOAD/STORE orqali murojaat (ARM, RISC-V)."},
+   {"t":"CISC","d":"Complex Instruction Set Computer — murakkab, turli uzunlikdagi buyruqlar, bitta buyruq xotira bilan ham ishlay oladi (x86)."},
+   {"t":"Mikroamal (µop)","d":"Murakkab x86 buyrug‘i protsessor ichida bo‘linadigan oddiy ichki amallar. Tashqarida CISC, ichkarida RISC’ga o‘xshash."},
+   {"t":"CPI","d":"Cycles Per Instruction — bitta buyruqqa o‘rtacha sarflanadigan takt soni. Teskarisi — IPC (takt boshiga buyruqlar)."},
+   {"t":"Takt chastotasi (clock rate)","d":"Protsessor taktlarining soniyadagi soni, GHz da. 4 GHz — soniyasiga 4 milliard takt; bitta takt 0,25 ns."},
+   {"t":"Ikkilik moslik (binary compatibility)","d":"Bir protsessor uchun kompilyatsiya qilingan dastur boshqa protsessorda o‘zgarishsiz ishlashi. Bir xil ISA bo‘lsa — mumkin."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Arxitektura tushunchasi" data-sub="2.1-mavzu">
+  <h2>Kompyuter arxitekturasi tushunchasi va uning asosiy tamoyillari</h2>
+  <p class="lead-p">«Arxitektura» so‘zi kompyuterga nisbatan 1964-yilda IBM System/360 loyihasida keng qo‘llana boshladi. Uning mualliflari (Amdal, Blau, Bruks) arxitekturani shunday ta’rifladi: <b>dasturchi ko‘radigan tizim xususiyatlari</b> — ya’ni dastur to‘g‘ri yozilishi uchun bilish zarur bo‘lgan hamma narsa.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Kompyuter arxitekturasi (tor ma’noda — buyruqlar tizimi arxitekturasi, ISA)</strong> — protsessor bajara oladigan buyruqlar to‘plami, ularning formatlari, registrlar, ma’lumot turlari, adreslash usullari, xotira modeli, uzilish va istisnolarga ishlov berish qoidalari majmuasi. Keng ma’noda arxitektura ISA, mikroarxitektura va tizim darajasidagi tashkil etishni birgalikda qamrab oladi.</p></div>
+
+  <h3>ISA tarkibi: «shartnoma»ning bandlari</h3>
+  <div class="table-wrap"><div class="cap">2.1-jadval. Buyruqlar tizimi arxitekturasi nimani belgilaydi?</div>
+  <table><thead><tr><th>Band</th><th>Mazmuni</th><th>x86-64 misolida</th></tr></thead><tbody>
+    <tr><td>Buyruqlar to‘plami</td><td>Qanday amallar bor: arifmetika, mantiq, o‘qish/yozish, o‘tishlar, SIMD</td><td>MOV, ADD, IMUL, JMP, CALL, AVX2 buyruqlari…</td></tr>
+    <tr><td>Registrlar</td><td>Dasturchiga ko‘rinadigan registrlar soni va o‘lchami</td><td>16 ta 64-bitli umumiy registr: RAX, RBX, … R15</td></tr>
+    <tr><td>Ma’lumot turlari</td><td>Butun sonlar, haqiqiy sonlar (IEEE 754), vektorlar</td><td>8/16/32/64-bit butun, 32/64-bit float, 128/256/512-bit vektor</td></tr>
+    <tr><td>Adreslash usullari</td><td>Operand qayerdan olinadi: registr, darhol qiymat, xotira</td><td><code>[rbx + rsi*4 + 8]</code> — murakkab adreslash</td></tr>
+    <tr><td>Buyruq formati</td><td>Buyruqning bitlar bo‘yicha tuzilishi, uzunligi</td><td>O‘zgaruvchan: 1 dan 15 baytgacha</td></tr>
+    <tr><td>Xotira modeli</td><td>Adres maydoni, bayt tartibi (endianness), tekislash</td><td>Little-endian, 48/57-bitli virtual adres</td></tr>
+    <tr><td>Istisnolar va uzilishlar</td><td>Xato yoki tashqi hodisada nima sodir bo‘ladi</td><td>0 ga bo‘lish, sahifa xatosi, apparat uzilishlari</td></tr>
+  </tbody></table></div>
+
+  <h3>Arxitekturaning asosiy tamoyillari</h3>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">:ik-qulf:</div><h4>Moslik (compatibility)</h4><p>Eski dasturlar yangi protsessorda ishlashi shart. x86 oilasi 1978-yildagi Intel 8086 buyruqlarini hamon qo‘llab-quvvatlaydi.</p></div>
+    <div class="feature"><div class="ic">:ik-olcham:</div><h4>Muntazamlik (regularity)</h4><p>Buyruqlar bir xil tuzilishda bo‘lsa, ularni dekodlash oson va tez — RISC’ning asosiy g‘oyasi.</p></div>
+    <div class="feature"><div class="ic">:ik-kalit:</div><h4>Ortogonallik</h4><p>Har qanday amal har qanday registr va adreslash usuli bilan ishlay olishi — kompilyatorlar uchun qulay.</p></div>
+    <div class="feature"><div class="ic">:ik-raketa:</div><h4>Kengaytiriluvchanlik</h4><p>Yangi buyruqlar qo‘shish imkoniyati: x86 ga MMX → SSE → AVX → AVX-512; ARM ga NEON → SVE.</p></div>
+  </div>
+
+  <h3>RISC va CISC: ikki falsafa</h3>
+  <div class="table-wrap"><div class="cap">2.2-jadval. RISC va CISC yondashuvlari</div>
+  <table><thead><tr><th>Belgi</th><th>CISC (x86)</th><th>RISC (ARM, RISC-V)</th></tr></thead><tbody>
+    <tr><td>Buyruqlar soni va murakkabligi</td><td>Ko‘p, murakkab (bitta buyruq — ko‘p ish)</td><td>Nisbatan kam, oddiy</td></tr>
+    <tr><td>Buyruq uzunligi</td><td>O‘zgaruvchan (x86: 1–15 bayt)</td><td>Qat’iy (ARM A64: 4 bayt; RISC-V: 4 bayt, siqilgan — 2 bayt)</td></tr>
+    <tr><td>Xotiraga murojaat</td><td>Arifmetik buyruq xotiradagi operand bilan ishlay oladi</td><td>Faqat LOAD/STORE buyruqlari (load/store arxitektura)</td></tr>
+    <tr><td>Registrlar soni</td><td>Kamroq (x86-64: 16 ta umumiy)</td><td>Ko‘proq (AArch64: 31 ta, RISC-V: 32 ta)</td></tr>
+    <tr><td>Dekodlash</td><td>Murakkab, ichkarida µop larga bo‘linadi</td><td>Oddiy, tez</td></tr>
+    <tr><td>Qayerda</td><td>Kompyuterlar, noutbuklar, serverlar</td><td>Smartfonlar, planshetlar, Apple Mac, ko‘plab serverlar va mikrokontrollerlar</td></tr>
+  </tbody></table></div>
+  <p>Bitta oddiy funksiyani — <code>f(x) = 5·x + 3</code> — uchta arxitektura uchun kompilyatsiya qilaylik. Yorliqlarni almashtirib, buyruqlar soni va ko‘rinishini taqqoslang:</p>
+  <div class="tabs">
+    <div class="tab" data-label="C tilida"><pre class="code"><span class="code-cap">manba kod</span><span class="tk">int</span> f(<span class="tk">int</span> x) {
+    <span class="tk">return</span> <span class="tn">5</span> * x + <span class="tn">3</span>;
+}</pre></div>
+    <div class="tab" data-label="x86-64 (CISC)"><pre class="code"><span class="code-cap">GCC -O2, odatiy natija</span>f:
+    lea  eax, [rdi+3+rdi*4]   <span class="tc">; bitta buyruq: x + 4x + 3</span>
+    ret</pre><p>Murakkab adreslash (<code>LEA</code>) bitta buyruqda ko‘paytirish va ikkita qo‘shishni bajaradi. Buyruq uzunligi — 4 bayt, <code>ret</code> — 1 bayt.</p></div>
+    <div class="tab" data-label="ARM64 (RISC)"><pre class="code"><span class="code-cap">AArch64</span>f:
+    add  w0, w0, w0, lsl #2   <span class="tc">; w0 = x + (x << 2) = 5x</span>
+    add  w0, w0, #3           <span class="tc">; +3</span>
+    ret</pre><p>Har bir buyruq aynan 4 bayt. ARM’da ikkinchi operandni siljitish (lsl) mumkin — bu ham «aqlli» RISC.</p></div>
+    <div class="tab" data-label="RISC-V"><pre class="code"><span class="code-cap">RV64</span>f:
+    slliw a5, a0, 2           <span class="tc">; a5 = x << 2 = 4x</span>
+    addw  a5, a5, a0          <span class="tc">; a5 = 5x</span>
+    addiw a0, a5, 3           <span class="tc">; a0 = 5x + 3</span>
+    ret</pre><p>Eng «toza» RISC: har bir buyruq bitta oddiy amal. Buyruqlar ko‘p, lekin har biri juda tez dekodlanadi.</p></div>
+  </div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p><b>RISC-V</b> — 2010-yilda Kaliforniya universitetida (Berkli) yaratilgan <b>ochiq</b> arxitektura: uni istalgan kompaniya litsenziya to‘lovisiz ishlatishi mumkin. x86 esa Intel va AMD’ning, ARM esa Arm kompaniyasining litsenziyasi asosida ishlatiladi. 64-bitli x86 kengaytmasini (x86-64, AMD64) aslida AMD yaratgan.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 2.1-mavzu"><script type="application/json">
+  [{"s":"Registrlar soni ISA’ning bir qismi hisoblanadi.","a":true,"e":"Dasturchi (kompilyator) ishlata oladigan registrlar — arxitekturaning ko‘rinadigan qismi."},
+   {"s":"RISC arxitekturasida ADD buyrug‘i operandni to‘g‘ridan-to‘g‘ri xotiradan olishi mumkin.","a":false,"e":"RISC — load/store arxitektura: avval LOAD bilan registrga, keyin ADD."},
+   {"s":"x86 buyruqlari uzunligi o‘zgaruvchan.","a":true,"e":"1 baytdan 15 baytgacha."},
+   {"s":"RISC-V — yopiq, faqat bitta kompaniyaga tegishli arxitektura.","a":false,"e":"RISC-V ochiq standart."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mikroarxitektura" data-sub="2.2-mavzu">
+  <h2>Mikroarxitektura tushunchasi va protsessorning ichki tashkil etilishi</h2>
+  <p class="lead-p">ISA nima qilish kerakligini aytadi. Ammo <code>add</code> buyrug‘ini qancha takt ichida, qaysi blokda, nechta boshqa buyruq bilan parallel bajarish kerak — bularni muhandislar har bir protsessor avlodi uchun o‘zlari hal qiladi. Bu qarorlar majmuasi — mikroarxitektura.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Mikroarxitektura</strong> (kompyuterni tashkil etish darajasi) — berilgan ISA’ni amalga oshiruvchi protsessorning ichki tuzilishi: konveyer bosqichlari, buyruqlarni olish va dekodlash bloklari, bajarish qurilmalari, registrlar fayli, kesh xotiralar, shartli o‘tishlarni bashorat qiluvchi blok va ular orasidagi ma’lumot yo‘llari.</p></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 700 330" role="img" aria-label="Zamonaviy protsessor yadrosining soddalashtirilgan tuzilishi">
+      <defs><marker id="m02ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#22D3EE"/></marker></defs>
+      <g font-family="Share Tech Mono, monospace" font-size="13" fill="#E6F6FF">
+        <text x="20" y="22" fill="#22D3EE">FRONT-END (buyruqlarni tayyorlash)</text>
+        <rect x="20" y="32" width="120" height="50" rx="9" fill="rgba(34,211,238,.1)" stroke="#22D3EE"/><text x="80" y="54" text-anchor="middle">Bashorat</text><text x="80" y="71" text-anchor="middle" font-size="11" fill="#9FC3D6">branch predictor</text>
+        <rect x="160" y="32" width="120" height="50" rx="9" fill="rgba(34,211,238,.1)" stroke="#22D3EE"/><text x="220" y="54" text-anchor="middle">L1i kesh</text><text x="220" y="71" text-anchor="middle" font-size="11" fill="#9FC3D6">buyruqlar</text>
+        <rect x="300" y="32" width="120" height="50" rx="9" fill="rgba(34,211,238,.1)" stroke="#22D3EE"/><text x="360" y="54" text-anchor="middle">Olish</text><text x="360" y="71" text-anchor="middle" font-size="11" fill="#9FC3D6">fetch</text>
+        <rect x="440" y="32" width="120" height="50" rx="9" fill="rgba(34,211,238,.1)" stroke="#22D3EE"/><text x="500" y="54" text-anchor="middle">Dekoder</text><text x="500" y="71" text-anchor="middle" font-size="11" fill="#9FC3D6">→ µop lar</text>
+        <rect x="580" y="32" width="100" height="50" rx="9" fill="rgba(34,211,238,.1)" stroke="#22D3EE"/><text x="630" y="54" text-anchor="middle">µop kesh</text><text x="630" y="71" text-anchor="middle" font-size="11" fill="#9FC3D6">tayyor µop</text>
+        <line x1="140" y1="57" x2="158" y2="57" stroke="#22D3EE" marker-end="url(#m02ar)"/><line x1="280" y1="57" x2="298" y2="57" stroke="#22D3EE" marker-end="url(#m02ar)"/><line x1="420" y1="57" x2="438" y2="57" stroke="#22D3EE" marker-end="url(#m02ar)"/>
+        <text x="20" y="118" fill="#FB923C">BACK-END (bajarish)</text>
+        <rect x="20" y="128" width="200" height="50" rx="9" fill="rgba(251,146,60,.1)" stroke="#FB923C"/><text x="120" y="150" text-anchor="middle">Qayta nomlash + ROB</text><text x="120" y="167" text-anchor="middle" font-size="11" fill="#9FC3D6">rename / reorder buffer</text>
+        <rect x="240" y="128" width="160" height="50" rx="9" fill="rgba(251,146,60,.1)" stroke="#FB923C"/><text x="320" y="150" text-anchor="middle">Navbat / rejalovchi</text><text x="320" y="167" text-anchor="middle" font-size="11" fill="#9FC3D6">scheduler</text>
+        <line x1="500" y1="82" x2="140" y2="126" stroke="#22D3EE" marker-end="url(#m02ar)"/>
+        <line x1="220" y1="153" x2="238" y2="153" stroke="#FB923C" marker-end="url(#m02ar)"/>
+        <rect x="430" y="118" width="60" height="34" rx="7" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="460" y="140" text-anchor="middle">ALU</text>
+        <rect x="500" y="118" width="60" height="34" rx="7" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="530" y="140" text-anchor="middle">ALU</text>
+        <rect x="570" y="118" width="60" height="34" rx="7" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="600" y="140" text-anchor="middle">FP/SIMD</text>
+        <rect x="430" y="160" width="60" height="34" rx="7" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="460" y="182" text-anchor="middle">AGU</text>
+        <rect x="500" y="160" width="60" height="34" rx="7" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="530" y="182" text-anchor="middle">Load</text>
+        <rect x="570" y="160" width="60" height="34" rx="7" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="600" y="182" text-anchor="middle">Store</text>
+        <line x1="400" y1="153" x2="428" y2="153" stroke="#FB923C" marker-end="url(#m02ar)"/>
+        <text x="20" y="232" fill="#60A5FA">XOTIRA TIZIMI</text>
+        <rect x="20" y="242" width="150" height="50" rx="9" fill="rgba(96,165,250,.1)" stroke="#60A5FA"/><text x="95" y="264" text-anchor="middle">L1d kesh</text><text x="95" y="281" text-anchor="middle" font-size="11" fill="#9FC3D6">ma’lumotlar</text>
+        <rect x="190" y="242" width="150" height="50" rx="9" fill="rgba(96,165,250,.1)" stroke="#60A5FA"/><text x="265" y="264" text-anchor="middle">L2 kesh</text><text x="265" y="281" text-anchor="middle" font-size="11" fill="#9FC3D6">yadroga xos</text>
+        <rect x="360" y="242" width="150" height="50" rx="9" fill="rgba(96,165,250,.1)" stroke="#60A5FA"/><text x="435" y="264" text-anchor="middle">L3 kesh</text><text x="435" y="281" text-anchor="middle" font-size="11" fill="#9FC3D6">yadrolar uchun umumiy</text>
+        <rect x="530" y="242" width="150" height="50" rx="9" fill="rgba(96,165,250,.1)" stroke="#60A5FA"/><text x="605" y="264" text-anchor="middle">RAM</text><text x="605" y="281" text-anchor="middle" font-size="11" fill="#9FC3D6">xotira kontrolleri</text>
+        <line x1="530" y1="196" x2="110" y2="240" stroke="#60A5FA" marker-end="url(#m02ar)"/>
+        <line x1="170" y1="267" x2="188" y2="267" stroke="#60A5FA" marker-end="url(#m02ar)"/><line x1="340" y1="267" x2="358" y2="267" stroke="#60A5FA" marker-end="url(#m02ar)"/><line x1="510" y1="267" x2="528" y2="267" stroke="#60A5FA" marker-end="url(#m02ar)"/>
+      </g>
+    </svg>
+    <figcaption><b>2.1-rasm.</b> Zamonaviy protsessor yadrosining soddalashtirilgan tuzilishi: front-end, back-end va xotira tizimi</figcaption>
+  </figure>
+
+  <h3>Mikroarxitektura muhandislari nimalarni hal qiladi?</h3>
+  <div class="table-wrap"><div class="cap">2.3-jadval. Mikroarxitektura darajasidagi qarorlar</div>
+  <table><thead><tr><th>Qaror</th><th>Variantlar</th><th>Nimaga ta’sir qiladi</th></tr></thead><tbody>
+    <tr><td>Konveyer chuqurligi</td><td>5 bosqichdan 15–20 bosqichgacha</td><td>Chastota va o‘tishlar xatosidagi «jarima»</td></tr>
+    <tr><td>Kenglik (width)</td><td>Taktiga 1, 2, 4, 6, 8 buyruq</td><td>IPC, maydon va energiya sarfi</td></tr>
+    <tr><td>Bajarish tartibi</td><td>Tartib bilan (in-order) yoki tartibsiz (out-of-order)</td><td>Kutishlarni yashirish, murakkablik</td></tr>
+    <tr><td>Kesh o‘lchami va tuzilishi</td><td>L1: 32–64 KB, L2: 0,5–2 MB, L3: o‘nlab MB</td><td>Xotirani kutish vaqti</td></tr>
+    <tr><td>Bashorat qilgich</td><td>Oddiy hisoblagichlardan murakkab neyron-o‘xshash usullargacha</td><td>O‘tishlarda vaqt yo‘qotish</td></tr>
+    <tr><td>Bajarish qurilmalari soni</td><td>ALU, FPU, AGU, vektor bloklari soni</td><td>Parallel bajariladigan amallar</td></tr>
+  </tbody></table></div>
+  <p>Bitta ISA uchun turli mikroarxitekturalar yaratiladi. x86-64 uchun: Intel — Skylake, Golden Cove, Raptor Cove, Lion Cove; AMD — Zen 2, Zen 3, Zen 4, Zen 5. ARMv8/ARMv9 uchun: Arm Cortex-A va Cortex-X yadrolari, Apple’ning o‘z yadrolari, Qualcomm’ning Oryon yadrolari. Har bir avlod — o‘sha «til»ni yanada tezroq va tejamkorroq «gapirish» usuli.</p>
+</section>
+
+<section class="sec" data-toc="Farqlar" data-sub="2.3-mavzu">
+  <h2>Kompyuter arxitekturasi va mikroarxitektura o‘rtasidagi farqlar</h2>
+  <p class="lead-p">Avtomobil o‘xshatishi: <b>arxitektura</b> — haydovchi uchun interfeys (rul, pedallar, uzatmalar qutisi qoidalari). <b>Mikroarxitektura</b> — kapot ostidagi dvigatel: benzinli, dizel yoki gibrid bo‘lishi mumkin. Haydovchi qayta o‘qimasdan istalgan mashinani haydaydi, lekin tezlik va sarf har xil.</p>
+
+  <div class="table-wrap"><div class="cap">2.4-jadval. Arxitektura va mikroarxitektura taqqoslanishi</div>
+  <table><thead><tr><th>Belgi</th><th>Arxitektura (ISA)</th><th>Mikroarxitektura</th></tr></thead><tbody>
+    <tr><td>Savol</td><td>Protsessor <b>nima</b> qila oladi?</td><td>Buni <b>qanday</b> va qanchalik tez qiladi?</td></tr>
+    <tr><td>Kim uchun ko‘rinadi</td><td>Dasturchi, kompilyator, OT</td><td>Asosan apparat muhandisi (dasturchiga bilvosita — tezlik orqali)</td></tr>
+    <tr><td>O‘zgarish tezligi</td><td>O‘nlab yillar barqaror (moslik uchun)</td><td>Har 1–2 yilda yangi avlod</td></tr>
+    <tr><td>Misollar</td><td>x86-64, ARMv9-A, RISC-V RV64GC</td><td>Zen 5, Lion Cove, Cortex-X4</td></tr>
+    <tr><td>Nimalarni o‘z ichiga oladi</td><td>Buyruqlar, registrlar, adreslash, ma’lumot turlari</td><td>Konveyer, kesh, bashorat, bajarish bloklari, chastota</td></tr>
+    <tr><td>O‘zgarsa nima bo‘ladi</td><td>Eski dasturlar ishlamasligi mumkin</td><td>Dasturlar ishlaydi, faqat tezligi o‘zgaradi</td></tr>
+  </tbody></table></div>
+
+  <h3>Unumdorlikning asosiy tenglamasi</h3>
+  <p>Arxitektura va mikroarxitektura dastur vaqtiga turlicha ta’sir qiladi. Buni «temir qonun» (iron law) deb ataluvchi tenglama yaqqol ko‘rsatadi:</p>
+  <pre class="code"><span class="code-cap">protsessor vaqti</span>Vaqt = IC × CPI × T = IC × CPI / f
+
+<span class="tc">IC  — bajarilgan buyruqlar soni   (ISA va kompilyatorga bog‘liq)</span>
+<span class="tc">CPI — buyruqqa o‘rtacha taktlar   (mikroarxitekturaga bog‘liq)</span>
+<span class="tc">f   — takt chastotasi             (mikroarxitektura va texnologiyaga bog‘liq)</span></pre>
+  <p>Pastdagi «poyga»da bitta dastur bir xil ISA’li ikki protsessorda bajariladi: biri oddiy (tartib bilan, taktiga 1 buyruq), ikkinchisi keng (tartibsiz bajarish, taktiga bir necha buyruq). <b>Natija (hisob javobi) bir xil</b> — chunki arxitektura bir xil. <b>Vaqt har xil</b> — chunki mikroarxitektura har xil. Chastotalarni o‘zgartirib, oddiy yadro qachon «yetib olishini» toping.</p>
+
+  <div class="card" id="m02-race">
+    <style>
+      #m02-race .m02-cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+      #m02-race .m02-core{padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+      #m02-race .m02-core h5{margin:0 0 6px;font:700 1rem var(--f-display);letter-spacing:.03em}
+      #m02-race label{display:block;font-size:.9rem;color:var(--text-2);margin-top:6px}
+      #m02-race input[type=range]{width:100%;accent-color:var(--accent)}
+      #m02-race select{padding:7px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 .95rem var(--f-body);margin-bottom:10px}
+      #m02-race .m02-lane{display:grid;grid-template-columns:90px 1fr 130px;gap:10px;align-items:center;margin:8px 0;font-family:var(--f-mono);font-size:.9rem}
+      #m02-race .m02-tr{height:22px;border-radius:11px;background:var(--surface-2);overflow:hidden;position:relative}
+      #m02-race .m02-f{height:100%;width:0;border-radius:11px}
+      #m02-race .m02-a{background:linear-gradient(90deg,#60A5FA,#22D3EE)}
+      #m02-race .m02-b{background:linear-gradient(90deg,#FB923C,#FBBF24)}
+      #m02-race .m02-out{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:.97rem}
+      #m02-race table{width:100%;font-family:var(--f-mono);font-size:.85rem;margin-top:6px}
+      #m02-race td,#m02-race th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:right}
+      #m02-race td:first-child,#m02-race th:first-child{text-align:left}
+    </style>
+    <h4 style="margin-top:0">:ik-mashina: Mikroarxitekturalar poygasi (bir xil ISA)</h4>
+    <label style="margin-top:0">Dastur: <select class="m02-prog">
+      <option value="img">Rasm yorqinligini oshirish (1920×1080)</option>
+      <option value="sort">1 mln sonni saralash</option>
+      <option value="txt">Matndan so‘z qidirish</option>
+    </select></label>
+    <div class="m02-cfg">
+      <div class="m02-core"><h5 style="color:#60A5FA">A: oddiy yadro</h5><div style="font-size:.88rem;color:var(--muted)">tartib bilan, taktiga 1 buyruq, kichik kesh</div>
+        <label>Chastota: <b class="m02-fa">3.0</b> GHz<input type="range" class="m02-ra" min="1" max="6" step="0.1" value="3.0"></label></div>
+      <div class="m02-core"><h5 style="color:#FB923C">B: keng yadro</h5><div style="font-size:.88rem;color:var(--muted)">tartibsiz bajarish, taktiga 4–6 buyruq, katta kesh</div>
+        <label>Chastota: <b class="m02-fb">2.4</b> GHz<input type="range" class="m02-rb" min="1" max="6" step="0.1" value="2.4"></label></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary m02-go" type="button">:ik-ijro: Poygani boshlash</button></div>
+    <div class="m02-lane"><span>A</span><div class="m02-tr"><div class="m02-f m02-a"></div></div><span class="m02-ta">—</span></div>
+    <div class="m02-lane"><span>B</span><div class="m02-tr"><div class="m02-f m02-b"></div></div><span class="m02-tb">—</span></div>
+    <div class="m02-out" aria-live="polite">Dasturni tanlang va poygani boshlang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m02-race'); if(!w) return;
+    // dastur: buyruqlar soni (mln) sinflar bo'yicha; natija - ikkala yadroda bir xil
+    var P={img:{n:{alu:12.4,mem:8.3,br:2.1,fp:0},res:"Natija: 2 073 600 piksel o‘zgartirildi"},
+           sort:{n:{alu:30,mem:24,br:16,fp:0},res:"Natija: massiv o‘sish tartibida, birinchi element −2 147 480 112"},
+           txt:{n:{alu:9,mem:6,br:7,fp:0},res:"Natija: «stipendiya» so‘zi 37 marta topildi"}};
+    var CPI={a:{alu:1.0,mem:2.6,br:1.9,fp:4},b:{alu:0.28,mem:0.7,br:0.55,fp:0.5}};
+    var ra=w.querySelector('.m02-ra'), rb=w.querySelector('.m02-rb');
+    function vaqt(core,f,p){var c=0,n=0;for(var k in p.n){c+=p.n[k]*CPI[core][k];n+=p.n[k];}return {ms:c/f,cpi:c/n,ic:n};}
+    function upd(){w.querySelector('.m02-fa').textContent=(+ra.value).toFixed(1);w.querySelector('.m02-fb').textContent=(+rb.value).toFixed(1);}
+    ra.addEventListener('input',upd); rb.addEventListener('input',upd);
+    var tm=null;
+    w.querySelector('.m02-go').addEventListener('click',function(){
+      var p=P[w.querySelector('.m02-prog').value], A=vaqt('a',+ra.value,p), B=vaqt('b',+rb.value,p);
+      var mx=Math.max(A.ms,B.ms), fa=w.querySelector('.m02-a'), fb=w.querySelector('.m02-b'), t0=null;
+      w.querySelector('.m02-ta').textContent='…'; w.querySelector('.m02-tb').textContent='…';
+      if(tm) clearTimeout(tm);
+      function step(){ var ts=Date.now(); if(!t0) t0=ts; var e=(ts-t0)/2500*mx;
+        fa.style.width=Math.min(100,e/A.ms*100)+'%'; fb.style.width=Math.min(100,e/B.ms*100)+'%';
+        if(e>=A.ms) w.querySelector('.m02-ta').textContent=A.ms.toFixed(2)+' ms';
+        if(e>=B.ms) w.querySelector('.m02-tb').textContent=B.ms.toFixed(2)+' ms';
+        if(e<mx) tm=setTimeout(step,16); else fin(); }
+      function fin(){
+        var tz=A.ms<B.ms?'A':'B', k=Math.max(A.ms,B.ms)/Math.min(A.ms,B.ms);
+        w.querySelector('.m02-out').innerHTML='<b>'+p.res+'</b> — ikkala yadroda bir xil (ISA bir xil).'+
+        '<table><tr><th></th><th>IC (mln)</th><th>CPI</th><th>f (GHz)</th><th>Vaqt</th></tr>'+
+        '<tr><td>A</td><td>'+A.ic.toFixed(1)+'</td><td>'+A.cpi.toFixed(2)+'</td><td>'+(+ra.value).toFixed(1)+'</td><td>'+A.ms.toFixed(2)+' ms</td></tr>'+
+        '<tr><td>B</td><td>'+B.ic.toFixed(1)+'</td><td>'+B.cpi.toFixed(2)+'</td><td>'+(+rb.value).toFixed(1)+'</td><td>'+B.ms.toFixed(2)+' ms</td></tr></table>'+
+        '<p style="margin:8px 0 0">'+tz+' yadro '+k.toFixed(2)+' marta tez. IC bir xil (bir xil ISA va kompilyator), farq CPI va chastotada — ya’ni mikroarxitekturada.</p>';
+      }
+      tm=setTimeout(step,0);
+    });
+    upd();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Tajriba</span><p>A yadro chastotasini 6 GHz ga ko‘taring. Baribir B yutsa — bu chastota hamma narsani hal qilmasligini ko‘rsatadi. 2000-yillar boshida Pentium 4 juda yuqori chastotaga mo‘ljallangan chuqur konveyer bilan yaratilgan, lekin past IPC va katta issiqlik ajralishi tufayli keyinroq Intel kengroq, past chastotali mikroarxitekturalarga (Core oilasi) qaytgan.</p></div>
+
+  <div class="w-py" data-title="Topshiriq: protsessor vaqti" data-desc="Uch qator kiritiladi: IC (mln buyruq, butun son), CPI (kasr son), chastota f (GHz, kasr son). Vaqtni millisekundda 2 xona aniqlikda chiqaring: «Vaqt: 200.00 ms». Maslahat: mln buyruq / GHz = ms." data-stdin="500\n1.2\n3.0">
+  <script type="text/plain" class="kod">
+ic = int(input())
+cpi = float(input())
+f = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"500\n1.2\n3.0","out":"Vaqt: 200.00 ms"},{"in":"1200\n0.6\n4.8","out":"Vaqt: 150.00 ms"},{"in":"750\n2.5\n2.0","out":"Vaqt: 937.50 ms"},{"in":"90\n0.45\n5.2","out":"Vaqt: 7.79 ms"}]</script>
+  <script type="text/plain" class="yechim">
+ic = int(input())
+cpi = float(input())
+f = float(input())
+vaqt = ic * cpi / f
+print(f"Vaqt: {vaqt:.2f} ms")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="O‘zaro bog‘liqlik" data-sub="2.4-mavzu">
+  <h2>Zamonaviy protsessorlarda arxitektura va mikroarxitekturaning o‘zaro bog‘liqligi</h2>
+  <p class="lead-p">Arxitektura va mikroarxitektura alohida tushunchalar, lekin ular bir-biridan mustaqil emas. Zamonaviy protsessorlarda ular bir-birini «tortib» rivojlanadi.</p>
+
+  <h3>1. Tashqarida CISC, ichkarida RISC</h3>
+  <p>1995-yildagi Pentium Pro (P6 mikroarxitekturasi)dan boshlab x86 protsessorlari murakkab buyruqlarni ichkarida oddiy <b>mikroamallar (µop)</b>ga bo‘lib bajaradi. Masalan, <code>add [rbx], rax</code> (xotiradagi songa qo‘shish) ichkarida taxminan uch amalga aylanadi: xotiradan o‘qish → qo‘shish → xotiraga yozish. Shunday qilib, eski CISC arxitekturasi zamonaviy RISC’ga o‘xshash yadroda tez ishlaydi. Arxitektura o‘zgarmadi — mikroarxitektura moslashdi.</p>
+
+  <h3>2. Yangi buyruqlar — yangi bloklar</h3>
+  <p>ISA’ga yangi kengaytma qo‘shilsa (masalan, AVX2 yoki AVX-512 vektor buyruqlari), mikroarxitekturada ularni bajaruvchi keng bloklar kerak bo‘ladi. Aksincha, mikroarxitekturada imkoniyat paydo bo‘lsa, uni dasturlarga ochish uchun yangi buyruqlar qo‘shiladi. Video, kriptografiya (AES-NI), sun’iy intellekt (VNNI, AMX) buyruqlari shunday paydo bo‘lgan.</p>
+
+  <h3>3. Geterogen yadrolar bir xil ISA talab qiladi</h3>
+  <p>Intel’ning 12-avlod (Alder Lake) protsessorlarida ikki xil yadro bor: unumdor P-yadrolar va tejamkor E-yadrolar — mikroarxitekturasi butunlay har xil. OT dasturni istalgan yadroga o‘tkaza olishi uchun ular <b>bir xil buyruqlar to‘plami</b>ni qo‘llashi shart. E-yadrolarda AVX-512 bloki bo‘lmagani sababli, bu kengaytma iste’molchi modellarda o‘chirib qo‘yilgan. Bu — arxitektura va mikroarxitektura bog‘liqligining yorqin misoli.</p>
+
+  <h3>4. Mikrokod va xavfsizlik</h3>
+  <p>Ko‘p x86 protsessorlarda murakkab buyruqlar <b>mikrokod</b> orqali bajariladi va u BIOS yoki OT yangilanishi bilan o‘zgartirilishi mumkin. 2018-yilda aniqlangan <b>Spectre</b> va <b>Meltdown</b> zaifliklari esa mikroarxitekturadagi taxminiy (spekulyativ) bajarishning kesh xotirada qoldirgan «izlari» orqali ma’lumot sizib chiqishini ko‘rsatdi. ISA nuqtai nazaridan hammasi to‘g‘ri edi — muammo mikroarxitektura darajasida edi. Tuzatish uchun esa mikrokod, OT va kompilyatorlar birgalikda yangilandi.</p>
+
+  <div class="table-wrap"><div class="cap">2.5-jadval. Bir xil ISA — turli mikroarxitekturalar</div>
+  <table><thead><tr><th>ISA</th><th>Mikroarxitektura misollari</th><th>Qayerda uchraydi</th></tr></thead><tbody>
+    <tr><td>x86-64</td><td>Intel Golden Cove/Raptor Cove (P), Gracemont (E); AMD Zen 4, Zen 5</td><td>Kompyuter, noutbuk, server</td></tr>
+    <tr><td>ARMv8-A / ARMv9-A</td><td>Arm Cortex-A520/A720/X4, Apple yadrolari, Qualcomm Oryon</td><td>Smartfon, planshet, Mac, Windows on ARM noutbuklari</td></tr>
+    <tr><td>RISC-V</td><td>SiFive yadrolari, ochiq loyihalardagi turli yadrolar</td><td>Mikrokontrollerlar, o‘rnatilgan tizimlar, tajriba platalari</td></tr>
+  </tbody></table></div>
+
+  <h3>O‘z protsessoringiz arxitekturasini aniqlang</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell</span></div><pre>PS C:\&gt; Get-CimInstance Win32_Processor | Select-Object Name, Architecture, NumberOfCores, NumberOfLogicalProcessors
+
+Name                       : 12th Gen Intel(R) Core(TM) i5-12400F
+Architecture               : 9
+NumberOfCores              : 6
+NumberOfLogicalProcessors  : 12
+
+PS C:\&gt; $env:PROCESSOR_ARCHITECTURE
+AMD64</pre></div>
+  <p><code>Architecture</code> maydoni kod bilan beriladi: <b>0</b> — x86 (32-bit), <b>5</b> — ARM, <b>9</b> — x64, <b>12</b> — ARM64. Qiziq fakt: Intel protsessorida ham <code>PROCESSOR_ARCHITECTURE</code> = <b>AMD64</b> chiqadi — chunki 64-bitli x86 kengaytmasini AMD yaratgan va Windows uni shu nom bilan ataydi. Eski usul: <code>wmic cpu get name, architecture</code> (wmic yangi Windows versiyalarida eskirgan hisoblanadi).</p>
+
+  <div class="w-match" data-title="Arxitektura yoki mikroarxitektura?"><script type="application/json">
+  [["Registrlar soni va nomlari","Arxitektura (ISA)"],["L2 kesh hajmi","Mikroarxitektura"],["Buyruq formati va opcode’lar","Arxitektura (ISA)"],["Konveyer bosqichlari soni","Mikroarxitektura"],["Adreslash usullari","Arxitektura (ISA)"],["Shartli o‘tish bashorat qilgichi","Mikroarxitektura"]]
+  </script></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: qaysi protsessor tezroq?</h3>
+    <p>Bitta dastur IC = <i>n</i> mln buyruqdan iborat. Birinchi qatorda <code>n</code>, ikkinchi qatorda A protsessorning CPI va chastotasi (GHz), uchinchi qatorda B ning CPI va chastotasi (bo‘sh joy bilan) kiritiladi. Chiqaring: <code>A: … ms</code>, <code>B: … ms</code> (2 xona) va <code>Tezroq: B, 1.67 marta</code> (2 xona) yoki vaqtlar teng bo‘lsa <code>Teng</code>. <span class="xp">+30 XP</span></p>
+    <div class="w-py" data-title="Ikki protsessor" data-stdin="1000\n2.0 4.0\n0.8 2.667">
+    <script type="text/plain" class="kod">
+n = int(input())
+cpi_a, f_a = map(float, input().split())
+cpi_b, f_b = map(float, input().split())
+# davom ettiring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"1000\n2.0 4.0\n0.8 2.5","out":"A: 500.00 ms\nB: 320.00 ms\nTezroq: B, 1.56 marta"},{"in":"600\n1.0 5.0\n1.5 3.0","out":"A: 120.00 ms\nB: 300.00 ms\nTezroq: A, 2.50 marta"},{"in":"400\n1.0 2.0\n2.0 4.0","out":"A: 200.00 ms\nB: 200.00 ms\nTeng","nom":"teng holat"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+cpi_a, f_a = map(float, input().split())
+cpi_b, f_b = map(float, input().split())
+ta = n * cpi_a / f_a
+tb = n * cpi_b / f_b
+print(f"A: {ta:.2f} ms")
+print(f"B: {tb:.2f} ms")
+if abs(ta - tb) < 1e-9:
+    print("Teng")
+elif ta < tb:
+    print(f"Tezroq: A, {tb / ta:.2f} marta")
+else:
+    print(f"Tezroq: B, {ta / tb:.2f} marta")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri fikr</th><th>Nima uchun xato</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«Zen 4 — bu arxitektura»</td><td>Zen 4 x86-64 arxitekturasining bitta amalga oshirilishi</td><td>Zen 4 — mikroarxitektura, x86-64 — arxitektura</td></tr>
+    <tr><td>«Chastota yuqori bo‘lsa, protsessor albatta tezroq»</td><td>Vaqt = IC × CPI / f; CPI katta bo‘lsa, yuqori chastota yordam bermaydi</td><td>Uchala omilni birga baholang</td></tr>
+    <tr><td>«RISC buyruqlari kam — demak RISC protsessorlar sust»</td><td>Oddiy buyruqlar tez dekodlanadi, konveyerga mos; zamonaviy ARM yadrolari juda unumdor</td><td>Tezlikni mikroarxitektura belgilaydi</td></tr>
+    <tr><td>«Intel va AMD uchun dasturni alohida kompilyatsiya qilish kerak»</td><td>Ikkalasi bir xil ISA (x86-64)</td><td>Bitta .exe ikkalasida ishlaydi (maxsus kengaytmalar bundan mustasno)</td></tr>
+    <tr><td>«Kesh hajmi — ISA ning bir qismi»</td><td>Dastur kesh hajmini bilmasa ham to‘g‘ri ishlaydi</td><td>Kesh — mikroarxitektura (tezlikka ta’sir qiladi, natijaga emas)</td></tr>
+    <tr><td>«$env:PROCESSOR_ARCHITECTURE = AMD64 bo‘lsa, protsessor AMD»</td><td>Bu x86-64 arxitekturasining Windows’dagi nomi</td><td>Ishlab chiqaruvchini <code>Win32_Processor.Manufacturer</code> dan ko‘ring</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Arxitektura (ISA) — «nima»: buyruqlar, registrlar, turlar, adreslash, xotira modeli.</li>
+    <li>Mikroarxitektura — «qanday»: konveyer, kesh, kenglik, bashorat, bajarish bloklari.</li>
+    <li>CISC (x86) — murakkab, o‘zgaruvchan uzunlik; RISC (ARM, RISC-V) — oddiy, qat’iy uzunlik, load/store.</li>
+    <li>Vaqt = IC × CPI / f. IC — ISA va kompilyator, CPI va f — mikroarxitektura.</li>
+    <li>Zamonaviy x86: tashqarida CISC, ichkarida µop’lar; geterogen yadrolar bir xil ISA talab qiladi.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-telefon:</span><b>Smartfoningiz</b>Ichida ARM arxitekturali protsessor: bir nechta katta (unumdor) va kichik (tejamkor) yadrolar — bitta ISA, turli mikroarxitekturalar.</div>
+    <div><span class="e">:ik-noutbuk:</span><b>Mac va Windows on ARM</b>x86 dasturlari ARM noutbukda emulyator (Rosetta 2, Prism) orqali — ISA tarjimasi bilan ishlaydi.</div>
+    <div><span class="e">:ik-oyin:</span><b>O‘yin konsollari</b>PlayStation 5 va Xbox Series X — AMD Zen 2 mikroarxitekturali x86-64 protsessorlarda.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Bir xil ISA’li ikki protsessorda bitta dastur bir xil natija beradi, lekin har xil vaqt sarflashi mumkin.","a":true,"e":"Natijani ISA kafolatlaydi, vaqtni mikroarxitektura belgilaydi."},
+   {"s":"L1 keshning 48 KB bo‘lishi x86-64 arxitekturasi talabidir.","a":false,"e":"Kesh hajmi — mikroarxitektura qarori; turli x86 protsessorlarda turlicha."},
+   {"s":"Pentium Pro’dan boshlab x86 buyruqlari ichkarida µop’larga bo‘linadi.","a":true,"e":"P6 mikroarxitekturasidan boshlab shunday."},
+   {"s":"CPI kamaysa, boshqa omillar o‘zgarmasa, dastur tezroq bajariladi.","a":true,"e":"Vaqt CPI ga to‘g‘ri proporsional."},
+   {"s":"Win32_Processor.Architecture = 12 bo‘lsa, protsessor x64.","a":false,"e":"12 — ARM64; x64 uchun 9."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="2-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Quyidagilardan qaysi biri ISA’ning tarkibiy qismi?","o":["Adreslash usullari","L3 kesh hajmi","Konveyer bosqichlari soni","Tranzistorlar texnologiyasi (nm)"],"a":0,"e":"Qolganlari — mikroarxitektura va texnologiya."},
+   {"q":"Zen 5 nima?","o":["x86-64 arxitekturasining AMD tomonidan ishlab chiqilgan mikroarxitekturasi","Yangi buyruqlar tizimi arxitekturasi","Operatsion tizim","Video karta modeli"],"a":0,"e":"Zen — AMD mikroarxitekturalari oilasi."},
+   {"q":"RISC arxitekturasiga xos belgi qaysi?","o":["Xotiraga faqat LOAD/STORE orqali murojaat","1–15 baytli buyruqlar","Xotiradagi operand bilan to‘g‘ridan-to‘g‘ri qo‘shish","Juda kam registrlar"],"a":0,"e":"Load/store — RISC ning asosiy tamoyili."},
+   {"q":"IC = 800 mln, CPI = 1,5, f = 4 GHz. Vaqt qancha?","o":["300 ms","200 ms","533 ms","3 ms"],"a":0,"e":"800 × 1,5 / 4 = 300 ms."},
+   {"q":"Mikroarxitektura asosan tenglamaning qaysi omillariga ta’sir qiladi?","o":["CPI va f","Faqat IC","Faqat dastur natijasiga","Faqat buyruq formatiga"],"a":0,"e":"IC asosan ISA va kompilyatorga bog‘liq."},
+   {"q":"Nima uchun Alder Lake iste’molchi protsessorlarida AVX-512 o‘chirilgan?","o":["E-yadrolarda bu kengaytma yo‘q, barcha yadrolar bir xil ISA qo‘llashi kerak","AVX-512 juda eski","Windows AVX-512 ni bilmaydi","AMD litsenziya bermagan"],"a":0,"e":"Geterogen yadrolar uchun bir xil ISA zarur."},
+   {"q":"Spectre zaifligi qaysi darajadagi muammo?","o":["Mikroarxitektura (spekulyativ bajarish izlari)","ISA dagi buyruq xatosi","Operatsion tizim interfeysi","Monitor drayveri"],"a":0,"e":"Arxitektura darajasida natijalar to‘g‘ri, sizish kesh holati orqali."},
+   {"q":"Win32_Processor.Architecture = 9 nimani bildiradi?","o":["x64","x86 (32-bit)","ARM64","ARM"],"a":0,"e":"0 — x86, 5 — ARM, 9 — x64, 12 — ARM64."},
+   {"q":"x86 protsessorlarda «tashqarida CISC, ichkarida RISC» deganda nima nazarda tutiladi?","o":["Murakkab buyruqlar ichkarida oddiy µop’larga bo‘linadi","Protsessorda ikki xil OT ishlaydi","ARM buyruqlarini ham bajaradi","Kesh RISC uslubida yozilgan"],"a":0,"e":"Dekoder x86 buyruqlarini µop’larga aylantiradi."},
+   {"q":"Qaysi arxitektura ochiq va litsenziya to‘lovisiz foydalanish mumkin?","o":["RISC-V","x86-64","ARMv9-A","IBM z/Architecture"],"a":0,"e":"RISC-V — ochiq standart."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Kompyuter arxitekturasi (ISA) deganda nima tushuniladi?</summary><p>Dasturchi ko‘radigan protsessor xususiyatlari: buyruqlar to‘plami va formatlari, registrlar, ma’lumot turlari, adreslash usullari, xotira modeli, istisno va uzilishlar qoidalari.</p></details>
+    <details class="qa"><summary>Arxitekturaning asosiy tamoyillari qaysilar?</summary><p>Moslik (eski dasturlar ishlashi), muntazamlik, ortogonallik, kengaytiriluvchanlik.</p></details>
+    <details class="qa"><summary>RISC va CISC ning asosiy farqlarini ayting.</summary><p>CISC: murakkab, o‘zgaruvchan uzunlikdagi buyruqlar, xotira bilan bevosita amallar. RISC: oddiy, qat’iy uzunlikdagi buyruqlar, ko‘p registr, load/store.</p></details>
+    <details class="qa"><summary>Mikroarxitektura nima? Uning asosiy bloklarini sanang.</summary><p>ISA’ni amalga oshiruvchi ichki tuzilma: bashorat qilgich, buyruq keshi, olish va dekodlash bloklari, qayta nomlash va ROB, rejalovchi, bajarish qurilmalari (ALU, FPU, AGU), ma’lumot keshlari.</p></details>
+    <details class="qa"><summary>Arxitektura va mikroarxitekturaning farqini misol bilan tushuntiring.</summary><p>x86-64 — arxitektura; Intel Golden Cove va AMD Zen 4 — uning ikki mikroarxitekturasi. Bitta dastur ikkalasida bir xil natija beradi, lekin tezligi farq qiladi.</p></details>
+    <details class="qa"><summary>Protsessor vaqti tenglamasini yozing va har bir omilni izohlang.</summary><p>Vaqt = IC × CPI / f. IC — bajarilgan buyruqlar soni, CPI — buyruqqa o‘rtacha taktlar, f — takt chastotasi.</p></details>
+    <details class="qa"><summary>µop nima va u nima uchun kerak?</summary><p>Murakkab x86 buyrug‘ining ichki oddiy amallarga bo‘linishi. Bu CISC buyruqlarini RISC’ga o‘xshash tez konveyerda bajarish imkonini beradi.</p></details>
+    <details class="qa"><summary>Geterogen yadroli protsessorlarda ISA qanday talabga javob berishi kerak?</summary><p>Barcha yadrolar bir xil buyruqlar to‘plamini qo‘llashi kerak, aks holda OT oqimni yadrolar orasida erkin ko‘chira olmaydi.</p></details>
+    <details class="qa"><summary>Windows’da protsessor arxitekturasini qanday aniqlash mumkin?</summary><p><code>Get-CimInstance Win32_Processor | Select Name, Architecture</code> (9 — x64, 12 — ARM64), <code>$env:PROCESSOR_ARCHITECTURE</code>, msinfo32 dagi «Tizim turi».</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«Kompyuter arxitekturasining rivojlanish bosqichlari»</b> (2 soat), <b>«Kompyuter arxitekturasi va mikroarxitektura o‘rtasidagi farqlar»</b> (2 soat) va <b>«RISC va CISC protsessor arxitekturalarining qiyosiy tahlili»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi juftlik uchun taqqoslash jadvali tuzing: ISA, mikroarxitektura, yadrolar, kesh, chastota, texnologiya, chiqarilgan yil.</li>
+    <li>Qaysi xususiyatlar arxitekturaga, qaysilari mikroarxitekturaga tegishli ekanini ajratib ko‘rsating.</li>
+    <li>Rivojlanish bosqichlari: shu oiladagi kamida 3 avlodni vaqt chizig‘ida ko‘rsating va har birida nima o‘zgarganini yozing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Intel Core i5-12400 (Golden Cove) va AMD Ryzen 5 7600 (Zen 4)","Apple M1 va Apple M3 protsessorlari","Qualcomm Snapdragon 8 Gen 2 va Snapdragon 8 Gen 3","Intel Pentium 4 (NetBurst) va Intel Core 2 Duo (Core)","AMD Ryzen 7 5800X (Zen 3) va Ryzen 7 9700X (Zen 5)","Raspberry Pi 4 (Cortex-A72) va Raspberry Pi 5 (Cortex-A76)","Intel Core Ultra (Meteor Lake) va Intel Core 13-avlod (Raptor Lake)","ESP32 (Xtensa) va ESP32-C3 (RISC-V) mikrokontrollerlari","PlayStation 4 (Jaguar) va PlayStation 5 (Zen 2) protsessorlari","Intel 8086 va Intel 80386 (rivojlanish bosqichlari)","AMD Athlon 64 (birinchi x86-64) va Intel Core i7 (Nehalem)","MediaTek Dimensity va Samsung Exynos (tanlangan modellar)"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Taqqoslash jadvali to‘liq va manbalarga asoslangan</td><td>2</td></tr>
+    <tr><td>Arxitektura va mikroarxitektura xususiyatlari to‘g‘ri ajratilgan</td><td>1</td></tr>
+    <tr><td>RISC/CISC jihati va rivojlanish bosqichlari tahlil qilingan</td><td>1</td></tr>
+    <tr><td>Xulosa mustaqil, ish savodli rasmiylashtirilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>ISA</b>Dasturiy ta’minot va apparat o‘rtasidagi shartnoma: buyruqlar, registrlar, turlar, adreslash.</div>
+    <div><b>Mikroarxitektura</b>ISA’ni amalga oshirish: konveyer, kesh, kenglik, bashorat, bajarish bloklari.</div>
+    <div><b>Nima va qanday</b>Arxitektura — nima; mikroarxitektura — qanday va qanchalik tez.</div>
+    <div><b>RISC va CISC</b>x86 — CISC; ARM va RISC-V — RISC. Bugun chegaralar xiralashgan.</div>
+    <div><b>Temir qonun</b>Vaqt = IC × CPI / f — chastota yolg‘iz hal qilmaydi.</div>
+    <div><b>µop</b>x86 tashqarida CISC, ichkarida RISC’ga o‘xshash.</div>
+    <div><b>Bog‘liqlik</b>Yangi buyruqlar — yangi bloklar; geterogen yadrolar — bir xil ISA.</div>
+    <div><b>Amaliyot</b>Win32_Processor.Architecture: 9 — x64, 12 — ARM64.</div>
+  </div>
+</section>

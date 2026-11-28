@@ -1,0 +1,794 @@
+<!--meta
+{
+  "lead": "Kursning so‘nggi amaliyoti — butun bilimingizni bitta qarorga jamlash: <b>multimedia ish stansiyasini tanlash</b>. Konfigurator simulyatorida protsessor, plata, xotira, videokarta, disklar, quvvat bloki, korpus va kulerni yig‘asiz; u soket, chipset, RAM turi, PSU quvvati va gabaritlarni tekshiradi. Python’da moslik tekshiruvchisi va byudjet ichida eng yaxshi tanlovni topuvchi dastur yozasiz, oxirida esa <b>capstone</b> — asoslangan to‘liq ish stansiyasi taklifnomasini himoya qilasiz.",
+  "goals": [
+    "vazifa profilidan (1080p/4K montaj, 3D render, audio) kelib chiqib, komponentlarga talablarni shakllantira olasiz",
+    "soket, chipset, RAM turi va slotlar, M.2/PCIe avlodi bo‘yicha komponentlar mosligini tekshira olasiz",
+    "quvvat byudjetini hisoblab, quvvat bloki va sovitish tizimini asoslab tanlay olasiz",
+    "korpus gabaritlari (videokarta uzunligi, kuler balandligi, radiator, plata formati) bo‘yicha moslikni aniqlay olasiz",
+    "byudjet cheklovi ostida konfiguratsiyalarni ball va egalik narxi bo‘yicha solishtira olasiz",
+    "to‘liq ish stansiyasi taklifnomasini tuzib, har bir tanlovni kurs bilimlari bilan asoslay olasiz"
+  ],
+  "z": "Mos, muvozanatli, asoslangan",
+  "pyto": "Yaxshi konfiguratsiya — eng qimmat detallar to‘plami emas. U <b>vazifaga mos</b>, <b>muvozanatli</b> (tor bo‘g‘izsiz) va <b>asoslangan</b> bo‘ladi: har bir detal uchun «nega aynan shu?» degan savolga raqam bilan javob bera olasiz."
+}
+-->
+<div class="hook"><b class="q">25 million so‘m sarflandi, lekin kompyuter yoqilmadi. Nega?</b><p>Yosh montajchi Jasur internetdan «eng kuchli» detallarni alohida-alohida tanladi: yangi Intel protsessor, AMD platformasi uchun chiroyli plata, arzon DDR4 xotira, katta videokarta va «yetadi» deb o‘ylangan 550 W blok. Detallar kelgach, protsessor platadagi uyaga <b>sig‘madi</b> (soket boshqa), xotira <b>kirmadi</b> (DDR4 va DDR5 kalitlari har xil), videokarta korpusga <b>uzunlik qilmadi</b>. Agar bularni oldindan tekshirganida, pul ham, vaqt ham tejalardi. Bugun ana shu tekshiruvlarni simulyatorda, keyin Python’da avtomatlashtiramiz — va kurs bo‘yicha yig‘gan barcha bilimingizni bitta asoslangan loyihaga jamlaymiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="10 ta atama"><script type="application/json">
+  [
+   {"t":"Soket (socket, сокет)","d":"Protsessor o‘rnatiladigan platadagi uya: LGA1700, LGA1851 (Intel), AM4, AM5 (AMD). Protsessor va plata soketi <b>aynan bir xil</b> bo‘lishi shart."},
+   {"t":"Chipset","d":"Platadagi tizim mantiqi: qo‘shimcha PCIe liniyalar, USB, SATA, overklok imkoniyati. Masalan, Intel B760/Z790/Z890, AMD A620/B650/X870E."},
+   {"t":"RAM turi","d":"DDR4 va DDR5 modullari elektr va mexanik jihatdan mos emas (kalit kesigi boshqa joyda). Plata faqat bittasini qo‘llaydi."},
+   {"t":"Forma-faktor","d":"Plata o‘lchami standarti: ATX (305×244 mm), Micro-ATX (244×244 mm), Mini-ITX (170×170 mm). Korpus qaysi formatlarni qabul qilishini ko‘rsatadi."},
+   {"t":"M.2 va PCIe avlodi","d":"NVMe SSD uyasi. PCIe 4.0 ×4 ~7 GB/s, PCIe 5.0 ×4 ~14 GB/s gacha. Gen5 disk Gen4 uyada ishlaydi, lekin Gen4 tezligida."},
+   {"t":"VRM","d":"Voltage Regulator Module — platadagi protsessor quvvat regulyatori. Kuchsiz VRM yuqori quvvatli CPU bilan qiziydi va quvvatni cheklaydi."},
+   {"t":"Quvvat byudjeti","d":"Barcha komponentlarning cho‘qqi iste’moli yig‘indisi. Blok undan zaxira bilan (×1.3 va undan ko‘p) katta tanlanadi."},
+   {"t":"12V-2x6 (12VHPWR)","d":"Zamonaviy yuqori quvvatli videokartalar uchun 16 pinli ulagich (600 W gacha). ATX 3.x bloklarda tayyor kabel bilan keladi."},
+   {"t":"Tor bo‘g‘iz (muvozanat)","d":"Konfiguratsiyada bir komponent boshqalardan juda kuchsiz bo‘lsa, butun tizim shu darajada ishlaydi. Pul «ortiqcha» qismlarga behuda ketadi."},
+   {"t":"TCO (egalik narxi)","d":"Total Cost of Ownership — xarid narxi + foydalanish davridagi elektr va xizmat xarajatlari. Tejamkor tizim yillar davomida o‘zini oqlaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>Konfiguratsiya tanlash — kurs davomida o‘rganilgan barcha mavzularning amaliy «imtihoni»: protsessor mikroarxitekturasi va yadrolar (3–5-ma’ruzalar), xotira iyerarxiyasi (6–7), shinalar va PCI Express/NVMe (8–9), GPU va apparat tezlashtirish (12–13), unumdorlik, energiya va issiqlik (14), CPU/GPU/NPU platformalari (15). 19–20-amaliyotlardagi monitoring va quvvat tahlili esa tanlovni raqamlar bilan tekshirishga yordam beradi.</p>
+  <div class="table-wrap"><div class="cap">21.1-jadval. Vazifa profili → asosiy talablar (umumiy mo‘ljal)</div>
+  <table><thead><tr><th>Profil</th><th>CPU</th><th>GPU</th><th>RAM</th><th>Disklar</th></tr></thead><tbody>
+    <tr><td>1080p montaj, striming</td><td>6–8 yadro, apparat kodlash (Quick Sync/VCN) foydali</td><td>o‘rta daraja, NVENC/AMF/QSV, 8 GB+ VRAM</td><td>16–32 GB</td><td>NVMe 1 TB + loyiha diski</td></tr>
+    <tr><td>4K montaj (Premiere, Resolve)</td><td>8–16 yadro, yuqori bir yadroli unumdorlik</td><td>12–16 GB VRAM, kuchli dekoder (HEVC/AV1)</td><td>32–64 GB</td><td>NVMe tizim + NVMe kesh + katta arxiv</td></tr>
+    <tr><td>3D render (Blender, GPU)</td><td>8+ yadro (sahna tayyorlash)</td><td><b>eng muhim</b>: hisoblash yadrolari, 16 GB+ VRAM</td><td>32–64 GB+</td><td>NVMe 2 TB</td></tr>
+    <tr><td>Audio, podkast studiyasi</td><td>yuqori bir yadroli unumdorlik, past kechikish</td><td>integratsiyalangan yetarli</td><td>16–32 GB</td><td>NVMe + namuna kutubxonasi uchun SSD</td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <div class="card"><h4>:ik-tekshir: Moslik zanjiri (tartib bilan)</h4><ol class="num-list">
+      <li>CPU soketi = plata soketi</li>
+      <li>RAM turi = plata RAM turi va CPU uni qo‘llaydi; modullar soni ≤ slotlar</li>
+      <li>NVMe disklar soni ≤ M.2 uyalari; PCIe avlodi</li>
+      <li>Plata formati korpusga mos; videokarta uzunligi, kuler balandligi, radiator o‘lchami</li>
+      <li>Kuler soketni qo‘llaydi va CPU issiqligini chiqara oladi</li>
+      <li>Blok quvvati ≥ yuklama × 1.3; kerakli ulagichlar bor</li>
+      <li>Tasvir chiqishi: diskret GPU yoki CPU’da integratsiyalangan grafika</li>
+    </ol></div>
+    <div class="card"><h4>:ik-tarozi: Muvozanat qoidalari</h4><ul>
+      <li>Byudjetning eng katta ulushi vazifaning <b>tor bo‘g‘iziga</b> ketadi (3D — GPU, kodlash — CPU/GPU, audio — CPU).</li>
+      <li>«F» seriyali Intel protsessorida integratsiyalangan grafika yo‘q — diskret videokarta shart.</li>
+      <li>Blok, plata va sovitishda tejash — eng xavfli tejash: barqarorlik aynan ularga bog‘liq.</li>
+      <li>Kelajak uchun zaxira: bo‘sh RAM slotlari, qo‘shimcha M.2, blok quvvati.</li>
+    </ul></div>
+  </div>
+  <div class="w-tf" data-title="Isinish: 5 ta fikr"><script type="application/json">
+  [{"s":"AM5 platasiga LGA1700 soketli protsessorni o‘rnatish mumkin, agar chipset kuchli bo‘lsa.","a":false,"e":"Soket — fizik uya. AM5 va LGA1700 umuman boshqa konstruksiya; chipset buni o‘zgartirmaydi."},
+   {"s":"DDR4 moduli DDR5 slotiga kirmaydi.","a":true,"e":"Kalit kesigi boshqa joyda — ular mexanik jihatdan ham mos emas."},
+   {"s":"Intel Core i5-13400F protsessori bilan videokartasiz monitorga tasvir chiqarish mumkin.","a":false,"e":"«F» — integratsiyalangan grafikasiz versiya. Diskret videokarta shart."},
+   {"s":"PCIe 5.0 NVMe SSD PCIe 4.0 M.2 uyasida ishlaydi, lekin Gen4 tezligida.","a":true,"e":"PCIe orqaga mos keladi; tezlik eng sekin tomon avlodi bilan cheklanadi."},
+   {"s":"AM4 uchun mo‘ljallangan ko‘plab kulerlar AM5 platalariga ham o‘rnatiladi.","a":true,"e":"AMD AM5 da kuler mahkamlash o‘lchamlarini AM4 bilan mos saqlagan. LGA1700 esa LGA1200 dan farq qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Konfiguratsiya tanlash" data-sub="21.1-mavzu">
+  <h2>Multimedia ish stansiyasi uchun apparat konfiguratsiyasini tanlash</h2>
+  <p class="lead-p">Ish tartibi: (1) vazifa va byudjetni aniqlaymiz, (2) konfiguratorda variant yig‘amiz va moslikni tekshiramiz, (3) quvvat, sovitish va narxni tahlil qilamiz, (4) Python bilan tanlovni avtomatlashtiramiz, (5) capstone taklifnomani yozamiz.</p>
+
+  <div class="grid c2">
+    <div class="card"><h4>:ik-maqsad: Ish maqsadi</h4><p>Berilgan multimedia vazifasi va byudjet uchun o‘zaro mos, muvozanatli va energiya jihatidan asoslangan ish stansiyasi konfiguratsiyasini tanlash, moslik tekshiruvlarini bajarish va tanlovni texnik ko‘rsatkichlar bilan asoslash.</p></div>
+    <div class="card"><h4>:ik-asbob: Jihozlar va manbalar</h4><ul>
+      <li>Shu sahifadagi konfigurator va Python muharriri</li>
+      <li>Ishlab chiqaruvchilar saytlari: protsessor va plata spetsifikatsiyalari, platalarning <b>QVL</b> (mos xotira ro‘yxati) va CPU qo‘llab-quvvatlash ro‘yxatlari</li>
+      <li>Mahalliy do‘konlar va marketpleyslar narxlari (Uzum Market va boshqalar) — <b>joriy narxlarni o‘zingiz tekshiring</b></li>
+      <li>19–20-amaliyot natijalari: o‘z kompyuteringizdagi tor bo‘g‘iz va quvvat o‘lchovlari</li>
+    </ul></div>
+  </div>
+  <div class="callout warn"><span class="ct">Narxlar haqida</span><p>Konfigurator va topshiriqlardagi barcha narxlar — <b>namuna (o‘quv) qiymatlar</b>. Ular real bozor narxlari emas va vaqt, do‘kon, valyuta kursiga qarab o‘zgaradi. Taklifnomada joriy narxlarni manba va sana bilan keltiring.</p></div>
+
+  <h3>Simulyator: ish stansiyasi konfiguratori</h3>
+  <p>Profil va byudjetni tanlang, so‘ng komponentlarni yig‘ing. O‘ng panel har bir o‘zgarishda moslikni tekshiradi (:ik-ok: — mos, :ik-ogoh: — ogohlantirish, :ik-xato: — yig‘ib bo‘lmaydi), quvvat byudjetini, namuna narxni va profilga mos <b>shartli ballni</b> hisoblaydi. «Xatoli to‘plam» tugmasi Jasurning konfiguratsiyasini yuklaydi — barcha xatolarni toping!</p>
+
+  <div class="card" id="a21-cf">
+    <style>
+      #a21-cf{padding:14px}
+      #a21-cf .a21-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 12px;margin-bottom:10px}
+      #a21-cf label{display:block;font-size:.88rem;color:var(--text-2);margin-bottom:2px}
+      #a21-cf select,#a21-cf input[type=number]{width:100%;background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;font:inherit;font-size:.95rem}
+      #a21-cf .a21-pre{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+      #a21-cf .a21-main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+      @media (max-width:820px){#a21-cf .a21-main{grid-template-columns:1fr}}
+      #a21-cf .a21-sel{display:grid;grid-template-columns:1fr;gap:8px;align-content:start}
+      #a21-cf .a21-sel small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px;font-family:var(--f-mono)}
+      #a21-cf .a21-box{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:var(--surface)}
+      #a21-cf .a21-box h4{margin:0 0 6px;font-size:1rem}
+      #a21-cf ul.a21-ck{list-style:none;margin:0;padding:0}
+      #a21-cf ul.a21-ck li{padding:4px 0;border-bottom:1px dashed var(--line);font-size:.92rem}
+      #a21-cf ul.a21-ck li.err{color:var(--bad)}
+      #a21-cf ul.a21-ck li.warn{color:var(--warn)}
+      #a21-cf .a21-pw{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden;position:relative}
+      #a21-cf .a21-pw i{display:block;height:100%}
+      #a21-cf .a21-pw b{position:absolute;top:0;bottom:0;width:2px;background:var(--text)}
+      #a21-cf .a21-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px}
+      #a21-cf .a21-kv div{background:var(--surface-2);border-radius:8px;padding:6px 8px;font-size:.82rem;color:var(--text-2)}
+      #a21-cf .a21-kv div b{display:block;font:700 1rem var(--f-mono);color:var(--text)}
+      #a21-cf .a21-sc{display:grid;grid-template-columns:70px 1fr 40px;gap:6px;align-items:center;font-size:.88rem;margin:3px 0}
+      #a21-cf .a21-sc .a21-bar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+      #a21-cf .a21-sc .a21-bar i{display:block;height:100%;background:linear-gradient(90deg,#22D3EE,#FB923C)}
+      #a21-cf .a21-total{font:800 1.6rem var(--f-display);color:var(--accent)}
+      #a21-cf table{width:100%;border-collapse:collapse;font-size:.86rem}
+      #a21-cf td{padding:3px 4px;border-bottom:1px solid var(--line)}
+      #a21-cf td:last-child{text-align:right;font-family:var(--f-mono);white-space:nowrap}
+      #a21-cf textarea{width:100%;min-height:170px;background:var(--code-bg);color:#CFE8F5;border:1px solid var(--line-2);border-radius:8px;font:.82rem var(--f-mono);padding:8px;margin-top:6px}
+    </style>
+    <div class="a21-top">
+      <div><label>Vazifa profili</label><select class="a21-prof"></select></div>
+      <div><label>Byudjet (namuna), so‘m</label><input type="number" class="a21-bud" value="30000000" min="0" step="500000"></div>
+    </div>
+    <div class="a21-pre">
+      <button class="btn sm" type="button" data-pre="0">:ik-tanga: Tejamkor 1080p</button>
+      <button class="btn sm" type="button" data-pre="1">:ik-video: Muvozanatli 4K</button>
+      <button class="btn sm" type="button" data-pre="2">:ik-kubik: 3D render</button>
+      <button class="btn sm" type="button" data-pre="3">:ik-xato: Xatoli to‘plam (Jasur)</button>
+    </div>
+    <div class="a21-main">
+      <div class="a21-sel"></div>
+      <div>
+        <div class="a21-box"><h4>Moslik tekshiruvi</h4><ul class="a21-ck"></ul></div>
+        <div class="a21-box"><h4>Quvvat byudjeti</h4><div class="a21-pw"><i></i><b></b></div><div class="a21-pwt" style="font-size:.88rem;margin-top:6px"></div></div>
+        <div class="a21-box"><h4>Profilga moslik (shartli ball)</h4><div class="a21-scs"></div><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-top:6px"><span class="a21-total"></span><span class="a21-val" style="font-family:var(--f-mono);font-size:.9rem;color:var(--text-2)"></span></div></div>
+        <div class="a21-box"><h4>Narx (namuna)</h4><table class="a21-pt"></table><div class="a21-kv"></div></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:6px"><button class="btn sm primary a21-gen" type="button">:ik-hujjat: Taklifnoma qoralamasini yaratish</button></div>
+    <textarea class="a21-ta" readonly aria-label="Taklifnoma qoralamasi" placeholder="Taklifnoma qoralamasi shu yerda paydo bo‘ladi — uni capstone hisobotingizga asos qilib oling"></textarea>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a21-cf'); if(!w) return;
+    var CPU=[
+      {n:"Intel Core i5-13400F",s:"LGA1700",c:"10 yadro / 16 oqim",m:["DDR4","DDR5"],p:148,ig:false,box:true,mt:46,st:78,enc:"",pr:2300000},
+      {n:"Intel Core i5-14600K",s:"LGA1700",c:"14 yadro / 20 oqim",m:["DDR4","DDR5"],p:181,ig:true,box:false,mt:66,st:90,enc:"Quick Sync",pr:3600000},
+      {n:"Intel Core i7-14700K",s:"LGA1700",c:"20 yadro / 28 oqim",m:["DDR4","DDR5"],p:253,ig:true,box:false,mt:85,st:95,enc:"Quick Sync",pr:5200000},
+      {n:"Intel Core Ultra 7 265K",s:"LGA1851",c:"20 yadro / 20 oqim, NPU",m:["DDR5"],p:250,ig:true,box:false,mt:88,st:97,enc:"Quick Sync (AV1)",pr:4900000},
+      {n:"AMD Ryzen 5 7600",s:"AM5",c:"6 yadro / 12 oqim",m:["DDR5"],p:88,ig:true,box:true,mt:40,st:82,enc:"VCN",pr:2600000},
+      {n:"AMD Ryzen 7 9700X",s:"AM5",c:"8 yadro / 16 oqim",m:["DDR5"],p:88,ig:true,box:false,mt:56,st:96,enc:"VCN",pr:4000000},
+      {n:"AMD Ryzen 9 9950X",s:"AM5",c:"16 yadro / 32 oqim",m:["DDR5"],p:230,ig:true,box:false,mt:100,st:99,enc:"VCN",pr:7900000},
+      {n:"AMD Ryzen 7 5700X",s:"AM4",c:"8 yadro / 16 oqim",m:["DDR4"],p:88,ig:false,box:false,mt:42,st:68,enc:"",pr:1900000}];
+    var MB=[
+      {n:"Intel B760M, DDR4 (mATX)",s:"LGA1700",ram:"DDR4",f:"mATX",sl:4,m2:2,g5:false,vrm:180,pr:1500000},
+      {n:"Intel Z790, DDR5 (ATX)",s:"LGA1700",ram:"DDR5",f:"ATX",sl:4,m2:4,g5:false,vrm:300,pr:3300000},
+      {n:"Intel B760I, DDR5 (Mini-ITX)",s:"LGA1700",ram:"DDR5",f:"ITX",sl:2,m2:2,g5:false,vrm:160,pr:2200000},
+      {n:"Intel Z890, DDR5 (ATX)",s:"LGA1851",ram:"DDR5",f:"ATX",sl:4,m2:4,g5:true,vrm:300,pr:3800000},
+      {n:"AMD A620M, DDR5 (mATX)",s:"AM5",ram:"DDR5",f:"mATX",sl:2,m2:1,g5:false,vrm:120,pr:1200000},
+      {n:"AMD B650, DDR5 (ATX)",s:"AM5",ram:"DDR5",f:"ATX",sl:4,m2:2,g5:false,vrm:230,pr:2100000},
+      {n:"AMD X870E, DDR5 (ATX)",s:"AM5",ram:"DDR5",f:"ATX",sl:4,m2:4,g5:true,vrm:300,pr:4200000},
+      {n:"AMD B550M, DDR4 (mATX)",s:"AM4",ram:"DDR4",f:"mATX",sl:4,m2:2,g5:false,vrm:150,pr:1300000}];
+    var RAM=[
+      {n:"16 GB (2×8) DDR4-3200",t:"DDR4",k:2,gb:16,pr:450000},
+      {n:"32 GB (2×16) DDR4-3600",t:"DDR4",k:2,gb:32,pr:850000},
+      {n:"64 GB (4×16) DDR4-3200",t:"DDR4",k:4,gb:64,pr:1600000},
+      {n:"32 GB (2×16) DDR5-6000",t:"DDR5",k:2,gb:32,pr:1300000},
+      {n:"64 GB (2×32) DDR5-6000",t:"DDR5",k:2,gb:64,pr:2500000},
+      {n:"128 GB (4×32) DDR5-5200",t:"DDR5",k:4,gb:128,pr:5000000}];
+    var GPU=[
+      {n:"Diskret videokartasiz (CPU grafikasi)",p:0,len:0,v:0,sc:10,enc:"",c12:false,pr:0},
+      {n:"Intel Arc B580 12 GB",p:190,len:272,v:12,sc:40,enc:"Quick Sync (AV1)",c12:false,pr:3600000},
+      {n:"NVIDIA GeForce RTX 5060 8 GB",p:145,len:240,v:8,sc:45,enc:"NVENC (AV1)",c12:false,pr:4200000},
+      {n:"NVIDIA GeForce RTX 5070 12 GB",p:250,len:290,v:12,sc:62,enc:"NVENC (AV1)",c12:false,pr:7000000},
+      {n:"AMD Radeon RX 9070 XT 16 GB",p:304,len:310,v:16,sc:75,enc:"AMF (AV1)",c12:false,pr:9500000},
+      {n:"NVIDIA GeForce RTX 5070 Ti 16 GB",p:300,len:305,v:16,sc:78,enc:"NVENC (AV1)",c12:true,pr:11000000},
+      {n:"NVIDIA GeForce RTX 5080 16 GB",p:360,len:330,v:16,sc:90,enc:"NVENC (AV1)",c12:true,pr:15500000},
+      {n:"NVIDIA GeForce RTX 5090 32 GB",p:575,len:340,v:32,sc:100,enc:"NVENC (AV1)",c12:true,pr:32000000}];
+    var SSD=[
+      {n:"Yo‘q",k:"",g:0,sc:0,pr:0},
+      {n:"NVMe PCIe 4.0, 1 TB (~7 000 MB/s)",k:"nvme",g:4,sc:85,tb:1,pr:1100000},
+      {n:"NVMe PCIe 4.0, 2 TB (~7 000 MB/s)",k:"nvme",g:4,sc:85,tb:2,pr:1900000},
+      {n:"NVMe PCIe 5.0, 2 TB (~12 000 MB/s)",k:"nvme",g:5,sc:100,tb:2,pr:3200000},
+      {n:"SATA SSD, 2 TB (~550 MB/s)",k:"sata",g:0,sc:40,tb:2,pr:1600000},
+      {n:"HDD 8 TB, 7200 rpm (~250 MB/s)",k:"sata",g:0,sc:15,tb:8,pr:2300000}];
+    var PSU=[
+      {n:"550 W, 80 PLUS Bronze",w:550,a3:false,pr:700000},
+      {n:"650 W, 80 PLUS Gold",w:650,a3:false,pr:1000000},
+      {n:"750 W, 80 PLUS Gold, ATX 3.1 (12V-2x6)",w:750,a3:true,pr:1400000},
+      {n:"850 W, 80 PLUS Gold, ATX 3.1 (12V-2x6)",w:850,a3:true,pr:1700000},
+      {n:"1000 W, 80 PLUS Gold, ATX 3.1 (12V-2x6)",w:1000,a3:true,pr:2200000},
+      {n:"1200 W, 80 PLUS Platinum, ATX 3.1 (12V-2x6)",w:1200,a3:true,pr:3300000}];
+    var CASE=[
+      {n:"Mini-ITX ixcham korpus",f:["ITX"],g:300,h:70,r:240,pr:1000000},
+      {n:"mATX mini-tower",f:["mATX","ITX"],g:320,h:160,r:240,pr:800000},
+      {n:"ATX mid-tower (yaxshi havo oqimi)",f:["ATX","mATX","ITX"],g:400,h:170,r:360,pr:1300000},
+      {n:"ATX full-tower",f:["ATX","mATX","ITX"],g:450,h:190,r:420,pr:2200000}];
+    var ALL=["LGA1700","LGA1851","AM4","AM5"];
+    var COOL=[
+      {n:"Komplektdagi (box) kuler",t:"box",h:60,r:0,cap:95,so:ALL,pr:0},
+      {n:"Past profilli 1×92 mm (47 mm)",t:"air",h:47,r:0,cap:95,so:ALL,pr:500000},
+      {n:"Minora 1×120 mm (155 mm)",t:"air",h:155,r:0,cap:200,so:ALL,pr:450000},
+      {n:"Ikki minorali 2×140 mm (165 mm)",t:"air",h:165,r:0,cap:260,so:ALL,pr:1100000},
+      {n:"Eski minora kuler, AM4 krepeji (158 mm)",t:"air",h:158,r:0,cap:180,so:["AM4","AM5"],pr:300000},
+      {n:"Suyuqlikli AIO 240 mm",t:"aio",h:0,r:240,cap:250,so:ALL,pr:1200000},
+      {n:"Suyuqlikli AIO 360 mm",t:"aio",h:0,r:360,cap:300,so:ALL,pr:1800000}];
+    var PROF=[
+      {n:"1080p montaj va striming",w:[0.3,0.3,0.2,0.2],ram:[16,32],a:false},
+      {n:"4K montaj (Premiere Pro / DaVinci Resolve)",w:[0.3,0.35,0.2,0.15],ram:[32,64],a:false},
+      {n:"3D render (Blender, GPU)",w:[0.2,0.55,0.15,0.1],ram:[32,64],a:false},
+      {n:"Audio va podkast studiyasi",w:[0.5,0.05,0.25,0.2],ram:[16,32],a:true}];
+    var F=[["cpu","Protsessor (CPU)",CPU,function(x){return x.s+' · '+x.c+' · '+x.m.join('/')+' · '+x.p+' W'+(x.ig?'':' · grafikasiz')+(x.box?' · kuler bilan':'');}],
+           ["mb","Ona plata",MB,function(x){return x.s+' · '+x.ram+' · '+x.sl+' slot · M.2 ×'+x.m2+(x.g5?' (Gen5)':' (Gen4)');}],
+           ["ram","Operativ xotira",RAM,function(x){return x.t+' · '+x.k+' modul';}],
+           ["gpu","Videokarta",GPU,function(x){return x.p?(x.p+' W · '+x.len+' mm · '+x.v+' GB · '+x.enc+(x.c12?' · 12V-2x6':'')):'tasvir CPU grafikasi orqali';}],
+           ["ssd1","Tizim diski",SSD.slice(1),function(x){return x.k==='nvme'?'M.2 NVMe Gen'+x.g:'SATA';}],
+           ["ssd2","Loyiha/arxiv diski",SSD,function(x){return x.k?(x.k==='nvme'?'M.2 NVMe Gen'+x.g:'SATA'):'—';}],
+           ["psu","Quvvat bloki",PSU,function(x){return x.w+' W'+(x.a3?' · 12V-2x6 kabel':'');}],
+           ["case","Korpus",CASE,function(x){return x.f.join('/')+' · GPU ≤ '+x.g+' mm · kuler ≤ '+x.h+' mm · radiator ≤ '+x.r+' mm';}],
+           ["cool","CPU kuleri",COOL,function(x){return (x.t==='aio'?'radiator '+x.r+' mm':'balandlik '+x.h+' mm')+' · ~'+x.cap+' W';}]];
+    var sel={}, box=w.querySelector('.a21-sel');
+    var ps=w.querySelector('.a21-prof'); PROF.forEach(function(p,i){ var o=document.createElement('option'); o.value=i; o.textContent=p.n; ps.appendChild(o); });
+    F.forEach(function(f){ var d=document.createElement('div'); d.innerHTML='<label>'+f[1]+'</label><select></select><small></small>'; var s=d.querySelector('select'); f[2].forEach(function(x,i){ var o=document.createElement('option'); o.value=i; o.textContent=x.n+(x.pr?' — '+(x.pr/1e6).toFixed(1).replace('.',',')+' mln':''); s.appendChild(o); }); s.addEventListener('change',upd); sel[f[0]]={s:s,f:f,info:d.querySelector('small')}; box.appendChild(d); });
+    function g(k){ return sel[k].f[2][+sel[k].s.value]; }
+    function fmt(v){ return Math.round(v).toLocaleString('ru-RU'); }
+    var PRE=[{p:0,b:15000000,v:{cpu:4,mb:4,ram:3,gpu:2,ssd1:0,ssd2:0,psu:1,case:1,cool:0}},
+             {p:1,b:30000000,v:{cpu:5,mb:5,ram:4,gpu:5,ssd1:1,ssd2:2,psu:3,case:2,cool:3}},
+             {p:2,b:45000000,v:{cpu:6,mb:6,ram:4,gpu:6,ssd1:2,ssd2:5,psu:4,case:2,cool:6}},
+             {p:1,b:25000000,v:{cpu:2,mb:5,ram:1,gpu:6,ssd1:2,ssd2:3,psu:0,case:1,cool:4}}];
+    w.querySelectorAll('[data-pre]').forEach(function(b){ b.addEventListener('click',function(){ var p=PRE[+b.dataset.pre]; ps.value=p.p; w.querySelector('.a21-bud').value=p.b; for(var k in p.v) sel[k].s.value=p.v[k]; upd(); }); });
+    ps.addEventListener('change',upd); w.querySelector('.a21-bud').addEventListener('input',upd);
+    var last={};
+    function upd(){
+      F.forEach(function(f){ sel[f[0]].info.textContent=f[3](g(f[0])); });
+      var c=g('cpu'), m=g('mb'), r=g('ram'), gp=g('gpu'), d1=g('ssd1'), d2=g('ssd2'), p=g('psu'), cs=g('case'), cl=g('cool'), pr=PROF[+ps.value], bud=+w.querySelector('.a21-bud').value||0;
+      var L=[], E=0;
+      function add(l,t){ L.push([l,t]); if(l==='err') E++; }
+      if(c.s===m.s) add('ok','Soket: '+c.s+' = '+m.s); else add('err','Soket mos emas: protsessor '+c.s+', plata '+m.s+' — protsessor uyaga o‘rnatilmaydi.');
+      if(r.t!==m.ram) add('err','RAM turi mos emas: plata '+m.ram+', modul '+r.t+' (kalit kesigi boshqa).');
+      else if(c.m.indexOf(r.t)<0) add('err','Protsessor '+r.t+' xotirani qo‘llamaydi ('+c.m.join('/')+').');
+      else add('ok','RAM: '+r.t+' — plata va protsessor qo‘llaydi.');
+      if(r.k>m.sl) add('err','Modullar soni ('+r.k+') platadagi slotlardan ('+m.sl+') ko‘p.');
+      else add('ok','RAM slotlari: '+r.k+'/'+m.sl+' band'+(r.k<m.sl?' — kelajakda kengaytirish mumkin.':'.'));
+      var nv=(d1.k==='nvme'?1:0)+(d2.k==='nvme'?1:0);
+      if(nv>m.m2) add('err','NVMe disklar ('+nv+') M.2 uyalaridan ('+m.m2+') ko‘p.'); else if(nv) add('ok','M.2 uyalari: '+nv+'/'+m.m2+'.');
+      [[d1,'Tizim diski'],[d2,'Loyiha diski']].forEach(function(x){ if(x[0].g===5&&!m.g5) add('warn',x[1]+': PCIe 5.0 SSD bu platada Gen4 tezligida (~7 000 MB/s) ishlaydi — ortiqcha to‘lov.'); });
+      if(cs.f.indexOf(m.f)<0) add('err','Plata formati ('+m.f+') korpusga sig‘maydi ('+cs.f.join('/')+').'); else add('ok','Plata formati: '+m.f+' korpusga mos.');
+      if(gp.p){ if(gp.len>cs.g) add('err','Videokarta uzunligi '+gp.len+' mm, korpusda '+cs.g+' mm — '+(gp.len-cs.g)+' mm ortiq.'); else add('ok','Videokarta: '+gp.len+' mm ≤ '+cs.g+' mm (zaxira '+(cs.g-gp.len)+' mm).'); }
+      else if(!c.ig) add('err','Tasvir chiqishi yo‘q: protsessorda integratsiyalangan grafika yo‘q («F»), diskret videokarta tanlanmagan.');
+      else add('warn','Diskret videokarta yo‘q: CPU grafikasi faqat yengil montaj uchun yetadi.');
+      if(cl.so.indexOf(c.s)<0) add('err','Kuler '+c.s+' soketini qo‘llamaydi (mahkamlash teshiklari boshqa).');
+      else if(cl.t==='box'&&!c.box) add('err','Bu protsessor kulersiz sotiladi — komplektdagi kuler yo‘q.');
+      else if(cl.t==='aio'&&cl.r>cs.r) add('err','Radiator '+cl.r+' mm, korpus '+cs.r+' mm gacha qabul qiladi.');
+      else if(cl.t!=='aio'&&cl.h>cs.h) add('err','Kuler balandligi '+cl.h+' mm, korpusda '+cs.h+' mm gacha — qopqoq yopilmaydi.');
+      else if(cl.cap>=c.p) add('ok','Kuler: ~'+cl.cap+' W ≥ CPU '+c.p+' W.');
+      else if(cl.cap>=c.p*0.75) add('warn','Kuler chegarada: ~'+cl.cap+' W < CPU '+c.p+' W — og‘ir yuklamada throttling.');
+      else add('err','Kuler yetarli emas: ~'+cl.cap+' W, CPU '+c.p+' W — doimiy throttling.');
+      if(c.p>m.vrm) add('warn','Plata VRM’i ('+m.vrm+' W gacha mo‘ljal) '+c.p+' W protsessor uchun kuchsiz — qizish va quvvat cheklanishi mumkin. Ishlab chiqaruvchining CPU ro‘yxatini tekshiring.');
+      var load=c.p+gp.p+60, rec=Math.ceil(load*1.3);
+      if(p.w<load) add('err','Blok '+p.w+' W < cho‘qqi yuklama '+load+' W — tizim og‘ir yuklamada o‘chadi.');
+      else if(p.w<rec) add('warn','Blok zaxirasi kam: '+p.w+' W, tavsiya ≥ '+rec+' W (×1.3).');
+      else add('ok','Blok: '+p.w+' W ≥ '+rec+' W (yuklama '+Math.round(load*100/p.w)+'%).');
+      if(gp.c12&&!p.a3) add('warn','Videokarta 12V-2x6 ulagichli — blokda tayyor kabel yo‘q, adapter kerak.');
+      if(r.gb<pr.ram[0]) add('warn','Profil uchun RAM kam: '+r.gb+' GB < '+pr.ram[0]+' GB.');
+      var sum=c.pr+m.pr+r.pr+gp.pr+d1.pr+d2.pr+p.pr+cs.pr+cl.pr;
+      if(sum>bud) add('warn','Byudjetdan '+fmt(sum-bud)+' so‘m oshdi.');
+      var ul=w.querySelector('.a21-ck'); ul.innerHTML=L.map(function(x){ return '<li class="'+x[0]+'">'+(x[0]==='ok'?':ik-ok: ':x[0]==='warn'?':ik-ogoh: ':':ik-xato: ')+x[1]+'</li>'; }).join('');
+      var pct=Math.min(100,load/p.w*100), bar=w.querySelector('.a21-pw i'); bar.style.width=pct+'%'; bar.style.background=p.w<load?'#FB7185':p.w<rec?'#FBBF24':'#34D399';
+      w.querySelector('.a21-pw b').style.left=Math.min(99,rec/p.w*100)+'%';
+      w.querySelector('.a21-pwt').innerHTML='Cho‘qqi yuklama: CPU '+c.p+' + GPU '+gp.p+' + boshqa 60 = <b>'+load+' W</b> · tavsiya (×1.3): <b>'+rec+' W</b> · blok: <b>'+p.w+' W</b>. Chiziq — tavsiya chegarasi.';
+      var cpuS=pr.a? c.st*0.6+c.mt*0.4 : c.mt*0.7+c.st*0.3;
+      var gpuS=gp.p? gp.sc : (c.ig?10:0);
+      var ramS=Math.min(100,r.gb/pr.ram[1]*100);
+      var sys=(d1.g===5&&!m.g5)?85:d1.sc, dS=0.8*sys+0.2*(d2.k?(d2.tb>=4?100:60):30);
+      var S=[cpuS,gpuS,ramS,dS], tot=Math.round(S[0]*pr.w[0]+S[1]*pr.w[1]+S[2]*pr.w[2]+S[3]*pr.w[3]);
+      var nm=['CPU','GPU','RAM','Disk'];
+      w.querySelector('.a21-scs').innerHTML=S.map(function(v,i){ return '<div class="a21-sc"><span>'+nm[i]+' ×'+pr.w[i]+'</span><div class="a21-bar"><i style="width:'+v.toFixed(0)+'%"></i></div><span style="font-family:var(--f-mono)">'+v.toFixed(0)+'</span></div>'; }).join('');
+      w.querySelector('.a21-total').textContent=(E?'— ':'')+tot+' / 100';
+      w.querySelector('.a21-val').textContent=E? E+' ta xato: yig‘ib bo‘lmaydi' : (tot/(sum/1e6)).toFixed(2)+' ball / 1 mln so‘m';
+      var rows=[['CPU',c],['Plata',m],['RAM',r],['GPU',gp],['Tizim diski',d1],['Loyiha diski',d2],['Blok',p],['Korpus',cs],['Kuler',cl]];
+      w.querySelector('.a21-pt').innerHTML=rows.map(function(x){ return '<tr><td>'+x[0]+'</td><td>'+fmt(x[1].pr)+'</td></tr>'; }).join('')+'<tr><td><b>Jami</b></td><td><b>'+fmt(sum)+'</b></td></tr>';
+      var enc=[c.enc,gp.enc].filter(function(x){return x;}).join(' + ')||'yo‘q';
+      w.querySelector('.a21-kv').innerHTML='<div>Byudjet<b>'+fmt(bud)+'</b></div><div>'+(sum<=bud?'Qoldiq':'Oshdi')+'<b>'+fmt(Math.abs(bud-sum))+'</b></div><div>Apparat kodlash<b style="font-size:.85rem">'+enc+'</b></div>';
+      last={c:c,m:m,r:r,gp:gp,d1:d1,d2:d2,p:p,cs:cs,cl:cl,pr:pr,load:load,rec:rec,sum:sum,bud:bud,tot:tot,E:E,L:L,enc:enc}; }
+    w.querySelector('.a21-gen').addEventListener('click',function(){ var x=last, t='TAKLIFNOMA (qoralama) — '+x.pr.n+'\n';
+      t+='Byudjet: '+fmt(x.bud)+' so‘m (namuna narxlar)\n\n';
+      [['CPU',x.c],['Ona plata',x.m],['RAM',x.r],['Videokarta',x.gp],['Tizim diski',x.d1],['Loyiha diski',x.d2],['Quvvat bloki',x.p],['Korpus',x.cs],['Kuler',x.cl]].forEach(function(k){ t+='- '+k[0]+': '+k[1].n+' — '+fmt(k[1].pr)+' so‘m\n   Asoslash: ...\n'; });
+      t+='\nJami: '+fmt(x.sum)+' so‘m ('+(x.sum<=x.bud?'qoldiq '+fmt(x.bud-x.sum):'oshdi '+fmt(x.sum-x.bud))+')\n';
+      t+='Quvvat: cho‘qqi '+x.load+' W, tavsiya ≥ '+x.rec+' W, blok '+x.p.w+' W\n';
+      t+='Apparat kodlash: '+x.enc+'\nShartli ball: '+x.tot+'/100\n\nMoslik tekshiruvi:\n';
+      x.L.forEach(function(l){ t+=(l[0]==='ok'?'[OK] ':l[0]==='warn'?'[!] ':'[XATO] ')+l[1]+'\n'; });
+      t+='\nXulosa: ...'; w.querySelector('.a21-ta').value=t; });
+    upd();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 1. Jasurning xatolarini tuzatish</h3>
+  <p><b>Shart:</b> «Xatoli to‘plam (Jasur)» tugmasini bosing. Konfiguratsiyani <b>eng kam o‘zgartirish</b> bilan yig‘iladigan va xavfsiz holatga keltiring, byudjetdan (25 mln, namuna) chiqmang.</p>
+  <ol class="steps">
+    <li><div class="st-title">Platformani tanlang</div><p>Birinchi xato — soket: i7-14700K (LGA1700) va B650 (AM5). Platformani bitta tomonga keltiring. Platani Z790 DDR5 ga almashtirsangiz, protsessor qoladi; yoki protsessorni Ryzen’ga almashtirib, platani saqlaysiz. Narxlarni solishtiring.</p></li>
+    <li><div class="st-title">Xotira</div><p>DDR4 to‘plami DDR5 platada ishlamaydi. 4K montaj profili uchun kamida 32 GB DDR5 tanlang (64 GB — ideal).</p></li>
+    <li><div class="st-title">Disklar va M.2</div><p>B650 da 2 ta M.2 uyasi bor — ikkita NVMe sig‘adi, lekin Gen5 disk Gen4 tezligida ishlaydi: ortiqcha to‘lov. Loyiha diskini Gen4 ga almashtirish mantiqli.</p></li>
+    <li><div class="st-title">Gabaritlar</div><p>ATX plata mATX korpusga sig‘maydi, 330 mm videokarta 320 mm li korpusga kirmaydi — ATX mid-tower tanlang.</p></li>
+    <li><div class="st-title">Kuler va blok</div><p>AM4 krepejli eski kuler LGA1700 ga o‘rnatilmaydi; 253 W protsessor uchun ikki minorali kuler yoki AIO kerak. 550 W blok 253 + 360 + 60 = 673 W yuklamaga yetmaydi: tavsiya ≥ 875 W → 1000 W ATX 3.1 (12V-2x6 kabeli bilan).</p></li>
+    <li><div class="st-title">Byudjetni muvozanatlang</div><p>Tuzatishlardan keyin narx 25 mln dan oshishi mumkin. Unda RTX 5080 o‘rniga RTX 5070 Ti yoki RX 9070 XT ni sinab ko‘ring: ball qanchaga tushadi, narx qanchaga? Bu — «ball / mln so‘m» ko‘rsatkichi bilan qaror qabul qilish.</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq 2. Tanlovni asoslash</h3>
+  <p>Har bir komponent uchun taklifnomada uch qismli asoslash yozing: <b>talab</b> (vazifadan nima kelib chiqadi) → <b>tanlov</b> (qaysi model, qaysi parametr) → <b>dalil</b> (raqam: monitoring, benchmark, hisob). Masalan:</p>
+  <div class="table-wrap"><div class="cap">21.2-jadval. Asoslash namunasi (4K montaj, Resolve)</div>
+  <table><thead><tr><th>Komponent</th><th>Talab</th><th>Tanlov</th><th>Dalil</th></tr></thead><tbody>
+    <tr><td>GPU</td><td>4K HEVC 10-bit dekodlash, effektlar, VRAM</td><td>16 GB VRAM, NVENC/NVDEC (AV1)</td><td>19-amaliyotda Video Decode 100% va VRAM 11.6/12 GB — tor bo‘g‘iz edi</td></tr>
+    <tr><td>RAM</td><td>ko‘p qatlamli loyihada sahifa faylisiz ishlash</td><td>64 GB DDR5 (2×32), 2 slot bo‘sh</td><td>32 GB da RAM 97%, disk 88% (pagefile) kuzatilgan</td></tr>
+    <tr><td>Blok</td><td>cho‘qqi yuklama + zaxira</td><td>850 W Gold ATX 3.1</td><td>230 + 300 + 60 = 590 W; × 1.3 = 767 W → 850 W</td></tr>
+    <tr><td>Kuler</td><td>230 W CPU, yozda 38 °C xona</td><td>AIO 360 mm</td><td>20-amaliyot modeli: 2×140 mm bilan zaxira &lt; 10 °C</td></tr>
+  </tbody></table></div>
+
+  <div class="w-order" data-title="Konfiguratsiya tanlash bosqichlari"><script type="application/json">
+  ["Vazifa profili va dasturlarni aniqlash (montaj, render, audio)",
+   "Mavjud tizimda monitoring o‘tkazib, tor bo‘g‘izni topish",
+   "Byudjetni komponentlar bo‘yicha taqsimlash (tor bo‘g‘izga ko‘proq)",
+   "Platforma tanlash: CPU + soket + chipset + RAM turi",
+   "GPU, RAM hajmi va disklarni profil talablari bo‘yicha tanlash",
+   "Quvvat byudjeti, blok va sovitishni hisoblash",
+   "Korpus gabaritlari va moslik tekshiruvi",
+   "Narx, ball va egalik narxini solishtirib, taklifnomani asoslash"]
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"«F» protsessor va videokartasiz yig‘ma","task":"<p>Byudjetni tejash uchun Core i5-13400F + B760 plata + 32 GB RAM yig‘ildi; videokarta «keyinroq olinadi». Monitor platadagi HDMI’ga ulandi.</p>","predict":{"q":"Yoqilganda nima bo‘ladi?","o":["Tasvir chiqmaydi","Hammasi ishlaydi","Faqat BIOS ko‘rinadi","Tizim sekin ishlaydi"],"a":0},"result":"<b>Tasvir chiqmaydi</b>","why":"«F» seriyada integratsiyalangan grafika o‘chirilgan; platadagi video chiqishlar faqat iGPU bilan ishlaydi.","more":"Vaqtincha arzon videokarta kerak yoki «F»siz modelni olish kerak edi."},
+   {"t":"Blok yetadimi?","task":"<p>CPU 253 W (PL2), GPU 300 W, qolganlari ~60 W. Do‘konda 650 W va 850 W bloklar bor.</p>","predict":{"q":"Qaysi blok tavsiya etiladi (×1.3)?","o":["850 W","650 W","Ikkalasi ham bir xil","550 W"],"a":0},"result":"<b>850 W</b>","why":"613 W × 1.3 ≈ 797 W. 650 W yuklamaning o‘zidan ham deyarli kam.","more":"Zaxira GPU’ning qisqa muddatli quvvat sakrashlari va blok samaradorligi uchun ham kerak."},
+   {"t":"Qayerga pul sarflash kerak?","task":"<p>3D render profili (Blender, GPU). Byudjetga qo‘shimcha 4 mln so‘m (namuna) qo‘shildi. Variantlar: CPU’ni 8 dan 16 yadroga ko‘tarish yoki GPU’ni bir pog‘ona yuqoriga.</p>","predict":{"q":"Render vaqtiga qaysi biri ko‘proq ta’sir qiladi?","o":["GPU","CPU","Ikkalasi teng","RAM"],"a":0},"result":"<b>GPU</b>","why":"GPU render paytida CPU deyarli bo‘sh (19-amaliyot: Cuda 99%, CPU ~7%). Pul tor bo‘g‘izga sarflanishi kerak.","more":"Profil vaznlari konfiguratorda ham shunday: 3D render uchun GPU ×0.55."},
+   {"t":"Gen5 SSD — tezroq eksport?","task":"<p>Eksport paytida monitoring: CPU 97%, GPU 15%, disk faol vaqti 6%. Talaba Gen4 SSD’ni Gen5 ga almashtirmoqchi.</p>","predict":{"q":"Eksport tezlashadimi?","o":["Deyarli yo‘q","2 baravar","50% ga","Sekinlashadi"],"a":0},"result":"<b>Deyarli yo‘q</b>","why":"Tor bo‘g‘iz — CPU (dasturiy kodlash). Disk 6% band — u kutib o‘tiribdi.","more":"Avval apparat kodlashni yoqing; disk faqat u tor bo‘g‘iz bo‘lganda almashtiriladi."}]
+  </script></div>
+
+  <div class="hayot">
+    <div><span class="e">:ik-bino:</span><b>O‘quv markazi</b>10 ta montaj kompyuteri xarid qilinadi: bitta xato tanlov o‘n barobar takrorlanadi. Moslik jadvali va pilot yig‘ma — majburiy qadam.</div>
+    <div><span class="e">:ik-savat:</span><b>Marketpleys xaridi</b>Uzum Market’da detallarni alohida buyurtma qilishdan oldin soket, RAM turi va gabaritlarni tekshiring: qaytarish vaqt va pul talab qiladi.</div>
+    <div><span class="e">:ik-video:</span><b>Freelancer montajchi</b>Yaxshi asoslangan stansiya buyurtmalarni tezroq topshirishga imkon beradi — investitsiya «soatiga ishlangan pul» bilan o‘zini oqlaydi.</div>
+    <div><span class="e">:ik-yurak:</span><b>Barqarorlik</b>Arzon blok yoki kuchsiz kuler — render o‘rtasida o‘chib qolgan kompyuter. Bu tejash emas, yo‘qotish.</div>
+  </div>
+
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Moslik zanjiri: soket → RAM turi/slotlar → M.2 → forma-faktor va gabaritlar → kuler → blok → tasvir chiqishi.</li>
+    <li>Byudjetning katta qismi — vazifaning tor bo‘g‘iziga.</li>
+    <li>Blok: (CPU + GPU + ~60 W) × 1.3, kerakli ulagichlar bilan.</li>
+    <li>Kuler: CPU’ning haqiqiy quvvatiga (PL2/PPT) va yozgi sharoitga qarab.</li>
+    <li>«F» protsessor — diskret GPU shart; Gen5 SSD — faqat Gen5 uyada foydali.</li>
+    <li>Har bir tanlov: talab → tanlov → dalil (raqam).</li>
+  </ol></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq: narx va byudjet, moslik tekshiruvi, gabaritlar, disk hajmi, qiymat-samaradorlik, byudjet ichida optimal tanlov va egalik narxi. <code>input()</code> ni taklif matnisiz yozing. Barcha narxlar — namuna.</p>
+
+  <div class="w-py" data-title="1. Narx va byudjet" data-desc="Kiritish: byudjet B, komponentlar soni n, so‘ng n qator «nom narx» (so‘m, butun). Chiqaring: «Jami: S so‘m»; S ≤ B bo‘lsa «Qoldiq: B−S so‘m», aks holda «Byudjetdan oshdi: S−B so‘m»; oxirida «Eng qimmat: nom (P%)» (P = narx·100 // S; tenglikda birinchisi)." data-stdin="30000000\n7\nCPU 4000000\nPlata 2100000\nRAM 2500000\nGPU 11000000\nSSD 1900000\nPSU 1400000\nKorpus 1300000">
+  <script type="text/plain" class="kod">
+b = int(input())
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"30000000\n7\nCPU 4000000\nPlata 2100000\nRAM 2500000\nGPU 11000000\nSSD 1900000\nPSU 1400000\nKorpus 1300000","out":"Jami: 24200000 so‘m\nQoldiq: 5800000 so‘m\nEng qimmat: GPU (45%)"},{"in":"10000000\n6\nCPU 2300000\nPlata 1500000\nRAM 850000\nGPU 4200000\nPSU 700000\nKorpus 800000","out":"Jami: 10350000 so‘m\nByudjetdan oshdi: 350000 so‘m\nEng qimmat: GPU (40%)","nom":"byudjetdan oshdi"},{"in":"5000000\n2\nA 2500000\nB 2500000","out":"Jami: 5000000 so‘m\nQoldiq: 0 so‘m\nEng qimmat: A (50%)","nom":"aynan byudjet, tenglik"}]</script>
+  <script type="text/plain" class="yechim">
+b = int(input())
+n = int(input())
+s = 0
+eng_nom, eng_narx = "", -1
+for _ in range(n):
+    nom, narx = input().split()
+    narx = int(narx)
+    s += narx
+    if narx > eng_narx:
+        eng_nom, eng_narx = nom, narx
+print(f"Jami: {s} so‘m")
+if s <= b:
+    print(f"Qoldiq: {b - s} so‘m")
+else:
+    print(f"Byudjetdan oshdi: {s - b} so‘m")
+print(f"Eng qimmat: {eng_nom} ({eng_narx * 100 // s}%)")
+  </script></div>
+
+  <div class="w-py" data-title="2. Soket va RAM mosligi" data-desc="5 qator: CPU soketi; CPU qo‘llaydigan RAM turlari (vergul bilan, masalan DDR4,DDR5); plata soketi; plata RAM turi; RAM moduli turi. Chiqaring: «Soket: mos» yoki «Soket: mos emas (CPU_SOKET va PLATA_SOKET)». RAM: modul plata turidan farq qilsa — «RAM: mos emas (plata X, modul Y)»; aks holda CPU uni qo‘llamasa — «RAM: protsessor Y ni qo‘llamaydi»; aks holda «RAM: mos». Oxirida «Natija: mos» yoki «Natija: k ta muammo»." data-stdin="LGA1700\nDDR4,DDR5\nLGA1700\nDDR5\nDDR5">
+  <script type="text/plain" class="kod">
+cpu_s = input()
+cpu_ram = input().split(",")
+mb_s = input()
+mb_ram = input()
+ram = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"LGA1700\nDDR4,DDR5\nLGA1700\nDDR5\nDDR5","out":"Soket: mos\nRAM: mos\nNatija: mos"},{"in":"AM5\nDDR5\nLGA1700\nDDR4\nDDR4","out":"Soket: mos emas (AM5 va LGA1700)\nRAM: protsessor DDR4 ni qo‘llamaydi\nNatija: 2 ta muammo"},{"in":"AM5\nDDR5\nAM5\nDDR5\nDDR4","out":"Soket: mos\nRAM: mos emas (plata DDR5, modul DDR4)\nNatija: 1 ta muammo"},{"in":"LGA1851\nDDR5\nLGA1700\nDDR5\nDDR5","out":"Soket: mos emas (LGA1851 va LGA1700)\nRAM: mos\nNatija: 1 ta muammo","nom":"Core Ultra + eski plata"}]</script>
+  <script type="text/plain" class="yechim">
+cpu_s = input()
+cpu_ram = input().split(",")
+mb_s = input()
+mb_ram = input()
+ram = input()
+k = 0
+if cpu_s == mb_s:
+    print("Soket: mos")
+else:
+    print(f"Soket: mos emas ({cpu_s} va {mb_s})")
+    k += 1
+if ram != mb_ram:
+    print(f"RAM: mos emas (plata {mb_ram}, modul {ram})")
+    k += 1
+elif ram not in cpu_ram:
+    print(f"RAM: protsessor {ram} ni qo‘llamaydi")
+    k += 1
+else:
+    print("RAM: mos")
+print("Natija: mos" if k == 0 else f"Natija: {k} ta muammo")
+  </script></div>
+
+  <div class="w-py" data-title="3. Korpus gabaritlari" data-desc="6 qator: korpusdagi maks. videokarta uzunligi (mm), maks. kuler balandligi (mm), qabul qilinadigan plata formatlari (vergul bilan), videokarta uzunligi, kuler balandligi, plata formati. Chiqaring: «Videokarta: mos (zaxira Z mm)» yoki «Videokarta: sig‘maydi (X mm ortiq)»; xuddi shunday «Kuler: …»; «Plata: mos» yoki «Plata: sig‘maydi (FORMAT)». Teng o‘lcham — sig‘adi." data-stdin="400\n170\nATX,mATX,ITX\n305\n165\nATX">
+  <script type="text/plain" class="kod">
+g_max = int(input())
+k_max = int(input())
+formatlar = input().split(",")
+g = int(input())
+k = int(input())
+plata = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"400\n170\nATX,mATX,ITX\n305\n165\nATX","out":"Videokarta: mos (zaxira 95 mm)\nKuler: mos (zaxira 5 mm)\nPlata: mos"},{"in":"320\n160\nmATX,ITX\n340\n165\nATX","out":"Videokarta: sig‘maydi (20 mm ortiq)\nKuler: sig‘maydi (5 mm ortiq)\nPlata: sig‘maydi (ATX)","nom":"Jasur holati"},{"in":"300\n70\nITX\n300\n47\nITX","out":"Videokarta: mos (zaxira 0 mm)\nKuler: mos (zaxira 23 mm)\nPlata: mos","nom":"ixcham, aynan sig‘adi"}]</script>
+  <script type="text/plain" class="yechim">
+g_max = int(input())
+k_max = int(input())
+formatlar = input().split(",")
+g = int(input())
+k = int(input())
+plata = input()
+for nom, olcham, chegara in (("Videokarta", g, g_max), ("Kuler", k, k_max)):
+    if olcham <= chegara:
+        print(f"{nom}: mos (zaxira {chegara - olcham} mm)")
+    else:
+        print(f"{nom}: sig‘maydi ({olcham - chegara} mm ortiq)")
+if plata in formatlar:
+    print("Plata: mos")
+else:
+    print(f"Plata: sig‘maydi ({plata})")
+  </script></div>
+
+  <div class="w-py" data-title="4. Video arxiv uchun disk hajmi" data-desc="Kiritish: video bitreyti (Mbit/s, kasr bo‘lishi mumkin), oyiga yoziladigan material (soat, kasr), oylar soni (butun). Hajm GB = Mbit/s · 3600 · soat · oy / 8 / 1000. 20% bo‘sh joy bilan kerak: hajm / 0.8. Chiqaring: «Hajm: X.X GB», «Bo‘sh joy bilan (20%): Y.Y GB» va [1, 2, 4, 8, 12, 16, 20] TB qatoridan Y ≤ TB·1000 bo‘lgan eng kichigi: «Tavsiya: Z TB disk»; yetmasa — «Tavsiya: 20 TB dan ko‘p — bir nechta disk yoki NAS»." data-stdin="100\n10\n12">
+  <script type="text/plain" class="kod">
+mbps = float(input())
+soat = float(input())
+oy = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"100\n10\n12","out":"Hajm: 5400.0 GB\nBo‘sh joy bilan (20%): 6750.0 GB\nTavsiya: 8 TB disk","nom":"4K H.264, bir yil"},{"in":"50\n4\n6","out":"Hajm: 540.0 GB\nBo‘sh joy bilan (20%): 675.0 GB\nTavsiya: 1 TB disk"},{"in":"100\n3\n12","out":"Hajm: 1620.0 GB\nBo‘sh joy bilan (20%): 2025.0 GB\nTavsiya: 4 TB disk","nom":"2 TB ga 25 GB yetmaydi"},{"in":"400\n20\n12","out":"Hajm: 43200.0 GB\nBo‘sh joy bilan (20%): 54000.0 GB\nTavsiya: 20 TB dan ko‘p — bir nechta disk yoki NAS","nom":"ProRes darajasidagi bitreyt"}]</script>
+  <script type="text/plain" class="yechim">
+mbps = float(input())
+soat = float(input())
+oy = int(input())
+gb = mbps * 3600 * soat * oy / 8 / 1000
+kerak = gb / 0.8
+print(f"Hajm: {gb:.1f} GB")
+print(f"Bo‘sh joy bilan (20%): {kerak:.1f} GB")
+for tb in [1, 2, 4, 8, 12, 16, 20]:
+    if tb * 1000 >= kerak:
+        print(f"Tavsiya: {tb} TB disk")
+        break
+else:
+    print("Tavsiya: 20 TB dan ko‘p — bir nechta disk yoki NAS")
+  </script></div>
+
+  <div class="w-py" data-title="5. Qiymat-samaradorlik: ball / narx" data-desc="Kiritish: n, so‘ng n qator «nom narx ball» (narx so‘mda). Har biri uchun «nom: X.XX ball/mln so‘m» (ball / (narx / 1 000 000)). Oxirida «Eng foydali: nom» (eng katta qiymat; tenglikda birinchisi)." data-stdin="4\nRTX5060 4200000 45\nRTX5070 7000000 62\nRX9070XT 9500000 75\nRTX5090 32000000 100">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nRTX5060 4200000 45\nRTX5070 7000000 62\nRX9070XT 9500000 75\nRTX5090 32000000 100","out":"RTX5060: 10.71 ball/mln so‘m\nRTX5070: 8.86 ball/mln so‘m\nRX9070XT: 7.89 ball/mln so‘m\nRTX5090: 3.12 ball/mln so‘m\nEng foydali: RTX5060"},{"in":"2\nA 2000000 40\nB 4000000 80","out":"A: 20.00 ball/mln so‘m\nB: 20.00 ball/mln so‘m\nEng foydali: A","nom":"tenglik"},{"in":"3\nR5-7600 2600000 40\nR7-9700X 4000000 56\nR9-9950X 7900000 100","out":"R5-7600: 15.38 ball/mln so‘m\nR7-9700X: 14.00 ball/mln so‘m\nR9-9950X: 12.66 ball/mln so‘m\nEng foydali: R5-7600","nom":"protsessorlar"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+eng = None
+for _ in range(n):
+    nom, narx, ball = input().split()
+    q = int(ball) / (int(narx) / 1000000)
+    print(f"{nom}: {q:.2f} ball/mln so‘m")
+    if eng is None or q > eng[0]:
+        eng = (q, nom)
+print(f"Eng foydali: {eng[1]}")
+  </script></div>
+
+  <div class="w-py" data-title="6. Byudjet ichida eng yaxshi CPU + GPU" data-desc="Kiritish: byudjet B; n, so‘ng n qator CPU «nom narx ball»; m, so‘ng m qator GPU «nom narx ball»; oxirgi qatorda vaznlar «wc wg» (butun). Narxi B dan oshmaydigan barcha juftliklar orasidan ball = wc·cpu_ball + wg·gpu_ball eng kattasini tanlang (tenglikda arzonrog‘i; yana teng bo‘lsa — kiritish tartibida birinchisi). Chiqaring: «Eng yaxshi: CPU + GPU», «Ball: S», «Narx: P so‘m», «Qoldiq: R so‘m». Juftlik bo‘lmasa — «Byudjetga mos juftlik yo‘q»." data-stdin="16000000\n3\ni5-13400F 2300000 46\nR7-9700X 4000000 56\nR9-9950X 7900000 100\n4\nRTX5060 4200000 45\nRTX5070 7000000 62\nRTX5070Ti 11000000 78\nRTX5080 15500000 90\n2 8">
+  <script type="text/plain" class="kod">
+b = int(input())
+n = int(input())
+cpu = [input().split() for _ in range(n)]
+m = int(input())
+gpu = [input().split() for _ in range(m)]
+wc, wg = map(int, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"16000000\n3\ni5-13400F 2300000 46\nR7-9700X 4000000 56\nR9-9950X 7900000 100\n4\nRTX5060 4200000 45\nRTX5070 7000000 62\nRTX5070Ti 11000000 78\nRTX5080 15500000 90\n2 8","out":"Eng yaxshi: R7-9700X + RTX5070Ti\nBall: 736\nNarx: 15000000 so‘m\nQoldiq: 1000000 so‘m","nom":"3D render: GPU vazni katta"},{"in":"16000000\n3\ni5-13400F 2300000 46\nR7-9700X 4000000 56\nR9-9950X 7900000 100\n4\nRTX5060 4200000 45\nRTX5070 7000000 62\nRTX5070Ti 11000000 78\nRTX5080 15500000 90\n8 2","out":"Eng yaxshi: R9-9950X + RTX5070\nBall: 924\nNarx: 14900000 so‘m\nQoldiq: 1100000 so‘m","nom":"CPU kodlash: CPU vazni katta"},{"in":"10000000\n2\nA 5000000 50\nB 6000000 60\n2\nX 6000000 40\nY 5500000 30\n5 5","out":"Byudjetga mos juftlik yo‘q","nom":"byudjet yetmaydi"},{"in":"12000000\n2\nA 4000000 50\nB 5000000 50\n2\nX 6000000 60\nY 7000000 60\n5 5","out":"Eng yaxshi: A + X\nBall: 550\nNarx: 10000000 so‘m\nQoldiq: 2000000 so‘m","nom":"teng ball — arzonrog‘i"}]</script>
+  <script type="text/plain" class="yechim">
+b = int(input())
+n = int(input())
+cpu = [input().split() for _ in range(n)]
+m = int(input())
+gpu = [input().split() for _ in range(m)]
+wc, wg = map(int, input().split())
+eng = None
+for c in cpu:
+    for g in gpu:
+        narx = int(c[1]) + int(g[1])
+        if narx > b:
+            continue
+        ball = wc * int(c[2]) + wg * int(g[2])
+        if eng is None or ball > eng[0] or (ball == eng[0] and narx < eng[1]):
+            eng = (ball, narx, c[0], g[0])
+if eng is None:
+    print("Byudjetga mos juftlik yo‘q")
+else:
+    print(f"Eng yaxshi: {eng[2]} + {eng[3]}")
+    print(f"Ball: {eng[0]}")
+    print(f"Narx: {eng[1]} so‘m")
+    print(f"Qoldiq: {b - eng[1]} so‘m")
+  </script></div>
+
+  <div class="w-py" data-title="7. Egalik narxi (TCO)" data-desc="Ikki qator «nom narx o‘rtacha_W», so‘ng kuniga ish soati (kasr), tarif (so‘m/kVt·soat, namuna) va yillar soni. Har biri uchun elektr = round(W · soat · 365 · yil / 1000 · tarif). Chiqaring: «nom: narx N, elektr E, jami J so‘m» (ikkala tizim uchun), so‘ng «Y yilda arzonroq: nom» yoki jami teng bo‘lsa «Y yilda: teng»." data-stdin="Stansiya_A 25000000 450\nStansiya_B 28000000 300\n8\n1000\n3">
+  <script type="text/plain" class="kod">
+a = input().split()
+b = input().split()
+soat = float(input())
+tarif = int(input())
+yil = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Stansiya_A 25000000 450\nStansiya_B 28000000 300\n8\n1000\n3","out":"Stansiya_A: narx 25000000, elektr 3942000, jami 28942000 so‘m\nStansiya_B: narx 28000000, elektr 2628000, jami 30628000 so‘m\n3 yilda arzonroq: Stansiya_A"},{"in":"Eski 8000000 380\nYangi 14000000 180\n10\n1000\n5","out":"Eski: narx 8000000, elektr 6935000, jami 14935000 so‘m\nYangi: narx 14000000, elektr 3285000, jami 17285000 so‘m\n5 yilda arzonroq: Eski","nom":"5 yil"},{"in":"A 1000000 100\nB 1219000 50\n6\n1000\n2","out":"A: narx 1000000, elektr 438000, jami 1438000 so‘m\nB: narx 1219000, elektr 219000, jami 1438000 so‘m\n2 yilda: teng","nom":"teng"}]</script>
+  <script type="text/plain" class="yechim">
+a = input().split()
+b = input().split()
+soat = float(input())
+tarif = int(input())
+yil = int(input())
+natija = []
+for nom, narx, w in (a, b):
+    elektr = round(int(w) * soat * 365 * yil / 1000 * tarif)
+    jami = int(narx) + elektr
+    natija.append((jami, nom))
+    print(f"{nom}: narx {narx}, elektr {elektr}, jami {jami} so‘m")
+if natija[0][0] == natija[1][0]:
+    print(f"{yil} yilda: teng")
+else:
+    print(f"{yil} yilda arzonroq: {min(natija)[1]}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Detallarni alohida «eng yaxshisi» bo‘yicha tanlash</td><td>soket/RAM/gabarit mos kelmaydi</td><td>avval platforma (CPU + plata + RAM), keyin qolgani</td></tr>
+    <tr><td>Blokni CPU TDP’si bo‘yicha hisoblash</td><td>og‘ir yuklamada o‘chish</td><td>PL2/PPT + GPU TGP + 60 W, × 1.3</td></tr>
+    <tr><td>Korpusni «chiroyli» deb tanlash</td><td>videokarta yoki kuler sig‘maydi, havo oqimi yomon</td><td>GPU uzunligi, kuler balandligi, radiator o‘lchamini tekshirish</td></tr>
+    <tr><td>Byudjetni teng taqsimlash</td><td>tor bo‘g‘iz komponent kuchsiz qoladi</td><td>profil vaznlari: render — GPU, audio — CPU</td></tr>
+    <tr><td>Gen5 SSD’ni Gen4 platada ishlatish</td><td>ortiqcha to‘lov, tezlik Gen4 darajasida</td><td>plata M.2 avlodiga mos disk</td></tr>
+    <tr><td>Platani yangi protsessor bilan BIOS yangilanishisiz olish</td><td>tizim yoqilmasligi mumkin</td><td>plata ishlab chiqaruvchisining CPU qo‘llab-quvvatlash ro‘yxati va BIOS versiyasi</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: gabarit tekshiruvi" data-desc="4 qator: videokarta uzunligi, korpusdagi maks. uzunlik, kuler balandligi, korpusdagi maks. balandlik (mm). Chiqish: «GPU: mos» yoki «GPU: sig‘maydi», keyin «Kuler: mos» yoki «Kuler: sig‘maydi». Teng o‘lcham sig‘adi. Dasturda 3 ta xato bor." data-stdin="300\n300\n150\n160">
+  <script type="text/plain" class="kod">
+gpu = int(input())
+gmax = int(input())
+kuler = int(input())
+kmax = input()
+if gpu < gmax:
+    print("GPU: mos")
+else:
+    print("GPU: sig‘maydi")
+if kuler <= kmax:
+    print("Kuler: mos")
+print("Kuler: sig‘maydi")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"300\n300\n150\n160","out":"GPU: mos\nKuler: mos","nom":"teng uzunlik — sig‘adi"},{"in":"340\n320\n170\n160","out":"GPU: sig‘maydi\nKuler: sig‘maydi"},{"in":"250\n400\n165\n160","out":"GPU: mos\nKuler: sig‘maydi"}]</script>
+  <script type="text/plain" class="yechim">
+gpu = int(input())
+gmax = int(input())
+kuler = int(input())
+kmax = int(input())
+if gpu <= gmax:
+    print("GPU: mos")
+else:
+    print("GPU: sig‘maydi")
+if kuler <= kmax:
+    print("Kuler: mos")
+else:
+    print("Kuler: sig‘maydi")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: konfiguratsiya validatori</h3>
+    <p>Kompyuter do‘koni uchun dastur: sotuvchi komponent kodlarini kiritadi, dastur esa yig‘ma mosligini, quvvatni va byudjetni tekshiradi. Ma’lumotlar bazasi (namuna narxlar bilan) kodda berilgan. <span class="xp">+70 XP</span></p>
+    <p><b>Kiritish:</b> 7 qator — CPU, PLATA, RAM, GPU, PSU, KORPUS kodlari va byudjet (so‘m).</p>
+    <p><b>Chiqarish</b> (aynan shu tartibda, faqat kerakli qatorlar):</p>
+    <ol class="num-list">
+      <li>CPU va plata soketi farq qilsa: <code>Xato: soket mos emas</code></li>
+      <li>RAM turi plata turidan farq qilsa: <code>Xato: RAM turi plataga mos emas</code>; aks holda CPU uni qo‘llamasa: <code>Xato: protsessor bu RAM turini qo‘llamaydi</code></li>
+      <li>Plata formati korpus formatlari orasida bo‘lmasa: <code>Xato: plata korpusga sig‘maydi</code></li>
+      <li>Videokarta uzunligi korpus chegarasidan katta bo‘lsa: <code>Xato: videokarta korpusga sig‘maydi</code></li>
+      <li>Yuklama L = CPU W + GPU W + 60, tavsiya T = (L·13 + 9) // 10. PSU &lt; L — <code>Xato: quvvat bloki yetarli emas</code>; aks holda PSU &lt; T — <code>Ogohlantirish: quvvat zaxirasi kam</code></li>
+      <li><code>Quvvat: L W (tavsiya: T W)</code>, <code>Narx: S so‘m</code> (6 komponent yig‘indisi)</li>
+      <li>S ≤ byudjet: <code>Byudjet: qoldiq R so‘m</code>, aks holda <code>Byudjet: R so‘m oshdi</code></li>
+      <li><code>Natija: mos</code> yoki <code>Natija: k ta xato</code> (ogohlantirishlar xato hisoblanmaydi)</li>
+    </ol>
+    <div class="w-py" data-title="Konfiguratsiya validatori" data-stdin="i5-13400F\nB760M-D4\n32-D4\nRTX5060\n550B\nmATX\n12000000" data-rows="22">
+    <script type="text/plain" class="kod">
+# kod: (soket, "qo‘llaydigan RAM turlari", quvvat W, narx)
+CPU = {"i5-13400F": ("LGA1700", "DDR4,DDR5", 148, 2300000),
+       "i7-14700K": ("LGA1700", "DDR4,DDR5", 253, 5200000),
+       "R5-7600": ("AM5", "DDR5", 88, 2600000),
+       "R9-9950X": ("AM5", "DDR5", 230, 7900000)}
+# kod: (soket, RAM turi, format, narx)
+PLATA = {"B760M-D4": ("LGA1700", "DDR4", "mATX", 1500000),
+         "Z790-D5": ("LGA1700", "DDR5", "ATX", 3300000),
+         "B650-D5": ("AM5", "DDR5", "ATX", 2100000)}
+RAM = {"32-D4": ("DDR4", 850000), "64-D5": ("DDR5", 2500000)}
+# kod: (quvvat W, uzunlik mm, narx)
+GPU = {"RTX5060": (145, 240, 4200000), "RTX5070Ti": (300, 305, 11000000), "RTX5090": (575, 340, 32000000)}
+PSU = {"550B": (550, 700000), "750G": (750, 1400000), "1000G": (1000, 2200000)}
+# kod: ("formatlar", maks. GPU uzunligi, narx)
+KORPUS = {"mATX": ("mATX", 320, 800000), "ATX-mid": ("ATX,mATX", 400, 1300000)}
+
+c, p, r, g, s, k = [input() for _ in range(6)]
+byudjet = int(input())
+# tekshiruvlarni yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"i5-13400F\nB760M-D4\n32-D4\nRTX5060\n550B\nmATX\n12000000","out":"Quvvat: 353 W (tavsiya: 459 W)\nNarx: 10350000 so‘m\nByudjet: qoldiq 1650000 so‘m\nNatija: mos","nom":"tejamkor yig‘ma"},{"in":"i7-14700K\nB650-D5\n32-D4\nRTX5090\n750G\nmATX\n30000000","out":"Xato: soket mos emas\nXato: RAM turi plataga mos emas\nXato: plata korpusga sig‘maydi\nXato: videokarta korpusga sig‘maydi\nXato: quvvat bloki yetarli emas\nQuvvat: 888 W (tavsiya: 1155 W)\nNarx: 42350000 so‘m\nByudjet: 12350000 so‘m oshdi\nNatija: 5 ta xato","nom":"Jasurning yig‘masi"},{"in":"R9-9950X\nB650-D5\n64-D5\nRTX5070Ti\n750G\nATX-mid\n30000000","out":"Ogohlantirish: quvvat zaxirasi kam\nQuvvat: 590 W (tavsiya: 767 W)\nNarx: 26200000 so‘m\nByudjet: qoldiq 3800000 so‘m\nNatija: mos","nom":"faqat ogohlantirish"},{"in":"R5-7600\nZ790-D5\n64-D5\nRTX5060\n550B\nATX-mid\n15000000","out":"Xato: soket mos emas\nQuvvat: 293 W (tavsiya: 381 W)\nNarx: 14600000 so‘m\nByudjet: qoldiq 400000 so‘m\nNatija: 1 ta xato","nom":"bitta xato"}]</script>
+    <script type="text/plain" class="yechim">
+CPU = {"i5-13400F": ("LGA1700", "DDR4,DDR5", 148, 2300000),
+       "i7-14700K": ("LGA1700", "DDR4,DDR5", 253, 5200000),
+       "R5-7600": ("AM5", "DDR5", 88, 2600000),
+       "R9-9950X": ("AM5", "DDR5", 230, 7900000)}
+PLATA = {"B760M-D4": ("LGA1700", "DDR4", "mATX", 1500000),
+         "Z790-D5": ("LGA1700", "DDR5", "ATX", 3300000),
+         "B650-D5": ("AM5", "DDR5", "ATX", 2100000)}
+RAM = {"32-D4": ("DDR4", 850000), "64-D5": ("DDR5", 2500000)}
+GPU = {"RTX5060": (145, 240, 4200000), "RTX5070Ti": (300, 305, 11000000), "RTX5090": (575, 340, 32000000)}
+PSU = {"550B": (550, 700000), "750G": (750, 1400000), "1000G": (1000, 2200000)}
+KORPUS = {"mATX": ("mATX", 320, 800000), "ATX-mid": ("ATX,mATX", 400, 1300000)}
+
+c, p, r, g, s, k = [input() for _ in range(6)]
+byudjet = int(input())
+cs, cram, cw, cn = CPU[c]
+ps, pram, pf, pn = PLATA[p]
+rt, rn = RAM[r]
+gw, gl, gn = GPU[g]
+sw, sn = PSU[s]
+kf, kg, kn = KORPUS[k]
+xato = 0
+if cs != ps:
+    print("Xato: soket mos emas")
+    xato += 1
+if rt != pram:
+    print("Xato: RAM turi plataga mos emas")
+    xato += 1
+elif rt not in cram.split(","):
+    print("Xato: protsessor bu RAM turini qo‘llamaydi")
+    xato += 1
+if pf not in kf.split(","):
+    print("Xato: plata korpusga sig‘maydi")
+    xato += 1
+if gl > kg:
+    print("Xato: videokarta korpusga sig‘maydi")
+    xato += 1
+yuk = cw + gw + 60
+tav = (yuk * 13 + 9) // 10
+if sw < yuk:
+    print("Xato: quvvat bloki yetarli emas")
+    xato += 1
+elif sw < tav:
+    print("Ogohlantirish: quvvat zaxirasi kam")
+narx = cn + pn + rn + gn + sn + kn
+print(f"Quvvat: {yuk} W (tavsiya: {tav} W)")
+print(f"Narx: {narx} so‘m")
+if narx <= byudjet:
+    print(f"Byudjet: qoldiq {byudjet - narx} so‘m")
+else:
+    print(f"Byudjet: {narx - byudjet} so‘m oshdi")
+print("Natija: mos" if xato == 0 else f"Natija: {xato} ta xato")
+    </script></div>
+    <p><b>Qo‘shimcha (+30 XP):</b> bazaga KULER lug‘atini (soketlar, balandlik, quvvat) va korpusga maks. kuler balandligini qo‘shing; kuler tekshiruvini validatorga ulang.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Kurs yakuni: capstone" data-sub="Yakuniy loyiha">
+  <h2>Kurs yakuni: capstone loyiha</h2>
+  <p class="lead-p">Capstone — kurs davomidagi barcha bilimlaringizni bitta amaliy hujjatda birlashtiruvchi yakuniy loyiha: <b>multimedia ish stansiyasi taklifnomasi</b>. U buyurtmachiga (studiya, o‘quv markazi, freelancer) taqdim etiladigan va himoya qilinadigan texnik hujjat ko‘rinishida bo‘ladi.</p>
+  <div class="callout def"><span class="ct">Capstone sharti (namuna buyurtma)</span><p>Andijondagi yoshlar media-markazi 4K video montaj, YouTube uchun eksport, vaqti-vaqti bilan 3D titrlar (Blender) va jonli efirlar uchun bitta ish stansiyasi buyurtma qildi. Byudjet — <b>35 mln so‘m (namuna)</b>. Xona konditsionersiz, yozda 35 °C gacha isiydi. Elektr uzilishlari bo‘lib turadi. Kuniga o‘rtacha 8 soat ishlatiladi. Sizdan: asoslangan konfiguratsiya, moslik va quvvat hisobi, sovitish yechimi, 3 yillik egalik narxi va taqdimot.</p></div>
+  <div class="table-wrap"><div class="cap">21.3-jadval. Taklifnoma tarkibi va kurs mavzulari bilan bog‘liqlik</div>
+  <table><thead><tr><th>Bo‘lim</th><th>Mazmuni</th><th>Tayanch mavzular</th></tr></thead><tbody>
+    <tr><td>1. Talablar tahlili</td><td>dasturlar, formatlar (4K, HEVC/AV1), tor bo‘g‘izlar, profil vaznlari</td><td>13-ma’ruza; 17–19-amaliyot</td></tr>
+    <tr><td>2. Protsessor va platforma</td><td>yadrolar/oqimlar, bir yadroli unumdorlik, apparat kodlovchi, soket, chipset</td><td>3–5, 15-ma’ruza; 2–6-amaliyot</td></tr>
+    <tr><td>3. Xotira</td><td>hajm, tur (DDR5), kanallar, kengaytirish zaxirasi</td><td>6–7-ma’ruza; 7–9-amaliyot</td></tr>
+    <tr><td>4. Disklar va interfeyslar</td><td>NVMe tizim + loyiha diski, arxiv hajmi, PCIe liniyalari, portlar (USB, Thunderbolt, HDMI/DP)</td><td>8–10-ma’ruza; 10–12-amaliyot</td></tr>
+    <tr><td>5. GPU</td><td>VRAM, hisoblash, NVENC/AMF/QSV, AV1</td><td>12–13-ma’ruza; 14–18-amaliyot</td></tr>
+    <tr><td>6. Quvvat va sovitish</td><td>quvvat byudjeti, blok, kuler, korpus havo oqimi, UPS</td><td>14-ma’ruza; 20-amaliyot</td></tr>
+    <tr><td>7. Iqtisodiy asoslash</td><td>namuna narxlar (manba, sana), ball / narx, 3 yillik TCO</td><td>21-amaliyot</td></tr>
+    <tr><td>8. Tekshirish rejasi</td><td>yig‘gandan keyin monitoring va benchmark: qanday sinaysiz, qanday natija kutasiz</td><td>4, 15, 19-amaliyot</td></tr>
+  </tbody></table></div>
+
+  <h3>Capstone hisoboti</h3>
+  <ul class="checklist">
+    <li data-pts="2">Talablar tahlili: vazifa profili, dasturlar, formatlar va tor bo‘g‘iz (iloji bo‘lsa — o‘z monitoring natijalaringiz bilan).</li>
+    <li data-pts="3">Komponentlar jadvali: model, asosiy parametrlar, namuna narx (manba va sana bilan) va har biri uchun «talab → tanlov → dalil» asoslashi.</li>
+    <li data-pts="2">Moslik tekshiruvi: soket, chipset, RAM turi/slotlar, M.2/PCIe, forma-faktor, gabaritlar, kuler — konfigurator yoki validator natijasi bilan.</li>
+    <li data-pts="2">Quvvat byudjeti, blok tanlovi (×1.3), UPS tavsiyasi va sovitish yechimi (yozgi 35 °C sharoit uchun).</li>
+    <li data-pts="2">Iqtisodiy qism: jami narx, byudjet qoldig‘i, ball / narx, 3 yillik egalik narxi (namuna tarif bilan).</li>
+    <li data-pts="1">Muqobil variant: byudjet 20% kam bo‘lsa nimadan voz kechasiz va nega.</li>
+    <li data-pts="1">Tekshirish rejasi: yig‘ilgandan keyin qaysi monitoring va benchmarklar bilan tasdiqlaysiz.</li>
+    <li data-pts="2">Taqdimot (5–7 slayd) va himoya: 5 daqiqa, savollarga raqamlar bilan javob.</li>
+  </ul>
+  <div class="w-quiz" data-title="Capstone: o‘zingizni tekshiring"><script type="application/json">
+  [{"q":"Capstone sharoitida (4K montaj + jonli efir + Blender) qaysi xususiyat videokartada ayniqsa muhim?","o":["Yetarli VRAM va apparat kodlovchi (NVENC/AMF, AV1)","Faqat yorituvchi (RGB) bezaklar","Eng kichik uzunlik","Ventilyatorlar soni"],"a":0,"e":"4K vaqt chizig‘i va 3D uchun VRAM, efir va eksport uchun apparat kodlovchi kerak."},
+   {"q":"Elektr uzilishlari bo‘lib turadigan joyda qaysi qo‘shimcha qurilma taklifnomaga kiritilishi kerak?","o":["Tizimning cho‘qqi quvvatiga mos UPS (uzluksiz quvvat manbai)","Ikkinchi monitor","Tashqi DVD yurituvchi","Wi-Fi adapter"],"a":0,"e":"UPS uzilish paytida ishni saqlab, tizimni to‘g‘ri o‘chirishga vaqt beradi."},
+   {"q":"Xona 35 °C gacha isiydi. Sovitishni qanday tanlaysiz?","o":["Eng yomon (issiq) holat uchun issiqlik zaxirasi ≥ 10 °C bo‘ladigan qilib","Qishki xona harorati bo‘yicha","Faqat komplektdagi kuler bilan","Sovitish muhim emas"],"a":0,"e":"T ≈ T<sub>havo</sub> + P × Rθ: hisob eng issiq sharoit uchun qilinadi."}]
+  </script></div>
+
+  <div class="callout tip"><span class="ct">:ik-bayroq: Kurs yakunida</span><p>Tabriklaymiz — siz «Kompyuterni tashkil etish» kursining 15 ta ma’ruzasi va 21 ta amaliy mashg‘ulotini yakunladingiz! Yo‘lni eslang: arxitektura va mikroarxitekturadan boshlab, protsessor buyruqlarni qanday bajarishini, konveyer va ko‘p yadroli hisoblashni, xotira piramidasi va keshni, shinalar, PCI Express va NVMe’ni, kiritish-chiqarish va uzilishlarni, GPU va apparat tezlashtirishni o‘rgandingiz. So‘nggi uch amaliyotda esa bularni <b>o‘lchash</b> (monitoring), <b>narxlash</b> (quvvat va issiqlik) va <b>loyihalash</b> (konfiguratsiya) ga aylantirdingiz.</p><p>Endi siz kompyuterga «qora quti» deb emas, bir-biri bilan muloqot qiladigan bloklar tizimi deb qaraysiz: qaysi blok tor bo‘g‘iz, qaysi biri ortiqcha, qayerda energiya issiqlikka aylanadi. Bu ko‘nikma multimedia muhandisi uchun asos — keyingi fanlarda (operatsion tizimlar, parallel hisoblash, multimedia texnologiyalari) va ishda albatta kerak bo‘ladi. Capstone taklifnomangizni portfoliongizga qo‘shing: bu — birinchi real muhandislik hujjatingiz.</p></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-match" data-title="Muammo → tekshiruv"><script type="application/json">
+  [["Protsessor uyaga kirmaydi","Soket (LGA1700, LGA1851, AM4, AM5)"],
+   ["Xotira moduli slotga kirmaydi","RAM turi (DDR4 / DDR5)"],
+   ["Og‘ir yuklamada kompyuter o‘chadi","Quvvat bloki quvvati va zaxirasi"],
+   ["Korpus qopqog‘i yopilmaydi","Kuler balandligi"],
+   ["Monitorga tasvir chiqmaydi («F» CPU)","Diskret videokarta borligi"],
+   ["Yangi SSD kutilganidan sekin","M.2 uyasining PCIe avlodi"]]
+  </script></div>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Core Ultra 7 265K protsessori uchun qaysi plata mos?","o":["Intel Z890 (LGA1851, DDR5)","Intel Z790 (LGA1700)","AMD B650 (AM5)","Intel B760 DDR4"],"a":0,"e":"Core Ultra 200S — LGA1851 soketi va faqat DDR5."},
+   {"q":"CPU 230 W, GPU 360 W, boshqa 60 W. ×1.3 zaxira bilan eng kichik mos standart blok?","o":["850 W","750 W","650 W","1200 W"],"a":0,"e":"650 × 1.3 = 845 W → 850 W."},
+   {"q":"3D render (GPU) profili uchun qo‘shimcha pul birinchi navbatda qayerga?","o":["Videokartaga","Korpusga","Protsessorga","RGB yoritishga"],"a":0,"e":"GPU render paytida tor bo‘g‘iz — GPU."},
+   {"q":"Mini-ITX korpus (GPU ≤ 300 mm) va 330 mm videokarta. Natija?","o":["Videokarta sig‘maydi — 30 mm ortiq","Sig‘adi, lekin qiziydi","Sig‘adi","Faqat vertikal o‘rnatiladi"],"a":0,"e":"Uzunlik chegaradan 30 mm katta — fizik jihatdan sig‘maydi."},
+   {"q":"Ikki stansiya: A arzonroq, lekin 150 W ko‘proq iste’mol qiladi. TCO bo‘yicha qaror uchun nima kerak?","o":["Ish soati, tarif va foydalanish muddati bilan elektr xarajatini hisoblash","Faqat xarid narxini solishtirish","Faqat quvvatni solishtirish","Rangini tanlash"],"a":0,"e":"TCO = narx + muddat davomidagi elektr; uzoq ishlatiladigan tizimda farq katta bo‘lishi mumkin."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Konfiguratsiya tanlashni nimadan boshlash kerak?</summary><p>Vazifa profilidan: qaysi dasturlar, qaysi formatlar, qaysi resurs tor bo‘g‘iz. Keyin byudjet taqsimlanadi va platforma (CPU + plata + RAM) tanlanadi.</p></details>
+    <details class="qa"><summary>Moslik tekshiruvining asosiy bandlarini sanab bering.</summary><p>Soket, RAM turi va slotlar, CPU RAM turini qo‘llashi, M.2 uyalari va PCIe avlodi, plata formati va korpus, videokarta uzunligi, kuler balandligi/radiator, kuler soketi, blok quvvati va ulagichlar, tasvir chiqishi (iGPU yoki diskret GPU).</p></details>
+    <details class="qa"><summary>Quvvat blokining quvvati qanday hisoblanadi?</summary><p>Cho‘qqi yuklama = CPU (PL2/PPT) + GPU (TGP) + ~60 W boshqa komponentlar; blok — kamida yuklama × 1.3, standart qatordagi eng yaqin kattasi, kerakli ulagichlar (masalan, 12V-2x6) bilan.</p></details>
+    <details class="qa"><summary>Nega «F» seriyali Intel protsessori tanlanganda diskret videokarta shart?</summary><p>Bu modellarda integratsiyalangan grafika o‘chirilgan, platadagi video chiqishlari ishlamaydi.</p></details>
+    <details class="qa"><summary>Byudjet vazifa profiliga qarab qanday taqsimlanadi?</summary><p>Tor bo‘g‘izga ko‘proq: GPU render — GPU, dasturiy kodlash va kompilyatsiya — CPU, ko‘p qatlamli 4K montaj — GPU + RAM, audio — bir yadroli unumdorlik va kechikish. Blok, plata va sovitishda esa tejamaslik kerak.</p></details>
+    <details class="qa"><summary>Egalik narxi (TCO) nima va u qachon muhim?</summary><p>Xarid narxi + foydalanish davridagi elektr va xizmat xarajatlari. Kuniga ko‘p soat ishlaydigan stansiyalar, o‘quv markazlari va render-fermalarda tejamkor tizim bir necha yilda farqni qoplaydi.</p></details>
+    <details class="qa"><summary>Kelajakdagi kengaytirish uchun qanday zaxira qoldiriladi?</summary><p>Bo‘sh RAM slotlari (2×32 GB, 4 ta slot), qo‘shimcha M.2 uyalari, blok quvvatida zaxira, platformaning keyingi protsessorlarni qo‘llashi, korpusda katta videokarta uchun joy.</p></details>
+    <details class="qa"><summary>Taklifnomadagi tanlovni qanday asoslaysiz?</summary><p>Har bir komponent uchun: talab (vazifadan) → tanlov (model va parametr) → dalil (monitoring, benchmark, quvvat yoki narx hisobi). Raqamsiz «yaxshi» yoki «kuchli» degan so‘zlar asos emas.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Multimedia ish stansiyalarini loyihalash: CPU, GPU, RAM, NVMe, interfeyslar, quvvat va sovitish tizimlarini tanlash va asoslash»</b> (6 soat). 20-amaliyotdagi quvvat va sovitish hisoblarini davom ettirib, variantingiz bo‘yicha to‘liq ish stansiyasi taklifnomasini (capstone shabloni bo‘yicha) tayyorlang. Narxlarni mahalliy do‘konlardan oling va <b>manba hamda sana</b> bilan keltiring.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Talaba-blogger: 1080p/1440p montaj va YouTube’ga AV1 eksport, byudjet 12 mln so‘m (namuna).",
+   "To‘y videostudiyasi: 4K ko‘p kamerali montaj (DaVinci Resolve), byudjet 30 mln so‘m (namuna).",
+   "3D vizualizatsiya studiyasi: Blender (GPU render) + interyer sahnalar, byudjet 45 mln so‘m (namuna).",
+   "Podkast va audio studiyasi: ko‘p trekli yozuv, past kechikish, shovqinsiz tizim, byudjet 15 mln so‘m (namuna).",
+   "Jonli efir (striming) studiyasi: OBS, 2 ta kamera, 1080p60 efir + yozuv, byudjet 20 mln so‘m (namuna).",
+   "O‘quv markazi: 10 ta bir xil montaj kompyuteri, 1080p, umumiy byudjet 120 mln so‘m (namuna) — narx/ball muvozanati.",
+   "Mobil montajchi: noutbuk yoki mini-PC + tashqi NVMe (Thunderbolt/USB4), byudjet 18 mln so‘m (namuna).",
+   "Animatsiya va motion-dizayn: After Effects/Fusion, katta RAM talabi, byudjet 28 mln so‘m (namuna).",
+   "Foto-studiya: RAW fotolarni ommaviy qayta ishlash, rang aniqligi yuqori monitor bilan, byudjet 16 mln so‘m (namuna).",
+   "Mahalliy TV kanal: 4K efir grafikasi va arxiv (NAS) bilan, byudjet 50 mln so‘m (namuna).",
+   "SI yordamida video: shovqin kamaytirish, upscaling, subtitr (NPU/GPU), byudjet 32 mln so‘m (namuna).",
+   "Qishloq maktabi media-to‘garagi: arzon, tejamkor va UPS bilan, elektr uzilishlari ko‘p, byudjet 9 mln so‘m (namuna)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Talablar tahlili va profil vaznlari to‘g‘ri aniqlangan</td><td>1</td></tr>
+    <tr><td>Barcha moslik tekshiruvlari bajarilgan (jadval yoki validator natijasi)</td><td>1</td></tr>
+    <tr><td>Quvvat byudjeti, blok, sovitish va UPS asoslangan</td><td>1</td></tr>
+    <tr><td>Narxlar manba va sana bilan, byudjet, ball / narx va TCO hisoblangan</td><td>1</td></tr>
+    <tr><td>Har bir komponent «talab → tanlov → dalil» bilan asoslangan; muqobil variant berilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Vazifadan boshlang</b>Profil va tor bo‘g‘iz byudjet qayerga ketishini aytadi.</div>
+    <div><b>Platforma birinchi</b>CPU soketi = plata soketi; RAM turi plata va CPU bilan mos; slotlar yetarli.</div>
+    <div><b>Gabaritlar</b>Plata formati, videokarta uzunligi, kuler balandligi, radiator — korpus bilan tekshiriladi.</div>
+    <div><b>Quvvat va issiqlik</b>Blok — (CPU + GPU + 60 W) × 1.3; kuler — haqiqiy quvvat va yozgi sharoit bo‘yicha.</div>
+    <div><b>Muvozanat va qiymat</b>Ball / narx va egalik narxi «eng qimmat»dan ko‘ra to‘g‘riroq qaror beradi.</div>
+    <div><b>Avtomatlashtirish</b>Moslik va byudjet tekshiruvini dastur bajarsa — xato inson e’tiboridan qochmaydi.</div>
+    <div><b>Asoslash</b>Talab → tanlov → dalil: har bir detal raqam bilan himoyalanadi.</div>
+    <div><b>Kurs yakuni</b>Arxitekturadan to real stansiyagacha: endi siz kompyuterni tushunasiz, o‘lchaysiz va loyihalaysiz.</div>
+  </div>
+</section>

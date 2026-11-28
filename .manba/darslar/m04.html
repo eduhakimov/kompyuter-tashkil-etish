@@ -1,0 +1,518 @@
+<!--meta
+{
+  "lead": "Evos’dagi lavash navbatini eslang: bitta oshpaz lavashni boshidan oxirigacha o‘zi yasasa, navbat cho‘ziladi. Uch kishi «xamir – to‘ldirish – o‘rash» bo‘lib ishlasa, har bir lavash baribir shuncha vaqtda tayyorlanadi, lekin <b>har bir necha soniyada</b> navbatdagi lavash chiqib turadi. Protsessor ham aynan shunday ishlaydi: buyruqlarni <b>konveyer</b>ga qo‘yadi, kuchlisi esa bir taktda bir nechta buyruqni parallel boshlaydi (<b>superskalyar</b>). Bu darsda 5 bosqichli konveyerni o‘z qo‘lingiz bilan «aylantirasiz», to‘qnashuv (hazard) va to‘xtalishlarni (stall) ko‘rasiz va unumdorlikni formulalar bilan hisoblaysiz.",
+  "goals": [
+    "konveyerli hisoblash prinsipini va ketma-ket bajarishdan farqini vaqt-diagramma orqali tushuntira olasiz",
+    "klassik 5 bosqichli konveyer (IF, ID, EX, MEM, WB) bosqichlarining vazifasini ayta olasiz",
+    "strukturaviy, ma’lumot va boshqaruv to‘qnashuvlarini (hazard) farqlab, forwarding va o‘tishni bashorat qilish ularni qanday kamaytirishini izohlay olasiz",
+    "superskalyar protsessor bir taktda bir nechta buyruqni qanday chiqarishini va ILP cheklovlarini tushuntira olasiz",
+    "konveyerli bajarish vaqti, tezlanish, CPI va IPC ni hisoblay olasiz",
+    "CPU vaqtining asosiy tenglamasi (buyruqlar soni × CPI × takt davri) bilan protsessorlarni taqqoslay olasiz"
+  ],
+  "z": "Bir taktda — bir nechta ish",
+  "pyto": "Muhandis, diqqat! Bugungi darsda ikkita boshqaruv paneli bor: <b>5 bosqichli konveyer</b> va <b>superskalyar chiqarish bloki</b>. Ularni «buzib» ko‘ring: forwarding’ni o‘chiring, o‘tishni bashoratsiz qoldiring — va taktlar soni qanday o‘sishini kuzating."
+}
+-->
+<div class="hook"><b class="q">Nega 5 GHz li protsessor sekundiga 5 milliarddan ko‘p buyruq bajara oladi?</b><p>Bir qarashda mantiq oddiy: 1 takt — 1 buyruq, 5 milliard takt — 5 milliard buyruq. Aslida esa zamonaviy yadro bir buyruqni bajarish uchun <b>o‘nlab takt</b> sarflaydi, shunga qaramay sekundiga 5 milliarddan <b>ko‘proq</b> buyruqni yakunlaydi. Sir ikkita g‘oyada: buyruqlarni zavod konveyeri kabi bosqichlarga bo‘lish va bir taktda bir nechta buyruqni parallel boshlash. Bugun ikkalasini ham ichidan ko‘ramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Konveyer (pipeline, конвейер)","d":"Buyruqni bajarishni ketma-ket bosqichlarga bo‘lib, har bir bosqichda boshqa buyruq bilan bir vaqtda ishlash usuli."},
+   {"t":"Bosqich (stage)","d":"Konveyerning bir qismi: masalan, IF — buyruqni olish, EX — bajarish. Har bir bosqich odatda 1 takt davom etadi."},
+   {"t":"Takt (clock cycle)","d":"Protsessor soat signalining bitta davri. 4 GHz da 1 takt = 0,25 ns."},
+   {"t":"CPI (Cycles Per Instruction)","d":"Bitta buyruqqa o‘rtacha nechta takt to‘g‘ri kelishi. Ideal konveyerda CPI → 1."},
+   {"t":"IPC (Instructions Per Cycle)","d":"Bir taktda o‘rtacha nechta buyruq yakunlanishi; IPC = 1 / CPI. Superskalyar protsessorda IPC 1 dan katta bo‘lishi mumkin."},
+   {"t":"To‘qnashuv (hazard, конфликт)","d":"Keyingi buyruqni navbatdagi taktda boshlashga xalal beradigan vaziyat: strukturaviy, ma’lumot yoki boshqaruv to‘qnashuvi."},
+   {"t":"To‘xtalish, «pufakcha» (stall, bubble)","d":"To‘qnashuv tufayli konveyerga qo‘yilgan bo‘sh takt — bu taktda foydali ish bajarilmaydi."},
+   {"t":"Forwarding (bypassing, обход)","d":"Natijani registrlar fayliga yozilishini kutmasdan, to‘g‘ridan-to‘g‘ri keyingi buyruqning EX bosqichiga uzatish."},
+   {"t":"O‘tishni bashorat qilish (branch prediction)","d":"Shartli o‘tish natijasini oldindan taxmin qilib, konveyerni to‘xtatmasdan buyruqlarni olishni davom ettirish."},
+   {"t":"Superskalyar (superscalar)","d":"Bir taktda bir nechta buyruqni chiqaradigan (issue) va parallel bajaradigan protsessor arxitekturasi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Konveyer prinsipi" data-sub="4.1-mavzu">
+  <h2>Konveyerli hisoblash tushunchasi va uning ishlash prinsipi</h2>
+  <p class="lead-p">3-ma’ruzada buyruq bajarilish siklini ko‘rdik: olish → dekodlash → bajarish → xotiraga murojaat → natijani yozish. Agar protsessor har bir buyruqni shu besh qadamdan to‘liq o‘tkazib, keyingisini faqat shundan keyin boshlasa, uning ko‘p bloklari ko‘p vaqt <b>bo‘sh turadi</b>: dekoder ishlayotganda ALU dam oladi, ALU ishlayotganda xotira bloki dam oladi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Konveyerli hisoblash (pipelining)</strong> — buyruqni bajarish jarayonini bir nechta mustaqil <b>bosqich</b>ga bo‘lib, har bir bosqichni alohida apparat blokida bajarish usuli. Natijada bir vaqtning o‘zida konveyerda bir nechta buyruq turadi — har biri o‘z bosqichida. Konveyer <b>bitta buyruqni tezlashtirmaydi</b>, balki <b>o‘tkazish qobiliyatini (throughput)</b>, ya’ni vaqt birligida yakunlanadigan buyruqlar sonini oshiradi.</p></div>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Konveyersiz (ketma-ket)</h4><p>Har bir buyruq 5 bosqichdan to‘liq o‘tadi, keyin navbatdagisi boshlanadi. 4 ta buyruq × 5 takt = <b>20 takt</b>. Har bir taktda faqat bitta blok band.</p></div>
+    <div class="card"><h4 style="margin-top:0">Konveyerli</h4><p>Birinchi buyruq 5 taktda chiqadi, keyin har taktda yana bittadan: 5 + (4 − 1) = <b>8 takt</b>. To‘lgan konveyerda barcha 5 blok bir vaqtda band.</p></div>
+  </div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 250" role="img" aria-label="Konveyersiz va konveyerli bajarishning vaqt diagrammasi">
+      <g font-family="Share Tech Mono, monospace" font-size="12">
+        <text x="10" y="22" fill="#9FC3D6">Konveyersiz: 4 buyruq = 20 takt</text>
+        <g fill="#22D3EE" fill-opacity=".22" stroke="#22D3EE">
+          <rect x="10" y="32" width="150" height="22" rx="4"/><rect x="160" y="58" width="150" height="22" rx="4"/><rect x="310" y="84" width="150" height="22" rx="4"/><rect x="460" y="110" width="150" height="22" rx="4"/>
+        </g>
+        <g fill="#E6F6FF"><text x="20" y="48">I1: IF ID EX MEM WB</text><text x="170" y="74">I2: IF ID EX MEM WB</text><text x="320" y="100">I3: IF ID EX MEM WB</text><text x="470" y="126">I4: IF ID EX MEM WB</text></g>
+        <text x="10" y="160" fill="#9FC3D6">Konveyerli: 4 buyruq = 8 takt</text>
+        <g fill="#FB923C" fill-opacity=".22" stroke="#FB923C">
+          <rect x="10" y="168" width="150" height="16" rx="3"/><rect x="40" y="186" width="150" height="16" rx="3"/><rect x="70" y="204" width="150" height="16" rx="3"/><rect x="100" y="222" width="150" height="16" rx="3"/>
+        </g>
+        <g fill="#E6F6FF" font-size="11"><text x="16" y="180">I1 IF ID EX MEM WB</text><text x="46" y="198">I2 IF ID EX MEM WB</text><text x="76" y="216">I3 IF ID EX MEM WB</text><text x="106" y="234">I4 IF ID EX MEM WB</text></g>
+        <line x1="250" y1="168" x2="250" y2="240" stroke="#34D399" stroke-dasharray="4 3"/>
+        <text x="262" y="210" fill="#34D399">8-takt: hammasi tayyor</text>
+        <text x="262" y="228" fill="#9FC3D6">(konveyersizda 20 takt)</text>
+      </g>
+    </svg>
+    <figcaption><b>4.1-rasm.</b> Bir xil 4 ta buyruq: ketma-ket bajarishda 20 takt, 5 bosqichli konveyerda 8 takt</figcaption>
+  </figure>
+
+  <h3>Asosiy formulalar</h3>
+  <p><i>k</i> bosqichli konveyer, <i>n</i> ta buyruq va bosqich davomiyligi <i>τ</i> bo‘lsin (to‘qnashuvlarsiz ideal holat):</p>
+  <div class="table-wrap"><div class="cap">4.1-jadval. Konveyerning ideal ko‘rsatkichlari</div>
+  <table><thead><tr><th>Ko‘rsatkich</th><th>Formula</th><th>Misol: k = 5, n = 100</th></tr></thead><tbody>
+    <tr><td>Konveyersiz vaqt</td><td><code>T₁ = n · k · τ</code></td><td>500 takt</td></tr>
+    <tr><td>Konveyerli vaqt</td><td><code>Tₖ = (k + n − 1) · τ</code></td><td>104 takt</td></tr>
+    <tr><td>Tezlanish (speedup)</td><td><code>S = T₁ / Tₖ = n·k / (k + n − 1)</code></td><td>≈ 4,81</td></tr>
+    <tr><td>Chegaraviy tezlanish</td><td><code>n → ∞ da S → k</code></td><td>5</td></tr>
+    <tr><td>Samaradorlik (efficiency)</td><td><code>E = S / k</code></td><td>≈ 0,96 (96%)</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Muhim nuance</span><p>Haqiqiy konveyerda bosqichlar orasiga <b>konveyer registrlari</b> (latch) qo‘yiladi va ular ham vaqt oladi. Shuning uchun bosqichlar sonini cheksiz oshirib bo‘lmaydi: har bir bosqich qisqargani sari registr kechikishining ulushi o‘sadi. Bundan tashqari, konveyer <b>eng sekin bosqich</b> tezligida ishlaydi — bosqichlar imkon qadar teng bo‘lishi kerak.</p></div>
+
+  <div class="w-py" data-title="Konveyer kalkulyatori" data-desc="n va k ni o‘zgartirib ko‘ring: n = 4 va n = 1 000 000 da tezlanish qanday farq qiladi?">
+  <script type="text/plain" class="kod">
+n = 100        # buyruqlar soni
+k = 5          # konveyer bosqichlari soni
+tau = 0.25     # bitta bosqich davomiyligi, ns (4 GHz)
+
+t1 = n * k * tau
+tk = (k + n - 1) * tau
+s = t1 / tk
+print(f"Konveyersiz : {t1:.2f} ns ({n * k} takt)")
+print(f"Konveyerli  : {tk:.2f} ns ({k + n - 1} takt)")
+print(f"Tezlanish   : {s:.2f} marta (chegara {k})")
+print(f"Samaradorlik: {s / k * 100:.1f} %")
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 4.1-mavzu"><script type="application/json">
+  [{"s":"Konveyer har bir alohida buyruqning bajarilish vaqtini (latency) qisqartiradi.","a":false,"e":"Bitta buyruq baribir barcha bosqichlardan o‘tadi; hatto konveyer registrlari hisobiga biroz sekinlashishi ham mumkin. Konveyer o‘tkazish qobiliyatini oshiradi."},
+   {"s":"Ideal k bosqichli konveyerning tezlanishi buyruqlar ko‘payganda k ga intiladi.","a":true,"e":"S = n·k/(k+n−1); n katta bo‘lsa, maxraj ≈ n, S ≈ k."},
+   {"s":"Konveyer eng tez bosqich tezligida ishlaydi.","a":false,"e":"Aksincha — takt davri eng sekin bosqichga moslashtiriladi."},
+   {"s":"5 bosqichli konveyerda 10 ta buyruq ideal holda 14 taktda bajariladi.","a":true,"e":"k + n − 1 = 5 + 10 − 1 = 14."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Konveyer bosqichlari" data-sub="4.2-mavzu">
+  <h2>Protsessor konveyerining asosiy bosqichlari</h2>
+  <p class="lead-p">Darsliklarda eng ko‘p o‘rganiladigan model — RISC protsessorlarning (MIPS, RISC-V) <b>klassik 5 bosqichli konveyeri</b>. Zamonaviy x86 va ARM yadrolarida bosqichlar ko‘proq, lekin mantiq aynan shu.</p>
+  <div class="table-wrap"><div class="cap">4.2-jadval. Klassik 5 bosqichli konveyer</div>
+  <table><thead><tr><th>Bosqich</th><th>Nomi</th><th>Nima qiladi</th><th>Qaysi blok</th></tr></thead><tbody>
+    <tr><td><b>IF</b></td><td>Instruction Fetch — olish</td><td>PC manzilidan buyruqni o‘qiydi, PC ni keyingi buyruqqa suradi</td><td>Buyruqlar keshi (L1i), PC</td></tr>
+    <tr><td><b>ID</b></td><td>Instruction Decode — dekodlash</td><td>Buyruq turini aniqlaydi, manba registrlarini o‘qiydi</td><td>Dekoder, registrlar fayli</td></tr>
+    <tr><td><b>EX</b></td><td>Execute — bajarish</td><td>Arifmetik-mantiqiy amal yoki manzilni hisoblaydi</td><td>ALU</td></tr>
+    <tr><td><b>MEM</b></td><td>Memory access — xotira</td><td>LOAD/STORE uchun ma’lumotlar xotirasiga murojaat</td><td>Ma’lumotlar keshi (L1d)</td></tr>
+    <tr><td><b>WB</b></td><td>Write Back — qayta yozish</td><td>Natijani registrlar fayliga yozadi</td><td>Registrlar fayli</td></tr>
+  </tbody></table></div>
+
+  <h3>To‘qnashuvlar (hazards): konveyer nega to‘xtaydi?</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">S</div><h4>Strukturaviy</h4><p>Ikki buyruq bir taktda bitta blokka murojaat qiladi. Masalan, xotira bitta bo‘lsa, IF va MEM to‘qnashadi. Yechim: alohida L1i va L1d keshlar (Garvard g‘oyasi).</p></div>
+    <div class="feature"><div class="ic">D</div><h4>Ma’lumot (RAW)</h4><p>Buyruq oldingi buyruqning hali yozilmagan natijasini o‘qimoqchi: <code>ADD R1,…</code> → <code>SUB …,R1,…</code>. Yechim: forwarding, kerak bo‘lsa — to‘xtalish.</p></div>
+    <div class="feature"><div class="ic">C</div><h4>Boshqaruv</h4><p>Shartli o‘tish (<code>BEQ</code>) natijasi EX da ma’lum bo‘ladi, lekin keyingi buyruqlar allaqachon olinmoqda. Yechim: o‘tishni bashorat qilish.</p></div>
+  </div>
+
+  <div class="callout tip"><span class="ct">Forwarding qanday ishlaydi?</span><p><code>ADD R1,R2,R3</code> natijasi EX bosqichining oxirida tayyor, lekin registrga faqat WB da yoziladi. Forwarding sxemasi ALU chiqishidan keyingi buyruqning ALU kirishiga <b>qisqa yo‘l</b> ochadi — kutish yo‘qoladi. Faqat bitta holatda baribir 1 takt kutiladi: <b>LOAD dan keyin darhol uning natijasidan foydalanish</b> (load-use), chunki ma’lumot faqat MEM oxirida keladi.</p></div>
+
+  <h3>Laboratoriya: 5 bosqichli konveyer simulyatori</h3>
+  <p>Dasturni tanlang, keyin <b>Qadam</b> yoki <b>Ijro</b> tugmasini bosing. Har bir qatorda buyruq, har bir ustunda takt. To‘q sariq katakchalar — to‘xtalish (pufakcha). Forwarding va o‘tishni bashorat qilishni yoqib-o‘chirib, umumiy taktlar soni va CPI qanday o‘zgarishini kuzating.</p>
+
+  <div class="card" id="m04-pipe">
+    <style>
+      #m04-pipe .m04-ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
+      #m04-pipe select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:5px 8px;font:inherit}
+      #m04-pipe label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+      #m04-pipe .m04-stages{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+      #m04-pipe .m04-st{border:1px solid var(--line-2);border-radius:10px;padding:6px;text-align:center;font-family:var(--f-mono);min-height:58px;background:rgba(var(--accent-rgb),.04)}
+      #m04-pipe .m04-st b{display:block;color:var(--accent);font-size:.85rem}
+      #m04-pipe .m04-st span{font-size:.8rem}
+      #m04-pipe .m04-st.on{background:rgba(var(--accent-rgb),.16);box-shadow:0 0 12px rgba(var(--accent-rgb),.35)}
+      #m04-pipe .m04-st.bub{background:rgba(251,146,60,.16);border-color:#FB923C}
+      #m04-pipe .m04-gw{overflow-x:auto}
+      #m04-pipe table{border-collapse:collapse;font-family:var(--f-mono);font-size:.78rem;min-width:100%}
+      #m04-pipe td,#m04-pipe th{border:1px solid var(--line);padding:3px 5px;text-align:center;white-space:nowrap}
+      #m04-pipe td.ins{text-align:left;color:var(--text)}
+      #m04-pipe td.IF{background:rgba(96,165,250,.22)}#m04-pipe td.ID{background:rgba(167,139,250,.22)}#m04-pipe td.EX{background:rgba(34,211,238,.25)}#m04-pipe td.MEM{background:rgba(52,211,153,.22)}#m04-pipe td.WB{background:rgba(251,191,36,.22)}
+      #m04-pipe td.st{background:rgba(251,146,60,.35);color:#FB923C}
+      #m04-pipe td.fut{opacity:.12}
+      #m04-pipe th.cur{background:rgba(var(--accent-rgb),.35)}
+      #m04-pipe .m04-sum{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+      #m04-pipe .m04-sum div{padding:6px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono)}
+      #m04-pipe .m04-msg{margin-top:8px;color:var(--text-2);font-size:.95rem;min-height:1.4em}
+    </style>
+    <h4 style="margin-top:0">:ik-sozlama: KONVEYER-5 · boshqaruv paneli</h4>
+    <div class="m04-ctl">
+      <span>Dastur:</span><select class="m04-prog" aria-label="Dastur">
+        <option value="0">A — mustaqil buyruqlar</option>
+        <option value="1" selected>B — ma’lumot bog‘liqligi (RAW)</option>
+        <option value="2">C — yuklash-foydalanish (load-use)</option>
+        <option value="3">D — shartli o‘tish (BEQ)</option>
+      </select>
+      <label><input type="checkbox" class="m04-fw"> Forwarding</label>
+      <label><input type="checkbox" class="m04-bp"> O‘tish bashorati to‘g‘ri</label>
+    </div>
+    <div class="m04-stages"></div>
+    <div class="m04-gw"><table class="m04-grid"></table></div>
+    <div class="m04-sum"></div>
+    <div class="m04-msg"></div>
+    <div class="row" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn sm primary m04-step" type="button">Qadam ▶</button>
+      <button class="btn sm m04-play" type="button">Ijro ▶▶</button>
+      <button class="btn sm m04-all" type="button">Oxirigacha</button>
+      <button class="btn sm m04-reset" type="button">Boshidan</button>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-pipe'); if(!w) return;
+    var P=[
+      [{t:'ADD R1,R2,R3',d:'R1',s:['R2','R3'],k:'alu'},{t:'SUB R4,R5,R6',d:'R4',s:['R5','R6'],k:'alu'},{t:'AND R7,R8,R9',d:'R7',s:['R8','R9'],k:'alu'},{t:'OR R10,R11,R12',d:'R10',s:['R11','R12'],k:'alu'},{t:'ADD R13,R14,R15',d:'R13',s:['R14','R15'],k:'alu'}],
+      [{t:'ADD R1,R2,R3',d:'R1',s:['R2','R3'],k:'alu'},{t:'SUB R4,R1,R5',d:'R4',s:['R1','R5'],k:'alu'},{t:'AND R6,R1,R7',d:'R6',s:['R1','R7'],k:'alu'},{t:'OR R8,R4,R6',d:'R8',s:['R4','R6'],k:'alu'},{t:'ADD R9,R8,R1',d:'R9',s:['R8','R1'],k:'alu'}],
+      [{t:'LW R1,0(R2)',d:'R1',s:['R2'],k:'load'},{t:'ADD R3,R1,R4',d:'R3',s:['R1','R4'],k:'alu'},{t:'SW R3,4(R2)',d:null,s:['R3','R2'],k:'store'},{t:'LW R5,8(R2)',d:'R5',s:['R2'],k:'load'},{t:'SUB R6,R5,R3',d:'R6',s:['R5','R3'],k:'alu'}],
+      [{t:'ADD R1,R2,R3',d:'R1',s:['R2','R3'],k:'alu'},{t:'BEQ R4,R0,L1',d:null,s:['R4','R0'],k:'br'},{t:'L1: SUB R5,R6,R7',d:'R5',s:['R6','R7'],k:'alu'},{t:'AND R8,R5,R9',d:'R8',s:['R5','R9'],k:'alu'},{t:'OR R10,R11,R12',d:'R10',s:['R11','R12'],k:'alu'}]
+    ];
+    var NAMES=['IF','ID','EX','MEM','WB'];
+    var sel=w.querySelector('.m04-prog'), fw=w.querySelector('.m04-fw'), bp=w.querySelector('.m04-bp');
+    var grid=w.querySelector('.m04-grid'), sum=w.querySelector('.m04-sum'), msg=w.querySelector('.m04-msg'), stg=w.querySelector('.m04-stages');
+    var sched=[], total=0, cur=0, timer=null;
+    function compute(){
+      var pr=P[+sel.value], F=fw.checked, B=bp.checked, r=[], reason=[];
+      for(var i=0;i<pr.length;i++){
+        var p=r[i-1], o={};
+        o.IF= i===0?1:p.ID;
+        if(i>0 && pr[i-1].k==='br' && !B){ o.IF=Math.max(o.IF,p.EX+1); reason[i]='o‘tish natijasi EX da ma’lum bo‘lguncha kutildi'; }
+        o.ID= i===0?o.IF+1:Math.max(o.IF+1,p.EX);
+        var ex=Math.max(o.ID+1, i===0?0:p.EX+1), why='';
+        pr[i].s.forEach(function(s){
+          for(var j=i-1;j>=0;j--){ if(pr[j].d===s){
+            var need = F ? (pr[j].k==='load'? r[j].MEM+1 : r[j].EX+1) : r[j].WB+1;
+            if(need>ex){ ex=need; why = s+' registri '+pr[j].t.split(' ')[0]+' natijasini kutdi'+(F&&pr[j].k==='load'?' (load-use: forwarding ham yordam bermaydi)':''); }
+            break; } }
+        });
+        if(why) reason[i]=why;
+        o.EX=ex; o.MEM=ex+1; o.WB=ex+2; r.push(o);
+      }
+      sched=r; total=r[r.length-1].WB; return reason;
+    }
+    function cellOf(o,c){
+      if(c===o.IF) return 'IF'; if(c>o.IF && c<o.ID) return 'st';
+      if(c===o.ID) return 'ID'; if(c>o.ID && c<o.EX) return 'st';
+      if(c===o.EX) return 'EX'; if(c===o.MEM) return 'MEM'; if(c===o.WB) return 'WB'; return '';
+    }
+    var reasons=[];
+    function draw(){
+      var pr=P[+sel.value], h='<tr><th>Buyruq</th>';
+      for(var c=1;c<=total;c++) h+='<th'+(c===cur?' class="cur"':'')+'>'+c+'</th>';
+      h+='</tr>';
+      pr.forEach(function(ins,i){
+        h+='<tr><td class="ins">'+ins.t+'</td>';
+        for(var c=1;c<=total;c++){ var k=cellOf(sched[i],c); var t=k==='st'?'—':k; h+='<td class="'+k+(c>cur?' fut':'')+'">'+t+'</td>'; }
+        h+='</tr>';
+      });
+      grid.innerHTML=h;
+      var sh='';
+      NAMES.forEach(function(n){
+        var who='', bub=false;
+        pr.forEach(function(ins,i){ var k=cellOf(sched[i],cur); if(k===n) who=ins.t; if(k==='st' && ((n==='IF'&&cur<sched[i].ID)||(n==='ID'&&cur>sched[i].ID&&cur<sched[i].EX))) { who=ins.t+' (kutmoqda)'; bub=true; } });
+        sh+='<div class="m04-st'+(who?(bub?' bub':' on'):'')+'"><b>'+n+'</b><span>'+(who||'·')+'</span></div>';
+      });
+      stg.innerHTML=cur?sh:NAMES.map(function(n){return '<div class="m04-st"><b>'+n+'</b><span>·</span></div>';}).join('');
+      var stalls=0; sched.forEach(function(o){ stalls+=(o.EX-o.ID-1)+(o.ID-o.IF-1); });
+      var n=pr.length, ideal=n+4;
+      sum.innerHTML='<div>Takt: '+cur+' / '+total+'</div><div>Ideal: '+ideal+' takt</div><div>Pufakchalar: '+(total-ideal)+'</div><div>CPI (to‘ldirish bilan) = '+(total/n).toFixed(2)+'</div>';
+      var m=''; for(var i=0;i<n;i++){ var o=sched[i]; if(reasons[i] && cur>=o.ID && cur<=o.EX){ m=pr[i].t+': '+reasons[i]+'.'; } }
+      if(cur>=total) m = total===ideal ? '✓ To‘qnashuvlarsiz: '+n+' buyruq '+total+' taktda (k + n − 1).' : 'Yakunlandi: '+(total-ideal)+' ta qo‘shimcha takt yo‘qotildi. Forwarding yoki bashoratni yoqib ko‘ring.';
+      msg.textContent=m;
+    }
+    function reset(){ stop(); reasons=compute(); cur=0; draw(); }
+    function step(){ if(cur<total){ cur++; draw(); } else stop(); }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.m04-play').textContent='Ijro ▶▶'; } }
+    w.querySelector('.m04-step').addEventListener('click',function(){ stop(); step(); });
+    w.querySelector('.m04-all').addEventListener('click',function(){ stop(); cur=total; draw(); });
+    w.querySelector('.m04-reset').addEventListener('click',reset);
+    w.querySelector('.m04-play').addEventListener('click',function(){ if(timer){ stop(); return; } if(cur>=total) cur=0; this.textContent='Pauza'; timer=setInterval(step,650); });
+    [sel,fw,bp].forEach(function(e){ e.addEventListener('change',reset); });
+    reset();
+  })();
+  </script>
+
+  <div class="w-trials" data-title="Simulyatorda sinang: avval bashorat"><script type="application/json">
+  [{"t":"RAW bog‘liqlik forwarding’siz","task":"<p>B dasturini tanlang, Forwarding o‘chirilgan bo‘lsin. «Oxirigacha» ni bosing.</p>","predict":{"q":"Ideal 9 taktga nisbatan nechta pufakcha paydo bo‘ladi?","o":["0","2","4","6"],"a":3},"result":"15 takt — 6 ta pufakcha","why":"SUB R1 ni kutadi (2 takt), OR — R4 va R6 ni (2 takt), oxirgi ADD — R8 ni (2 takt). Forwarding’siz qiymat faqat WB da registrga yoziladi, bog‘liq buyruq shu vaqtgacha ID da kutib turadi.","more":"Endi Forwarding’ni yoqing — pufakchalar yo‘qoladi: 9 takt."},
+   {"t":"Load-use to‘qnashuvi","task":"<p>C dasturini tanlang va Forwarding’ni <b>yoqing</b>.</p>","predict":{"q":"Pufakchalar to‘liq yo‘qoladimi?","o":["Ha, 0 ta","Yo‘q, LW dan keyin 1 tadan qoladi","Yo‘q, hech narsa o‘zgarmaydi","Konveyer butunlay to‘xtaydi"],"a":1},"result":"Har bir LW dan keyingi dependent buyruq oldida 1 ta pufakcha qoladi","why":"LW natijasi MEM bosqichining oxirida keladi, ADD esa uni EX boshida talab qiladi — vaqtni orqaga qaytarib bo‘lmaydi.","more":"Kompilyatorlar bu muammoni buyruqlar tartibini o‘zgartirib (instruction scheduling) yumshatadi: LW va undan foydalanish orasiga mustaqil buyruq qo‘yadi."},
+   {"t":"O‘tish bashorati","task":"<p>D dasturini tanlang. Avval bashoratsiz, keyin «O‘tish bashorati to‘g‘ri» bilan sinang.</p>","predict":{"q":"Noto‘g‘ri bashorat necha takt yo‘qotadi (bu modelda)?","o":["1","2","5","0"],"a":1},"result":"2 takt","why":"BEQ natijasi EX bosqichida aniqlanadi; shu vaqtgacha olingan buyruqlar bekor qilinadi. Chuqurroq konveyerda bu jarima 15–20 taktgacha yetadi.","more":"Shuning uchun zamonaviy protsessorlarda o‘tish bashoratchisi (branch predictor) — eng murakkab bloklardan biri."}]
+  </script></div>
+
+  <div class="callout note"><span class="ct">Haqiqiy protsessorlarda</span><p>Klassik 5 bosqich — o‘quv modeli. Zamonaviy x86 va ARM yadrolarining konveyeri ancha uzun (o‘nlab bosqich), x86 buyruqlari ichkarida soddaroq <b>mikrooperatsiyalar</b>ga (µop) bo‘linadi. Pentium 4 (Prescott) 31 bosqichli konveyeri bilan tarixda qolgan: chastota yuqori edi, lekin noto‘g‘ri bashorat juda qimmatga tushardi.</p></div>
+</section>
+
+<section class="sec" data-toc="Superskalyar arxitektura" data-sub="4.3-mavzu">
+  <h2>Superskalyar arxitektura va bir nechta buyruqlarni parallel bajarish</h2>
+  <p class="lead-p">Ideal konveyer bir taktda bittadan buyruqni yakunlaydi (IPC = 1). Undan ham tezroq ishlash uchun konveyerni <b>kengaytirish</b> kerak: bir taktda 2, 4, 6 va undan ko‘p buyruqni olish, dekodlash va bajarishga chiqarish. Bunday protsessor <b>superskalyar</b> deyiladi.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Superskalyar protsessor</strong> — bir nechta bajaruvchi blokka (ALU, FPU, LOAD/STORE bloklari) ega bo‘lgan va bir taktda bir nechta <b>mustaqil</b> buyruqni dinamik ravishda (apparat o‘zi aniqlab) bajarishga chiqaradigan protsessor. Bir taktda chiqariladigan buyruqlar soni <b>kenglik</b> (issue width) deyiladi.</p></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 210" role="img" aria-label="Superskalyar yadro sxemasi">
+      <g font-family="Share Tech Mono, monospace" font-size="12" text-anchor="middle">
+        <rect x="10" y="80" width="90" height="50" rx="8" fill="#60A5FA" fill-opacity=".18" stroke="#60A5FA"/><text x="55" y="102" fill="#E6F6FF">Olish</text><text x="55" y="118" fill="#9FC3D6">4 ta/takt</text>
+        <rect x="120" y="80" width="90" height="50" rx="8" fill="#A78BFA" fill-opacity=".18" stroke="#A78BFA"/><text x="165" y="102" fill="#E6F6FF">Dekoder</text><text x="165" y="118" fill="#9FC3D6">→ µop</text>
+        <rect x="230" y="70" width="120" height="70" rx="8" fill="#22D3EE" fill-opacity=".15" stroke="#22D3EE"/><text x="290" y="96" fill="#E6F6FF">Qayta nomlash</text><text x="290" y="112" fill="#E6F6FF">+ navbat</text><text x="290" y="128" fill="#9FC3D6">(scheduler)</text>
+        <g fill="#34D399" fill-opacity=".18" stroke="#34D399">
+          <rect x="390" y="10" width="110" height="34" rx="6"/><rect x="390" y="52" width="110" height="34" rx="6"/><rect x="390" y="94" width="110" height="34" rx="6"/><rect x="390" y="136" width="110" height="34" rx="6"/>
+        </g>
+        <text x="445" y="32" fill="#E6F6FF">ALU 1</text><text x="445" y="74" fill="#E6F6FF">ALU 2</text><text x="445" y="116" fill="#E6F6FF">FPU / SIMD</text><text x="445" y="158" fill="#E6F6FF">LOAD/STORE</text>
+        <rect x="540" y="70" width="130" height="70" rx="8" fill="#FBBF24" fill-opacity=".15" stroke="#FBBF24"/><text x="605" y="98" fill="#E6F6FF">Qayta tartiblash</text><text x="605" y="114" fill="#E6F6FF">buferi (ROB)</text><text x="605" y="130" fill="#9FC3D6">tartib bilan yakun</text>
+        <g stroke="#9FC3D6" fill="none"><path d="M100 105h20M210 105h20M350 105h20"/><path d="M370 105V27h20M370 69h20M370 111h20M370 105v48h20"/><path d="M500 27h20v78h20M500 69h20M500 111h20M500 153h20v-48"/></g>
+        <text x="340" y="200" fill="#9FC3D6">Buyruqlar tartibsiz (out-of-order) bajariladi, lekin dastur tartibida yakunlanadi</text>
+      </g>
+    </svg>
+    <figcaption><b>4.2-rasm.</b> Soddalashtirilgan 4 kenglikdagi superskalyar yadro: kirish — tartib bilan, bajarish — parallel, yakunlash — yana tartib bilan</figcaption>
+  </figure>
+
+  <h3>Buyruqlar darajasidagi parallellik (ILP) va uning chegaralari</h3>
+  <p>Superskalyarlik faqat dasturda <b>bir-biriga bog‘liq bo‘lmagan</b> buyruqlar bo‘lganda foyda beradi. <code>a = b + c</code> va <code>d = e * f</code> parallel bajarila oladi, <code>a = b + c</code> va <code>d = a * 2</code> esa yo‘q. Dasturdagi bunday parallellik <b>ILP (Instruction-Level Parallelism)</b> deyiladi. Uni maksimal ishlatish uchun protsessorlar quyidagi texnikalardan foydalanadi:</p>
+  <ul>
+    <li><b>Navbatdan tashqari bajarish (out-of-order execution)</b> — operandlari tayyor bo‘lgan keyingi buyruq oldingi «tiqilib qolgan» buyruqni kutmaydi.</li>
+    <li><b>Registrlarni qayta nomlash (register renaming)</b> — faqat nom bir xilligidan kelib chiqadigan soxta bog‘liqliklarni (WAR, WAW) yo‘qotadi.</li>
+    <li><b>Spekulyativ bajarish</b> — bashorat qilingan yo‘ldagi buyruqlarni oldindan bajaradi, bashorat xato bo‘lsa natijalarni bekor qiladi.</li>
+    <li><b>Qayta tartiblash buferi (ROB)</b> — buyruqlar natijasini dastur tartibida «rasmiylashtiradi», shuning uchun dastur hech qachon tartibsizlikni sezmaydi.</li>
+  </ul>
+  <div class="callout info"><span class="ct">Superskalyar va VLIW</span><p>Superskalyar protsessorda parallel buyruqlarni <b>apparat</b> o‘zi topadi. VLIW (Very Long Instruction Word) arxitekturasida esa bu ishni <b>kompilyator</b> qiladi va bir nechta amalni bitta «uzun buyruq»ga joylaydi. VLIW g‘oyasi signal protsessorlarida (DSP) keng qo‘llanadi.</p></div>
+
+  <h3>Laboratoriya: superskalyar chiqarish (issue) bloki</h3>
+  <p>Quyida 8 ta buyruqdan iborat dastur. LOAD 2 takt, MUL 3 takt, qolganlari 1 takt davom etadi. Kenglikni (1, 2, 4) va rejimni tanlang: <b>tartib bilan</b> (in-order) rejimda navbatdagi buyruq tayyor bo‘lmasa, undan keyingilar ham kutadi; <b>tartibsiz</b> (out-of-order) rejimda tayyor buyruqlar oldinga o‘tib ketadi.</p>
+
+  <div class="card" id="m04-ss">
+    <style>
+      #m04-ss .m04s-ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
+      #m04-ss select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:5px 8px;font:inherit}
+      #m04-ss .m04s-g{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:12px}
+      @media (max-width:700px){#m04-ss .m04s-g{grid-template-columns:1fr}}
+      #m04-ss ol{margin:0;padding-left:1.6em;font-family:var(--f-mono);font-size:.85rem}
+      #m04-ss ol li{padding:2px 4px;border-radius:6px}
+      #m04-ss table{border-collapse:collapse;width:100%;font-family:var(--f-mono);font-size:.82rem}
+      #m04-ss td,#m04-ss th{border:1px solid var(--line);padding:4px 6px;text-align:left}
+      #m04-ss .slot{display:inline-block;padding:1px 7px;margin:1px 3px 1px 0;border-radius:6px;background:rgba(var(--accent-rgb),.18);border:1px solid rgba(var(--accent-rgb),.5)}
+      #m04-ss .ooo{background:rgba(251,146,60,.2);border-color:#FB923C}
+      #m04-ss .m04s-res{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+      #m04-ss .m04s-res div{padding:6px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono)}
+    </style>
+    <h4 style="margin-top:0">:ik-raketa: ISSUE-UNIT · superskalyar chiqarish</h4>
+    <div class="m04s-ctl">
+      <span>Dastur:</span><select class="m04s-p" aria-label="Dastur"><option value="0">Video filtr (aralash)</option><option value="1">Mustaqil amallar</option><option value="2">Bog‘liq zanjir</option></select>
+      <span>Kenglik:</span><select class="m04s-w" aria-label="Kenglik"><option>1</option><option selected>2</option><option>4</option></select>
+      <span>Rejim:</span><select class="m04s-m" aria-label="Rejim"><option value="in">tartib bilan (in-order)</option><option value="ooo">tartibsiz (out-of-order)</option></select>
+    </div>
+    <div class="m04s-g"><div><b>Dastur</b><ol class="m04s-list"></ol></div><div><b>Chiqarish jadvali</b><table class="m04s-t"></table></div></div>
+    <div class="m04s-res"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-ss'); if(!w) return;
+    var PR=[
+      [['LOAD r1 ← [a]',[],2],['LOAD r2 ← [b]',[],2],['MUL r3 ← r1·k',[0],3],['ADD r4 ← r2+c',[1],1],['ADD r5 ← r3+r4',[2,3],1],['LOAD r6 ← [d]',[],2],['SUB r7 ← r6−1',[5],1],['ADD r8 ← r5+r7',[4,6],1]],
+      [['ADD r1 ← a+b',[],1],['SUB r2 ← c−d',[],1],['MUL r3 ← e·f',[],3],['ADD r4 ← g+h',[],1],['AND r5 ← i&j',[],1],['OR r6 ← k|l',[],1],['ADD r7 ← m+n',[],1],['SUB r8 ← o−p',[],1]],
+      [['LOAD r1 ← [a]',[],2],['ADD r2 ← r1+1',[0],1],['MUL r3 ← r2·2',[1],3],['ADD r4 ← r3+5',[2],1],['SUB r5 ← r4−1',[3],1],['ADD r6 ← r5+r5',[4],1],['MUL r7 ← r6·3',[5],3],['ADD r8 ← r7+1',[6],1]]
+    ];
+    var ps=w.querySelector('.m04s-p'), ws=w.querySelector('.m04s-w'), ms=w.querySelector('.m04s-m');
+    function run(){
+      var pr=PR[+ps.value], W=+ws.value, ooo=ms.value==='ooo', n=pr.length, issue=[], done=[], c=0, rows=[];
+      var lst=''; pr.forEach(function(x,i){ lst+='<li>'+x[0]+(x[1].length?' <span style="color:var(--muted)">← '+x[1].map(function(d){return d+1;}).join(', ')+'</span>':'')+'</li>'; });
+      w.querySelector('.m04s-list').innerHTML=lst;
+      var left=n;
+      while(left>0 && c<80){
+        c++; var got=[];
+        for(var i=0;i<n && got.length<W;i++){
+          if(issue[i]) continue;
+          var ready=pr[i][1].every(function(d){ return issue[d] && done[d]<=c; });
+          if(ready){ issue[i]=c; done[i]=c+pr[i][2]; got.push(i); left--; }
+          else if(!ooo) break;
+        }
+        rows.push(got);
+      }
+      var finish=0; for(var i=0;i<n;i++) finish=Math.max(finish,done[i]-1);
+      var h='<tr><th>Takt</th><th>Chiqarilgan buyruqlar</th></tr>';
+      rows.forEach(function(g,k){
+        var order=true;
+        h+='<tr><td>'+(k+1)+'</td><td>'+(g.length?g.map(function(i){ var before=false; for(var j=0;j<i;j++){ if(issue[j]>k+1) before=true; } return '<span class="slot'+(before?' ooo':'')+'">'+(i+1)+': '+pr[i][0].split(' ')[0]+'</span>'; }).join(''):'<span style="color:var(--muted)">— kutish —</span>')+'</td></tr>';
+      });
+      w.querySelector('.m04s-t').innerHTML=h;
+      var ipc=n/finish;
+      w.querySelector('.m04s-res').innerHTML='<div>Oxirgi natija: '+finish+'-takt</div><div>IPC = '+n+' / '+finish+' = '+ipc.toFixed(2)+'</div><div>Nazariy maksimum IPC = '+W+'</div>'+(ooo?'<div style="color:#FB923C">to‘q sariq — oldinga o‘tib ketgan buyruq</div>':'');
+    }
+    [ps,ws,ms].forEach(function(e){ e.addEventListener('change',run); }); run();
+  })();
+  </script>
+  <div class="w-quiz" data-title="Simulyator bo‘yicha savollar"><script type="application/json">
+  [{"q":"«Bog‘liq zanjir» dasturida kenglikni 1 dan 4 ga oshirsangiz, IPC qanday o‘zgaradi?","o":["Deyarli o‘zgarmaydi","4 marta oshadi","2 marta oshadi","Kamayadi"],"a":0,"e":"Har bir buyruq oldingisining natijasini kutadi — parallel bajarish uchun mustaqil buyruq yo‘q. ILP past bo‘lsa, kenglik yordam bermaydi."},
+   {"q":"«Mustaqil amallar» dasturida qaysi omil IPC ni cheklaydi?","o":["Asosan chiqarish kengligi","Ma’lumot bog‘liqligi","O‘tish bashorati","Kesh hajmi"],"a":0,"e":"Bog‘liqlik yo‘q, shuning uchun har taktda kenglik qancha bo‘lsa, shuncha buyruq chiqadi."},
+   {"q":"«Video filtr» dasturida out-of-order rejim nima uchun foydali?","o":["Tayyor LOAD r6 kabi buyruqlar MUL ni kutib turmaydi","Buyruqlar soni kamayadi","Takt chastotasi oshadi","Kesh missi yo‘qoladi"],"a":0,"e":"Out-of-order bog‘liq buyruq kutayotganda keyingi mustaqil buyruqlarni oldinga o‘tkazib, bajaruvchi bloklarni band qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Unumdorlikka ta’siri" data-sub="4.4-mavzu">
+  <h2>Konveyerli va superskalyar hisoblashning protsessor unumdorligiga ta’siri</h2>
+  <p class="lead-p">Protsessor unumdorligini taqqoslashda chastotaning o‘zi yetarli emas. Uchta omilni birga ko‘rish kerak — bu <b>CPU vaqtining asosiy tenglamasi</b> (Hennessy–Patterson’ning «temir qonuni»).</p>
+  <div class="callout def"><span class="ct">Formula</span><p><code>CPU vaqti = IC × CPI × T = IC × CPI / f</code><br>Bu yerda <b>IC</b> — bajariladigan buyruqlar soni (instruction count), <b>CPI</b> — bitta buyruqqa o‘rtacha taktlar, <b>T</b> — takt davri, <b>f</b> — takt chastotasi. Konveyer va superskalyarlik <b>CPI ni kamaytiradi</b> (IPC ni oshiradi), chuqur konveyer esa <b>f ni oshirishga</b> imkon beradi.</p></div>
+
+  <div class="table-wrap"><div class="cap">4.3-jadval. Qaysi texnika qaysi omilga ta’sir qiladi</div>
+  <table><thead><tr><th>Texnika</th><th>Ta’siri</th><th>Narxi / xavfi</th></tr></thead><tbody>
+    <tr><td>Konveyer (5 bosqich)</td><td>CPI ≈ 1 ga yaqinlashadi</td><td>To‘qnashuvlar, qo‘shimcha registrlar</td></tr>
+    <tr><td>Chuqur konveyer (15+ bosqich)</td><td>Chastotani oshirish mumkin</td><td>Noto‘g‘ri bashorat jarimasi katta</td></tr>
+    <tr><td>Forwarding</td><td>RAW to‘xtalishlari kamayadi</td><td>Qo‘shimcha multipleksorlar</td></tr>
+    <tr><td>O‘tishni bashorat qilish</td><td>Boshqaruv to‘xtalishlari kamayadi</td><td>Katta jadvallar, energiya</td></tr>
+    <tr><td>Superskalyar (kenglik W)</td><td>IPC W gacha o‘sishi mumkin</td><td>Murakkab scheduler, ILP chegarasi</td></tr>
+    <tr><td>Out-of-order + renaming</td><td>Bog‘liqlik kutishlarini yashiradi</td><td>Katta maydon va quvvat sarfi</td></tr>
+  </tbody></table></div>
+
+  <h3>Noto‘g‘ri bashorat qancha turadi?</h3>
+  <p>Oddiy model: <code>CPI = CPI₀ + (o‘tishlar ulushi) × (xato bashorat ulushi) × (jarima)</code>. Masalan, buyruqlarning 20% i o‘tish, bashorat 95% to‘g‘ri, jarima 15 takt bo‘lsa: CPI = 1 + 0,2 × 0,05 × 15 = <b>1,15</b> — unumdorlik 13% ga pasayadi. Bashorat 90% ga tushsa, CPI = 1,30. Kodni ishga tushirib, parametrlar bilan o‘ynang.</p>
+  <div class="w-py" data-title="Bashorat aniqligi va CPI" data-desc="acc ni 0.80, 0.95, 0.99 qilib ko‘ring. jarima ni 5 (qisqa konveyer) va 20 (uzun konveyer) qilib solishtiring.">
+  <script type="text/plain" class="kod">
+cpi0 = 1.0      # ideal konveyer
+br = 0.20       # buyruqlarning qancha qismi shartli o'tish
+acc = 0.95      # bashorat aniqligi
+jarima = 15     # noto'g'ri bashoratda yo'qotiladigan taktlar
+
+cpi = cpi0 + br * (1 - acc) * jarima
+f = 4.5e9       # 4.5 GHz
+ips = f / cpi   # sekundiga buyruqlar
+print(f"CPI = {cpi:.3f}")
+print(f"IPC = {1 / cpi:.3f}")
+print(f"Sekundiga {ips / 1e9:.2f} milliard buyruq")
+print(f"Ideal holatga nisbatan yo'qotish: {(1 - cpi0 / cpi) * 100:.1f} %")
+  </script></div>
+
+  <h3>Misol: qaysi protsessor tezroq?</h3>
+  <p>Bir xil dastur (IC = 10⁹ buyruq) ikki protsessorda bajariladi. <b>A</b>: 5 GHz, CPI = 1,25. <b>B</b>: 4 GHz, CPI = 0,8 (keng superskalyar). A uchun vaqt = 10⁹ × 1,25 / 5·10⁹ = 0,25 s; B uchun = 10⁹ × 0,8 / 4·10⁹ = 0,20 s. Past chastotali B <b>25% tezroq</b>! Aynan shuning uchun do‘konda faqat GHz ga qarab protsessor tanlash xato.</p>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: CPU vaqtini hisoblang</h3>
+    <p>Uch qatorda kiritiladi: buyruqlar soni <code>IC</code> (butun), <code>CPI</code> (kasr) va chastota GHz da (kasr). Dastur bajarilish vaqtini millisekundlarda 3 xona aniqlikda chiqarsin: <code>Vaqt: 250.000 ms</code>. Testlarni ishga tushiring <span class="xp">+30 XP</span></p>
+    <div class="w-py" data-title="Temir qonun" data-stdin="1000000000\n1.25\n5">
+    <script type="text/plain" class="kod">
+ic = int(input())
+cpi = float(input())
+ghz = float(input())
+# vaqt (s) = ic * cpi / (ghz * 10**9); ms ga aylantiring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"1000000000\n1.25\n5","out":"Vaqt: 250.000 ms","nom":"A protsessor"},{"in":"1000000000\n0.8\n4","out":"Vaqt: 200.000 ms","nom":"B protsessor"},{"in":"3500000\n1.6\n2.8","out":"Vaqt: 2.000 ms","nom":"kichik dastur"}]</script>
+    <script type="text/plain" class="yechim">
+ic = int(input())
+cpi = float(input())
+ghz = float(input())
+t = ic * cpi / (ghz * 10**9)
+print(f"Vaqt: {t * 1000:.3f} ms")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri fikr</th><th>Aslida</th></tr></thead><tbody>
+    <tr><td>«Konveyer har bir buyruqni k marta tezlashtiradi»</td><td>Bitta buyruqning kechikishi o‘zgarmaydi yoki biroz oshadi; tezlashadigani — o‘tkazish qobiliyati.</td></tr>
+    <tr><td>«Bosqichlar qancha ko‘p bo‘lsa, shuncha yaxshi»</td><td>Chuqur konveyerda noto‘g‘ri bashorat jarimasi va registr kechikishlari o‘sadi; muvozanat kerak.</td></tr>
+    <tr><td>«Forwarding barcha ma’lumot to‘qnashuvlarini yo‘qotadi»</td><td>Load-use holatida baribir 1 takt to‘xtalish bo‘ladi.</td></tr>
+    <tr><td>«4 kenglikdagi protsessor doim IPC = 4 beradi»</td><td>Real dasturlarda bog‘liqliklar, kesh misslari va o‘tishlar tufayli IPC odatda ancha past.</td></tr>
+    <tr><td>«Superskalyar = ko‘p yadroli»</td><td>Superskalyar — <b>bitta yadro</b> ichidagi buyruqlar parallelligi (ILP). Ko‘p yadrolilik — oqimlar parallelligi (TLP), bu keyingi ma’ruza mavzusi.</td></tr>
+    <tr><td>«Yuqori GHz — har doim tezroq»</td><td>Vaqt = IC × CPI / f. CPI past bo‘lgan, chastotasi kichikroq protsessor tezroq bo‘lishi mumkin.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Konveyer: <code>T = (k + n − 1)·τ</code>, tezlanish k ga intiladi; u o‘tkazish qobiliyatini oshiradi.</li>
+    <li>5 bosqich: <b>IF → ID → EX → MEM → WB</b>.</li>
+    <li>To‘qnashuvlar: strukturaviy, ma’lumot (RAW), boshqaruv. Davosi: alohida keshlar, forwarding, bashorat.</li>
+    <li>Superskalyar: bir taktda W ta buyruq; ILP, out-of-order, renaming, ROB.</li>
+    <li>Temir qonun: <code>vaqt = IC × CPI / f</code>; IPC = 1 / CPI.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-telefon:</span><b>Smartfon</b>Telefoningizdagi ARM yadrolari ham konveyerli va superskalyar: «katta» yadrolar keng va tartibsiz, «kichik» yadrolar tejamkor va tartib bilan ishlaydi.</div>
+    <div><span class="e">:ik-video:</span><b>Video montaj</b>Kodek ichidagi sikllarda mustaqil piksel amallari ko‘p — ILP yuqori, superskalyar yadro to‘liq yuklanadi.</div>
+    <div><span class="e">:ik-oyin:</span><b>O‘yinlar</b>O‘yin mantiqida shartli o‘tishlar ko‘p — bashorat aniqligi FPS ga bevosita ta’sir qiladi.</div>
+  </div>
+  <div class="w-match" data-title="Bosqich va uning vazifasi"><script type="application/json">
+  [["IF","Buyruqni keshdan o‘qish va PC ni oshirish"],["ID","Buyruqni dekodlash va registrlarni o‘qish"],["EX","ALU amalini yoki manzilni hisoblash"],["MEM","LOAD/STORE uchun xotiraga murojaat"],["WB","Natijani registrlar fayliga yozish"]]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"IPC = 2 bo‘lsa, CPI = 0,5.","a":true,"e":"CPI = 1 / IPC."},
+   {"s":"Strukturaviy to‘qnashuvni bartaraf etishning bir usuli — buyruqlar va ma’lumotlar uchun alohida kesh.","a":true,"e":"Shunda IF va MEM bir taktda turli bloklarga murojaat qiladi."},
+   {"s":"Registrlarni qayta nomlash RAW (haqiqiy) bog‘liqligini yo‘qotadi.","a":false,"e":"Renaming faqat soxta bog‘liqliklarni (WAR, WAW) yo‘qotadi; RAW — haqiqiy ma’lumot oqimi."},
+   {"s":"Konveyer qancha chuqur bo‘lsa, noto‘g‘ri bashoratdan keyingi jarima shuncha katta.","a":true,"e":"Bekor qilinadigan buyruqlar ko‘payadi va konveyerni qayta to‘ldirish uzoqroq davom etadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="4-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"6 bosqichli ideal konveyerda 20 ta buyruq necha taktda bajariladi?","o":["25","120","26","20"],"a":0,"e":"k + n − 1 = 6 + 20 − 1 = 25."},
+   {"q":"Konveyer asosan qaysi ko‘rsatkichni yaxshilaydi?","o":["O‘tkazish qobiliyati (throughput)","Bitta buyruqning kechikishi","Xotira hajmi","Buyruqlar soni (IC)"],"a":0,"e":"Bir vaqtda bir nechta buyruq turli bosqichlarda bo‘lgani uchun vaqt birligida ko‘proq buyruq yakunlanadi."},
+   {"q":"<code>ADD R1,R2,R3</code> dan keyin <code>SUB R4,R1,R5</code> kelsa, bu qanday to‘qnashuv?","o":["Ma’lumot to‘qnashuvi (RAW)","Strukturaviy","Boshqaruv","To‘qnashuv yo‘q"],"a":0,"e":"SUB R1 ni o‘qiydi, ADD esa uni hali yozmagan — «yozishdan keyin o‘qish»."},
+   {"q":"Forwarding mavjud bo‘lsa ham qaysi holatda 1 takt to‘xtalish qoladi?","o":["LOAD natijasidan darhol keyingi buyruqda foydalanilganda","Ikki ADD ketma-ket kelganda","STORE dan keyin","Mustaqil buyruqlarda"],"a":0,"e":"Load-use: ma’lumot MEM oxirida keladi, keyingi buyruqning EX i esa undan oldin boshlanishi kerak edi."},
+   {"q":"Klassik konveyerda shartli o‘tish natijasi odatda qaysi bosqichda aniqlanadi?","o":["EX (yoki optimallashtirilgan holda ID)","WB","IF","MEM dan keyin"],"a":0,"e":"Shart va maqsad manzili ALU da hisoblanadi; ayrim loyihalarda taqqoslash ID ga ko‘chiriladi."},
+   {"q":"Superskalyar protsessorning asosiy belgisi:","o":["Bir taktda bir nechta buyruqni bajarishga chiqaradi","Bir nechta yadroga ega","Faqat VLIW buyruqlarini bajaradi","Konveyeri yo‘q"],"a":0,"e":"Kenglik (issue width) > 1."},
+   {"q":"Registrlarni qayta nomlash qaysi bog‘liqliklarni yo‘qotadi?","o":["WAR va WAW (soxta)","Faqat RAW","Boshqaruv bog‘liqligini","Strukturaviy to‘qnashuvni"],"a":0,"e":"Soxta bog‘liqliklar faqat registr nomi bir xilligidan kelib chiqadi."},
+   {"q":"A: 5 GHz, CPI = 1,5. B: 3 GHz, CPI = 0,75. Bir xil dasturda qaysi tezroq?","o":["B (taxminan 1,2 marta)","A (1,67 marta)","Bir xil","Aniqlab bo‘lmaydi"],"a":0,"e":"A: 1,5/5 = 0,30; B: 0,75/3 = 0,25 (nisbiy vaqt). B 0,30/0,25 = 1,2 marta tezroq."},
+   {"q":"20% o‘tish, 90% bashorat aniqligi, 10 takt jarima, CPI₀ = 1. CPI = ?","o":["1,2","1,02","1,9","2,0"],"a":0,"e":"1 + 0,2 × 0,1 × 10 = 1,2."},
+   {"q":"Qayta tartiblash buferi (ROB) nima uchun kerak?","o":["Tartibsiz bajarilgan buyruqlarni dastur tartibida yakunlash uchun","Buyruqlarni keshlash uchun","Chastotani oshirish uchun","O‘tishlarni bashorat qilish uchun"],"a":0,"e":"Natijalar arxitektura holatiga (registrlar, xotira) faqat tartib bilan yoziladi — dastur xatosiz ishlaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Konveyerli hisoblash nima va u nimani tezlashtiradi?</summary><p>Buyruq bajarilishini bosqichlarga bo‘lib, turli buyruqlarni bir vaqtda turli bosqichlarda bajarish. Tezlashadigani — o‘tkazish qobiliyati (vaqt birligidagi buyruqlar soni), bitta buyruq kechikishi emas.</p></details>
+    <details class="qa"><summary>k bosqichli konveyerda n ta buyruqning bajarilish vaqti va tezlanish formulasini yozing.</summary><p><code>Tₖ = (k + n − 1)·τ</code>, <code>S = n·k / (k + n − 1)</code>; n katta bo‘lganda S → k.</p></details>
+    <details class="qa"><summary>Klassik 5 bosqichli konveyerning bosqichlarini sanab, vazifasini ayting.</summary><p>IF — olish, ID — dekodlash va registrlarni o‘qish, EX — bajarish, MEM — xotiraga murojaat, WB — natijani registrga yozish.</p></details>
+    <details class="qa"><summary>Konveyer to‘qnashuvlarining uch turini misol bilan tushuntiring.</summary><p>Strukturaviy (bitta xotiraga IF va MEM bir vaqtda), ma’lumot (ADD R1 → SUB …R1), boshqaruv (BEQ natijasi ma’lum bo‘lguncha keyingi buyruqni olish).</p></details>
+    <details class="qa"><summary>Forwarding qanday ishlaydi va qaysi holatda yetarli emas?</summary><p>ALU natijasi registrga yozilishini kutmasdan keyingi buyruq ALU kirishiga uzatiladi. LOAD natijasidan darhol foydalanilganda (load-use) 1 takt to‘xtalish baribir kerak.</p></details>
+    <details class="qa"><summary>O‘tishni bashorat qilish nima uchun kerak?</summary><p>Shartli o‘tish natijasi kech ma’lum bo‘ladi; bashorat bilan konveyer to‘xtamay ishlaydi, faqat xato bo‘lganda olingan buyruqlar bekor qilinadi (jarima).</p></details>
+    <details class="qa"><summary>Superskalyar protsessor oddiy konveyerli protsessordan nimasi bilan farq qiladi?</summary><p>Bir nechta bajaruvchi blokka ega va bir taktda bir nechta mustaqil buyruqni chiqaradi; nazariy IPC > 1.</p></details>
+    <details class="qa"><summary>ILP nima va uni qanday texnikalar oshiradi?</summary><p>Buyruqlar darajasidagi parallellik — bir vaqtda bajarish mumkin bo‘lgan mustaqil buyruqlar. Out-of-order bajarish, registrlarni qayta nomlash, spekulyativ bajarish, kompilyator tomonidan buyruqlarni qayta tartiblash.</p></details>
+    <details class="qa"><summary>CPU vaqtining asosiy tenglamasini yozing va har bir hadni izohlang.</summary><p><code>vaqt = IC × CPI × T</code>: IC — buyruqlar soni, CPI — buyruqqa o‘rtacha takt, T — takt davri (1/f).</p></details>
+    <details class="qa"><summary>Nima uchun konveyerni cheksiz chuqurlashtirib bo‘lmaydi?</summary><p>Konveyer registrlarining kechikishi ulushi o‘sadi, to‘qnashuvlar va noto‘g‘ri bashorat jarimasi kattalashadi, quvvat sarfi ortadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«Protsessorlarda konveyerli hisoblash texnologiyasi»</b> (2 soat) va <b>«Superskalyar protsessorlarning ishlash prinsiplari»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi buyruqlar ketma-ketligi uchun 5 bosqichli konveyerning vaqt diagrammasini (jadval ko‘rinishida) <b>forwarding’siz</b> va <b>forwarding bilan</b> chizing; har ikkala holatda taktlar soni va CPI ni hisoblang.</li>
+    <li>Ketma-ketlikni superskalyar (kenglik 2, out-of-order) protsessorda bajarilish jadvalini tuzing va IPC ni toping.</li>
+    <li>Ixtiyoriy zamonaviy protsessor (Intel yoki AMD) haqida rasmiy manbalardan: dekoder kengligi, bajaruvchi portlar soni, konveyer uzunligi haqida qisqa ma’lumot to‘plang (manbasini ko‘rsating).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["ADD R1,R2,R3 / SUB R4,R1,R5 / AND R6,R4,R7 / OR R8,R1,R9","LW R1,0(R2) / ADD R3,R1,R1 / SW R3,0(R2) / ADD R4,R5,R6","ADD R1,R2,R3 / ADD R4,R5,R6 / SUB R7,R1,R4 / OR R8,R7,R1","LW R1,0(R5) / LW R2,4(R5) / ADD R3,R1,R2 / SW R3,8(R5)","SUB R2,R3,R4 / AND R5,R2,R6 / OR R7,R5,R2 / ADD R8,R7,R7","LW R4,0(R1) / SUB R5,R4,R2 / LW R6,4(R1) / ADD R7,R6,R5","ADD R1,R1,R2 / ADD R1,R1,R3 / ADD R1,R1,R4 / SW R1,0(R9)","MUL R3,R1,R2 (EX — 3 takt) / ADD R4,R3,R5 / SUB R6,R7,R8 / OR R9,R4,R6","LW R1,0(R2) / LW R3,0(R1) / ADD R4,R3,R1 / SW R4,4(R2)","ADD R2,R3,R4 / BEQ R2,R0,L / SUB R5,R6,R7 / L: OR R8,R2,R5 (o‘tish bajariladi)","AND R1,R2,R3 / OR R4,R5,R6 / ADD R7,R1,R4 / SUB R8,R7,R1 / SW R8,0(R9)","LW R1,0(R3) / ADD R2,R4,R5 / ADD R6,R1,R2 / LW R7,4(R3) / SUB R8,R7,R6"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Vaqt diagrammalari to‘g‘ri, to‘xtalishlar to‘g‘ri belgilangan</td><td>2</td></tr>
+    <tr><td>Taktlar soni, CPI va IPC to‘g‘ri hisoblangan</td><td>1</td></tr>
+    <tr><td>Superskalyar bajarilish jadvali va bog‘liqliklar tahlili</td><td>1</td></tr>
+    <tr><td>Real protsessor haqida ma’lumot manbasi bilan, xulosa aniq</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Konveyer</b>Buyruq bosqichlarga bo‘linadi; bir vaqtda k ta buyruq ishlaydi; T = (k + n − 1)·τ.</div>
+    <div><b>5 bosqich</b>IF, ID, EX, MEM, WB — RISC konveyerining o‘quv modeli.</div>
+    <div><b>To‘qnashuvlar</b>Strukturaviy, ma’lumot va boshqaruv — ular pufakcha (stall) hosil qiladi.</div>
+    <div><b>Davolar</b>Alohida L1i/L1d, forwarding, o‘tishni bashorat qilish, kompilyator rejalashtirishi.</div>
+    <div><b>Superskalyar</b>Bir taktda bir nechta buyruq; IPC &gt; 1 faqat ILP yetarli bo‘lsa.</div>
+    <div><b>Out-of-order</b>Tayyor buyruqlar oldinga o‘tadi; ROB natijalarni tartib bilan yakunlaydi.</div>
+    <div><b>Temir qonun</b>Vaqt = IC × CPI / f — GHz yolg‘iz o‘zi hech narsani hal qilmaydi.</div>
+    <div><b>Keyingi qadam</b>Bitta yadro imkoniyati cheklangan — 5-ma’ruzada ko‘p yadrolar va oqimlarga o‘tamiz.</div>
+  </div>
+</section>

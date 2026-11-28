@@ -1,0 +1,496 @@
+<!--meta
+{
+  "lead": "Protsessor, operativ xotira, videokarta va disklar bir-biri bilan doimo «gaplashadi». Bu suhbat yo‘llari — <b>shinalar</b> (bus). Bugun klassik uch shinali tizimni (ma’lumot, adres, boshqaruv) qismlarga ajratamiz, protsessor xotiradan bitta so‘zni qanday o‘qishini takt-baytak animatsiyada kuzatamiz, <b>o‘tkazish qobiliyati</b>ni hisoblashni o‘rganamiz va 4K/8K video uchun qaysi shina yetarli ekanini o‘zimiz aniqlaymiz.",
+  "goals": [
+    "tizim shinasi tushunchasini, uning vazifalari va iyerarxiyasini tushuntira olasiz",
+    "ma’lumot, adres va boshqaruv shinalarining vazifasi, yo‘nalishi va kengligini farqlay olasiz",
+    "adres shinasi kengligidan adreslanadigan xotira hajmini hisoblay olasiz",
+    "o‘qish va yozish shina sikllarini takt bosqichlari bo‘yicha tavsiflay olasiz",
+    "o‘tkazish qobiliyatini kenglik, chastota va takt boshiga uzatishlar soni orqali hisoblay olasiz",
+    "multimedia oqimlari uchun zarur tezlikni hisoblab, mos shina yoki interfeysni asoslay olasiz"
+  ],
+  "z": "Ma’lumotlar magistrali",
+  "pyto": "Bitlar va baytlarni adashtirmang! Interfeyslar tezligi odatda <b>bit/s</b> da (Gbit/s, Mb/s), xotira va disklar tezligi esa <b>bayt/s</b> da (GB/s, MB/s) yoziladi. 1 bayt = 8 bit. «10 Gbit/s» = 1,25 GB/s, kodlash xarajatisiz :ik-kalkulyator:"
+}
+-->
+<div class="hook"><b class="q">Nega 20 GB lik to‘y videosini bitta fleshkadan ko‘chirish 15 daqiqa, boshqasidan 1 daqiqa davom etadi?</b><p>Fleshka ichidagi xotira ham, kompyuter ham bir xil bo‘lishi mumkin — farq ular orasidagi <b>yo‘l</b>da. USB 2.0 ning nazariy tezligi 480 Mbit/s, USB 3.2 Gen 2 niki esa 10 Gbit/s — yigirma barobardan ko‘proq. Kompyuter ichida ham xuddi shunday: protsessor qanchalik kuchli bo‘lmasin, ma’lumot keladigan «yo‘l» tor bo‘lsa, u kutib turadi. Bugun shu yo‘llar — shinalar haqida.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Shina (bus)","d":"Kompyuter qurilmalarini bog‘lovchi, ma’lum qoidalar (protokol) bo‘yicha signal uzatadigan umumiy aloqa liniyalari to‘plami."},
+   {"t":"Ma’lumot shinasi (data bus)","d":"Ma’lumotlarni uzatadigan liniyalar; ikki tomonlama. Kengligi (8, 16, 32, 64 bit) bir uzatishdagi bitlar sonini belgilaydi."},
+   {"t":"Adres shinasi (address bus)","d":"Murojaat qilinayotgan xotira katagi yoki port manzilini uzatadi; odatda protsessordan bir tomonga. n bit → 2ⁿ manzil."},
+   {"t":"Boshqaruv shinasi (control bus)","d":"Amal turini va vaqtini bildiruvchi signallar: o‘qish/yozish, takt, tayyorlik, uzilish so‘rovi, shina so‘rovi va h.k."},
+   {"t":"Shina sikli (bus cycle)","d":"Bitta to‘liq uzatish operatsiyasi (masalan, xotiradan bitta so‘zni o‘qish) uchun ketadigan taktlar ketma-ketligi."},
+   {"t":"O‘tkazish qobiliyati (bandwidth)","d":"Vaqt birligida uzatiladigan ma’lumot miqdori: MB/s, GB/s yoki Gbit/s."},
+   {"t":"MT/s","d":"Megatransfers per second — sekundiga million uzatish. DDR xotirada takt boshiga 2 ta uzatish bo‘lgani uchun MT/s = 2 × MHz."},
+   {"t":"Arbitraj","d":"Bir vaqtda shinani so‘ragan bir nechta qurilmadan qaysi biriga ruxsat berishni hal qilish jarayoni."},
+   {"t":"Bus master","d":"Shinani boshqarish huquqini olgan va o‘zi uzatishni boshlay oladigan qurilma (protsessor, DMA kontrolleri)."},
+   {"t":"Nuqtadan-nuqtaga ulanish (point-to-point)","d":"Ikki qurilmani bevosita bog‘lovchi alohida kanal (PCIe, UPI, Infinity Fabric) — umumiy shinaga muqobil."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tizim shinasi" data-sub="8.1-mavzu">
+  <h2>Tizim shinasi tushunchasi va uning vazifalari</h2>
+  <p class="lead-p">Andijon–Toshkent avtomagistralini tasavvur qiling. Undan yuk mashinalari (ma’lumotlar) yuradi, har birining yo‘l varaqasida manzil (adres) yozilgan, svetoforlar va YHXB inspektori esa kim qachon yurishini boshqaradi (boshqaruv signallari). Kompyuterdagi tizim shinasi ham aynan shunday uch qismdan iborat.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Tizim shinasi</strong> (system bus) — markaziy protsessor, xotira va kiritish-chiqarish qurilmalarini bog‘lovchi, ular o‘rtasida <b>ma’lumot</b>, <b>adres</b> va <b>boshqaruv</b> signallarini belgilangan protokol bo‘yicha uzatuvchi umumiy aloqa liniyalari majmuasi.</p></div>
+  <figure class="fig">
+    <svg viewBox="0 0 720 260" role="img" aria-label="Uch shinali tizim">
+      <g font-size="14" text-anchor="middle">
+        <rect x="30" y="20" width="140" height="70" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="100" y="52" class="svg-text" font-weight="700">Protsessor</text><text x="100" y="72" class="svg-muted" font-size="12">CPU</text>
+        <rect x="220" y="20" width="140" height="70" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"/><text x="290" y="52" class="svg-text" font-weight="700">Xotira</text><text x="290" y="72" class="svg-muted" font-size="12">RAM / ROM</text>
+        <rect x="410" y="20" width="130" height="70" rx="10" fill="rgba(251,146,60,.12)" stroke="#FB923C" stroke-width="2"/><text x="475" y="52" class="svg-text" font-weight="700">K/Ch moduli 1</text><text x="475" y="72" class="svg-muted" font-size="12">klaviatura</text>
+        <rect x="570" y="20" width="130" height="70" rx="10" fill="rgba(251,146,60,.12)" stroke="#FB923C" stroke-width="2"/><text x="635" y="52" class="svg-text" font-weight="700">K/Ch moduli 2</text><text x="635" y="72" class="svg-muted" font-size="12">disk</text>
+        <line x1="20" y1="140" x2="710" y2="140" stroke="#22D3EE" stroke-width="6"/><text x="700" y="130" text-anchor="end" fill="#22D3EE" font-size="13" font-weight="700">Ma’lumot shinasi (↔)</text>
+        <line x1="20" y1="180" x2="710" y2="180" stroke="#A78BFA" stroke-width="6"/><text x="700" y="170" text-anchor="end" fill="#A78BFA" font-size="13" font-weight="700">Adres shinasi (→)</text>
+        <line x1="20" y1="220" x2="710" y2="220" stroke="#FBBF24" stroke-width="6"/><text x="700" y="210" text-anchor="end" fill="#FBBF24" font-size="13" font-weight="700">Boshqaruv shinasi (↔)</text>
+        <g stroke-width="2">
+          <line x1="80" y1="90" x2="80" y2="140" stroke="#22D3EE"/><line x1="100" y1="90" x2="100" y2="180" stroke="#A78BFA"/><line x1="120" y1="90" x2="120" y2="220" stroke="#FBBF24"/>
+          <line x1="270" y1="90" x2="270" y2="140" stroke="#22D3EE"/><line x1="290" y1="90" x2="290" y2="180" stroke="#A78BFA"/><line x1="310" y1="90" x2="310" y2="220" stroke="#FBBF24"/>
+          <line x1="455" y1="90" x2="455" y2="140" stroke="#22D3EE"/><line x1="475" y1="90" x2="475" y2="180" stroke="#A78BFA"/><line x1="495" y1="90" x2="495" y2="220" stroke="#FBBF24"/>
+          <line x1="615" y1="90" x2="615" y2="140" stroke="#22D3EE"/><line x1="635" y1="90" x2="635" y2="180" stroke="#A78BFA"/><line x1="655" y1="90" x2="655" y2="220" stroke="#FBBF24"/>
+        </g>
+        <text x="200" y="250" class="svg-muted" font-size="12">Barcha modullar umumiy liniyalarga ulangan — bir vaqtda faqat bitta qurilma «gapiradi»</text>
+      </g>
+    </svg>
+    <figcaption><b>8.1-rasm.</b> Klassik uch shinali (Fon Neyman) kompyuter tizimi: ma’lumot, adres va boshqaruv shinalari</figcaption>
+  </figure>
+  <h3>Tizim shinasining vazifalari</h3>
+  <ol class="num-list">
+    <li><b>Ma’lumot uzatish</b> — protsessor, xotira va kiritish-chiqarish (K/Ch) qurilmalari o‘rtasida.</li>
+    <li><b>Adreslash</b> — qaysi xotira katagi yoki qaysi portga murojaat qilinayotganini ko‘rsatish.</li>
+    <li><b>Boshqarish va sinxronlash</b> — amal turini (o‘qish/yozish), boshlanish va tugash vaqtini bildirish.</li>
+    <li><b>Arbitraj</b> — shinadan foydalanish navbatini taqsimlash.</li>
+    <li><b>Uzilish va xizmat signallari</b> — qurilmalarning protsessorga «e’tibor bering» deyishi, tizimni qayta tiklash (RESET).</li>
+  </ol>
+  <h3>Shinalar iyerarxiyasi va evolyutsiyasi</h3>
+  <p>Hamma qurilmani bitta umumiy shinaga ulash sodda, lekin sekin qurilmalar tezlarini ushlab qoladi va shina «tirbandlik»ka aylanadi. Shuning uchun shinalar <b>iyerarxiyaga</b> bo‘lingan: protsessor ichidagi shinalar → protsessor–xotira shinasi → kengaytirish (I/O) shinalari. Vaqt o‘tishi bilan umumiy parallel shinalar o‘rnini tez <b>nuqtadan-nuqtaga ketma-ket</b> kanallar egalladi.</p>
+  <div class="table-wrap"><div class="cap">8.1-jadval. Shaxsiy kompyuter shinalarining rivojlanishi (asosiy bosqichlar)</div>
+  <table><thead><tr><th>Davr</th><th>Shina</th><th>Turi</th><th>Xususiyati</th></tr></thead><tbody>
+    <tr><td>1980-yillar</td><td>ISA</td><td>parallel, umumiy</td><td>8/16 bit, ≈ 8 MGs — IBM PC kengaytirish platalari</td></tr>
+    <tr><td>1990-yillar</td><td>PCI</td><td>parallel, umumiy</td><td>32 bit × 33 MGs ≈ 133 MB/s; plug and play</td></tr>
+    <tr><td>1990–2000-yillar</td><td>FSB (Front Side Bus)</td><td>parallel</td><td>Protsessor ↔ shimoliy ko‘prik (northbridge); 64 bit, «quad-pumped» rejimda 800–1600 MT/s</td></tr>
+    <tr><td>1997–2000-yillar</td><td>AGP</td><td>parallel, nuqtadan-nuqtaga</td><td>Faqat videokarta uchun alohida port</td></tr>
+    <tr><td>2003 – hozir</td><td>PCI Express</td><td>ketma-ket, nuqtadan-nuqtaga</td><td>Liniyalar (lanes), har avlodda tezlik taxminan 2 barobar oshadi (9-ma’ruza)</td></tr>
+    <tr><td>2008 – hozir</td><td>QPI → UPI (Intel), HyperTransport → Infinity Fabric (AMD)</td><td>ketma-ket, nuqtadan-nuqtaga</td><td>Protsessorlar va protsessor ichki bloklari orasida; xotira kontrolleri protsessorga ko‘chdi</td></tr>
+    <tr><td>hozir</td><td>DMI (Intel) / chipset havolasi</td><td>PCIe’ga asoslangan</td><td>Protsessor ↔ chipset (PCH): USB, SATA, tarmoq shu yo‘ldan o‘tadi</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Zamonaviy kompyuterda «bitta tizim shinasi» degan narsa jismonan deyarli qolmagan: xotira kontrolleri protsessor ichida, RAM unga alohida kanallar bilan, videokarta va NVMe — PCIe bilan, chipset — DMI bilan ulangan. Lekin ma’lumot / adres / boshqaruv tushunchalari saqlangan — ular endi <b>paketlar</b> ichidagi maydonlarga aylangan (masalan, PCIe paketi sarlavhasida manzil va buyruq turi bor).</p></div>
+  <div class="w-tf" data-title="Tez tekshiruv: 8.1-mavzu"><script type="application/json">
+  [{"s":"Tizim shinasi uchta funksional guruhdan iborat: ma’lumot, adres va boshqaruv.","a":true,"e":"Klassik modelda aynan shu uchta shina bor."},
+   {"s":"Umumiy shinada bir vaqtning o‘zida ikki qurilma ma’lumot uzatishi mumkin.","a":false,"e":"Umumiy shinada bir vaqtda faqat bitta uzatuvchi bo‘ladi — shu sababli arbitraj kerak."},
+   {"s":"PCI Express — parallel umumiy shina.","a":false,"e":"PCIe — ketma-ket, nuqtadan-nuqtaga ulanish."},
+   {"s":"Zamonaviy protsessorlarda xotira kontrolleri protsessorning o‘zida joylashgan.","a":true,"e":"Shuning uchun FSB va shimoliy ko‘prik kerak bo‘lmay qoldi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Uch shina" data-sub="8.2-mavzu">
+  <h2>Ma’lumot, adres va boshqaruv shinalarining tashkil etilishi</h2>
+  <p class="lead-p">Har bir shina o‘z vazifasiga ega va u kengligi (liniyalar soni), yo‘nalishi va signallari bilan farqlanadi.</p>
+  <div class="table-wrap"><div class="cap">8.2-jadval. Uch shinaning taqqoslanishi</div>
+  <table><thead><tr><th>Belgi</th><th>Ma’lumot shinasi</th><th>Adres shinasi</th><th>Boshqaruv shinasi</th></tr></thead><tbody>
+    <tr><td>Nimani uzatadi</td><td>ma’lumot va buyruqlar</td><td>xotira katagi / port manzili</td><td>amal turi, vaqt, holat signallari</td></tr>
+    <tr><td>Yo‘nalishi</td><td>ikki tomonlama (↔)</td><td>bir tomonlama: master → qurilmalar</td><td>har xil: ba’zi signallar CPU dan, ba’zilari CPU ga</td></tr>
+    <tr><td>Kengligi nimaga ta’sir qiladi</td><td>bir uzatishdagi bitlar soni → tezlik</td><td>adreslanadigan xotira hajmi: 2ⁿ</td><td>liniyalar soni — protokol imkoniyatlari</td></tr>
+    <tr><td>Misol</td><td>8086: 16 bit; DDR modul: 64 bit</td><td>8086: 20 bit → 1 MB; i386: 32 bit → 4 GB</td><td>MEMR#, MEMW#, IOR#, IOW#, CLK, READY, INTR</td></tr>
+  </tbody></table></div>
+
+  <h3>Adres shinasi va xotira hajmi</h3>
+  <p>Adres shinasida n ta liniya bo‘lsa, 2<sup>n</sup> ta turli manzil hosil qilish mumkin. Har bir manzil bitta baytga mos kelsa (baytli adreslash), maksimal xotira = 2<sup>n</sup> bayt.</p>
+  <div class="table-wrap"><div class="cap">8.3-jadval. Adres shinasi kengligi va adreslanadigan xotira</div>
+  <table><thead><tr><th>Bitlar</th><th>Manzillar soni</th><th>Hajm</th><th>Tarixiy misol</th></tr></thead><tbody>
+    <tr><td>16</td><td>65 536</td><td>64 KB</td><td>8 bitli mikroprotsessorlar (Intel 8080, Z80)</td></tr>
+    <tr><td>20</td><td>1 048 576</td><td>1 MB</td><td>Intel 8086/8088 (IBM PC)</td></tr>
+    <tr><td>24</td><td>16 777 216</td><td>16 MB</td><td>Intel 80286</td></tr>
+    <tr><td>32</td><td>≈ 4,29 mlrd</td><td>4 GB</td><td>Intel 80386 va 32 bitli tizimlar — «4 GB chegara»</td></tr>
+    <tr><td>48 (virtual)</td><td>2⁴⁸</td><td>256 TB</td><td>x86-64 ning amaldagi virtual manzil maydoni</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-title="Adres kengligi kalkulyatori" data-desc="n qiymatini o‘zgartirib ko‘ring: 20, 32, 36, 48.">
+  <script type="text/plain" class="kod">
+birliklar = ["B", "KB", "MB", "GB", "TB", "PB"]
+for n in [16, 20, 24, 32, 36, 48]:
+    hajm = 2 ** n
+    i = 0
+    while hajm >= 1024 and i < len(birliklar) - 1:
+        hajm //= 1024
+        i += 1
+    print(f"{n:2d} bitli adres shinasi -> {2**n:>18,} ta manzil = {hajm} {birliklar[i]}")
+  </script></div>
+
+  <h3>Boshqaruv signallari</h3>
+  <div class="table-wrap"><div class="cap">8.4-jadval. Klassik boshqaruv shinasining asosiy signallari (# — faol holat past kuchlanish)</div>
+  <table><thead><tr><th>Signal</th><th>Yo‘nalish</th><th>Vazifasi</th></tr></thead><tbody>
+    <tr><td><code>CLK</code></td><td>generator → hammasi</td><td>Sinxron shinada barcha amallarni vaqt bo‘yicha tartiblaydi</td></tr>
+    <tr><td><code>MEMR#</code> / <code>MEMW#</code></td><td>CPU → xotira</td><td>Xotiradan o‘qish / xotiraga yozish</td></tr>
+    <tr><td><code>IOR#</code> / <code>IOW#</code></td><td>CPU → K/Ch</td><td>Portdan o‘qish / portga yozish</td></tr>
+    <tr><td><code>READY</code></td><td>qurilma → CPU</td><td>«Ma’lumot tayyor»; sekin qurilma uni kechiktirib, kutish taktlarini (wait states) qo‘shadi</td></tr>
+    <tr><td><code>INTR</code> / <code>INTA#</code></td><td>qurilma ↔ CPU</td><td>Uzilish so‘rovi va uni tasdiqlash (11-ma’ruza)</td></tr>
+    <tr><td><code>HOLD</code> / <code>HLDA</code> (BR/BG)</td><td>qurilma ↔ CPU</td><td>Shinani so‘rash va berish — DMA uchun (10-ma’ruza)</td></tr>
+    <tr><td><code>RESET</code></td><td>tizim → hammasi</td><td>Boshlang‘ich holatga qaytarish</td></tr>
+  </tbody></table></div>
+
+  <h3>Simulyator: shina sikli takt-baytak</h3>
+  <p>Protsessor xotiradan bitta so‘zni qanday o‘qiydi? Operatsiyani tanlang va «Keyingi takt» ni bosing: qaysi shinada qachon nima paydo bo‘lishini kuzating. Bu sodda sinxron shina modeli (8086 ga o‘xshash T1–T4 sikl).</p>
+  <div class="card" id="m08-sikl">
+    <style>
+      #m08-sikl select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;font:inherit}
+      #m08-sikl svg{width:100%;height:auto;display:block;margin-top:8px}
+      #m08-sikl .s-bus{transition:stroke .3s,stroke-width .3s}
+      #m08-sikl .s-desc{margin-top:8px;padding:10px 14px;border-radius:10px;background:var(--surface-2);font:.92rem var(--f-mono);min-height:3.2em}
+      #m08-sikl .s-t{display:flex;gap:6px;margin-top:8px}
+      #m08-sikl .s-t span{flex:1;text-align:center;padding:4px;border-radius:8px;border:1px solid var(--line-2);font:.85rem var(--f-mono)}
+      #m08-sikl .s-t span.on{background:rgba(34,211,238,.25);border-color:#22D3EE}
+    </style>
+    <h4 style="margin-top:0">:ik-soat: Shina sikli animatsiyasi</h4>
+    <div class="row"><label>Amal: <select class="s-op"><option value="0">Xotiradan o‘qish (MOV AX, [2000h])</option><option value="1">Xotiraga yozish (MOV [2000h], AX)</option><option value="2">Portdan o‘qish (IN AL, 60h — klaviatura)</option><option value="3">Sekin xotiradan o‘qish (+1 kutish takti)</option></select></label>
+      <button class="btn sm primary s-next" type="button">:ik-oldinga: Keyingi takt</button><button class="btn sm s-reset" type="button">:ik-takror: Boshidan</button></div>
+    <div class="s-t"></div>
+    <svg viewBox="0 0 720 230" role="img" aria-label="Shina sikli">
+      <g font-size="13" text-anchor="middle">
+        <rect x="20" y="15" width="150" height="60" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="95" y="40" class="svg-text" font-weight="700">CPU</text><text x="95" y="60" class="svg-muted s-cpu" font-size="12">AX = 1234h</text>
+        <rect x="290" y="15" width="170" height="60" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"/><text x="375" y="40" class="svg-text" font-weight="700">RAM</text><text x="375" y="60" class="svg-muted s-mem" font-size="12">[2000h] = 5A3Ch</text>
+        <rect x="550" y="15" width="150" height="60" rx="10" fill="rgba(251,146,60,.12)" stroke="#FB923C" stroke-width="2"/><text x="625" y="40" class="svg-text" font-weight="700">Klaviatura porti</text><text x="625" y="60" class="svg-muted" font-size="12">60h: skan-kod 1Eh</text>
+        <line class="s-bus s-ab" x1="20" y1="115" x2="700" y2="115" stroke="#555" stroke-width="5"/>
+        <line class="s-bus s-db" x1="20" y1="160" x2="700" y2="160" stroke="#555" stroke-width="5"/>
+        <line class="s-bus s-cb" x1="20" y1="205" x2="700" y2="205" stroke="#555" stroke-width="5"/>
+        <text x="30" y="105" text-anchor="start" fill="#A78BFA" font-size="12">Adres shinasi</text>
+        <text x="30" y="150" text-anchor="start" fill="#22D3EE" font-size="12">Ma’lumot shinasi</text>
+        <text x="30" y="195" text-anchor="start" fill="#FBBF24" font-size="12">Boshqaruv shinasi</text>
+        <text x="420" y="108" class="svg-text s-av" font-weight="700"></text>
+        <text x="420" y="153" class="svg-text s-dv" font-weight="700"></text>
+        <text x="420" y="198" class="svg-text s-cv" font-weight="700"></text>
+        <g stroke="#555" stroke-width="2"><line x1="95" y1="75" x2="95" y2="205"/><line x1="375" y1="75" x2="375" y2="205"/><line x1="625" y1="75" x2="625" y2="205"/></g>
+      </g>
+    </svg>
+    <div class="s-desc">Amalni tanlang va «Keyingi takt» ni bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m08-sikl'); if(!w) return;
+    var OPS=[
+      [["T1","2000h","","ALE","Protsessor manzilni adres shinasiga qo‘yadi. ALE signali manzilni qurilmalarga «qulflab qo‘yish» buyrug‘ini beradi. Barcha qurilmalar manzilni dekodlaydi — RAM o‘zini taniydi."],
+       ["T2","2000h","","MEMR#","Boshqaruv shinasida MEMR# (xotiradan o‘qish) faollashadi. RAM so‘ralgan katakni o‘qishni boshlaydi."],
+       ["T3","2000h","5A3Ch","MEMR#, READY","RAM ma’lumotni ma’lumot shinasiga chiqaradi va READY bilan «tayyor» deydi."],
+       ["T4","","5A3Ch","—","Protsessor ma’lumot shinasidagi qiymatni AX registriga yozib oladi, signallar o‘chadi. Sikl tugadi: AX = 5A3Ch.","cpu"]],
+      [["T1","2000h","","ALE","Protsessor manzilni adres shinasiga qo‘yadi, RAM uni dekodlaydi."],
+       ["T2","2000h","1234h","MEMW#","Protsessor AX dagi 1234h ni ma’lumot shinasiga chiqaradi va MEMW# (xotiraga yozish) ni faollashtiradi. E’tibor bering: yozishda ma’lumot protsessordan keladi."],
+       ["T3","2000h","1234h","MEMW#, READY","RAM ma’lumotni katakka yozadi va READY beradi."],
+       ["T4","","","—","Signallar o‘chadi. Sikl tugadi: [2000h] = 1234h.","mem"]],
+      [["T1","0060h","","ALE, M/IO#=0","Manzil adres shinasiga qo‘yiladi, lekin M/IO# signali bu xotira emas, PORT manzili ekanini bildiradi. RAM javob bermaydi, klaviatura kontrolleri o‘zini taniydi."],
+       ["T2","0060h","","IOR#","IOR# (portdan o‘qish) faollashadi."],
+       ["T3","0060h","1Eh","IOR#, READY","Klaviatura kontrolleri skan-kodni (1Eh — «A» tugmasi) ma’lumot shinasiga chiqaradi."],
+       ["T4","","1Eh","—","Protsessor qiymatni AL ga yozadi. Port orqali o‘qish tugadi.","io"]],
+      [["T1","2000h","","ALE","Manzil adres shinasiga qo‘yiladi."],
+       ["T2","2000h","","MEMR#","MEMR# faollashdi, lekin bu sekin xotira — READY hali berilmagan."],
+       ["Tw","2000h","","MEMR#, READY=0","KUTISH TAKTI (wait state): READY = 0 bo‘lgani uchun protsessor hech narsa qilmay bir takt kutadi. Sekin qurilmalar shinani shunday «sekinlashtiradi»."],
+       ["T3","2000h","5A3Ch","MEMR#, READY","Nihoyat ma’lumot tayyor: RAM uni shinaga chiqaradi va READY beradi."],
+       ["T4","","5A3Ch","—","Protsessor AX ga yozib oladi. Sikl 4 emas, 5 takt davom etdi — 25% sekinroq.","cpu"]]];
+    var op=0,k=-1,sel=w.querySelector('.s-op');
+    function show(){
+      var st=OPS[op],ts=w.querySelector('.s-t'),h='';
+      st.forEach(function(s,i){h+='<span class="'+(i===k?'on':'')+'">'+s[0]+'</span>';});ts.innerHTML=h;
+      var s=k>=0?st[k]:["","","","",""];
+      function set(c,v,col){var l=w.querySelector(c);l.setAttribute('stroke',v?col:'#555');l.setAttribute('stroke-width',v?8:5);}
+      set('.s-ab',s[1],'#A78BFA');set('.s-db',s[2],'#22D3EE');set('.s-cb',s[3]&&s[3]!=='—','#FBBF24');
+      w.querySelector('.s-av').textContent=s[1]?'manzil: '+s[1]:'';
+      w.querySelector('.s-dv').textContent=s[2]?'ma’lumot: '+s[2]:'';
+      w.querySelector('.s-cv').textContent=s[3]&&s[3]!=='—'?s[3]:'';
+      w.querySelector('.s-cpu').textContent=(op===2)?(k>=3?'AL = 1Eh':'AL = ?'):(op===1?'AX = 1234h':(k===st.length-1?'AX = 5A3Ch':'AX = ?'));
+      w.querySelector('.s-mem').textContent=(op===1&&k>=2)?'[2000h] = 1234h':'[2000h] = 5A3Ch';
+      w.querySelector('.s-desc').innerHTML=k<0?'Amalni tanlang va «Keyingi takt» ni bosing.':'<b>'+s[0]+':</b> '+s[4]+(k===st.length-1?' <br>:ik-bayroq: Yana bir amalni tanlab ko‘ring.':'');
+    }
+    w.querySelector('.s-next').addEventListener('click',function(){if(k<OPS[op].length-1)k++;show();});
+    w.querySelector('.s-reset').addEventListener('click',function(){k=-1;show();});
+    sel.addEventListener('change',function(){op=+sel.value;k=-1;show();});
+    show();
+  })();
+  </script>
+
+  <h3>Sinxron va asinxron shinalar, arbitraj</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Sinxron shina</h4><p>Barcha amallar umumiy takt signaliga (CLK) bog‘langan. Sodda va tez, lekin eng sekin qurilma butun shinani kutish taktlari bilan ushlab qoladi; uzun shinada takt signalining kechikishi (clock skew) muammo.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Asinxron shina</h4><p>Umumiy takt yo‘q — «qo‘l siqish» (handshake): «manzil tayyor» → «ma’lumot tayyor» → «qabul qildim». Turli tezlikdagi qurilmalar birga ishlaydi, lekin protokol murakkabroq.</p></div>
+  </div>
+  <p><b>Arbitraj usullari.</b> <b>Markazlashgan</b>: bitta arbitr (masalan, chipsetda) so‘rovlarni qabul qilib, ustuvorlik bo‘yicha ruxsat beradi; varianti — <b>zanjirli (daisy chain)</b>: ruxsat signali qurilmadan qurilmaga uzatiladi, yaqinroq turgan qurilma ustuvor. <b>Taqsimlangan</b>: har bir qurilma o‘z ustuvorligini shinaga chiqaradi va eng yuqorisi o‘zi aniqlanadi. PCI shinasida markaziy arbitr REQ#/GNT# juftliklari bilan ishlagan.</p>
+  <p><b>Multiplekslangan shina.</b> Liniyalarni tejash uchun adres va ma’lumot bir xil simlardan navbat bilan uzatiladi (8086 da AD0–AD15, PCI da AD[31:0]): avval manzil, keyin ma’lumot. Arzon, lekin har siklga qo‘shimcha takt kerak.</p>
+  <div class="w-match" data-title="Signal va uning vazifasi"><script type="application/json">
+  [["MEMR#","Xotiradan o‘qish"],["IOW#","Portga yozish"],["READY","Qurilma tayyor (kutish taktlarini tugatadi)"],["HOLD / HLDA","Shinani so‘rash va berish (DMA)"],["ALE","Multiplekslangan liniyadagi manzilni qulflash"],["CLK","Sinxron shinaning takt signali"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="O‘tkazish qobiliyati" data-sub="8.3-mavzu">
+  <h2>Shinalarning o‘tkazish qobiliyati va ma’lumot almashinuvi tezligi</h2>
+  <p class="lead-p">Magistralning o‘tkazuvchanligi uchta narsaga bog‘liq: nechta qator (kenglik), mashinalar qanchalik tez yuradi (chastota) va bir «yashil chiroq»da nechta mashina o‘tadi (takt boshiga uzatishlar).</p>
+  <div class="callout def"><span class="ct">Asosiy formula</span><p><strong>B</strong> = (kenglik, bit / 8) × f<sub>takt</sub> × (takt boshiga uzatishlar) × (kanallar soni) × (samaradorlik)<br>
+  Bu yerda f × uzatishlar = <b>MT/s</b> (sekundiga mln uzatish). Samaradorlik — kodlash (8b/10b → 80%, 128b/130b → ≈ 98,5%) va protokol xarajatlari hisobiga.</p></div>
+  <div class="table-wrap"><div class="cap">8.5-jadval. Hisoblash namunalari</div>
+  <table><thead><tr><th>Shina / interfeys</th><th>Hisob</th><th>Natija</th></tr></thead><tbody>
+    <tr><td>PCI (32 bit, 33 MGs)</td><td>4 B × 33,33 mln</td><td>≈ 133 MB/s</td></tr>
+    <tr><td>FSB (64 bit, 200 MGs, ×4)</td><td>8 B × 800 MT/s</td><td>6,4 GB/s</td></tr>
+    <tr><td>DDR4-3200, 1 kanal</td><td>8 B × 3200 MT/s</td><td>25,6 GB/s</td></tr>
+    <tr><td>DDR4-3200, 2 kanal</td><td>2 × 25,6</td><td>51,2 GB/s</td></tr>
+    <tr><td>DDR5-6000, 2 kanal (har modulda 2 × 32 bitli kichik kanal)</td><td>2 × 8 B × 6000 MT/s</td><td>96 GB/s</td></tr>
+    <tr><td>SATA III (6 Gbit/s, 8b/10b)</td><td>6 Gbit/s × 0,8 / 8</td><td>600 MB/s (amalda ≈ 550)</td></tr>
+    <tr><td>USB 3.2 Gen 2 (10 Gbit/s, 128b/132b)</td><td>10 × 128/132 / 8</td><td>≈ 1,2 GB/s nazariy</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">«DDR4-3200» 3200 MGs emas!</span><p>DDR (Double Data Rate) — takt signalining ham ko‘tarilish, ham tushish frontida uzatish. DDR4-3200 da xotira shinasi takti 1600 MGs, uzatishlar esa 3200 MT/s. Ko‘p dasturlar (CPU-Z) «DRAM Frequency: 1600 MHz» deb ko‘rsatadi — bu xato emas.</p></div>
+
+  <h3>Parallel va ketma-ket: nega «tor» yo‘l tezroq bo‘lib chiqdi?</h3>
+  <p>Mantiqan, 32 ta simli shina 1 ta simlidan 32 barobar tez bo‘lishi kerak. Ammo chastota yuzlab megagerslarga yetganda, parallel liniyalardagi signallar turli vaqtda yetib keladi (<b>skew</b> — siljish), qo‘shni simlar bir-biriga xalaqit beradi (<b>crosstalk</b>). Shuning uchun zamonaviy interfeyslar <b>ketma-ket</b>: har bir yo‘nalishda bitta <b>differensial juftlik</b> (ikki sim, qarama-qarshi signal) gigagerslab chastotada ishlaydi, takt esa ma’lumot oqimining o‘zidan tiklanadi. Tezlik kerak bo‘lsa — liniyalar (lanes) soni oshiriladi (PCIe x4, x16).</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Parallel</h4><ul><li>ko‘p simlar, bir taktda ko‘p bit</li><li>skew va crosstalk chastotani cheklaydi</li><li>misol: PCI, ATA (IDE), FSB, DDR xotira shinasi (qisqa masofada hali ham parallel!)</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">Ketma-ket</h4><ul><li>kam simlar, juda yuqori chastota</li><li>takt ma’lumotga «singdirilgan», kodlash xarajati bor</li><li>misol: PCIe, SATA, USB, Thunderbolt, HDMI, DisplayPort</li></ul></div>
+  </div>
+  <p><b>O‘tkazish qobiliyati va kechikish — har xil narsa.</b> Bandwidth — «quvur qanchalik yo‘g‘on», latency (kechikish) — «birinchi tomchi qancha vaqtda yetib keladi». Katta faylni ko‘chirishda bandwidth, kichik tasodifiy so‘rovlarda (o‘yin, ma’lumotlar bazasi) latency muhimroq.</p>
+
+  <h3>Simulyator: o‘tkazish qobiliyati kalkulyatori</h3>
+  <div class="card" id="m08-bw">
+    <style>
+      #m08-bw .b-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+      #m08-bw label{display:block;font-size:.95rem}
+      #m08-bw select,#m08-bw input{width:100%;background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;font:inherit}
+      #m08-bw .b-res{margin-top:12px;font:700 1.5rem var(--f-mono);color:var(--accent)}
+      #m08-bw .b-bar{height:14px;border-radius:7px;background:linear-gradient(90deg,#22D3EE,#FB923C);transition:width .4s;margin-top:6px}
+      #m08-bw .b-note{margin-top:8px;font:.9rem var(--f-mono);color:var(--text-2);white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">:ik-kalkulyator: Shina tezligi kalkulyatori</h4>
+    <div class="row"><label style="flex:1">Tayyor shablon: <select class="b-pre"><option value="">— tanlang —</option><option value="32,33.33,1,1,1">PCI 32 bit / 33 MGs</option><option value="64,200,4,1,1">FSB 64 bit, 200 MGs ×4</option><option value="64,1600,2,1,1">DDR4-3200, 1 kanal</option><option value="64,1600,2,2,1">DDR4-3200, 2 kanal</option><option value="64,3000,2,2,1">DDR5-6000, 2 kanal</option><option value="1,6000,1,1,0.8">SATA III (1 liniya, 6 GT/s, 8b/10b)</option><option value="1,16000,1,4,0.9846">PCIe 4.0 x4 (NVMe)</option><option value="1,16000,1,16,0.9846">PCIe 4.0 x16 (videokarta)</option></select></label></div>
+    <div class="b-g" style="margin-top:8px">
+      <label>Kenglik (bit): <input type="number" class="b-w" value="64" min="1"></label>
+      <label>Takt chastotasi (MGs): <input type="number" class="b-f" value="1600" min="1" step="any"></label>
+      <label>Takt boshiga uzatish: <select class="b-x"><option value="1">1 (SDR)</option><option value="2" selected>2 (DDR)</option><option value="4">4 (QDR / quad-pumped)</option></select></label>
+      <label>Kanal / liniya soni: <input type="number" class="b-c" value="1" min="1"></label>
+      <label>Samaradorlik (kodlash): <select class="b-e"><option value="1">100% (xarajatsiz)</option><option value="0.8">80% (8b/10b)</option><option value="0.9846">98,5% (128b/130b)</option></select></label>
+    </div>
+    <div class="b-res">—</div>
+    <div class="b-bar" style="width:0"></div>
+    <div class="b-note"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m08-bw'); if(!w) return;
+    function q(c){return w.querySelector(c);}
+    function calc(){
+      var b=+q('.b-w').value,f=+q('.b-f').value,x=+q('.b-x').value,c=+q('.b-c').value,e=+q('.b-e').value;
+      if(!(b>0&&f>0&&c>0)){q('.b-res').textContent='—';return;}
+      var mts=f*x,Bps=b/8*mts*1e6*c*e,GB=Bps/1e9,Gbit=Bps*8/1e9;
+      q('.b-res').textContent=(GB>=1?GB.toFixed(2)+' GB/s':(Bps/1e6).toFixed(1)+' MB/s')+'  ('+Gbit.toFixed(2)+' Gbit/s)';
+      q('.b-bar').style.width=Math.min(100,Math.log10(Bps/1e6+1)/Math.log10(200001)*100)+'%';
+      var t20=20e9/Bps;
+      q('.b-note').textContent='Hisob: '+b+'/8 B × '+mts.toLocaleString('uz')+' MT/s × '+c+' × '+e+'\n20 GB li fayl nazariy jihatdan '+(t20<60?t20.toFixed(1)+' soniyada':(t20/60).toFixed(1)+' daqiqada')+' o‘tadi (agar faqat shu shina cheklasa).';
+    }
+    ['.b-w','.b-f','.b-x','.b-c','.b-e'].forEach(function(c){q(c).addEventListener('input',calc);q(c).addEventListener('change',calc);});
+    q('.b-pre').addEventListener('change',function(){var v=this.value;if(!v)return;v=v.split(',');q('.b-w').value=v[0];q('.b-f').value=v[1];q('.b-x').value=v[2];q('.b-c').value=v[3];q('.b-e').value=v[4];calc();});
+    calc();
+  })();
+  </script>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: o‘tkazish qobiliyati</h3>
+    <p>Dastur to‘rtta sonni kiritadi: kenglik (bit), takt chastotasi (MGs), takt boshiga uzatishlar soni va kanallar soni. Natijani <b>GB/s</b> da (1 GB = 10⁹ bayt), 1 xona aniqlikda chiqaring: <code>O‘tkazish qobiliyati: 25.6 GB/s</code>. <span class="xp">+30 XP</span></p>
+    <div class="w-py" data-title="Shina tezligi" data-stdin="64\n1600\n2\n1">
+    <script type="text/plain" class="kod">
+kenglik = int(input())
+f_mhz = float(input())
+uzatish = int(input())
+kanal = int(input())
+# shu yerdan davom ettiring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"64\n1600\n2\n1","out":"O‘tkazish qobiliyati: 25.6 GB/s","nom":"DDR4-3200, 1 kanal"},{"in":"64\n3000\n2\n2","out":"O‘tkazish qobiliyati: 96.0 GB/s","nom":"DDR5-6000, 2 kanal"},{"in":"64\n200\n4\n1","out":"O‘tkazish qobiliyati: 6.4 GB/s","nom":"FSB 800"},{"in":"32\n66\n1\n1","out":"O‘tkazish qobiliyati: 0.3 GB/s","nom":"PCI 66 MGs"}]</script>
+    <script type="text/plain" class="yechim">
+kenglik = int(input())
+f_mhz = float(input())
+uzatish = int(input())
+kanal = int(input())
+b = kenglik / 8 * f_mhz * 1e6 * uzatish * kanal
+print(f"O‘tkazish qobiliyati: {b / 1e9:.1f} GB/s")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Multimedia oqimlari" data-sub="8.4-mavzu">
+  <h2>Yuqori tezlikdagi multimedia ma’lumotlarini uzatishda shinalarning ahamiyati</h2>
+  <p class="lead-p">Multimedia — kompyuter shinalari uchun eng og‘ir «yuk». Montajchi siqilmagan 4K kadrlar bilan ishlaydi, striming qiluvchi bir vaqtda kamera oqimini qabul qiladi, kodlaydi va internetga yuboradi, o‘yinchi esa sekundiga 144 kadrni monitorga chiqaradi.</p>
+  <div class="callout def"><span class="ct">Siqilmagan video oqimi</span><p><strong>Bitrate</strong> = kenglik × balandlik × piksel uchun bitlar × kadrlar/s.<br>Piksel uchun bitlar: 8 bitli RGB — 24, 10 bitli RGB — 30. (Bu faqat tasvir; uzatish interfeysi blanking va kodlash uchun qo‘shimcha joy talab qiladi.)</p></div>
+  <div class="table-wrap"><div class="cap">8.6-jadval. Siqilmagan videoning taxminiy oqimi (8 bitli RGB, 24 bit/piksel)</div>
+  <table><thead><tr><th>Format</th><th>Hisob</th><th>Gbit/s</th><th>GB/s</th></tr></thead><tbody>
+    <tr><td>1080p, 60 kadr/s</td><td>1920 × 1080 × 24 × 60</td><td>≈ 2,99</td><td>≈ 0,37</td></tr>
+    <tr><td>4K UHD, 60 kadr/s</td><td>3840 × 2160 × 24 × 60</td><td>≈ 11,94</td><td>≈ 1,49</td></tr>
+    <tr><td>4K UHD, 120 kadr/s</td><td>3840 × 2160 × 24 × 120</td><td>≈ 23,89</td><td>≈ 2,99</td></tr>
+    <tr><td>8K, 60 kadr/s</td><td>7680 × 4320 × 24 × 60</td><td>≈ 47,78</td><td>≈ 5,97</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">8.7-jadval. Multimedia interfeyslarining nazariy maksimal tezliklari</div>
+  <table><thead><tr><th>Interfeys</th><th>Tezlik</th><th>Nima uchun yetadi</th></tr></thead><tbody>
+    <tr><td>USB 2.0</td><td>480 Mbit/s</td><td>Siqilgan video, audio interfeys, veb-kamera (MJPEG)</td></tr>
+    <tr><td>USB 3.2 Gen 1 / Gen 2</td><td>5 / 10 Gbit/s</td><td>Tashqi SSD, 1080p/4K capture-kartalar (ko‘pincha siqilgan yoki YUV 4:2:0 da)</td></tr>
+    <tr><td>Thunderbolt 4 / USB4</td><td>40 Gbit/s</td><td>Tashqi NVMe massivlar, montaj stansiyalari, eGPU</td></tr>
+    <tr><td>HDMI 2.1</td><td>48 Gbit/s</td><td>4K 120 Gs, 8K 60 Gs (DSC siqish bilan yuqoriroq)</td></tr>
+    <tr><td>DisplayPort 2.1 (UHBR20)</td><td>80 Gbit/s</td><td>Yuqori chastotali 4K/8K monitorlar</td></tr>
+    <tr><td>PCIe 4.0 x16</td><td>≈ 31,5 GB/s (≈ 252 Gbit/s) har yo‘nalishda</td><td>Videokarta ↔ protsessor: teksturalar, kadrlar</td></tr>
+  </tbody></table></div>
+  <h3>Shinalar zanjiri va «tor bo‘g‘iz»</h3>
+  <p>Ma’lumot odatda bir nechta shinadan o‘tadi va umumiy tezlikni <b>eng sekin bo‘g‘in</b> belgilaydi. Masalan, chipsetga ulangan ikkita NVMe disk, 10 Gbit tarmoq kartasi va USB qurilmalar protsessor bilan bitta chipset havolasi (DMI) orqali «gaplashadi»: hammasi bir vaqtda ishlasa, havola tirband bo‘ladi. Shu sababli muhim qurilmalarni (asosiy NVMe, videokarta) protsessorga to‘g‘ridan-to‘g‘ri ulangan PCIe slotlariga o‘rnatish tavsiya etiladi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 720 200" role="img" aria-label="Kamera oqimining shinalar bo‘ylab yo‘li">
+      <defs><marker id="m08a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22D3EE"/></marker></defs>
+      <g font-size="12" text-anchor="middle">
+        <rect x="10" y="60" width="100" height="56" rx="8" fill="rgba(251,146,60,.14)" stroke="#FB923C"/><text x="60" y="84" class="svg-text" font-weight="700">Kamera</text><text x="60" y="102" class="svg-muted">HDMI 4K60</text>
+        <rect x="150" y="60" width="110" height="56" rx="8" fill="rgba(251,146,60,.14)" stroke="#FB923C"/><text x="205" y="84" class="svg-text" font-weight="700">Capture-karta</text><text x="205" y="102" class="svg-muted">PCIe x4</text>
+        <rect x="300" y="60" width="110" height="56" rx="8" fill="rgba(34,211,238,.14)" stroke="#22D3EE"/><text x="355" y="84" class="svg-text" font-weight="700">CPU + RAM</text><text x="355" y="102" class="svg-muted">DDR5 2 kanal</text>
+        <rect x="450" y="20" width="110" height="56" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="505" y="44" class="svg-text" font-weight="700">GPU (NVENC)</text><text x="505" y="62" class="svg-muted">PCIe x16</text>
+        <rect x="450" y="110" width="110" height="56" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="505" y="134" class="svg-text" font-weight="700">NVMe SSD</text><text x="505" y="152" class="svg-muted">PCIe x4</text>
+        <rect x="600" y="60" width="110" height="56" rx="8" fill="rgba(167,139,250,.14)" stroke="#A78BFA"/><text x="655" y="84" class="svg-text" font-weight="700">Internet</text><text x="655" y="102" class="svg-muted">≈ 10–20 Mbit/s</text>
+        <g stroke="#22D3EE" stroke-width="2" fill="none" marker-end="url(#m08a1)"><path d="M110,88 H146"/><path d="M260,88 H296"/><path d="M410,80 L446,52"/><path d="M410,96 L446,134"/><path d="M560,48 C590,48 590,80 596,84"/></g>
+        <text x="128" y="80" fill="#22D3EE">12 Gbit/s</text><text x="278" y="80" fill="#22D3EE">≈ 1,5 GB/s</text>
+        <text x="360" y="190" class="svg-muted">Siqilmagan oqim faqat kompyuter ichida «yuguradi»; tashqariga kodlangan (siqilgan) holda chiqadi</text>
+      </g>
+    </svg>
+    <figcaption><b>8.2-rasm.</b> Striming stansiyasida 4K kamera oqimining shinalar bo‘ylab yo‘li</figcaption>
+  </figure>
+  <div class="hayot">
+    <div><span class="e">:ik-kamera:</span><b>Striming</b>OBS’da kamera capture-kartadan PCIe orqali RAM’ga, u yerdan videokartaning kodlovchisiga boradi — har bosqichda shina tezligi yetishi kerak.</div>
+    <div><span class="e">:ik-video:</span><b>Montaj</b>8K RAW fayllarni oldindan ko‘rish uchun NVMe va RAM o‘tkazuvchanligi bir necha GB/s bo‘lishi kerak — aks holda vaqt chizig‘i «tishlab» qoladi.</div>
+    <div><span class="e">:ik-musiqa:</span><b>Ovoz yozish</b>Audio oqim kichik (bir necha Mbit/s), lekin kechikish (latency) va uzluksizlik muhim — USB’da maxsus izoxron (isochronous) uzatish rejimi bor.</div>
+  </div>
+  <div class="w-py" data-title="Video oqimi uchun interfeys tanlash" data-desc="Kenglik, balandlik, kadrlar/s va piksel uchun bitlar kiritiladi. Siqilmagan oqim tezligini Gbit/s da (2 xona) chiqaring, so‘ng uni o‘tkaza oladigan eng sekin interfeysni tanlang: USB 3.2 Gen 2 (10), Thunderbolt 4 (40), HDMI 2.1 (48), DisplayPort 2.1 (80) Gbit/s. Hech biri yetmasa — «Siqish kerak»." data-stdin="3840\n2160\n60\n24">
+  <script type="text/plain" class="kod">
+w = int(input())
+h = int(input())
+fps = int(input())
+bpp = int(input())
+interfeyslar = [("USB 3.2 Gen 2", 10), ("Thunderbolt 4", 40), ("HDMI 2.1", 48), ("DisplayPort 2.1", 80)]
+# 1-qator: Oqim: X.XX Gbit/s
+# 2-qator: Interfeys: NOM   yoki   Siqish kerak
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3840\n2160\n60\n24","out":"Oqim: 11.94 Gbit/s\nInterfeys: Thunderbolt 4","nom":"4K60"},{"in":"1920\n1080\n60\n24","out":"Oqim: 2.99 Gbit/s\nInterfeys: USB 3.2 Gen 2","nom":"1080p60"},{"in":"7680\n4320\n60\n24","out":"Oqim: 47.78 Gbit/s\nInterfeys: HDMI 2.1","nom":"8K60"},{"in":"7680\n4320\n60\n30","out":"Oqim: 59.72 Gbit/s\nInterfeys: DisplayPort 2.1","nom":"8K60 10 bit"},{"in":"7680\n4320\n120\n30","out":"Oqim: 119.44 Gbit/s\nSiqish kerak","nom":"8K120"}]</script>
+  <script type="text/plain" class="yechim">
+w = int(input())
+h = int(input())
+fps = int(input())
+bpp = int(input())
+interfeyslar = [("USB 3.2 Gen 2", 10), ("Thunderbolt 4", 40), ("HDMI 2.1", 48), ("DisplayPort 2.1", 80)]
+gbit = w * h * bpp * fps / 1e9
+print(f"Oqim: {gbit:.2f} Gbit/s")
+for nom, tezlik in interfeyslar:
+    if gbit <= tezlik:
+        print("Interfeys:", nom)
+        break
+else:
+    print("Siqish kerak")
+  </script></div>
+  <div class="callout note"><span class="ct">Amaliyotda</span><p>Haqiqiy interfeyslar nazariy tezlikning hammasini tasvirga bera olmaydi (kodlash, blanking, protokol). Shuning uchun HDMI va DisplayPort yuqori rejimlarda <b>DSC</b> (Display Stream Compression — vizual jihatdan sezilmaydigan siqish) yoki xromatik subdiskretizatsiyadan (4:2:0) foydalanadi. Dars maqsadi — tartibni his qilish: 4K60 siqilmagan ≈ 12 Gbit/s.</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Bit/s va bayt/s ni adashtirish: «USB 3.2 Gen 2 = 10 GB/s»</td><td>10 Gbit/s ≈ 1,25 GB/s (kodlashdan oldin). Kichik «b» — bit, katta «B» — bayt.</td></tr>
+    <tr><td>Adres shinasi kengligini ma’lumot shinasi bilan aralashtirish</td><td>Adres kengligi — xotira hajmini, ma’lumot kengligi — bir uzatishdagi bitlarni belgilaydi.</td></tr>
+    <tr><td>DDR xotirada MGs = MT/s deb hisoblash</td><td>DDR: MT/s = 2 × takt chastotasi. DDR4-3200 → 1600 MGs takt.</td></tr>
+    <tr><td>Ikki kanalli rejimni hisobga olmaslik</td><td>Ikkita modul turli kanallarga o‘rnatilsa, o‘tkazuvchanlik deyarli 2 barobar. Bitta 16 GB modul ikki 8 GB moduldan sekinroq bo‘lishi mumkin.</td></tr>
+    <tr><td>«Ketma-ket shina har doim sekinroq»</td><td>Yuqori chastotalarda aksincha: ketma-ket differensial kanallar parallel shinalardan ancha tez.</td></tr>
+    <tr><td>Nazariy tezlikni real tezlik deb kutish</td><td>Kodlash, protokol, sarlavhalar va qurilmaning o‘zi tezlikni kamaytiradi. SATA III: 600 MB/s nazariy, ≈ 550 MB/s amalda.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Tizim shinasi = ma’lumot (↔) + adres (→) + boshqaruv signallari.</li>
+    <li>n bitli adres shinasi → 2ⁿ manzil (20 bit → 1 MB, 32 bit → 4 GB).</li>
+    <li>O‘qish sikli: manzil (T1) → MEMR# (T2) → ma’lumot + READY (T3) → qabul (T4); sekin qurilma — kutish taktlari.</li>
+    <li>B = kenglik/8 × MT/s × kanallar × samaradorlik.</li>
+    <li>Zamonaviy shinalar — ketma-ket, nuqtadan-nuqtaga; 4K60 siqilmagan ≈ 12 Gbit/s.</li>
+  </ol></div>
+  <div class="w-order" data-title="Xotiradan o‘qish shina siklini tartiblang"><script type="application/json">
+  ["Protsessor manzilni adres shinasiga qo‘yadi","Qurilmalar manzilni dekodlaydi, RAM o‘zini taniydi","Boshqaruv shinasida MEMR# faollashadi","RAM ma’lumotni ma’lumot shinasiga chiqaradi va READY beradi","Protsessor ma’lumotni registrga yozib oladi va signallar o‘chadi"]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Adres shinasi odatda ikki tomonlama.","a":false,"e":"Manzilni master (odatda protsessor yoki DMA) beradi — bir tomonlama."},
+   {"s":"36 bitli adres shinasi 64 GB xotirani adreslay oladi.","a":true,"e":"2³⁶ = 64 GiB."},
+   {"s":"Kutish takti sekin qurilma READY signalini kechiktirganda qo‘shiladi.","a":true,"e":"Protsessor READY kelguncha shina siklini cho‘zadi."},
+   {"s":"PCI (32 bit, 33 MGs) ning o‘tkazuvchanligi taxminan 133 MB/s.","a":true,"e":"4 bayt × 33,33 mln = 133 MB/s."},
+   {"s":"Siqilmagan 4K60 video USB 3.2 Gen 2 (10 Gbit/s) orqali bemalol o‘tadi.","a":false,"e":"≈ 12 Gbit/s kerak — 10 Gbit/s yetmaydi, siqish yoki subdiskretizatsiya kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="8-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Qaysi shina ikki tomonlama ishlaydi?","o":["Ma’lumot shinasi","Adres shinasi","Faqat takt liniyasi","Hech biri"],"a":0,"e":"Ma’lumot o‘qishda qurilmadan protsessorga, yozishda protsessordan qurilmaga uzatiladi."},
+   {"q":"Intel 8086 ning 20 bitli adres shinasi qancha xotirani adreslaydi?","o":["1 MB","64 KB","16 MB","4 GB"],"a":0,"e":"2²⁰ = 1 048 576 bayt."},
+   {"q":"Portdan o‘qishni bildiruvchi boshqaruv signali?","o":["IOR#","MEMR#","MEMW#","IOW#"],"a":0,"e":"IOR# — I/O Read."},
+   {"q":"Sinxron shinada sekin qurilma uchun nima qo‘shiladi?","o":["Kutish taktlari (wait states)","Qo‘shimcha adres liniyasi","Ikkinchi protsessor","Kesh qatori"],"a":0,"e":"READY = 0 bo‘lsa, protsessor kutadi."},
+   {"q":"DDR4-2666, 1 kanal (64 bit) o‘tkazuvchanligi taxminan qancha?","o":["21,3 GB/s","2,66 GB/s","42,6 GB/s","10,6 GB/s"],"a":0,"e":"8 B × 2666 MT/s ≈ 21,3 GB/s."},
+   {"q":"Parallel shinalarda yuqori chastotaga erishishga nima xalaqit beradi?","o":["Signallar siljishi (skew) va crosstalk","Bitlar sonining ko‘pligi xotirani to‘ldirishi","Kodlashning yo‘qligi","Uzilishlar"],"a":0,"e":"Shu sababli yuqori tezlikli interfeyslar ketma-ket."},
+   {"q":"8b/10b kodlashda foydali ma’lumot ulushi qancha?","o":["80%","98,5%","50%","100%"],"a":0,"e":"Har 10 bitdan 8 tasi ma’lumot."},
+   {"q":"Siqilmagan 1080p60 (24 bit) oqimi taxminan qancha?","o":["≈ 3 Gbit/s","≈ 30 Mbit/s","≈ 12 Gbit/s","≈ 48 Gbit/s"],"a":0,"e":"1920 × 1080 × 24 × 60 ≈ 2,99 Gbit/s."},
+   {"q":"Shinani DMA kontrolleriga berish uchun ishlatiladigan signal juftligi?","o":["HOLD / HLDA","ALE / READY","MEMR# / MEMW#","CLK / RESET"],"a":0,"e":"Qurilma HOLD bilan so‘raydi, protsessor HLDA bilan beradi."},
+   {"q":"Zamonaviy PC da protsessorni chipset bilan bog‘lovchi havola (Intel) qanday ataladi?","o":["DMI","AGP","ISA","FSB"],"a":0,"e":"DMI — PCIe’ga asoslangan chipset havolasi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Tizim shinasi nima va u qanday vazifalarni bajaradi?</summary><p>CPU, xotira va K/Ch qurilmalarini bog‘lovchi aloqa liniyalari majmuasi; ma’lumot uzatish, adreslash, boshqarish va sinxronlash, arbitraj, uzilish signallarini uzatish.</p></details>
+    <details class="qa"><summary>Ma’lumot, adres va boshqaruv shinalari qanday farqlanadi?</summary><p>Ma’lumot shinasi — ikki tomonlama, ma’lumot uzatadi; adres — bir tomonlama, manzilni beradi; boshqaruv — amal turi va vaqtini bildiruvchi signallar to‘plami.</p></details>
+    <details class="qa"><summary>Adres shinasi kengligi xotira hajmiga qanday ta’sir qiladi?</summary><p>n bit → 2ⁿ manzil; baytli adreslashda 2ⁿ bayt. 32 bit → 4 GB.</p></details>
+    <details class="qa"><summary>Xotiradan o‘qish shina siklini tushuntiring.</summary><p>T1 — manzil adres shinasiga; T2 — MEMR# faollashadi; T3 — xotira ma’lumotni chiqaradi va READY beradi; T4 — protsessor ma’lumotni qabul qiladi. Sekin xotirada T2–T3 orasiga kutish taktlari qo‘shiladi.</p></details>
+    <details class="qa"><summary>Sinxron va asinxron shinalarning farqi?</summary><p>Sinxron — umumiy takt signaliga bog‘liq; asinxron — taktsiz, «qo‘l siqish» signallari bilan ishlaydi.</p></details>
+    <details class="qa"><summary>Shina arbitraji nima uchun kerak va qanday usullari bor?</summary><p>Umumiy shinada bir vaqtda bitta master bo‘lishi uchun. Markazlashgan (jumladan zanjirli) va taqsimlangan usullar.</p></details>
+    <details class="qa"><summary>O‘tkazish qobiliyati qanday hisoblanadi? Misol keltiring.</summary><p>B = kenglik/8 × f × takt boshiga uzatishlar × kanallar × samaradorlik. DDR4-3200, 1 kanal: 8 × 3200 mln = 25,6 GB/s.</p></details>
+    <details class="qa"><summary>Nima uchun zamonaviy interfeyslar ketma-ket?</summary><p>Parallel liniyalarda yuqori chastotada skew va crosstalk paydo bo‘ladi; differensial ketma-ket kanallar gigagers chastotalarda ishonchli ishlaydi, tezlik liniyalar soni bilan oshiriladi.</p></details>
+    <details class="qa"><summary>Siqilmagan 4K60 video uchun qancha o‘tkazuvchanlik kerak va qaysi interfeyslar mos?</summary><p>≈ 11,94 Gbit/s (24 bit). Thunderbolt 4/USB4, HDMI 2.1, DisplayPort 2.1; kompyuter ichida — PCIe.</p></details>
+    <details class="qa"><summary>«Tor bo‘g‘iz» (bottleneck) tushunchasini shinalar misolida tushuntiring.</summary><p>Ma’lumot bir nechta shinadan o‘tganda umumiy tezlikni eng sekin bo‘g‘in belgilaydi; masalan, chipsetdagi bir nechta tez qurilma umumiy DMI havolasini to‘ldirib qo‘yishi mumkin.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Tizim shinalarining turlari va ma’lumot almashinuvidagi o‘rni»</b> (2 soat).</p>
+  <ol class="num-list">
+    <li>O‘z kompyuteringiz (yoki noutbukingiz) anakartining blok-sxemasini ishlab chiqaruvchi qo‘llanmasidan toping: protsessorga to‘g‘ridan-to‘g‘ri va chipset orqali ulangan qurilmalarni ajrating.</li>
+    <li>Variantingizdagi tizim uchun barcha shinalarning o‘tkazuvchanligini hisoblang va «tor bo‘g‘iz»ni aniqlang.</li>
+    <li>Natijani jadval va qisqa xulosa (5–7 gap) shaklida rasmiylashtiring.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["DDR4-2400 (1 kanal) + SATA III SSD + USB 3.2 Gen 1. 1080p60 videoni diskka siqilmagan holda yozish mumkinmi?",
+   "DDR4-3200 (2 kanal) + NVMe PCIe 3.0 x4 + USB 3.2 Gen 2. 4K30 siqilmagan video uchun tor bo‘g‘izni toping.",
+   "DDR5-4800 (2 kanal) + NVMe PCIe 4.0 x4 + Thunderbolt 4. 4K60 10 bitli oqimni tashqi diskka yozish.",
+   "Intel 8086 tizimi: 16 bitli ma’lumot, 20 bitli adres, 5 MGs, 4 taktli sikl. Maksimal o‘tkazuvchanlik va xotira hajmi.",
+   "PCI 32 bit/33 MGs shinasida tarmoq kartasi (100 Mbit/s) va SCSI kontroller (80 MB/s). Shina yetadimi?",
+   "DDR5-6400 (2 kanal) + PCIe 5.0 x4 NVMe + HDMI 2.1. 8K60 montaj stansiyasini tahlil qiling.",
+   "Noutbuk: LPDDR5-6400 (128 bitli umumiy shina) + PCIe 4.0 x4 NVMe + USB4. Tashqi monitor 4K144 ga ulanadimi?",
+   "FSB 64 bit, 266 MGs ×4 + DDR2-800 (2 kanal). FSB tor bo‘g‘izmi?",
+   "DDR4-3600 (2 kanal) + 2 ta NVMe chipset orqali (DMI 3.0 = PCIe 3.0 x4). Ikkalasidan bir vaqtda nusxa olish tezligi.",
+   "DDR5-5600 (1 kanal, bitta modul) va DDR5-5600 (2 kanal, ikki modul). O‘yin va video kodlash uchun farqni hisoblang.",
+   "Capture-karta PCIe 2.0 x1 (≈ 500 MB/s) — 4K60 siqilmagan oqimni qabul qila oladimi? Qaysi slot kerak?",
+   "Audio interfeys: 32 kanal × 24 bit × 96 kGs. Kerakli tezlik va USB 2.0 yetishini asoslang."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Anakart blok-sxemasi topilgan va izohlangan</td><td>1</td></tr>
+    <tr><td>Barcha shinalar tezligi formulalar bilan to‘g‘ri hisoblangan</td><td>2</td></tr>
+    <tr><td>Tor bo‘g‘iz to‘g‘ri aniqlangan, bit/bayt birliklari to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Xulosa va tavsiyalar asoslangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Tizim shinasi</b>CPU, xotira va K/Ch ni bog‘laydi; uch qismi — ma’lumot, adres, boshqaruv.</div>
+    <div><b>Adres kengligi</b>n bit → 2ⁿ manzil: 20 → 1 MB, 32 → 4 GB.</div>
+    <div><b>Shina sikli</b>T1 manzil → T2 buyruq signali → T3 ma’lumot + READY → T4 qabul.</div>
+    <div><b>Sinxronlash va arbitraj</b>Sinxron/asinxron; markazlashgan va taqsimlangan arbitraj.</div>
+    <div><b>O‘tkazuvchanlik</b>kenglik/8 × MT/s × kanallar × samaradorlik.</div>
+    <div><b>Ketma-ket davr</b>Skew va crosstalk tufayli tez interfeyslar ketma-ket va nuqtadan-nuqtaga.</div>
+    <div><b>Multimedia</b>4K60 siqilmagan ≈ 12 Gbit/s; eng sekin bo‘g‘in umumiy tezlikni belgilaydi.</div>
+    <div><b>Bit ≠ bayt</b>Gbit/s ÷ 8 = GB/s (kodlash xarajatidan oldin).</div>
+  </div>
+</section>

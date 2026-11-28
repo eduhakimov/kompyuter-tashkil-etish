@@ -1,0 +1,408 @@
+<!--meta
+{
+  "lead": "O‘tgan darsda videokartaning «pasporti»ni o‘qidingiz va TFLOPS’ni hisobladingiz. Lekin o‘yinchi uchun bitta savol muhim: <b>o‘yinda necha kadr bo‘ladi va u silliqmi?</b> Bunga faqat <b>benchmark</b> javob beradi. Bugun benchmarkni to‘g‘ri o‘tkazishni, natija oynasidagi o‘rtacha FPS, 1% low va kadr vaqti grafigini o‘qishni o‘rganasiz, so‘ng natijalarni Python bilan tahlil qilasiz.",
+  "goals": [
+    "sintetik va real (o‘yin ichidagi) benchmarklarning farqini, ularning afzallik va cheklovlarini tushuntira olasiz",
+    "benchmarkni takrorlanuvchan sharoitda (drayver, harorat, quvvat rejimi, takroriy o‘lchov) o‘tkaza olasiz",
+    "FPS va kadr vaqti o‘rtasidagi bog‘liqlikni, o‘rtacha FPS va 1% low ko‘rsatkichlarini to‘g‘ri hisoblay olasiz",
+    "natija bo‘yicha cheklovchi omilni (GPU, CPU, videoxotira, qizib ketish) aniqlay olasiz",
+    "turli GPU’larni unumdorlik, energiya samaradorligi va narx bo‘yicha taqqoslay olasiz",
+    "kadr vaqtlari ro‘yxatini tahlil qiluvchi Python dastur yoza olasiz"
+  ],
+  "z": "Raqam emas — silliqlik",
+  "pyto": "Bir qoida: <b>bitta o‘lchov — o‘lchov emas</b>. Har bir benchmarkni kamida 3 marta, bir xil sharoitda o‘tkazing va o‘rtachasini oling. Simulyatorda ham shunday qiling — natijalar biroz farq qilishini ko‘rasiz."
+}
+-->
+<div class="hook"><b class="q">60 FPS va 60 FPS — har doim bir xilmi?</b><p>Ikki do‘stingiz bir o‘yinda «menda 60 FPS» deydi. Birida o‘yin sariyog‘dek silliq, ikkinchisida har bir necha soniyada «qotib» qoladi. Sir — <b>kadr vaqtida</b>: o‘rtacha 60 FPS bo‘lsa ham, ba’zi kadrlar 16 ms o‘rniga 50 ms chizilishi mumkin. Shuning uchun zamonaviy benchmarklar faqat o‘rtacha FPS’ni emas, <b>1% low</b> va kadr vaqti grafigini ham ko‘rsatadi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Benchmark","d":"Tizim yoki komponent unumdorligini standart sharoitda, takrorlanadigan sinov bilan o‘lchash va natijani son bilan ifodalash."},
+   {"t":"Sintetik benchmark","d":"Maxsus yaratilgan sinov sahnasi: 3DMark Time Spy, Unigine Superposition, Blender Benchmark. Natija — ball (score) yoki FPS."},
+   {"t":"Real (o‘yin ichidagi) benchmark","d":"O‘yinning o‘zidagi sinov rejimi yoki takrorlanadigan o‘yin bo‘lagi. Foydalanuvchi tajribasiga eng yaqin."},
+   {"t":"FPS (frames per second)","d":"Sekundiga chiziladigan kadrlar soni. FPS = 1000 / kadr vaqti (ms)."},
+   {"t":"Kadr vaqti (frame time)","d":"Bitta kadrni tayyorlashga ketgan vaqt, ms. 60 FPS ≈ 16,7 ms, 144 FPS ≈ 6,9 ms."},
+   {"t":"1% low","d":"Eng sekin 1 % kadrlarning o‘rtacha FPS’i. Qotishlar (stutter) va silliqlikni ko‘rsatadi."},
+   {"t":"Throttling","d":"Harorat yoki quvvat chegarasiga yetganda chastotaning avtomatik tushirilishi — benchmark oxirida FPS pasayadi."},
+   {"t":"Bottleneck (cheklovchi omil)","d":"Butun tizim tezligini belgilaydigan eng sekin komponent: GPU, CPU, videoxotira hajmi yoki sovitish."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">15.1-jadval. GPU benchmarklari turlari</div>
+  <table><thead><tr><th>Turi</th><th>Misollar</th><th>Nimani o‘lchaydi</th><th>E’tibor bering</th></tr></thead><tbody>
+    <tr><td>Sintetik grafik</td><td>3DMark Time Spy / Steel Nomad, Unigine Superposition / Heaven</td><td>DirectX/Vulkan sahnani chizish tezligi, ball</td><td>ballni faqat shu testning boshqa natijalari bilan solishtiring</td></tr>
+    <tr><td>Real o‘yin</td><td>o‘yin ichidagi benchmark rejimi, takrorlanadigan marshrut</td><td>o‘rtacha FPS, 1% low, kadr vaqti</td><td>sozlamalar va ruxsat aynan bir xil bo‘lsin</td></tr>
+    <tr><td>Hisoblash (compute)</td><td>Blender Benchmark, Geekbench (OpenCL/Vulkan), AI benchmarklar</td><td>render, CUDA/OpenCL unumdorligi</td><td>multimedia ish stansiyasi uchun muhim</td></tr>
+    <tr><td>Stress-test</td><td>FurMark, OCCT</td><td>barqarorlik, harorat, quvvat</td><td>bu unumdorlik testi emas — sovitishni tekshirish uchun</td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-kalkulyator: O‘rtacha FPS — to‘g‘ri usul</h4><p><b>O‘rtacha FPS = kadrlar soni / umumiy vaqt (s)</b>. Har bir kadrning FPS’ini hisoblab, ularning o‘rtachasini olish <b>noto‘g‘ri</b>: tez kadrlar natijani sun’iy oshiradi.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-pasayish: 1% low</h4><p>Kadr vaqtlarini kamayish tartibida saralang, eng sekin 1 % ini (kamida bitta kadr) oling, ularning o‘rtacha kadr vaqtidan FPS’ni hisoblang. 1% low o‘rtacha FPS’ga qanchalik yaqin bo‘lsa, o‘yin shunchalik silliq.</p></div>
+  </div>
+  <div class="table-wrap"><div class="cap">15.2-jadval. Natijaga qarab cheklovchi omilni aniqlash</div>
+  <table><thead><tr><th>Belgi (monitoring)</th><th>Ehtimoliy cheklovchi</th></tr></thead><tbody>
+    <tr><td>GPU yuklamasi 95–99 %, FPS ruxsat oshganda tushadi</td><td>GPU (normal holat o‘yinlarda)</td></tr>
+    <tr><td>GPU yuklamasi 50–70 %, bir protsessor yadrosi 100 %, ruxsatni kamaytirish FPS’ni oshirmaydi</td><td>CPU</td></tr>
+    <tr><td>VRAM to‘la, 1% low keskin past, tez-tez qotish</td><td>videoxotira hajmi</td></tr>
+    <tr><td>FPS vaqt o‘tishi bilan tushadi, harorat 83–87 °C, chastota pasaygan</td><td>sovitish (throttling)</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="GPU benchmark" data-sub="15-amaliy">
+  <h2>GPU unumdorligini benchmark orqali baholash</h2>
+  <p class="lead-p"><b>Ish maqsadi:</b> videokartaning amaliy unumdorligini sintetik va real benchmarklar yordamida o‘lchash, natijalarni (o‘rtacha FPS, 1% low, kadr vaqti, ball) tahlil qilish va cheklovchi omillarni aniqlash. <b>Kerakli vositalar:</b> Windows kompyuter, bepul benchmark (Unigine Superposition yoki 3DMark’ning bepul versiyasi), monitoring (GPU-Z yoki MSI Afterburner), ixtiyoriy — o‘yin ichidagi benchmark; brauzerda — simulyator va Python.</p>
+
+  <h3>Namunaviy topshiriq 1. Benchmarkka tayyorgarlik va o‘tkazish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Muhitni tayyorlang</div><p>Videodrayverni yangilang, keraksiz dasturlarni (brauzer, torrent, yangilanishlar) yoping. Windows quvvat rejimi — «Yuqori unumdorlik»; noutbuk — zaryadlovchiga ulangan.</p></li>
+    <li><div class="st-title">Monitoringni yoqing</div><p>GPU-Z «Sensors» yoki MSI Afterburner: GPU chastotasi, harorati, yuklamasi, VRAM sarfi va quvvatini yozib boradi («Log to file»).</p></li>
+    <li><div class="st-title">Sozlamalarni qayd qiling</div><p>Ruxsat (1080p/1440p/4K), sifat preseti, V-Sync o‘chiq, oyna rejimi — to‘liq ekran. Bular hisobotda bo‘lishi shart: sozlamasiz natija ma’nosiz.</p></li>
+    <li><div class="st-title">«Isitish» va 3 ta o‘lchov</div><p>Birinchi ishga tushirish — isitish uchun (natijani hisobga olmang). Keyin 3 marta o‘tkazing va o‘rtachasini oling. Natijalar orasidagi farq 3 % dan oshsa — sababini qidiring.</p></li>
+    <li><div class="st-title">Natijani yozing</div><p>Ball, o‘rtacha/minimal/maksimal FPS, 1% low, maksimal harorat va o‘rtacha chastota. Ekran rasmini saqlang.</p></li>
+  </ol>
+
+  <h3>Simulyator: GPU benchmark (o‘quv nusxasi)</h3>
+  <p>Karta, ruxsat va sifatni tanlab, «Ishga tushirish»ni bosing. Sinov 6 soniya davom etadi, so‘ng natija oynasi va kadr vaqti grafigi chiqadi. Natijalar modeldan olinadi (namunaviy), lekin ularning <b>o‘zaro bog‘liqligi</b> real benchmarklarga mos. «Sovitish: yomon» ni ham sinab ko‘ring.</p>
+  <div class="card" id="a15-bm">
+    <style>
+      #a15-bm .a15-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      #a15-bm select{font:600 .88rem var(--f-mono);padding:4px 6px;border-radius:6px;background:var(--bg-2);color:var(--text);border:1px solid var(--line-2)}
+      #a15-bm canvas{width:100%;display:block;border-radius:10px;background:#020611;margin-top:10px}
+      #a15-bm .a15-res{display:none;margin-top:10px;border:1px solid var(--line-2);border-radius:12px;overflow:hidden}
+      #a15-bm .a15-res.on{display:block}
+      #a15-bm .a15-hd{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:10px 14px;background:linear-gradient(90deg,rgba(34,211,238,.18),rgba(251,146,60,.15))}
+      #a15-bm .a15-score{font:800 2rem var(--f-display);color:var(--accent)}
+      #a15-bm .a15-kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 14px}
+      @media (max-width:640px){#a15-bm .a15-kp{grid-template-columns:repeat(2,1fr)}}
+      #a15-bm .a15-kp div{background:var(--surface-2);border-radius:10px;padding:8px;font-family:var(--f-mono)}
+      #a15-bm .a15-kp b{display:block;font-size:1.25rem;color:var(--text)}
+      #a15-bm .a15-kp small{color:var(--muted)}
+      #a15-bm .a15-ver{margin:0 14px 10px;padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+      #a15-bm textarea{width:100%;font:.78rem var(--f-mono);background:var(--code-bg);color:#9FC3D6;border:1px solid var(--line);border-radius:8px;padding:6px}
+    </style>
+    <h4 style="margin-top:0">:ik-tez: HUD Mark — GPU benchmark</h4>
+    <div class="a15-ctl">
+      <select class="a15-c" aria-label="Karta"><option value="0">RTX 3060 12 GB</option><option value="1" selected>RTX 4060 8 GB</option><option value="2">GTX 1650 4 GB</option></select>
+      <select class="a15-r" aria-label="Ruxsat"><option value="0">1920×1080</option><option value="1">2560×1440</option><option value="2">3840×2160</option></select>
+      <select class="a15-q" aria-label="Sifat"><option value="0">Medium</option><option value="1">Ultra</option></select>
+      <select class="a15-k" aria-label="Sovitish"><option value="0">Sovitish: yaxshi</option><option value="1">Sovitish: yomon</option></select>
+      <button class="btn sm primary a15-go" type="button">:ik-ijro: Ishga tushirish</button>
+    </div>
+    <canvas class="a15-cv" width="760" height="230"></canvas>
+    <div class="a15-res">
+      <div class="a15-hd"><div><small>HUD MARK BALI</small><div class="a15-score">—</div></div><div class="a15-cfg" style="font-family:var(--f-mono);font-size:.85rem;align-self:center"></div></div>
+      <div class="a15-kp"><div><small>O‘rtacha FPS</small><b class="k0">—</b></div><div><small>1% low</small><b class="k1">—</b></div><div><small>Min / Max FPS</small><b class="k2">—</b></div><div><small>Maks. harorat / chastota</small><b class="k3">—</b></div></div>
+      <canvas class="a15-ft" width="760" height="150" style="margin:0 14px;width:calc(100% - 28px)"></canvas>
+      <div class="a15-ver"></div>
+      <div style="padding:0 14px 12px"><small>Kadr vaqtlari (ms), dastlabki 60 ta — Python topshiriqlari uchun nusxa olishingiz mumkin:</small><textarea class="a15-csv" rows="3" readonly></textarea></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a15-bm'); if(!w) return;
+    var CARD=[{n:"RTX 3060",fps:126,vram:12,clk:1890,t:71,pw:170},{n:"RTX 4060",fps:141,vram:8,clk:2715,t:66,pw:115},{n:"GTX 1650",fps:58,vram:4,clk:1860,t:74,pw:75}];
+    var RES=[1,0.66,0.36], RN=['1080p','1440p','4K'], VNEED=[[3,5],[4,6.5],[6,10.5]];
+    var cv=w.querySelector('.a15-cv'), cx=cv.getContext('2d'), raf=null, stars=[];
+    for(var i=0;i<160;i++) stars.push({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()});
+    var seed=1; function rnd(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
+    function model(ci,ri,qi,ki){
+      var c=CARD[ci], base=c.fps*RES[ri]*(qi?0.7:1), need=VNEED[ri][qi], over=need>c.vram, ft=[], N=Math.max(240,Math.round(base*6));
+      seed=ci*97+ri*31+qi*7+ki*3+Math.floor(Math.random()*5)+11;
+      for(var k=0;k<N;k++){
+        var f=1000/base*(1+(rnd()-0.5)*0.12);
+        if(ki===1 && k>N*0.45) f*=1.18;
+        if(over && rnd()<0.04) f*=2.6+rnd()*2;
+        else if(rnd()<0.003) f*=1.5;
+        ft.push(Math.round(f*10)/10);
+      }
+      return {ft:ft,over:over,need:need,c:c};
+    }
+    function stats(ft){ var s=ft.reduce(function(a,b){return a+b;},0), avg=ft.length/(s/1000), so=ft.slice().sort(function(a,b){return b-a;}), k=Math.max(1,Math.floor(ft.length/100)), lo=0; for(var i=0;i<k;i++) lo+=so[i]; lo=1000/(lo/k); return {avg:avg,low:lo,min:1000/so[0],max:1000/so[so.length-1]}; }
+    function drawScene(spd,fps,t){
+      cx.fillStyle='#020611'; cx.fillRect(0,0,cv.width,cv.height);
+      stars.forEach(function(s){ s.z-=spd; if(s.z<=0.02){ s.z=1; s.x=Math.random()*2-1; s.y=Math.random()*2-1; }
+        var px=cv.width/2+s.x/s.z*120, py=cv.height/2+s.y/s.z*80, r=Math.max(0.5,(1-s.z)*3);
+        cx.fillStyle='rgba(34,211,238,'+(1-s.z)+')'; cx.beginPath(); cx.arc(px,py,r,0,7); cx.fill(); });
+      cx.fillStyle='#FB923C'; cx.font='16px monospace'; cx.fillText('FPS: '+fps.toFixed(0),14,24); cx.fillStyle='#9FC3D6'; cx.fillText('t = '+t.toFixed(1)+' s',14,46);
+    }
+    function drawFt(ft){
+      var c=w.querySelector('.a15-ft'), g=c.getContext('2d'), W=c.width, H=c.height, mx=Math.max(40,Math.max.apply(null,ft));
+      g.fillStyle='#0B1020'; g.fillRect(0,0,W,H);
+      g.strokeStyle='rgba(255,255,255,.12)'; g.fillStyle='#5F8196'; g.font='11px monospace';
+      [16.7,33.3].forEach(function(v){ var y=H-v/mx*(H-10); g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); g.fillText(v+' ms',W-60,y-3); });
+      g.strokeStyle='#22D3EE'; g.beginPath(); ft.forEach(function(v,i){ var x=i/(ft.length-1)*W, y=H-v/mx*(H-10); if(i) g.lineTo(x,y); else g.moveTo(x,y); }); g.stroke();
+    }
+    w.querySelector('.a15-go').addEventListener('click',function(){
+      clearTimeout(raf); w.querySelector('.a15-res').classList.remove('on');
+      var ci=+w.querySelector('.a15-c').value, ri=+w.querySelector('.a15-r').value, qi=+w.querySelector('.a15-q').value, ki=+w.querySelector('.a15-k').value;
+      var M=model(ci,ri,qi,ki), st=stats(M.ft), t0=performance.now();
+      function loop(now){
+        var t=(now-t0)/1000, idx=Math.min(M.ft.length-1,Math.floor(t/6*M.ft.length)), f=1000/M.ft[idx];
+        drawScene(0.004+f/4000,f,t);
+        if(t<6){ raf=setTimeout(function(){ loop(performance.now()); },33); return; }
+        var hot=ki===1, maxT=M.c.t+(hot?17:Math.round(ri*2+qi*2)), clk=hot?Math.round(M.c.clk*0.82):M.c.clk;
+        w.querySelector('.a15-score').textContent=Math.round(st.avg*62+st.low*15);
+        w.querySelector('.a15-cfg').textContent=M.c.n+' | '+RN[ri]+' | '+(qi?'Ultra':'Medium')+' | VRAM kerak ≈ '+M.need+' GB';
+        w.querySelector('.k0').textContent=st.avg.toFixed(1); w.querySelector('.k1').textContent=st.low.toFixed(1);
+        w.querySelector('.k2').textContent=st.min.toFixed(0)+' / '+st.max.toFixed(0); w.querySelector('.k3').textContent=maxT+' °C / '+clk+' MHz';
+        var v=[];
+        if(M.over) v.push(':ik-ogoh: Videoxotira yetmadi ('+M.c.vram+' GB < '+M.need+' GB): 1% low keskin past, grafikda tik «cho‘qqilar» — qotishlar.');
+        if(hot) v.push(':ik-olov: Throttling: harorat '+maxT+' °C, chastota '+clk+' MHz gacha tushdi — sinovning ikkinchi yarmida FPS pasaydi.');
+        if(st.low/st.avg>0.75 && !M.over) v.push(':ik-ok: 1% low o‘rtachaning '+Math.round(st.low/st.avg*100)+' % i — o‘yin silliq.');
+        if(st.avg<30) v.push(':ik-xato: O‘rtacha FPS 30 dan past: bu sozlamalar shu karta uchun og‘ir.');
+        else if(st.avg>=60 && !M.over && !hot) v.push(':ik-tabrik: 60+ FPS: qulay o‘yin. Energiya samaradorligi ≈ '+(st.avg/M.c.pw).toFixed(2)+' FPS/W.');
+        w.querySelector('.a15-ver').innerHTML=v.join('<br>');
+        w.querySelector('.a15-csv').value=M.ft.slice(0,60).join(' ');
+        w.querySelector('.a15-res').classList.add('on'); drawFt(M.ft);
+      }
+      raf=setTimeout(function(){ loop(performance.now()); },0);
+    });
+    drawScene(0.004,0,0);
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Ruxsatni oshirish","task":"<p>RTX 4060 da Medium sifatda avval 1080p, keyin 1440p ni ishga tushiring.</p>","predict":{"q":"O‘rtacha FPS qanday o‘zgaradi?","o":["Taxminan uchdan bir qismga kamayadi","Deyarli o‘zgarmaydi","Ikki baravar oshadi","Nolga tushadi"],"a":0},"result":"1440p da piksellar 1,78 marta ko‘p — FPS taxminan 30–35 % ga tushadi","why":"GPU-bound holatda FPS piksellar soniga deyarli teskari proporsional, lekin to‘liq emas (geometriya va CPU qismi ruxsatga bog‘liq emas).","more":"Agar ruxsat oshganda FPS o‘zgarmasa — tizim CPU-bound."},
+   {"t":"4 GB karta 4K Ultra’da","task":"<p>GTX 1650 ni 3840×2160, Ultra da sinang.</p>","predict":{"q":"Qaysi ko‘rsatkich eng ko‘p zarar ko‘radi?","o":["1% low — videoxotira yetmagani uchun qotishlar","Faqat maksimal FPS","Harorat 0 °C bo‘ladi","Ball oshadi"],"a":0},"result":"Kadr vaqti grafigida tik cho‘qqilar, 1% low o‘rtachadan bir necha marta past","why":"Teksturalar VRAM’ga sig‘maydi va PCIe orqali RAM’dan tortiladi — bu juda sekin.","more":"Shuning uchun VRAM hajmi yuqori ruxsat va sifatda muhim bo‘ladi."},
+   {"t":"Yomon sovitish","task":"<p>Istalgan kartada «Sovitish: yomon» ni tanlang.</p>","predict":{"q":"Kadr vaqti grafigi qanday ko‘rinadi?","o":["Ikkinchi yarmida kadr vaqti oshadi (FPS tushadi)","Butunlay tekis","Faqat boshida cho‘qqi","Grafik chizilmaydi"],"a":0},"result":"Taxminan o‘rtadan keyin grafik yuqoriga «zina» bo‘lib ko‘tariladi","why":"Harorat chegarasiga yetgach GPU chastotasini tushiradi (throttling).","more":"Qisqa benchmark buni ko‘rsatmasligi mumkin — shuning uchun 10–20 daqiqalik sinovlar ham o‘tkaziladi."}]
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar</h3>
+  <p class="lead-p">Oson → qiyin tartibida 8 ta topshiriq. Python’da <code>input()</code> ni taklif matnisiz yozing.</p>
+
+  <div class="w-py" data-title="1. FPS va kadr vaqti" data-desc="Qatorda birlik va qiymat kiritiladi: «ms 16.7» (kadr vaqti → FPS) yoki «fps 144» (FPS → kadr vaqti). Natijani 1 xona aniqlikda chiqaring: «59.9 FPS» yoki «6.9 ms»." data-stdin="ms 16.7">
+  <script type="text/plain" class="kod">
+birlik, qiymat = input().split()
+x = float(qiymat)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"ms 16.7","out":"59.9 FPS"},{"in":"fps 144","out":"6.9 ms"},{"in":"fps 60","out":"16.7 ms"},{"in":"ms 33.3","out":"30.0 FPS"},{"in":"fps 240","out":"4.2 ms"}]</script>
+  <script type="text/plain" class="yechim">
+birlik, qiymat = input().split()
+x = float(qiymat)
+if birlik == "ms":
+    print(f"{1000 / x:.1f} FPS")
+else:
+    print(f"{1000 / x:.1f} ms")
+  </script></div>
+
+  <div class="w-py" data-title="2. O‘rtacha FPS: to‘g‘ri va noto‘g‘ri" data-desc="Bitta qatorda kadr vaqtlari (ms) bo‘sh joy bilan. To‘g‘ri o‘rtacha FPS (kadrlar / umumiy vaqt) va noto‘g‘ri usulni (har kadr FPS’larining o‘rtachasi) 1 xona aniqlikda chiqaring." data-stdin="10 10 10 50">
+  <script type="text/plain" class="kod">
+ft = list(map(float, input().split()))
+# To‘g‘ri: ...
+# Noto‘g‘ri: ...
+  </script>
+  <script type="application/json" class="testlar">[{"in":"10 10 10 50","out":"To‘g‘ri: 50.0 FPS\nNoto‘g‘ri: 80.0 FPS","nom":"bitta qotish"},{"in":"16.7 16.7 16.7","out":"To‘g‘ri: 59.9 FPS\nNoto‘g‘ri: 59.9 FPS","nom":"tekis"},{"in":"5 5 5 5 100","out":"To‘g‘ri: 41.7 FPS\nNoto‘g‘ri: 162.0 FPS","nom":"katta qotish"}]</script>
+  <script type="text/plain" class="yechim">
+ft = list(map(float, input().split()))
+togri = len(ft) / (sum(ft) / 1000)
+notogri = sum(1000 / x for x in ft) / len(ft)
+print(f"To‘g‘ri: {togri:.1f} FPS")
+print(f"Noto‘g‘ri: {notogri:.1f} FPS")
+  </script></div>
+
+  <div class="w-py" data-title="3. 1% low" data-desc="Bitta qatorda kadr vaqtlari (ms). Eng sekin 1 % kadrlarni oling (soni = max(1, n // 100)), ularning o‘rtacha kadr vaqtidan FPS ni hisoblab, «1% low: X FPS» (1 xona) chiqaring. Simulyatordagi ro‘yxatni ham qo‘yib ko‘ring." data-stdin="16.5 16.8 16.2 41.0 16.6 16.9 16.4">
+  <script type="text/plain" class="kod">
+ft = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "16.5 16.8 16.2 41.0 16.6 16.9 16.4", "out": "1% low: 24.4 FPS", "nom": "7 kadr, bitta qotish"}, {"in": "7.6 8.4 8.3 7.7 8.0 7.9 8.2 8.3 7.5 7.4 8.4 7.9 8.3 7.4 7.9 8.3 7.7 8.5 8.5 7.4 7.4 8.0 8.5 7.9 7.7 7.9 7.4 7.7 7.9 8.0 7.7 7.7 7.7 8.0 7.7 7.4 8.4 21.5 8.2 7.6 8.6 8.4 7.5 7.8 8.3 8.3 8.5 7.9 8.4 8.2 7.8 8.1 8.5 8.4 8.0 8.1 7.4 7.7 8.4 7.9 7.6 8.1 8.2 8.2 7.8 7.9 8.0 8.3 8.0 7.9 8.0 7.4 7.5 8.2 8.6 8.1 7.9 7.6 8.0 8.6 8.3 8.0 8.4 7.7 8.0 8.5 8.1 8.0 7.7 8.1 8.5 7.4 8.3 8.4 8.5 8.3 8.4 8.0 8.1 7.9", "out": "1% low: 46.5 FPS", "nom": "100 kadr"}, {"in": "17.7 17.7 15.5 15.6 17.4 17.2 17.0 16.1 16.9 16.9 16.8 15.8 16.4 16.3 17.1 17.8 17.7 16.7 16.5 16.0 40.2 15.5 16.5 16.2 16.3 17.5 16.7 16.7 16.0 15.5 16.2 15.7 16.6 17.8 17.0 15.8 17.5 17.3 17.2 17.6 17.2 17.3 16.2 17.8 17.7 15.8 17.2 17.1 16.5 16.7 16.6 17.6 16.6 17.4 16.2 17.5 17.6 16.5 16.8 17.6 17.1 16.6 15.9 16.2 17.1 15.8 17.6 16.0 17.6 16.1 17.7 17.1 16.6 16.6 17.0 16.8 16.1 15.9 16.6 17.6 16.9 15.6 17.4 17.1 17.6 15.9 17.2 15.5 17.0 16.1 15.9 17.5 15.7 16.7 17.4 16.0 15.9 17.5 16.4 17.1 15.5 16.3 15.8 17.0 15.6 17.7 15.5 17.2 15.5 16.0 17.4 15.8 15.8 17.1 16.3 15.5 17.8 15.8 15.5 16.2 35.0 17.2 15.7 16.2 15.5 16.5 17.2 17.2 17.6 17.2 17.5 17.1 16.5 15.9 17.0 16.2 15.6 16.5 17.5 15.7 16.8 16.3 16.6 15.7 17.7 16.0 16.9 16.4 15.4 16.7 52.3 15.5 15.5 15.8 15.6 16.9 16.6 17.8 17.6 17.8 16.0 16.5 16.0 16.8 16.9 17.3 17.1 16.0 16.4 16.7 15.4 15.5 16.4 15.7 17.1 16.0 15.6 15.8 16.0 15.9 16.6 16.5 16.1 16.9 15.9 17.6 17.7 17.1 16.4 16.6 16.8 15.5 16.4 16.7 15.8 15.6 17.3 16.3 16.6 17.6", "out": "1% low: 21.6 FPS", "nom": "200 kadr — 2 ta eng sekin"}, {"in": "6.7 6.9 6.8 7.0 7.0 6.6 6.5 7.2 6.7 6.7 7.3 6.9 7.2 6.9 7.0 6.6 7.0 7.2 6.9 7.1 7.0 6.6 7.1 7.0 6.7 6.5 7.2 6.9 7.1 7.2 7.1 7.2 6.8 7.1 6.9 7.2 7.2 6.6 6.6 6.7 7.3 6.8 7.0 6.7 6.9 6.8 6.8 7.0 7.0 7.2 7.0 7.2 7.2 7.3 7.0 6.6 7.2 7.3 7.2 7.0 7.1 6.7 7.2 7.0 6.7 6.6 7.2 7.3 6.6 7.1 6.8 6.6 6.7 7.1 7.2 6.5 7.0 6.5 7.1 6.8 7.2 7.3 6.9 7.3 6.7 6.6 7.0 6.5 6.7 6.8 7.0 6.6 6.5 7.2 6.8 7.3 7.2 6.8 6.9 6.9", "out": "1% low: 137.0 FPS", "nom": "tekis 144 FPS"}]</script>
+  <script type="text/plain" class="yechim">
+ft = list(map(float, input().split()))
+k = max(1, len(ft) // 100)
+eng_sekin = sorted(ft, reverse=True)[:k]
+print(f"1% low: {1000 / (sum(eng_sekin) / k):.1f} FPS")
+  </script></div>
+
+  <div class="w-py" data-title="4. Kim qancha tez?" data-desc="Ikki karta natijasi (ball yoki FPS) alohida qatorlarda: A va B. B ning A ga nisbatan farqini foizda 1 xona aniqlikda chiqaring: «B kartasi A dan 23.5% tez» yoki «B kartasi A dan 10.0% sekin», teng bo‘lsa «Teng»." data-stdin="8500\n10500">
+  <script type="text/plain" class="kod">
+a = float(input())
+b = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"8500\n10500","out":"B kartasi A dan 23.5% tez"},{"in":"100\n90","out":"B kartasi A dan 10.0% sekin"},{"in":"60\n60","out":"Teng"},{"in":"58\n141","out":"B kartasi A dan 143.1% tez","nom":"GTX 1650 → RTX 4060"}]</script>
+  <script type="text/plain" class="yechim">
+a = float(input())
+b = float(input())
+d = (b - a) / a * 100
+if d > 0:
+    print(f"B kartasi A dan {d:.1f}% tez")
+elif d < 0:
+    print(f"B kartasi A dan {-d:.1f}% sekin")
+else:
+    print("Teng")
+  </script></div>
+
+  <div class="w-py" data-title="5. Energiya va narx samaradorligi" data-desc="O‘rtacha FPS, kartaning quvvati (W) va narxi (ming so‘mda) kiritiladi. «FPS/W: 1.23» (2 xona) va «FPS / mln so‘m: 35.2» (1 xona) chiqaring." data-stdin="141\n115\n4000">
+  <script type="text/plain" class="kod">
+fps = float(input())
+w = float(input())
+narx = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"141\n115\n4000","out":"FPS/W: 1.23\nFPS / mln so‘m: 35.2","nom":"RTX 4060"},{"in":"126\n170\n4200","out":"FPS/W: 0.74\nFPS / mln so‘m: 30.0","nom":"RTX 3060"},{"in":"58\n75\n2100","out":"FPS/W: 0.77\nFPS / mln so‘m: 27.6","nom":"GTX 1650"}]</script>
+  <script type="text/plain" class="yechim">
+fps = float(input())
+w = float(input())
+narx = float(input())
+print(f"FPS/W: {fps / w:.2f}")
+print(f"FPS / mln so‘m: {fps / (narx / 1000):.1f}")
+  </script></div>
+
+  <div class="w-py" data-title="6. Natija barqarormi?" data-desc="Uchta o‘lchov natijasi (ball) bitta qatorda. O‘rtachani (butun, round) va tarqoqlikni (max − min) / o‘rtacha × 100 (1 xona) chiqaring. Tarqoqlik 3 % gacha (3 ham) bo‘lsa «Barqaror», aks holda «Qayta o‘lchang»." data-stdin="10420 10510 10390">
+  <script type="text/plain" class="kod">
+r = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"10420 10510 10390","out":"O‘rtacha: 10440\nTarqoqlik: 1.1%\nBarqaror"},{"in":"9800 10500 10600","out":"O‘rtacha: 10300\nTarqoqlik: 7.8%\nQayta o‘lchang","nom":"birinchisi isitilmagan"},{"in":"100 103 100","out":"O‘rtacha: 101\nTarqoqlik: 3.0%\nBarqaror","nom":"chegara"}]</script>
+  <script type="text/plain" class="yechim">
+r = list(map(float, input().split()))
+o = sum(r) / len(r)
+t = (max(r) - min(r)) / o * 100
+print(f"O‘rtacha: {round(o)}")
+print(f"Tarqoqlik: {t:.1f}%")
+if round(t, 1) <= 3:
+    print("Barqaror")
+else:
+    print("Qayta o‘lchang")
+  </script></div>
+
+  <div class="w-quiz" data-title="7. Natija oynasini o‘qing"><script type="application/json">
+  [{"q":"O‘rtacha 92 FPS, 1% low 31 FPS, VRAM 7,9 / 8 GB. Asosiy muammo?","o":["Videoxotira yetishmayapti — qotishlar","CPU juda tez","Monitor chastotasi past","Hammasi ideal"],"a":0,"e":"1% low o‘rtachadan 3 marta past va VRAM to‘la."},
+   {"q":"GPU yuklamasi 58 %, CPU’ning bitta yadrosi 100 %. Ruxsatni 1080p dan 720p ga tushirish FPS’ni oshirmadi. Cheklovchi?","o":["CPU","GPU","Videoxotira","Quvvat bloki"],"a":0,"e":"GPU to‘liq yuklanmagan — u CPU’ni kutyapti."},
+   {"q":"Sinov boshida 120 FPS, 10 daqiqadan keyin 95 FPS, harorat 87 °C. Sabab?","o":["Throttling — sovitish yetarli emas","Drayver yangilandi","Ruxsat oshdi","Benchmark xatosi"],"a":0,"e":"Harorat chegarasida chastota tushiriladi."},
+   {"q":"Bir xil kartada A testida 10 000 ball, B testida 60 FPS. Qaysi xulosa to‘g‘ri?","o":["Turli testlar natijalarini bevosita solishtirib bo‘lmaydi","A natija B dan yaxshi","B natija A dan yaxshi","Ikkalasi bir xil"],"a":0,"e":"Ball faqat o‘sha testning o‘z shkalasida ma’noli."}]
+  </script></div>
+
+  <div class="w-order" data-title="8. To‘g‘ri benchmark tartibi"><script type="application/json">
+  ["Drayverni yangilash va fon dasturlarini yopish","Quvvat rejimi va monitoringni (GPU-Z / Afterburner) sozlash","Sozlamalarni (ruxsat, preset, V-Sync o‘chiq) qayd qilish","Isitish uchun bir marta ishga tushirish (hisobga olinmaydi)","Uch marta o‘lchab, natijalar va sensorlarni yozib olish","O‘rtacha qiymat, tarqoqlik va cheklovchi omilni tahlil qilish"]
+  </script></div>
+
+  <h3>O‘z kompyuteringizda: bajarish tartibi va hisobot</h3>
+  <ol class="steps">
+    <li><div class="st-title">Sintetik test</div><p>Unigine Superposition (bepul) — «1080p Medium» va «1080p Extreme» presetlari, yoki 3DMark’ning bepul versiyasidagi Time Spy. Har biridan 3 ta natija.</p></li>
+    <li><div class="st-title">Real o‘yin (ixtiyoriy)</div><p>O‘yin ichidagi benchmark yoki doimiy marshrut (60 soniya). MSI Afterburner + RTSS yoki CapFrameX bilan o‘rtacha FPS va 1% low ni yozing.</p></li>
+    <li><div class="st-title">Ikki ruxsat</div><p>Kamida ikkita ruxsatda o‘lchang: FPS qanchalik o‘zgardi? Bu GPU-bound yoki CPU-bound ekanini ko‘rsatadi.</p></li>
+    <li><div class="st-title">Sensorlar</div><p>Har bir sinovda maksimal harorat, o‘rtacha chastota, quvvat va VRAM sarfini qayd qiling.</p></li>
+  </ol>
+  <ul class="checklist">
+    <li data-pts="1">Tizim konfiguratsiyasi: GPU, CPU, RAM, drayver versiyasi, quvvat rejimi</li>
+    <li data-pts="2">Sintetik benchmark: 2 preset × 3 o‘lchov, o‘rtacha va tarqoqlik (ekran rasmlari)</li>
+    <li data-pts="2">Real o‘yin yoki ikkinchi test: o‘rtacha FPS, 1% low, kadr vaqti grafigi</li>
+    <li data-pts="2">Sensorlar jadvali: harorat, chastota, quvvat, VRAM sarfi har bir sinovda</li>
+    <li data-pts="2">Tahlil: cheklovchi omil (GPU/CPU/VRAM/sovitish), FPS/W va o‘tgan darsdagi TFLOPS bilan solishtirish</li>
+    <li data-pts="1">Xulosa: karta qaysi ruxsat va sozlamalarda qulay ishlaydi</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Bitta o‘lchov bilan xulosa qilish</td><td>tasodifiy natija, qayta takrorlanmaydi</td><td>isitish + 3 o‘lchov, o‘rtacha va tarqoqlik</td></tr>
+    <tr><td>V-Sync yoqiq holda o‘lchash</td><td>FPS monitor chastotasida (60/144) «kesiladi»</td><td>benchmarkda V-Sync va FPS cheklovini o‘chiring</td></tr>
+    <tr><td>Har kadr FPS’larining o‘rtachasini olish</td><td>o‘rtacha FPS sun’iy oshadi</td><td>kadrlar soni / umumiy vaqt</td></tr>
+    <tr><td>Turli testlar ballarini solishtirish</td><td>ma’nosiz xulosa</td><td>faqat bir xil test, versiya va sozlamalar ichida</td></tr>
+    <tr><td>Noutbukni batareyada sinash</td><td>natija 20–50 % past</td><td>zaryadlovchiga ulang, unumdorlik rejimini tanlang</td></tr>
+    <tr><td>FurMark ballini o‘yin unumdorligi deb olish</td><td>noto‘g‘ri reyting</td><td>FurMark — stress va harorat testi, unumdorlik uchun emas</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: kadr vaqti tahlilchisi</h3>
+    <p>Bitta qatorda kadr vaqtlari (ms) bo‘sh joy bilan. Dastur quyidagilarni chiqarsin: <span class="xp">+60 XP</span></p>
+    <ol class="num-list">
+      <li><code>Kadrlar: N</code></li>
+      <li><code>O‘rtacha FPS: X.X</code> — kadrlar / umumiy vaqt</li>
+      <li><code>1% low: X.X FPS</code> — eng sekin max(1, N // 100) kadr bo‘yicha</li>
+      <li><code>Mediana: X.X ms</code> — saralangan ro‘yxat o‘rtasi (juft N da ikki o‘rta qiymat o‘rtachasi)</li>
+      <li><code>Qotishlar: K</code> — mediananing 2 baravaridan katta kadrlar soni</li>
+      <li><code>Baho: Silliq</code> (K = 0), <code>Baho: Sezilarli qotishlar</code> (K kadrlarning 2 % idan ko‘p) yoki <code>Baho: Yakka qotishlar</code> (qolgan holat)</li>
+    </ol>
+    <div class="w-py" data-title="Kadr vaqti tahlilchisi" data-stdin="16.5 16.8 16.2 41.0 16.6 16.9 16.4" data-rows="16">
+    <script type="text/plain" class="kod">
+ft = list(map(float, input().split()))
+# tahlilni yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in": "16.5 16.8 16.2 41.0 16.6 16.9 16.4", "out": "Kadrlar: 7\nO‘rtacha FPS: 49.9\n1% low: 24.4 FPS\nMediana: 16.6 ms\nQotishlar: 1\nBaho: Sezilarli qotishlar", "nom": "namuna"}, {"in": "17.7 17.7 15.5 15.6 17.4 17.2 17.0 16.1 16.9 16.9 16.8 15.8 16.4 16.3 17.1 17.8 17.7 16.7 16.5 16.0 40.2 15.5 16.5 16.2 16.3 17.5 16.7 16.7 16.0 15.5 16.2 15.7 16.6 17.8 17.0 15.8 17.5 17.3 17.2 17.6 17.2 17.3 16.2 17.8 17.7 15.8 17.2 17.1 16.5 16.7 16.6 17.6 16.6 17.4 16.2 17.5 17.6 16.5 16.8 17.6 17.1 16.6 15.9 16.2 17.1 15.8 17.6 16.0 17.6 16.1 17.7 17.1 16.6 16.6 17.0 16.8 16.1 15.9 16.6 17.6 16.9 15.6 17.4 17.1 17.6 15.9 17.2 15.5 17.0 16.1 15.9 17.5 15.7 16.7 17.4 16.0 15.9 17.5 16.4 17.1 15.5 16.3 15.8 17.0 15.6 17.7 15.5 17.2 15.5 16.0 17.4 15.8 15.8 17.1 16.3 15.5 17.8 15.8 15.5 16.2 35.0 17.2 15.7 16.2 15.5 16.5 17.2 17.2 17.6 17.2 17.5 17.1 16.5 15.9 17.0 16.2 15.6 16.5 17.5 15.7 16.8 16.3 16.6 15.7 17.7 16.0 16.9 16.4 15.4 16.7 52.3 15.5 15.5 15.8 15.6 16.9 16.6 17.8 17.6 17.8 16.0 16.5 16.0 16.8 16.9 17.3 17.1 16.0 16.4 16.7 15.4 15.5 16.4 15.7 17.1 16.0 15.6 15.8 16.0 15.9 16.6 16.5 16.1 16.9 15.9 17.6 17.7 17.1 16.4 16.6 16.8 15.5 16.4 16.7 15.8 15.6 17.3 16.3 16.6 17.6", "out": "Kadrlar: 200\nO‘rtacha FPS: 58.9\n1% low: 21.6 FPS\nMediana: 16.6 ms\nQotishlar: 3\nBaho: Yakka qotishlar", "nom": "200 kadr, 3 qotish"}, {"in": "6.7 6.9 6.8 7.0 7.0 6.6 6.5 7.2 6.7 6.7 7.3 6.9 7.2 6.9 7.0 6.6 7.0 7.2 6.9 7.1 7.0 6.6 7.1 7.0 6.7 6.5 7.2 6.9 7.1 7.2 7.1 7.2 6.8 7.1 6.9 7.2 7.2 6.6 6.6 6.7 7.3 6.8 7.0 6.7 6.9 6.8 6.8 7.0 7.0 7.2 7.0 7.2 7.2 7.3 7.0 6.6 7.2 7.3 7.2 7.0 7.1 6.7 7.2 7.0 6.7 6.6 7.2 7.3 6.6 7.1 6.8 6.6 6.7 7.1 7.2 6.5 7.0 6.5 7.1 6.8 7.2 7.3 6.9 7.3 6.7 6.6 7.0 6.5 6.7 6.8 7.0 6.6 6.5 7.2 6.8 7.3 7.2 6.8 6.9 6.9", "out": "Kadrlar: 100\nO‘rtacha FPS: 144.2\n1% low: 137.0 FPS\nMediana: 7.0 ms\nQotishlar: 0\nBaho: Silliq", "nom": "silliq"}, {"in": "11.7 11.6 11.9 11.7 11.6 11.9 12.4 12.3 12.3 11.7 30.0 28.4 11.7 11.6 11.7 12.4 12.3 12.3 12.3 11.7 11.8 12.1 12.2 12.4 12.4 11.6 12.1 12.2 12.0 11.7 12.0 11.6 12.4 12.4 12.0 11.8 12.4 12.1 12.4 12.3 26.0 11.9 12.1 11.9 11.7 11.8 12.3 11.5 11.5 12.1", "out": "Kadrlar: 50\nO‘rtacha FPS: 77.1\n1% low: 33.3 FPS\nMediana: 12.1 ms\nQotishlar: 3\nBaho: Sezilarli qotishlar", "nom": "50 kadr, sezilarli"}, {"in": "10 12 11 13", "out": "Kadrlar: 4\nO‘rtacha FPS: 87.0\n1% low: 76.9 FPS\nMediana: 11.5 ms\nQotishlar: 0\nBaho: Silliq", "nom": "juft N"}]</script>
+    <script type="text/plain" class="yechim">
+ft = list(map(float, input().split()))
+n = len(ft)
+print("Kadrlar:", n)
+print(f"O‘rtacha FPS: {n / (sum(ft) / 1000):.1f}")
+k = max(1, n // 100)
+sekin = sorted(ft, reverse=True)[:k]
+print(f"1% low: {1000 / (sum(sekin) / k):.1f} FPS")
+s = sorted(ft)
+if n % 2:
+    med = s[n // 2]
+else:
+    med = (s[n // 2 - 1] + s[n // 2]) / 2
+print(f"Mediana: {med:.1f} ms")
+q = sum(1 for x in ft if x > 2 * med)
+print("Qotishlar:", q)
+if q == 0:
+    print("Baho: Silliq")
+elif q > n * 0.02:
+    print("Baho: Sezilarli qotishlar")
+else:
+    print("Baho: Yakka qotishlar")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Kadr vaqti 8,3 ms. Taxminan necha FPS?","o":["120","83","60","240"],"a":0,"e":"1000 / 8,3 ≈ 120."},
+   {"q":"1% low nimani ko‘rsatadi?","o":["Eng sekin kadrlar asosida silliqlikni","Eng tez kadrni","Faqat o‘rtacha FPS’ni","GPU haroratini"],"a":0,"e":"Qotishlar o‘rtacha FPS’da yashirinadi, 1% low’da ko‘rinadi."},
+   {"q":"Benchmarkdan oldin «isitish» ishga tushirishi nima uchun kerak?","o":["Karta va shaderlar keshi barqaror holatga kelsin, natija takrorlansin","Ballni sun’iy oshirish uchun","Drayverni o‘chirish uchun","Shart emas"],"a":0,"e":"Birinchi o‘tish ko‘pincha shader kompilyatsiyasi va sovuq karta tufayli farq qiladi."},
+   {"q":"Ruxsatni kamaytirganda FPS o‘zgarmadi. Bu nimani anglatadi?","o":["Tizim CPU-bound","GPU juda sekin","VRAM yetmaydi","Monitor buzilgan"],"a":0,"e":"Piksellar kamaydi, lekin kadrlar CPU’ni kutyapti."},
+   {"q":"FurMark asosan nima uchun ishlatiladi?","o":["Stress-test: barqarorlik va haroratni tekshirish","O‘yin FPS’ini aniq bashorat qilish","Diskni sinash","Xotira chastotasini o‘lchash"],"a":0,"e":"U GPU’ni maksimal qizdiradi; unumdorlik reytingi uchun emas."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Sintetik va real benchmarklarning farqi nimada?</summary><p>Sintetik — maxsus standart sahna, natija ball; turli kompyuterlarni solishtirish oson. Real — o‘yin yoki dastur ichida, foydalanuvchi tajribasiga yaqin, lekin sozlamalar va sahnaga bog‘liq.</p></details>
+    <details class="qa"><summary>Benchmarkni takrorlanuvchan qilish uchun nimalarga e’tibor beriladi?</summary><p>Drayver, fon dasturlari, quvvat rejimi, sozlamalar (ruxsat, preset, V-Sync), isitish, kamida 3 o‘lchov va sensorlarni yozish.</p></details>
+    <details class="qa"><summary>FPS va kadr vaqti qanday bog‘langan?</summary><p>FPS = 1000 / kadr vaqti (ms); 60 FPS ≈ 16,7 ms, 144 FPS ≈ 6,9 ms.</p></details>
+    <details class="qa"><summary>O‘rtacha FPS qanday to‘g‘ri hisoblanadi?</summary><p>Kadrlar soni umumiy vaqtga (soniyada) bo‘linadi. FPS qiymatlarining oddiy o‘rtachasi natijani oshirib ko‘rsatadi.</p></details>
+    <details class="qa"><summary>1% low qanday hisoblanadi va nima uchun muhim?</summary><p>Eng sekin 1 % kadrlarning o‘rtacha kadr vaqtidan FPS hisoblanadi; u qotishlarni ko‘rsatadi — silliqlik o‘rtacha FPS’dan ko‘ra unga ko‘proq bog‘liq.</p></details>
+    <details class="qa"><summary>Cheklovchi omilni qanday aniqlaysiz?</summary><p>GPU yuklamasi, CPU yadrolari yuklamasi, VRAM sarfi, harorat va chastota monitoringi hamda ruxsatni o‘zgartirib FPS reaksiyasini kuzatish orqali.</p></details>
+    <details class="qa"><summary>Throttling benchmark natijasida qanday ko‘rinadi?</summary><p>Vaqt o‘tishi bilan FPS pasayadi, chastota tushadi, harorat chegaraga yaqin; kadr vaqti grafigi «zina» bo‘lib ko‘tariladi.</p></details>
+    <details class="qa"><summary>Kartalarni energiya va narx samaradorligi bo‘yicha qanday solishtirasiz?</summary><p>FPS/W (o‘rtacha FPS / quvvat) va FPS / narx (masalan, mln so‘mga) ko‘rsatkichlari bilan, bir xil test va sozlamalarda.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Kompyuter tizimlarining unumdorligini baholash va benchmark texnologiyalari»</b> (4 soat). Variantingizdagi stsenariy uchun benchmark rejasini tuzing: qaysi testlar, qaysi sozlamalar, qaysi ko‘rsatkichlar yoziladi; mavjud bo‘lsa — o‘z kompyuteringizda o‘tkazing (aks holda simulyator natijalaridan foydalaning) va natijalarni Python bilan tahlil qiling.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kiber-sport: 1080p, yuqori FPS (144+) va 1% low muhim","AAA o‘yin: 1440p Ultra, RTX 3060 va RTX 4060 ni taqqoslash","4K video montaj: DaVinci Resolve’da GPU effektlari","3D render: Blender Benchmark (CUDA/OptiX)","Noutbuk GPU’si: batareyada va zaryadlovchida farq","Integratsiyalashgan GPU va diskret GPU ni taqqoslash","Strim: o‘yin + OBS (NVENC) bir vaqtda — FPS qanchaga tushadi","Sovitish samaradorligi: 20 daqiqalik stress-testda throttling","Ruxsat masshtablash: 1080p → 1440p → 4K da FPS o‘zgarishi","Drayver versiyalarini taqqoslash (eski va yangi)","AI tasvir generatsiyasi: tensor yadrolari bilan unumdorlik","Energiya samaradorligi: quvvat chegarasini 70 % ga tushirganda FPS/W"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Benchmark rejasi to‘g‘ri tuzilgan (testlar, sozlamalar, ko‘rsatkichlar)</td><td>1</td></tr>
+    <tr><td>O‘lchovlar takrorlanuvchan sharoitda, kamida 3 marta</td><td>1</td></tr>
+    <tr><td>O‘rtacha FPS, 1% low va tarqoqlik to‘g‘ri hisoblangan</td><td>1</td></tr>
+    <tr><td>Cheklovchi omil va samaradorlik (FPS/W, narx) tahlil qilingan</td><td>1</td></tr>
+    <tr><td>Grafik(lar), jadval va asoslangan xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Benchmark turlari</b>Sintetik (ball), real o‘yin (FPS), compute (render), stress (barqarorlik).</div>
+    <div><b>Tayyorgarlik</b>Drayver, fon dasturlari, quvvat rejimi, sozlamalarni qayd qilish, isitish, 3 o‘lchov.</div>
+    <div><b>FPS ↔ ms</b>FPS = 1000 / kadr vaqti; o‘rtacha FPS = kadrlar / vaqt.</div>
+    <div><b>Silliqlik</b>1% low va kadr vaqti grafigi o‘rtacha FPS’dan muhimroq.</div>
+    <div><b>Cheklovchi</b>GPU, CPU, VRAM yoki sovitish — monitoring va ruxsat tajribasi bilan aniqlanadi.</div>
+    <div><b>Samaradorlik</b>FPS/W va FPS / narx — tanlovda hal qiluvchi.</div>
+    <div><b>Keyingi qadam</b>CPU va GPU hisoblash unumdorligini taqqoslash — 16-amaliy mashg‘ulot.</div>
+  </div>
+</section>

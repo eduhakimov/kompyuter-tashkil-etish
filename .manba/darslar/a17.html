@@ -1,0 +1,607 @@
+<!--meta
+{
+  "lead": "CapCut yoki Instagram’da filtr slayderini sursangiz, natija shu zahoti ko‘rinadi — telefon har kadrda millionlab pikselni qayta hisoblaydi. Bugun buni o‘z ko‘zingiz bilan o‘lchaysiz: brauzeringizdagi <b>haqiqiy GPU</b> (WebGL sheyder) va oddiy JavaScript sikli bir xil filtrni qo‘llaydi, siz esa vaqtni taqqoslaysiz. Keyin piksel filtrlarini Python’da o‘zingiz yozasiz va montaj dasturlarida GPU tezlashtirish sozlamalarini o‘rganasiz.",
+  "goals": [
+    "rasm va video kadrni piksellar massivi sifatida tasavvur qilib, filtr turlarini (pikselli, qo‘shnili, global) farqlay olasiz",
+    "bir xil filtrni CPU va GPU da qo‘llab, vaqtni o‘lchay va kadr byudjeti bilan taqqoslay olasiz",
+    "kulrang, yorqinlik/kontrast, xiralashtirish, Sobel, gistogramma filtrlarini Python’da yoza olasiz",
+    "rang subdiskretizatsiyasi (4:4:4, 4:2:2, 4:2:0) xotira hajmiga ta’sirini hisoblay olasiz",
+    "montaj dasturlarida (Premiere Pro, DaVinci Resolve) va FFmpeg da GPU tezlashtirishni yoqib, natijani baholay olasiz"
+  ],
+  "z": "Har piksel — alohida oqim",
+  "pyto": "Laboratoriyadagi GPU — sizning haqiqiy videokartangiz yoki iGPU ingiz: brauzer WebGL orqali unga sheyder yuboradi. Natija kompyuterdan kompyuterga farq qiladi — raqamlaringizni yozib oling va guruhdoshlaringiz bilan solishtiring :ik-grafik:"
+}
+-->
+<div class="hook"><b class="q">Telefoningiz 12 megapikselli rasmga filtrni qanday qilib «bir zumda» qo‘yadi?</b><p>12 MP rasm — 12 million piksel, har birida 3 ta rang. Filtr har pikselga 10–20 ta amal qiladi — demak, yuzlab million amal. Agar protsessor ularni birma-bir bajarsa, slayderni surganingizda rasm «qotib» qolardi. Lekin GPU har bir pikselga alohida «ishchi» ajratadi va minglab pikselni bir vaqtda hisoblaydi. Bugungi laboratoriyada xuddi shu jarayonni brauzeringizdagi haqiqiy GPU bilan o‘lchab ko‘ramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Piksel va kanal","d":"Piksel — rasmning eng kichik nuqtasi. RGB rasmda har pikselda 3 ta kanal (qizil, yashil, ko‘k), har biri 0–255 (8 bit)."},
+   {"t":"Pikselli (point) filtr","d":"Har bir piksel faqat o‘zining qiymatiga qarab o‘zgaradi: kulrang, inversiya, yorqinlik, kontrast. Ideal parallel ish."},
+   {"t":"Qo‘shnili filtr (konvolyutsiya)","d":"Piksel qo‘shnilari bilan birga hisoblanadi: xiralashtirish, o‘tkirlashtirish, Sobel. Yadro (kernel) — og‘irliklar matritsasi, masalan 3×3."},
+   {"t":"Global amal (reduksiya)","d":"Butun rasm bo‘yicha bitta natija: gistogramma, o‘rtacha yorqinlik. GPU da qisman natijalarni birlashtirish (reduction) talab qilinadi."},
+   {"t":"Sheyder (shader)","d":"GPU da har bir uch (vertex) yoki har bir piksel (fragment) uchun bajariladigan kichik dastur. Fragment sheyder — rasm filtrlarining asosi."},
+   {"t":"Kadr byudjeti","d":"Bir kadrni qayta ishlashga ajratilgan vaqt: 30 kadr/s → 33,3 ms, 60 kadr/s → 16,7 ms. Oshib ketsa — kadrlar tushib qoladi."},
+   {"t":"YUV va subdiskretizatsiya","d":"Video odatda YUV da saqlanadi: Y — yorqinlik, U/V — rang. 4:2:0 da rang to‘rt pikselga bitta — hajm ikki barobar kichik."},
+   {"t":"Mercury Playback Engine","d":"Adobe Premiere Pro ning ijro va render dvigateli. «GPU Acceleration (CUDA/OpenCL/Metal)» rejimida effektlarni videokartada hisoblaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">17.1-jadval. Filtr turlari va GPU ga mosligi</div>
+  <table><thead><tr><th>Turi</th><th>Misol</th><th>Formula / g‘oya</th><th>GPU ga mosligi</th></tr></thead><tbody>
+    <tr><td>Pikselli</td><td>Kulrang (BT.601)</td><td>Y = 0,299·R + 0,587·G + 0,114·B</td><td>A’lo: har piksel mustaqil</td></tr>
+    <tr><td>Pikselli</td><td>Yorqinlik / kontrast</td><td>v′ = (v − 128)·k + 128 + b, keyin 0–255 ga qisish</td><td>A’lo</td></tr>
+    <tr><td>Qo‘shnili</td><td>Box blur 3×3</td><td>9 ta qo‘shni o‘rtachasi</td><td>Juda yaxshi: qo‘shnilar faqat o‘qiladi</td></tr>
+    <tr><td>Qo‘shnili</td><td>Sobel (chegaralar)</td><td>|Gx| + |Gy|, 3×3 yadrolar</td><td>Juda yaxshi</td></tr>
+    <tr><td>Global</td><td>Gistogramma</td><td>Har qiymat sonini sanash</td><td>Yaxshi, lekin bir vaqtda yozish (atomik amallar, reduksiya) kerak</td></tr>
+    <tr><td>Ketma-ket</td><td>Rekursiv filtrlar, entropiya kodlash</td><td>Har natija oldingisiga bog‘liq</td><td>Yomon</td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">Sobel yadrolari</span>     Gx                 Gy
+  [-1  0  +1]       [-1  -2  -1]
+  [-2  0  +2]       [ 0   0   0]
+  [-1  0  +1]       [+1  +2  +1]      chegara kuchi = |Gx| + |Gy|  (yoki √(Gx² + Gy²))</pre>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Kulrang filtrda har bir piksel boshqa piksellarga bog‘liq emas.","a":true,"e":"Shuning uchun u GPU uchun ideal: har pikselga alohida oqim."},
+   {"s":"3×3 xiralashtirishda har bir chiqish pikseli uchun 9 ta kirish pikseli o‘qiladi.","a":true,"e":"Markaz + 8 qo‘shni."},
+   {"s":"60 kadr/s video uchun kadr byudjeti 60 ms.","a":false,"e":"1000 / 60 ≈ 16,7 ms."},
+   {"s":"Yashil rang kulrang formulasida eng katta og‘irlikka ega.","a":true,"e":"Inson ko‘zi yashilga eng sezgir: 0,587."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="GPU da multimedia ishlov" data-sub="17-amaliy">
+  <h2>GPU yordamida multimedia ma’lumotlarini qayta ishlashni o‘rganish</h2>
+  <p class="lead-p">Ish rejasi: (1) rasmni massiv sifatida ko‘rish, (2) haqiqiy GPU va CPU da filtrlarni o‘lchash, (3) montaj dasturidagi GPU sozlamalari, (4) o‘z kompyuteringizda Premiere/Resolve va FFmpeg bilan tajriba, (5) Python’da filtrlarni o‘zingiz yozish.</p>
+
+  <h3>Namunaviy topshiriq 1. Rasm — bu massiv</h3>
+  <ol class="steps">
+    <li><div class="st-title">O‘lcham</div><p>Full HD rasm: 1080 qator × 1920 ustun × 3 kanal = 6 220 800 son. numpy da bu <code>shape = (1080, 1920, 3)</code> massiv.</p></li>
+    <li><div class="st-title">Pikselga murojaat</div><p><code>img[y, x]</code> — [R, G, B]; <code>img[:, :, 0]</code> — butun qizil kanal.</p></li>
+    <li><div class="st-title">Vektorli amal</div><p><code>gray = img @ [0.299, 0.587, 0.114]</code> — bitta qatorda barcha piksellar uchun. numpy buni ichida SIMD bilan, GPU kutubxonalari (CuPy, PyTorch) esa minglab oqimda bajaradi.</p></li>
+  </ol>
+  <div class="w-py" data-title="Kichik rasm bilan tanishuv" data-desc="4×4 rang rasm yaratiladi va kulrangga o‘tkaziladi. Piksel qiymatlarini o‘zgartirib ko‘ring.">
+  <script type="text/plain" class="kod">
+import numpy as np
+
+img = np.array([
+    [[255, 0, 0],   [0, 255, 0],   [0, 0, 255],   [255, 255, 255]],
+    [[128, 128, 0], [0, 128, 128], [128, 0, 128], [0, 0, 0]],
+    [[200, 150, 100], [100, 150, 200], [50, 50, 50], [250, 250, 0]],
+    [[10, 20, 30],  [40, 50, 60],  [70, 80, 90],  [255, 128, 0]],
+], dtype=np.uint8)
+
+print("shape:", img.shape, " piksellar:", img.shape[0] * img.shape[1])
+gray = (img @ np.array([0.299, 0.587, 0.114]) + 0.5).astype(np.uint8)
+print("Kulrang:")
+print(gray)
+print("O‘rtacha yorqinlik:", round(float(gray.mean()), 1))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Laboratoriya: haqiqiy GPU va CPU</h3>
+  <p>Quyidagi stend test rasmini (yoki o‘zingiz tanlagan rasmni — u faqat brauzeringizda qoladi) ikki usulda qayta ishlaydi: <b>CPU</b> — JavaScript sikli, piksellar birma-bir; <b>GPU</b> — WebGL fragment sheyderi, har piksel alohida oqimda. GPU vaqtiga rasmni videoxotiraga yuklash va natijani qaytarib o‘qish ham kiritilgan. «Solishtirish» tugmasi har birini 3 marta ishga tushirib, medianani oladi. Kamida 3 xil filtrni solishtiring.</p>
+  <div class="card" id="a17-lab">
+    <style>
+      #a17-lab .a17-cv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      #a17-lab canvas{width:100%;border-radius:10px;background:var(--surface-2);display:block}
+      #a17-lab .a17-cv small{color:var(--text-2);font-size:.8rem}
+      #a17-lab .a17-ctl{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;margin-top:10px;align-items:end}
+      #a17-lab select{width:100%;padding:7px;border-radius:9px;background:var(--surface);color:var(--text);border:1px solid var(--line-2);font:600 .95rem var(--f-body)}
+      #a17-lab label{font-size:.85rem;color:var(--text-2)}
+      #a17-lab input[type=range]{width:100%;accent-color:var(--accent)}
+      #a17-lab .a17-msg{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--surface-2)}
+      #a17-lab table{width:100%;font-size:.88rem}
+      @media (max-width:640px){#a17-lab .a17-cv,#a17-lab .a17-ctl{grid-template-columns:1fr}}
+    </style>
+    <h4 style="margin-top:0">:ik-rasm: Filtr laboratoriyasi (960 × 540 piksel ≈ 0,52 MP)</h4>
+    <div class="a17-cv"><div><small>Asl rasm</small><canvas class="a17-src"></canvas></div><div><small>Natija</small><canvas class="a17-out"></canvas></div></div>
+    <div class="a17-ctl">
+      <div><label>Filtr</label><select class="a17-mode"><option value="0">Kulrang (pikselli)</option><option value="1">Inversiya (pikselli)</option><option value="2">Yorqinlik + kontrast (pikselli)</option><option value="3" selected>Box blur 5×5 (qo‘shnili, 25 o‘qish)</option><option value="4">Sobel chegaralari (qo‘shnili)</option><option value="5">Sepiya (pikselli)</option></select></div>
+      <div><label>Yorqinlik: <b class="a17-bv">0</b></label><input class="a17-br" type="range" min="-0.5" max="0.5" step="0.05" value="0"></div>
+      <div><label>Kontrast: <b class="a17-cv2">1.0</b></label><input class="a17-ct" type="range" min="0.2" max="3" step="0.1" value="1"></div>
+    </div>
+    <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+      <button class="btn sm a17-cpu" type="button">CPU da qo‘llash</button>
+      <button class="btn sm a17-gpu" type="button">GPU da qo‘llash</button>
+      <button class="btn sm primary a17-cmp" type="button">:ik-tez: Solishtirish (3 + 3 marta)</button>
+      <label class="btn sm" style="cursor:pointer">O‘z rasmingiz<input class="a17-file" type="file" accept="image/*" style="display:none"></label>
+    </div>
+    <div class="a17-msg">Filtrni tanlang va «Solishtirish»ni bosing.</div>
+    <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>Filtr</th><th>CPU, ms</th><th>GPU, ms</th><th>Tezlanish</th><th>60 kadr/s (16,7 ms) ga sig‘adimi?</th></tr></thead><tbody class="a17-tb"></tbody></table></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a17-lab'); if(!w) return;
+    var W=960,H=540, src=w.querySelector('.a17-src'), out=w.querySelector('.a17-out');
+    src.width=out.width=W; src.height=out.height=H;
+    var sx=src.getContext('2d',{willReadFrequently:true}), ox=out.getContext('2d');
+    var NM=['Kulrang','Inversiya','Yorqinlik+kontrast','Box blur 5×5','Sobel','Sepiya'], res={}, msg=w.querySelector('.a17-msg');
+    function gen(){
+      var g=sx.createLinearGradient(0,0,W,H); g.addColorStop(0,'#0e7490'); g.addColorStop(.55,'#fb923c'); g.addColorStop(1,'#7c3aed');
+      sx.fillStyle=g; sx.fillRect(0,0,W,H);
+      sx.fillStyle='#fde68a'; sx.beginPath(); sx.arc(760,140,80,0,6.2832); sx.fill();
+      sx.fillStyle='#064e3b'; sx.beginPath(); sx.moveTo(0,H); sx.lineTo(220,250); sx.lineTo(440,H); sx.fill();
+      sx.fillStyle='#14532d'; sx.beginPath(); sx.moveTo(260,H); sx.lineTo(540,210); sx.lineTo(820,H); sx.fill();
+      for(var y=0;y<6;y++)for(var x=0;x<10;x++){ if((x+y)%2){ sx.fillStyle='#0b1020'; sx.fillRect(590+x*34,330+y*30,34,30);} else { sx.fillStyle='#e5e7eb'; sx.fillRect(590+x*34,330+y*30,34,30);} }
+      sx.fillStyle='#ffffff'; sx.font='bold 62px sans-serif'; sx.fillText('ANDIJON 2026',50,100);
+      var d=sx.getImageData(0,0,W,H), p=d.data; for(var i=0;i<p.length;i+=4){ var n=(Math.random()-.5)*36; p[i]+=n; p[i+1]+=n; p[i+2]+=n; } sx.putImageData(d,0,0);
+    }
+    gen();
+    function prm(){ return {m:+w.querySelector('.a17-mode').value, b:+w.querySelector('.a17-br').value, c:+w.querySelector('.a17-ct').value}; }
+    w.querySelector('.a17-br').addEventListener('input',function(){ w.querySelector('.a17-bv').textContent=this.value; });
+    w.querySelector('.a17-ct').addEventListener('input',function(){ w.querySelector('.a17-cv2').textContent=(+this.value).toFixed(1); });
+    function cpu(P){
+      var t0=performance.now();
+      var s=sx.getImageData(0,0,W,H).data, o=ox.createImageData(W,H), d=o.data, m=P.m, x, y, i, r, g, b;
+      if(m===3){
+        for(y=0;y<H;y++)for(x=0;x<W;x++){ r=0;g=0;b=0; for(var dy=-2;dy<=2;dy++){ var yy=y+dy<0?0:(y+dy>=H?H-1:y+dy); for(var dx=-2;dx<=2;dx++){ var xx=x+dx<0?0:(x+dx>=W?W-1:x+dx), k=(yy*W+xx)*4; r+=s[k]; g+=s[k+1]; b+=s[k+2]; } }
+          i=(y*W+x)*4; d[i]=r/25; d[i+1]=g/25; d[i+2]=b/25; d[i+3]=255; }
+      } else if(m===4){
+        var L=new Float32Array(W*H); for(i=0;i<W*H;i++){ L[i]=(0.299*s[i*4]+0.587*s[i*4+1]+0.114*s[i*4+2])/255; }
+        function l(xx,yy){ xx=xx<0?0:(xx>=W?W-1:xx); yy=yy<0?0:(yy>=H?H-1:yy); return L[yy*W+xx]; }
+        for(y=0;y<H;y++)for(x=0;x<W;x++){
+          var gx=-l(x-1,y-1)-2*l(x-1,y)-l(x-1,y+1)+l(x+1,y-1)+2*l(x+1,y)+l(x+1,y+1);
+          var gy=-l(x-1,y-1)-2*l(x,y-1)-l(x+1,y-1)+l(x-1,y+1)+2*l(x,y+1)+l(x+1,y+1);
+          var v=Math.min(1,Math.sqrt(gx*gx+gy*gy))*255; i=(y*W+x)*4; d[i]=d[i+1]=d[i+2]=v; d[i+3]=255; }
+      } else {
+        for(i=0;i<s.length;i+=4){ r=s[i]; g=s[i+1]; b=s[i+2];
+          if(m===0){ var yv=0.299*r+0.587*g+0.114*b; d[i]=d[i+1]=d[i+2]=yv; }
+          else if(m===1){ d[i]=255-r; d[i+1]=255-g; d[i+2]=255-b; }
+          else if(m===2){ d[i]=((r/255-0.5)*P.c+0.5+P.b)*255; d[i+1]=((g/255-0.5)*P.c+0.5+P.b)*255; d[i+2]=((b/255-0.5)*P.c+0.5+P.b)*255; }
+          else { d[i]=0.393*r+0.769*g+0.189*b; d[i+1]=0.349*r+0.686*g+0.168*b; d[i+2]=0.272*r+0.534*g+0.131*b; }
+          d[i+3]=255; }
+      }
+      ox.putImageData(o,0,0);
+      return performance.now()-t0;
+    }
+    var gc=document.createElement('canvas'); gc.width=W; gc.height=H;
+    var gl=null, pr=null, tex=null, buf=new Uint8Array(W*H*4), U={};
+    try{ gl=gc.getContext('webgl',{preserveDrawingBuffer:true})||gc.getContext('experimental-webgl'); }catch(e){ gl=null; }
+    if(gl){
+      var vs='attribute vec2 p; varying vec2 v; void main(){ v=p*0.5+0.5; gl_Position=vec4(p,0.0,1.0); }';
+      var fs=['#ifdef GL_FRAGMENT_PRECISION_HIGH','precision highp float;','#else','precision mediump float;','#endif',
+        'uniform sampler2D u; uniform vec2 px; uniform int mode; uniform float br; uniform float ct; varying vec2 v;',
+        'vec3 g(vec2 o){ return texture2D(u, v+o*px).rgb; }',
+        'float lum(vec2 o){ return dot(g(o), vec3(0.299,0.587,0.114)); }',
+        'void main(){ vec3 c=g(vec2(0.0)); vec3 r=c;',
+        ' if(mode==0){ r=vec3(dot(c,vec3(0.299,0.587,0.114))); }',
+        ' else if(mode==1){ r=1.0-c; }',
+        ' else if(mode==2){ r=clamp((c-0.5)*ct+0.5+br,0.0,1.0); }',
+        ' else if(mode==3){ vec3 s=vec3(0.0); for(int i=-2;i<=2;i++){ for(int j=-2;j<=2;j++){ s+=g(vec2(float(i),float(j))); } } r=s/25.0; }',
+        ' else if(mode==4){ float gx=-lum(vec2(-1.0,-1.0))-2.0*lum(vec2(-1.0,0.0))-lum(vec2(-1.0,1.0))+lum(vec2(1.0,-1.0))+2.0*lum(vec2(1.0,0.0))+lum(vec2(1.0,1.0));',
+        '   float gy=-lum(vec2(-1.0,-1.0))-2.0*lum(vec2(0.0,-1.0))-lum(vec2(1.0,-1.0))+lum(vec2(-1.0,1.0))+2.0*lum(vec2(0.0,1.0))+lum(vec2(1.0,1.0));',
+        '   r=vec3(min(1.0,sqrt(gx*gx+gy*gy))); }',
+        ' else { r=clamp(vec3(dot(c,vec3(0.393,0.769,0.189)),dot(c,vec3(0.349,0.686,0.168)),dot(c,vec3(0.272,0.534,0.131))),0.0,1.0); }',
+        ' gl_FragColor=vec4(r,1.0); }'].join('\n');
+      function sh(t,s){ var o=gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){ console.error(gl.getShaderInfoLog(o)); return null; } return o; }
+      var a=sh(gl.VERTEX_SHADER,vs), b2=sh(gl.FRAGMENT_SHADER,fs);
+      if(a&&b2){ pr=gl.createProgram(); gl.attachShader(pr,a); gl.attachShader(pr,b2); gl.linkProgram(pr);
+        if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){ pr=null; } }
+      if(pr){
+        gl.useProgram(pr);
+        var bf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,bf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+        var lp=gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+        tex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,tex);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+        ['u','px','mode','br','ct'].forEach(function(n){ U[n]=gl.getUniformLocation(pr,n); });
+        gl.uniform1i(U.u,0); gl.uniform2f(U.px,1/W,1/H); gl.viewport(0,0,W,H);
+      }
+    }
+    function gpu(P){
+      if(!pr) return null;
+      var t0=performance.now();
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+      gl.bindTexture(gl.TEXTURE_2D,tex); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+      gl.uniform1i(U.mode,P.m); gl.uniform1f(U.br,P.b); gl.uniform1f(U.ct,P.c);
+      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+      gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,buf);
+      var t=performance.now()-t0;
+      ox.drawImage(gc,0,0);
+      return t;
+    }
+    function med(a){ a=a.slice().sort(function(x,y){return x-y;}); return a[1]; }
+    function table(){
+      w.querySelector('.a17-tb').innerHTML=Object.keys(res).map(function(k){ var r=res[k]; return '<tr><td>'+NM[k]+'</td><td>'+r[0].toFixed(1)+'</td><td>'+(r[1]===null?'—':r[1].toFixed(1))+'</td><td>'+(r[1]?(r[0]/r[1]).toFixed(1)+'×':'—')+'</td><td>CPU: '+(r[0]<=16.7?'ha':'yo‘q')+' · GPU: '+(r[1]===null?'—':(r[1]<=16.7?'ha':'yo‘q'))+'</td></tr>'; }).join('');
+    }
+    w.querySelector('.a17-cpu').addEventListener('click',function(){ var t=cpu(prm()); msg.innerHTML='CPU (JavaScript, 1 oqim): <b>'+t.toFixed(1)+' ms</b> — '+(W*H).toLocaleString()+' piksel birma-bir.'; });
+    w.querySelector('.a17-gpu').addEventListener('click',function(){ var t=gpu(prm()); msg.innerHTML=t===null?':ik-ogoh: Bu brauzerda WebGL mavjud emas yoki o‘chirilgan — GPU qismi ishlamaydi. Brauzer sozlamalarida apparat tezlashtirishni tekshiring.':'GPU (WebGL sheyder): <b>'+t.toFixed(1)+' ms</b> — yuklash, hisob va natijani qaytarish bilan birga.'; });
+    w.querySelector('.a17-cmp').addEventListener('click',function(){
+      var P=prm(); msg.textContent='O‘lchanmoqda…';
+      setTimeout(function(){
+        gpu(P);
+        var c=[],g=[]; for(var k=0;k<3;k++){ c.push(cpu(P)); var tg=gpu(P); if(tg!==null) g.push(tg); }
+        var mc=med(c), mg=g.length?med(g):null; res[P.m]=[mc,mg]; table();
+        msg.innerHTML=mg===null?':ik-ogoh: WebGL yo‘q — faqat CPU o‘lchandi.':':ik-ok: '+NM[P.m]+': CPU '+mc.toFixed(1)+' ms, GPU '+mg.toFixed(1)+' ms → <b>'+(mc/mg).toFixed(1)+'×</b>. '+(P.m===3||P.m===4?'Qo‘shnili filtrda CPU har piksel uchun ko‘p o‘qish qiladi — farq katta.':'Pikselli filtr CPU uchun ham yengil, shuning uchun GPU dagi yuklash/qaytarish ulushi sezilarli.');
+        if(Object.keys(res).length>=3 && window.KG && window.KG.setScore) window.KG.setScore('a17-lab',1,1,'Filtr laboratoriyasi');
+      },30);
+    });
+    w.querySelector('.a17-file').addEventListener('change',function(){
+      var f=this.files&&this.files[0]; if(!f) return; var im=new Image(), url=URL.createObjectURL(f);
+      im.onload=function(){ sx.fillStyle='#000'; sx.fillRect(0,0,W,H); var s=Math.min(W/im.width,H/im.height), dw=im.width*s, dh=im.height*s; sx.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh); URL.revokeObjectURL(url); res={}; table(); msg.textContent='Rasm yuklandi (faqat shu sahifada, hech qayerga yuborilmaydi). Filtrni tanlang.'; };
+      im.src=url;
+    });
+    ox.drawImage(src,0,0);
+  })();
+  </script>
+
+  <div class="w-trials" data-title="Laboratoriyada bashorat"><script type="application/json">
+  [{"t":"Pikselli filtr","task":"<p>«Inversiya» filtrini solishtiring.</p>","predict":{"q":"GPU tezlanishi qanday bo‘ladi?","o":["Kichik (1–5×): ish yengil, yuklash/qaytarish vaqti katta ulush","100× dan ko‘p","CPU doim tezroq","Bir xil"],"a":0},"result":"Odatda bir necha marta (kompyuterga bog‘liq)","why":"Har pikselga bitta ayirish — CPU ham tez bajaradi. GPU vaqtining katta qismi rasmni videoxotiraga yuborish va natijani o‘qishga ketadi.","more":"Montaj dasturlari shuning uchun ko‘p effektni kadr GPU da turganida ketma-ket qo‘llaydi."},
+   {"t":"Qo‘shnili filtr","task":"<p>«Box blur 5×5» ni solishtiring.</p>","predict":{"q":"Tezlanish inversiyaga nisbatan qanday?","o":["Kattaroq","Kichikroq","Bir xil","GPU da blur ishlamaydi"],"a":0},"result":"Odatda bir necha o‘n marta","why":"Har chiqish pikseli uchun 25 ta o‘qish va qo‘shish: hisob ko‘paydi, ko‘chirish esa o‘zgarmadi. Arifmetik intensivlik oshgani sari GPU ustunligi o‘sadi (16-amaliyotdagi roofline).","more":"Sobel bilan ham sinang."},
+   {"t":"Kadr byudjeti","task":"<p>Jadvaldagi «60 kadr/s ga sig‘adimi?» ustuniga qarang.</p>","predict":{"q":"0,5 MP rasmda CPU blur 60 kadr/s ga sig‘adimi? 4K (8,3 MP) da-chi?","o":["Ko‘p kompyuterda 0,5 MP da qiyin, 4K da esa CPU bilan deyarli imkonsiz","Ikkalasida ham bemalol","Faqat 4K da sig‘adi","Kadr byudjeti o‘lchamga bog‘liq emas"],"a":0},"result":"4K kadr 16 barobar katta — vaqt ham ≈ 16 barobar","why":"Ish hajmi piksellar soniga proporsional. Shuning uchun 4K montajda effektlarni GPU siz real vaqtda ko‘rib bo‘lmaydi.","more":"6-topshiriqda buni formulaga solasiz."}]
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Montaj dasturida GPU tezlashtirish</h3>
+  <p>Adobe Premiere Pro’da GPU rejimi <b>File → Project Settings → General → Renderer</b> menyusida tanlanadi: «Mercury Playback Engine GPU Acceleration (CUDA)», «(OpenCL)», «(Metal)» yoki «Software Only». Apparat dekodlash esa <b>Preferences → Media</b> bo‘limida yoqiladi. DaVinci Resolve’da: <b>Preferences → System → Memory and GPU → GPU Processing Mode</b> (Auto / CUDA / OpenCL / Metal). Vaqt chizig‘i ustidagi chiziq rangi Premiere’da: <b>yashil</b> — oldindan render qilingan, <b>sariq</b> — real vaqtda ijro bo‘lishi mumkin, <b>qizil</b> — silliq ijro uchun render kerak. Quyidagi stend shu mantiqni soddalashtirib takrorlaydi (taxminiy model).</p>
+  <div class="card" id="a17-pr">
+    <style>
+      #a17-pr .a17-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      #a17-pr select{width:100%;padding:7px;border-radius:9px;background:var(--surface);color:var(--text);border:1px solid var(--line-2);font:600 .92rem var(--f-body)}
+      #a17-pr label{font-size:.88rem;color:var(--text-2);display:block}
+      #a17-pr .a17-fx label{display:flex;gap:8px;align-items:center;color:var(--text);font-size:.95rem;margin:3px 0}
+      #a17-pr .a17-tl{margin-top:12px;background:var(--code-bg);border-radius:10px;padding:10px}
+      #a17-pr .a17-bar{height:8px;border-radius:4px;margin-bottom:6px;transition:background .3s}
+      #a17-pr .a17-clip{height:34px;border-radius:6px;background:linear-gradient(90deg,#1e3a8a,#3b82f6);color:#fff;font:600 .85rem var(--f-mono);display:flex;align-items:center;padding:0 10px}
+      #a17-pr .a17-st{margin-top:8px;font-family:var(--f-mono);font-size:.92rem}
+      @media (max-width:640px){#a17-pr .a17-g{grid-template-columns:1fr}}
+    </style>
+    <h4 style="margin-top:0">:ik-video: Project Settings → Renderer (o‘quv nusxa)</h4>
+    <div class="a17-g">
+      <div>
+        <label>Renderer</label><select class="a17-rn"><option value="cuda">Mercury Playback Engine GPU Acceleration (CUDA)</option><option value="ocl">Mercury Playback Engine GPU Acceleration (OpenCL)</option><option value="sw">Mercury Playback Engine Software Only</option></select>
+        <label style="margin-top:8px">Ketma-ketlik (sequence)</label><select class="a17-sq"><option value="1">1080p, 30 kadr/s</option><option value="4">4K UHD, 30 kadr/s</option></select>
+        <div class="a17-fx" style="margin-top:8px"><label><input type="checkbox" class="a17-hw" checked> Hardware Accelerated Decoding (Preferences → Media)</label></div>
+      </div>
+      <div class="a17-fx"><label style="color:var(--text-2)">Klipga qo‘llangan effektlar:</label>
+        <label><input type="checkbox" data-c="0.8" checked> Lumetri Color (rang korreksiyasi)</label>
+        <label><input type="checkbox" data-c="0.6"> Gaussian Blur</label>
+        <label><input type="checkbox" data-c="1.0"> Ultra Key (xromakey, yashil fon)</label>
+        <label><input type="checkbox" data-c="6.0"> Shovqinni kamaytirish (og‘ir effekt)</label>
+      </div>
+    </div>
+    <div class="a17-tl"><div class="a17-bar"></div><div class="a17-clip">klip_001.mp4 (H.264)</div></div>
+    <div class="row" style="margin-top:8px;gap:8px"><button class="btn sm a17-rd" type="button">Render In to Out (oldindan render)</button></div>
+    <div class="a17-st"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a17-pr'); if(!w) return;
+    var rendered=false, seenRed=false, seenGreen=false;
+    function upd(){
+      var rn=w.querySelector('.a17-rn').value, k=+w.querySelector('.a17-sq').value, hw=w.querySelector('.a17-hw').checked;
+      var dec=(hw&&rn!=='sw')?(k===4?2.0:0.8):(k===4?14:4);
+      var fx=0; w.querySelectorAll('[data-c]').forEach(function(c){ if(c.checked) fx+=+c.dataset.c; });
+      var mult=rn==='cuda'?1:(rn==='ocl'?1.15:15);
+      var t=dec+fx*k*mult, fps=Math.min(30,1000/t), bar=w.querySelector('.a17-bar'), st=w.querySelector('.a17-st');
+      var col, txt;
+      if(rendered){ col='#34D399'; txt='YASHIL — oldindan render qilingan fayldan ijro: 30 kadr/s.'; seenGreen=true; }
+      else if(t<=33.3){ col='#FBBF24'; txt='SARIQ — real vaqtda ijro bo‘lishi kutiladi.'; }
+      else { col='#FB7185'; txt='QIZIL — silliq ijro uchun render kerak.'; seenRed=true; }
+      bar.style.background=col;
+      st.innerHTML='Kadrga ketadigan vaqt: <b>'+t.toFixed(1)+' ms</b> (byudjet 33,3 ms) · ijro: <b>'+(rendered?30:fps.toFixed(0))+' kadr/s</b>'+(rendered||t<=33.3?'':' · tushib qolgan kadrlar: ≈ '+(100-fps/30*100).toFixed(0)+'%')+'<br>'+txt+(rn==='sw'&&!rendered?' «Software Only» rejimida barcha effektlar va dekodlash CPU da.':'');
+      if(seenRed&&seenGreen&&window.KG&&window.KG.setScore) window.KG.setScore('a17-pr',1,1,'Renderer sozlamalari');
+    }
+    w.addEventListener('change',function(){ rendered=false; upd(); });
+    w.querySelector('.a17-rd').addEventListener('click',function(){ rendered=true; upd(); });
+    upd();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 4. O‘z kompyuteringizda bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Klip tayyorlash</div><p>Telefoningizda 30 soniyalik 1080p (imkon bo‘lsa 4K) video yozing va kompyuterga o‘tkazing.</p></li>
+    <li><div class="st-title">DaVinci Resolve (bepul) yoki Premiere Pro</div><p>Klipni vaqt chizig‘iga qo‘ying, 3–4 ta effekt (rang korreksiyasi, xiralashtirish, shovqin kamaytirish) qo‘llang. GPU rejimini yoqing (yuqoridagi menyular).</p></li>
+    <li><div class="st-title">Ijroni kuzating</div><p>Vazifalar menejeri → Unumdorlik → GPU: «3D», «Compute» (yoki «Cuda»), «Video Decode» grafiklari. Ijro FPS ini va tushib qolgan kadrlarni yozing (Resolve’da ijro oynasi yonidagi FPS belgisi).</p></li>
+    <li><div class="st-title">Taqqoslash</div><p>Premiere’da «Software Only» ga o‘tib (Resolve’da effektlarni kamaytirib) xuddi shu klipni ijro eting va eksport qiling. Eksport vaqtini ikkala rejimda yozing.</p></li>
+    <li><div class="st-title">FFmpeg bilan (ixtiyoriy)</div><p>CPU: <code>ffmpeg -i in.mp4 -vf scale=1280:720 -c:v libx264 out_cpu.mp4</code><br>NVIDIA GPU: <code>ffmpeg -hwaccel cuda -hwaccel_output_format cuda -i in.mp4 -vf scale_cuda=1280:720 -c:v h264_nvenc out_gpu.mp4</code> — kadr dekodlashdan kodlashgacha GPU xotirasida qoladi. Ikkala buyruqning <code>speed=</code> qiymatini yozing.</p></li>
+  </ol>
+  <h3>Hisobot tarkibi</h3>
+  <ul class="checklist">
+    <li data-pts="1">Kompyuter parametrlari: CPU, GPU, drayver, dastur versiyasi</li>
+    <li data-pts="2">Laboratoriya jadvali: kamida 3 filtr uchun CPU/GPU vaqti va tezlanish</li>
+    <li data-pts="2">Montaj dasturi: GPU va Software rejimlarida ijro FPS i va eksport vaqti</li>
+    <li data-pts="1">Vazifalar menejeri skrinshotlari (3D/Compute/Video Decode)</li>
+    <li data-pts="1">FFmpeg tajribasi natijalari (ixtiyoriy, qo‘shimcha ball)</li>
+    <li data-pts="2">Python topshiriqlari (kamida 5 tasi bajarilgan)</li>
+    <li data-pts="1">Xulosa: qaysi effektlar GPU dan eng ko‘p foyda oladi va nima uchun</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Filtrlarni o‘zingiz yozasiz — xuddi GPU sheyder ichidagi mantiq, faqat Python’da. Yaxlitlash qoidasi: <code>int(x + 0.5)</code> (manfiy bo‘lmagan sonlar uchun). <code>input()</code> taklifsiz; chiqish formati shartdagidek.</p>
+
+  <div class="w-py" data-title="1. Kulrang filtr" data-desc="Birinchi qatorda n, keyin n qator «R G B». Har piksel uchun Y = 0.299·R + 0.587·G + 0.114·B ni int(Y + 0.5) ko‘rinishida bitta qatorga bo‘sh joy bilan chiqaring." data-stdin="5\n255 0 0\n0 255 0\n0 0 255\n255 255 255\n100 150 200">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\n255 0 0\n0 255 0\n0 0 255\n255 255 255\n100 150 200","out":"76 150 29 255 141"},{"in":"2\n0 0 0\n128 128 128","out":"0 128"},{"in":"3\n200 100 50\n12 34 56\n250 250 0","out":"124 30 222"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+natija = []
+for _ in range(n):
+    r, g, b = map(int, input().split())
+    natija.append(int(0.299 * r + 0.587 * g + 0.114 * b + 0.5))
+print(*natija)
+  </script></div>
+
+  <div class="w-py" data-title="2. Yorqinlik va kontrast" data-desc="1-qator: yorqinlik b (butun) va kontrast k (kasr). 2-qator: piksel qiymatlari. Har biri uchun v′ = (v − 128)·k + 128 + b; 0 dan kichik bo‘lsa 0, 255 dan katta bo‘lsa 255; so‘ng int(v′ + 0.5). Bitta qatorda chiqaring." data-stdin="20 1.5\n0 64 128 200 255">
+  <script type="text/plain" class="kod">
+b, k = input().split()
+b = int(b)
+k = float(k)
+qiymatlar = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"20 1.5\n0 64 128 200 255","out":"0 52 148 255 255"},{"in":"0 1.0\n10 20 30","out":"10 20 30","nom":"o‘zgarishsiz"},{"in":"-50 0.5\n0 100 128 255","out":"14 64 78 142"}]</script>
+  <script type="text/plain" class="yechim">
+b, k = input().split()
+b = int(b)
+k = float(k)
+qiymatlar = list(map(int, input().split()))
+natija = []
+for v in qiymatlar:
+    x = (v - 128) * k + 128 + b
+    x = max(0, min(255, x))
+    natija.append(int(x + 0.5))
+print(*natija)
+  </script></div>
+
+  <div class="w-py" data-title="3. Box blur 3×3" data-desc="1-qator: H W, keyin H qator kulrang qiymatlar. Har piksel uchun o‘zi va mavjud qo‘shnilari (3×3 oyna, rasm ichidagilari) yig‘indisini ularning soniga butun bo‘ling (//). Natijani H qator qilib chiqaring." data-stdin="3 4\n0 0 90 90\n0 0 90 90\n0 0 90 90">
+  <script type="text/plain" class="kod">
+h, w = map(int, input().split())
+img = [list(map(int, input().split())) for _ in range(h)]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3 4\n0 0 90 90\n0 0 90 90\n0 0 90 90","out":"0 30 60 90\n0 30 60 90\n0 30 60 90","nom":"vertikal chegara"},{"in":"3 3\n0 0 0\n0 90 0\n0 0 0","out":"22 15 22\n15 10 15\n22 15 22","nom":"yorqin nuqta"},{"in":"1 3\n10 20 30","out":"15 20 25","nom":"bir qator"}]</script>
+  <script type="text/plain" class="yechim">
+h, w = map(int, input().split())
+img = [list(map(int, input().split())) for _ in range(h)]
+for y in range(h):
+    qator = []
+    for x in range(w):
+        s = c = 0
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                yy, xx = y + dy, x + dx
+                if 0 <= yy < h and 0 <= xx < w:
+                    s += img[yy][xx]
+                    c += 1
+        qator.append(s // c)
+    print(*qator)
+  </script></div>
+
+  <div class="w-py" data-title="4. Sobel chegaralari" data-desc="1-qator: H W, keyin H qator. Faqat ichki piksellar (chetdan tashqari) uchun G = |Gx| + |Gy| ni hisoblang (Gx, Gy — nazariy eslatmadagi yadrolar), 255 dan katta bo‘lsa 255. (H−2) qator chiqaring." data-stdin="4 4\n10 10 200 200\n10 10 200 200\n10 10 200 200\n10 10 200 200">
+  <script type="text/plain" class="kod">
+h, w = map(int, input().split())
+img = [list(map(int, input().split())) for _ in range(h)]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4 4\n10 10 200 200\n10 10 200 200\n10 10 200 200\n10 10 200 200","out":"255 255\n255 255","nom":"vertikal chegara"},{"in":"3 3\n5 5 5\n5 5 5\n5 5 5","out":"0","nom":"bir xil fon"},{"in":"3 4\n0 0 0 0\n10 10 10 10\n20 20 20 20","out":"80 80","nom":"yumshoq gradient"}]</script>
+  <script type="text/plain" class="yechim">
+h, w = map(int, input().split())
+img = [list(map(int, input().split())) for _ in range(h)]
+for y in range(1, h - 1):
+    qator = []
+    for x in range(1, w - 1):
+        p = lambda dy, dx: img[y + dy][x + dx]
+        gx = -p(-1, -1) - 2 * p(0, -1) - p(1, -1) + p(-1, 1) + 2 * p(0, 1) + p(1, 1)
+        gy = -p(-1, -1) - 2 * p(-1, 0) - p(-1, 1) + p(1, -1) + 2 * p(1, 0) + p(1, 1)
+        qator.append(min(255, abs(gx) + abs(gy)))
+    print(*qator)
+  </script></div>
+
+  <div class="w-py" data-title="5. Gistogramma (reduksiya)" data-desc="Bitta qatorda kulrang qiymatlar. Ularni 4 oraliqqa sanang: 0-63, 64-127, 128-191, 192-255. Har birini «oraliq: son» ko‘rinishida chiqaring, oxirida «Eng ko‘p: oraliq» (teng bo‘lsa — birinchisi)." data-stdin="0 10 70 80 90 130 200 250 255 60">
+  <script type="text/plain" class="kod">
+q = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0 10 70 80 90 130 200 250 255 60","out":"0-63: 3\n64-127: 3\n128-191: 1\n192-255: 3\nEng ko‘p: 0-63"},{"in":"200 210 220 63 64","out":"0-63: 1\n64-127: 1\n128-191: 0\n192-255: 3\nEng ko‘p: 192-255"},{"in":"128 191","out":"0-63: 0\n64-127: 0\n128-191: 2\n192-255: 0\nEng ko‘p: 128-191"}]</script>
+  <script type="text/plain" class="yechim">
+q = list(map(int, input().split()))
+nomlar = ["0-63", "64-127", "128-191", "192-255"]
+sanoq = [0, 0, 0, 0]
+for v in q:
+    sanoq[v // 64] += 1
+for nom, s in zip(nomlar, sanoq):
+    print(f"{nom}: {s}")
+print("Eng ko‘p:", nomlar[sanoq.index(max(sanoq))])
+  </script></div>
+
+  <div class="w-py" data-title="6. Kadr byudjeti: CPU yoki GPU?" data-desc="Kiriting: eni, bo‘yi, fps, CPU da bir pikselga ketadigan vaqt (ns), GPU o‘tkazuvchanligi (Gpiksel/s). Chiqish: «Byudjet: X ms», «CPU: Y ms -> ha/yo‘q», «GPU: Z ms -> ha/yo‘q» (barchasi 2 xona; «ha» — byudjetga sig‘sa, ya’ni ≤)." data-stdin="3840\n2160\n30\n8\n20">
+  <script type="text/plain" class="kod">
+eni = int(input())
+boyi = int(input())
+fps = int(input())
+ns_piksel = float(input())
+gpu_gpix = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3840\n2160\n30\n8\n20","out":"Byudjet: 33.33 ms\nCPU: 66.36 ms -> yo‘q\nGPU: 0.41 ms -> ha","nom":"4K30"},{"in":"1920\n1080\n60\n5\n10","out":"Byudjet: 16.67 ms\nCPU: 10.37 ms -> ha\nGPU: 0.21 ms -> ha","nom":"1080p60"},{"in":"7680\n4320\n60\n4\n2","out":"Byudjet: 16.67 ms\nCPU: 132.71 ms -> yo‘q\nGPU: 16.59 ms -> ha","nom":"8K60 chegarada"}]</script>
+  <script type="text/plain" class="yechim">
+eni = int(input())
+boyi = int(input())
+fps = int(input())
+ns_piksel = float(input())
+gpu_gpix = float(input())
+pix = eni * boyi
+byudjet = 1000 / fps
+t_cpu = pix * ns_piksel / 1e6
+t_gpu = pix / (gpu_gpix * 1e9) * 1000
+print(f"Byudjet: {byudjet:.2f} ms")
+print(f"CPU: {t_cpu:.2f} ms -> {'ha' if t_cpu <= byudjet else 'yo‘q'}")
+print(f"GPU: {t_gpu:.2f} ms -> {'ha' if t_gpu <= byudjet else 'yo‘q'}")
+  </script></div>
+
+  <div class="w-py" data-title="7. Rang subdiskretizatsiyasi va hajm" data-desc="Kiriting: eni, bo‘yi, sxema (444, 422 yoki 420), bit chuqurligi (8 yoki 10), fps. Bir pikseldagi namunalar: 444 → 3, 422 → 2, 420 → 1.5; bayt = namuna × bit / 8. Chiqish: «Kadr: X MB» (2 xona) va «Oqim: Y MB/s» (1 xona), 1 MB = 10⁶ bayt." data-stdin="1920\n1080\n420\n8\n30">
+  <script type="text/plain" class="kod">
+eni = int(input())
+boyi = int(input())
+sxema = input()
+bit = int(input())
+fps = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1920\n1080\n420\n8\n30","out":"Kadr: 3.11 MB\nOqim: 93.3 MB/s"},{"in":"3840\n2160\n422\n10\n25","out":"Kadr: 20.74 MB\nOqim: 518.4 MB/s","nom":"4K ProRes tipidagi"},{"in":"1920\n1080\n444\n8\n60","out":"Kadr: 6.22 MB\nOqim: 373.2 MB/s"}]</script>
+  <script type="text/plain" class="yechim">
+eni = int(input())
+boyi = int(input())
+sxema = input()
+bit = int(input())
+fps = int(input())
+namuna = {"444": 3, "422": 2, "420": 1.5}[sxema]
+kadr = eni * boyi * namuna * bit / 8
+print(f"Kadr: {kadr / 1e6:.2f} MB")
+print(f"Oqim: {kadr * fps / 1e6:.1f} MB/s")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="Namoyish: sof Python sikli va vektorli numpy" data-desc="Bu topshiriq emas — tezlik namoyishi. 400×400 rasmni kulrangga o‘tkazish: siklda har piksel birma-bir, numpy da esa bitta vektorli amal (SIMD). GPU kutubxonalari xuddi shu g‘oyani minglab oqimga yoyadi.">
+  <script type="text/plain" class="kod">
+import time
+import numpy as np
+
+h, w = 400, 400
+img = np.random.randint(0, 256, (h, w, 3), dtype=np.uint8)
+lst = img.tolist()
+
+t0 = time.perf_counter()
+gray1 = [[int(0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2] + 0.5) for p in row] for row in lst]
+t_py = time.perf_counter() - t0
+
+t0 = time.perf_counter()
+gray2 = (img @ np.array([0.299, 0.587, 0.114]) + 0.5).astype(np.uint8)
+t_np = time.perf_counter() - t0
+
+print(f"Piksellar: {h*w}")
+print(f"Sof Python: {t_py*1000:8.1f} ms  ({t_py/(h*w)*1e9:.0f} ns/piksel)")
+print(f"numpy:      {t_np*1000:8.2f} ms  ({t_np/(h*w)*1e9:.1f} ns/piksel)")
+print(f"Tezlanish: {t_py/t_np:.0f} marta")
+print("Mos keladimi:", np.array_equal(np.array(gray1, dtype=np.uint8), gray2))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Natijani 0–255 ga qismaslik</td><td>256 → 0 ga «aylanib» qoladi (uint8 to‘lishi), rasmda g‘alati dog‘lar</td><td><code>max(0, min(255, x))</code></td></tr>
+    <tr><td>Blur natijasini asl massivga yozish</td><td>Keyingi piksellar allaqachon o‘zgargan qo‘shnilardan hisoblanadi</td><td>Natija — alohida massivga (GPU da ham kirish va chiqish teksturasi alohida)</td></tr>
+    <tr><td>Chet piksellarni hisobga olmaslik</td><td>IndexError yoki chetda qora ramka</td><td>Chegarani qisish (clamp) yoki faqat mavjud qo‘shnilar</td></tr>
+    <tr><td>Montaj dasturida «Software Only» qolib ketgan</td><td>4K da qizil chiziq, kadrlar tushadi</td><td>Renderer → GPU Acceleration; drayverni yangilash</td></tr>
+    <tr><td>Har effektdan keyin kadrni CPU ga qaytarish</td><td>PCIe trafigi GPU yutug‘ini yeydi</td><td>Butun zanjirni GPU da qoldirish (<code>-hwaccel_output_format cuda</code>)</td></tr>
+    <tr><td>Kulrangni (R+G+B)/3 bilan hisoblash</td><td>Yashil va ko‘k bir xil yorqin ko‘rinadi — noto‘g‘ri</td><td>0,299·R + 0,587·G + 0,114·B</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: filtrlar konveyeri</h3>
+    <p>Montaj dasturidagi kabi bir nechta filtrni ketma-ket qo‘llaydigan dastur yozing. <span class="xp">+50 XP</span></p>
+    <p><b>Kirish:</b> 1-qator — <code>H W</code>; keyin H qator kulrang rasm; so‘ng <code>k</code> — amallar soni va k qator amal: <code>invert</code> (255 − v), <code>bright N</code> (v + N, 0–255 ga qisilgan), <code>threshold T</code> (v ≥ T bo‘lsa 255, aks holda 0), <code>blur</code> (3-topshiriqdagi box blur 3×3, mavjud qo‘shnilar, // bo‘lish). <b>Chiqish:</b> yakuniy rasm (H qator), so‘ng <code>Amallar: k</code>.</p>
+    <div class="w-py" data-title="Filtrlar konveyeri" data-stdin="3 3\n10 20 30\n40 50 60\n70 80 90\n3\ninvert\nbright -100\nthreshold 120" data-rows="18">
+    <script type="text/plain" class="kod">
+h, w = map(int, input().split())
+img = [list(map(int, input().split())) for _ in range(h)]
+k = int(input())
+    </script>
+    <script type="application/json" class="testlar">[{"in":"3 3\n10 20 30\n40 50 60\n70 80 90\n3\ninvert\nbright -100\nthreshold 120","out":"255 255 255\n0 0 0\n0 0 0\nAmallar: 3"},{"in":"2 2\n0 100\n200 255\n1\nblur","out":"138 138\n138 138\nAmallar: 1"},{"in":"1 4\n250 10 128 0\n2\nbright 10\ninvert","out":"0 235 117 245\nAmallar: 2","nom":"qisish"},{"in":"3 3\n0 0 0\n0 255 0\n0 0 0\n2\nblur\nthreshold 40","out":"255 255 255\n255 0 255\n255 255 255\nAmallar: 2","nom":"blur + threshold"}]</script>
+    <script type="text/plain" class="yechim">
+h, w = map(int, input().split())
+img = [list(map(int, input().split())) for _ in range(h)]
+k = int(input())
+
+def blur(a):
+    b = []
+    for y in range(h):
+        q = []
+        for x in range(w):
+            s = c = 0
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    yy, xx = y + dy, x + dx
+                    if 0 <= yy < h and 0 <= xx < w:
+                        s += a[yy][xx]
+                        c += 1
+            q.append(s // c)
+        b.append(q)
+    return b
+
+for _ in range(k):
+    amal = input().split()
+    if amal[0] == "invert":
+        img = [[255 - v for v in r] for r in img]
+    elif amal[0] == "bright":
+        n = int(amal[1])
+        img = [[max(0, min(255, v + n)) for v in r] for r in img]
+    elif amal[0] == "threshold":
+        t = int(amal[1])
+        img = [[255 if v >= t else 0 for v in r] for r in img]
+    elif amal[0] == "blur":
+        img = blur(img)
+for r in img:
+    print(*r)
+print("Amallar:", k)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Qaysi filtr GPU dan eng ko‘p foyda oladi (bir xil rasm o‘lchamida)?","o":["Katta yadroli xiralashtirish (masalan, 15×15)","Inversiya","Rasmni diskdan o‘qish","Fayl nomini o‘zgartirish"],"a":0,"e":"Har piksel uchun ko‘p hisob — arifmetik intensivlik yuqori."},
+   {"q":"4K 30 kadr/s da kadr byudjeti qancha?","o":["33,3 ms","16,7 ms","30 ms","8,3 ms"],"a":0,"e":"1000 / 30."},
+   {"q":"Premiere Pro’da vaqt chizig‘idagi qizil chiziq nimani bildiradi?","o":["Silliq ijro uchun oldindan render kerak","Render qilingan","Klip o‘chirilgan","Ovoz yo‘q"],"a":0,"e":"Yashil — render qilingan, sariq — real vaqt mumkin, qizil — render kerak."},
+   {"q":"1080p, 4:2:0, 8 bit kadr hajmi?","o":["≈ 3,11 MB","≈ 6,22 MB","≈ 2,07 MB","≈ 1,04 MB"],"a":0,"e":"1920 × 1080 × 1,5."},
+   {"q":"FFmpeg da kadrni dekodlashdan kodlashgacha GPU xotirasida saqlash uchun qaysi parametr ishlatiladi?","o":["-hwaccel_output_format cuda","-preset slow","-crf 23","-an"],"a":0,"e":"Kadr CPU ga qaytarilmaydi — PCIe trafigi tejaladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Rasm kompyuter xotirasida qanday ifodalanadi?</summary><p>Balandlik × kenglik × kanallar o‘lchamli massiv; har kanal odatda 0–255 (8 bit). Videoda ko‘pincha YUV 4:2:0.</p></details>
+    <details class="qa"><summary>Pikselli, qo‘shnili va global filtrlarni farqlang.</summary><p>Pikselli — faqat o‘z qiymati (kulrang); qo‘shnili — oyna bo‘yicha (blur, Sobel); global — butun rasm bo‘yicha bitta natija (gistogramma).</p></details>
+    <details class="qa"><summary>Nima uchun piksel filtrlari GPU uchun ideal?</summary><p>Har chiqish pikseli mustaqil hisoblanadi — minglab oqimga bo‘lish oson, bog‘liqlik yo‘q.</p></details>
+    <details class="qa"><summary>Laboratoriyada GPU vaqtiga nimalar kirdi?</summary><p>Rasmni teksturaga yuklash (CPU → GPU), sheyderni bajarish va natijani qaytarib o‘qish (GPU → CPU).</p></details>
+    <details class="qa"><summary>Kadr byudjeti nima va u qanday hisoblanadi?</summary><p>Bir kadrga ajratilgan vaqt: 1000 / fps ms. Ishlov shu vaqtga sig‘masa, kadrlar tushib qoladi.</p></details>
+    <details class="qa"><summary>Premiere Pro va DaVinci Resolve’da GPU tezlashtirish qayerda yoqiladi?</summary><p>Premiere: File → Project Settings → General → Renderer; Preferences → Media (apparat dekodlash). Resolve: Preferences → System → Memory and GPU → GPU Processing Mode.</p></details>
+    <details class="qa"><summary>Rang subdiskretizatsiyasi hajmga qanday ta’sir qiladi?</summary><p>4:4:4 — 3 namuna/piksel, 4:2:2 — 2, 4:2:0 — 1,5. 10 bit hajmni yana 1,25 barobar oshiradi.</p></details>
+    <details class="qa"><summary>Montajda GPU yutug‘ini nima kamaytirishi mumkin?</summary><p>Kadrni har effektdan keyin CPU ga qaytarish, CPU da qolgan effektlar, eski drayver, apparat dekodlash o‘chiq bo‘lishi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Multimedia dasturlarida CPU va GPU tezlashtirish mexanizmlari»</b> (4 soat). Variantingizdagi dastur yoki effekt uchun: GPU tezlashtirish qanday yoqiladi, qaysi API (CUDA, OpenCL, Metal, DirectX, Vulkan) ishlatiladi, qaysi effektlar GPU da va qaysilari CPU da bajariladi — jadval tuzing; imkon bo‘lsa o‘z kompyuteringizda eksport vaqtini ikkala rejimda o‘lchang.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Adobe Premiere Pro: Mercury Playback Engine va Lumetri Color",
+   "DaVinci Resolve: GPU Processing Mode va Noise Reduction",
+   "Adobe After Effects: GPU tezlashtirilgan effektlar",
+   "CapCut (kompyuter versiyasi): eksport va effektlarda apparat tezlashtirish",
+   "OBS Studio: sahna kompozitsiyasi, filtrlar va GPU yuklamasi",
+   "Adobe Photoshop: GPU ishlatadigan funksiyalar (Liquify, Blur Gallery)",
+   "GIMP: GEGL va OpenCL tezlashtirish",
+   "Blender Video Sequence Editor va Compositor: GPU ishlov",
+   "FFmpeg: scale_cuda, overlay_cuda va boshqa GPU filtrlar",
+   "Brauzer: WebGL/WebGPU orqali rasm filtrlari",
+   "Smartfon montaj ilovasi (VN, InShot): telefon GPU sidan foydalanish",
+   "HandBrake: filtrlar (denoise, deinterlace) CPU da va kodlash GPU da"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>GPU tezlashtirishni yoqish yo‘li to‘g‘ri ko‘rsatilgan (menyu, skrinshot)</td><td>1</td></tr>
+    <tr><td>Effektlar CPU/GPU bo‘yicha to‘g‘ri tasniflangan, API ko‘rsatilgan</td><td>2</td></tr>
+    <tr><td>O‘lchov natijalari yoki asoslangan manbalar</td><td>1</td></tr>
+    <tr><td>Xulosa va tavsiyalar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Rasm = massiv</b>H × W × kanal; video — sekundiga 30–60 ta shunday massiv.</div>
+    <div><b>Filtr turlari</b>Pikselli, qo‘shnili, global — GPU ga mosligi shu tartibda kamayadi.</div>
+    <div><b>Haqiqiy o‘lchov</b>GPU yutug‘i hisob og‘irlashgani sari o‘sadi; ko‘chirish vaqti doim bor.</div>
+    <div><b>Kadr byudjeti</b>1000 / fps ms — real vaqt mezoni.</div>
+    <div><b>Dasturlarda</b>Renderer = GPU Acceleration, apparat dekodlash yoqilgan, drayver yangi.</div>
+    <div><b>Zanjir GPU da</b>Kadrni dekodlashdan kodlashgacha GPU xotirasida ushlang.</div>
+    <div><b>Hajm</b>4:2:0 / 4:2:2 / 4:4:4 va bit chuqurligi xotira va shina yuklamasini belgilaydi.</div>
+  </div>
+</section>

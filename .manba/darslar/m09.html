@@ -1,0 +1,428 @@
+<!--meta
+{
+  "lead": "Videokarta, NVMe SSD, 10 gigabitli tarmoq kartasi, Wi-Fi moduli — bularning hammasi kompyuter ichida bitta «tilda» gaplashadi: <b>PCI Express</b>. SSD’lar esa eski SATA’dan voz kechib, PCIe ustida ishlaydigan maxsus protokol — <b>NVMe</b>ga o‘tdi. Bu darsda PCIe liniyalari (lanes) va avlodlarini, paketlar qanday yuborilishini, NVMe navbatlari nega AHCI’dan ancha samarali ekanini simulyatorlarda ko‘rasiz va disk tezligini to‘g‘ri baholashni o‘rganasiz.",
+  "goals": [
+    "zamonaviy ichki va tashqi interfeyslarni vazifasi va tezligi bo‘yicha tasniflay olasiz",
+    "PCIe topologiyasi (root complex, switch, endpoint), liniyalar va qatlamlarini tushuntira olasiz",
+    "PCIe avlodi va liniyalar soniga qarab o‘tkazish qobiliyatini hisoblay olasiz",
+    "NVMe va AHCI protokollarini navbatlar, kechikish va protsessor yuklamasi bo‘yicha taqqoslay olasiz",
+    "M.2 slot va SSD turlarini (SATA yoki NVMe) to‘g‘ri aniqlay olasiz",
+    "saqlash qurilmasi samaradorligini MB/s, IOPS, kechikish va navbat chuqurligi orqali baholay olasiz"
+  ],
+  "z": "Liniyalar — tezlik yo‘lagi",
+  "pyto": "PCIe’da tezlikni ikki son belgilaydi: <b>avlod</b> (Gen 3, 4, 5 — har bir liniya qanchalik tez) va <b>kenglik</b> (x1, x4, x16 — nechta liniya). Ulanish doim ikki tomonning <b>umumiy minimumida</b> ishlaydi: Gen 4 SSD Gen 3 slotda — Gen 3 tezligida :ik-ogoh:"
+}
+-->
+<div class="hook"><b class="q">Bir xil ko‘rinadigan ikki M.2 SSD — biri 550 MB/s, ikkinchisi 7000 MB/s. Nega?</b><p>Ikkalasi ham 22 × 80 mm, ikkalasi ham anakartga bir xil vint bilan mahkamlanadi. Lekin birinchisi ichkarida eski <b>SATA</b> protokolida gaplashadi, ikkinchisi esa <b>PCIe 4.0 x4</b> liniyalari orqali <b>NVMe</b> protokolida. Farq — 12 barobardan ko‘proq. Do‘konda «M.2 SSD» deb olib, uyda sekinligidan hafsalasi pir bo‘lgan talabalar kam emas. Bugungi darsdan so‘ng siz bunday xatoga yo‘l qo‘ymaysiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Interfeys","d":"Qurilmalarni ulash uchun jismoniy ulagich, elektr signallar va almashinuv qoidalari (protokol) majmuasi."},
+   {"t":"PCI Express (PCIe)","d":"Ketma-ket, nuqtadan-nuqtaga ulanishli, paketli yuqori tezlikdagi ichki interfeys: videokarta, NVMe, tarmoq kartalari uchun."},
+   {"t":"Liniya (lane)","d":"PCIe’ning eng kichik kanali: ikkita differensial juftlik — biri uzatish (TX), biri qabul (RX) uchun. To‘liq dupleks."},
+   {"t":"GT/s","d":"Gigatransfers per second — sekundiga milliard uzatish (simvol). PCIe 4.0 — 16 GT/s har bir liniyada."},
+   {"t":"Root Complex","d":"PCIe ierarxiyasining ildizi — protsessor (yoki chipset) ichidagi, PCIe’ni xotira va yadrolar bilan bog‘lovchi blok."},
+   {"t":"TLP","d":"Transaction Layer Packet — PCIe’da o‘qish/yozish so‘rovlari va javoblarini tashuvchi paket."},
+   {"t":"NVMe","d":"NVM Express — PCIe ustida flesh xotira (SSD) bilan ishlash uchun yaratilgan protokol: ko‘p navbat, kam kechikish."},
+   {"t":"AHCI","d":"Advanced Host Controller Interface — SATA disklari uchun protokol; bitta navbat, 32 ta buyruq. HDD davri uchun yaratilgan."},
+   {"t":"M.2","d":"Kichik kengaytirish platalari uchun ulagich (form-faktor). Unga SATA yoki NVMe SSD, Wi-Fi modul ulanishi mumkin."},
+   {"t":"IOPS","d":"Input/Output Operations Per Second — sekundiga bajarilgan kiritish-chiqarish amallari soni (asosan tasodifiy 4 KB so‘rovlar)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Zamonaviy interfeyslar" data-sub="9.1-mavzu">
+  <h2>Zamonaviy kompyuter interfeyslari va ularning vazifalari</h2>
+  <p class="lead-p">Kompyuterning orqa paneliga qarang: USB-A, USB-C, HDMI, DisplayPort, Ethernet, audio. Ichkarida esa — PCIe slotlari, M.2 uyalari, SATA ulagichlari. Har biri ma’lum vazifa uchun yaratilgan.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Interfeys</strong> — kompyuter tizimining ikki qismi (qurilma va kontroller, ikki qurilma) o‘rtasida ma’lumot almashinuvini ta’minlovchi jismoniy (ulagich, kabellar, elektr signallar) va mantiqiy (protokol, buyruqlar to‘plami) vositalar majmuasi.</p></div>
+  <div class="table-wrap"><div class="cap">9.1-jadval. Zamonaviy interfeyslarning tasnifi (nazariy maksimal tezliklar)</div>
+  <table><thead><tr><th>Guruh</th><th>Interfeys</th><th>Tezlik</th><th>Vazifasi</th></tr></thead><tbody>
+    <tr><td rowspan="2">Ichki kengaytirish</td><td>PCI Express 3.0 / 4.0 / 5.0</td><td>x1: ≈ 1 / 2 / 4 GB/s</td><td>videokarta, NVMe SSD, tarmoq, capture-karta</td></tr>
+    <tr><td>DMI / chipset havolasi</td><td>PCIe x4 yoki x8 ga teng</td><td>protsessor ↔ chipset</td></tr>
+    <tr><td rowspan="3">Saqlash qurilmalari</td><td>SATA III</td><td>6 Gbit/s (≈ 600 MB/s)</td><td>HDD, 2,5″ SSD, optik disk</td></tr>
+    <tr><td>M.2 (SATA yoki PCIe/NVMe)</td><td>SATA yoki PCIe x2/x4</td><td>ixcham SSD, Wi-Fi modul</td></tr>
+    <tr><td>U.2, EDSFF (serverlarda)</td><td>PCIe x4 va undan ko‘p</td><td>almashtiriladigan korporativ NVMe</td></tr>
+    <tr><td rowspan="3">Tashqi universal</td><td>USB 2.0 / 3.2 Gen 1 / Gen 2 / Gen 2×2</td><td>0,48 / 5 / 10 / 20 Gbit/s</td><td>periferiya, fleshka, tashqi disk</td></tr>
+    <tr><td>USB4 (v1 / v2)</td><td>40 / 80 Gbit/s</td><td>dok-stansiyalar, tashqi NVMe, monitorlar</td></tr>
+    <tr><td>Thunderbolt 4 / 5</td><td>40 / 80 Gbit/s (TB5 da bir yo‘nalishda 120 gacha)</td><td>professional periferiya, eGPU</td></tr>
+    <tr><td rowspan="2">Video</td><td>HDMI 2.0 / 2.1</td><td>18 / 48 Gbit/s</td><td>televizor, monitor, proyektor</td></tr>
+    <tr><td>DisplayPort 1.4 / 2.1</td><td>32,4 / 80 Gbit/s</td><td>monitorlar, ko‘p monitorli ulanish</td></tr>
+    <tr><td>Tarmoq</td><td>Ethernet 1 / 2,5 / 10 GbE, Wi-Fi 6/7</td><td>1–10 Gbit/s</td><td>LAN, internet</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Ulagich ≠ protokol</span><p>USB-C — bu faqat <b>ulagich shakli</b>. Uning orqali USB 2.0 (480 Mbit/s) ham, USB4 (40 Gbit/s), DisplayPort video yoki 240 Vt quvvat ham o‘tishi mumkin — qurilma va kabel nimani qo‘llab-quvvatlasa, shuni. Xuddi shunday, M.2 uyasi SATA yoki NVMe bo‘lishi mumkin. Har doim <b>protokol va avlod</b>ni tekshiring.</p></div>
+  <div class="w-match" data-title="Qurilma va mos interfeys"><script type="application/json">
+  [["RTX videokarta","PCIe x16"],["2,5 dyuymli SSD","SATA III"],["Tez M.2 SSD (7000 MB/s)","PCIe 4.0 x4, NVMe"],["4K monitor 144 Gs","DisplayPort 1.4 / 2.1"],["Sichqoncha, klaviatura","USB 2.0"],["Tashqi eGPU qutisi","Thunderbolt 4 / USB4"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="PCI Express" data-sub="9.2-mavzu">
+  <h2>PCI Express interfeysining tashkil etilishi va ishlash prinsipi</h2>
+  <p class="lead-p">Eski PCI — bitta umumiy «ko‘cha», unda barcha platalar navbat kutardi. PCI Express (2003-yil, PCI-SIG konsorsiumi) — har bir qurilmaga alohida «avtomagistral»: ko‘chaning qatorlari soni (liniyalar) ehtiyojga qarab tanlanadi.</p>
+  <h3>Topologiya</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 720 260" role="img" aria-label="PCIe topologiyasi">
+      <g font-size="13" text-anchor="middle">
+        <rect x="250" y="10" width="220" height="56" rx="10" fill="rgba(34,211,238,.14)" stroke="#22D3EE" stroke-width="2"/><text x="360" y="34" class="svg-text" font-weight="700">CPU: yadrolar + RAM</text><text x="360" y="54" class="svg-muted" font-size="12">Root Complex (ildiz kompleks)</text>
+        <rect x="20" y="120" width="150" height="56" rx="10" fill="rgba(52,211,153,.14)" stroke="#34D399" stroke-width="2"/><text x="95" y="144" class="svg-text" font-weight="700">Videokarta</text><text x="95" y="164" class="svg-muted" font-size="12">endpoint, x16</text>
+        <rect x="200" y="120" width="150" height="56" rx="10" fill="rgba(52,211,153,.14)" stroke="#34D399" stroke-width="2"/><text x="275" y="144" class="svg-text" font-weight="700">NVMe SSD #1</text><text x="275" y="164" class="svg-muted" font-size="12">endpoint, x4</text>
+        <rect x="430" y="120" width="190" height="56" rx="10" fill="rgba(251,146,60,.14)" stroke="#FB923C" stroke-width="2"/><text x="525" y="144" class="svg-text" font-weight="700">Chipset (PCH)</text><text x="525" y="164" class="svg-muted" font-size="12">switch vazifasida</text>
+        <rect x="360" y="210" width="100" height="40" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="410" y="235" class="svg-text" font-size="12">Wi-Fi x1</text>
+        <rect x="475" y="210" width="100" height="40" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="525" y="235" class="svg-text" font-size="12">NVMe #2 x4</text>
+        <rect x="590" y="210" width="110" height="40" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="645" y="235" class="svg-text" font-size="12">USB, SATA, LAN</text>
+        <g stroke-width="3"><line x1="300" y1="66" x2="110" y2="120" stroke="#22D3EE"/><line x1="350" y1="66" x2="280" y2="120" stroke="#22D3EE"/><line x1="420" y1="66" x2="510" y2="120" stroke="#FB923C"/>
+        <line x1="490" y1="176" x2="415" y2="210" stroke="#34D399" stroke-width="2"/><line x1="525" y1="176" x2="525" y2="210" stroke="#34D399" stroke-width="2"/><line x1="560" y1="176" x2="640" y2="210" stroke="#34D399" stroke-width="2"/></g>
+        <text x="190" y="88" fill="#22D3EE" font-size="12">x16</text><text x="330" y="100" fill="#22D3EE" font-size="12">x4</text><text x="500" y="90" fill="#FB923C" font-size="12">DMI (≈ x4/x8)</text>
+      </g>
+    </svg>
+    <figcaption><b>9.1-rasm.</b> Ish stoli kompyuterida PCIe topologiyasi: protsessor liniyalari va chipset orqali ulangan qurilmalar</figcaption>
+  </figure>
+  <div class="grid c3">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Root Complex</h4><p>Ierarxiya ildizi. Protsessor so‘rovlarini PCIe paketlariga aylantiradi va aksincha; qurilmalarning xotiraga to‘g‘ridan-to‘g‘ri murojaatlarini (DMA) RAM’ga yo‘naltiradi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Switch (kommutator)</h4><p>Bitta yuqori portni bir nechta pastki portga tarqatadi. Chipset amalda shunday vazifani bajaradi; serverlarda alohida PCIe switch mikrosxemalari bor.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Endpoint (oxirgi qurilma)</h4><p>Videokarta, SSD, tarmoq kartasi. Har biri o‘z konfiguratsiya maydoniga ega: Vendor ID, Device ID, sinf kodi, BAR (xotira oynalari).</p></div>
+  </div>
+  <h3>Liniyalar va ulanish kengligi</h3>
+  <p>Har bir <b>liniya</b> 4 ta simdan iborat: ikkita differensial juftlik (TX+/TX− va RX+/RX−). Shuning uchun PCIe <b>to‘liq dupleks</b>: bir vaqtda ikki tomonga ham to‘liq tezlikda uzatadi. Liniyalar birlashtirilib <b>x1, x2, x4, x8, x16</b> ulanishlar hosil qilinadi; ma’lumot baytlari liniyalarga navbat bilan taqsimlanadi (striping): 0-bayt 0-liniyaga, 1-bayt 1-liniyaga va h.k.</p>
+  <div class="table-wrap"><div class="cap">9.2-jadval. PCIe avlodlari (bir yo‘nalishdagi taxminiy foydali tezlik)</div>
+  <table><thead><tr><th>Avlod (spec. yili)</th><th>Liniya tezligi</th><th>Kodlash</th><th>x1</th><th>x4</th><th>x16</th></tr></thead><tbody>
+    <tr><td>1.0 (2003)</td><td>2,5 GT/s</td><td>8b/10b</td><td>250 MB/s</td><td>1 GB/s</td><td>4 GB/s</td></tr>
+    <tr><td>2.0 (2007)</td><td>5 GT/s</td><td>8b/10b</td><td>500 MB/s</td><td>2 GB/s</td><td>8 GB/s</td></tr>
+    <tr><td>3.0 (2010)</td><td>8 GT/s</td><td>128b/130b</td><td>≈ 985 MB/s</td><td>≈ 3,94 GB/s</td><td>≈ 15,75 GB/s</td></tr>
+    <tr><td>4.0 (2017)</td><td>16 GT/s</td><td>128b/130b</td><td>≈ 1,97 GB/s</td><td>≈ 7,88 GB/s</td><td>≈ 31,5 GB/s</td></tr>
+    <tr><td>5.0 (2019)</td><td>32 GT/s</td><td>128b/130b</td><td>≈ 3,94 GB/s</td><td>≈ 15,75 GB/s</td><td>≈ 63 GB/s</td></tr>
+    <tr><td>6.0 (2022)</td><td>64 GT/s (PAM4)</td><td>FLIT + FEC</td><td>≈ 7,6 GB/s</td><td>≈ 30 GB/s</td><td>≈ 121 GB/s</td></tr>
+    <tr><td>7.0 (2025; 2026-yil holatiga ko‘ra 8.0 ishlab chiqilmoqda)</td><td>128 GT/s (PAM4)</td><td>FLIT + FEC</td><td>≈ 15 GB/s</td><td>≈ 61 GB/s</td><td>≈ 242 GB/s</td></tr>
+  </tbody></table></div>
+  <div class="callout def"><span class="ct">Hisoblash formulasi (Gen 1–5)</span><p><strong>Bir liniya</strong> (MB/s) = GT/s × 1000 × samaradorlik / 8, bu yerda samaradorlik 8b/10b uchun 0,8, 128b/130b uchun 128/130 ≈ 0,9846.<br>Masalan, Gen 4: 16 × 1000 × 0,9846 / 8 ≈ <b>1969 MB/s</b>; x4 → ≈ 7877 MB/s. Gen 6 dan boshlab PAM4 (bir simvolda 2 bit) va FLIT rejimi ishlatiladi — hisob boshqacha.</p></div>
+
+  <h3>Qatlamlar: PCIe — kichik «tarmoq»</h3>
+  <div class="table-wrap"><div class="cap">9.3-jadval. PCIe protokol qatlamlari</div>
+  <table><thead><tr><th>Qatlam</th><th>Nima qiladi</th><th>Analogiya</th></tr></thead><tbody>
+    <tr><td><b>Tranzaksiya (Transaction)</b></td><td>TLP paketlarini yasaydi: Memory Read/Write, Completion, konfiguratsiya, xabarlar (jumladan MSI uzilishlari). Kreditlarga asoslangan oqim boshqaruvi.</td><td>Xat matni va manzil</td></tr>
+    <tr><td><b>Kanal (Data Link)</b></td><td>Har bir TLP ga tartib raqami va LCRC nazorat yig‘indisi qo‘shadi; qabul qiluvchi ACK (qabul qildim) yoki NAK (qayta yubor) qaytaradi.</td><td>Buyurtma xat va tilxat</td></tr>
+    <tr><td><b>Jismoniy (Physical)</b></td><td>Kodlash (8b/10b, 128b/130b), skremblerlash, differensial signallar, ulanishni o‘rgatish (link training): kenglik va tezlikni kelishish.</td><td>Pochta mashinasi va yo‘l</td></tr>
+  </tbody></table></div>
+  <p><b>Ulanishni kelishish.</b> Kompyuter yoqilganda har bir ulanish <b>link training</b> bosqichidan o‘tadi: ikkala tomon qo‘llab-quvvatlaydigan eng yuqori umumiy avlod va eng katta umumiy kenglik tanlanadi. PCIe orqaga mos: Gen 4 kartani Gen 3 slotga qo‘ysangiz ishlaydi, faqat Gen 3 tezligida. Shuningdek, jismoniy x16 slot elektr jihatdan faqat x4 bo‘lishi mumkin (anakart qo‘llanmasida «x16 (x4 mode)» deb yoziladi).</p>
+  <p><b>Energiya tejash.</b> Bo‘sh turganda ulanish past quvvatli holatlarga (ASPM: L0s, L1) o‘tadi, videokartalar esa tezlikni Gen 1 gacha tushiradi. Shu sababli GPU-Z kabi dasturlar bo‘sh holatda «PCIe x16 4.0 @ x16 1.1» ko‘rsatsa — bu nosozlik emas.</p>
+
+  <h3>Simulyator: PCIe liniyalari</h3>
+  <p>Qurilma va slot imkoniyatlarini tanlang. Simulyator kelishilgan ulanishni (link training natijasi) hisoblaydi, liniyalar bo‘ylab paketlar oqimini ko‘rsatadi va 10 GB faylni uzatish vaqtini beradi.</p>
+  <div class="card" id="m09-pcie">
+    <style>
+      #m09-pcie .p-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+      #m09-pcie select{width:100%;background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;font:inherit}
+      #m09-pcie .p-lanes{margin-top:12px;display:flex;flex-direction:column;gap:3px}
+      #m09-pcie .p-lane{position:relative;height:12px;border-radius:6px;background:var(--surface-2);overflow:hidden}
+      #m09-pcie .p-lane.off{opacity:.25}
+      #m09-pcie .p-lane i{position:absolute;top:2px;width:18px;height:8px;border-radius:3px;background:#22D3EE;animation:m09mv linear infinite}
+      #m09-pcie .p-lane i.b{background:#FB923C;animation-direction:reverse}
+      @keyframes m09mv{from{left:-20px}to{left:100%}}
+      #m09-pcie .p-res{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--surface-2);font:.92rem var(--f-mono);white-space:pre-wrap}
+      #m09-pcie .p-big{font:700 1.4rem var(--f-mono);color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-tez: PCIe ulanish simulyatori</h4>
+    <div class="p-g">
+      <label>Qurilma avlodi: <select class="p-dg"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label>
+      <label>Qurilma kengligi: <select class="p-dw"><option>1</option><option>2</option><option selected>4</option><option>8</option><option>16</option></select></label>
+      <label>Slot avlodi: <select class="p-sg"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+      <label>Slot kengligi (elektr): <select class="p-sw"><option>1</option><option>2</option><option selected>4</option><option>8</option><option>16</option></select></label>
+    </div>
+    <div class="p-lanes"></div>
+    <div class="p-res"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m09-pcie'); if(!w) return;
+    var GT={1:2.5,2:5,3:8,4:16,5:32},EF={1:0.8,2:0.8,3:128/130,4:128/130,5:128/130};
+    function q(c){return w.querySelector(c);}
+    function lane(g){return GT[g]*1000*EF[g]/8;}
+    function upd(){
+      var dg=+q('.p-dg').value,dw=+q('.p-dw').value,sg=+q('.p-sg').value,sw=+q('.p-sw').value;
+      var g=Math.min(dg,sg),x=Math.min(dw,sw),mb=lane(g)*x,best=lane(dg)*dw,h='';
+      for(var i=0;i<16;i++){var on=i<x,d=(1.8/(GT[g]/2.5))+0.2;
+        h+='<div class="p-lane'+(on?'':' off')+'">'+(on?'<i style="animation-duration:'+d+'s"></i><i class="b" style="animation-duration:'+d+'s;animation-delay:-'+(d/2)+'s"></i>':'')+'</div>';}
+      q('.p-lanes').innerHTML=h;
+      var t=10000/mb,lost=Math.round(100*(1-mb/best));
+      q('.p-res').innerHTML='<span class="p-big">Kelishilgan ulanish: Gen '+g+' x'+x+'</span>\n'+
+        'Bir liniya: '+lane(g).toFixed(0)+' MB/s × '+x+' = '+(mb>=1000?(mb/1000).toFixed(2)+' GB/s':mb.toFixed(0)+' MB/s')+' (har yo‘nalishda; to‘q sariq — teskari oqim)\n'+
+        '10 GB fayl: ≈ '+(t<60?t.toFixed(1)+' s':(t/60).toFixed(1)+' daqiqa')+' (faqat interfeys cheklasa)\n'+
+        (lost>0?':ik-ogoh: Qurilma imkoniyatidan '+lost+'% yo‘qotildi: '+(dg>sg?'slot avlodi past. ':'')+(dw>sw?'slot kengligi tor. ':''):':ik-ok: Qurilma to‘liq imkoniyatida ishlayapti.')+(sw>dw||sg>dg?'\nSlot qurilmadan kuchliroq — ortiqcha imkoniyat ishlatilmaydi.':'');
+    }
+    ['.p-dg','.p-dw','.p-sg','.p-sw'].forEach(function(c){q(c).addEventListener('change',upd);});
+    upd();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Sinab ko‘ring</span><p>1) Gen 4 x4 SSD ni Gen 3 x4 slotga qo‘ying — ~50% yo‘qotish. 2) Gen 4 x16 videokartani Gen 4 x8 slotga qo‘ying — o‘tkazuvchanlik yarmiga tushadi, lekin ko‘p o‘yinlarda FPS deyarli o‘zgarmaydi: videokarta ma’lumotning asosiy qismini o‘z videoxotirasida saqlaydi. 3) Gen 3 x16 karta Gen 5 slotda — Gen 3.</p></div>
+  <div class="w-tf" data-title="Tez tekshiruv: 9.2-mavzu"><script type="application/json">
+  [{"s":"PCIe liniyasi to‘liq dupleks: bir vaqtda ikki tomonga uzatadi.","a":true,"e":"TX va RX — alohida differensial juftliklar."},
+   {"s":"PCIe 3.0 da 8b/10b kodlash ishlatiladi.","a":false,"e":"Gen 3 dan boshlab 128b/130b; 8b/10b — Gen 1 va Gen 2 da."},
+   {"s":"Gen 4 x4 SSD Gen 3 x4 slotda ishlamaydi.","a":false,"e":"Ishlaydi — orqaga moslik bor, lekin Gen 3 tezligida."},
+   {"s":"PCIe da xatolik bilan kelgan paket Data Link qatlamida NAK orqali qayta so‘raladi.","a":true,"e":"LCRC tekshiriladi, xato bo‘lsa NAK — paket qayta yuboriladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="NVMe" data-sub="9.3-mavzu">
+  <h2>NVMe texnologiyasi va uning SSD qurilmalari bilan ishlash xususiyatlari</h2>
+  <p class="lead-p">SSD tez, lekin uni eski protokol orqali boshqarish — Formula-1 bolidini qishloq yo‘lida haydashga o‘xshaydi. AHCI va SATA aylanuvchi disklar uchun yaratilgan edi: HDD baribir bir vaqtda bitta joyni o‘qiydi. Flesh xotirada esa o‘nlab mikrosxemalar <b>parallel</b> ishlay oladi — ularni «to‘ydirish» uchun yangi protokol kerak edi.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>NVMe</strong> (Non-Volatile Memory Express) — PCI Express orqali ulangan doimiy (flesh) xotira qurilmalari bilan ishlash uchun ishlab chiqilgan xost kontroller interfeysi va buyruqlar to‘plami (1.0 spetsifikatsiyasi 2011-yil). U ko‘p sonli parallel navbatlar, qisqa buyruq yo‘li va MSI-X uzilishlari orqali past kechikish va yuqori IOPS beradi.</p></div>
+  <div class="table-wrap"><div class="cap">9.4-jadval. AHCI va NVMe taqqoslanishi</div>
+  <table><thead><tr><th>Belgi</th><th>AHCI (SATA)</th><th>NVMe (PCIe)</th></tr></thead><tbody>
+    <tr><td>Navbatlar soni</td><td>1</td><td>65 535 tagacha I/O navbat (+ boshqaruv navbati)</td></tr>
+    <tr><td>Navbat chuqurligi</td><td>32 buyruq</td><td>65 536 tagacha buyruq</td></tr>
+    <tr><td>Bir buyruq uchun registrga murojaat</td><td>bir nechta (shu jumladan sekin o‘qishlar)</td><td>1 ta «qo‘ng‘iroq» (doorbell) yozuvi</td></tr>
+    <tr><td>Yadrolar bilan ishlash</td><td>umumiy navbat — qulflash (lock) kerak</td><td>har bir yadroga o‘z navbati — qulfsiz</td></tr>
+    <tr><td>Uzilishlar</td><td>bitta vektor</td><td>MSI-X: 2048 tagacha vektor, har navbatga o‘zi</td></tr>
+    <tr><td>Fizik ulanish</td><td>SATA (6 Gbit/s)</td><td>PCIe x2/x4 (Gen 3–5)</td></tr>
+  </tbody></table></div>
+  <h3>NVMe buyrug‘i qanday bajariladi?</h3>
+  <p>Xost (kompyuter) RAM’ida juft navbatlar yaratiladi: <b>Submission Queue</b> (SQ — topshiriqlar navbati) va <b>Completion Queue</b> (CQ — natijalar navbati). Ular halqa bufer (ring buffer) ko‘rinishida ishlaydi.</p>
+  <div class="w-order" data-title="NVMe buyrug‘ining hayot sikli" data-desc="Qadamlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Drayver 64 baytli buyruqni (masalan, Read) RAM’dagi Submission Queue ga yozadi","Drayver SSD kontrolleridagi SQ «doorbell» registriga yangi oxirgi indeksni yozadi","SSD kontrolleri buyruqni RAM’dan DMA orqali o‘qib oladi","Kontroller NAND mikrosxemalaridan ma’lumotni o‘qib, DMA bilan xost xotirasiga yozadi","Kontroller Completion Queue ga natija yozuvini qo‘shadi","Kontroller MSI-X uzilishi bilan protsessorga xabar beradi","Drayver natijani qayta ishlaydi va CQ doorbell orqali yozuvni «bo‘shatadi»"]
+  </script></div>
+
+  <h3>Simulyator: AHCI va NVMe navbatlari</h3>
+  <p>Soddalashtirilgan model: 4 ta yadro bir vaqtda disk so‘rovlarini yuboradi. AHCI’da hamma bitta 32 o‘rinli navbatga va bitta «qulf»ga turadi; NVMe’da har yadroning o‘z navbati bor va SSD bir necha flesh kanalni parallel ishlatadi. Ishga tushiring va bajarilgan amallar sonini solishtiring.</p>
+  <div class="card" id="m09-q">
+    <style>
+      #m09-q .q-g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      @media (max-width:700px){#m09-q .q-g{grid-template-columns:1fr}}
+      #m09-q .q-box{border:1px solid var(--line-2);border-radius:12px;padding:10px}
+      #m09-q .q-row{display:flex;align-items:center;gap:6px;margin:4px 0;font:.82rem var(--f-mono)}
+      #m09-q .q-row b{width:54px}
+      #m09-q .q-bar{flex:1;height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden}
+      #m09-q .q-bar i{display:block;height:100%;background:#22D3EE;transition:width .25s}
+      #m09-q .q-ahci .q-bar i{background:#FB923C}
+      #m09-q .q-cnt{font:700 1.3rem var(--f-mono);margin-top:8px}
+      #m09-q .q-lock{display:inline-block;padding:1px 8px;border-radius:6px;border:1px solid var(--line-2);font:.8rem var(--f-mono)}
+      #m09-q .q-lock.on{background:rgba(251,113,133,.3);border-color:var(--bad)}
+    </style>
+    <h4 style="margin-top:0">:ik-server: Navbatlar poygasi</h4>
+    <div class="q-g">
+      <div class="q-box q-ahci"><b>AHCI (SATA SSD)</b> <span class="q-lock">qulf</span>
+        <div class="q-row"><b>Navbat</b><div class="q-bar"><i class="qa-bar" style="width:0"></i></div><span class="qa-n">0/32</span></div>
+        <div class="q-row"><b>Kutish</b><span class="qa-w">yadrolar: 0 so‘rov kutmoqda</span></div>
+        <div class="q-cnt">Bajarildi: <span class="qa-done">0</span></div></div>
+      <div class="q-box q-nvme"><b>NVMe (PCIe SSD)</b> <span class="q-lock" style="opacity:.4">qulf yo‘q</span>
+        <div class="qn-rows"></div>
+        <div class="q-cnt">Bajarildi: <span class="qn-done">0</span></div></div>
+    </div>
+    <div class="q-res" style="margin-top:10px;font:.9rem var(--f-mono)"></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary q-go" type="button">:ik-ijro: Boshlash (5 soniya)</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m09-q'); if(!w) return;
+    var tm=null;
+    function q(c){return w.querySelector(c);}
+    var rows='';for(var i=0;i<4;i++)rows+='<div class="q-row"><b>Yadro '+i+'</b><div class="q-bar"><i style="width:0"></i></div><span>0</span></div>';
+    q('.qn-rows').innerHTML=rows;
+    q('.q-go').addEventListener('click',function(){
+      if(tm)return;var t=0,aq=0,wait=0,ad=0,nq=[0,0,0,0],nd=0,btn=this;btn.disabled=true;
+      tm=setInterval(function(){
+        t++;
+        // har yadro har taktda o'rtacha 3 tadan so'rov yaratadi (tasodifiy 0..6)
+        var arr=[];for(var a=0;a<4;a++){arr.push(Math.floor(Math.random()*7));}
+        wait+=arr[0]+arr[1]+arr[2]+arr[3];
+        // AHCI: qulf tufayli har taktda faqat bitta yadro navbatga yozadi (3 ta so'rov), navbat 32 bilan cheklangan
+        var put=Math.min(3,wait,32-aq);aq+=put;wait-=put;
+        var s1=Math.min(aq,4);aq-=s1;ad+=s1;
+        // NVMe: har yadro o'z navbatiga yozadi, SSD 8 kanalni parallel ishlatadi
+        for(var i=0;i<4;i++){nq[i]=Math.min(nq[i]+arr[i],1024);}
+        for(var k=0;k<4;k++){var s=Math.min(nq[k],3);nq[k]-=s;nd+=s;}
+        q('.qa-bar').style.width=(aq/32*100)+'%';q('.qa-n').textContent=aq+'/32';
+        q('.qa-w').textContent='yadrolar: '+wait+' so‘rov qulf oldida kutmoqda';
+        q('.q-lock').className='q-lock'+(t%2?' on':'');
+        q('.qa-done').textContent=ad;
+        var rr=q('.qn-rows').querySelectorAll('.q-row');
+        for(var j=0;j<4;j++){rr[j].querySelector('i').style.width=Math.min(100,nq[j]/32*100)+'%';rr[j].querySelector('span').textContent=nq[j];}
+        q('.qn-done').textContent=nd;
+        if(t>=25){clearInterval(tm);tm=null;btn.disabled=false;
+          q('.q-res').innerHTML=':ik-grafik: Natija: NVMe '+nd+' ta, AHCI '+ad+' ta amal — '+(nd/Math.max(ad,1)).toFixed(1)+' barobar ko‘p. AHCI’da so‘rovlar qulf oldida to‘planib qoldi: bu kechikishning oshishi demak.<br>Model soddalashtirilgan; real farq disk, yuklama va navbat chuqurligiga bog‘liq.';}
+      },200);
+    });
+  })();
+  </script>
+
+  <h3>M.2, form-faktorlar va «SATA yoki NVMe?» savoli</h3>
+  <div class="table-wrap"><div class="cap">9.5-jadval. M.2 SSD turlarini farqlash</div>
+  <table><thead><tr><th>Belgi</th><th>M.2 SATA SSD</th><th>M.2 NVMe SSD</th></tr></thead><tbody>
+    <tr><td>Kalit (kesik)</td><td>odatda B+M (ikki kesik)</td><td>odatda faqat M (bitta kesik)</td></tr>
+    <tr><td>Protokol / ulanish</td><td>AHCI / SATA III</td><td>NVMe / PCIe x4 (ba’zan x2)</td></tr>
+    <tr><td>Tezlik</td><td>≈ 550 MB/s gacha</td><td>Gen 3: ≈ 3500, Gen 4: ≈ 7000, Gen 5: 10 000+ MB/s</td></tr>
+    <tr><td>O‘lcham kodi</td><td colspan="2">2242, 2260, 2280 (eni 22 mm, uzunligi 42/60/80 mm), 2230 — ixcham noutbuk va konsollarda</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Ba’zi anakartlarda M.2 uyasi faqat SATA yoki faqat NVMe’ni qo‘llaydi, ba’zilarida M.2 SATA ishlatilsa, SATA portlardan biri o‘chadi. O‘rnatishdan oldin qo‘llanmani o‘qing.</p></div>
+  <h3>SSD ichida nima bor?</h3>
+  <p><b>NAND flesh</b> mikrosxemalari (yacheykada bit soni: SLC — 1, MLC — 2, TLC — 3, QLC — 4; bit ko‘p — arzonroq va sig‘imliroq, lekin sekinroq va chidamliligi past), <b>kontroller</b> (bir nechta kanal bo‘yicha parallel ishlaydi, xatoliklarni tuzatadi — ECC, yozuvlarni teng taqsimlaydi — wear leveling), <b>DRAM bufer</b> yoki uning o‘rniga kompyuter RAM’ining bir qismi (HMB — Host Memory Buffer). Ko‘p TLC/QLC disklar bo‘sh joyning bir qismini tez <b>SLC kesh</b> sifatida ishlatadi — katta faylni yozganda kesh to‘lsa, tezlik keskin tushadi. OT esa <b>TRIM</b> buyrug‘i bilan o‘chirilgan bloklarni diskka xabar qiladi.</p>
+</section>
+
+<section class="sec" data-toc="Saqlash samaradorligi" data-sub="9.4-mavzu">
+  <h2>Yuqori tezlikdagi saqlash qurilmalarida ma’lumot almashinuvi samaradorligi</h2>
+  <p class="lead-p">«Diskim 7000 MB/s» — bu faqat bitta ko‘rsatkich. Windows yuklanishi, o‘yin darajasining ochilishi, ma’lumotlar bazasi ishlashi ko‘pincha <b>kichik tasodifiy so‘rovlar</b> va <b>kechikish</b>ga bog‘liq.</p>
+  <div class="table-wrap"><div class="cap">9.6-jadval. Saqlash qurilmasi samaradorligining asosiy ko‘rsatkichlari</div>
+  <table><thead><tr><th>Ko‘rsatkich</th><th>Birligi</th><th>Nima uchun muhim</th></tr></thead><tbody>
+    <tr><td>Ketma-ket tezlik (sequential)</td><td>MB/s, GB/s</td><td>Katta fayllar: video, arxiv, o‘yin o‘rnatish</td></tr>
+    <tr><td>Tasodifiy tezlik (random 4K)</td><td>IOPS yoki MB/s</td><td>OT, dasturlarni ochish, ma’lumotlar bazasi</td></tr>
+    <tr><td>Kechikish (latency)</td><td>µs, ms</td><td>Bitta so‘rovga javob vaqti — «sezgir»lik</td></tr>
+    <tr><td>Navbat chuqurligi (QD)</td><td>dona</td><td>Bir vaqtda kutayotgan so‘rovlar; oddiy foydalanuvchida QD 1–4</td></tr>
+    <tr><td>Barqarorlik</td><td>MB/s vaqt bo‘yicha</td><td>SLC kesh to‘lishi, qizib ketish (thermal throttling)</td></tr>
+  </tbody></table></div>
+  <div class="callout def"><span class="ct">Foydali formulalar</span><p>
+  <b>MB/s = IOPS × blok o‘lchami</b> (masalan, 4 KiB = 4096 bayt): 100 000 IOPS × 4096 B ≈ 410 MB/s.<br>
+  <b>Little qonuni:</b> IOPS ≈ QD / kechikish. QD = 1, kechikish 80 µs → ≈ 12 500 IOPS; QD = 32 da parallellik hisobiga ancha ko‘p.</p></div>
+  <div class="table-wrap"><div class="cap">9.7-jadval. Tipik qiymatlar (iste’mol klassidagi qurilmalar, taxminiy)</div>
+  <table><thead><tr><th>Qurilma</th><th>Ketma-ket o‘qish</th><th>Tasodifiy 4K (QD1)</th><th>Kechikish</th></tr></thead><tbody>
+    <tr><td>HDD 7200 rpm</td><td>150–250 MB/s</td><td>≈ 0,5–1,5 MB/s (≈ 100–200 IOPS)</td><td>5–10 ms</td></tr>
+    <tr><td>SATA SSD</td><td>≈ 550 MB/s</td><td>≈ 30–50 MB/s</td><td>≈ 80–100 µs</td></tr>
+    <tr><td>NVMe Gen 3 x4</td><td>≈ 3500 MB/s</td><td>≈ 50–70 MB/s</td><td>≈ 50–80 µs</td></tr>
+    <tr><td>NVMe Gen 4 x4</td><td>≈ 7000 MB/s</td><td>≈ 60–90 MB/s</td><td>≈ 40–70 µs</td></tr>
+  </tbody></table></div>
+  <p>E’tibor bering: ketma-ket o‘qishda NVMe SATA’dan 6–13 barobar tez, lekin <b>QD1 tasodifiy</b> o‘qishda farq atigi 1,5–2 barobar — chunki bu yerda NAND flesh o‘qish kechikishi asosiy cheklovchi. Shuning uchun SATA SSD’dan NVMe’ga o‘tganda Windows yuklanishi HDD’dan SSD’ga o‘tgandagidek keskin tezlashmaydi. Lekin video montaj, katta loyihalar va ko‘p oqimli yuklamalarda NVMe ustunligi aniq ko‘rinadi.</p>
+  <h3>Samaradorlikni nima cheklaydi?</h3>
+  <ol class="num-list">
+    <li><b>Interfeys:</b> SATA — 600 MB/s shift; NVMe Gen 4 disk Gen 3 slotda ≈ 3,9 GB/s bilan cheklanadi.</li>
+    <li><b>Chipset havolasi:</b> chipset orqali ulangan bir nechta NVMe umumiy DMI kanalini bo‘lishadi.</li>
+    <li><b>SLC kesh tugashi:</b> uzoq yozishda TLC/QLC diskning haqiqiy tezligi ko‘rinadi (ba’zan HDD darajasiga tushadi).</li>
+    <li><b>Qizib ketish:</b> NVMe kontrolleri ma’lum haroratdan keyin tezlikni pasaytiradi — radiator (heatsink) yordam beradi.</li>
+    <li><b>Dasturiy yo‘l:</b> fayl tizimi, antivirus, shifrlash va drayver ham kechikish qo‘shadi. O‘yinlar uchun Microsoft <b>DirectStorage</b> API’si ma’lumotni NVMe’dan videokartaga kam protsessor yuklamasi bilan yetkazishga mo‘ljallangan.</li>
+  </ol>
+  <div class="hayot">
+    <div><span class="e">:ik-oyin:</span><b>O‘yin konsollari</b>Zamonaviy konsollar maxsus NVMe tizimi va apparat dekompressor tufayli darajalarni bir necha soniyada yuklaydi.</div>
+    <div><span class="e">:ik-video:</span><b>Montajchi</b>Bitta NVMe — tizim va dasturlar, ikkinchisi — joriy loyiha kesh fayllari: parallel o‘qish-yozish to‘qnashmaydi.</div>
+    <div><span class="e">:ik-server:</span><b>Server</b>Bitta serverda o‘nlab NVMe — millionlab IOPS; ma’lumotlar bazalari va bulut xizmatlari aynan shunga tayanadi.</div>
+  </div>
+  <div class="boss">
+    <h3>Mini-topshiriq: IOPS ↔ MB/s</h3>
+    <p>Birinchi qatorda rejim (<code>iops</code> yoki <code>mbs</code>), ikkinchisida qiymat, uchinchisida blok o‘lchami (KiB) kiritiladi. <code>iops</code> rejimida IOPS dan MB/s ni (1 MB = 10⁶ bayt, 1 xona aniqlikda), <code>mbs</code> rejimida MB/s dan IOPS ni (butun songa yaxlitlab) hisoblang. Chiqish: <code>412.1 MB/s</code> yoki <code>14648 IOPS</code>. <span class="xp">+30 XP</span></p>
+    <div class="w-py" data-title="IOPS konvertori" data-stdin="iops\n100600\n4">
+    <script type="text/plain" class="kod">
+rejim = input()
+qiymat = float(input())
+blok_kib = int(input())
+blok = blok_kib * 1024   # bayt
+    </script>
+    <script type="application/json" class="testlar">[{"in":"iops\n100600\n4","out":"412.1 MB/s"},{"in":"mbs\n60\n4","out":"14648 IOPS","nom":"RND4K 60 MB/s"},{"in":"mbs\n550\n128","out":"4196 IOPS"},{"in":"iops\n200\n4","out":"0.8 MB/s","nom":"HDD"}]</script>
+    <script type="text/plain" class="yechim">
+rejim = input()
+qiymat = float(input())
+blok_kib = int(input())
+blok = blok_kib * 1024
+if rejim == "iops":
+    print(f"{qiymat * blok / 1e6:.1f} MB/s")
+else:
+    print(f"{round(qiymat * 1e6 / blok)} IOPS")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«M.2 = NVMe»</td><td>M.2 — ulagich. Undagi disk SATA yoki NVMe bo‘lishi mumkin; kalit va spetsifikatsiyani tekshiring.</td></tr>
+    <tr><td>«x16 slot har doim x16 ishlaydi»</td><td>Ikkinchi va uchinchi x16 slotlar ko‘pincha elektr jihatdan x4 yoki x8; ba’zan M.2 bilan liniyalarni bo‘lishadi.</td></tr>
+    <tr><td>Gen 4 SSD ni Gen 3 slotga qo‘yib, 7000 MB/s kutish</td><td>Ulanish eng past umumiy avlodda: ≈ 3,5 GB/s.</td></tr>
+    <tr><td>Faqat ketma-ket tezlikka qarab disk tanlash</td><td>Kundalik ish uchun tasodifiy 4K va kechikish muhimroq; uzoq yozish uchun — SLC kesh hajmi va TLC/QLC turi.</td></tr>
+    <tr><td>PCIe tezligini bit/bayt aralashtirib hisoblash</td><td>16 GT/s — liniyadagi simvollar; foydali tezlik ≈ 16 × 128/130 / 8 ≈ 1,97 GB/s.</td></tr>
+    <tr><td>Bo‘sh turgan GPU’da «PCIe 1.1» ni nosozlik deb o‘ylash</td><td>Energiya tejash rejimi; yuklama berilganda (GPU-Z «render test») ulanish to‘liq avlodga ko‘tariladi.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>PCIe — ketma-ket, nuqtadan-nuqtaga, to‘liq dupleks; liniya = 2 differensial juftlik.</li>
+    <li>Tezlik = avlod × kenglik: Gen 3 ≈ 1, Gen 4 ≈ 2, Gen 5 ≈ 4 GB/s bir liniyaga.</li>
+    <li>Qatlamlar: tranzaksiya (TLP), kanal (LCRC, ACK/NAK), jismoniy (kodlash, link training).</li>
+    <li>NVMe: ko‘p navbat (SQ/CQ), doorbell, MSI-X; AHCI: 1 navbat × 32.</li>
+    <li>Samaradorlik: MB/s, IOPS, kechikish, QD; IOPS ≈ QD / latency.</li>
+  </ol></div>
+  <div class="w-match" data-title="Raqam va ma’nosi"><script type="application/json">
+  [["8b/10b","PCIe 1.0–2.0 va SATA kodlashi (80%)"],["128b/130b","PCIe 3.0–5.0 kodlashi (≈ 98,5%)"],["32","AHCI navbat chuqurligi"],["16 GT/s","PCIe 4.0 bir liniya tezligi"],["2280","M.2 plata o‘lchami 22 × 80 mm"],["≈ 550 MB/s","SATA SSD amaliy shifti"]]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"NVMe faqat M.2 form-faktorida bo‘ladi.","a":false,"e":"PCIe kengaytirish platasi (AIC), U.2, EDSFF ham NVMe bo‘lishi mumkin."},
+   {"s":"PCIe 5.0 x4 ning nazariy tezligi PCIe 4.0 x8 ga taxminan teng.","a":true,"e":"Har ikkisi ≈ 15,75 GB/s."},
+   {"s":"QD1 tasodifiy o‘qishda NVMe SATA SSD dan 10 barobar tez.","a":false,"e":"Odatda 1,5–2 barobar; asosiy cheklov — NAND kechikishi."},
+   {"s":"TRIM buyrug‘i SSD ga qaysi bloklar endi kerak emasligini bildiradi.","a":true,"e":"Bu axlat yig‘ish (garbage collection) va yozish tezligini yaxshilaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="9-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"PCIe liniyasi nechta differensial juftlikdan iborat?","o":["2 ta (TX va RX)","1 ta","4 ta","16 ta"],"a":0,"e":"Bitta uzatish va bitta qabul juftligi — jami 4 sim."},
+   {"q":"PCIe 4.0 x4 ning bir yo‘nalishdagi taxminiy tezligi?","o":["≈ 7,9 GB/s","≈ 3,9 GB/s","≈ 16 GB/s","≈ 600 MB/s"],"a":0,"e":"≈ 1,97 GB/s × 4."},
+   {"q":"Gen 4 x16 videokarta Gen 3 x8 slotga o‘rnatildi. Ulanish qanday bo‘ladi?","o":["Gen 3 x8","Gen 4 x16","Gen 4 x8","Ishlamaydi"],"a":0,"e":"Har ikki parametr bo‘yicha umumiy minimum."},
+   {"q":"PCIe da ACK/NAK va LCRC qaysi qatlamga tegishli?","o":["Kanal (Data Link)","Tranzaksiya","Jismoniy","Ilova"],"a":0,"e":"Data Link Layer paketlarning yetib borishini kafolatlaydi."},
+   {"q":"AHCI da nechta navbat va qancha chuqurlik bor?","o":["1 navbat × 32 buyruq","64K × 64K","4 × 256","8 × 32"],"a":0,"e":"AHCI HDD davri uchun yaratilgan."},
+   {"q":"NVMe da drayver SSD ga yangi buyruq haqida qanday xabar beradi?","o":["Doorbell registriga yozib","Uzilish yuborib","SATA FIS paketi bilan","BIOS orqali"],"a":0,"e":"SQ tail doorbell — bitta registr yozuvi."},
+   {"q":"Faqat M kalitli M.2 SSD odatda qanday disk?","o":["NVMe (PCIe x4)","SATA","USB","Optik"],"a":0,"e":"B+M kalit ko‘pincha SATA M.2 da uchraydi."},
+   {"q":"Katta faylni yozish o‘rtasida TLC SSD tezligi keskin tushdi. Eng ehtimolli sabab?","o":["SLC kesh to‘ldi","TRIM yoqilgan","PCIe liniyasi uzildi","Fayl juda kichik"],"a":0,"e":"Kesh tugagach, haqiqiy TLC yozish tezligi ko‘rinadi."},
+   {"q":"QD = 1, kechikish 100 µs. Taxminiy IOPS?","o":["10 000","1 000","100 000","100"],"a":0,"e":"1 / 0,0001 s = 10 000."},
+   {"q":"60 MB/s tasodifiy 4K (4096 B) o‘qish necha IOPS?","o":["≈ 14 650","≈ 1 465","≈ 60 000","≈ 240"],"a":0,"e":"60 000 000 / 4096 ≈ 14 648."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Zamonaviy interfeyslarni qanday guruhlarga ajratish mumkin?</summary><p>Ichki kengaytirish (PCIe, DMI), saqlash (SATA, M.2, U.2), tashqi universal (USB, Thunderbolt), video (HDMI, DisplayPort), tarmoq (Ethernet, Wi-Fi).</p></details>
+    <details class="qa"><summary>PCIe topologiyasining asosiy elementlarini ayting.</summary><p>Root Complex (ildiz, protsessor/chipsetda), switch (kommutator), endpoint (oxirgi qurilmalar); ulanishlar nuqtadan-nuqtaga.</p></details>
+    <details class="qa"><summary>PCIe liniyasi nima va x4, x16 nimani bildiradi?</summary><p>Liniya — ikki differensial juftlik (TX, RX); x4/x16 — ulanishdagi liniyalar soni, tezlik shunga proporsional.</p></details>
+    <details class="qa"><summary>PCIe avlodlari qanday farqlanadi?</summary><p>Liniya tezligi har avlodda taxminan 2 barobar: 2,5 → 5 → 8 → 16 → 32 → 64 GT/s; Gen 3 dan 128b/130b kodlash, Gen 6 dan PAM4 va FLIT.</p></details>
+    <details class="qa"><summary>PCIe qatlamlarining vazifalari qanday?</summary><p>Tranzaksiya — TLP so‘rov/javoblar; kanal — tartib raqami, LCRC, ACK/NAK; jismoniy — kodlash, signallar, link training.</p></details>
+    <details class="qa"><summary>Link training nima?</summary><p>Ulanish ishga tushganda ikki tomon eng yuqori umumiy avlod va eng katta umumiy kenglikni kelishib oladigan jarayon.</p></details>
+    <details class="qa"><summary>NVMe AHCI’dan nimasi bilan ustun?</summary><p>Ko‘p navbat va katta chuqurlik, har yadroga alohida navbat (qulfsiz), bitta doorbell yozuvi, MSI-X uzilishlari, PCIe’ning yuqori tezligi — natijada past kechikish va yuqori IOPS.</p></details>
+    <details class="qa"><summary>M.2 SATA va M.2 NVMe disklarni qanday farqlaysiz?</summary><p>Kalit (B+M — ko‘pincha SATA, M — NVMe), spetsifikatsiya, Device Manager’da kontroller nomi («Standard NVM Express Controller»), benchmark tezligi (≈ 550 MB/s shift).</p></details>
+    <details class="qa"><summary>Saqlash qurilmasi samaradorligi qaysi ko‘rsatkichlar bilan baholanadi?</summary><p>Ketma-ket tezlik, tasodifiy 4K IOPS, kechikish, navbat chuqurligi, vaqt bo‘yicha barqarorlik (SLC kesh, qizish).</p></details>
+    <details class="qa"><summary>Nega NVMe ga o‘tish Windows yuklanishini HDD→SSD dagidek keskin tezlashtirmaydi?</summary><p>Yuklanish asosan QD1 tasodifiy o‘qishlardan iborat, bunda NAND kechikishi asosiy cheklov; NVMe ustunligi ketma-ket va ko‘p oqimli yuklamalarda yaqqol.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«SATA, PCI Express va NVMe interfeyslarining qiyosiy tahlili»</b> (2 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi konfiguratsiya uchun har bir qurilmaning kelishilgan PCIe ulanishini (avlod × kenglik) va maksimal tezligini hisoblang.</li>
+    <li>SATA, PCIe va NVMe ni 6 ta belgi bo‘yicha taqqoslovchi jadval tuzing (tezlik, kechikish, navbatlar, form-faktor, narx, qo‘llanish sohasi).</li>
+    <li>Variantingizdagi vazifa uchun eng mos saqlash qurilmasini tanlang va asoslang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Gen 4 x4 NVMe → Gen 3 x4 M.2 uyasi; vazifa: 4K video montaj.",
+   "Gen 5 x4 NVMe → Gen 4 x4 uyasi; vazifa: o‘yin kompyuteri.",
+   "Gen 3 x2 NVMe (arzon) → Gen 4 x4 uyasi; vazifa: ofis kompyuteri.",
+   "Gen 4 x16 videokarta → Gen 4 x8 slot (ikkinchi slot); vazifa: 3D render.",
+   "Gen 3 x4 NVMe chipset orqali (DMI 3.0) + 10 GbE tarmoq kartasi; vazifa: uy serveri.",
+   "M.2 SATA SSD (B+M) → faqat NVMe’ni qo‘llaydigan M.2 uyasi; nima bo‘ladi?",
+   "Gen 4 x4 capture-karta → Gen 3 x1 slot; vazifa: 4K60 striming.",
+   "Ikki Gen 4 x4 NVMe RAID 0, ikkalasi CPU liniyalarida; vazifa: 8K montaj.",
+   "Gen 2 x1 Wi-Fi 6 karta → Gen 4 x1 slot; vazifa: 2,4 Gbit/s Wi-Fi.",
+   "Noutbuk: Gen 4 x4 M.2 2280 uyasi, eski 2,5″ SATA SSD; yangilash rejasini tuzing.",
+   "Gen 5 x16 videokarta → Gen 5 x16 slot, lekin M.2_2 ishlatilsa slot x8 ga o‘tadi; muvozanatni toping.",
+   "Server: 8 ta Gen 4 x4 U.2 NVMe, PCIe switch orqali Gen 4 x16 havola; umumiy tor bo‘g‘iz."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Kelishilgan ulanish va tezlik to‘g‘ri hisoblangan</td><td>2</td></tr>
+    <tr><td>Qiyosiy jadval to‘liq va aniq</td><td>1</td></tr>
+    <tr><td>Tavsiya asoslangan (tor bo‘g‘iz, narx, vazifa)</td><td>1</td></tr>
+    <tr><td>Manbalar ko‘rsatilgan, atamalar to‘g‘ri</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Interfeyslar</b>Ichki, saqlash, tashqi, video, tarmoq; ulagich ≠ protokol.</div>
+    <div><b>PCIe topologiyasi</b>Root Complex → switch → endpoint; nuqtadan-nuqtaga.</div>
+    <div><b>Liniyalar</b>Liniya = TX + RX juftligi; x1…x16; to‘liq dupleks.</div>
+    <div><b>Avlodlar</b>Har avlod ≈ 2×: Gen 3 ≈ 1, Gen 4 ≈ 2, Gen 5 ≈ 4 GB/s bir liniyaga.</div>
+    <div><b>Kelishish</b>Ulanish — avlod va kenglik bo‘yicha umumiy minimum.</div>
+    <div><b>NVMe</b>Ko‘p SQ/CQ navbat, doorbell, MSI-X — AHCI’dan ancha samarali.</div>
+    <div><b>M.2</b>SATA yoki NVMe bo‘lishi mumkin — kalit va spetsifikatsiyani tekshiring.</div>
+    <div><b>Samaradorlik</b>MB/s, IOPS, kechikish, QD; SLC kesh va qizish — yashirin cheklovlar.</div>
+  </div>
+</section>

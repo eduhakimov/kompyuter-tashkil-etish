@@ -1,0 +1,429 @@
+<!--meta
+{
+  "lead": "Telefoningiz Telegram xabarini har daqiqada «yangi xabar bormi?» deb serverdan so‘rab turmaydi — xabar kelganda <b>bildirishnoma</b> chiqadi. Kompyuter ichida xuddi shunday mexanizm bor: <b>uzilish</b> (interrupt). Bugun klaviatura tugmasini bosganingizdan to harf ekranda paydo bo‘lgunicha protsessor ichida nimalar sodir bo‘lishini qadamma-qadam kuzatasiz, uzilishlar ustuvorligini, ishlov beruvchi dasturlarni va audio-video sinxronlashtirishni o‘rganasiz.",
+  "goals": [
+    "uzilish tushunchasini, uning vazifalarini va turlarini (apparat, dasturiy, istisno; maskalanadigan va NMI) tushuntira olasiz",
+    "uzilishni qayta ishlash bosqichlarini (so‘rov, tasdiqlash, kontekstni saqlash, vektor jadvali, ISR, EOI, IRET) tartib bilan ayta olasiz",
+    "PIC, APIC va MSI/MSI-X uzilish kontrollerlarining farqini izohlay olasiz",
+    "uzilishlar chastotasi va ishlov berish vaqtidan protsessor yuklamasini hisoblay olasiz",
+    "multimedia qurilmalarida bufer, davriy uzilish va vaqt belgilari yordamida audio va video qanday sinxronlanishini tushuntira olasiz"
+  ],
+  "z": "Kutma — xabar kelsin",
+  "pyto": "Bugungi simulyatorda siz protsessor «terisiga kirasiz». Har bir qadamda o‘zingizdan so‘rang: <b>qaytishim uchun nimani eslab qolishim kerak?</b> Uzilishning butun sirri — to‘g‘ri saqlash va to‘g‘ri tiklashda."
+}
+-->
+<div class="hook"><b class="q">Siz «A» tugmasini bosdingiz. Protsessor buni qayerdan bildi?</b><p>Protsessor shu paytda brauzerni chizayotgan, musiqani dekodlayotgan va antivirusni ishlatayotgan edi. U klaviaturaga umuman qaramayotgandi. Shunga qaramay harf bir necha millisekundda ekranda paydo bo‘ldi. Buning uchun klaviatura kontrolleri protsessorni «turtdi» — <b>uzilish so‘rovi</b> yubordi. Protsessor ishini bir lahzaga to‘xtatdi, tugmani o‘qidi va xuddi hech narsa bo‘lmagandek avvalgi ishiga qaytdi. Bu «bir lahza» ichida o‘ndan ortiq aniq qadam bor.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Uzilish (interrupt)","d":"Protsessorning joriy dasturini vaqtincha to‘xtatib, maxsus hodisaga ishlov berishga o‘tkazuvchi signal yoki hodisa."},
+   {"t":"IRQ (Interrupt Request)","d":"Qurilmaning uzilish so‘rovi liniyasi va raqami. Klassik PC’da IRQ0 — taymer, IRQ1 — klaviatura."},
+   {"t":"ISR (Interrupt Service Routine)","d":"Uzilishga ishlov beruvchi qisqa dastur (odatda drayver ichida). Uzilish ishlovchisi ham deyiladi."},
+   {"t":"Uzilish vektori","d":"Uzilish turining raqami (x86’da 0–255). Shu raqam bo‘yicha jadvaldan ISR manzili topiladi."},
+   {"t":"IVT / IDT","d":"Uzilish vektorlari jadvali: real rejimda IVT (0-manzildan 1 KB), himoyalangan rejimda IDT (manzili IDTR registrida)."},
+   {"t":"Maskalash (masking)","d":"Uzilishni vaqtincha taqiqlash: protsessorda IF bayrog‘i (CLI/STI), kontrollerda maska registri (IMR)."},
+   {"t":"NMI (Non-Maskable Interrupt)","d":"Maskalab bo‘lmaydigan uzilish: jiddiy apparat xatolari (xotira paritet xatosi, watchdog) uchun."},
+   {"t":"Istisno (exception)","d":"Protsessorning o‘zi bajarayotgan buyruq tufayli yuzaga kelgan ichki uzilish: nolga bo‘lish, sahifa xatosi."},
+   {"t":"EOI (End Of Interrupt)","d":"ISR uzilish kontrolleriga yuboradigan «ishlov tugadi» xabari. Usiz kontroller keyingi uzilishlarni bermaydi."},
+   {"t":"Uzilish kechikishi (latency)","d":"Uzilish so‘rovidan ISR’ning birinchi buyrug‘i bajarilguncha o‘tgan vaqt. Audio va real vaqt tizimlarida juda muhim."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Uzilish tushunchasi" data-sub="11.1-mavzu">
+  <h2>Uzilishlar tushunchasi va ularning kompyuter tizimidagi vazifalari</h2>
+  <p class="lead-p">Oshxonada palov damlab qo‘ydingiz. Ikki yo‘l bor: har daqiqada qopqoqni ochib tekshirish (polling) yoki taymer qo‘yib, boshqa ish bilan shug‘ullanish — taymer jiringlaganda kelasiz (uzilish). Kompyuterda «taymer jiringlashi» — uzilish so‘rovi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Uzilish</strong> — protsessorga tashqi qurilma, dastur yoki protsessorning o‘zi tomonidan yuboriladigan, joriy buyruqlar ketma-ketligini vaqtincha to‘xtatib, maxsus ishlov beruvchi dasturni (ISR) bajarishga majbur qiluvchi signal. Ishlov tugagach, to‘xtatilgan dastur <b>aynan to‘xtagan joyidan</b> davom etadi.</p></div>
+
+  <h3>Uzilishlar nima uchun kerak?</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Qurilmalar bilan samarali ishlash</h4><p>Protsessor qurilmani kutib o‘tirmaydi: ma’lumot tayyor bo‘lganda xabar oladi (10-ma’ruza).</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Ko‘p vazifalilik</h4><p>Taymer uzilishi (har 1–15 ms) OT rejalashtiruvchisini uyg‘otadi: dasturlar navbat bilan ishlaydi.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Xatolarga javob</h4><p>Nolga bo‘lish, ruxsatsiz xotiraga murojaat — istisno orqali OT dasturni to‘xtatadi, kompyuter esa ishlashda davom etadi.</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Tizim chaqiruvlari</h4><p>Dastur fayl ochish yoki ekranga chiqarish uchun OT yadrosiga dasturiy uzilish (yoki <code>syscall</code>) orqali murojaat qiladi.</p></div>
+    <div class="feature"><div class="ic">5</div><h4>Real vaqt hodisalari</h4><p>Audio bufer bo‘shab qolishi, monitor yangi kadrga o‘tishi (VBlank) — bularning barchasi o‘z vaqtida xabar beriladi.</p></div>
+    <div class="feature"><div class="ic">6</div><h4>Energiya tejash</h4><p>Ish yo‘q bo‘lsa protsessor <code>HLT</code> bilan «uxlaydi» va faqat uzilish uni uyg‘otadi.</p></div>
+  </div>
+
+  <h3>Uzilishlar turlari</h3>
+  <div class="table-wrap"><div class="cap">11.1-jadval. Uzilishlarning tasnifi</div>
+  <table><thead><tr><th>Tur</th><th>Manbai</th><th>Misollar</th><th>Xususiyati</th></tr></thead><tbody>
+    <tr><td><b>Apparat (tashqi), maskalanadigan</b></td><td>tashqi qurilmalar</td><td>klaviatura, tarmoq kartasi, disk, taymer</td><td>asinxron; IF = 0 bo‘lsa kutib turadi</td></tr>
+    <tr><td><b>Maskalanmaydigan (NMI)</b></td><td>kritik apparat hodisalari</td><td>xotira xatosi, apparat watchdog</td><td>har doim qabul qilinadi</td></tr>
+    <tr><td><b>Istisnolar (exceptions)</b></td><td>protsessorning o‘zi</td><td>nolga bo‘lish (#DE, vektor 0), sahifa xatosi (#PF, 14), himoya xatosi (#GP, 13)</td><td>sinxron: aniq buyruq sabab bo‘ladi</td></tr>
+    <tr><td><b>Dasturiy (software)</b></td><td>dastur buyrug‘i</td><td><code>INT 21h</code> (MS-DOS), <code>INT 80h</code> (eski Linux), <code>INT 3</code> (debugger to‘xtash nuqtasi)</td><td>sinxron, ataylab chaqiriladi</td></tr>
+  </tbody></table></div>
+  <p>Istisnolar ham o‘z navbatida uchga bo‘linadi: <b>fault</b> (xatoni tuzatib, buyruqni <i>qayta</i> bajarish mumkin — sahifa xatosi), <b>trap</b> (buyruqdan <i>keyin</i> xabar beriladi — to‘xtash nuqtasi) va <b>abort</b> (tiklab bo‘lmaydigan jiddiy xato — ikki karra xato, double fault).</p>
+
+  <h3>Klassik IRQ jadvali</h3>
+  <p>IBM PC’da ikkita 8259 PIC kontrolleri kaskad ulangan edi: 8 + 8 − 1 = <b>15 ta</b> IRQ liniyasi (IRQ2 ikkinchi kontrollerni ulash uchun band). Bu raqamlar hozir ham Windows’ning «Qurilmalar dispetcheri»da ko‘rinadi:</p>
+  <div class="table-wrap"><div class="cap">11.2-jadval. Standart IRQ taqsimoti (kaskadli ikki 8259 da ustuvorlik tartibi: IRQ0, IRQ1, IRQ8–15, so‘ng IRQ3–7)</div>
+  <table><thead><tr><th>IRQ</th><th>Qurilma</th><th>IRQ</th><th>Qurilma</th></tr></thead><tbody>
+    <tr><td>0</td><td>Tizim taymeri</td><td>8</td><td>Real vaqt soati (RTC)</td></tr>
+    <tr><td>1</td><td>Klaviatura</td><td>9</td><td>ACPI / bo‘sh</td></tr>
+    <tr><td>2</td><td>Ikkinchi PIC (kaskad)</td><td>10–11</td><td>bo‘sh (tarmoq, USB)</td></tr>
+    <tr><td>3</td><td>COM2</td><td>12</td><td>PS/2 sichqoncha</td></tr>
+    <tr><td>4</td><td>COM1</td><td>13</td><td>Matematik soprotsessor (FPU)</td></tr>
+    <tr><td>5</td><td>LPT2 / ovoz kartasi</td><td>14</td><td>Birlamchi ATA</td></tr>
+    <tr><td>6</td><td>Disketa yurituvchi</td><td>15</td><td>Ikkilamchi ATA</td></tr>
+    <tr><td>7</td><td>LPT1 (printer)</td><td>—</td><td>—</td></tr>
+  </tbody></table></div>
+
+  <div class="w-match" data-title="Hodisa va uzilish turi"><script type="application/json">
+  [["Klaviaturada tugma bosildi","Apparat, maskalanadigan"],["Dastur 10 / 0 ni hisoblamoqchi bo‘ldi","Istisno (fault)"],["Debugger to‘xtash nuqtasiga yetildi","Dasturiy (INT 3, trap)"],["Xotirada tuzatib bo‘lmaydigan xato","NMI"],["OT rejalashtiruvchisini uyg‘otish","Taymer uzilishi (IRQ0)"],["Dastur kerakli sahifa RAM’da yo‘q","Sahifa xatosi (#PF)"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Qayta ishlash mexanizmi" data-sub="11.2-mavzu">
+  <h2>Uzilishlarni qayta ishlash mexanizmi</h2>
+  <p class="lead-p">Uzilishni qayta ishlash — protsessorning eng nozik «akrobatik» harakati: u ishini o‘rtada qoldiradi, butunlay boshqa dasturni bajaradi va keyin avvalgi ishga shunday qaytadiki, dastur hech narsani sezmaydi.</p>
+
+  <h3>Qadam-baqadam: so‘rovdan qaytishgacha</h3>
+  <ol class="steps">
+    <li><div class="st-title">So‘rov</div><p>Qurilma IRQ liniyasini faollashtiradi. Uzilish kontrolleri (PIC/APIC) so‘rovni qayd qiladi, ustuvorlikni tekshiradi va protsessorning <code>INTR</code> kirishiga signal beradi.</p></li>
+    <li><div class="st-title">Joriy buyruq tugatiladi</div><p>Protsessor bajarayotgan buyruqni oxirigacha yetkazadi — buyruq o‘rtasida uzilmaydi.</p></li>
+    <li><div class="st-title">Ruxsatni tekshirish</div><p>Bayroqlar registrida <b>IF = 1</b> bo‘lsa uzilish qabul qilinadi; IF = 0 bo‘lsa so‘rov kutib turadi (NMI bundan mustasno).</p></li>
+    <li><div class="st-title">Tasdiqlash va vektor</div><p>Protsessor kontrollerga «qabul qildim» (INTA) deydi, kontroller esa <b>vektor raqamini</b> beradi (masalan, IRQ1 → real rejimda 09h).</p></li>
+    <li><div class="st-title">Kontekstni saqlash</div><p>Protsessor stekka avtomatik ravishda <b>FLAGS</b>, <b>CS</b> va <b>IP</b> (qaytish manzili) ni yozadi va IF = 0 qiladi (ichma-ich uzilishlarni vaqtincha to‘sish).</p></li>
+    <li><div class="st-title">ISR manzilini topish</div><p>Vektor bo‘yicha jadvaldan manzil olinadi: real rejimda IVT[n] — <code>n × 4</code> manzildagi 4 bayt (segment:siljish); himoyalangan rejimda IDT deskriptori.</p></li>
+    <li><div class="st-title">ISR bajariladi</div><p>Drayver kerakli registrlarni saqlaydi, qurilma bilan ishlaydi (masalan, <code>IN AL, 60h</code> bilan skan-kodni o‘qiydi) va natijani buferga yozadi.</p></li>
+    <li><div class="st-title">EOI</div><p>ISR kontrollerga «tugadi» xabarini yuboradi (8259 uchun <code>OUT 20h, 20h</code>). Endi kontroller shu va pastroq ustuvorlikdagi uzilishlarni yana bera oladi.</p></li>
+    <li><div class="st-title">Qaytish (IRET)</div><p><code>IRET</code> buyrug‘i stekdan IP, CS va FLAGS ni tiklaydi — dastur to‘xtagan buyruqdan keyingi joydan davom etadi.</p></li>
+  </ol>
+
+  <h3>Simulyator: protsessor ichidan qarash</h3>
+  <p>Chapda — asosiy dastur (video pleyer sikli), o‘rtada — stek, o‘ngda — registrlar. «Qadam» tugmasi bilan dasturni yurgizing, istalgan paytda <b>«IRQ1: tugma bosildi»</b> ni bosing. Keyin <b>CLI</b> rejimini yoqib ko‘ring: uzilish qayerda kutib turadi?</p>
+  <div class="card" id="m11-isr">
+    <style>
+      #m11-isr .m11-g{display:grid;grid-template-columns:1.3fr .8fr .9fr;gap:10px}
+      @media (max-width:760px){#m11-isr .m11-g{grid-template-columns:1fr}}
+      #m11-isr .m11-box{border:1px solid var(--line-2);border-radius:12px;padding:8px;background:var(--surface)}
+      #m11-isr .m11-box h5{margin:0 0 6px;font:700 .82rem var(--f-mono);color:var(--accent)}
+      #m11-isr .m11-code{font:.85rem var(--f-mono);line-height:1.55}
+      #m11-isr .m11-code div{padding:0 6px;border-radius:5px;white-space:pre}
+      #m11-isr .m11-code div.pc{background:rgba(34,211,238,.25)}
+      #m11-isr .m11-code div.isr{color:#FBBF24}
+      #m11-isr .m11-code .hd{color:var(--muted);font-size:.78rem}
+      #m11-isr .m11-stack div{font:.85rem var(--f-mono);padding:4px 6px;margin-bottom:3px;border-radius:6px;background:rgba(167,139,250,.18);border:1px solid #A78BFA}
+      #m11-isr .m11-reg{font:.88rem var(--f-mono);line-height:1.7}
+      #m11-isr .m11-reg b{color:var(--warn)}
+      #m11-isr .m11-line{display:inline-block;padding:1px 8px;border-radius:6px;background:rgba(255,255,255,.08)}
+      #m11-isr .m11-line.on{background:#FB7185;color:#1a0508}
+      #m11-isr .m11-log{margin-top:8px;font:.86rem var(--f-mono);background:var(--code-bg);color:#9FC3D6;border-radius:10px;padding:8px 10px;height:130px;overflow:auto;white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">:ik-strelka: Uzilishni qayta ishlash simulyatori</h4>
+    <div class="row"><button class="btn sm primary m11-step" type="button">:ik-oldinga: Qadam</button><button class="btn sm m11-irq" type="button">:ik-klaviatura: IRQ1: tugma bosildi</button><button class="btn sm m11-cli" type="button">CLI / STI</button><button class="btn sm m11-auto" type="button">:ik-ijro: Avto</button><button class="btn sm m11-rst" type="button">:ik-takror: Qaytadan</button></div>
+    <div class="m11-g" style="margin-top:10px">
+      <div class="m11-box"><h5>XOTIRA (kod)</h5><div class="m11-code"></div></div>
+      <div class="m11-box"><h5>STEK (SS:SP)</h5><div class="m11-stack"></div><div class="hd" style="font:.75rem var(--f-mono);color:var(--muted)">yangi yozuv yuqorida</div></div>
+      <div class="m11-box"><h5>REGISTRLAR</h5><div class="m11-reg">CS:IP = <b class="m11-ip">—</b><br>IF = <b class="m11-if">1</b><br>AL = <b class="m11-al">00</b><br>Kadrlar = <b class="m11-fr">0</b><br>Bufer = <b class="m11-buf">[]</b><br>IRQ1 liniyasi: <span class="m11-line">0</span></div></div>
+    </div>
+    <div class="m11-log">; jurnal</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m11-isr'); if(!w) return;
+    var MAIN=[['0100','MOV CX, kadr'],['0103','CALL dekodla'],['0106','CALL chiz'],['0109','INC kadr'],['010C','JMP 0100']];
+    var ISR=[['2000','PUSH AX'],['2001','IN AL, 60h'],['2003','MOV [bufer], AL'],['2006','MOV AL, 20h'],['2008','OUT 20h, AL   ; EOI'],['200A','POP AX'],['200B','IRET']];
+    var codeEl=w.querySelector('.m11-code'), stEl=w.querySelector('.m11-stack'), logEl=w.querySelector('.m11-log');
+    var S, timer=null;
+    function init(){ S={mode:'main',pc:0,ifl:1,irq:0,stack:[],al:'00',fr:0,buf:[],phase:0,keys:['1E','30','2E']}; logEl.textContent='; jurnal'; render(); }
+    function L(s){ logEl.textContent+='\n'+s; logEl.scrollTop=logEl.scrollHeight; }
+    function render(){
+      var h='<div class="hd">; asosiy dastur: video pleyer</div>';
+      MAIN.forEach(function(r,i){ h+='<div class="'+(S.mode==='main'&&S.pc===i?'pc':'')+'">'+r[0]+'  '+r[1]+'</div>'; });
+      h+='<div class="hd">; ISR (IVT[09h] → 0000:2000)</div>';
+      ISR.forEach(function(r,i){ h+='<div class="isr '+(S.mode==='isr'&&S.pc===i?'pc':'')+'">'+r[0]+'  '+r[1]+'</div>'; });
+      codeEl.innerHTML=h;
+      stEl.innerHTML=S.stack.length?S.stack.slice().reverse().map(function(x){return '<div>'+x+'</div>';}).join(''):'<div style="background:none;border:1px dashed var(--line-2)">bo‘sh</div>';
+      var ip=S.mode==='main'?MAIN[S.pc][0]:ISR[S.pc][0];
+      w.querySelector('.m11-ip').textContent='0000:'+ip;
+      w.querySelector('.m11-if').textContent=S.ifl;
+      w.querySelector('.m11-al').textContent=S.al;
+      w.querySelector('.m11-fr').textContent=S.fr;
+      w.querySelector('.m11-buf').textContent='['+S.buf.join(', ')+']';
+      var ln=w.querySelector('.m11-line'); ln.textContent=S.irq; ln.className='m11-line'+(S.irq?' on':'');
+    }
+    function step(){
+      if(S.mode==='main'){
+        var cur=MAIN[S.pc]; L(cur[0]+': '+cur[1]+' bajarildi');
+        if(S.pc===3) S.fr++;
+        S.pc=(S.pc+1)%MAIN.length;
+        if(S.irq && S.ifl){
+          var ret=MAIN[S.pc][0];
+          L('>> IRQ1 so‘rovi va IF=1: buyruq tugadi, uzilish qabul qilindi. INTA → vektor 09h');
+          S.stack.push('FLAGS (IF=1)'); S.stack.push('CS = 0000'); S.stack.push('IP = '+ret);
+          L('>> stekka FLAGS, CS, IP='+ret+' yozildi; IF:=0');
+          L('>> IVT[09h] manzili 09h×4 = 0024h → ISR 0000:2000');
+          S.ifl=0; S.mode='isr'; S.pc=0; S.retPc=MAIN.findIndex(function(r){return r[0]===ret;});
+        } else if(S.irq && !S.ifl){ L('   (IRQ1 kutmoqda: IF=0, uzilish maskalangan)'); }
+      } else {
+        var c=ISR[S.pc]; L('   ISR '+c[0]+': '+c[1]);
+        if(S.pc===0) S.stack.push('AX (saqlangan)');
+        if(S.pc===1){ S.al=S.keys[S.buf.length%3]; S.irq=0; L('   skan-kod 0x'+S.al+' o‘qildi, IRQ liniyasi tushdi'); }
+        if(S.pc===2){ S.buf.push(S.al); }
+        if(S.pc===3){ S.al='20'; }
+        if(S.pc===4){ L('   PIC ga EOI yuborildi'); }
+        if(S.pc===5){ S.stack.pop(); S.al='--'; }
+        if(S.pc===6){ S.stack.pop(); S.stack.pop(); S.stack.pop(); S.ifl=1; S.mode='main'; S.pc=S.retPc; L('<< IRET: IP, CS, FLAGS tiklandi (IF=1). Dastur o‘z joyidan davom etadi'); render(); return; }
+        S.pc++;
+      }
+      render();
+    }
+    w.querySelector('.m11-step').addEventListener('click',step);
+    w.querySelector('.m11-irq').addEventListener('click',function(){ if(S.irq){ L('! IRQ1 allaqachon kutmoqda'); return; } S.irq=1; L('** Klaviatura: tugma bosildi → IRQ1 liniyasi = 1'); render(); });
+    w.querySelector('.m11-cli').addEventListener('click',function(){ if(S.mode==='isr'){ L('! ISR ichida IF allaqachon 0'); return; } S.ifl=S.ifl?0:1; L(S.ifl?'STI: uzilishlarga ruxsat (IF=1)':'CLI: uzilishlar taqiqlandi (IF=0) — kritik bo‘lim'); render(); if(S.ifl&&S.irq) L('   kutayotgan IRQ1 keyingi buyruqdan so‘ng qabul qilinadi'); });
+    w.querySelector('.m11-auto').addEventListener('click',function(){ if(timer){ clearInterval(timer); timer=null; return; } timer=setInterval(step,650); });
+    w.querySelector('.m11-rst').addEventListener('click',function(){ if(timer){clearInterval(timer);timer=null;} init(); });
+    init();
+  })();
+  </script>
+
+  <div class="w-order" data-title="Uzilishni qayta ishlash tartibi" data-desc="Bosqichlarni to‘g‘ri ketma-ketlikka keltiring."><script type="application/json">
+  ["Qurilma IRQ liniyasini faollashtiradi","Protsessor joriy buyruqni tugatadi va IF bayrog‘ini tekshiradi","Protsessor kontrollerdan vektor raqamini oladi","FLAGS, CS va IP stekka saqlanadi","Vektor jadvalidan ISR manzili olinadi va ISR bajariladi","ISR kontrollerga EOI yuboradi","IRET bilan kontekst tiklanib, dastur davom etadi"]
+  </script></div>
+
+  <h3>Ustuvorlik va ichma-ich uzilishlar</h3>
+  <p>Bir vaqtda bir nechta qurilma uzilish so‘rasa, kontroller <b>ustuvorlik</b> bo‘yicha tanlaydi. 8259 PIC’da qat’iy sxema: IRQ0 (taymer) — eng yuqori, IRQ7 — eng past. Agar ISR bajarilayotganda <b>yuqoriroq</b> ustuvorlikdagi uzilish kelsa va ISR <code>STI</code> bilan ruxsat bergan bo‘lsa, u yangi uzilishga «ichma-ich» o‘tadi (nested interrupts). Pastroq ustuvorlikdagisi esa EOI’gacha kutadi.</p>
+
+  <h3>PIC’dan APIC va MSI’gacha</h3>
+  <div class="table-wrap"><div class="cap">11.3-jadval. Uzilish kontrollerlarining evolyutsiyasi</div>
+  <table><thead><tr><th>Texnologiya</th><th>Qanday ishlaydi</th><th>Imkoniyat</th></tr></thead><tbody>
+    <tr><td><b>8259 PIC</b> (1970-yillar)</td><td>8 ta IRQ liniyasi, ikkitasi kaskadda — 15 ta</td><td>faqat bitta protsessor, qat’iy ustuvorlik, IRQ’ni bo‘lishish (sharing) muammolari</td></tr>
+    <tr><td><b>APIC</b> (Local APIC + I/O APIC)</td><td>har bir yadroda Local APIC, chipsetda I/O APIC (odatda 24 kirish)</td><td>ko‘p yadroli tizimlar, uzilishni istalgan yadroga yo‘naltirish, yadrolararo uzilishlar (IPI)</td></tr>
+    <tr><td><b>MSI / MSI-X</b> (PCI Express)</td><td>uzilish — bu qurilma <b>xotiraning maxsus manziliga yozadigan xabar</b>, alohida sim yo‘q</td><td>MSI — 32 tagacha, MSI-X — 2048 tagacha vektor; har bir navbat (masalan, NVMe yoki tarmoq navbati) o‘z yadrosiga</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Qurilmalar dispetcherida «IRQ» ustunida manfiy son (masalan, <code>(PCI) -4294967286</code>) ko‘rsangiz — bu xato emas. Windows MSI uzilishlarini shunday ko‘rsatadi: qurilma sim orqali emas, xabar orqali uzilish yuboradi.</p></div>
+
+  <div class="w-py" data-title="Mini-topshiriq: IVT manzili" data-desc="Real rejimda uzilish vektorlari jadvali 0-manzildan boshlanadi va har bir yozuv 4 bayt (IP va CS). Vektor raqami (0–255, o‘nlik) kiritiladi. Yozuv manzilini 4 xonali o‘n oltilik ko‘rinishda chiqaring: «0x0024»." data-stdin="9">
+  <script type="text/plain" class="kod">
+n = int(input())
+# maslahat: f"{son:04X}" — 4 xonali katta harfli hex
+  </script>
+  <script type="application/json" class="testlar">[{"in":"9","out":"0x0024","nom":"klaviatura (09h)"},{"in":"8","out":"0x0020","nom":"taymer (08h)"},{"in":"0","out":"0x0000","nom":"nolga bo‘lish"},{"in":"255","out":"0x03FC","nom":"oxirgi vektor"},{"in":"33","out":"0x0084","nom":"INT 21h"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+print(f"0x{n * 4:04X}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Qurilma va protsessor" data-sub="11.3-mavzu">
+  <h2>Kiritish-chiqarish qurilmalarining protsessor bilan o‘zaro ishlashi</h2>
+  <p class="lead-p">Qurilma va protsessor o‘rtasidagi «suhbat» uch qatlamdan iborat: <b>registrlar</b> (protsessor buyruq beradi), <b>DMA</b> (ma’lumot oqadi) va <b>uzilishlar</b> (qurilma xabar beradi). Zamonaviy drayverlar bu uchtasini birga ishlatadi.</p>
+
+  <h3>To‘liq sikl: tarmoqdan paket keldi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Tayyorgarlik</div><p>Drayver RAM’da qabul qilish halqasini (ring buffer) va deskriptorlarni tayyorlab, ularning manzilini tarmoq kartasi registrlariga (MMIO) yozadi.</p></li>
+    <li><div class="st-title">DMA</div><p>Paket kelganda tarmoq kartasi uni DMA orqali halqadagi bo‘sh buferga yozadi va deskriptorda «tayyor» bitini qo‘yadi.</p></li>
+    <li><div class="st-title">Uzilish (MSI-X)</div><p>Karta shu navbat uchun ajratilgan yadroga xabar-uzilish yuboradi.</p></li>
+    <li><div class="st-title">Yuqori yarim (top half)</div><p>ISR juda qisqa: qurilmani tasdiqlaydi, keyingi uzilishlarni vaqtincha o‘chiradi va asosiy ishni «keyinroq»ga rejalashtiradi.</p></li>
+    <li><div class="st-title">Pastki yarim (bottom half)</div><p>Asosiy ish uzilishlar yoqiq holatda bajariladi: Windows’da <b>DPC</b> (Deferred Procedure Call), Linux’da <b>softirq / threaded IRQ</b>. Paketlar TCP/IP stekiga uzatiladi.</p></li>
+  </ol>
+  <div class="callout tip"><span class="ct">Nega ISR qisqa bo‘lishi kerak?</span><p>ISR ishlayotganda shu (va pastroq) ustuvorlikdagi uzilishlar to‘sib qo‘yilgan. Agar ISR uzoq ishlasa, klaviatura, audio va boshqa qurilmalar «navbatda qotib qoladi». Shuning uchun ISR’da faqat eng shoshilinch ish qilinadi, qolgani keyinga qoldiriladi.</p></div>
+
+  <h3>Uzilishlar ko‘payib ketsa: «uzilish bo‘roni»</h3>
+  <p>10 Gbit/s tarmoqda sekundiga ~800 000 dan ortiq to‘liq o‘lchamli paket kelishi mumkin. Har biriga uzilish yuborilsa, protsessor faqat uzilishlarga xizmat qiladi va foydali ish qila olmaydi (<b>interrupt storm</b>, «livelock»). Yechimlar:</p>
+  <div class="table-wrap"><div class="cap">11.4-jadval. Uzilishlar yuklamasini kamaytirish usullari</div>
+  <table><thead><tr><th>Usul</th><th>G‘oya</th></tr></thead><tbody>
+    <tr><td><b>Uzilishlarni birlashtirish</b> (interrupt coalescing / moderation)</td><td>qurilma bir nechta hodisani to‘plab, bitta uzilish yuboradi (masalan, har 50 µs da yoki har 32 paketda)</td></tr>
+    <tr><td><b>Gibrid polling</b> (Linux NAPI)</td><td>yuklama oshganda uzilishlar o‘chiriladi va drayver navbatni polling bilan bo‘shatadi; yuklama tushgach yana uzilishga qaytadi</td></tr>
+    <tr><td><b>Yadrolarga taqsimlash</b> (MSI-X + RSS)</td><td>har bir navbatning uzilishi alohida yadroga boradi — yuklama yadrolar o‘rtasida bo‘linadi</td></tr>
+    <tr><td><b>Kattaroq DMA bloklari</b></td><td>bitta uzilish ko‘proq ma’lumotga to‘g‘ri keladi</td></tr>
+  </tbody></table></div>
+
+  <div class="w-trials" data-title="Bashorat qiling, keyin tekshiring"><script type="application/json">
+  [{"t":"Sichqoncha va protsessor yuklamasi","task":"<p>O‘yin sichqonchasi 1000 Hz da ishlaydi (sekundiga 1000 ta hisobot), bitta uzilishga xizmat 5 µs.</p>","predict":{"q":"Protsessorning necha foizi shu uzilishlarga ketadi?","o":["0,5 %","5 %","50 %","0,05 %"],"a":0},"result":"1000 × 5 µs = 5 ms sekundiga → 0,5 %","why":"Yuklama = chastota × ishlov vaqti. Sichqoncha uchun bu juda kichik — uzilish mos usul.","more":"8000 Hz li «e-sport» sichqonchalarda bu 4 % ga yetadi — shuning uchun ba’zi o‘yinlarda sezilarli."},
+   {"t":"10 Gbit/s tarmoq","task":"<p>Sekundiga 800 000 paket, har biriga alohida uzilish, xizmat vaqti 2 µs.</p>","predict":{"q":"Bitta yadroning yuklamasi?","o":["160 % — bitta yadro ulgurmaydi","16 %","1,6 %","0,16 %"],"a":0},"result":"800 000 × 2 µs = 1,6 s sekundiga → 160 %","why":"Bitta yadro buni jismonan bajara olmaydi: paketlar yo‘qoladi. Coalescing va MSI-X orqali bir nechta yadroga taqsimlash shart.","more":"Shuning uchun server tarmoq kartalarida 8–64 ta navbat va alohida uzilish vektorlari bo‘ladi."},
+   {"t":"CLI ichida tugma","task":"<p>Drayver kritik bo‘limda <code>CLI</code> qildi va 3 ms ishladi. Shu payt tugma bosildi.</p>","predict":{"q":"Nima bo‘ladi?","o":["Uzilish kutib turadi va STI dan keyin qabul qilinadi","Tugma butunlay yo‘qoladi","Protsessor darhol ISR ga o‘tadi","Kompyuter qayta yuklanadi"],"a":0},"result":"IRQ kontrollerda «kutayotgan» holatda turadi","why":"Maskalash so‘rovni o‘chirmaydi, faqat kechiktiradi. Lekin kechikish uzoq bo‘lsa, kontroller buferi to‘lib, hodisalar yo‘qolishi mumkin.","more":"Shuning uchun CLI bilan uzilishlarni imkon qadar qisqa vaqtga o‘chirish qoida hisoblanadi."}]
+  </script></div>
+
+  <div class="w-py" data-title="Mini-topshiriq: uzilishlar yuklamasi" data-desc="Sekundiga uzilishlar soni va bitta uzilishga xizmat vaqti (mikrosekund, butun son) kiritiladi. Protsessor yuklamasini foizda 1 xona aniqlikda chiqaring: «Yuklama: 0.5%». Keyingi qatorda: 20% va undan ko‘p bo‘lsa — «Birlashtirish (coalescing) kerak», aks holda «Me’yorda»." data-stdin="1000\n5">
+  <script type="text/plain" class="kod">
+n = int(input())
+t_us = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1000\n5","out":"Yuklama: 0.5%\nMe’yorda","nom":"sichqoncha"},{"in":"800000\n2","out":"Yuklama: 160.0%\nBirlashtirish (coalescing) kerak","nom":"10G tarmoq"},{"in":"100000\n2","out":"Yuklama: 20.0%\nBirlashtirish (coalescing) kerak","nom":"chegara 20%"},{"in":"48000\n3","out":"Yuklama: 14.4%\nMe’yorda","nom":"har namunada audio uzilish"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+t_us = int(input())
+yuk = n * t_us / 1_000_000 * 100
+print(f"Yuklama: {yuk:.1f}%")
+if yuk >= 20:
+    print("Birlashtirish (coalescing) kerak")
+else:
+    print("Me’yorda")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Multimedia sinxronlash" data-sub="11.4-mavzu">
+  <h2>Multimedia qurilmalarida ma’lumotlarni qayta ishlash va sinxronlashtirish</h2>
+  <p class="lead-p">YouTube’da ovoz lablardan 0,2 soniya orqada qolsa, darrov sezasiz va videoni yopasiz. Multimedia — bu nafaqat <b>ko‘p ma’lumot</b>, balki <b>aniq vaqt</b> ham. Audio karta, monitor va kamera har biri o‘z «soati» bilan ishlaydi; kompyuter ularni uzilishlar, buferlar va vaqt belgilari yordamida bitta ritmga keltiradi.</p>
+
+  <h3>Audio: davriy uzilishlar va aylanma bufer</h3>
+  <p>Audio kontroller (HDA) RAM’dagi aylanma buferdan DMA orqali namunalarni o‘qib, DAC’ga (raqamli-analog o‘zgartirgich) beradi. Bufer bir nechta <b>davr</b>ga (period) bo‘lingan. Har bir davr o‘ynab bo‘lingach — <b>uzilish</b>: «bu bo‘lak bo‘shadi, yangisini yozing». Audio dvigatel bo‘shagan bo‘lakni keyingi namunalar bilan to‘ldiradi.</p>
+  <div class="table-wrap"><div class="cap">11.5-jadval. Davr o‘lchami tanlovi (48 kHz)</div>
+  <table><thead><tr><th>Davr (namuna)</th><th>Uzilishlar / s</th><th>Kechikish (1 davr)</th><th>Xavf</th></tr></thead><tbody>
+    <tr><td>64</td><td>750</td><td>1,33 ms</td><td>protsessor yuklamasi yuqori; biroz kechiksa — «chirsillash» (underrun)</td></tr>
+    <tr><td>256</td><td>187,5</td><td>5,33 ms</td><td>jonli ijro uchun yaxshi muvozanat</td></tr>
+    <tr><td>1024</td><td>46,9</td><td>21,3 ms</td><td>barqaror, lekin jonli ijroda kechikish seziladi</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Underrun va overrun</span><p><b>Underrun</b> — DAC o‘qishga keldi, lekin bufer hali to‘ldirilmagan: ovozda uzilish yoki «chirsillash». <b>Overrun</b> — yozib olishda bufer to‘lib ketdi va yangi namunalar yo‘qoldi. Ikkalasining asosiy sababi — boshqa drayverlarning uzoq ISR/DPC’lari (masalan, eskirgan Wi-Fi drayveri) tufayli audio uzilishiga kech javob berilishi.</p></div>
+
+  <h3>Video: VBlank uzilishi va kadrlar</h3>
+  <p>Monitor ekranni yuqoridan pastga chizadi; oxirgi qatordan keyin qisqa «vertikal qaytish» oralig‘i (<b>VBlank</b>) bor. Videokarta shu paytda uzilish yuborishi mumkin: kadr buferlarini almashtirish (ikki buferlash) aynan VBlank’da qilinsa, ekran «yirtilmaydi» (tearing). <b>V-Sync</b> sozlamasi aynan shu sinxronlashni yoqadi.</p>
+
+  <h3>Audio va video qanday sinxronlanadi?</h3>
+  <ol class="steps">
+    <li><div class="st-title">Vaqt belgilari (timestamps)</div><p>Har bir siqilgan video kadr va audio bo‘lakda <b>PTS</b> (Presentation Time Stamp) bor: «meni 00:01:23.450 da ko‘rsat».</p></li>
+    <li><div class="st-title">Asosiy soat (master clock)</div><p>Odatda <b>audio soati</b> asosiy qilib olinadi: quloq kichik uzilishlarni ko‘zdan ko‘ra yaxshiroq sezadi. Audio qurilmasi qancha namuna o‘ynaganini bilib, «hozirgi vaqt»ni aniq aytadi.</p></li>
+    <li><div class="st-title">Video moslashadi</div><p>Pleyer kadrning PTS’ini audio soati bilan solishtiradi: kadr erta bo‘lsa — kutadi, kech bo‘lsa — tashlab yuboradi (frame drop).</p></li>
+    <li><div class="st-title">Drift’ni tuzatish</div><p>Ikki kvars generator hech qachon aynan bir xil emas (masalan, ±50 ppm). Uzun yozuvlarda farq yig‘iladi — dastur namunalarni biroz qayta diskretlaydi (resampling).</p></li>
+  </ol>
+
+  <div class="card" id="m11-av">
+    <style>
+      #m11-av .m11a-tl{position:relative;height:84px;margin:10px 0;border-radius:10px;background:var(--surface-2);overflow:hidden}
+      #m11-av .m11a-v,#m11-av .m11a-a{position:absolute;left:0;right:0;height:30px}
+      #m11-av .m11a-v{top:8px}#m11-av .m11a-a{top:46px}
+      #m11-av .m11a-tl i{position:absolute;top:0;height:30px;border-radius:4px;font:600 .7rem var(--f-mono);display:flex;align-items:center;justify-content:center;font-style:normal}
+      #m11-av .m11a-v i{background:rgba(34,211,238,.35);border:1px solid #22D3EE}
+      #m11-av .m11a-a i{background:rgba(251,146,60,.35);border:1px solid #FB923C}
+      #m11-av .m11a-res{font:700 1.05rem var(--f-mono);padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+      #m11-av input[type=range]{width:100%;accent-color:#22D3EE}
+    </style>
+    <h4 style="margin-top:0">:ik-video: Lab sinxronligi (lip-sync) tekshirgichi</h4>
+    <p style="margin:.2rem 0">Yuqorida — video kadrlar (30 kadr/s, har biri 33,3 ms), pastda — audio davrlari. Audio kechikishini o‘zgartiring: ko‘pchilik tomoshabin taxminan 40–50 ms dan katta farqni seza boshlaydi, ovoz tasvirdan <b>oldin</b> kelsa esa bu yanada tezroq seziladi.</p>
+    <div class="row"><span>Audio siljishi:</span> <b class="m11a-o" style="font-family:var(--f-mono);color:var(--accent)">0 ms</b></div>
+    <input type="range" min="-200" max="300" step="10" value="0" aria-label="audio siljishi">
+    <div class="m11a-tl"><div class="m11a-v"></div><div class="m11a-a"></div></div>
+    <div class="m11a-res">—</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m11-av'); if(!w) return;
+    var sl=w.querySelector('input'), V=w.querySelector('.m11a-v'), A=w.querySelector('.m11a-a');
+    function draw(){
+      var off=+sl.value, span=600, h='', g='';
+      for(var i=0;i<18;i++){ var x=i*33.3; if(x>span) break; h+='<i style="left:'+(x/span*100)+'%;width:'+(31/span*100)+'%">K'+i+'</i>'; }
+      for(var j=0;j<14;j++){ var y=j*42.67+off; if(y+40<0||y>span) continue; g+='<i style="left:'+(y/span*100)+'%;width:'+(40/span*100)+'%">A'+j+'</i>'; }
+      V.innerHTML=h; A.innerHTML=g;
+      w.querySelector('.m11a-o').textContent=(off>0?'+':'')+off+' ms';
+      var r=w.querySelector('.m11a-res'), ab=Math.abs(off);
+      if(off<-30) r.innerHTML=':ik-xato: Ovoz tasvirdan '+ab+' ms OLDIN — bu tabiatda bo‘lmaydi, miya darhol sezadi.';
+      else if(off>60) r.innerHTML=':ik-xato: Ovoz '+ab+' ms kechikmoqda — «dublyaj» effekti, tomoshabin sezadi.';
+      else if(ab>20) r.innerHTML=':ik-ogoh: '+ab+' ms — chegaraga yaqin. Pleyer audio soatiga moslab kadrlarni tuzatishi kerak.';
+      else r.innerHTML=':ik-ok: Sinxron: farq '+ab+' ms — sezilmaydi.';
+    }
+    sl.addEventListener('input',draw); draw();
+  })();
+  </script>
+
+  <div class="callout info"><span class="ct">Windows ichida</span><p>Windows audio va video oqimlarini <b>MMCSS</b> (Multimedia Class Scheduler Service) xizmati orqali yuqori ustuvorlikda rejalashtiradi, shuning uchun brauzer yuklanib turganda ham musiqa uzilmaydi. Qaysi drayver uzilish va DPC’larda ko‘p vaqt olayotganini <b>LatencyMon</b> kabi utilitalar ko‘rsatadi — buni 13-amaliy mashg‘ulotda sinab ko‘rasiz.</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri tasavvur</th><th>Aslida</th></tr></thead><tbody>
+    <tr><td>«Uzilish kelganda protsessor buyruqni o‘rtasida to‘xtatadi»</td><td>Joriy buyruq oxirigacha bajariladi; uzilish buyruqlar <b>orasida</b> qabul qilinadi.</td></tr>
+    <tr><td>«CLI uzilishni o‘chirib yuboradi»</td><td>CLI faqat IF = 0 qiladi: so‘rov kontrollerda <b>kutib turadi</b> va STI dan keyin qabul qilinadi. NMI’ni esa CLI to‘xtata olmaydi.</td></tr>
+    <tr><td>«EOI shart emas, IRET yetarli»</td><td>8259/APIC EOI olmaguncha shu va pastroq ustuvorlikdagi uzilishlarni bermaydi — tizim «qotadi».</td></tr>
+    <tr><td>«Istisno va uzilish — butunlay boshqa narsalar»</td><td>Ikkalasi bir xil mexanizm (vektor jadvali, kontekstni saqlash) bilan qayta ishlanadi; farqi — manbai va sinxronligida.</td></tr>
+    <tr><td>«ISR’da hamma ishni qilish kerak»</td><td>ISR qisqa bo‘lishi shart; asosiy ish DPC / softirq’ga qoldiriladi.</td></tr>
+    <tr><td>«Audio uzilishi uchun eng kichik bufer — eng yaxshisi»</td><td>Kichik bufer — past kechikish, lekin ko‘p uzilish va underrun xavfi. Tanlov — muvozanat.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Uzilish — joriy dasturni to‘xtatib ISR’ni bajartiruvchi hodisa; turlari: apparat (maskalanadigan, NMI), istisno, dasturiy.</li>
+    <li>Sikl: so‘rov → buyruq tugaydi → IF? → vektor → stekka FLAGS, CS, IP → ISR → EOI → IRET.</li>
+    <li>Real rejimda IVT[n] manzili = n × 4; himoyalangan rejimda IDT.</li>
+    <li>PIC (15 IRQ) → APIC (ko‘p yadro) → MSI/MSI-X (xabar-uzilish, minglab vektor).</li>
+    <li>ISR qisqa (top half), asosiy ish — DPC/softirq (bottom half); ko‘p uzilish → coalescing, NAPI, MSI-X.</li>
+    <li>Multimedia: davriy audio uzilishlari, VBlank, PTS va audio soati bo‘yicha sinxronlash.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-musiqa:</span><b>Spotify</b>Audio karta har ~10 ms da «bufer bo‘shadi» uzilishi yuboradi — musiqa shuning uchun uzluksiz.</div>
+    <div><span class="e">:ik-oyin:</span><b>CS2 / Dota 2</b>Sichqoncha 1000 Hz uzilishlari va monitor VBlank’i o‘yindagi «his»ni belgilaydi.</div>
+    <div><span class="e">:ik-video:</span><b>Zoom</b>Kamera, mikrofon va tarmoq — uchta mustaqil soat. Ilova ularni PTS bilan bir ritmga keltiradi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"NMI’ni CLI buyrug‘i bilan taqiqlab bo‘ladi.","a":false,"e":"NMI — maskalanmaydigan uzilish; IF bayrog‘iga bog‘liq emas."},
+   {"s":"Sahifa xatosi (page fault) — fault turidagi istisno: tuzatilgach buyruq qayta bajariladi.","a":true,"e":"OT sahifani diskdan yuklaydi va xatoga sabab bo‘lgan buyruq qaytadan bajariladi."},
+   {"s":"MSI uzilishi alohida IRQ simi orqali yuboriladi.","a":false,"e":"MSI — qurilma maxsus xotira manziliga yozadigan xabar; alohida sim yo‘q."},
+   {"s":"8259 PIC’da IRQ0 ning ustuvorligi IRQ7 dan yuqori.","a":true,"e":"Qat’iy sxemada kichik raqam — yuqori ustuvorlik."},
+   {"s":"Video pleyerlar ko‘pincha audio soatini asosiy soat sifatida ishlatadi.","a":true,"e":"Quloq uzilishlarni yaxshiroq sezadi, shuning uchun video audioga moslashadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="11-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Uzilish qachon qabul qilinadi?","o":["Joriy buyruq tugagach, IF = 1 bo‘lsa","Buyruqning istalgan nuqtasida","Faqat dastur tugaganda","Faqat CLI bajarilgandan keyin"],"a":0,"e":"Buyruqlar orasida va uzilishlarga ruxsat bo‘lganda."},
+   {"q":"Uzilish qabul qilinganda protsessor stekka avtomatik nimalarni saqlaydi (real rejim)?","o":["FLAGS, CS va IP","Faqat AX","Butun operativ xotirani","Faqat vektor raqamini"],"a":0,"e":"Qaytish uchun zarur minimal kontekst."},
+   {"q":"Real rejimda 09h vektorining IVT dagi yozuvi qaysi manzilda?","o":["0024h","0009h","0090h","0036h"],"a":0,"e":"9 × 4 = 36 = 24h."},
+   {"q":"ISR oxirida EOI yuborilmasa nima bo‘ladi?","o":["Kontroller shu va pastroq ustuvorlikdagi uzilishlarni boshqa bermaydi","Hech narsa o‘zgarmaydi","Protsessor tezlashadi","Barcha uzilishlar NMI ga aylanadi"],"a":0,"e":"Kontroller ISR hali tugamagan deb hisoblaydi."},
+   {"q":"Nolga bo‘lish qanday hodisa?","o":["Istisno (fault)","Tashqi apparat uzilish","NMI","Dasturiy uzilish INT 21h"],"a":0,"e":"Protsessorning o‘zi buyruq bajarishda aniqlaydi — #DE, vektor 0."},
+   {"q":"MSI-X ning asosiy afzalligi qaysi?","o":["Ko‘p sonli vektorlar va uzilishlarni turli yadrolarga yo‘naltirish","Faqat 8 ta IRQ","Uzilishlarni butunlay yo‘qotish","Faqat ISA shinasida ishlash"],"a":0,"e":"2048 tagacha vektor — har bir navbat o‘z yadrosiga."},
+   {"q":"«Top half / bottom half» yondashuvining maqsadi?","o":["ISR ni qisqa qilib, asosiy ishni keyinroq uzilishlar yoqiq holda bajarish","Uzilishni ikki yadroga bo‘lish","Xotirani ikkiga bo‘lish","Ekranni ikki qismga bo‘lish"],"a":0,"e":"Windows’da DPC, Linux’da softirq/threaded IRQ."},
+   {"q":"Interrupt coalescing nima?","o":["Bir nechta hodisani to‘plab bitta uzilish yuborish","Uzilishlarni o‘chirib, faqat polling ishlatish","Uzilishni NMI ga aylantirish","Ikki PIC ni kaskad ulash"],"a":0,"e":"Uzilishlar sonini kamaytirib, protsessor yuklamasini tushiradi."},
+   {"q":"48 kHz va 256 namunali davrda audio uzilishlari sekundiga nechta?","o":["187,5","48","256","750"],"a":0,"e":"48 000 / 256 = 187,5."},
+   {"q":"Video pleyer kadr kechikib qolganini aniqlasa, odatda nima qiladi?","o":["Kadrni tashlab yuboradi (frame drop) va audio soatiga yetib oladi","Audio’ni to‘xtatadi","Videoni boshidan qo‘yadi","Monitor chastotasini o‘zgartiradi"],"a":0,"e":"Video audio soatiga moslashadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Uzilish nima va u polling’dan nimasi bilan farq qiladi?</summary><p>Uzilish — qurilma yoki hodisa protsessorni o‘zi ogohlantiradigan mexanizm; polling’da esa protsessor qurilmani doimiy so‘rab turadi va vaqtni behuda sarflaydi.</p></details>
+    <details class="qa"><summary>Uzilishlarning qanday turlari bor?</summary><p>Apparat (maskalanadigan IRQ va maskalanmaydigan NMI), istisnolar (fault, trap, abort) va dasturiy uzilishlar (INT n).</p></details>
+    <details class="qa"><summary>Uzilishni qayta ishlash bosqichlarini ayting.</summary><p>So‘rov → joriy buyruq tugashi → IF tekshiruvi → tasdiqlash va vektor → FLAGS, CS, IP ni stekka saqlash → jadvaldan ISR manzili → ISR → EOI → IRET.</p></details>
+    <details class="qa"><summary>IVT va IDT nima? IVT dagi yozuv manzili qanday hisoblanadi?</summary><p>Vektor jadvallari: real rejimda IVT (0-manzildan, 256 × 4 bayt), himoyalangan rejimda IDT (IDTR ko‘rsatadi). IVT yozuvi manzili = vektor × 4.</p></details>
+    <details class="qa"><summary>Maskalash qanday amalga oshiriladi?</summary><p>Protsessorda — IF bayrog‘i (CLI/STI), kontrollerda — maska registri (IMR) orqali alohida liniyalar.</p></details>
+    <details class="qa"><summary>PIC, APIC va MSI/MSI-X ning farqi nimada?</summary><p>PIC — 8 liniya (kaskadda 15), bitta protsessor; APIC — har yadroda Local APIC va umumiy I/O APIC, uzilishni istalgan yadroga yo‘naltirish; MSI/MSI-X — PCIe qurilmasi xotiraga xabar yozish orqali uzilish yuboradi, minglab vektor.</p></details>
+    <details class="qa"><summary>Nega ISR qisqa bo‘lishi kerak va qolgan ish qayerda bajariladi?</summary><p>ISR paytida boshqa uzilishlar to‘sib qo‘yilgan bo‘ladi. Qolgan ish DPC (Windows) yoki softirq/threaded IRQ (Linux) da uzilishlar yoqiq holda bajariladi.</p></details>
+    <details class="qa"><summary>Uzilish bo‘roni nima va unga qarshi qanday choralar bor?</summary><p>Uzilishlar shunchalik ko‘pki, protsessor foydali ish qila olmaydi. Choralar: coalescing, NAPI gibrid polling, MSI-X bilan yadrolarga taqsimlash, kattaroq DMA bloklari.</p></details>
+    <details class="qa"><summary>Audio bufer davri o‘lchami nimalarga ta’sir qiladi?</summary><p>Kichik davr — past kechikish, lekin ko‘p uzilish va underrun xavfi; katta davr — barqaror, lekin kechikish katta.</p></details>
+    <details class="qa"><summary>Audio va video qanday sinxronlanadi?</summary><p>Har bir kadr/bo‘lakda PTS vaqt belgisi bor; odatda audio soati asosiy; video kadrlari erta bo‘lsa kutadi, kech bo‘lsa tashlanadi; soatlar orasidagi drift resampling bilan tuzatiladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Kompyuter tizimlarida apparat va dasturiy uzilishlarning tashkil etilishi»</b> (2 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi uzilish manbai uchun: turi (apparat/istisno/dasturiy, maskalanadigan yoki yo‘q), qanday yuzaga kelishi, vektor yoki IRQ raqami (ma’lum bo‘lsa) va ISR nima ish qilishini yozing.</li>
+    <li>Shu uzilishni qayta ishlash ketma-ketligini blok-sxema ko‘rinishida chizing (so‘rovdan IRET gacha).</li>
+    <li>Uzilish chastotasi va ishlov vaqtini taxmin qilib, protsessor yuklamasini hisoblang; yuklamani kamaytirish usulini taklif qiling.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Klaviatura tugmasi bosilishi (IRQ1)","Tizim taymeri uzilishi va OT rejalashtiruvchisi (IRQ0 / Local APIC taymeri)","Nolga bo‘lish istisnosi (#DE)","Sahifa xatosi (#PF) va virtual xotira","Debugger to‘xtash nuqtasi (INT 3)","Tizim chaqiruvi (INT 80h / syscall)","NVMe disk: buyruq bajarilganda MSI-X uzilishi","Gigabit tarmoq kartasi: paket qabul qilish va coalescing","HDA audio kontrolleri: davriy bufer uzilishi","Videokarta VBlank uzilishi va V-Sync","USB sichqoncha 1000 Hz hisobotlari","Xotira xatosi va NMI (ECC xotira)"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Uzilish turi va manbai to‘g‘ri tasniflangan</td><td>1</td></tr>
+    <tr><td>Qayta ishlash ketma-ketligi to‘liq va to‘g‘ri tartibda</td><td>1</td></tr>
+    <tr><td>Blok-sxema aniq va o‘qishli</td><td>1</td></tr>
+    <tr><td>Yuklama hisobi to‘g‘ri, birliklar aniq</td><td>1</td></tr>
+    <tr><td>Yuklamani kamaytirish usuli asoslangan, manbalar keltirilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Uzilish</b>Protsessorni kutishdan ozod qiluvchi «bildirishnoma» mexanizmi.</div>
+    <div><b>Turlari</b>Apparat (IRQ, NMI), istisnolar (fault, trap, abort), dasturiy (INT n).</div>
+    <div><b>Sikl</b>So‘rov → IF → vektor → FLAGS/CS/IP stekka → ISR → EOI → IRET.</div>
+    <div><b>Jadval</b>IVT (n × 4) yoki IDT; ISR manzili vektor bo‘yicha topiladi.</div>
+    <div><b>Kontrollerlar</b>PIC → APIC → MSI/MSI-X: ko‘p yadro va minglab vektor.</div>
+    <div><b>ISR qisqa</b>Asosiy ish — DPC/softirq; ko‘p uzilish → coalescing, NAPI.</div>
+    <div><b>Multimedia</b>Davriy audio uzilishlari, VBlank, PTS va audio soati bo‘yicha sinxronlash.</div>
+    <div><b>Keyingi qadam</b>Minglab parallel oqimlar dunyosi — GPU arxitekturasi (12-ma’ruza).</div>
+  </div>
+</section>

@@ -1,0 +1,536 @@
+<!--meta
+{
+  "lead": "Do‘stingiz «mening protsessorim seninkidan tezroq» deydi. Qanday isbotlaysiz? GHz ni solishtirish yetarli emasligini 4-ma’ruzada ko‘rdik. Bugun haqiqiy muhandis kabi ish tutamiz: protsessorni <b>benchmark</b> bilan sinaymiz, natijani Task Manager grafiklari bilan kuzatamiz va raqamlarni Python’da tahlil qilamiz. Brauzerda AIDA64 va Task Manager oynalarining aniq <b>replikalari</b> bilan mashq qilasiz, keyin xuddi shu tartibni o‘z kompyuteringizda bajarib, hisobot topshirasiz.",
+  "goals": [
+    "benchmark turlarini (sintetik va real ilovali, bir oqimli va ko‘p oqimli) farqlay olasiz",
+    "Task Manager’ning Performance → CPU oynasidagi har bir ko‘rsatkichni o‘qib, izohlay olasiz",
+    "AIDA64’ning CPU va FPU benchmarklari nimani o‘lchashini tushuntirib, natijani etalon protsessorlar bilan taqqoslay olasiz",
+    "o‘lchashni to‘g‘ri tashkil eta olasiz: takrorlash, o‘rtacha, tarqoqlik, tashqi omillarni nazorat qilish",
+    "benchmark natijalarini Python’da tahlil qila olasiz: nisbiy unumdorlik, geometrik o‘rtacha, vatt boshiga unumdorlik, throttling",
+    "o‘lchov natijalari asosida asoslangan hisobot tuza olasiz"
+  ],
+  "z": "O‘lchanmagan narsa — taxmin",
+  "pyto": "Muhim qoida: bitta o‘lchov — bu hali natija emas! Har bir benchmarkni kamida 3 marta yurgizing va o‘rtachasini oling. Bugungi replikalardagi raqamlar o‘quv uchun taxminiy — o‘z kompyuteringizdagi haqiqiy raqamlar bilan hisobotda solishtirasiz."
+}
+-->
+<div class="hook"><b class="q">Nega bir xil protsessorli ikki noutbuk benchmarkda 30% farq qiladi?</b><p>Biri rozetkaga ulangan va «Eng yuqori unumdorlik» rejimida, ikkinchisi batareyada, fonda Telegram yangilanmoqda va sovitgichi chang bilan to‘lgan. Benchmark — bu shunchaki «tugmani bosish» emas, balki <b>nazorat qilingan tajriba</b>. Bugun shunday tajribani to‘g‘ri o‘tkazishni va natijani to‘g‘ri talqin qilishni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Benchmark (test-sinov)","d":"Tizim unumdorligini standart vazifa bilan o‘lchab, boshqa tizimlar bilan solishtirish imkonini beruvchi dastur yoki usul."},
+   {"t":"Sintetik benchmark","d":"Protsessorning muayyan qismini (butun sonli ALU, FPU, SIMD, kesh) sun’iy masala bilan yuklaydi: AIDA64 CPU Queen, FPU Julia."},
+   {"t":"Real ilovali benchmark","d":"Haqiqiy dastur ishini o‘lchaydi: video kodlash vaqti, 3D render, arxivlash. Masalan, Cinebench, HandBrake, 7-Zip."},
+   {"t":"Bir oqimli / ko‘p oqimli natija","d":"Bitta yadroning tezligi (o‘yinlar, interfeys uchun muhim) va barcha yadrolarning birgalikdagi unumdorligi (render, kodlash)."},
+   {"t":"CPU Utilization (yuklanish)","d":"Task Manager’da: protsessor vaqtining qancha qismi foydali ishga sarflangani, %."},
+   {"t":"Throttling","d":"Qizib ketish yoki quvvat cheklovi tufayli protsessor chastotasini avtomatik pasaytirishi."},
+   {"t":"Etalon (reference)","d":"Solishtirish uchun olinadigan tizim natijasi. AIDA64 o‘z natijangizni ro‘yxatdagi etalon protsessorlar orasida ko‘rsatadi."},
+   {"t":"Geometrik o‘rtacha","d":"Turli birlikdagi natijalarni bitta umumiy ballga birlashtirish usuli: n ta nisbat ko‘paytmasidan n-darajali ildiz."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>4-ma’ruzadan: <code>vaqt = IC × CPI / f</code>. Benchmark aynan shu tenglamaning natijasini — real vaqtni yoki «sekundiga ish hajmi»ni — o‘lchaydi. 5-ma’ruzadan: ko‘p oqimli natija bir oqimli natijadan yadrolar soniga teng marta katta bo‘lmaydi (Amdahl, umumiy kesh va xotira, chastota pasayishi).</p>
+  <div class="table-wrap"><div class="cap">4.1-jadval. AIDA64 dagi asosiy CPU/FPU benchmarklari va ular nimani yuklaydi</div>
+  <table><thead><tr><th>Benchmark</th><th>Masala</th><th>Asosan nimani sinaydi</th><th>Birlik</th></tr></thead><tbody>
+    <tr><td>CPU Queen</td><td>«Sakkiz farzin» masalasi</td><td>Butun sonli amallar, o‘tishni bashorat qilish</td><td>ball</td></tr>
+    <tr><td>CPU PhotoWorxx</td><td>Rasmni qayta ishlash amallari</td><td>SIMD butun sonli amallar va xotira o‘tkazish qobiliyati</td><td>MPixel/s</td></tr>
+    <tr><td>CPU ZLib</td><td>zlib siqish</td><td>Butun sonli amallar, kesh va xotira</td><td>MB/s</td></tr>
+    <tr><td>CPU AES</td><td>AES-256 shifrlash</td><td>Apparat AES buyruqlari (AES-NI)</td><td>MB/s</td></tr>
+    <tr><td>CPU SHA3</td><td>SHA3-512 xeshlash</td><td>Butun sonli va bit amallari</td><td>MB/s</td></tr>
+    <tr><td>FPU Julia</td><td>Julia fraktali</td><td>Bir aniqlikdagi (FP32) SIMD suzuvchi nuqta</td><td>ball</td></tr>
+    <tr><td>FPU Mandel</td><td>Mandelbrot fraktali</td><td>Ikki aniqlikdagi (FP64) SIMD suzuvchi nuqta</td><td>ball</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">O‘lchash madaniyati</span><p>1) Barcha keraksiz dasturlarni yoping. 2) Noutbukni rozetkaga ulang, quvvat rejimini «Eng yuqori unumdorlik»ga qo‘ying. 3) Kompyuter 2–3 daqiqa «tinchlansin». 4) Har bir testni kamida 3 marta yurgizing. 5) Xona harorati, quvvat rejimi va drayverlar versiyasini hisobotga yozing.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"AIDA64 CPU AES natijasi protsessorda AES-NI buyruqlari borligiga kuchli bog‘liq.","a":true,"e":"Apparat buyruqlari shifrlashni ko‘p marta tezlashtiradi."},
+   {"s":"Bir marta o‘lchangan benchmark natijasi yetarli — kompyuter har doim bir xil natija beradi.","a":false,"e":"Fon jarayonlari, harorat, Turbo chastota sababli natija o‘zgaradi; takrorlash va o‘rtacha zarur."},
+   {"s":"Task Manager’dagi «Speed» ko‘rsatkichi yuklama ostida «Base speed»dan yuqori bo‘lishi mumkin.","a":true,"e":"Turbo Boost / Precision Boost chastotani bazaviydan oshiradi."},
+   {"s":"Ko‘p oqimli natija 12 oqimli protsessorda bir oqimlidan aniq 12 marta katta bo‘ladi.","a":false,"e":"SMT oqimlari to‘liq yadro emas, umumiy resurslar va chastota pasayishi ham ta’sir qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Benchmark: AIDA64, Task Manager" data-sub="4-amaliy">
+  <h2>CPU unumdorligini benchmark orqali baholash. (AIDA64, Task Manager dasturlari misolida)</h2>
+  <p class="lead-p">Ish ikki bosqichda: avval brauzerdagi replikalarda tartibni o‘zlashtirasiz (natijalar shu sahifada tekshiriladi), keyin o‘z kompyuteringizda xuddi shu qadamlarni bajarasiz.</p>
+
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Ish maqsadi</h4><p>Protsessor unumdorligini sintetik testlar bilan o‘lchash, yuklanishni kuzatish va natijani etalonlar bilan taqqoslash.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Jihozlar</h4><p>Windows 10/11 li kompyuter yoki noutbuk (rozetkaga ulangan), internet (AIDA64 sinov versiyasini rasmiy saytdan yuklash uchun).</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Dasturlar</h4><p>Task Manager (Windows’ga o‘rnatilgan), AIDA64 Extreme (30 kunlik sinov versiyasi), ushbu sahifadagi Python bloklari.</p></div>
+  </div>
+
+  <h3>1-replika: Task Manager → Performance → CPU</h3>
+  <p>Real Task Manager’ni <b>Ctrl + Shift + Esc</b> bilan ochasiz, «Performance» (Unumdorlik) yorlig‘iga o‘tib, «CPU» ni tanlaysiz. Quyidagi replika xuddi shu oynani taqlid qiladi (namuna: 6 yadro / 12 oqimli ish stoli protsessori). Tugmalar bilan yuklama bering va grafikni kuzating. Grafikni sichqonchaning o‘ng tugmasi bilan bosib, real oynadagi kabi «Change graph to → Logical processors» rejimiga o‘tishingiz mumkin (yoki pastdagi tugma).</p>
+
+  <div class="card" id="a04-tm">
+    <style>
+      #a04-tm .tm{background:#1F1F1F;color:#E8E8E8;border-radius:10px;border:1px solid #3A3A3A;font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden}
+      #a04-tm .tm-top{display:flex;justify-content:space-between;padding:6px 12px;background:#2B2B2B;font-size:.82rem;color:#C8C8C8}
+      #a04-tm .tm-b{display:grid;grid-template-columns:170px 1fr}
+      @media (max-width:720px){#a04-tm .tm-b{grid-template-columns:1fr}#a04-tm .tm-side{display:none}}
+      #a04-tm .tm-side{border-right:1px solid #333;padding:6px}
+      #a04-tm .tm-it{padding:6px 8px;border-radius:6px;margin-bottom:4px;font-size:.82rem;line-height:1.25}
+      #a04-tm .tm-it.on{background:#36424F}
+      #a04-tm .tm-it small{display:block;color:#A0A0A0}
+      #a04-tm .tm-main{padding:10px 14px}
+      #a04-tm .tm-h{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}
+      #a04-tm .tm-h b{font-size:1.5rem;font-weight:600}
+      #a04-tm .tm-h span{font-size:.95rem;color:#D0D0D0}
+      #a04-tm .tm-cap{display:flex;justify-content:space-between;font-size:.75rem;color:#A0A0A0;margin-top:6px}
+      #a04-tm canvas{width:100%;height:190px;display:block;background:#1B1B1B;border:1px solid #2F6FA0}
+      #a04-tm .tm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+      #a04-tm .tm-grid canvas{height:70px}
+      #a04-tm .tm-st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+      @media (max-width:600px){#a04-tm .tm-st{grid-template-columns:1fr}}
+      #a04-tm .tm-kv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px}
+      #a04-tm .tm-kv div small{display:block;color:#A0A0A0;font-size:.75rem}
+      #a04-tm .tm-kv div b{font-size:1.1rem;font-weight:500}
+      #a04-tm .tm-sp{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:.82rem}
+      #a04-tm .tm-sp span:nth-child(odd){color:#A0A0A0}
+      #a04-tm .tm-ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+      #a04-tm .tm-menu{position:absolute;background:#2B2B2B;border:1px solid #555;border-radius:6px;padding:4px 0;font-size:.82rem;z-index:5;display:none}
+      #a04-tm .tm-menu div{padding:5px 14px;cursor:pointer}
+      #a04-tm .tm-menu div:hover{background:#3C4A58}
+    </style>
+    <div class="tm" style="position:relative">
+      <div class="tm-top"><span>Task Manager — replika</span><span>Performance</span></div>
+      <div class="tm-b">
+        <div class="tm-side">
+          <div class="tm-it on">CPU<small class="a04-sc">3% 3.70 GHz</small></div>
+          <div class="tm-it">Memory<small>6.1/16.0 GB (38%)</small></div>
+          <div class="tm-it">Disk 0 (C:)<small>SSD (NVMe) · 1%</small></div>
+          <div class="tm-it">Ethernet<small>S: 0 R: 8.0 Kbps</small></div>
+          <div class="tm-it">GPU 0<small>NVIDIA GeForce RTX 3060 · 2%</small></div>
+        </div>
+        <div class="tm-main">
+          <div class="tm-h"><b>CPU</b><span>AMD Ryzen 5 5600X 6-Core Processor</span></div>
+          <div class="tm-cap"><span class="a04-cap">% Utilization over 60 seconds</span><span>100%</span></div>
+          <div class="a04-gw"></div>
+          <div class="tm-cap"><span>60 seconds</span><span>0</span></div>
+          <div class="tm-st">
+            <div class="tm-kv">
+              <div><small>Utilization</small><b class="a04-u">3%</b></div><div><small>Speed</small><b class="a04-f">3.70 GHz</b></div><div></div>
+              <div><small>Processes</small><b class="a04-p">142</b></div><div><small>Threads</small><b class="a04-t">1874</b></div><div><small>Handles</small><b>61 230</b></div>
+              <div><small>Up time</small><b class="a04-up">0:02:14:05</b></div>
+            </div>
+            <div class="tm-sp"><span>Base speed:</span><span>3.70 GHz</span><span>Sockets:</span><span>1</span><span>Cores:</span><span>6</span><span>Logical processors:</span><span>12</span><span>Virtualization:</span><span>Enabled</span><span>L1 cache:</span><span>384 KB</span><span>L2 cache:</span><span>3.0 MB</span><span>L3 cache:</span><span>32.0 MB</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tm-menu"><div data-m="0">Change graph to → Overall utilization</div><div data-m="1">Change graph to → Logical processors</div></div>
+    </div>
+    <div class="tm-ctl">
+      <button class="btn sm primary a04-mt" type="button">Ko‘p oqimli yuklama (AIDA64 / render)</button>
+      <button class="btn sm a04-st" type="button">Bir oqimli yuklama</button>
+      <button class="btn sm a04-idle" type="button">Yuklamani to‘xtatish</button>
+      <button class="btn sm a04-mode" type="button">Logical processors ↔ Overall</button>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a04-tm'); if(!w) return;
+    var N=12, H=60, mode=0, load='idle', hist=[], lp=[], tick=0, stCore=3, upS=2*3600+14*60+5;
+    for(var i=0;i<H;i++) hist.push(2+Math.random()*3);
+    for(var c=0;c<N;c++){ lp.push([]); for(i=0;i<H;i++) lp[c].push(1+Math.random()*6); }
+    var gw=w.querySelector('.a04-gw');
+    function build(){
+      if(mode===0){ gw.innerHTML='<canvas width="600" height="190"></canvas>'; w.querySelector('.a04-cap').textContent='% Utilization over 60 seconds'; }
+      else { var h='<div class="tm-grid">'; for(var c=0;c<N;c++) h+='<canvas width="150" height="70"></canvas>'; gw.innerHTML=h+'</div>'; w.querySelector('.a04-cap').textContent='% Utilization over 60 seconds (12 logical processors)'; }
+    }
+    function plot(cv,arr){
+      var x=cv.getContext('2d'), W=cv.width, Hh=cv.height; x.clearRect(0,0,W,Hh);
+      x.strokeStyle='rgba(47,111,160,.35)'; x.lineWidth=1;
+      for(var g=1;g<10;g++){ x.beginPath(); x.moveTo(W*g/10,0); x.lineTo(W*g/10,Hh); x.stroke(); }
+      for(g=1;g<5;g++){ x.beginPath(); x.moveTo(0,Hh*g/5); x.lineTo(W,Hh*g/5); x.stroke(); }
+      x.beginPath(); x.moveTo(0,Hh);
+      arr.forEach(function(v,i){ x.lineTo(i/(H-1)*W, Hh-v/100*Hh); });
+      x.lineTo(W,Hh); x.closePath(); x.fillStyle='rgba(17,125,187,.35)'; x.fill();
+      x.beginPath(); arr.forEach(function(v,i){ var px=i/(H-1)*W, py=Hh-v/100*Hh; if(i) x.lineTo(px,py); else x.moveTo(px,py); }); x.strokeStyle='#4FA3DA'; x.lineWidth=1.5; x.stroke();
+    }
+    function step(){
+      tick++; upS++;
+      if(load==='st' && tick%8===0) stCore=(stCore+5)%N;
+      var sum=0;
+      for(var c=0;c<N;c++){
+        var v;
+        if(load==='mt') v=97+Math.random()*3;
+        else if(load==='st') v=(c===stCore)?92+Math.random()*8:(2+Math.random()*6);
+        else v=1+Math.random()*6;
+        lp[c].push(v); lp[c].shift(); sum+=v;
+      }
+      var tot=sum/N; hist.push(tot); hist.shift();
+      var f = load==='mt'? 4.40+Math.random()*0.08 : load==='st'? 4.58+Math.random()*0.04 : 3.60+Math.random()*0.3;
+      w.querySelector('.a04-u').textContent=Math.round(tot)+'%';
+      w.querySelector('.a04-f').textContent=f.toFixed(2)+' GHz';
+      w.querySelector('.a04-sc').textContent=Math.round(tot)+'% '+f.toFixed(2)+' GHz';
+      w.querySelector('.a04-p').textContent=load==='idle'?142:143;
+      w.querySelector('.a04-t').textContent=load==='mt'?1886:(load==='st'?1876:1874);
+      var s=upS, hh=Math.floor(s/3600), mm=Math.floor(s%3600/60), ss=s%60;
+      w.querySelector('.a04-up').textContent='0:'+(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss;
+      var cvs=gw.querySelectorAll('canvas');
+      if(mode===0) plot(cvs[0],hist); else for(c=0;c<N;c++) plot(cvs[c],lp[c]);
+    }
+    w.querySelector('.a04-mt').addEventListener('click',function(){load='mt';});
+    w.querySelector('.a04-st').addEventListener('click',function(){load='st';});
+    w.querySelector('.a04-idle').addEventListener('click',function(){load='idle';});
+    w.querySelector('.a04-mode').addEventListener('click',function(){mode=1-mode;build();step();});
+    var menu=w.querySelector('.tm-menu');
+    gw.addEventListener('contextmenu',function(e){ e.preventDefault(); var r=w.querySelector('.tm').getBoundingClientRect(); menu.style.left=(e.clientX-r.left)+'px'; menu.style.top=(e.clientY-r.top)+'px'; menu.style.display='block'; });
+    Array.prototype.forEach.call(menu.querySelectorAll('div'),function(d){ d.addEventListener('click',function(){ mode=+d.dataset.m; menu.style.display='none'; build(); step(); }); });
+    document.addEventListener('click',function(){ menu.style.display='none'; });
+    build(); step(); setInterval(step,1000);
+  })();
+  </script>
+
+  <div class="w-quiz" data-title="Replikani o‘qing"><script type="application/json">
+  [{"q":"Replikadagi protsessorda nechta fizik yadro va nechta mantiqiy protsessor bor?","o":["6 yadro, 12 mantiqiy protsessor","12 yadro, 6 oqim","6 yadro, 6 oqim","1 yadro, 12 oqim"],"a":0,"e":"Cores: 6, Logical processors: 12 — SMT yoqilgan."},
+   {"q":"«Bir oqimli yuklama» berilganda umumiy Utilization nega taxminan 10–12% atrofida?","o":["12 ta mantiqiy protsessordan faqat bittasi to‘liq band: 100/12 ≈ 8% + fon","Protsessor sekin ishlaydi","Task Manager xato ko‘rsatadi","Chastota pasaygan"],"a":0,"e":"Umumiy grafik barcha mantiqiy protsessorlarning o‘rtachasi."},
+   {"q":"«Bir oqimli yuklama» da Speed ko‘p oqimlidan nega biroz yuqori?","o":["Bitta yadro band bo‘lganda Boost algoritmi unga yuqoriroq chastota beradi","Bu tasodif","Kesh kattalashadi","Base speed o‘zgaradi"],"a":0,"e":"Quvvat va issiqlik byudjeti bitta yadroga sarflanadi."},
+   {"q":"Logical processors rejimida bir oqimli yuklama nega bir grafikdan boshqasiga «ko‘chib yuradi»?","o":["OT rejalashtiruvchisi oqimni vaqti-vaqti bilan boshqa mantiqiy protsessorga o‘tkazadi","Dastur buzilgan","Har bir yadro navbat bilan o‘chadi","Bu faqat replikada bo‘ladi"],"a":0,"e":"Affinity berilmagan oqim istalgan mantiqiy protsessorda bajarilishi mumkin."}]
+  </script></div>
+
+  <h3>2-replika: AIDA64 → Benchmark</h3>
+  <p>AIDA64 Extreme’da chap menyudan <b>Benchmark</b> bo‘limini oching, testni tanlang va asboblar panelidagi <b>Refresh</b> (yoki F5) tugmasini bosing. Test tugagach, natijangiz qalin harf bilan etalon protsessorlar ro‘yxatida o‘z o‘rnida ko‘rinadi. Replikada xuddi shunday: testni tanlang va «Refresh» ni bosing.</p>
+  <div class="callout note"><span class="ct">Diqqat</span><p>Replikadagi barcha raqamlar <b>o‘quv maqsadida berilgan taxminiy qiymatlar</b> — ular AIDA64 ning rasmiy ma’lumotlar bazasidan olinmagan. Protsessorlarning nisbiy tartibi umumiy tendensiyani aks ettiradi, xolos. Haqiqiy raqamlarni o‘z kompyuteringizda olasiz.</p></div>
+
+  <div class="card" id="a04-aida">
+    <style>
+      #a04-aida .ai{background:#F0F0F0;color:#111;border-radius:8px;border:1px solid #999;font-family:Tahoma,"Segoe UI",sans-serif;font-size:.8rem;overflow:hidden}
+      #a04-aida .ai-t{background:linear-gradient(#2A5D8F,#1D4670);color:#fff;padding:5px 10px;font-weight:600}
+      #a04-aida .ai-tb{display:flex;gap:6px;align-items:center;padding:5px 8px;border-bottom:1px solid #BBB;background:#E4E4E4;flex-wrap:wrap}
+      #a04-aida .ai-tb button{font:inherit;padding:3px 10px;border:1px solid #888;background:#FAFAFA;border-radius:3px;cursor:pointer;color:#111}
+      #a04-aida .ai-tb button:disabled{opacity:.5;cursor:default}
+      #a04-aida .ai-b{display:grid;grid-template-columns:150px 1fr}
+      @media (max-width:640px){#a04-aida .ai-b{grid-template-columns:1fr}}
+      #a04-aida .ai-tree{border-right:1px solid #BBB;padding:6px;background:#FFF}
+      #a04-aida .ai-tree div{padding:2px 6px;cursor:pointer;border-radius:2px}
+      #a04-aida .ai-tree div.on{background:#3874B8;color:#fff}
+      #a04-aida .ai-tw{overflow-x:auto;background:#fff}
+      #a04-aida table{border-collapse:collapse;width:100%;min-width:560px}
+      #a04-aida th{background:#E8E8E8;border:1px solid #CCC;padding:3px 6px;text-align:left;font-weight:600}
+      #a04-aida td{border:1px solid #E2E2E2;padding:3px 6px;white-space:nowrap}
+      #a04-aida tr.me td{font-weight:700;background:#FFF6C8}
+      #a04-aida .barc{display:inline-block;height:9px;background:linear-gradient(90deg,#3B7BC4,#76A9E0);vertical-align:middle;margin-right:6px}
+      #a04-aida .ai-s{padding:4px 8px;border-top:1px solid #BBB;background:#E4E4E4;color:#333}
+    </style>
+    <div class="ai">
+      <div class="ai-t">AIDA64 Extreme — replika · Benchmark</div>
+      <div class="ai-tb"><button type="button" class="a04-ref">Refresh</button><span class="a04-bn" style="font-weight:600"></span></div>
+      <div class="ai-b">
+        <div class="ai-tree"></div>
+        <div class="ai-tw"><table class="a04-tbl"></table></div>
+      </div>
+      <div class="ai-s a04-stat">Testni tanlang va Refresh tugmasini bosing.</div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a04-aida'); if(!w) return;
+    var CPU=[
+      ['Ryzen 9 7950X','16C/32T, 4500 MHz','DDR5-6000'],
+      ['Core i9-13900K','24C/32T, 3000 MHz','DDR5-5600'],
+      ['Ryzen 7 7700X','8C/16T, 4500 MHz','DDR5-6000'],
+      ['Core i5-13600K','14C/20T, 3500 MHz','DDR5-5600'],
+      ['Core i5-12400','6C/12T, 2500 MHz','DDR4-3200'],
+      ['Ryzen 5 3600','6C/12T, 3600 MHz','DDR4-3200'],
+      ['Core i7-8700K','6C/12T, 3700 MHz','DDR4-2666']
+    ];
+    var ME=['Ryzen 5 5600X (bu tizim)','6C/12T, 3700 MHz','DDR4-3200 2×8 GB'];
+    var B={
+      'CPU Queen':['ball',[190000,175000,108000,118000,72000,62000,58000],80000],
+      'CPU PhotoWorxx':['MPixel/s',[78000,70000,62000,58000,38000,24000,22000],33000],
+      'CPU ZLib':['MB/s',[2350,2200,1250,1350,820,690,640],910],
+      'CPU AES':['MB/s',[215000,190000,108000,120000,68000,58000,52000],88000],
+      'CPU SHA3':['MB/s',[9800,9100,5000,5400,3000,2400,2100],3300],
+      'FPU Julia':['ball',[310000,250000,160000,150000,82000,64000,60000],96000],
+      'FPU Mandel':['ball',[165000,130000,84000,78000,43000,34000,31000],50000]
+    };
+    var names=Object.keys(B), cur=names[0], done={};
+    var tree=w.querySelector('.ai-tree');
+    tree.innerHTML=names.map(function(n){return '<div data-n="'+n+'">'+n+'</div>';}).join('');
+    function show(){
+      Array.prototype.forEach.call(tree.children,function(d){d.classList.toggle('on',d.dataset.n===cur);});
+      w.querySelector('.a04-bn').textContent=cur+' ('+B[cur][0]+')';
+      var rows=CPU.map(function(c,i){return [c,B[cur][1][i],false];});
+      if(done[cur]) rows.push([ME,done[cur],true]);
+      rows.sort(function(a,b){return b[1]-a[1];});
+      var mx=rows[0][1], h='<tr><th>CPU</th><th>Konfiguratsiya</th><th>Xotira</th><th>Natija</th></tr>';
+      rows.forEach(function(r){ h+='<tr'+(r[2]?' class="me"':'')+'><td>'+r[0][0]+'</td><td>'+r[0][1]+'</td><td>'+r[0][2]+'</td><td><span class="barc" style="width:'+Math.round(r[1]/mx*120)+'px"></span>'+r[1].toLocaleString('en-US')+' '+B[cur][0]+'</td></tr>'; });
+      w.querySelector('.a04-tbl').innerHTML=h;
+    }
+    Array.prototype.forEach.call(tree.children,function(d){ d.addEventListener('click',function(){ cur=d.dataset.n; show(); w.querySelector('.a04-stat').textContent=done[cur]?'Natija tayyor.':'Refresh tugmasini bosing.'; }); });
+    var btn=w.querySelector('.a04-ref');
+    btn.addEventListener('click',function(){
+      btn.disabled=true; var p=0, st=w.querySelector('.a04-stat');
+      var iv=setInterval(function(){ p+=10; st.textContent=cur+' bajarilmoqda… '+p+'%  (barcha mantiqiy protsessorlar band)'; if(p>=100){ clearInterval(iv); var base=B[cur][2]; done[cur]=Math.round(base*(0.97+Math.random()*0.05)); btn.disabled=false; st.textContent='Tayyor: '+done[cur].toLocaleString('en-US')+' '+B[cur][0]+'. Yana bosib, natija qanchalik o‘zgarishini ko‘ring.'; show(); } },180);
+    });
+    show();
+  })();
+  </script>
+
+  <div class="w-trials" data-title="Replikada sinang: avval bashorat"><script type="application/json">
+  [{"t":"Refresh’ni uch marta bosish","task":"<p>CPU Queen ni tanlab, Refresh ni 3 marta bosing va natijalarni yozib oling.</p>","predict":{"q":"Natijalar qanday bo‘ladi?","o":["Aynan bir xil","Bir-biriga yaqin, lekin biroz farqli (bir necha %)","Har safar ikki baravar farq","Faqat birinchisi to‘g‘ri"],"a":1},"result":"Uchala natija bir-biridan 1–5% farq qiladi","why":"Real tizimda ham fon jarayonlari, Boost chastota va harorat tufayli natija tebranadi.","more":"Hisobotga o‘rtacha va tarqoqlikni ((max − min) / o‘rtacha) yozing — 1-topshiriq aynan shu."},
+   {"t":"Bu tizimning o‘rni","task":"<p>CPU AES va FPU Mandel testlarida «bu tizim» o‘rnini solishtiring.</p>","predict":{"q":"Ryzen 5 5600X ikki eski 6 yadroli protsessordan (Ryzen 5 3600, i7-8700K) oldinda bo‘ladimi?","o":["Ha, ikkala testda ham","Yo‘q, ortda","Faqat AES da","Faqat Mandel da"],"a":0},"result":"Ikkala testda ham ulardan oldinda, lekin 8–16 yadroli yangi protsessorlardan ortda","why":"Yadrolar soni bir xil bo‘lsa, yangi mikroarxitektura (yuqori IPC) va yuqori chastota ustunlik beradi.","more":"Yadrolar soni ko‘p protsessorlar ko‘p oqimli testlarda ancha oldinga chiqadi."},
+   {"t":"Yadro ko‘p — har doim yaxshimi?","task":"<p>Ryzen 7 7700X (8 yadro) va Core i5-13600K (14 yadro) ni CPU Queen va FPU Julia da solishtiring.</p>","predict":{"q":"14 yadroli i5 har doim oldindami?","o":["Ha, doim","Yo‘q, ba’zi testlarda 8 yadroli 7700X oldinda","Ular har doim teng","Natijalar yadro soniga bog‘liq emas"],"a":1},"result":"Simulyatorning taxminiy ma’lumotida: Queen da i5 oldinda, Julia da esa 7700X","why":"Natija test turiga bog‘liq: i5-13600K ning 8 ta yadrosi tejamkor E-yadro, 7700X esa AVX-512 ni qo‘llaydi; keng SIMD testlarida yadro kengligi yadro sonidan muhimroq bo‘lishi mumkin. Real natijalar BIOS, xotira va dastur versiyasiga qarab farq qiladi.","more":"Shuning uchun bitta testga qarab xulosa chiqarmang — bir nechta testning geometrik o‘rtachasini oling (Boss level)."}]
+  </script></div>
+
+  <h3>Namunaviy topshiriq: o‘z kompyuteringizda</h3>
+  <ol class="steps">
+    <li><div class="st-title">Tayyorgarlik</div><p>Barcha dasturlarni yoping (brauzer, Telegram, o‘yin launcherlari). Noutbukni rozetkaga ulang. <b>Settings → System → Power</b> bo‘limida quvvat rejimini «Best performance» ga qo‘ying. 2–3 daqiqa kuting.</p></li>
+    <li><div class="st-title">Task Manager’dan pasport ma’lumotlari</div><p><b>Ctrl + Shift + Esc</b> → <b>Performance → CPU</b>. Protsessor nomi, Base speed, Cores, Logical processors, L1/L2/L3 cache, Virtualization qiymatlarini hisobot jadvaliga yozing. Bo‘sh turgan holatdagi Utilization va Speed ni ham yozing.</p></li>
+    <li><div class="st-title">AIDA64 ni o‘rnatish</div><p>Rasmiy saytdan (aida64.com) AIDA64 Extreme’ning sinov versiyasini yuklab o‘rnating. Sinov versiyasida ayrim natijalar cheklangan bo‘lishi mumkin — bu holatni hisobotda qayd eting.</p></li>
+    <li><div class="st-title">Grafikni tayyorlash</div><p>Task Manager oynasini ekranning bir tomoniga qo‘ying, grafikni o‘ng tugma bilan bosib <b>Change graph to → Logical processors</b> ni tanlang.</p></li>
+    <li><div class="st-title">Benchmarklarni yurgizish</div><p>AIDA64 → <b>Benchmark</b> → CPU Queen, CPU PhotoWorxx, CPU ZLib, CPU AES, CPU SHA3, FPU Julia, FPU Mandel. Har birini <b>Refresh</b> (F5) bilan 3 marta yurgizing. Test vaqtida Task Manager’da barcha mantiqiy protsessorlar yuklanganini va Speed qiymatini kuzating.</p></li>
+    <li><div class="st-title">Natijalarni qayd etish</div><p>Har bir test uchun 3 ta natija, o‘rtacha qiymat va ro‘yxatdagi eng yaqin etalon protsessorni jadvalga yozing. Har bir testdan ekran rasmi oling (Win + Shift + S).</p></li>
+    <li><div class="st-title">Tahlil</div><p>Quyidagi Python topshiriqlaridagi kodlarga o‘z raqamlaringizni qo‘yib, nisbiy unumdorlik va umumiy geometrik ballni hisoblang. Xulosa yozing: protsessoringiz qaysi turdagi vazifalarda kuchli, qayerda zaif?</p></li>
+  </ol>
+  <div class="w-order" data-title="Benchmark o‘tkazish tartibi" data-desc="Qadamlarni to‘g‘ri ketma-ketlikka keltiring."><script type="application/json">
+  ["Keraksiz dasturlarni yopish va quvvat rejimini sozlash","Task Manager’da protsessor parametrlarini yozib olish","AIDA64 da benchmark sahifasini tanlash","Refresh bilan testni 3 marta yurgizish","O‘rtacha qiymatni hisoblash va etalon bilan taqqoslash","Xulosa va hisobot yozish"]
+  </script></div>
+  <div class="w-match" data-title="Benchmark va u asosan nimani sinaydi"><script type="application/json">
+  [["CPU Queen","Butun sonli amallar va o‘tishni bashorat qilish"],["CPU AES","Apparat shifrlash buyruqlari (AES-NI)"],["CPU PhotoWorxx","SIMD amallar va xotira o‘tkazish qobiliyati"],["FPU Julia","FP32 suzuvchi nuqtali SIMD hisoblash"],["FPU Mandel","FP64 suzuvchi nuqtali hisoblash"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. <code>input()</code> ni taklif matnisiz yozing. Har birida «Tekshirish» tugmasi turli ma’lumotlar bilan sinaydi. Keyin xuddi shu kodlarga o‘z kompyuteringiz natijalarini qo‘yib, hisobot uchun hisob-kitob qilasiz.</p>
+
+  <div class="w-py" data-title="1. Uch o‘lchovning o‘rtachasi va tarqoqligi" data-desc="Bir testning 3 ta natijasi (butun sonlar) alohida qatorlarda kiritiladi. Chiqaring: «O‘rtacha: X» (1 xona) va «Tarqoqlik: Y%» — (max − min) / o‘rtacha × 100 (1 xona). Tarqoqlik 5% dan oshsa, uchinchi qatorda «Qayta o‘lchang!» deb yozing." data-stdin="80120\n79650\n80890">
+  <script type="text/plain" class="kod">
+a = int(input())
+b = int(input())
+c = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"80120\n79650\n80890","out":"O‘rtacha: 80220.0\nTarqoqlik: 1.5%","nom":"barqaror"},{"in":"3300\n3100\n3480","out":"O‘rtacha: 3293.3\nTarqoqlik: 11.5%\nQayta o‘lchang!","nom":"tebranuvchi"},{"in":"910\n910\n910","out":"O‘rtacha: 910.0\nTarqoqlik: 0.0%","nom":"bir xil"}]</script>
+  <script type="text/plain" class="yechim">
+a = int(input())
+b = int(input())
+c = int(input())
+ort = (a + b + c) / 3
+tarq = (max(a, b, c) - min(a, b, c)) / ort * 100
+print(f"O‘rtacha: {ort:.1f}")
+print(f"Tarqoqlik: {tarq:.1f}%")
+if tarq > 5:
+    print("Qayta o‘lchang!")
+  </script></div>
+
+  <div class="w-py" data-title="2. Etalonga nisbatan unumdorlik" data-desc="Sizning natijangiz va etalon natija (butun sonlar, katta — yaxshi) kiritiladi. «Nisbat: X%» (1 xona) va keyingi qatorda «Tezroq: Y%», «Sekinroq: Y%» yoki «Teng» deb chiqaring (Y = |X − 100|, 1 xona)." data-stdin="80000\n72000">
+  <script type="text/plain" class="kod">
+siz = int(input())
+etalon = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"80000\n72000","out":"Nisbat: 111.1%\nTezroq: 11.1%"},{"in":"33000\n62000","out":"Nisbat: 53.2%\nSekinroq: 46.8%"},{"in":"910\n910","out":"Nisbat: 100.0%\nTeng"}]</script>
+  <script type="text/plain" class="yechim">
+siz = int(input())
+etalon = int(input())
+x = siz / etalon * 100
+print(f"Nisbat: {x:.1f}%")
+if siz > etalon:
+    print(f"Tezroq: {x - 100:.1f}%")
+elif siz < etalon:
+    print(f"Sekinroq: {100 - x:.1f}%")
+else:
+    print("Teng")
+  </script></div>
+
+  <div class="w-py" data-title="3. Task Manager jurnalini tahlil qilish" data-desc="Birinchi qatorda n, keyingi n qatorda har soniyadagi umumiy CPU Utilization (butun, %) kiritiladi. Chiqaring: «O‘rtacha: X%» (1 xona), «Cho‘qqi: Y%», «90% dan yuqori: Z s»." data-stdin="8\n4\n6\n97\n99\n100\n98\n12\n5">
+  <script type="text/plain" class="kod">
+n = int(input())
+qiymatlar = []
+for _ in range(n):
+    qiymatlar.append(int(input()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"8\n4\n6\n97\n99\n100\n98\n12\n5","out":"O‘rtacha: 52.6%\nCho‘qqi: 100%\n90% dan yuqori: 4 s"},{"in":"5\n9\n10\n11\n8\n12","out":"O‘rtacha: 10.0%\nCho‘qqi: 12%\n90% dan yuqori: 0 s","nom":"bir oqimli yuklama"},{"in":"3\n100\n100\n90","out":"O‘rtacha: 96.7%\nCho‘qqi: 100%\n90% dan yuqori: 2 s","nom":"90 ning o‘zi hisoblanmaydi"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+qiymatlar = []
+for _ in range(n):
+    qiymatlar.append(int(input()))
+print(f"O‘rtacha: {sum(qiymatlar) / n:.1f}%")
+print(f"Cho‘qqi: {max(qiymatlar)}%")
+print(f"90% dan yuqori: {sum(1 for q in qiymatlar if q > 90)} s")
+  </script></div>
+
+  <div class="w-py" data-title="4. Bir oqim va ko‘p oqim: masshtablanish" data-desc="Bir oqimli natija, ko‘p oqimli natija va mantiqiy protsessorlar soni kiritiladi. «Masshtab: X marta» (2 xona) va «Samaradorlik: Y%» (X / oqimlar × 100, 1 xona) chiqaring." data-stdin="650\n5200\n12">
+  <script type="text/plain" class="kod">
+bir = float(input())
+kop = float(input())
+oqim = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"650\n5200\n12","out":"Masshtab: 8.00 marta\nSamaradorlik: 66.7%"},{"in":"1900\n33000\n32","out":"Masshtab: 17.37 marta\nSamaradorlik: 54.3%"},{"in":"500\n1950\n4","out":"Masshtab: 3.90 marta\nSamaradorlik: 97.5%"}]</script>
+  <script type="text/plain" class="yechim">
+bir = float(input())
+kop = float(input())
+oqim = int(input())
+m = kop / bir
+print(f"Masshtab: {m:.2f} marta")
+print(f"Samaradorlik: {m / oqim * 100:.1f}%")
+  </script></div>
+
+  <div class="w-py" data-title="5. Throttling detektori" data-desc="Birinchi qatorda n (4 ga karrali), keyin n ta chastota (GHz, kasr) — uzoq stress-test davomida har 30 soniyada. Birinchi chorak va oxirgi chorak o‘rtachalarini 2 xona aniqlikda chiqaring. Oxirgisi birinchisining 95% idan kichik bo‘lsa — «Throttling: ha», aks holda «Throttling: yo‘q»." data-stdin="8\n4.45\n4.43\n4.40\n4.31\n4.12\n3.95\n3.90\n3.88">
+  <script type="text/plain" class="kod">
+n = int(input())
+f = [float(input()) for _ in range(n)]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"8\n4.45\n4.43\n4.40\n4.31\n4.12\n3.95\n3.90\n3.88","out":"Boshi: 4.44 GHz\nOxiri: 3.89 GHz\nThrottling: ha"},{"in":"4\n4.40\n4.42\n4.38\n4.36","out":"Boshi: 4.40 GHz\nOxiri: 4.36 GHz\nThrottling: yo‘q"},{"in":"12\n3.0\n3.0\n2.9\n2.8\n2.8\n2.8\n2.8\n2.8\n2.8\n2.8\n2.9\n2.9","out":"Boshi: 2.97 GHz\nOxiri: 2.87 GHz\nThrottling: yo‘q","nom":"chegara yaqinida"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+f = [float(input()) for _ in range(n)]
+q = n // 4
+bosh = sum(f[:q]) / q
+oxir = sum(f[-q:]) / q
+print(f"Boshi: {bosh:.2f} GHz")
+print(f"Oxiri: {oxir:.2f} GHz")
+print("Throttling: ha" if oxir < 0.95 * bosh else "Throttling: yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="6. Vatt boshiga unumdorlik (CSV)" data-desc="Birinchi qatorda n, keyin n qator «nom;natija;quvvat_vatt» (natija va quvvat — butun). Har bir qator uchun «nom: X ball/W» (1 xona) chiqaring, oxirida «Eng tejamkor: nom»." data-stdin="3\nRyzen 5 5600X;80000;76\nCore i5-12400;72000;65\nCore i9-13900K;175000;253">
+  <script type="text/plain" class="kod">
+n = int(input())
+for _ in range(n):
+    qator = input()
+    nom, natija, quvvat = qator.split(";")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nRyzen 5 5600X;80000;76\nCore i5-12400;72000;65\nCore i9-13900K;175000;253","out":"Ryzen 5 5600X: 1052.6 ball/W\nCore i5-12400: 1107.7 ball/W\nCore i9-13900K: 691.7 ball/W\nEng tejamkor: Core i5-12400"},{"in":"2\nA;1000;10\nB;3000;20","out":"A: 100.0 ball/W\nB: 150.0 ball/W\nEng tejamkor: B"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+eng, eng_nom = -1, ""
+for _ in range(n):
+    nom, natija, quvvat = input().split(";")
+    s = int(natija) / int(quvvat)
+    print(f"{nom}: {s:.1f} ball/W")
+    if s > eng:
+        eng, eng_nom = s, nom
+print("Eng tejamkor:", eng_nom)
+  </script></div>
+
+  <div class="w-py" data-title="7. Geometrik o‘rtacha bilan umumiy ball" data-desc="Birinchi qatorda n, keyin n qator «test;siz;etalon». Har bir test uchun «test: X%» (siz/etalon×100, 1 xona), oxirida «Umumiy ball: Y» — nisbatlar geometrik o‘rtachasi × 100 (1 xona)." data-stdin="3\nQueen;80000;72000\nAES;88000;68000\nMandel;50000;43000">
+  <script type="text/plain" class="kod">
+import math
+n = int(input())
+# geometrik o'rtacha = (r1 * r2 * ... * rn) ** (1 / n)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nQueen;80000;72000\nAES;88000;68000\nMandel;50000;43000","out":"Queen: 111.1%\nAES: 129.4%\nMandel: 116.3%\nUmumiy ball: 118.7"},{"in":"2\nX;200;100\nY;50;100","out":"X: 200.0%\nY: 50.0%\nUmumiy ball: 100.0","nom":"2× va 0.5× bir-birini muvozanatlaydi"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+n = int(input())
+kop = 1.0
+for _ in range(n):
+    test, siz, et = input().split(";")
+    r = int(siz) / int(et)
+    print(f"{test}: {r * 100:.1f}%")
+    kop *= r
+print(f"Umumiy ball: {kop ** (1 / n) * 100:.1f}")
+  </script></div>
+  <div class="callout info"><span class="ct">Nega geometrik o‘rtacha?</span><p>7-topshiriqning ikkinchi testiga qarang: bir testda 2 marta tez, boshqasida 2 marta sekin — umumiy hisobda «teng» (100). Arifmetik o‘rtacha esa 125% berib, noto‘g‘ri xulosaga olib kelardi. SPEC kabi sanoat benchmarklari ham nisbatlarni geometrik o‘rtacha bilan birlashtiradi.</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Noutbuk batareyada, tejamkor rejimda</td><td>Natija 20–40% past chiqadi</td><td>Rozetka + «Best performance»</td></tr>
+    <tr><td>Fonda brauzer, yangilanish, antivirus skaneri</td><td>Natijalar tebranadi</td><td>Hammasini yoping, Task Manager’da fon yuklanish 5% dan past bo‘lsin</td></tr>
+    <tr><td>Faqat bitta test va bitta o‘lchov</td><td>Tasodifiy xulosa</td><td>Bir nechta test × 3 o‘lchov, o‘rtacha va tarqoqlik</td></tr>
+    <tr><td>Turli birlikdagi natijalarni arifmetik o‘rtacha bilan qo‘shish</td><td>Katta sonli test hammasini «bosib ketadi»</td><td>Etalonga nisbat → geometrik o‘rtacha</td></tr>
+    <tr><td>Throttling’ni hisobga olmaslik</td><td>Qisqa test yaxshi, uzoq ishda sekinlik</td><td>Speed ni uzoqroq kuzating, haroratni yozing</td></tr>
+    <tr><td>Utilization 12% — «protsessor dam olyapti» deb o‘ylash</td><td>Bir oqimli yuklamani ko‘rmay qolish</td><td>Logical processors rejimiga o‘tib, har bir oqimni ko‘ring</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: benchmark reytingi</h3>
+    <p>Kirish: birinchi qatorda testlar soni <code>t</code> va protsessorlar soni <code>n</code> (bo‘sh joy bilan), keyin n qator: <code>nom;natija1;natija2;…;natija_t</code>. <b>Birinchi</b> protsessor — etalon (100 ball). Har bir protsessor uchun ball = (natija_i / etalon_i) nisbatlarining geometrik o‘rtachasi × 100. Protsessorlarni ball bo‘yicha kamayish tartibida (teng bo‘lsa — kiritilgan tartibda) <code>1. nom — 118.7</code> ko‘rinishida chiqaring (1 xona). <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Reyting jadvali" data-stdin="3 3\nCore i5-12400;72000;68000;43000\nRyzen 5 5600X;80000;88000;50000\nRyzen 5 3600;62000;58000;34000" data-rows="14">
+    <script type="text/plain" class="kod">
+t, n = map(int, input().split())
+# shu yerdan davom ettiring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"3 3\nCore i5-12400;72000;68000;43000\nRyzen 5 5600X;80000;88000;50000\nRyzen 5 3600;62000;58000;34000","out":"1. Ryzen 5 5600X — 118.7\n2. Core i5-12400 — 100.0\n3. Ryzen 5 3600 — 83.4"},{"in":"2 4\nA;100;100\nB;200;50\nC;300;300\nD;90;90","out":"1. C — 300.0\n2. A — 100.0\n3. B — 100.0\n4. D — 90.0","nom":"teng ballar tartibi"}]</script>
+    <script type="text/plain" class="yechim">
+t, n = map(int, input().split())
+qatorlar = []
+for _ in range(n):
+    q = input().split(";")
+    qatorlar.append((q[0], [int(x) for x in q[1:]]))
+etalon = qatorlar[0][1]
+ballar = []
+for i, (nom, nat) in enumerate(qatorlar):
+    kop = 1.0
+    for j in range(t):
+        kop *= nat[j] / etalon[j]
+    ballar.append((-round(kop ** (1 / t) * 100, 6), i, nom, kop ** (1 / t) * 100))
+ballar.sort()
+for k, (_, _, nom, b) in enumerate(ballar, 1):
+    print(f"{k}. {nom} — {b:.1f}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Task Manager’da protsessor grafigini har bir mantiqiy protsessor bo‘yicha ko‘rish uchun nima qilinadi?","o":["Grafikni o‘ng tugma bilan bosib Change graph to → Logical processors","Details yorlig‘ini ochish","Ctrl + Alt + Del","BIOS ga kirish"],"a":0,"e":"Kontekst menyudagi «Change graph to» bandi."},
+   {"q":"AIDA64 da testni qayta ishga tushirish uchun qaysi tugma ishlatiladi?","o":["Refresh (F5)","Start","Report","Compare"],"a":0,"e":"Benchmark sahifasida Refresh testni qayta bajaradi."},
+   {"q":"Qaysi AIDA64 testi apparat shifrlash buyruqlariga eng bog‘liq?","o":["CPU AES","FPU Mandel","CPU Queen","CPU PhotoWorxx"],"a":0,"e":"AES-NI buyruqlari mavjudligi natijani keskin oshiradi."},
+   {"q":"Natijalar: 100, 104, 96. Tarqoqlik (max − min) / o‘rtacha qancha?","o":["8%","4%","0%","16%"],"a":0,"e":"(104 − 96) / 100 = 8%."},
+   {"q":"Turli testlar natijasini bitta umumiy ballga birlashtirishning to‘g‘ri usuli:","o":["Etalonga nisbatlarning geometrik o‘rtachasi","Natijalarning yig‘indisi","Eng katta natija","Arifmetik o‘rtacha"],"a":0,"e":"Geometrik o‘rtacha birliklarga bog‘liq emas va nisbatlarni adolatli birlashtiradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Benchmark nima va u qanday maqsadlarda ishlatiladi?</summary><p>Standart vazifa yordamida unumdorlikni o‘lchash va tizimlarni solishtirish usuli: xarid qarori, sozlashdan oldin-keyin taqqoslash, nosozlik va throttling’ni aniqlash.</p></details>
+    <details class="qa"><summary>Sintetik va real ilovali benchmarklarning farqi nimada?</summary><p>Sintetik — protsessorning muayyan blokini sun’iy masala bilan yuklaydi; real ilovali — haqiqiy dastur ishini (render, kodlash) o‘lchaydi va foydalanuvchi tajribasiga yaqinroq.</p></details>
+    <details class="qa"><summary>Task Manager’ning CPU oynasida qaysi ko‘rsatkichlar bor va ular nimani bildiradi?</summary><p>Utilization, Speed, Processes, Threads, Handles, Up time; Base speed, Sockets, Cores, Logical processors, Virtualization, L1/L2/L3 cache.</p></details>
+    <details class="qa"><summary>Nima uchun yuklama ostida Speed Base speed’dan yuqori bo‘lishi mumkin?</summary><p>Turbo Boost / Precision Boost texnologiyalari quvvat va harorat imkon bergan paytda chastotani oshiradi.</p></details>
+    <details class="qa"><summary>AIDA64 CPU Queen, PhotoWorxx, AES va FPU Julia testlari nimani o‘lchaydi?</summary><p>Queen — butun sonli amallar va bashorat; PhotoWorxx — SIMD va xotira; AES — apparat shifrlash; Julia — FP32 SIMD hisoblash.</p></details>
+    <details class="qa"><summary>Benchmark natijasining ishonchliligini qanday oshirasiz?</summary><p>Fon dasturlarini yopish, quvvat rejimini sozlash, bir necha marta takrorlash, o‘rtacha va tarqoqlikni hisoblash, sharoitni (harorat, rejim) qayd etish.</p></details>
+    <details class="qa"><summary>Throttling nima va uni benchmark vaqtida qanday aniqlaysiz?</summary><p>Qizib ketish yoki quvvat cheklovi tufayli chastota pasayishi; uzoq yuklamada Speed ning vaqt bo‘yicha kamayishi va natijaning takroriy o‘lchovlarda tushishi bilan aniqlanadi.</p></details>
+    <details class="qa"><summary>Nima uchun umumiy ball geometrik o‘rtacha bilan hisoblanadi?</summary><p>Nisbatlar uchun adolatli: birliklarga bog‘liq emas, etalon tanloviga ko‘ra tartib o‘zgarmaydi, 2× va 0,5× bir-birini muvozanatlaydi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Kompyuter tizimlarining unumdorligini baholash va benchmark texnologiyalari»</b> (4 soat). O‘z kompyuteringizda (yoki kompyuter sinfida) namunaviy topshiriqni bajaring va quyidagi shakl bo‘yicha hisobot topshiring. Variantingizdagi qo‘shimcha tajribani ham bajaring.</p>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, sana, kompyuter (noutbuk/ish stoli), quvvat rejimi, xona harorati</li>
+    <li data-pts="2">Task Manager pasporti: protsessor nomi, Base speed, Cores, Logical processors, keshlar, bo‘sh holatdagi Utilization/Speed (ekran rasmi bilan)</li>
+    <li data-pts="3">AIDA64: 7 ta test × 3 o‘lchov jadvali, o‘rtacha va tarqoqlik, ro‘yxatdagi eng yaqin etalon (ekran rasmlari bilan)</li>
+    <li data-pts="2">Test vaqtidagi Task Manager kuzatuvi: Logical processors grafigi va Speed qiymati</li>
+    <li data-pts="2">Python tahlili: etalonga nisbat va geometrik o‘rtacha umumiy ball</li>
+    <li data-pts="2">Variant bo‘yicha qo‘shimcha tajriba natijasi</li>
+    <li data-pts="2">Xulosa: protsessorning kuchli va zaif tomonlari, qaysi multimedia vazifalari uchun mos</li>
+  </ul>
+  <div class="w-variant" data-title="Individual topshiriq (qo‘shimcha tajriba)"><script type="application/json">
+  ["Noutbukni rozetkada va batareyada sinang: CPU Queen va FPU Julia natijalarini solishtiring.","«Balanced» va «Best performance» quvvat rejimlarida CPU ZLib natijasini solishtiring.","Fonda brauzerda 4K video ijro etilayotganda CPU Queen natijasi qanchaga tushishini o‘lchang.","CPU AES va CPU SHA3 natijalarini etalonlar bilan solishtirib, shifrlash bo‘yicha xulosa yozing.","5 daqiqalik uzluksiz yuklamada (AIDA64 → Tools → System Stability Test) Speed ni har 30 soniyada yozib, throttling’ni aniqlang.","Kompyuter sinfidagi 3 ta kompyuterni bir xil testlar bilan solishtirib, geometrik o‘rtacha reyting tuzing.","FPU Julia (FP32) va FPU Mandel (FP64) natijalari nisbatini hisoblang va tushuntiring.","Task Manager’da bir oqimli yuklama paytida qaysi mantiqiy protsessorlar band bo‘lishini 1 daqiqa kuzating va tasvirlang.","CPU PhotoWorxx natijasini ikki kanalli va (imkon bo‘lsa) bir kanalli RAM bilan solishtiring.","Kompyuterni o‘chirib-yoqqandan keyin darhol va 10 daqiqadan keyin CPU Queen natijasini solishtiring.","Sizning protsessoringiz va ro‘yxatdagi eng yaqin etalon o‘rtasidagi farqni har bir test bo‘yicha foizda ko‘rsatib, diagramma chizing.","Ro‘yxatdagi 3 ta protsessorning rasmiy TDP qiymatlarini topib, «ball/W» bo‘yicha tejamkorlik reytingini tuzing."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Hisobot shakli bandlari (yuqoridagi ro‘yxat)</td><td>14</td></tr>
+    <tr><td>Mustaqil topshiriqlar (sahifadagi avtomatik tekshiruv)</td><td>4</td></tr>
+    <tr><td>Boss level</td><td>2</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Benchmark — tajriba</b>Sharoitni nazorat qiling: rozetka, quvvat rejimi, fon dasturlari, harorat.</div>
+    <div><b>Task Manager</b>Utilization, Speed, Cores, Logical processors, keshlar — protsessor pasporti va jonli monitor.</div>
+    <div><b>Logical processors</b>Umumiy 10% — bitta oqim 100% bo‘lishi mumkin; har bir oqimni ko‘ring.</div>
+    <div><b>AIDA64</b>Queen, PhotoWorxx, ZLib, AES, SHA3, Julia, Mandel — protsessorning turli bloklari.</div>
+    <div><b>Takrorlash</b>3 o‘lchov, o‘rtacha va tarqoqlik; 5% dan ortiq tebranish — qayta o‘lchang.</div>
+    <div><b>Taqqoslash</b>Etalonga nisbat va geometrik o‘rtacha; tejamkorlik uchun ball/W.</div>
+    <div><b>Throttling</b>Uzoq yuklamada chastota tushsa — sovitish va quvvat cheklovlarini tekshiring.</div>
+  </div>
+</section>

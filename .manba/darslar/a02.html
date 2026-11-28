@@ -1,0 +1,471 @@
+<!--meta
+{
+  "lead": "CPU-Z — dunyodagi eng mashhur «protsessor rentgeni»: kichkina oyna, lekin unda kod nomi, texnologiya, CPUID, buyruqlar to‘plami, kesh darajalari, xotira taymingi va hatto modul ishlab chiqaruvchisi yozilgan. HWiNFO esa yuzlab datchikni real vaqtda kuzatadi. Bugun ikkala dasturning aniq nusxalari bilan ishlab, har bir maydon nimani anglatishini va undan qanday xulosa chiqarishni o‘rganasiz — keyin o‘z kompyuteringizda takrorlaysiz.",
+  "goals": [
+    "CPU-Z ning CPU, Caches, Mainboard, Memory, SPD va Graphics yorliqlaridagi maydonlarni izohlay olasiz",
+    "protsessor chastotasini ko‘paytuvchi va shina chastotasidan hisoblay olasiz",
+    "CPUID imzosidan Family, Model va Stepping qiymatlarini ikkilik amallar bilan ajrata olasiz",
+    "xotira chastotasi, kanallar va tayminglardan o‘tkazish qobiliyati va kechikishni (ns) hisoblay olasiz",
+    "HWiNFO datchiklari bo‘yicha harorat, quvvat va chastotani tahlil qilib, throttling bor-yo‘qligini aniqlay olasiz"
+  ],
+  "z": "Protsessor rentgeni",
+  "pyto": "CPU-Z’dagi har bir raqam — 2- va 3-ma’ruzadagi tushunchaning «jonli» ko‘rinishi: <b>Code Name</b> — mikroarxitektura, <b>Instructions</b> — ISA kengaytmalari, <b>Caches</b> — xotira iyerarxiyasi. Har bir maydonni ma’ruza bilan bog‘lab o‘qing."
+}
+-->
+<div class="hook"><b class="q">OLX’dagi «i5, deyarli yangi» protsessor rostdan ham yangimi?</b><p>Jasur ikkinchi qo‘ldan kompyuter sotib olmoqchi. Sotuvchi «i5, 12-avlod» deydi. Jasur CPU-Z’ni flesh-diskdan ishga tushirdi va 10 soniyada bildi: protsessor — i5-12400F, 6 yadro / 12 oqim, xotira esa bir kanal rejimida (sotuvchi bitta modulni olib qo‘ygan). HWiNFO esa yuklama ostida protsessor 100 °C ga yetib, chastotasini tushirayotganini ko‘rsatdi — sovutgich pastasi qurib qolgan. Bunday ko‘nikma pulingizni tejaydi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Code Name (kod nomi)","d":"Protsessor oilasi yoki kristallining ichki nomi: Alder Lake, Raptor Lake, Raphael (Ryzen 7000). Mikroarxitekturaga ishora qiladi."},
+   {"t":"CPUID","d":"Protsessor o‘zi haqida ma’lumot beradigan maxsus buyruq. Uning imzosida (signature) Family, Model, Stepping kodlangan."},
+   {"t":"Stepping / Revision","d":"Bir modelning kristall tahriri (B0, C0, H0…). Xatolar tuzatilgan sari yangi stepping chiqadi."},
+   {"t":"Multiplier (ko‘paytuvchi)","d":"Yadro chastotasi = ko‘paytuvchi × shina (bazaviy) chastotasi. Masalan, 40 × 100 MHz = 4000 MHz."},
+   {"t":"TDP","d":"Thermal Design Power — sovutish tizimi mo‘ljallangan issiqlik quvvati (W). Real iste’mol qisqa vaqt TDP dan oshishi mumkin."},
+   {"t":"SPD / XMP / EXPO","d":"SPD — xotira modulidagi parametrlar mikrosxemasi. XMP (Intel) va EXPO (AMD) — tezlashtirilgan rejim profillari."},
+   {"t":"Tayminglar (CL-tRCD-tRP-tRAS)","d":"Xotira kechikishlari taktlarda. CL — so‘rovdan ma’lumot chiqishigacha taktlar soni."},
+   {"t":"Throttling","d":"Protsessor qizib ketganda yoki quvvat chegarasiga yetganda chastotasini avtomatik pasaytirishi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>2-ma’ruzada arxitektura (ISA) va mikroarxitekturani ajratdik, 3-ma’ruzada protsessor komponentlari va SIMD kengaytmalarini ko‘rdik. CPU-Z oynasi aynan shularni ko‘rsatadi:</p>
+  <div class="table-wrap"><div class="cap">2.1-jadval. CPU-Z maydonlari va ma’ruzalardagi tushunchalar</div>
+  <table><thead><tr><th>CPU-Z maydoni</th><th>Nimani bildiradi</th><th>Bog‘liq tushuncha</th></tr></thead><tbody>
+    <tr><td>Code Name</td><td>Protsessor oilasi/kristall nomi</td><td>Mikroarxitektura avlodi</td></tr>
+    <tr><td>Instructions</td><td>Qo‘llanadigan buyruq kengaytmalari</td><td>ISA: SSE, AVX2, AES, SHA…</td></tr>
+    <tr><td>Technology</td><td>Ishlab chiqarish texnologiyasi (nm)</td><td>Tranzistorlar darajasi</td></tr>
+    <tr><td>Core Speed, Multiplier, Bus Speed</td><td>Joriy chastota va uning tarkibi</td><td>Takt, Vaqt = IC × CPI / f</td></tr>
+    <tr><td>Cores / Threads</td><td>Fizik yadrolar va mantiqiy oqimlar</td><td>Ko‘p yadrolilik, SMT (5-ma’ruza)</td></tr>
+    <tr><td>Caches (L1D, L1I, L2, L3)</td><td>Kesh hajmi va assotsiativlik</td><td>Xotira iyerarxiyasi, modifikatsiyalangan Garvard</td></tr>
+    <tr><td>Memory, SPD</td><td>RAM turi, kanallar, chastota, tayminglar</td><td>Xotira tizimi (6–7-ma’ruzalar)</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Faqat rasmiy manbadan yuklab oling</span><p>CPU-Z — <b>cpuid.com</b>, HWiNFO — <b>hwinfo.com</b> rasmiy saytlaridan. Ikkalasining ham o‘rnatilmaydigan (portable, ZIP) versiyasi bor — universitet kompyuterida administrator huquqisiz ishlatish uchun qulay. Noma’lum saytlardan «CPU-Z Pro Crack» kabi fayllarni yuklamang: ularda zararli dastur bo‘lishi mumkin.</p></div>
+</section>
+
+<section class="sec" data-toc="CPU-Z va HWiNFO" data-sub="2-amaliy">
+  <h2>CPU mikroarxitekturasi va texnik parametrlarini tahlil qilish. (CPU-Z, HWiNFO dasturlari misolida)</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">CPU-Z va HWiNFO dasturlari yordamida protsessor mikroarxitekturasi, texnik parametrlari, kesh tuzilishi, xotira tizimi va ish rejimini (chastota, harorat, quvvat) aniqlash va tahlil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Windows kompyuter; CPU-Z (cpuid.com), HWiNFO64 (hwinfo.com) — portable versiyalar; yuklama uchun Cinebench yoki 7-Zip benchmark (ixtiyoriy); ushbu sahifadagi simulyatorlar.</p></div>
+  </div>
+
+  <h3>Namunaviy topshiriq: o‘z kompyuteringizda bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">CPU-Z ni ishga tushiring</div><p>ZIP arxivni oching, <code>cpuz_x64.exe</code> ni ishga tushiring. Dastur 2–3 soniya tizimni skanerlaydi.</p></li>
+    <li><div class="st-title">CPU yorlig‘i</div><p>Name, Code Name, Package, Technology, Specification, Family/Model/Stepping, Ext. Family/Ext. Model, Revision, Instructions, Core Speed, Multiplier, Bus Speed, Cores, Threads qatorlarini jadvalga yozing.</p></li>
+    <li><div class="st-title">Caches yorlig‘i</div><p>L1 Data, L1 Instruction, Level 2, Level 3: hajm, nusxalar soni (6 x …), assotsiativlik (n-way).</p></li>
+    <li><div class="st-title">Mainboard, Memory, SPD</div><p>Ona plata va chipset; xotira turi, hajmi, Channel #, DRAM Frequency, tayminglar; SPD da har bir uyadagi modul, ishlab chiqaruvchi, Part Number, XMP profillar.</p></li>
+    <li><div class="st-title">Bench va hisobot</div><p>Bench → «Bench CPU»: bitta oqim va ko‘p oqim natijalari. Tools → Save Report (.TXT) bilan to‘liq hisobotni saqlang.</p></li>
+    <li><div class="st-title">HWiNFO: datchiklar</div><p>HWiNFO64 ni «Sensors-only» rejimida oching. 1 daqiqa bo‘sh holatda, keyin 5 daqiqa yuklama (Cinebench) ostida kuzating. Jurnal yozishni yoqing (pastdagi «Logging start» tugmasi → CSV fayl).</p></li>
+    <li><div class="st-title">Tahlil</div><p>Maksimal harorat, o‘rtacha quvvat, yuklamadagi chastota. «Thermal Throttling» qatori «Yes» bo‘lsa — sovutishni tekshirish kerak.</p></li>
+  </ol>
+
+  <h3>Simulyator 1: CPU-Z oynasi</h3>
+  <p>Namunaviy kompyuter: Intel Core i5-12400F, ASUS PRIME B660M-A D4, 2 × 8 GB DDR4-3200, GeForce RTX 3060. Yorliqlarni bosing. Pastdagi topshiriqlar shu oynadagi ma’lumotlarga asoslanadi.</p>
+
+  <div id="a02-cpuz" class="card" style="padding:0;overflow:hidden">
+    <style>
+      #a02-cpuz{font-family:Tahoma,"Segoe UI",var(--f-body);font-size:12px}
+      #a02-cpuz .z-tb{display:flex;align-items:center;padding:5px 10px;background:#1E3A5F;color:#fff;font-size:12px}
+      #a02-cpuz .z-tb .x{margin-left:auto;display:flex;gap:12px;opacity:.8}
+      #a02-cpuz .z-win{background:#ECE9D8;color:#000;padding:8px 10px 10px}
+      #a02-cpuz .z-tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid #8E8F8F}
+      #a02-cpuz .z-tabs button{font:12px Tahoma,"Segoe UI",sans-serif;padding:3px 9px;border:1px solid #8E8F8F;border-bottom:0;border-radius:3px 3px 0 0;background:#DCDAD0;color:#000;cursor:pointer}
+      #a02-cpuz .z-tabs button.on{background:#F5F4EE;font-weight:bold;position:relative;top:1px}
+      #a02-cpuz .z-pane{background:#F5F4EE;border:1px solid #8E8F8F;border-top:0;padding:8px;min-height:300px}
+      #a02-cpuz fieldset{border:1px solid #B7B7B7;border-radius:3px;margin:0 0 8px;padding:4px 8px 6px}
+      #a02-cpuz legend{color:#003399;padding:0 4px;font-size:12px}
+      #a02-cpuz .z-r{display:grid;grid-template-columns:118px 1fr;gap:4px;align-items:center;margin:2px 0}
+      #a02-cpuz .z-r2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 12px}
+      #a02-cpuz .z-l{text-align:right;color:#333;padding-right:4px}
+      #a02-cpuz .z-v{background:#fff;border:1px solid #A0A0A0;padding:1px 5px;min-height:17px;color:#000;font-family:Tahoma,"Segoe UI",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:help}
+      #a02-cpuz .z-v.hl{outline:2px solid #22D3EE;background:#E0FBFF}
+      #a02-cpuz .z-logo{float:right;width:78px;height:62px;margin:2px 0 4px 8px;border-radius:6px;background:linear-gradient(135deg,#0071C5,#00A3E0);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:bold 12px Tahoma,sans-serif}
+      #a02-cpuz .z-ft{display:flex;align-items:center;gap:8px;margin-top:6px;color:#555}
+      #a02-cpuz .z-ft b{color:#003399}
+      #a02-cpuz .z-bar{height:16px;background:#fff;border:1px solid #A0A0A0;position:relative}
+      #a02-cpuz .z-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#3B82F6,#60A5FA)}
+      #a02-cpuz .z-bar i.ref{background:linear-gradient(90deg,#F59E0B,#FBBF24)}
+      #a02-cpuz .z-bar span{position:absolute;right:4px;top:0;font-size:11px}
+      #a02-cpuz .z-help{padding:7px 10px;background:var(--surface-2);color:var(--text-2);font-family:var(--f-body);font-size:.93rem;min-height:38px}
+    </style>
+    <div class="z-tb">CPU-Z<span class="x"><span>—</span><span>✕</span></span></div>
+    <div class="z-win">
+      <div class="z-tabs"></div>
+      <div class="z-pane"></div>
+      <div class="z-ft">CPU-Z <b>Ver. 2.x.x.x64</b><span style="margin-left:auto">Tools ▾ &nbsp; Validate &nbsp; Close</span></div>
+    </div>
+    <div class="z-help" aria-live="polite">:ik-info: Istalgan oq maydon ustiga sichqonchani olib boring yoki bosing — bu yerda uning ma’nosi chiqadi.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a02-cpuz'); if(!w) return;
+    var H={
+      "Name":"Protsessorning qisqa nomi.","Code Name":"Kristall/oila kod nomi. Alder Lake — Intel 12-avlod; P-yadrolar Golden Cove mikroarxitekturasida.","Max TDP":"Bazaviy issiqlik quvvati (Processor Base Power). Turbo rejimda qisqa vaqt ko‘proq (bu modelda 117 W gacha) iste’mol qilishi mumkin.",
+      "Package":"Korpus va soket turi: LGA1700 — kontaktlar platada, protsessorda yassi kontaktlar.","Technology":"Texnologik jarayon. Intel buni «Intel 7» deb ataydi (10 nm sinfi).","Core VID":"Protsessor so‘ragan kuchlanish (V). Yuklama va chastotaga qarab o‘zgaradi.",
+      "Specification":"CPUID orqali olingan to‘liq rasmiy nom (brand string).","Family":"CPUID: oila (6 — Intel Core oilasi).","Model":"CPUID: model raqamining quyi qismi.","Stepping":"CPUID: kristall tahriri raqami.","Ext. Family":"Kengaytirilgan oila (ko‘rsatiladigan qiymat).","Ext. Model":"Kengaytirilgan model: 0x97 = 151 — Alder Lake-S.","Revision":"Stepping’ning ishlab chiqaruvchi belgisi: H0 — 6 ta P-yadroli kristall.",
+      "Instructions":"Qo‘llanadigan ISA kengaytmalari: SSE…AVX2 — SIMD, EM64T — 64 bit (x86-64), VT-x — virtualizatsiya, AES va SHA — shifrlash, FMA3 — ko‘paytir-qo‘sh.",
+      "Core Speed":"0-yadroning joriy chastotasi. = Multiplier × Bus Speed.","Multiplier":"Joriy ko‘paytuvchi; qavsda — minimal va maksimal (4 – 44): 44 × 100 = 4,4 GHz turbo.","Bus Speed":"Bazaviy takt (BCLK), ~100 MHz.","Rated FSB":"Zamonaviy protsessorlarda ishlatilmaydi.",
+      "L1 Data":"L1 ma’lumotlar keshi: har yadroda 48 KB.","L1 Inst.":"L1 buyruqlar keshi: har yadroda 32 KB (alohida — modifikatsiyalangan Garvard).","Level 2":"L2 kesh: har yadroda 1,25 MB.","Level 3":"L3 kesh: barcha yadrolar uchun umumiy 18 MB.",
+      "Cores":"Fizik yadrolar soni.","Threads":"Mantiqiy oqimlar: Hyper-Threading tufayli har yadroda 2 ta.","Selection":"Ko‘p protsessorli serverlarda soketni tanlash.",
+      "Manufacturer":"Ishlab chiqaruvchi.","Model ":"Ona plata modeli.","Bus Specs":"Protsessor qo‘llaydigan eng yuqori PCIe avlodi.","Chipset":"Protsessor ichidagi tizim agenti.","Southbridge":"Platadagi chipset (PCH): B660.","BIOS Brand":"UEFI firmware ishlab chiqaruvchisi.","Version":"BIOS versiyasi.","Date":"BIOS sanasi.",
+      "Link Width":"PCIe liniyalari: joriy / maksimal.","Link Speed":"Joriy PCIe tezligi. Bo‘sh holatda energiya tejash uchun 2,5 GT/s ga tushadi — bu normal.",
+      "Type":"Xotira turi.","Size":"Jami hajm.","Channel #":"Kanallar soni va kengligi: 2 x 64-bit — ikki kanal rejimi.","DRAM Frequency":"Haqiqiy takt chastotasi. DDR — ikki marta: 1600 × 2 = 3200 MT/s.","FSB:DRAM":"BCLK va xotira chastotasi nisbati.","CAS# Latency (CL)":"CL — o‘qish so‘rovidan ma’lumotgacha taktlar.","RAS# to CAS# Delay (tRCD)":"Qatorni ochishdan ustun so‘rovigacha taktlar.","RAS# Precharge (tRP)":"Qatorni yopish uchun taktlar.","Cycle Time (tRAS)":"Qator ochiq turishi kerak bo‘lgan minimal taktlar.","Command Rate (CR)":"Buyruq tezligi: 1T yoki 2T.",
+      "Slot":"SPD ma’lumoti o‘qilayotgan uya.","Module Size":"Modul hajmi.","Max Bandwidth":"Modulning standart maksimal rejimi.","Module Manuf.":"Modul ishlab chiqaruvchisi.","Part Number":"Model raqami: KF4 32 C16 BB/8 — Kingston FURY, DDR4-3200, CL16, Beast, 8 GB.","Ranks":"Modul tomonlari/ranklar.","XMP-3200":"XMP profili: BIOS’da yoqilsa 3200 MT/s, 16-18-18-36, 1,35 V.","JEDEC #":"Standart rejim (XMP yoqilmasa).",
+      "GPU":"Video karta nomi.","GPU Code":"Grafik kristall: GA106 (Ampere).","GPU Tech":"Ishlab chiqarish jarayoni.","Memory":"Videoxotira hajmi va turi.","Bus Width":"Videoxotira shinasi kengligi.",
+      "This Processor (Single)":"Bitta oqimdagi natija (ball). Bitta yadro tezligini ko‘rsatadi.","This Processor (Multi)":"Barcha oqimlar natijasi.","Threads ":"Test ishlatgan oqimlar soni.","Multi Thread Ratio":"Ko‘p oqim / bitta oqim nisbati — parallel tezlanish (Amdal!)."
+    };
+    var T={
+      "CPU":'<div class="z-logo">intel<small>CORE i5</small></div>'+
+        '<fieldset><legend>Processor</legend>'+R("Name","Intel Core i5 12400F")+'<div class="z-r2">'+R("Code Name","Alder Lake")+R("Max TDP","65.0 W")+'</div><div class="z-r2">'+R("Package","Socket 1700 LGA")+'</div><div class="z-r2">'+R("Technology","10 nm")+R("Core VID","1.088 V")+'</div>'+
+        R("Specification","12th Gen Intel(R) Core(TM) i5-12400F")+'<div class="z-r2">'+R("Family","6")+R("Model","7")+R("Stepping","5")+'</div><div class="z-r2">'+R("Ext. Family","6")+R("Ext. Model","97")+R("Revision","H0")+'</div>'+
+        R("Instructions","MMX, SSE, SSE2, SSE3, SSSE3, SSE4.1, SSE4.2, EM64T, VT-x, AES, AVX, AVX2, AVX-VNNI, FMA3, SHA")+'</fieldset>'+
+        '<div class="z-r2"><fieldset><legend>Clocks (Core #0)</legend>'+R("Core Speed","3990.15 MHz")+R("Multiplier","x 40.0 (4 - 44)")+R("Bus Speed","99.75 MHz")+R("Rated FSB","")+'</fieldset>'+
+        '<fieldset><legend>Cache</legend>'+R("L1 Data","6 x 48 KBytes 12-way")+R("L1 Inst.","6 x 32 KBytes 8-way")+R("Level 2","6 x 1.25 MBytes 10-way")+R("Level 3","18 MBytes 12-way")+'</fieldset></div>'+
+        '<div class="z-r2">'+R("Selection","Socket #1")+R("Cores","6")+R("Threads","12")+'</div>',
+      "Caches":'<fieldset><legend>L1 D-Cache</legend>'+R("Size","48 KBytes x 6")+R("Descriptor","12-way set associative, 64-byte line size")+'</fieldset><fieldset><legend>L1 I-Cache</legend>'+R("Size","32 KBytes x 6")+R("Descriptor","8-way set associative, 64-byte line size")+'</fieldset><fieldset><legend>L2 Cache</legend>'+R("Size","1.25 MBytes x 6")+R("Descriptor","10-way set associative, 64-byte line size")+'</fieldset><fieldset><legend>L3 Cache</legend>'+R("Size","18 MBytes")+R("Descriptor","12-way set associative, 64-byte line size")+'</fieldset>',
+      "Mainboard":'<fieldset><legend>Motherboard</legend>'+R("Manufacturer","ASUSTeK COMPUTER INC.")+R("Model ","PRIME B660M-A D4    Rev 1.xx")+R("Bus Specs","PCI-Express 5.0 (32.0 GT/s)")+R("Chipset","Intel   Alder Lake   Rev. 02")+R("Southbridge","Intel   B660   Rev. 11")+'</fieldset><fieldset><legend>BIOS</legend>'+R("BIOS Brand","American Megatrends Inc.")+R("Version","2212")+R("Date","03/14/2024")+'</fieldset><fieldset><legend>Graphic Interface</legend>'+R("Bus","PCI-Express 4.0")+'<div class="z-r2">'+R("Link Width","x16 / max. x16")+R("Link Speed","2.5 GT/s / max. 16.0 GT/s")+'</div></fieldset>',
+      "Memory":'<fieldset><legend>General</legend><div class="z-r2">'+R("Type","DDR4")+R("Channel #","2 x 64-bit")+'</div><div class="z-r2">'+R("Size","16 GBytes")+R("Uncore Frequency","3591.1 MHz")+'</div></fieldset><fieldset><legend>Timings</legend>'+R("DRAM Frequency","1596.0 MHz")+R("FSB:DRAM","1:16")+R("CAS# Latency (CL)","16.0 clocks")+R("RAS# to CAS# Delay (tRCD)","18 clocks")+R("RAS# Precharge (tRP)","18 clocks")+R("Cycle Time (tRAS)","36 clocks")+R("Command Rate (CR)","2T")+'</fieldset>',
+      "SPD":'<fieldset><legend>Memory Slot Selection</legend><div class="z-r2">'+R("Slot","Slot #2 (A2)")+R("Type","DDR4")+'</div>'+R("Module Size","8 GBytes")+R("Max Bandwidth","DDR4-2666 (1333 MHz)")+R("Module Manuf.","Kingston")+R("Part Number","KF432C16BB/8")+R("Ranks","Single")+'</fieldset><fieldset><legend>Timings Table</legend>'+R("JEDEC #","1333 MHz · 19-19-19-43 · 1.20 V")+R("XMP-3200","1600 MHz · 16-18-18-36 · 1.35 V")+'</fieldset>',
+      "Graphics":'<fieldset><legend>Display Device Selection</legend>'+R("GPU","NVIDIA GeForce RTX 3060")+'<div class="z-r2">'+R("GPU Code","GA106")+R("GPU Tech","8 nm")+'</div></fieldset><fieldset><legend>Memory</legend><div class="z-r2">'+R("Memory","12 GBytes GDDR6")+R("Bus Width","192 bits")+'</div></fieldset>',
+      "Bench":'<fieldset><legend>CPU Single Thread</legend>'+B("This Processor (Single)",701.4,1000,'')+B("Reference (i7-8700K)",530,1000,'ref')+'</fieldset><fieldset><legend>CPU Multi Thread</legend>'+B("This Processor (Multi)",4875.3,7000,'')+B("Reference (i7-8700K)",3600,7000,'ref')+'<div class="z-r2">'+R("Threads ","12")+R("Multi Thread Ratio","6.95")+'</div></fieldset><p style="margin:4px 0 0;color:#555">Natijalar taxminiy (namunaviy); CPU-Z versiyasi va sovutishga qarab farq qiladi.</p>',
+      "About":'<fieldset><legend>About</legend><p style="margin:4px 0">CPU-Z — CPUID kompaniyasining bepul dasturi. Tools menyusi: Save Report (.TXT), Save Report (.HTML), Clocks, Timers.</p><p style="margin:4px 0">Bu oyna — o‘quv nusxasi. Haqiqiy dastur: cpuid.com</p></fieldset>'
+    };
+    function R(l,v){return '<div class="z-r"><span class="z-l">'+l+'</span><span class="z-v" data-k="'+l+'" tabindex="0">'+v+'</span></div>';}
+    function B(l,v,mx,c){return '<div class="z-r"><span class="z-l">'+l+'</span><span class="z-bar"><i class="'+c+'" style="width:'+Math.round(v/mx*100)+'%"></i><span class="z-v" data-k="'+l+'" style="border:0;background:transparent;padding:0">'+v.toFixed(1)+'</span></span></div>';}
+    var tabs=w.querySelector('.z-tabs'), pane=w.querySelector('.z-pane'), help=w.querySelector('.z-help'), bs=[];
+    function show(k){
+      bs.forEach(function(b){b.className=(b.textContent===k?'on':'');});
+      pane.innerHTML=T[k];
+      pane.querySelectorAll('.z-v').forEach(function(v){
+        function h(){pane.querySelectorAll('.z-v.hl').forEach(function(x){x.classList.remove('hl');}); v.classList.add('hl'); var t=H[v.dataset.k]; help.textContent=v.dataset.k.trim()+': '+(t||'—');}
+        v.addEventListener('mouseenter',h); v.addEventListener('click',h); v.addEventListener('focus',h);
+      });
+    }
+    Object.keys(T).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=k;b.addEventListener('click',function(){show(k);});tabs.appendChild(b);bs.push(b);});
+    show("CPU");
+  })();
+  </script>
+
+  <h3>Simulyator 2: HWiNFO64 datchiklari</h3>
+  <p>HWiNFO har bir datchik uchun <b>Current</b> (joriy), <b>Minimum</b>, <b>Maximum</b> va <b>Average</b> (o‘rtacha) qiymatlarni yuritadi. Rejimni tanlang: «Bo‘sh turish», «Cinebench (hamma yadrolar)» yoki «Sovutgich nosoz» — va qiymatlar qanday o‘zgarishini kuzating. «Soatni tiklash» tugmasi haqiqiy dasturdagi kabi min/maks/o‘rtachani nolga qaytaradi.</p>
+  <div id="a02-hw" class="card" style="padding:0;overflow:hidden">
+    <style>
+      #a02-hw .h-tb{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#2B2B2B;color:#ddd;font:12px "Segoe UI",sans-serif}
+      #a02-hw .h-ctl{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:var(--surface-2)}
+      #a02-hw .h-ctl button{font:600 12px var(--f-mono);padding:4px 9px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);cursor:pointer}
+      #a02-hw .h-ctl button.on{background:rgba(var(--accent-rgb),.2);border-color:var(--accent);color:var(--accent)}
+      #a02-hw .h-wrap{max-height:340px;overflow:auto;background:#FFFFFF}
+      #a02-hw table{width:100%;border-collapse:collapse;font:12px "Segoe UI",Tahoma,sans-serif;color:#111}
+      #a02-hw th{position:sticky;top:0;background:#E9E9E9;color:#111;text-align:left;padding:3px 8px;border-bottom:1px solid #bbb;font-weight:600}
+      #a02-hw td{padding:2px 8px;border-bottom:1px solid #F0F0F0;white-space:nowrap;color:#111;background:#fff}
+      #a02-hw td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+      #a02-hw tr.grp td{background:#DCE8F5 !important;font-weight:600;color:#123}
+      #a02-hw td.warn{color:#C2410C;font-weight:700}
+      #a02-hw td.bad{color:#B91C1C;font-weight:700}
+      #a02-hw .h-st{padding:6px 10px;background:var(--surface-2);color:var(--text-2);font-family:var(--f-mono);font-size:.85rem}
+    </style>
+    <div class="h-tb">HWiNFO64 — Sensor Status</div>
+    <div class="h-ctl">
+      <button type="button" data-m="idle" class="on">Bo‘sh turish</button>
+      <button type="button" data-m="load">Cinebench (hamma yadrolar)</button>
+      <button type="button" data-m="hot">Sovutgich nosoz + yuklama</button>
+      <button type="button" class="h-rst">:ik-takror: Soatni tiklash</button>
+    </div>
+    <div class="h-wrap"><table><thead><tr><th>Sensor</th><th>Current</th><th>Minimum</th><th>Maximum</th><th>Average</th></tr></thead><tbody></tbody></table></div>
+    <div class="h-st" aria-live="polite"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a02-hw'); if(!w) return;
+    // [nom, birlik, guruh, {idle:[o'rtacha, tebranish], load:[..], hot:[..]}, kasr]
+    var S=[
+      ["CPU [#0]: Intel Core i5-12400F","", "g"],
+      ["Core Clocks (avg)","MHz","",{idle:[820,350],load:[3990,8],hot:[2590,450]},0],
+      ["Bus Clock","MHz","",{idle:[99.8,0.05],load:[99.8,0.05],hot:[99.8,0.05]},1],
+      ["Core Effective Clocks (avg)","MHz","",{idle:[95,60],load:[3985,10],hot:[2580,450]},0],
+      ["Total CPU Usage","%","",{idle:[3,2.5],load:[100,0],hot:[100,0]},1],
+      ["Core VIDs (avg)","V","",{idle:[0.74,0.03],load:[1.088,0.004],hot:[0.93,0.05]},3],
+      ["Core Max","°C","",{idle:[36,3],load:[74,2],hot:[100,0.4]},0],
+      ["CPU Package","°C","",{idle:[38,2],load:[72,1.5],hot:[99,0.8]},0],
+      ["CPU Package Power","W","",{idle:[9,3],load:[78,2],hot:[52,8]},1],
+      ["IA Cores Power","W","",{idle:[3.2,2],load:[70,2],hot:[45,8]},1],
+      ["Core Thermal Throttling","","",{idle:"No",load:"No",hot:"Yes"}],
+      ["Package/Ring Power Limit Exceeded","","",{idle:"No",load:"No",hot:"No"}],
+      ["Memory Timings","", "g"],
+      ["Memory Clock","MHz","",{idle:[1596,0],load:[1596,0],hot:[1596,0]},1],
+      ["Tcas / Trcd / Trp / Tras","T","",{idle:"16-18-18-36",load:"16-18-18-36",hot:"16-18-18-36"}],
+      ["GPU [#0]: NVIDIA GeForce RTX 3060","","g"],
+      ["GPU Temperature","°C","",{idle:[34,1],load:[38,1],hot:[37,1]},0],
+      ["GPU Power","W","",{idle:[14,2],load:[22,3],hot:[20,3]},1],
+      ["S.M.A.R.T.: Samsung SSD 980 1TB","","g"],
+      ["Drive Temperature","°C","",{idle:[37,0.5],load:[41,0.5],hot:[44,0.5]},0]
+    ];
+    var mode='idle', st={}, tb=w.querySelector('tbody'), out=w.querySelector('.h-st'), n=0;
+    function rst(){st={};n=0;}
+    function tick(){
+      n++; var thr=false, maxT=0;
+      tb.innerHTML='';
+      S.forEach(function(s,i){
+        var tr=document.createElement('tr');
+        if(s[2]==='g'){tr.className='grp';tr.innerHTML='<td colspan="5">'+s[0]+'</td>';tb.appendChild(tr);return;}
+        var p=s[3][mode], cur, cls='';
+        if(typeof p==='string'){ cur=p; if(!st[i]) st[i]={y:false,n:false};
+          if(p==='Yes'){st[i].y=true;cls='bad';thr=true;} else if(p==='No') st[i].n=true; else {st[i].n=true;}
+          var mn=(p!=='Yes'&&p!=='No')?p:(st[i].n?'No':'Yes'), mx=(p!=='Yes'&&p!=='No')?p:(st[i].y?'Yes':'No');
+          tr.innerHTML='<td>'+s[0]+'</td><td class="'+cls+'">'+cur+'</td><td>'+mn+'</td><td class="'+(mx==='Yes'?'bad':'')+'">'+mx+'</td><td></td>'; tb.appendChild(tr); return; }
+        var v=p[0]+(Math.random()*2-1)*p[1]; if(s[1]==='%') v=Math.max(0,Math.min(100,v)); if(v<0) v=0;
+        if(!st[i]) st[i]={mn:v,mx:v,sum:0,c:0};
+        st[i].mn=Math.min(st[i].mn,v); st[i].mx=Math.max(st[i].mx,v); st[i].sum+=v; st[i].c++;
+        if(s[1]==='°C'){ if(v>=95) cls='bad'; else if(v>=85) cls='warn'; if(i===6) maxT=st[i].mx; }
+        var d=s[4], f=function(x){return x.toFixed(d)+' '+s[1];};
+        tr.innerHTML='<td>'+s[0]+'</td><td class="'+cls+'">'+f(v)+'</td><td>'+f(st[i].mn)+'</td><td>'+f(st[i].mx)+'</td><td>'+f(st[i].sum/st[i].c)+'</td>';
+        tb.appendChild(tr);
+      });
+      out.textContent='Rejim: '+({idle:'bo‘sh turish',load:'Cinebench, 12 oqim',hot:'sovutgich nosoz'}[mode])+' · o‘lchovlar: '+n+' · Core Max (maks): '+Math.round(maxT)+' °C'+(thr?' · DIQQAT: thermal throttling — chastota pasaydi!':'');
+    }
+    w.querySelectorAll('.h-ctl button[data-m]').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.m;w.querySelectorAll('.h-ctl button[data-m]').forEach(function(x){x.className=(x===b?'on':'');});tick();});});
+    w.querySelector('.h-rst').addEventListener('click',function(){rst();tick();});
+    tick();
+    var iv=setInterval(function(){ if(!document.body.contains(w)){clearInterval(iv);return;} if(!document.hidden) tick(); },1000);
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Simulyatordan xulosa</span><p>«Cinebench» rejimida chastota ~3990 MHz da barqaror (barcha yadrolar turbo), harorat ~74 °C. «Sovutgich nosoz» rejimida harorat 100 °C (bu protsessor uchun TjMax) ga yetadi, <b>Core Thermal Throttling = Yes</b> va chastota 2,1–3,0 GHz ga tushadi — kompyuter sekinlashadi, garchi «yuklama 100%» bo‘lsa ham.</p></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="CPU-Z ni o‘qish"><script type="application/json">
+  [{"t":"Ko‘paytuvchi va chastota","task":"<p>CPU-Z da Multiplier «x 40.0», Bus Speed «99.75 MHz».</p>","predict":{"q":"Core Speed nechaga teng?","o":["3990 MHz","4000 MHz","4400 MHz","2500 MHz"],"a":0},"result":"40 × 99,75 = 3990 MHz","why":"Shina chastotasi aynan 100 MHz emas, 99,75 MHz — shuning uchun 3990,15."},
+   {"t":"Xotira chastotasi","task":"<p>Memory yorlig‘ida DRAM Frequency «1596.0 MHz».</p>","predict":{"q":"Bu qaysi xotira rejimi?","o":["DDR4-3200 (XMP yoqilgan)","DDR4-1600","DDR4-2666 (JEDEC)","DDR5-6400"],"a":0},"result":"≈ 3200 MT/s","why":"DDR — har taktda ikki marta uzatish: 1596 × 2 ≈ 3200 MT/s. Bu XMP-3200 profiliga mos."},
+   {"t":"Bo‘sh holatdagi PCIe","task":"<p>Mainboard → Graphic Interface: Link Speed «2.5 GT/s / max. 16.0 GT/s».</p>","predict":{"q":"Video karta noto‘g‘ri uyaga o‘rnatilganmi?","o":["Yo‘q, bo‘sh holatda energiya tejash uchun tezlik pasaygan","Ha, PCIe 1.0 uyasida","Ha, x1 uyada","Kabel nosoz"],"a":0},"result":"Normal holat","why":"GPU yuklama ostida 16 GT/s ga ko‘tariladi. Tekshirish uchun CPU-Z ochiq turganda o‘yin yoki GPU test ishga tushiring."}]
+  </script></div>
+
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="2">CPU-Z: CPU, Caches, Mainboard, Memory, SPD yorliqlari ekran rasmlari va asosiy parametrlar jadvali</li>
+    <li data-pts="2">Kod nomi → mikroarxitektura, Instructions → ISA kengaytmalari bo‘yicha izoh (2–3-ma’ruzalar bilan bog‘lab)</li>
+    <li data-pts="1">Chastota hisobi: Multiplier × Bus Speed; xotira: DRAM Frequency × 2</li>
+    <li data-pts="1">CPU-Z Bench natijalari (Single, Multi, Multi Thread Ratio) va Amdal qonuni bo‘yicha izoh</li>
+    <li data-pts="2">HWiNFO: bo‘sh holat va yuklama ostidagi harorat, quvvat, chastota (min/maks/o‘rtacha) jadvali, throttling bor-yo‘qligi</li>
+    <li data-pts="2">CPU-Z hisobot fayli (Save Report .TXT) va HWiNFO jurnal fayli (CSV) ilova qilingan</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">8 ta topshiriq: avval CPU-Z oynasini o‘qish, keyin ma’lumotlarni Python bilan qayta ishlash. <code>input()</code> taklif matnisiz.</p>
+
+  <div class="w-match" data-title="1. CPU-Z maydoni va ma’nosi"><script type="application/json">
+  [["Code Name: Alder Lake","Protsessor avlodi / kristall kod nomi"],["Instructions: AVX2, FMA3","Qo‘llanadigan SIMD kengaytmalari"],["Multiplier: x 40.0","Chastota = ko‘paytuvchi × shina chastotasi"],["Level 3: 18 MBytes","Barcha yadrolar uchun umumiy kesh"],["Channel #: 2 x 64-bit","Ikki kanal xotira rejimi"],["CAS# Latency: 16","Xotira kechikishi taktlarda"]]
+  </script></div>
+
+  <div class="w-quiz" data-title="2. CPU-Z simulyatoridan javob toping"><script type="application/json">
+  [{"q":"Protsessorning maksimal turbo chastotasi qancha (Multiplier qavsidan)?","o":["≈ 4,4 GHz","4,0 GHz","2,5 GHz","3,99 GHz"],"a":0,"e":"(4 - 44) → maksimal 44 × 100 MHz."},
+   {"q":"L1 kesh jami (ma’lumot + buyruq) bitta yadroda qancha?","o":["80 KB","48 KB","32 KB","1,25 MB"],"a":0,"e":"48 + 32 = 80 KB."},
+   {"q":"SPD da modul qaysi rejimda standart (XMP’siz) ishlaydi?","o":["DDR4-2666, 19-19-19-43","DDR4-3200, 16-18-18-36","DDR4-1600","DDR5-4800"],"a":0,"e":"JEDEC profili; XMP yoqilsa 3200."},
+   {"q":"Videoxotira shinasi kengligi qancha?","o":["192 bit","128 bit","64 bit","256 bit"],"a":0,"e":"Graphics yorlig‘i: Bus Width 192 bits."}]
+  </script></div>
+
+  <div class="w-py" data-title="3. Yadro chastotasi" data-desc="Bir qatorda ko‘paytuvchi va shina chastotasi (MHz) kiritiladi. «Chastota: 3990.00 MHz» va «Chastota: 3.99 GHz» qatorlarini chiqaring (2 xona)." data-stdin="40 99.75">
+  <script type="text/plain" class="kod">
+k, bus = map(float, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"40 99.75","out":"Chastota: 3990.00 MHz\nChastota: 3.99 GHz"},{"in":"44 100","out":"Chastota: 4400.00 MHz\nChastota: 4.40 GHz","nom":"turbo"},{"in":"8 99.8","out":"Chastota: 798.40 MHz\nChastota: 0.80 GHz","nom":"energiya tejash"},{"in":"51 100.02","out":"Chastota: 5101.02 MHz\nChastota: 5.10 GHz"}]</script>
+  <script type="text/plain" class="yechim">
+k, bus = map(float, input().split())
+f = k * bus
+print(f"Chastota: {f:.2f} MHz")
+print(f"Chastota: {f / 1000:.2f} GHz")
+  </script></div>
+
+  <div class="w-py" data-title="4. Kesh xotira hisobi" data-desc="Birinchi qatorda n, keyin n qatorda «nom nusxalar hajm birlik» (masalan, «L2 6 1.25 MB»). Har bir daraja uchun jami hajmni KB da butun son qilib chiqaring («L2: 7680 KB»), oxirida «Jami: X.XX MB» (1 MB = 1024 KB)." data-stdin="4\nL1D 6 48 KB\nL1I 6 32 KB\nL2 6 1.25 MB\nL3 1 18 MB">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nL1D 6 48 KB\nL1I 6 32 KB\nL2 6 1.25 MB\nL3 1 18 MB","out":"L1D: 288 KB\nL1I: 192 KB\nL2: 7680 KB\nL3: 18432 KB\nJami: 25.97 MB","nom":"i5-12400F"},{"in":"4\nL1D 8 32 KB\nL1I 8 32 KB\nL2 8 1 MB\nL3 1 32 MB","out":"L1D: 256 KB\nL1I: 256 KB\nL2: 8192 KB\nL3: 32768 KB\nJami: 40.50 MB","nom":"Ryzen 7 7700X"},{"in":"2\nL2 4 2 MB\nL3 1 4 MB","out":"L2: 8192 KB\nL3: 4096 KB\nJami: 12.00 MB"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+jami = 0
+for _ in range(n):
+    nom, son, hajm, birlik = input().split()
+    kb = int(son) * float(hajm) * (1024 if birlik == "MB" else 1)
+    jami += kb
+    print(f"{nom}: {int(kb)} KB")
+print(f"Jami: {jami / 1024:.2f} MB")
+  </script></div>
+
+  <div class="w-py" data-title="5. CPUID imzosini dekodlash" data-desc="CPUID (EAX, 1-leaf) imzosi o‘n oltilik ko‘rinishda kiritiladi, masalan 0x90675. Bitlar: 3–0 stepping, 7–4 model, 11–8 family, 19–16 ext. model, 27–20 ext. family. Ko‘rsatiladigan oila: family = 0xF bo‘lsa family + ext.family; ko‘rsatiladigan model: family 6 yoki 0xF bo‘lsa (ext.model &lt;&lt; 4) + model. Chiqish: «Family: 0x6 (6)», «Model: 0x97 (151)», «Stepping: 5»." data-stdin="0x90675">
+  <script type="text/plain" class="kod">
+eax = int(input(), 16)
+stepping = eax & 0xF
+# qolganini siljitish (>>) va niqob (&) bilan ajrating
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0x90675","out":"Family: 0x6 (6)\nModel: 0x97 (151)\nStepping: 5","nom":"i5-12400F (Alder Lake)"},{"in":"0xB0671","out":"Family: 0x6 (6)\nModel: 0xB7 (183)\nStepping: 1","nom":"Raptor Lake"},{"in":"0xA60F12","out":"Family: 0x19 (25)\nModel: 0x61 (97)\nStepping: 2","nom":"AMD Zen 4"},{"in":"0x506E3","out":"Family: 0x6 (6)\nModel: 0x5E (94)\nStepping: 3","nom":"Skylake"}]</script>
+  <script type="text/plain" class="yechim">
+eax = int(input(), 16)
+stepping = eax & 0xF
+model = (eax >> 4) & 0xF
+family = (eax >> 8) & 0xF
+ext_model = (eax >> 16) & 0xF
+ext_family = (eax >> 20) & 0xFF
+fam = family + ext_family if family == 0xF else family
+mod = (ext_model << 4) + model if family in (6, 0xF) else model
+print(f"Family: 0x{fam:X} ({fam})")
+print(f"Model: 0x{mod:X} ({mod})")
+print(f"Stepping: {stepping}")
+  </script></div>
+
+  <div class="w-py" data-title="6. Xotira o‘tkazish qobiliyati" data-desc="Birinchi qatorda CPU-Z dagi DRAM Frequency (MHz, butun son), ikkinchi qatorda Channel # (masalan, «2 x 64-bit» yoki DDR5 uchun «4 x 32-bit»). Chiqaring: «Effektiv: 3200 MT/s» (chastota × 2) va «O‘tkazish qobiliyati: 51.20 GB/s» (MT/s × jami bayt kengligi / 1000)." data-stdin="1600\n2 x 64-bit">
+  <script type="text/plain" class="kod">
+f = int(input())
+kanal = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1600\n2 x 64-bit","out":"Effektiv: 3200 MT/s\nO‘tkazish qobiliyati: 51.20 GB/s","nom":"DDR4-3200 ikki kanal"},{"in":"2400\n4 x 32-bit","out":"Effektiv: 4800 MT/s\nO‘tkazish qobiliyati: 76.80 GB/s","nom":"DDR5-4800"},{"in":"1333\n1 x 64-bit","out":"Effektiv: 2666 MT/s\nO‘tkazish qobiliyati: 21.33 GB/s","nom":"bir kanal"},{"in":"3000\n4 x 32-bit","out":"Effektiv: 6000 MT/s\nO‘tkazish qobiliyati: 96.00 GB/s","nom":"DDR5-6000"}]</script>
+  <script type="text/plain" class="yechim">
+f = int(input())
+kanal = input()
+n, _, bit = kanal.split()
+bitlar = int(n) * int(bit.split("-")[0])
+mts = f * 2
+gbs = mts * (bitlar // 8) / 1000
+print(f"Effektiv: {mts} MT/s")
+print(f"O‘tkazish qobiliyati: {gbs:.2f} GB/s")
+  </script></div>
+
+  <div class="w-py" data-title="7. Haqiqiy kechikish (ns)" data-desc="Bir qatorda CL va effektiv tezlik (MT/s) kiritiladi. Haqiqiy CAS kechikishi: CL × 2000 / MT/s nanosekund. «Kechikish: 10.00 ns» ko‘rinishida chiqaring. Bu hisob DDR5-6000 CL30 nima uchun DDR4-3200 CL16 dan «sekin» emasligini ko‘rsatadi." data-stdin="16 3200">
+  <script type="text/plain" class="kod">
+cl, mts = map(int, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"16 3200","out":"Kechikish: 10.00 ns"},{"in":"30 6000","out":"Kechikish: 10.00 ns","nom":"DDR5-6000 CL30"},{"in":"40 4800","out":"Kechikish: 16.67 ns","nom":"DDR5-4800 JEDEC"},{"in":"22 3600","out":"Kechikish: 12.22 ns"}]</script>
+  <script type="text/plain" class="yechim">
+cl, mts = map(int, input().split())
+print(f"Kechikish: {cl * 2000 / mts:.2f} ns")
+  </script></div>
+
+  <div class="w-py" data-title="8. HWiNFO jurnalini tahlil qilish" data-desc="HWiNFO CSV jurnalidan qatorlar: birinchi qatorda n, keyin n qatorda «vaqt,harorat,quvvat,chastota» (masalan, «12:00:01,72,78.5,3990»). Chiqaring: «Maks harorat: 74 C», «O‘rtacha quvvat: 77.9 W» (1 xona), «Min chastota: 3990 MHz», «Throttling: ha» (maks harorat ≥ 100 bo‘lsa) yoki «Throttling: yo‘q»." data-stdin="4\n12:00:01,71,77.8,3990\n12:00:02,73,78.4,3990\n12:00:03,74,77.6,3989\n12:00:04,72,77.9,3990">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n12:00:01,71,77.8,3990\n12:00:02,73,78.4,3990\n12:00:03,74,77.6,3989\n12:00:04,72,77.9,3990","out":"Maks harorat: 74 C\nO‘rtacha quvvat: 77.9 W\nMin chastota: 3989 MHz\nThrottling: yo‘q","nom":"normal yuklama"},{"in":"5\n14:10:00,92,75.0,3990\n14:10:01,98,70.2,3600\n14:10:02,100,55.4,2800\n14:10:03,100,49.9,2400\n14:10:04,99,51.0,2600","out":"Maks harorat: 100 C\nO‘rtacha quvvat: 60.3 W\nMin chastota: 2400 MHz\nThrottling: ha","nom":"qizib ketish"},{"in":"1\n09:00:00,35,8.5,800","out":"Maks harorat: 35 C\nO‘rtacha quvvat: 8.5 W\nMin chastota: 800 MHz\nThrottling: yo‘q","nom":"bo‘sh holat"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+harorat, quvvat, chastota = [], [], []
+for _ in range(n):
+    vaqt, t, p, f = input().split(",")
+    harorat.append(int(t))
+    quvvat.append(float(p))
+    chastota.append(int(f))
+print(f"Maks harorat: {max(harorat)} C")
+print(f"O‘rtacha quvvat: {sum(quvvat) / n:.1f} W")
+print(f"Min chastota: {min(chastota)} MHz")
+print("Throttling: ha" if max(harorat) >= 100 else "Throttling: yo‘q")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Bo‘sh holatdagi Core Speed’ni (800 MHz) protsessor chastotasi deb yozish</td><td>«Protsessor sekin» degan noto‘g‘ri xulosa</td><td>Energiya tejash rejimi; yuklama ostida o‘lchang</td></tr>
+    <tr><td>DRAM Frequency 1600 MHz ni «DDR4-1600» deb o‘qish</td><td>Xotira tezligi ikki baravar kam baholanadi</td><td>DDR: × 2 → 3200 MT/s</td></tr>
+    <tr><td>Faqat CL ni solishtirish (CL16 va CL30)</td><td>DDR5 «sekinroq» deb noto‘g‘ri xulosa</td><td>Nanosekundda solishtiring: CL × 2000 / MT/s</td></tr>
+    <tr><td>Max TDP ni maksimal iste’mol deb hisoblash</td><td>Quvvat bloki va sovutish yetarli emas bo‘lib qolishi mumkin</td><td>Turbo quvvat (PL2) ham hisobga olinadi</td></tr>
+    <tr><td>HWiNFO’da faqat «Current» ga qarash</td><td>Qisqa cho‘qqilar va throttling o‘tkazib yuboriladi</td><td>Maximum va Average ustunlari, jurnal (CSV)</td></tr>
+    <tr><td>Link Speed 2.5 GT/s ni nosozlik deb hisoblash</td><td>Keraksiz qayta yig‘ish</td><td>Yuklama ostida qayta tekshiring</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: qaysi protsessor qaysi ishga?</h3>
+    <p>Studiya ikki protsessordan birini tanlamoqda. Ikki qator kiritiladi, har birida nuqta-vergul bilan: <code>nom;yadro;oqim;TDP_W;bench_single;bench_multi</code> (CPU-Z Bench natijalari). Chiqaring:</p>
+    <pre class="code">Video montaj: &lt;multi natijasi yuqori protsessor&gt;
+O‘yin: &lt;single natijasi yuqori protsessor&gt;
+Tejamkorlik: &lt;multi/TDP yuqori protsessor&gt; (75.0 ball/W)
+Parallel samaradorlik: &lt;1-nom&gt; 58%, &lt;2-nom&gt; 61%</pre>
+    <p>Parallel samaradorlik = multi / (single × oqim) × 100, butun songa yaxlitlang (<code>round</code>). Tenglik holatlari testlarda yo‘q. <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Protsessor tanlash" data-stdin="i5-12400F;6;12;65;701;4875\nRyzen 7 7700;8;16;65;760;7300" data-rows="16">
+    <script type="text/plain" class="kod">
+a = input().split(";")
+b = input().split(";")
+# davom ettiring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"i5-12400F;6;12;65;701;4875\nRyzen 7 7700;8;16;65;760;7300","out":"Video montaj: Ryzen 7 7700\nO‘yin: Ryzen 7 7700\nTejamkorlik: Ryzen 7 7700 (112.3 ball/W)\nParallel samaradorlik: i5-12400F 58%, Ryzen 7 7700 60%"},{"in":"i9-13900K;24;32;125;890;16200\nRyzen 7 7800X3D;8;16;120;690;6950","out":"Video montaj: i9-13900K\nO‘yin: i9-13900K\nTejamkorlik: i9-13900K (129.6 ball/W)\nParallel samaradorlik: i9-13900K 57%, Ryzen 7 7800X3D 63%"},{"in":"Core i3-12100F;4;8;58;680;3100\nRyzen 5 5600;6;12;65;640;4600","out":"Video montaj: Ryzen 5 5600\nO‘yin: Core i3-12100F\nTejamkorlik: Ryzen 5 5600 (70.8 ball/W)\nParallel samaradorlik: Core i3-12100F 57%, Ryzen 5 5600 60%"}]</script>
+    <script type="text/plain" class="yechim">
+def oqi(s):
+    q = s.split(";")
+    return {"nom": q[0], "oqim": int(q[2]), "tdp": int(q[3]), "s": int(q[4]), "m": int(q[5])}
+a = oqi(input())
+b = oqi(input())
+print("Video montaj:", (a if a["m"] > b["m"] else b)["nom"])
+print("O‘yin:", (a if a["s"] > b["s"] else b)["nom"])
+ea, eb = a["m"] / a["tdp"], b["m"] / b["tdp"]
+t = a if ea > eb else b
+print(f"Tejamkorlik: {t['nom']} ({max(ea, eb):.1f} ball/W)")
+pa = round(a["m"] / (a["s"] * a["oqim"]) * 100)
+pb = round(b["m"] / (b["s"] * b["oqim"]) * 100)
+print(f"Parallel samaradorlik: {a['nom']} {pa}%, {b['nom']} {pb}%")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"CPU-Z da «Code Name» maydoni nimaga eng yaqin tushuncha?","o":["Mikroarxitektura avlodi","Buyruqlar tizimi","Soket turi","BIOS versiyasi"],"a":0,"e":"Alder Lake, Raptor Lake, Raphael — mahsulot/kristall oilalari, ular aniq mikroarxitekturaga asoslangan."},
+   {"q":"Multiplier 45, Bus Speed 100 MHz. Core Speed?","o":["4500 MHz","145 MHz","450 MHz","4,5 MHz"],"a":0,"e":"45 × 100 = 4500 MHz."},
+   {"q":"DDR4-3200 CL16 ning haqiqiy kechikishi qancha?","o":["10 ns","16 ns","5 ns","20 ns"],"a":0,"e":"16 × 2000 / 3200 = 10 ns."},
+   {"q":"HWiNFO’da «Core Thermal Throttling: Yes» nimani bildiradi?","o":["Yadro qizib ketgani sababli chastotasini pasaytirgan","Protsessor overklok qilingan","Datchik nosoz","Ventilyator tez aylanmoqda"],"a":0,"e":"Sovutishni tekshirish kerak."},
+   {"q":"CPUID imzosi 0x90675 da stepping qaysi bitlarda?","o":["3–0 bitlar (5)","7–4 bitlar (7)","11–8 bitlar (6)","19–16 bitlar (9)"],"a":0,"e":"Eng kichik 4 bit — stepping."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>CPU-Z ning asosiy yorliqlari va ularning vazifasi qanday?</summary><p>CPU — protsessor; Caches — kesh darajalari; Mainboard — ona plata, chipset, BIOS, PCIe; Memory — joriy xotira rejimi va tayminglar; SPD — har bir modul ma’lumotlari va profillari; Graphics — video karta; Bench — unumdorlik testi.</p></details>
+    <details class="qa"><summary>Protsessor chastotasi qanday hosil bo‘ladi?</summary><p>Yadro chastotasi = ko‘paytuvchi × bazaviy shina chastotasi (BCLK ≈ 100 MHz). Ko‘paytuvchi yuklama va harorat/quvvatga qarab dinamik o‘zgaradi.</p></details>
+    <details class="qa"><summary>Instructions maydonidagi AVX2, AES, VT-x nimani bildiradi?</summary><p>AVX2 — 256 bitli SIMD; AES — apparat shifrlash buyruqlari; VT-x — apparat virtualizatsiyasi; EM64T — 64 bitli x86-64 rejimi.</p></details>
+    <details class="qa"><summary>CPUID imzosidan Family, Model, Stepping qanday ajratiladi?</summary><p>Bit maydonlari bo‘yicha: 3–0 stepping, 7–4 model, 11–8 family, 19–16 ext. model, 27–20 ext. family; ko‘rsatiladigan model = (ext. model &lt;&lt; 4) + model (family 6 yoki 0xF da).</p></details>
+    <details class="qa"><summary>Xotira o‘tkazish qobiliyati qanday hisoblanadi?</summary><p>Effektiv tezlik (MT/s) × shina kengligi baytda. DDR4-3200, ikki kanal (128 bit = 16 bayt): 3200 × 16 = 51 200 MB/s ≈ 51,2 GB/s.</p></details>
+    <details class="qa"><summary>XMP profili nima va u qayerda yoqiladi?</summary><p>Xotira modulining tezlashtirilgan, ishlab chiqaruvchi kafolatlagan rejimi (chastota, tayminglar, kuchlanish). BIOS/UEFI da yoqiladi; aks holda modul JEDEC standart rejimida ishlaydi.</p></details>
+    <details class="qa"><summary>HWiNFO’da qaysi ko‘rsatkichlar protsessor sog‘lig‘ini baholashga yordam beradi?</summary><p>Yadro va paket harorati, paket quvvati, effektiv chastota, Thermal Throttling va Power Limit Exceeded bayroqlari, ularning min/maks/o‘rtacha qiymatlari.</p></details>
+    <details class="qa"><summary>Multi Thread Ratio nimani ko‘rsatadi va u nima uchun oqimlar sonidan kichik?</summary><p>Ko‘p oqimli natijaning bitta oqimga nisbati — parallel tezlanish. Umumiy resurslar (kesh, xotira, quvvat chegarasi) va SMT oqimlari to‘liq yadro emasligi sababli oqimlar sonidan kichik bo‘ladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Intel va AMD zamonaviy protsessorlarining arxitektura xususiyatlari»</b> (2 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi ikki protsessor uchun CPU-Z «CPU» va «Caches» yorliqlariga mos jadval tuzing (ishlab chiqaruvchi saytlaridan va CPU-Z validator bazasidan foydalaning).</li>
+    <li>Mikroarxitektura farqlarini yozing: yadro turlari (P/E yoki bir xil), kesh tuzilishi, qo‘llanadigan kengaytmalar (AVX-512 bor-yo‘qligi), xotira turi (DDR4/DDR5), PCIe avlodi.</li>
+    <li>O‘z kompyuteringiz protsessorini ushbu ikki model bilan solishtiring (CPU-Z Bench natijalari bilan).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Intel Core i5-12400F va AMD Ryzen 5 5600X","Intel Core i5-13600K va AMD Ryzen 5 7600X","Intel Core i7-12700K va AMD Ryzen 7 5800X3D","Intel Core i3-12100F va AMD Ryzen 3 4100","Intel Core i7-14700K va AMD Ryzen 7 7800X3D","Intel Core i9-13900K va AMD Ryzen 9 7950X","Intel Core Ultra 7 155H va AMD Ryzen 7 8845HS (noutbuk)","Intel Core i5-1235U va AMD Ryzen 5 7530U (noutbuk)","Intel Core i5-10400 va Intel Core i5-12400 (avlodlar farqi)","AMD Ryzen 5 3600 va AMD Ryzen 5 7600 (Zen 2 va Zen 4)","Intel Xeon (tanlangan model) va AMD EPYC (tanlangan model) — server","Intel Core i7-8700K va Intel Core i7-13700K (5 avlod farqi)"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Taqqoslash jadvali to‘liq va manbalar ko‘rsatilgan</td><td>2</td></tr>
+    <tr><td>Mikroarxitektura va ISA kengaytmalari farqi to‘g‘ri tahlil qilingan</td><td>1</td></tr>
+    <tr><td>O‘z kompyuteringiz CPU-Z/HWiNFO natijalari bilan solishtirilgan</td><td>1</td></tr>
+    <tr><td>Xulosa: qaysi vazifa uchun qaysi protsessor va nima uchun</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>CPU-Z</b>Kod nomi, texnologiya, CPUID, buyruqlar, chastota, kesh, plata, xotira, SPD — bir oynada.</div>
+    <div><b>Chastota</b>Core Speed = Multiplier × Bus Speed; bo‘sh holatda pasayadi — bu normal.</div>
+    <div><b>CPUID</b>Stepping, model, family — imzoning bit maydonlari; siljitish va niqob bilan ajratiladi.</div>
+    <div><b>Xotira</b>DRAM Frequency × 2 = MT/s; o‘tkazish = MT/s × bayt kengligi; kechikish = CL × 2000 / MT/s.</div>
+    <div><b>HWiNFO</b>Current, Min, Max, Average; jurnal CSV; throttling bayroqlari.</div>
+    <div><b>Throttling</b>Harorat TjMax ga yetsa, chastota tushadi — sovutishni tekshiring.</div>
+    <div><b>Xavfsizlik</b>Dasturlarni faqat rasmiy saytlardan, portable versiyada.</div>
+  </div>
+</section>

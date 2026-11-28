@@ -1,0 +1,512 @@
+<!--meta
+{
+  "lead": "«Mening SSD’im 7000 MB/s!» — bu raqam qayerdan olingan va u har doim shundaymi? Bugun disklar tezligini o‘lchashning ikki mashhur vositasi — <b>CrystalDiskMark</b> va <b>HD Tune</b> bilan ishlaymiz. Ularning interaktiv replikalarida HDD, SATA SSD va NVMe disklarni sinaymiz, SEQ va RND testlari nimani o‘lchashini, IOPS va kechikishni, SLC keshning «jarligi»ni tushunamiz va natijalarni Python’da tahlil qilamiz.",
+  "goals": [
+    "CrystalDiskMark testlarini (SEQ1M Q8T1, SEQ1M Q1T1, RND4K Q32T1, RND4K Q1T1) va ularning ma’nosini tushuntira olasiz",
+    "HD Tune grafigidan minimal, maksimal, o‘rtacha tezlik va murojaat vaqtini o‘qiy olasiz",
+    "NVMe va SATA SSD (hamda HDD) natijalarini taqqoslab, farq qayerda katta va qayerda kichik ekanini asoslay olasiz",
+    "MB/s, IOPS va kechikishni bir-biriga o‘tkaza olasiz",
+    "interfeys cheklovi, SLC kesh tugashi va qizib ketishni natijalardan aniqlay olasiz",
+    "o‘z kompyuteringizda disk benchmarkini to‘g‘ri o‘tkazib, hisobot tayyorlay olasiz"
+  ],
+  "z": "Tezlik — faqat bitta raqam emas",
+  "pyto": "CrystalDiskMark natijasida eng muhim qator ko‘pincha eng pastdagisi — <b>RND4K Q1T1</b>. Aynan u Windows yuklanishi va dasturlar ochilishiga eng yaqin. Reklamadagi katta raqamlar esa eng yuqori qatordan (SEQ1M Q8T1) olinadi :ik-qidiruv:"
+}
+-->
+<div class="hook"><b class="q">Nega NVMe disk ketma-ket o‘qishda SATA’dan 13 marta tez, lekin Windows atigi «biroz» tezroq yuklanadi?</b><p>Chunki «tezlik» bitta emas. Katta video faylni o‘qish — keng magistralda yuk mashinasi haydashga o‘xshaydi: yo‘l qancha keng bo‘lsa, shuncha tez. Windows yuklanishi esa minglab kichik fayllar — shahar ichida taksi chaqirishga o‘xshaydi: bu yerda yo‘l kengligi emas, har bir chaqiruvga javob vaqti (kechikish) muhim. Bugun ikkalasini ham o‘lchaymiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"SEQ1M","d":"Ketma-ket (sequential) o‘qish/yozish, blok o‘lchami 1 MiB. Katta fayllar bilan ishlashni modellashtiradi."},
+   {"t":"RND4K","d":"Tasodifiy (random) o‘qish/yozish, blok 4 KiB. OT, dasturlar, ma’lumotlar bazasi yuklamasini modellashtiradi."},
+   {"t":"Q (Queue depth)","d":"Navbat chuqurligi — bir vaqtda diskka yuborilgan so‘rovlar soni. Q1 — navbatsiz, bitta-bitta; Q32 — 32 ta parallel."},
+   {"t":"T (Threads)","d":"Testni bajaruvchi oqimlar soni. Q8T1 — bitta oqim 8 ta so‘rovni navbatda ushlab turadi."},
+   {"t":"IOPS","d":"Sekundiga bajarilgan kiritish-chiqarish amallari: IOPS = MB/s × 10⁶ / blok_bayt."},
+   {"t":"Access time","d":"HD Tune’dagi murojaat vaqti — bitta tasodifiy o‘qishgacha o‘rtacha kutish. HDD: 10–15 ms, SSD: 0,05–0,1 ms."},
+   {"t":"SLC kesh","d":"TLC/QLC SSD’ning bir qismi tez SLC rejimida yoziladi. Kesh to‘lsa, yozish tezligi keskin tushadi."},
+   {"t":"Thermal throttling","d":"Kontroller qizib ketganda o‘zini himoyalash uchun tezlikni pasaytirishi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">11.1-jadval. CrystalDiskMark 8 (Default profil) testlari</div>
+  <table><thead><tr><th>Test</th><th>Blok</th><th>Navbat × oqim</th><th>Nimani ko‘rsatadi</th><th>Hayotda</th></tr></thead><tbody>
+    <tr><td>SEQ1M Q8T1</td><td>1 MiB</td><td>8 × 1</td><td>maksimal ketma-ket tezlik — interfeys va kontroller chegarasi</td><td>4K video, arxiv, o‘yin o‘rnatish</td></tr>
+    <tr><td>SEQ1M Q1T1</td><td>1 MiB</td><td>1 × 1</td><td>oddiy fayl nusxalash</td><td>Explorer’da fayl ko‘chirish</td></tr>
+    <tr><td>RND4K Q32T1</td><td>4 KiB</td><td>32 × 1</td><td>yuqori parallellikdagi IOPS</td><td>server, ma’lumotlar bazasi</td></tr>
+    <tr><td>RND4K Q1T1</td><td>4 KiB</td><td>1 × 1</td><td>sof kechikish — eng «halol» test</td><td>OT yuklanishi, dastur ochish</td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">o‘tkazish formulalari (CrystalDiskMark: 1 MB = 10⁶ bayt)</span>IOPS       = MB_s * 1_000_000 / blok        <span class="tc"># RND4K: blok = 4096, SEQ1M: blok = 1048576</span>
+kechikish  = Q * T / IOPS * 1_000_000      <span class="tc"># mikrosekund (Little qonuni)</span>
+interfeys  = SATA III ≈ 600 MB/s · PCIe 3.0 x4 ≈ 3940 · PCIe 4.0 x4 ≈ 7880 · PCIe 5.0 x4 ≈ 15750</pre>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"SATA SSD SEQ1M Q8T1 da 600 MB/s dan oshmaydi.","a":true,"e":"SATA III interfeysi shifti ≈ 600 MB/s; amalda ≈ 550–560."},
+   {"s":"RND4K Q1T1 da NVMe SATA SSD dan 10 barobar tez.","a":false,"e":"Odatda 1,5–2 barobar — NAND kechikishi asosiy cheklov."},
+   {"s":"HDD da tasodifiy 4K o‘qish 1 MB/s atrofida bo‘lishi normal.","a":true,"e":"Har murojaatda kallakni ko‘chirish va diskning aylanishini kutish kerak — ≈ 10 ms."},
+   {"s":"CrystalDiskMark o‘qish testi diskdagi ma’lumotlarni o‘chiradi.","a":false,"e":"CDM vaqtinchalik test faylini yaratib, keyin o‘chiradi — ma’lumotlarga tegmaydi. HD Tune Pro’ning yozish testi esa bo‘limsiz diskni talab qiladi!"}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Tayyorgarlik">
+  <h2>Ish maqsadi, dasturlar va bajarish tartibi</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p>NVMe va SATA SSD (imkon bo‘lsa HDD ham) tezligini standart benchmarklar bilan o‘lchash, ketma-ket va tasodifiy murojaat ko‘rsatkichlarini taqqoslash, natijalarni interfeys imkoniyatlari bilan bog‘lab tahlil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Dasturlar</h4><ul><li><b>CrystalDiskInfo</b> — disk holati, interfeys, harorat</li><li><b>CrystalDiskMark 8</b> — asosiy benchmark</li><li><b>HD Tune</b> (bepul 2.55 — faqat o‘qish testi; Pro — kengaytirilgan)</li><li><b>Task Manager → Performance → Disk</b></li></ul></div>
+  </div>
+  <h3>O‘z kompyuteringizda bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Diskni tanib oling</div><p>CrystalDiskInfo: model, <b>Interface</b> (Serial ATA yoki NVM Express), <b>Transfer Mode</b> (SATA/600 yoki PCIe 4.0 x4), harorat va «Health Status». Task Manager → Performance → Disk: «Type» (SSD/HDD).</p></li>
+    <li><div class="st-title">Sharoitni tayyorlang</div><p>Barcha dasturlarni yoping, noutbukni zaryadga ulang, diskda kamida 5 GB bo‘sh joy bo‘lsin. Disk 90% dan ko‘p to‘lgan bo‘lsa, natija past chiqishi mumkin — buni hisobotda qayd eting.</p></li>
+    <li><div class="st-title">CrystalDiskMark</div><p>Yuqori satrda: takrorlar soni <b>5</b>, test hajmi <b>1GiB</b>, disk harfi, birlik <b>MB/s</b>. <b>All</b> tugmasini bosing va 2–5 daqiqa kuting. Natijani <b>File → Save (Text)</b> yoki ekran rasmi sifatida saqlang. Keyin birlikni IOPS va μs ga o‘zgartirib, yana ekran rasmini oling (qayta test shart emas).</p></li>
+    <li><div class="st-title">Ikkinchi disk</div><p>Kompyuterda ham SATA, ham NVMe disk bo‘lsa — ikkalasini sinang. Bitta disk bo‘lsa, laboratoriya kompyuteri yoki kursdosh natijasidan foydalaning (manbasini ko‘rsating).</p></li>
+    <li><div class="st-title">HD Tune</div><p><b>Benchmark</b> yorlig‘i → disk tanlang → <b>Read</b> → <b>Start</b>. Grafik va o‘ngdagi Minimum, Maximum, Average, Access Time, Burst Rate, CPU Usage qiymatlarini yozib oling.</p></li>
+    <li><div class="st-title">Harorat va barqarorlik</div><p>Test paytida CrystalDiskInfo’da haroratni kuzating. NVMe 70–80 °C dan oshsa va tezlik pasaysa — thermal throttling. Uzoq yozish (masalan, 30–50 GB papkani nusxalash) paytida Task Manager grafigida SLC kesh tugashini kuzating.</p></li>
+  </ol>
+  <div class="callout bad"><span class="ct">Ma’lumot xavfsizligi</span><p>HD Tune Pro’ning <b>Write</b> testi diskdagi barcha ma’lumotlarni yo‘q qiladi va faqat bo‘limlari (partition) bo‘lmagan diskda ishlaydi. Shaxsiy yoki tizim diskida <b>hech qachon</b> bajarmang. Bu ishda yozish tezligini CrystalDiskMark (xavfsiz test fayli) bilan o‘lchaymiz.</p></div>
+</section>
+
+<section class="sec" data-toc="NVMe va SATA" data-sub="11-amaliy">
+  <h2>NVMe va SATA SSD tezligini taqqoslash. (CrystalDiskMark, HD Tune dasturlari misolida)</h2>
+  <p class="lead-p">Uchta namunaviy topshiriq: (1) CrystalDiskMark replikasida turli disklarni sinash, (2) HD Tune grafiklarini o‘qish, (3) natijalarni hisob-kitob bilan tahlil qilish.</p>
+
+  <h3>Namunaviy topshiriq 1. CrystalDiskMark (o‘quv replikasi)</h3>
+  <p>Diskni tanlang va <b>All</b> ni bosing (yoki chapdagi tugmalar bilan alohida test). Birlikni MB/s, IOPS va μs orasida almashtiring. Natijalar — tipik disklar uchun realistik <b>namuna ma’lumotlari</b> (aniq model natijasi emas).</p>
+  <div class="card" id="a11-cdm">
+    <style>
+      #a11-cdm .cd-win{max-width:560px;border:1px solid #7a8899;border-radius:6px;background:#f4f4f4;color:#111;font:13px Segoe UI,Tahoma,sans-serif;overflow:hidden}
+      #a11-cdm .cd-tb{background:#fff;border-bottom:1px solid #ccc;padding:4px 10px;font-size:12px;display:flex;justify-content:space-between}
+      #a11-cdm .cd-menu{padding:2px 10px;font-size:12px;color:#333;border-bottom:1px solid #ddd}
+      #a11-cdm .cd-body{padding:8px}
+      #a11-cdm .cd-top{display:grid;grid-template-columns:86px 1fr;gap:6px;align-items:center;margin-bottom:6px}
+      #a11-cdm .cd-sels{display:flex;gap:4px;flex-wrap:wrap}
+      #a11-cdm select{font:12px Segoe UI,Tahoma,sans-serif;padding:2px;border:1px solid #999;background:#fff;color:#111}
+      #a11-cdm .cd-btn{height:46px;border:1px solid #2e7d32;border-radius:4px;background:linear-gradient(#5fbf5f,#2e8b2e);color:#fff;font:700 15px Segoe UI,Tahoma,sans-serif;cursor:pointer;width:86px}
+      #a11-cdm .cd-btn:disabled{opacity:.6;cursor:wait}
+      #a11-cdm .cd-head{display:grid;grid-template-columns:86px 1fr 1fr;gap:6px;font-weight:700;text-align:center;font-size:12px;color:#333}
+      #a11-cdm .cd-row{display:grid;grid-template-columns:86px 1fr 1fr;gap:6px;margin-top:6px}
+      #a11-cdm .cd-row .cd-btn{font-size:12px;line-height:1.15;height:52px}
+      #a11-cdm .cd-v{height:52px;border:1px solid #9aa6b2;background:#fff;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;font:700 26px Segoe UI,Tahoma,sans-serif;color:#111;font-variant-numeric:tabular-nums}
+      #a11-cdm .cd-v.run{background:#fff4c2}
+      #a11-cdm .cd-cm{margin-top:6px;border:1px solid #9aa6b2;background:#fff;padding:4px 8px;font-size:12px;color:#444}
+      #a11-cdm .cd-an{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--surface-2);font-size:.95rem}
+      @media (max-width:520px){#a11-cdm .cd-v{font-size:18px}}
+    </style>
+    <h4 style="margin-top:0">:ik-tez: CrystalDiskMark 8 (o‘quv replikasi)</h4>
+    <div class="cd-win">
+      <div class="cd-tb"><span>CrystalDiskMark 8 [replika]</span><span>–&nbsp;&nbsp;✕</span></div>
+      <div class="cd-menu">File &nbsp; Settings &nbsp; Profile &nbsp; Theme &nbsp; Help &nbsp; Language</div>
+      <div class="cd-body">
+        <div class="cd-top"><button class="cd-btn cd-all" type="button">All</button>
+          <div class="cd-sels"><select aria-label="Takrorlar"><option>5</option><option>3</option><option>1</option></select><select aria-label="Hajm"><option>1GiB</option><option>512MiB</option><option>4GiB</option></select>
+            <select class="cd-drv" aria-label="Disk"><option value="0">D: HDD 7200 rpm 1 TB (SATA)</option><option value="1">E: SATA SSD 500 GB</option><option value="2">C: NVMe Gen 3 x4 1 TB</option><option value="3" selected>F: NVMe Gen 4 x4 1 TB</option><option value="4">G: NVMe Gen 4 x4 → Gen 3 slotda</option></select>
+            <select class="cd-unit" aria-label="Birlik"><option value="mb">MB/s</option><option value="iops">IOPS</option><option value="us">μs</option></select></div></div>
+        <div class="cd-head"><span></span><span>Read (<span class="cd-u">MB/s</span>)</span><span>Write (<span class="cd-u">MB/s</span>)</span></div>
+        <div class="cd-rows"></div>
+        <div class="cd-cm">Izoh: o‘quv replikasi — namuna ma’lumotlari</div>
+      </div>
+    </div>
+    <div class="cd-an">Diskni tanlab, «All» ni bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a11-cdm'); if(!w) return;
+    var T=[['SEQ1M','Q8T1',1048576,8],['SEQ1M','Q1T1',1048576,1],['RND4K','Q32T1',4096,32],['RND4K','Q1T1',4096,1]];
+    var D=[
+      [[205.3,198.7],[190.1,185.4],[1.92,1.61],[0.71,1.38]],
+      [[561.2,529.8],[541.7,508.3],[392.4,351.6],[44.8,121.5]],
+      [[3551.4,3312.6],[2604.9,2893.1],[621.3,540.8],[71.2,192.6]],
+      [[7052.8,6611.4],[4108.5,5233.9],[882.7,761.2],[86.3,261.9]],
+      [[3548.6,3305.2],[2913.7,3120.4],[829.5,722.6],[82.1,250.3]]];
+    var NOTE=[
+      ':ik-info: <b>HDD:</b> ketma-ket ≈ 200 MB/s yaxshi, lekin RND4K Q1T1 < 1 MB/s — har murojaatda kallak harakati va aylanishni kutish (≈ 10 ms). Windows shu sababli HDD’da sekin yuklanadi.',
+      ':ik-info: <b>SATA SSD:</b> SEQ ≈ 560 MB/s — SATA III interfeysi shifti. RND4K Q1T1 ≈ 45 MB/s — HDD’dan ~60 barobar tez: SSD’ga o‘tishning asosiy foydasi aynan shu.',
+      ':ik-info: <b>NVMe Gen 3:</b> SEQ ≈ 3,5 GB/s — PCIe 3.0 x4 shiftiga (≈ 3,94) yaqin. RND4K Q1T1 SATA dan ~1,6 barobar tez — farq ketma-ketdagidek katta emas.',
+      ':ik-info: <b>NVMe Gen 4:</b> SEQ ≈ 7 GB/s — SATA dan ~12,6 barobar. RND4K Q32T1 dagi IOPS ham yuqori. Lekin RND4K Q1T1 SATA dan ~2 barobar tez xolos.',
+      ':ik-ogoh: <b>Gen 4 disk Gen 3 slotda:</b> SEQ1M Q8T1 ≈ 3,5 GB/s ga «kesilgan» — interfeys cheklovi! Tasodifiy testlar deyarli o‘zgarmagan — ular interfeys tezligiga emas, kechikishga bog‘liq.'];
+    var rows=w.querySelector('.cd-rows'),h='',busy=false,res=null;
+    T.forEach(function(t,i){h+='<div class="cd-row"><button class="cd-btn cd-one" data-i="'+i+'" type="button">'+t[0]+'<br>'+t[1]+'</button><div class="cd-v"></div><div class="cd-v"></div></div>';});
+    rows.innerHTML=h;
+    function fmt(v,i){var u=w.querySelector('.cd-unit').value,t=T[i];
+      if(u==='mb')return v.toFixed(2);var iops=v*1e6/t[2];
+      if(u==='iops')return iops.toFixed(2);return (t[3]/iops*1e6).toFixed(2);}
+    function draw(){var vs=rows.querySelectorAll('.cd-v');if(!res){vs.forEach(function(x){x.textContent='0.00';});return;}
+      res.forEach(function(r,i){vs[2*i].textContent=r[0]==null?'0.00':fmt(r[0],i);vs[2*i+1].textContent=r[1]==null?'0.00':fmt(r[1],i);});}
+    function run(list){if(busy)return;busy=true;var d=D[+w.querySelector('.cd-drv').value];if(!res)res=[[null,null],[null,null],[null,null],[null,null]];
+      w.querySelectorAll('.cd-btn').forEach(function(b){b.disabled=true;});var steps=[];list.forEach(function(i){steps.push([i,0],[i,1]);});var k=0,vs=rows.querySelectorAll('.cd-v');
+      (function nx(){if(k>0)vs[2*steps[k-1][0]+steps[k-1][1]].classList.remove('run');
+        if(k>=steps.length){busy=false;w.querySelectorAll('.cd-btn').forEach(function(b){b.disabled=false;});w.querySelector('.cd-an').innerHTML=NOTE[+w.querySelector('.cd-drv').value];return;}
+        var s=steps[k],c=vs[2*s[0]+s[1]];c.classList.add('run');var n=0,fin=d[s[0]][s[1]];
+        var it=setInterval(function(){n++;var v=fin*(0.85+Math.random()*0.2);c.textContent=fmt(v,s[0]);if(n>=5){clearInterval(it);res[s[0]][s[1]]=fin;c.textContent=fmt(fin,s[0]);k++;nx();}},110);})();}
+    w.querySelector('.cd-all').addEventListener('click',function(){res=null;draw();run([0,1,2,3]);});
+    rows.addEventListener('click',function(e){var b=e.target.closest('.cd-one');if(b)run([+b.dataset.i]);});
+    w.querySelector('.cd-unit').addEventListener('change',function(){var u=this.options[this.selectedIndex].text;w.querySelectorAll('.cd-u').forEach(function(x){x.textContent=u;});draw();});
+    w.querySelector('.cd-drv').addEventListener('change',function(){res=null;draw();w.querySelector('.cd-an').textContent='Diskni tanlab, «All» ni bosing.';});
+    draw();
+  })();
+  </script>
+  <div class="w-quiz" data-title="CrystalDiskMark natijalarini o‘qing"><script type="application/json">
+  [{"q":"Gen 4 NVMe SEQ1M Q8T1 o‘qishi SATA SSD dan taxminan necha marta tez?","o":["≈ 12,6","≈ 2","≈ 50","≈ 1,2"],"a":0,"e":"7052,8 / 561,2 ≈ 12,6."},
+   {"q":"RND4K Q1T1 o‘qishda Gen 4 NVMe va SATA SSD nisbati?","o":["≈ 1,9","≈ 12,6","≈ 100","≈ 0,5"],"a":0,"e":"86,3 / 44,8 ≈ 1,9 — farq ancha kichik."},
+   {"q":"Gen 4 diskni Gen 3 slotga qo‘yganda qaysi test eng ko‘p yo‘qotadi?","o":["SEQ1M Q8T1","RND4K Q1T1","RND4K Q32T1 yozish","Hech biri"],"a":0,"e":"Faqat interfeysga «tiralgan» ketma-ket test cheklanadi."},
+   {"q":"Birlik IOPS ga o‘zgartirilganda SATA SSD RND4K Q1T1 o‘qish qancha bo‘ladi?","o":["≈ 10 900 IOPS","≈ 44,8 IOPS","≈ 560 IOPS","≈ 1 000 000 IOPS"],"a":0,"e":"44,8 × 10⁶ / 4096 ≈ 10 938."}]
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. HD Tune grafigini o‘qish</h3>
+  <p>HD Tune diskni boshidan oxirigacha bo‘laklab o‘qiydi va tezlikni (ko‘k chiziq) hamda murojaat vaqtini (sariq nuqtalar) grafikda chizadi. Diskni tanlab, «Start» ni bosing. HD Tune Pro’ning yozish testi faqat replikada ko‘rsatiladi (haqiqiy diskda ma’lumotlarni o‘chiradi!).</p>
+  <div class="card" id="a11-hdt">
+    <style>
+      #a11-hdt .ht-win{border:1px solid #7a8899;border-radius:6px;background:#ececec;color:#111;font:12px Segoe UI,Tahoma,sans-serif;overflow:hidden;max-width:760px}
+      #a11-hdt .ht-tb{background:linear-gradient(#3b6ea5,#24507f);color:#fff;padding:4px 10px;font-weight:600}
+      #a11-hdt .ht-bar{display:flex;gap:6px;align-items:center;padding:6px 8px;flex-wrap:wrap;border-bottom:1px solid #ccc}
+      #a11-hdt select,#a11-hdt button{font:12px Segoe UI,Tahoma,sans-serif;padding:2px 8px;border:1px solid #8a99ab;border-radius:3px;background:linear-gradient(#fdfdfd,#e3e7ec);color:#111}
+      #a11-hdt .ht-g{display:grid;grid-template-columns:1fr 170px;gap:8px;padding:8px}
+      @media (max-width:640px){#a11-hdt .ht-g{grid-template-columns:1fr}}
+      #a11-hdt canvas{width:100%;height:auto;background:#fff;border:1px solid #999;display:block}
+      #a11-hdt .ht-st{background:#fff;border:1px solid #999;padding:6px 8px;line-height:1.8}
+      #a11-hdt .ht-st b{float:right;font-family:Consolas,monospace}
+      #a11-hdt .ht-an{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--surface-2);font-size:.95rem}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: HD Tune — Benchmark (o‘quv replikasi)</h4>
+    <div class="ht-win"><div class="ht-tb">HD Tune [replika] — Benchmark</div>
+      <div class="ht-bar"><select class="ht-drv" aria-label="Disk"><option value="0">HDD 7200 rpm 1 TB</option><option value="1">SATA SSD 500 GB</option><option value="2">NVMe Gen 4 x4 1 TB (TLC)</option></select>
+        <label><input type="radio" name="a11-ht-m" value="r" checked> Read</label><label><input type="radio" name="a11-ht-m" value="w"> Write (Pro, bo‘sh disk)</label><button class="ht-go" type="button">Start</button></div>
+      <div class="ht-g"><canvas width="560" height="260"></canvas>
+        <div class="ht-st">Transfer Rate<br>Minimum <b class="s-min">—</b><br>Maximum <b class="s-max">—</b><br>Average <b class="s-avg">—</b><br>Access Time <b class="s-acc">—</b><br>Burst Rate <b class="s-bur">—</b><br>CPU Usage <b class="s-cpu">—</b></div></div></div>
+    <div class="ht-an">Diskni va rejimni tanlab, «Start» ni bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a11-hdt'); if(!w) return;
+    var cv=w.querySelector('canvas'),cx=cv.getContext('2d'),busy=false;
+    function rnd(seed){var s=seed;return function(){s=(s*9301+49297)%233280;return s/233280;};}
+    function model(d,m){var r=rnd(7+d*13+(m==='w'?5:0)),pts=[],acc=[],i,x,v;
+      for(i=0;i<=100;i++){x=i/100;
+        if(d===0)v=(m==='r'?212:205)-(m==='r'?100:98)*x*x*0.9-(m==='r'?10:8)*x+(r()-0.5)*8;
+        else if(d===1)v=(m==='r'?535:505)+(r()-0.5)*(m==='r'?18:30)-(r()<0.04?120:0);
+        else v=m==='r'?(2850+(r()-0.5)*160-(r()<0.03?600:0)):(x<0.28?(5200+(r()-0.5)*300):(1550+(r()-0.5)*350));
+        pts.push(Math.max(5,v));}
+      var at=d===0?12.4:(d===1?0.07:0.03);for(i=0;i<40;i++)acc.push(at*(0.6+r()*0.8));
+      return {p:pts,a:acc,at:at,burst:d===0?195:(d===1?260:1800),cpu:d===2?'3.1%':'1.2%',max:d===2?(m==='r'?3500:6000):(d===1?600:250)};}
+    function grid(M){cx.clearRect(0,0,560,260);cx.strokeStyle='#ddd';cx.lineWidth=1;cx.font='10px Segoe UI';cx.fillStyle='#555';
+      for(var i=0;i<=5;i++){var y=20+i*44;cx.beginPath();cx.moveTo(40,y);cx.lineTo(520,y);cx.stroke();cx.fillText(Math.round(M*(1-i/5)),2,y+3);}
+      for(i=0;i<=10;i++){var x=40+i*48;cx.beginPath();cx.moveTo(x,20);cx.lineTo(x,240);cx.stroke();cx.fillText(i*10+'%',x-8,254);}
+      cx.fillText('MB/s',2,12);cx.fillText('ms',526,12);}
+    w.querySelector('.ht-go').addEventListener('click',function(){
+      if(busy)return;busy=true;var d=+w.querySelector('.ht-drv').value,m=w.querySelector('input[name=a11-ht-m]:checked').value,M=model(d,m),k=0;
+      ['.s-min','.s-max','.s-avg','.s-acc','.s-bur','.s-cpu'].forEach(function(c){w.querySelector(c).textContent='—';});
+      grid(M.max);
+      var it=setInterval(function(){
+        k+=2;if(k>100)k=100;cx.strokeStyle='#1f5fd1';cx.lineWidth=2;cx.beginPath();
+        for(var i=0;i<=k;i++){var x=40+i*4.8,y=240-M.p[i]/M.max*220;if(i===0)cx.moveTo(x,y);else cx.lineTo(x,y);}cx.stroke();
+        if(m==='r'){cx.fillStyle='#e0a800';var na=Math.floor(k/100*M.a.length);for(var j=0;j<na;j++){var ax=40+j/M.a.length*480,ay=240-Math.min(1,M.a[j]/(M.at*2))*220;cx.fillRect(ax,ay,3,3);}}
+        if(k>=100){clearInterval(it);busy=false;
+          var mn=Math.min.apply(null,M.p),mx=Math.max.apply(null,M.p),av=M.p.reduce(function(a,b){return a+b;},0)/M.p.length;
+          function f(v){return v.toFixed(1)+' MB/s';}
+          w.querySelector('.s-min').textContent=f(mn);w.querySelector('.s-max').textContent=f(mx);w.querySelector('.s-avg').textContent=f(av);
+          w.querySelector('.s-acc').textContent=m==='r'?M.at.toFixed(m==='r'&&d===0?1:3)+' ms':'—';w.querySelector('.s-bur').textContent=m==='r'?M.burst+' MB/s':'—';w.querySelector('.s-cpu').textContent=M.cpu;
+          var t;
+          if(d===0)t=':ik-info: <b>HDD:</b> tezlik diskning tashqi chetida (boshida) yuqori, markazga yaqinlashgan sari pasayadi — tashqi yo‘lakchalar uzunroq, bir aylanishda ko‘proq sektor o‘tadi. Access time ≈ 12 ms — kallak harakati va aylanish kutilishi.';
+          else if(d===1)t=':ik-info: <b>SATA SSD:</b> deyarli tekis chiziq — SSD’da «joylashuv» tezlikka ta’sir qilmaydi. Shift ≈ 530–560 MB/s — SATA III interfeysi. Kichik pastga tushishlar — kontrollerning fon ishlari. Access time ≈ 0,07 ms — HDD dan ~170 barobar kam.';
+          else if(m==='r')t=':ik-info: <b>NVMe (o‘qish):</b> HD Tune’ning standart blok o‘lchami (64 KB) va bitta navbat bilan NVMe CrystalDiskMark’dagi 7 GB/s ni ko‘rsatmaydi — test usuli natijaga ta’sir qiladi! Disklarni solishtirishda bir xil dastur va sozlamadan foydalaning.';
+          else t=':ik-ogoh: <b>NVMe (yozish):</b> taxminan 28% gacha (≈ 280 GB) ≈ 5 GB/s — bu SLC kesh. Kesh to‘lgach tezlik ≈ 1,5 GB/s ga tushadi — bu TLC xotiraga to‘g‘ridan-to‘g‘ri yozish tezligi. Katta video loyihalarni ko‘chirishda aynan shu ko‘rinadi.';
+          w.querySelector('.ht-an').innerHTML=t;}
+      },60);
+    });
+    grid(600);
+  })();
+  </script>
+  <div class="w-match" data-title="HD Tune ko‘rsatkichi va ma’nosi"><script type="application/json">
+  [["Minimum","Grafikdagi eng past tezlik — HDD’da diskning ichki qismi"],["Average","Butun disk bo‘yicha o‘rtacha o‘qish tezligi"],["Access Time","Bitta tasodifiy murojaatgacha o‘rtacha kutish"],["Burst Rate","Disk keshidan/interfeysdan qisqa muddatli maksimal tezlik"],["CPU Usage","Test paytida protsessor yuklamasi"]]
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Natijalarni hisob bilan tahlil qilish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Nisbatlar</div><p>Har bir test uchun NVMe / SATA nisbatini hisoblang. Katta nisbat — interfeys bog‘liq testlar (SEQ), kichik — kechikish bog‘liq (RND4K Q1T1).</p></li>
+    <li><div class="st-title">IOPS va kechikish</div><p>RND4K Q1T1: SATA 44,8 MB/s → 10 938 IOPS → 1 / 10 938 s ≈ 91 µs; NVMe Gen 4: 86,3 MB/s → 21 069 IOPS → ≈ 47 µs.</p></li>
+    <li><div class="st-title">Interfeys bandligi</div><p>SATA SSD: 561 / 600 ≈ 94% — interfeys deyarli to‘la, disk «tiralgan». NVMe Gen 4: 7053 / 7877 ≈ 90%.</p></li>
+    <li><div class="st-title">Amaliy xulosa</div><p>Video montaj uchun NVMe (SEQ va katta fayllar); ofis uchun SATA SSD ham yetarli; HDD — faqat arxiv uchun.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna: natijalar jadvali" data-desc="O‘z CrystalDiskMark natijalaringizni kiriting.">
+  <script type="text/plain" class="kod">
+testlar = ["SEQ1M Q8T1", "SEQ1M Q1T1", "RND4K Q32T1", "RND4K Q1T1"]
+sata = [(561.2, 529.8), (541.7, 508.3), (392.4, 351.6), (44.8, 121.5)]
+nvme = [(7052.8, 6611.4), (4108.5, 5233.9), (882.7, 761.2), (86.3, 261.9)]
+print(f"{'Test':12} {'O‘qish':>8} {'Yozish':>8}")
+for t, s, n in zip(testlar, sata, nvme):
+    print(f"{t:12} {n[0]/s[0]:7.1f}x {n[1]/s[1]:7.1f}x")
+q1 = 44.8 * 1e6 / 4096, 86.3 * 1e6 / 4096
+print(f"RND4K Q1T1 kechikish: SATA {1e6/q1[0]:.0f} us, NVMe {1e6/q1[1]:.0f} us")
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"M.2 lekin sekin","task":"<p>Talabaning M.2 diski CrystalDiskMark’da SEQ1M Q8T1 = 558 MB/s ko‘rsatdi.</p>","predict":{"q":"Eng ehtimolli sabab?","o":["Bu M.2 SATA SSD","NVMe Gen 5 disk","Disk buzilgan","CrystalDiskMark eski"],"a":0},"result":"M.2 SATA SSD","why":"≈ 560 MB/s — aynan SATA III shifti. CrystalDiskInfo’da Interface: Serial ATA, Transfer Mode: SATA/600 bo‘ladi."},
+   {"t":"To‘la disk","task":"<p>Bir xil SSD: bo‘sh holatda RND4K Q32T1 yozish 350 MB/s, 95% to‘lganda 120 MB/s.</p>","predict":{"q":"Sabab?","o":["Bo‘sh bloklar kam — kontroller avval tozalash (garbage collection) qilishi kerak","Interfeys o‘zgargan","Kabel","Antivirus"],"a":0},"result":"Bo‘sh joy tanqisligi","why":"SSD flesh xotirani faqat blok-blok o‘chira oladi; bo‘sh blok kam bo‘lsa, yozishdan oldin ko‘chirish-o‘chirish kerak (write amplification). 10–20% bo‘sh joy qoldirish tavsiya etiladi."},
+   {"t":"Uzoq yozish","task":"<p>NVMe’ga 200 GB papka nusxalanmoqda. Birinchi daqiqada 4 GB/s, keyin 1,2 GB/s.</p>","predict":{"q":"Nima bo‘ldi?","o":["SLC kesh to‘ldi","Interfeys Gen 1 ga tushdi","Fayllar kichraydi","RAM to‘ldi"],"a":0},"result":"SLC kesh tugadi","why":"Kesh hajmi bir necha o‘nlab–yuzlab GB bo‘lishi mumkin (bo‘sh joyga bog‘liq). Undan keyin TLC/QLC ning haqiqiy yozish tezligi ko‘rinadi."},
+   {"t":"Issiq disk","task":"<p>Radiatorsiz NVMe’da uzoq testda harorat 82 °C ga chiqdi, tezlik 7 GB/s dan 2 GB/s ga tushdi, sovigach tiklandi.</p>","predict":{"q":"Bu nima?","o":["Thermal throttling","SLC kesh","Interfeys xatosi","Fragmentatsiya"],"a":0},"result":"Thermal throttling","why":"Kontroller o‘zini himoyalash uchun chastotani pasaytirdi. Yechim — radiator (heatsink), korpus ventilyatsiyasi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. <code>input()</code> ni taklif matnisiz yozing. CrystalDiskMark kabi 1 MB = 10⁶ bayt, 1 GB = 10⁹ bayt.</p>
+
+  <div class="w-py" data-title="1. MB/s → IOPS va kechikish" data-desc="Kiritiladi: test turi (SEQ1M yoki RND4K), navbat chuqurligi Q, MB/s. «IOPS: N» (butun songa yaxlitlang) va «Kechikish: X.X us» (Q / IOPS, mikrosekund, 1 xona) chiqaring." data-stdin="RND4K\n1\n44.8">
+  <script type="text/plain" class="kod">
+tur = input()
+q = int(input())
+mb = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"RND4K\n1\n44.8","out":"IOPS: 10938\nKechikish: 91.4 us"},{"in":"RND4K\n1\n86.3","out":"IOPS: 21069\nKechikish: 47.5 us"},{"in":"RND4K\n32\n882.7","out":"IOPS: 215503\nKechikish: 148.5 us","nom":"Q32"},{"in":"SEQ1M\n8\n7052.8","out":"IOPS: 6726\nKechikish: 1189.4 us","nom":"SEQ1M"}]</script>
+  <script type="text/plain" class="yechim">
+tur = input()
+q = int(input())
+mb = float(input())
+blok = 4096 if tur == "RND4K" else 1048576
+iops = mb * 1e6 / blok
+print(f"IOPS: {round(iops)}")
+print(f"Kechikish: {q / iops * 1e6:.1f} us")
+  </script></div>
+
+  <div class="w-py" data-title="2. Ikki diskni taqqoslash" data-desc="Ikki qator kiritiladi: har birida 8 ta son — SEQ1M Q8T1 R W, SEQ1M Q1T1 R W, RND4K Q32T1 R W, RND4K Q1T1 R W (1-qator — SATA, 2-qator — NVMe). Har test uchun «NOMI: R Ax, W Bx» (nisbat NVMe/SATA, 1 xona) chiqaring." data-stdin="561.2 529.8 541.7 508.3 392.4 351.6 44.8 121.5\n7052.8 6611.4 4108.5 5233.9 882.7 761.2 86.3 261.9">
+  <script type="text/plain" class="kod">
+s = list(map(float, input().split()))
+n = list(map(float, input().split()))
+nomlar = ["SEQ1M Q8T1", "SEQ1M Q1T1", "RND4K Q32T1", "RND4K Q1T1"]
+  </script>
+  <script type="application/json" class="testlar">[{"in": "561.2 529.8 541.7 508.3 392.4 351.6 44.8 121.5\n7052.8 6611.4 4108.5 5233.9 882.7 761.2 86.3 261.9", "out": "SEQ1M Q8T1: R 12.6x, W 12.5x\nSEQ1M Q1T1: R 7.6x, W 10.3x\nRND4K Q32T1: R 2.2x, W 2.2x\nRND4K Q1T1: R 1.9x, W 2.2x"}, {"in": "205.3 198.7 190.1 185.4 1.92 1.61 0.71 1.38\n561.2 529.8 541.7 508.3 392.4 351.6 44.8 121.5", "out": "SEQ1M Q8T1: R 2.7x, W 2.7x\nSEQ1M Q1T1: R 2.8x, W 2.7x\nRND4K Q32T1: R 204.4x, W 218.4x\nRND4K Q1T1: R 63.1x, W 88.0x", "nom": "HDD va SATA SSD"}, {"in": "3551.4 3312.6 2604.9 2893.1 621.3 540.8 71.2 192.6\n7052.8 6611.4 4108.5 5233.9 882.7 761.2 86.3 261.9", "out": "SEQ1M Q8T1: R 2.0x, W 2.0x\nSEQ1M Q1T1: R 1.6x, W 1.8x\nRND4K Q32T1: R 1.4x, W 1.4x\nRND4K Q1T1: R 1.2x, W 1.4x", "nom": "Gen 3 va Gen 4"}]</script>
+  <script type="text/plain" class="yechim">
+s = list(map(float, input().split()))
+n = list(map(float, input().split()))
+nomlar = ["SEQ1M Q8T1", "SEQ1M Q1T1", "RND4K Q32T1", "RND4K Q1T1"]
+for i, nom in enumerate(nomlar):
+    r = n[2 * i] / s[2 * i]
+    w = n[2 * i + 1] / s[2 * i + 1]
+    print(f"{nom}: R {r:.1f}x, W {w:.1f}x")
+  </script></div>
+
+  <div class="w-py" data-title="3. Interfeys bandligi" data-desc="Kiritiladi: o‘lchangan SEQ1M Q8T1 o‘qish (MB/s) va interfeys: SATA3, PCIe3x4, PCIe4x4 yoki PCIe5x4 (shiftlari: 600, 3938, 7877, 15754 MB/s). «Bandlik: X.X%» va xulosa: 85% va undan yuqori — «Interfeys cheklaydi», aks holda — «Disk o‘zi cheklaydi»." data-stdin="561.2\nSATA3">
+  <script type="text/plain" class="kod">
+mb = float(input())
+ifs = input()
+SHIFT = {"SATA3": 600, "PCIe3x4": 3938, "PCIe4x4": 7877, "PCIe5x4": 15754}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"561.2\nSATA3","out":"Bandlik: 93.5%\nInterfeys cheklaydi"},{"in":"3548.6\nPCIe3x4","out":"Bandlik: 90.1%\nInterfeys cheklaydi","nom":"Gen 4 disk Gen 3 slotda"},{"in":"3551.4\nPCIe4x4","out":"Bandlik: 45.1%\nDisk o‘zi cheklaydi","nom":"Gen 3 disk Gen 4 slotda"},{"in":"10200\nPCIe5x4","out":"Bandlik: 64.7%\nDisk o‘zi cheklaydi"}]</script>
+  <script type="text/plain" class="yechim">
+mb = float(input())
+ifs = input()
+SHIFT = {"SATA3": 600, "PCIe3x4": 3938, "PCIe4x4": 7877, "PCIe5x4": 15754}
+b = 100 * mb / SHIFT[ifs]
+print(f"Bandlik: {b:.1f}%")
+print("Interfeys cheklaydi" if b >= 85 else "Disk o‘zi cheklaydi")
+  </script></div>
+
+  <div class="w-py" data-title="4. HD Tune namunalarini tahlil qilish" data-desc="Bitta qatorda probel bilan ajratilgan tezlik namunalari (MB/s) kiritiladi. «Minimum: X», «Maximum: Y», «Average: Z» (1 xona, MB/s siz) va «Tur: HDD» (agar oxirgi namuna birinchisining 70% idan kichik bo‘lsa) yoki «Tur: SSD» chiqaring." data-stdin="212 205 196 184 170 153 135 118 110">
+  <script type="text/plain" class="kod">
+v = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"212 205 196 184 170 153 135 118 110","out":"Minimum: 110.0\nMaximum: 212.0\nAverage: 164.8\nTur: HDD"},{"in":"535 541 528 412 537 533 539 530","out":"Minimum: 412.0\nMaximum: 541.0\nAverage: 519.4\nTur: SSD"},{"in":"2850 2790 2910 2260 2880 2830","out":"Minimum: 2260.0\nMaximum: 2910.0\nAverage: 2753.3\nTur: SSD"}]</script>
+  <script type="text/plain" class="yechim">
+v = list(map(float, input().split()))
+print(f"Minimum: {min(v):.1f}")
+print(f"Maximum: {max(v):.1f}")
+print(f"Average: {sum(v) / len(v):.1f}")
+print("Tur: HDD" if v[-1] < 0.7 * v[0] else "Tur: SSD")
+  </script></div>
+
+  <div class="w-py" data-title="5. SLC kesh hajmini topish" data-desc="Avval n, so‘ng n qatorda «yozilgan_GB tezlik_MB_s» (GB o‘sish tartibida). Boshlang‘ich tezlik — dastlabki 3 namunaning o‘rtachasi. Tezlik birinchi marta shu o‘rtachaning 50% idan pastga tushgan nuqtadagi GB ni «SLC kesh ≈ X GB» deb chiqaring, keyin «Keshdan keyin: Y MB/s» (shu nuqtadan oxirigacha o‘rtacha, butun son). Tushish bo‘lmasa — «Tushish yo‘q»." data-stdin="8\n10 5200\n50 5150\n100 5230\n200 5180\n280 5100\n300 1600\n400 1520\n500 1580">
+  <script type="text/plain" class="kod">
+n = int(input())
+gb, sp = [], []
+for _ in range(n):
+    a, b = input().split()
+    gb.append(float(a))
+    sp.append(float(b))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"8\n10 5200\n50 5150\n100 5230\n200 5180\n280 5100\n300 1600\n400 1520\n500 1580","out":"SLC kesh ≈ 300 GB\nKeshdan keyin: 1567 MB/s"},{"in":"5\n5 520\n10 515\n20 510\n40 505\n60 500","out":"Tushish yo‘q","nom":"SATA, keshsiz farq"},{"in":"6\n2 1900\n4 1950\n6 1880\n8 1850\n10 480\n12 450","out":"SLC kesh ≈ 10 GB\nKeshdan keyin: 465 MB/s","nom":"arzon QLC"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+gb, sp = [], []
+for _ in range(n):
+    a, b = input().split()
+    gb.append(float(a))
+    sp.append(float(b))
+bosh = sum(sp[:3]) / 3
+for i in range(n):
+    if sp[i] < 0.5 * bosh:
+        print(f"SLC kesh ≈ {gb[i]:.0f} GB")
+        print(f"Keshdan keyin: {round(sum(sp[i:]) / (n - i))} MB/s")
+        break
+else:
+    print("Tushish yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="6. Fayl nusxalash vaqti" data-desc="Kiritiladi: fayl hajmi (GB), manba diskning ketma-ket o‘qishi (MB/s), qabul qiluvchining SLC kesh hajmi (GB), keshdagi yozish (MB/s), keshdan keyingi yozish (MB/s). Har lahzada tezlik — o‘qish va yozishning kichigi. «Vaqt: X.X s» chiqaring." data-stdin="100\n3500\n40\n5000\n1500">
+  <script type="text/plain" class="kod">
+hajm = float(input())
+oqish = float(input())
+kesh = float(input())
+w1 = float(input())
+w2 = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "100\n3500\n40\n5000\n1500", "out": "Vaqt: 51.4 s"}, {"in": "20\n550\n50\n500\n150", "out": "Vaqt: 40.0 s", "nom": "SATA → SATA, kesh yetadi"}, {"in": "200\n7000\n50\n6000\n1200", "out": "Vaqt: 133.3 s", "nom": "Gen 4 → Gen 4"}, {"in": "30\n200\n10\n3000\n800", "out": "Vaqt: 150.0 s", "nom": "HDD manba"}]</script>
+  <script type="text/plain" class="yechim">
+hajm = float(input())
+oqish = float(input())
+kesh = float(input())
+w1 = float(input())
+w2 = float(input())
+a = min(hajm, kesh)
+b = hajm - a
+t = a * 1000 / min(oqish, w1) + b * 1000 / min(oqish, w2)
+print(f"Vaqt: {t:.1f} s")
+  </script></div>
+
+  <div class="w-py" data-title="7. Disk turini natijalardan aniqlash" data-desc="CrystalDiskMark’ning ikki natijasi kiritiladi: SEQ1M Q8T1 o‘qish va RND4K Q1T1 o‘qish (MB/s). Qoidalar: RND4K Q1T1 &lt; 5 → «HDD»; aks holda SEQ ≤ 600 → «SATA SSD»; SEQ ≤ 4000 → «NVMe (PCIe 3.0 darajasi)»; SEQ ≤ 8000 → «NVMe (PCIe 4.0 darajasi)»; undan yuqori → «NVMe (PCIe 5.0 darajasi)»." data-stdin="561.2\n44.8">
+  <script type="text/plain" class="kod">
+seq = float(input())
+rnd = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"561.2\n44.8","out":"SATA SSD"},{"in":"205.3\n0.71","out":"HDD"},{"in":"3551.4\n71.2","out":"NVMe (PCIe 3.0 darajasi)"},{"in":"7052.8\n86.3","out":"NVMe (PCIe 4.0 darajasi)"},{"in":"12400\n95.5","out":"NVMe (PCIe 5.0 darajasi)"},{"in":"480\n3.1","out":"HDD","nom":"tez HDD yoki SSHD"}]</script>
+  <script type="text/plain" class="yechim">
+seq = float(input())
+rnd = float(input())
+if rnd < 5:
+    print("HDD")
+elif seq <= 600:
+    print("SATA SSD")
+elif seq <= 4000:
+    print("NVMe (PCIe 3.0 darajasi)")
+elif seq <= 8000:
+    print("NVMe (PCIe 4.0 darajasi)")
+else:
+    print("NVMe (PCIe 5.0 darajasi)")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Faqat SEQ1M Q8T1 ni solishtirish</td><td>«NVMe hamma narsani 12 barobar tezlashtiradi» degan noto‘g‘ri kutish</td><td>RND4K Q1T1 ni ham tahlil qiling</td></tr>
+    <tr><td>Turli dasturlar natijalarini aralashtirish</td><td>HD Tune NVMe’da 2,8 GB/s, CDM 7 GB/s — «qaysi biri to‘g‘ri?»</td><td>Bir xil dastur, profil va test hajmi</td></tr>
+    <tr><td>To‘la diskda test</td><td>Yozish tezligi past chiqadi</td><td>Bo‘sh joy holatini hisobotda ko‘rsating</td></tr>
+    <tr><td>Noutbukni batareyada sinash</td><td>Energiya tejash rejimi natijani pasaytiradi</td><td>Zaryadga ulang, yuqori unumdorlik rejimi</td></tr>
+    <tr><td>HD Tune Pro yozish testini tizim diskida ishga tushirishga urinish</td><td>Ma’lumotlarni yo‘qotish xavfi</td><td>Yozishni CrystalDiskMark bilan o‘lchang</td></tr>
+    <tr><td>Bitta o‘lchov</td><td>Fon jarayonlari tasodifiy pasayish beradi</td><td>CDM 5 takror (default) va kamida 2 marta ishga tushirish</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: montaj stansiyasi uchun disk tanlash</h3>
+    <p>1-qator: talab qilinadigan minimal SEQ o‘qish (MB/s) va minimal RND4K Q1T1 o‘qish (MB/s). 2-qator: n. Keyin n qatorda: <code>nomi narx seq rnd</code> (narx — ming so‘m). Har disk uchun <code>nomi: mos</code> yoki <code>nomi: mos emas</code>. Mos disklar orasidan <b>eng arzonini</b> tanlang (narx teng bo‘lsa — seq kattasi): <code>Tanlov: nomi (narx ming so‘m)</code> va <code>1 GB/s uchun: X ming so‘m</code> (narx / (seq/1000), 1 xona). Mos disk bo‘lmasa — <code>Mos disk yo‘q</code>. <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Disk tanlovchi" data-stdin="3000 60\n4\nSATA_SSD 520 561 44.8\nNVMe_G3 790 3551 71.2\nNVMe_G4 1150 7052 86.3\nNVMe_G4_arzon 890 4950 62.5" data-rows="16">
+    <script type="text/plain" class="kod">
+min_seq, min_rnd = map(float, input().split())
+n = int(input())
+    </script>
+    <script type="application/json" class="testlar">[{"in": "3000 60\n4\nSATA_SSD 520 561 44.8\nNVMe_G3 790 3551 71.2\nNVMe_G4 1150 7052 86.3\nNVMe_G4_arzon 890 4950 62.5", "out": "SATA_SSD: mos emas\nNVMe_G3: mos\nNVMe_G4: mos\nNVMe_G4_arzon: mos\nTanlov: NVMe_G3 (790 ming so‘m)\n1 GB/s uchun: 222.5 ming so‘m"}, {"in": "6000 80\n3\nSATA_SSD 520 561 44.8\nNVMe_G3 790 3551 71.2\nNVMe_G4 1150 7052 86.3", "out": "SATA_SSD: mos emas\nNVMe_G3: mos emas\nNVMe_G4: mos\nTanlov: NVMe_G4 (1150 ming so‘m)\n1 GB/s uchun: 163.1 ming so‘m", "nom": "faqat Gen 4"}, {"in": "10000 90\n2\nNVMe_G3 790 3551 71.2\nNVMe_G4 1150 7052 86.3", "out": "NVMe_G3: mos emas\nNVMe_G4: mos emas\nMos disk yo‘q", "nom": "mos yo‘q"}, {"in": "500 40\n3\nA 600 560 45\nB 600 3500 70\nC 700 7000 85", "out": "A: mos\nB: mos\nC: mos\nTanlov: B (600 ming so‘m)\n1 GB/s uchun: 171.4 ming so‘m", "nom": "narx teng"}]</script>
+    <script type="text/plain" class="yechim">
+min_seq, min_rnd = map(float, input().split())
+n = int(input())
+eng = None
+for _ in range(n):
+    nom, narx, seq, rnd = input().split()
+    narx, seq, rnd = float(narx), float(seq), float(rnd)
+    if seq >= min_seq and rnd >= min_rnd:
+        print(f"{nom}: mos")
+        if eng is None or narx < eng[1] or (narx == eng[1] and seq > eng[2]):
+            eng = (nom, narx, seq)
+    else:
+        print(f"{nom}: mos emas")
+if eng:
+    print(f"Tanlov: {eng[0]} ({eng[1]:.0f} ming so‘m)")
+    print(f"1 GB/s uchun: {eng[1] / (eng[2] / 1000):.1f} ming so‘m")
+else:
+    print("Mos disk yo‘q")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Windows yuklanish tezligiga eng yaqin CrystalDiskMark testi?","o":["RND4K Q1T1","SEQ1M Q8T1","SEQ1M Q1T1","RND4K Q32T1 yozish"],"a":0,"e":"Kichik tasodifiy so‘rovlar, navbat chuqurligi past."},
+   {"q":"SATA SSD SEQ o‘qishda nega 560 MB/s dan oshmaydi?","o":["SATA III interfeysi ≈ 600 MB/s bilan cheklangan","NAND sekin","CrystalDiskMark cheklaydi","Windows cheklaydi"],"a":0,"e":"6 Gbit/s × 0,8 / 8 = 600 MB/s nazariy."},
+   {"q":"HDD ning HD Tune grafigi nega pasayib boradi?","o":["Diskning ichki yo‘lakchalarida bir aylanishda kamroq sektor o‘tadi","Disk qiziydi","Kesh tugaydi","Interfeys pasayadi"],"a":0,"e":"Burchak tezligi doimiy, chiziqli tezlik markazga yaqinlashgan sari kamayadi."},
+   {"q":"RND4K Q1T1 = 82 MB/s. Taxminiy kechikish?","o":["≈ 50 µs","≈ 5 ms","≈ 0,5 µs","≈ 500 µs"],"a":0,"e":"IOPS ≈ 20 020 → 1/IOPS ≈ 50 µs."},
+   {"q":"Uzoq yozishda NVMe tezligi keskin tushib, oxirigacha past qoldi. Eng ehtimolli sabab?","o":["SLC kesh tugadi","Interfeys almashdi","Disk o‘qishga o‘tdi","RAM yetmadi"],"a":0,"e":"Keyin TLC/QLC ga to‘g‘ridan-to‘g‘ri yoziladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Hisobot" data-sub="Topshirish">
+  <h2>Hisobot shakli</h2>
+  <ul class="checklist">
+    <li data-pts="1">Titul va disklar ro‘yxati: model, sig‘im, interfeys (CrystalDiskInfo: Interface, Transfer Mode), bo‘sh joy %</li>
+    <li data-pts="2">CrystalDiskMark natijalari (MB/s, IOPS, μs) — har bir disk uchun ekran rasmi</li>
+    <li data-pts="1">HD Tune Read grafigi va Minimum/Maximum/Average/Access Time qiymatlari</li>
+    <li data-pts="2">Taqqoslash jadvali: NVMe/SATA nisbatlari, interfeys bandligi, IOPS va kechikish (2–3-topshiriq dasturlari bilan)</li>
+    <li data-pts="2">Mustaqil topshiriqlar 1–7: kod va Tekshirish natijasi</li>
+    <li data-pts="1">Boss level: o‘zingiz tanlagan 3–4 ta real disk narxlari bilan</li>
+    <li data-pts="1">Xulosa: qaysi vazifa uchun qaysi disk va nega (SEQ va RND farqi bilan)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>CrystalDiskMark’dagi SEQ1M Q8T1 va RND4K Q1T1 testlari nimani o‘lchaydi?</summary><p>SEQ1M Q8T1 — 1 MiB bloklar bilan, 8 ta navbatda ketma-ket murojaat (maksimal o‘tkazuvchanlik); RND4K Q1T1 — 4 KiB tasodifiy murojaat, navbatsiz (sof kechikish).</p></details>
+    <details class="qa"><summary>Nega NVMe ketma-ket testlarda SATA’dan ko‘p, tasodifiy Q1 testida esa ozgina tez?</summary><p>Ketma-ket tezlik interfeysga bog‘liq (600 MB/s vs 7,9 GB/s); Q1 tasodifiy o‘qishda NAND kechikishi asosiy cheklov — u ikkala SSD turida yaqin.</p></details>
+    <details class="qa"><summary>MB/s ni IOPS ga qanday o‘tkazasiz?</summary><p>IOPS = MB/s × 10⁶ / blok o‘lchami (bayt): RND4K uchun 4096, SEQ1M uchun 1 048 576.</p></details>
+    <details class="qa"><summary>HD Tune’ning Access Time ko‘rsatkichi HDD va SSD’da qanday farq qiladi?</summary><p>HDD — 10–15 ms (mexanik harakat), SSD — 0,03–0,1 ms (elektron murojaat).</p></details>
+    <details class="qa"><summary>SLC kesh nima va benchmarkda qanday ko‘rinadi?</summary><p>Tez yoziladigan SLC rejimidagi xotira qismi; uzoq yozishda tezlik bir nuqtada keskin tushadi — bu kesh tugagan joy.</p></details>
+    <details class="qa"><summary>Benchmark natijasiga qaysi omillar ta’sir qiladi?</summary><p>Interfeys va slot avlodi, diskning to‘lganlik darajasi, harorat (throttling), fon jarayonlari, quvvat rejimi, test sozlamalari (blok, navbat, hajm).</p></details>
+    <details class="qa"><summary>M.2 disk SATA yoki NVMe ekanini qanday bilasiz?</summary><p>CrystalDiskInfo’da Interface/Transfer Mode, Device Manager’da kontroller nomi, benchmarkda ≈ 560 MB/s shift.</p></details>
+    <details class="qa"><summary>Video montaj stansiyasi uchun disk tanlashda nimalarga qaraysiz?</summary><p>Ketma-ket o‘qish/yozish, SLC kesh hajmi va keshdan keyingi tezlik, sig‘im, sovitish, narx/tezlik nisbati; tizim va loyiha uchun alohida disklar.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«HDD, SATA SSD va NVMe SSD texnologiyalarining rivojlanishi»</b> (4 soat). Variantingizdagi vazifa uchun uch xil disk (HDD, SATA SSD, NVMe) bo‘yicha CrystalDiskMark natijalarini (o‘zingiz o‘lchagan yoki ishonchli sharhlardan olingan, manbasi bilan) to‘plang, taqqoslang, IOPS va kechikishni hisoblang va eng mos tanlovni asoslang. Texnologiyalar rivojlanishi bo‘yicha qisqa xronologiya (5–7 bosqich) qo‘shing.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Talaba noutbuki: ofis, brauzer, Telegram; byudjet cheklangan",
+   "4K video montaj stansiyasi: 2 ta disk (tizim + loyiha)",
+   "O‘yin kompyuteri: tez yuklanish, 1 TB o‘yinlar",
+   "Uy serveri / NAS: 8 TB arxiv, kam quvvat",
+   "Videokuzatuv yozuvchisi: 24/7 uzluksiz yozish",
+   "Ma’lumotlar bazasi serveri: ko‘p tasodifiy so‘rovlar (IOPS)",
+   "Fotograf: RAW fayllar, tez import va eksport",
+   "Dasturchi: katta loyihalarni kompilyatsiya qilish, Docker",
+   "Musiqa studiyasi: ko‘p trekli yozuv, past kechikish",
+   "Eski kompyuterni yangilash: faqat SATA portlar bor",
+   "Striming stansiyasi: OBS yozuvi va bir vaqtda o‘yin",
+   "Kafedra laboratoriyasi: 15 ta kompyuter, tez tiklash (image)"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Uchta disk natijalari to‘plangan, manbalar ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>Nisbatlar, IOPS va kechikish to‘g‘ri hisoblangan</td><td>1</td></tr>
+    <tr><td>Vazifa talablari (SEQ yoki RND) to‘g‘ri aniqlangan</td><td>1</td></tr>
+    <tr><td>Tanlov asoslangan (narx, sig‘im, chidamlilik)</td><td>1</td></tr>
+    <tr><td>Texnologiyalar rivojlanishi xronologiyasi</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>CrystalDiskMark</b>SEQ1M Q8T1/Q1T1, RND4K Q32T1/Q1T1 — o‘qish va yozish.</div>
+    <div><b>HD Tune</b>Butun disk bo‘yicha grafik: Min, Max, Average, Access Time.</div>
+    <div><b>Ketma-ket</b>Interfeys belgilaydi: SATA ≈ 560, Gen 3 ≈ 3500, Gen 4 ≈ 7000 MB/s.</div>
+    <div><b>Tasodifiy Q1</b>Kechikish belgilaydi: NVMe SATA’dan ≈ 1,5–2× tez; HDD’dan esa yuzlab barobar.</div>
+    <div><b>O‘tkazish</b>IOPS = MB/s × 10⁶ / blok; kechikish = Q / IOPS.</div>
+    <div><b>Yashirin cheklovlar</b>SLC kesh, to‘la disk, qizish, slot avlodi.</div>
+    <div><b>To‘g‘ri o‘lchash</b>Bir xil dastur va sozlama, zaryad, bo‘sh joy, takrorlash.</div>
+  </div>
+</section>

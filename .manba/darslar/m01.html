@@ -1,0 +1,461 @@
+<!--meta
+{
+  "lead": "Ikki kompyuter bir xil narxda, ikkalasining ham «kuchli protsessori» bor. Lekin biri 4K videoni 4 daqiqada eksport qiladi, ikkinchisi — 15 daqiqada. Sir protsessorning o‘zida emas, <b>tizim qanday tashkil etilganida</b>: qismlar qanday bog‘langan, qaysi biri boshqalarni kutib qoladi. Bu darsda kompyuterga «muhandis ko‘zi» bilan qarashni o‘rganasiz: tashkil etish prinsiplari, modullar va iyerarxiya, funksional bloklar hamda multimedia ish stansiyasini loyihalash.",
+  "goals": [
+    "kompyuter tizimini tashkil etishning asosiy prinsiplarini (Fon Neyman prinsiplari, abstraksiya, iyerarxiya, parallellik) tushuntira olasiz",
+    "kompyuterni modullar va abstraksiya darajalari iyerarxiyasi sifatida tasvirlay olasiz",
+    "protsessor, xotira, kiritish-chiqarish va shinalarning funksional vazifasi va o‘zaro bog‘liqligini ko‘rsata olasiz",
+    "«tor bo‘g‘iz» (bottleneck) tushunchasini qo‘llab, tizimning sekin qismini aniqlay olasiz",
+    "Amdal qonuni bilan tezlashtirish chegarasini hisoblay olasiz",
+    "multimedia ish stansiyasiga talablarni vazifa profilidan kelib chiqib shakllantira olasiz"
+  ],
+  "z": "Kompyuterga muhandis ko‘zi bilan",
+  "pyto": "Salom, kadet! Men — kema bort-kompyuterining navigatori. Bu fanda biz kompyuterni «qora quti» emas, <b>muhandislik paneli</b> sifatida ochamiz. Har bir simulyatorda parametrlarni o‘zgartirib ko‘ring — tizim qanday javob berishini o‘zingiz ko‘rasiz."
+}
+-->
+<div class="hook"><b class="q">Nega «eng kuchli protsessor» ham sekin ishlashi mumkin?</b><p>Andijonlik videograf Sardor yangi kompyuter yig‘di: eng qimmat protsessor, lekin bor-yo‘g‘i 8 GB operativ xotira va eski HDD disk. To‘y videosini montaj qilganda protsessor 30% yuklangan, ammo dastur «qotib» qoladi. Do‘sti Jasur esa o‘rtacha protsessor, 32 GB xotira va NVMe disk bilan xuddi shu ishni ikki baravar tez bajaradi. Kompyuter — bu <b>jamoa</b>: eng sekin «o‘yinchi» butun jamoaning tezligini belgilaydi. Bugun shu jamoaning qanday tashkil etilishini o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Kompyuter tizimi (computer system)","d":"Ma’lumotlarni qabul qiluvchi, saqlovchi, qayta ishlovchi va natija beruvchi apparat va dasturiy vositalar majmuasi."},
+   {"t":"Kompyuterni tashkil etish (computer organization)","d":"Arxitekturani amalga oshiruvchi apparat bloklari va ularning bog‘lanishi: signallar, interfeyslar, xotira texnologiyasi, shinalar. Dasturchiga ko‘rinmaydigan «ichki qurilish»."},
+   {"t":"Kompyuter arxitekturasi (computer architecture)","d":"Dasturchiga ko‘rinadigan xususiyatlar: buyruqlar tizimi, registrlar, ma’lumot turlari, adreslash usullari. Keyingi darsning asosiy mavzusi."},
+   {"t":"Modul (module)","d":"Aniq vazifaga ega, standart interfeys orqali boshqa qismlarga ulanadigan mustaqil blok: protsessor, xotira plankasi, video karta, SSD."},
+   {"t":"Iyerarxiya (hierarchy)","d":"Tizimni pog‘onalarga ajratish: har bir pog‘ona quyidagi pog‘onadan foydalanadi va yuqoridagi pog‘onaga xizmat ko‘rsatadi."},
+   {"t":"Abstraksiya (abstraction)","d":"Keraksiz tafsilotlarni yashirish. Dasturchi tranzistor haqida o‘ylamaydi, u buyruqlar va funksiyalar bilan ishlaydi."},
+   {"t":"Fon Neyman prinsiplari","d":"1945-yilda EDVAC loyihasi hisobotida bayon etilgan g‘oyalar: ikkilik kodlash, dastur xotirada saqlanishi, xotiraning bir jinsliligi, adreslilik, dasturiy boshqaruv."},
+   {"t":"Shina (bus)","d":"Bir nechta qurilmani bog‘lovchi umumiy ma’lumot uzatish yo‘li: ma’lumot, adres va boshqaruv signallari uchun."},
+   {"t":"Tor bo‘g‘iz (bottleneck)","d":"Butun tizim tezligini cheklab qo‘yuvchi eng sekin komponent. Uni yaxshilamasdan, boshqa qismlarni kuchaytirish deyarli foyda bermaydi."},
+   {"t":"Ish stansiyasi (workstation)","d":"Professional vazifalar (video montaj, 3D, CAD, ilmiy hisob) uchun mo‘ljallangan, yuqori unumdorlik va ishonchlilikka ega kompyuter."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tashkil etish prinsiplari" data-sub="1.1-mavzu">
+  <h2>Kompyuter tizimlarini tashkil etishning asosiy prinsiplari</h2>
+  <p class="lead-p">Telefoningiz, noutbukingiz, Payme serverlari va hatto avtomobil boshqaruv bloki — barchasi bir xil asosiy prinsiplar ustiga qurilgan. Bu prinsiplarni bilsangiz, har qanday yangi qurilmani tez tushunasiz.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Kompyuter tizimini tashkil etish</strong> — kompyuterning funksional bloklari (protsessor, xotira, kiritish-chiqarish qurilmalari, shinalar) qanday qurilgani, qanday bog‘langani va ma’lumot ular orasida qanday harakatlanishini belgilovchi qoidalar va yechimlar majmuasi.</p></div>
+
+  <h3>Fon Neyman prinsiplari — hamma narsaning boshlanishi</h3>
+  <p>1945-yilda matematik Jon fon Neyman (John von Neumann) EDVAC kompyuteri loyihasi bo‘yicha hisobot yozdi. Unda bayon etilgan g‘oyalar bugungi deyarli barcha kompyuterlarning asosiga aylandi. Ular odatda beshta prinsip ko‘rinishida ifodalanadi:</p>
+  <div class="table-wrap"><div class="cap">1.1-jadval. Fon Neyman prinsiplari va ularning bugungi ko‘rinishi</div>
+  <table><thead><tr><th>Prinsip</th><th>Mazmuni</th><th>Bugun qayerda ko‘rasiz</th></tr></thead><tbody>
+    <tr><td><b>Ikkilik kodlash</b></td><td>Barcha ma’lumot va buyruqlar 0 va 1 ko‘rinishida ifodalanadi</td><td>Rasm, musiqa, matn — hammasi baytlar ketma-ketligi</td></tr>
+    <tr><td><b>Dasturiy boshqaruv</b></td><td>Kompyuter xotiradagi buyruqlar ketma-ketligini bajaradi</td><td>Protsessor dasturdagi buyruqlarni birma-bir olib bajaradi</td></tr>
+    <tr><td><b>Xotiraning bir jinsliligi</b></td><td>Dastur va ma’lumot bitta xotirada, bir xil ko‘rinishda saqlanadi</td><td>Ilova ishga tushirilganda uning kodi ham, sozlamalari ham RAMga yuklanadi</td></tr>
+    <tr><td><b>Adreslilik</b></td><td>Xotira raqamlangan kataklardan iborat, har biriga adres orqali murojaat qilinadi</td><td>Har bir bayt o‘z adresiga ega: 0x0000…0xFFFF…</td></tr>
+    <tr><td><b>Ketma-ket bajarish</b></td><td>Buyruqlar navbat bilan bajariladi; o‘tish buyrug‘i tartibni o‘zgartiradi</td><td>Dastur hisoblagichi (PC) keyingi buyruq adresini saqlaydi</td></tr>
+  </tbody></table></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 260" role="img" aria-label="Fon Neyman mashinasi sxemasi">
+      <defs><marker id="m01ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#22D3EE"/></marker></defs>
+      <g font-family="Share Tech Mono, monospace" font-size="14" fill="#E6F6FF">
+        <rect x="230" y="20" width="220" height="130" rx="12" fill="rgba(34,211,238,.08)" stroke="#22D3EE" stroke-width="2"/>
+        <text x="340" y="42" text-anchor="middle" fill="#22D3EE">MARKAZIY PROTSESSOR</text>
+        <rect x="248" y="56" width="88" height="76" rx="8" fill="rgba(251,146,60,.12)" stroke="#FB923C"/>
+        <text x="292" y="90" text-anchor="middle">ALU</text><text x="292" y="110" text-anchor="middle" font-size="11" fill="#9FC3D6">hisob-mantiq</text>
+        <rect x="344" y="56" width="88" height="76" rx="8" fill="rgba(52,211,153,.12)" stroke="#34D399"/>
+        <text x="388" y="90" text-anchor="middle">Boshqaruv</text><text x="388" y="110" text-anchor="middle" font-size="11" fill="#9FC3D6">qurilmasi (CU)</text>
+        <rect x="230" y="190" width="220" height="55" rx="12" fill="rgba(96,165,250,.1)" stroke="#60A5FA" stroke-width="2"/>
+        <text x="340" y="214" text-anchor="middle">XOTIRA</text><text x="340" y="233" text-anchor="middle" font-size="11" fill="#9FC3D6">dastur + ma’lumot birga</text>
+        <rect x="20" y="70" width="150" height="60" rx="12" fill="rgba(255,255,255,.04)" stroke="#9FC3D6"/>
+        <text x="95" y="98" text-anchor="middle">Kiritish</text><text x="95" y="117" text-anchor="middle" font-size="11" fill="#9FC3D6">klaviatura, kamera</text>
+        <rect x="510" y="70" width="150" height="60" rx="12" fill="rgba(255,255,255,.04)" stroke="#9FC3D6"/>
+        <text x="585" y="98" text-anchor="middle">Chiqarish</text><text x="585" y="117" text-anchor="middle" font-size="11" fill="#9FC3D6">monitor, karnay</text>
+        <line x1="170" y1="100" x2="228" y2="100" stroke="#22D3EE" stroke-width="2" marker-end="url(#m01ar)"/>
+        <line x1="450" y1="100" x2="508" y2="100" stroke="#22D3EE" stroke-width="2" marker-end="url(#m01ar)"/>
+        <line x1="320" y1="150" x2="320" y2="188" stroke="#22D3EE" stroke-width="2" marker-end="url(#m01ar)"/>
+        <line x1="360" y1="188" x2="360" y2="152" stroke="#22D3EE" stroke-width="2" marker-end="url(#m01ar)"/>
+        <text x="420" y="175" font-size="11" fill="#FBBF24">bitta yo‘l = «Fon Neyman tor bo‘g‘izi»</text>
+      </g>
+    </svg>
+    <figcaption><b>1.1-rasm.</b> Fon Neyman mashinasi: protsessor (ALU + boshqaruv qurilmasi), umumiy xotira, kiritish va chiqarish qurilmalari</figcaption>
+  </figure>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Dastur va ma’lumot bitta yo‘l orqali o‘qilgani uchun protsessor ko‘pincha xotirani <b>kutib</b> qoladi. Bu holat <b>«Fon Neyman tor bo‘g‘izi»</b> (von Neumann bottleneck) deb ataladi. Muqobil yondashuv — <b>Garvard arxitekturasi</b> (Harvard Mark I, 1944): buyruqlar va ma’lumotlar alohida xotirada, alohida yo‘llar bilan. Zamonaviy protsessorlar ikkalasini birlashtiradi: asosiy xotira umumiy, lekin L1 kesh buyruqlar (L1i) va ma’lumotlar (L1d) uchun alohida — bu <b>modifikatsiyalangan Garvard arxitekturasi</b>.</p></div>
+
+  <h3>Zamonaviy tizimlarni loyihalashning «buyuk g‘oyalari»</h3>
+  <p>Fon Neyman prinsiplari «nima qilish kerak»ligini aytadi. Patterson va Hennessy darsliklarida esa «qanday qilib tez va ishonchli qilish kerak» degan savolga javob beruvchi prinsiplar to‘plangan. Ular butun fan davomida qayta-qayta uchraydi:</p>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">:ik-pazl:</div><h4>Abstraksiya</h4><p>Har bir pog‘ona tafsilotlarni yashiradi. Video muharriri «kodek»ni biladi, lekin tranzistorni emas.</p></div>
+    <div class="feature"><div class="ic">:ik-tez:</div><h4>Ko‘p uchraydigan holatni tezlashtirish</h4><p>Ko‘p bajariladigan amalni optimallashtirish, kam uchraydiganini emas (make the common case fast).</p></div>
+    <div class="feature"><div class="ic">:ik-odamlar:</div><h4>Parallellik</h4><p>Bir nechta ishni bir vaqtda bajarish: ko‘p yadrolar, GPU’ning minglab hisoblash bloklari.</p></div>
+    <div class="feature"><div class="ic">:ik-zavod:</div><h4>Konveyer (pipelining)</h4><p>Ishni bosqichlarga bo‘lib, har bir bosqichda boshqa buyruqni bajarish — xuddi zavod konveyeri kabi.</p></div>
+    <div class="feature"><div class="ic">:ik-kompas:</div><h4>Bashorat (prediction)</h4><p>Natijani kutmasdan, eng ehtimolli yo‘ldan ishni davom ettirish (shartli o‘tishni bashorat qilish).</p></div>
+    <div class="feature"><div class="ic">:ik-quti:</div><h4>Xotira iyerarxiyasi</h4><p>Kichik-tez-qimmat xotira tepada, katta-sekin-arzon xotira pastda: registr → kesh → RAM → SSD.</p></div>
+    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>Ortiqchalik orqali ishonchlilik</h4><p>Muhim qismlarni zaxiralash: RAID massivlar, ECC xotira, ikkita quvvat bloki.</p></div>
+    <div class="feature"><div class="ic">:ik-tarozi:</div><h4>Muvozanat</h4><p>Bitta komponentni haddan tashqari kuchaytirish foydasiz: tizim eng sekin qismi tezligida ishlaydi.</p></div>
+  </div>
+
+  <h3>Amdal qonuni — tezlashtirish chegarasi</h3>
+  <p>Faraz qiling, video eksport jarayonining 80% qismi parallel bajariladi, 20% esa faqat ketma-ket (fayl ochish, sozlash, yakunlash). Protsessor yadrolarini ko‘paytirsak, faqat 80% qism tezlashadi. Bu oddiy kuzatish 1967-yilda Gen Amdal (Gene Amdahl) tomonidan formulaga solingan:</p>
+  <pre class="code"><span class="code-cap">Amdal qonuni</span>               1
+S = ──────────────────────
+     (1 − p) + p / k
+
+<span class="tc">p — tezlashtiriladigan qism ulushi (0…1), k — o‘sha qismning tezlanishi (masalan, yadrolar soni)</span></pre>
+  <p>Agar p = 0,8 bo‘lsa, k cheksiz katta bo‘lganda ham S = 1 / 0,2 = <b>5 marta</b>dan oshmaydi. Ya’ni 100 yadroli protsessor ham bu dasturni 5 baravardan ortiq tezlashtira olmaydi. Pastda o‘zingiz hisoblab ko‘ring:</p>
+  <div class="w-py" data-title="Amdal qonuni kalkulyatori" data-desc="p va k qiymatlarini o‘zgartirib ishga tushiring. p = 0.99 bo‘lsa nima bo‘ladi?">
+  <script type="text/plain" class="kod">
+p = 0.80          # parallel qism ulushi
+for k in [1, 2, 4, 8, 16, 64, 1000]:
+    S = 1 / ((1 - p) + p / k)
+    print(f"{k:5d} yadro -> tezlanish {S:5.2f} marta")
+print("Nazariy chegara:", round(1 / (1 - p), 2))
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 1.1-mavzu"><script type="application/json">
+  [{"s":"Fon Neyman arxitekturasida dastur va ma’lumotlar bitta xotirada saqlanadi.","a":true,"e":"Bu — xotiraning bir jinsliligi prinsipi. Garvard arxitekturasida esa ular ajratilgan."},
+   {"s":"Zamonaviy protsessorlarning L1 keshi buyruqlar va ma’lumotlar uchun ajratilgan.","a":true,"e":"L1i va L1d — modifikatsiyalangan Garvard arxitekturasining belgisi."},
+   {"s":"Amdal qonuniga ko‘ra, yadrolar sonini cheksiz oshirsak, har qanday dastur cheksiz tezlashadi.","a":false,"e":"Ketma-ket qism (1 − p) tezlanishni 1/(1 − p) bilan cheklaydi."},
+   {"s":"«Ko‘p uchraydigan holatni tezlashtirish» prinsipi kam bajariladigan amallarga e’tibor berishni talab qiladi.","a":false,"e":"Aksincha: eng ko‘p vaqt olayotgan, tez-tez bajariladigan qismni optimallashtirish eng katta foyda beradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Modullar va iyerarxiya" data-sub="1.2-mavzu">
+  <h2>Kompyuter tizimlarining modulli va iyerarxik tashkil etilishi</h2>
+  <p class="lead-p">Zamonaviy protsessorda o‘n milliardlab tranzistor bor. Hech bir muhandis ularning hammasini bir vaqtda «boshida ushlab» tura olmaydi. Murakkablikni yengishning ikki quroli bor: <b>modullilik</b> (bo‘laklarga ajratish) va <b>iyerarxiya</b> (pog‘onalarga ajratish).</p>
+
+  <h3>Modullilik: «Lego» tamoyili</h3>
+  <p>Kompyuter do‘konida protsessor, ona plata, xotira va video kartani alohida sotib olib, uyda yig‘ishingiz mumkin. Bu ishlaydi, chunki har bir modul <b>standart interfeys</b> orqali ulanadi. Intel ham, AMD ham, Samsung ham, Kingston ham bir xil standartlarga rioya qiladi.</p>
+  <div class="table-wrap"><div class="cap">1.2-jadval. Shaxsiy kompyuter modullari va ularning standart interfeyslari</div>
+  <table><thead><tr><th>Modul</th><th>Vazifasi</th><th>Standart interfeys / form-faktor</th></tr></thead><tbody>
+    <tr><td>Protsessor (CPU)</td><td>Buyruqlarni bajaradi, tizimni boshqaradi</td><td>Soket: LGA1700, LGA1851, AM4, AM5</td></tr>
+    <tr><td>Ona plata (motherboard)</td><td>Barcha modullarni bog‘laydi, chipset va BIOS/UEFI saqlaydi</td><td>ATX, Micro-ATX, Mini-ITX</td></tr>
+    <tr><td>Operativ xotira (RAM)</td><td>Ishlayotgan dastur va ma’lumotlarni saqlaydi</td><td>DIMM (DDR4, DDR5), noutbukda SO-DIMM</td></tr>
+    <tr><td>Video karta (GPU)</td><td>Tasvir chiqaradi, parallel hisoblaydi</td><td>PCI Express x16</td></tr>
+    <tr><td>Saqlash qurilmasi</td><td>Ma’lumotni doimiy saqlaydi</td><td>M.2 (NVMe), SATA</td></tr>
+    <tr><td>Quvvat bloki (PSU)</td><td>Tarmoqdagi 220 V ni 12 V, 5 V, 3,3 V ga aylantiradi</td><td>ATX 3.x, 24-pin, 8-pin EPS, 12V-2x6</td></tr>
+    <tr><td>Tashqi qurilmalar</td><td>Kiritish-chiqarish</td><td>USB, HDMI, DisplayPort, Thunderbolt, Ethernet</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Modullilikning foydasi</span><p><b>Almashtirish:</b> eski HDD o‘rniga SSD qo‘yasiz — qolgan qismlar o‘zgarmaydi. <b>Kengaytirish:</b> 16 GB xotiraga yana 16 GB qo‘shasiz. <b>Ta’mirlash:</b> faqat buzilgan modul almashtiriladi. <b>Raqobat:</b> turli ishlab chiqaruvchilar bir xil «uyaga» mos mahsulot chiqaradi — narx tushadi.</p></div>
+
+  <h3>Iyerarxiya: abstraksiya pog‘onalari</h3>
+  <p>Endryu Tanenbaum kompyuterni <b>ko‘p pog‘onali mashina</b> sifatida tasvirlaydi. Har bir pog‘onada o‘z «tili» bor va u quyi pog‘onaning tili orqali amalga oshiriladi (tarjima yoki interpretatsiya qilinadi).</p>
+  <p>Pastdagi simulyatorda pog‘onalarni bosing va Instagram’da bitta <b>«yoqtirish» (layk)</b> bosilganda har bir pog‘onada nima sodir bo‘lishini kuzating.</p>
+
+  <div class="card" id="m01-lvl">
+    <style>
+      #m01-lvl .m01-wrap{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:14px}
+      @media (max-width:700px){#m01-lvl .m01-wrap{grid-template-columns:1fr}}
+      #m01-lvl .m01-stack{display:flex;flex-direction:column;gap:6px}
+      #m01-lvl .m01-stack button{text-align:left;font:600 .95rem var(--f-mono);padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;transition:all .15s}
+      #m01-lvl .m01-stack button:hover{border-color:var(--accent)}
+      #m01-lvl .m01-stack button.on{background:rgba(var(--accent-rgb),.18);border-color:var(--accent);color:var(--accent)}
+      #m01-lvl .m01-view{padding:14px 16px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);min-height:220px}
+      #m01-lvl .m01-view h4{margin:0 0 6px;color:var(--accent)}
+      #m01-lvl .m01-view pre{margin:8px 0 0;white-space:pre-wrap;font:13.5px/1.5 var(--f-mono);color:var(--text-2);background:var(--code-bg);padding:10px 12px;border-radius:10px}
+      #m01-lvl .m01-who{font-size:.9rem;color:var(--muted)}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: Abstraksiya liftida pastga tushamiz</h4>
+    <div class="m01-wrap">
+      <div class="m01-stack"></div>
+      <div class="m01-view" aria-live="polite"></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-lvl'); if(!w) return;
+    var L=[
+      {n:"6. Foydalanuvchi ilovasi",w:"Foydalanuvchi",d:"Siz yurakcha belgisini bosasiz. Ekranda yurak qizaradi, layklar soni 1 taga oshadi.",c:"[Yoqtirish] tugmasi bosildi\nlikes: 1 204 -> 1 205"},
+      {n:"5. Yuqori darajali til",w:"Dasturchi (Kotlin, Swift, Python)",d:"Ilova kodi hodisani qayta ishlaydi va serverga so‘rov yuboradi.",c:"def on_like(post):\n    post.likes += 1\n    api.send('like', post.id)"},
+      {n:"4. Assembler tili",w:"Kompilyator",d:"Kompilyator yuqori darajali kodni protsessor buyruqlarining matnli ko‘rinishiga aylantiradi.",c:"ldr  w8, [x0, #16]   ; likes ni o‘qish\nadd  w8, w8, #1      ; +1\nstr  w8, [x0, #16]   ; qaytarib yozish"},
+      {n:"3. Operatsion tizim",w:"OT yadrosi (Android, iOS, Windows)",d:"OT tarmoq kartasiga kirish, xotira ajratish va ekranni yangilashni boshqaradi; ilova tizim chaqiruvi (system call) orqali murojaat qiladi.",c:"syscall: sendto(socket, buf, 128)\nscheduler: ilova oqimi -> 2-yadro"},
+      {n:"2. Buyruqlar tizimi (ISA)",w:"Arxitektura (ARMv8, x86-64)",d:"Har bir buyruq ikkilik kodga ega. Protsessor aynan shu «til»ni tushunadi. Bu — apparat va dasturiy ta’minot o‘rtasidagi shartnoma.",c:"add w8, w8, #1\n-> 0x11000508\n-> 0001 0001 0000 0000 0000 0101 0000 1000"},
+      {n:"1. Mikroarxitektura",w:"Protsessor ichki qurilishi",d:"Buyruq olinadi, dekodlanadi, registrlar o‘qiladi, ALU qo‘shadi, natija registrga yoziladi. Konveyer, kesh, bashorat bloklari ishlaydi.",c:"Fetch -> Decode -> Rename -> Issue\n-> ALU0: 1204 + 1 = 1205 -> Writeback"},
+      {n:"0. Raqamli mantiq",w:"Mantiqiy ventillar",d:"ALU ichidagi qo‘shuvchi (adder) XOR, AND, OR ventillaridan qurilgan. Har bir bit uchun «yig‘indi» va «ko‘chirish» hisoblanadi.",c:"S = A XOR B XOR Cin\nCout = (A AND B) OR (Cin AND (A XOR B))"},
+      {n:"−1. Qurilmalar (tranzistorlar)",w:"Fizika va texnologiya",d:"Har bir ventil bir necha MOSFET tranzistordan iborat. Kuchlanish yuqori = 1, past = 0. Bitta zamonaviy yadroda yuzlab million tranzistor bor.",c:"V(gate) > V(threshold) -> kanal ochiq -> '1'\nTexnologiya: 3–7 nm sinf"}
+    ];
+    var st=w.querySelector('.m01-stack'), v=w.querySelector('.m01-view'), bs=[];
+    function show(i){
+      bs.forEach(function(b,j){b.className=(j===i?'on':'');});
+      var x=L[i]; v.innerHTML='<h4>'+x.n+'</h4><div class="m01-who">Kim ishlaydi: '+x.w+'</div><p>'+x.d+'</p><pre></pre>';
+      v.querySelector('pre').textContent=x.c;
+    }
+    L.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.textContent=x.n;b.addEventListener('click',function(){show(i);});st.appendChild(b);bs.push(b);});
+    show(0);
+  })();
+  </script>
+
+  <div class="callout note"><span class="ct">Iyerarxiyaning ikki yo‘nalishi</span><p><b>Abstraksiya iyerarxiyasi</b> — «tildagi» pog‘onalar (ilova → OT → ISA → mikroarxitektura → mantiq). <b>Tuzilish iyerarxiyasi</b> — «qismlar ichidagi qismlar»: tizim → bloklar (CPU, RAM) → protsessor yadrolari → ALU, registrlar → ventillar → tranzistorlar. Ikkalasi ham murakkablikni boshqarishga xizmat qiladi.</p></div>
+
+  <div class="w-order" data-title="Pog‘onalarni yuqoridan pastga tartiblang" data-desc="Eng yuqori (foydalanuvchiga eng yaqin) pog‘onadan eng quyi pog‘onagacha joylashtiring."><script type="application/json">
+  ["Ilova (Telegram, CapCut)","Yuqori darajali dasturlash tili","Assembler tili","Operatsion tizim","Buyruqlar tizimi arxitekturasi (ISA)","Mikroarxitektura","Raqamli mantiq (ventillar)","Tranzistorlar"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Funksional tuzilish" data-sub="1.3-mavzu">
+  <h2>Tizim komponentlarining o‘zaro bog‘liqligi va funksional tuzilishi</h2>
+  <p class="lead-p">Funksional tuzilish — kompyuterni «nima qiladi?» nuqtai nazaridan bloklarga ajratish. Har qanday kompyuterda to‘rtta funksiya bor: <b>qayta ishlash</b>, <b>saqlash</b>, <b>ma’lumot ko‘chirish</b> va <b>boshqarish</b>.</p>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-kompyuter: Markaziy protsessor</h4><p style="margin:0">ALU — hisob va mantiq; boshqaruv qurilmasi — buyruqlarni o‘qib, signallar beradi; registrlar — eng tez xotira. Ko‘p yadroli protsessorda bunday bloklar bir nechta.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-baza: Xotira tizimi</h4><p style="margin:0">Kesh (L1/L2/L3), operativ xotira (RAM), doimiy xotira (SSD/HDD). Protsessor bevosita registrlardagi ma’lumot bilan ishlaydi; ma’lumot registrlarga keshdan (u yerga esa RAMdan) yuklanadi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-vilka: Kiritish-chiqarish (I/O)</h4><p style="margin:0">Kontrollerlar va portlar: USB, tarmoq kartasi, audio, video chiqish. Tashqi dunyo bilan aloqa.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-tarmoq: O‘zaro bog‘lanish (interconnect)</h4><p style="margin:0">Shinalar va kanallar: protsessor–xotira kanallari, PCI Express liniyalari, chipset bilan aloqa (DMI yoki shunga o‘xshash). 8- va 9-ma’ruzalarda batafsil.</p></div>
+  </div>
+
+  <h3>Bitta amal — butun tizim ishlaydi</h3>
+  <p>CapCut’da video «Eksport» tugmasini bossangiz, quyidagi zanjir ishga tushadi. Har bir qadamda boshqa komponent asosiy rol o‘ynaydi — va har biri boshqalarga bog‘liq:</p>
+  <ol class="steps">
+    <li><div class="st-title">Kiritish → protsessor</div><p>Sichqoncha bosilishi USB kontrolleri orqali <b>uzilish</b> (interrupt) ko‘rinishida protsessorga yetadi.</p></li>
+    <li><div class="st-title">Disk → RAM</div><p>Video fayl NVMe SSD’dan PCI Express orqali operativ xotiraga o‘qiladi. Bunda <b>DMA</b> ishlaydi — protsessor har bir baytni o‘zi ko‘chirmaydi.</p></li>
+    <li><div class="st-title">RAM → CPU/GPU</div><p>Kadrlar dekodlanadi, effektlar qo‘llanadi. Og‘ir parallel ishni GPU bajaradi, ma’lumot PCIe orqali uning videoxotirasiga uzatiladi.</p></li>
+    <li><div class="st-title">Kodlash</div><p>Tayyor kadrlar H.264/H.265 formatida siqiladi — ko‘pincha GPU ichidagi maxsus apparat bloki (masalan, NVENC) yordamida.</p></li>
+    <li><div class="st-title">RAM → Disk</div><p>Natija fayli SSD’ga yoziladi. Butun jarayon davomida OT, drayverlar va sovutish tizimi ham ishlaydi.</p></li>
+  </ol>
+
+  <h3>Tor bo‘g‘iz: zanjir eng zaif halqasi bilan o‘lchanadi</h3>
+  <p>Komponentlar ketma-ket bog‘langan ekan, ulardan biri sekin bo‘lsa, qolganlari <b>kutib</b> turadi. Pastdagi simulyatorda vazifa turini va komponentlar darajasini tanlang. Simulyator har bir komponentning «yuklanish» ulushini va qaysi biri tor bo‘g‘iz ekanini ko‘rsatadi (soddalashtirilgan model: har bir vazifa komponentlarga turlicha ish beradi).</p>
+
+  <div class="card" id="m01-bn">
+    <style>
+      #m01-bn .m01-sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+      #m01-bn label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;color:var(--text-2)}
+      #m01-bn select{padding:7px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 .92rem var(--f-body)}
+      #m01-bn .m01-bar{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center;margin:6px 0;font-family:var(--f-mono);font-size:.9rem}
+      #m01-bn .m01-tr{height:16px;border-radius:8px;background:var(--surface-2);overflow:hidden}
+      #m01-bn .m01-f{height:100%;border-radius:8px;background:linear-gradient(90deg,#22D3EE,#34D399);transition:width .35s}
+      #m01-bn .m01-f.hot{background:linear-gradient(90deg,#FB923C,#FB7185)}
+      #m01-bn .m01-out{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:.98rem}
+      #m01-bn .m01-t{font:700 1.4rem var(--f-mono);color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-asbob: Tor bo‘g‘iz detektori</h4>
+    <div class="m01-sel">
+      <label>Vazifa<select class="m01-task"><option value="video">4K video eksport (10 daq.)</option><option value="game">O‘yin (1440p)</option><option value="photo">RAW foto qayta ishlash (500 ta)</option><option value="office">Ofis + 40 ta brauzer varag‘i</option><option value="render">3D render (Blender)</option></select></label>
+      <label>Protsessor<select class="m01-c" data-k="cpu"><option value="1">4 yadro, eski</option><option value="2" selected>6 yadro, o‘rta</option><option value="3">12 yadro</option><option value="4">16+ yadro</option></select></label>
+      <label>Operativ xotira<select class="m01-c" data-k="ram"><option value="1">8 GB</option><option value="2" selected>16 GB</option><option value="3">32 GB</option><option value="4">64 GB</option></select></label>
+      <label>Video karta<select class="m01-c" data-k="gpu"><option value="1">Integratsiyalashgan</option><option value="2" selected>Boshlang‘ich diskret</option><option value="3">O‘rta sinf</option><option value="4">Yuqori sinf</option></select></label>
+      <label>Disk<select class="m01-c" data-k="disk"><option value="1">HDD 7200 rpm</option><option value="2" selected>SATA SSD</option><option value="3">NVMe PCIe 3.0</option><option value="4">NVMe PCIe 4.0</option></select></label>
+    </div>
+    <div class="m01-bars"></div>
+    <div class="m01-out" aria-live="polite"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-bn'); if(!w) return;
+    var NOM={cpu:"Protsessor",ram:"RAM",gpu:"Video karta",disk:"Disk"};
+    // vazifa: har bir komponentga beriladigan "ish" va xotiraga talab (GB)
+    var T={video:{cpu:40,gpu:45,disk:20,ram:10,need:24,base:10},game:{cpu:35,gpu:70,disk:4,ram:6,need:16,base:1},photo:{cpu:60,gpu:15,disk:25,ram:10,need:20,base:8},office:{cpu:15,gpu:4,disk:8,ram:10,need:14,base:1},render:{cpu:55,gpu:80,disk:3,ram:8,need:28,base:20}};
+    var PERF={cpu:[0,1,1.8,3,4.2],gpu:[0,0.6,1.6,3.2,5.5],disk:[0,0.4,2.5,6,10],ram:[0,1,1,1,1]};
+    var RAMGB=[0,8,16,32,64];
+    var bars=w.querySelector('.m01-bars'), out=w.querySelector('.m01-out');
+    function calc(){
+      var t=T[w.querySelector('.m01-task').value], lv={};
+      w.querySelectorAll('.m01-c').forEach(function(s){lv[s.dataset.k]=+s.value;});
+      var tm={};
+      ['cpu','gpu','disk'].forEach(function(k){ tm[k]=t[k]/PERF[k][lv[k]]; });
+      // RAM: yetmasa, disk "swap" qiladi va sekinlashadi
+      var gb=RAMGB[lv.ram], def=Math.max(0,t.need-gb);
+      tm.ram=t.ram*0.3 + (def>0 ? def*6/PERF.disk[lv.disk] : 0);
+      var keys=['cpu','ram','gpu','disk'], mx=0, bot='cpu', sum=0;
+      keys.forEach(function(k){ sum+=tm[k]; if(tm[k]>mx){mx=tm[k];bot=k;} });
+      var total=mx+0.25*(sum-mx);
+      bars.innerHTML='';
+      keys.forEach(function(k){
+        var p=Math.round(tm[k]/mx*100);
+        var r=document.createElement('div'); r.className='m01-bar';
+        r.innerHTML='<span>'+NOM[k]+'</span><div class="m01-tr"><div class="m01-f'+(k===bot?' hot':'')+'" style="width:'+p+'%"></div></div><span>'+p+'%</span>';
+        bars.appendChild(r);
+      });
+      var msg='Taxminiy vaqt (shartli birlik): <span class="m01-t">'+total.toFixed(1)+'</span><br>Tor bo‘g‘iz: <b>'+NOM[bot]+'</b>. ';
+      if(bot==='ram') msg+='Xotira yetmayapti ('+gb+' GB &lt; '+t.need+' GB kerak) — OT ma’lumotni diskka «chiqarib» (swap) ishlaydi, hammasi sekinlashadi.';
+      else if(bot==='disk') msg+='Fayllarni o‘qish-yozish sekin. SSD/NVMe ga o‘tish eng katta foyda beradi.';
+      else if(bot==='gpu') msg+='Grafik/parallel ish ustun. Kuchliroq GPU kerak — protsessorni almashtirish deyarli yordam bermaydi.';
+      else msg+='Protsessor hisoblashga ulgurmayapti. Ko‘proq yadro yoki yangiroq mikroarxitektura kerak.';
+      out.innerHTML=msg;
+    }
+    w.querySelectorAll('select').forEach(function(s){s.addEventListener('change',calc);});
+    calc();
+  })();
+  </script>
+  <div class="callout warn"><span class="ct">Muhim xulosa</span><p>Simulyatorda «RAM: 8 GB» va «4K video» ni tanlab, protsessorni eng kuchlisiga almashtiring — vaqt deyarli o‘zgarmaydi. Bu Sardorning muammosi edi. Tizimni yaxshilashdan oldin <b>avval o‘lchang</b>: Task Manager → Performance oynasida qaysi komponent 100% yuklanganini ko‘ring.</p></div>
+
+  <h3>O‘z kompyuteringiz tuzilishini ko‘ring</h3>
+  <p>Windows’da tizim tarkibini bir necha usulda bilish mumkin (1-amaliy mashg‘ulotda batafsil bajarasiz):</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell</span></div><pre>PS C:\Users\Talaba&gt; msinfo32            # «Tizim ma’lumotlari» oynasi
+PS C:\Users\Talaba&gt; dxdiag              # DirectX diagnostikasi: CPU, RAM, GPU, displey
+PS C:\Users\Talaba&gt; Get-CimInstance Win32_ComputerSystem | Select-Object Manufacturer, Model, NumberOfLogicalProcessors, TotalPhysicalMemory
+
+Manufacturer              : ASUSTeK COMPUTER INC.
+Model                     : VivoBook 15
+NumberOfLogicalProcessors : 12
+TotalPhysicalMemory       : 17015451648</pre></div>
+  <p><code>TotalPhysicalMemory</code> baytlarda beriladi: 17 015 451 648 / 1024³ ≈ 15,85 GiB. Nega 16 emas? Xotiraning bir qismi integratsiyalashgan grafika va apparat uchun ajratilgan bo‘ladi.</p>
+
+  <div class="w-match" data-title="Funksiya va komponent"><script type="application/json">
+  [["Buyruqlarni o‘qib, boshqa bloklarga signallar beradi","Boshqaruv qurilmasi (CU)"],["Qo‘shish, solishtirish, AND/OR amallari","ALU"],["Ishlayotgan dastur va ma’lumotlar saqlanadi","Operativ xotira (RAM)"],["Qurilmalar o‘rtasida ma’lumot uzatadi","Shina / interconnect"],["Tashqi qurilmani protsessor bilan bog‘laydi","Kiritish-chiqarish kontrolleri"],["Kompyuter o‘chganda ham ma’lumotni saqlaydi","SSD / HDD"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Multimedia ish stansiyasi" data-sub="1.4-mavzu">
+  <h2>Multimedia ish stansiyalarini loyihalashning asosiy prinsiplari</h2>
+  <p class="lead-p">Siz multimedia texnologiyalari yo‘nalishi talabasisiz. Ertaga studiya, telekanal yoki blogger sizdan «bizga montaj uchun kompyuter yig‘ib bering» deb so‘raydi. Bu — loyihalash vazifasi va unga tizimli yondashuv kerak.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Multimedia ish stansiyasi</strong> — video, audio, grafika va 3D kontent yaratish hamda qayta ishlash uchun komponentlari muvozanatli tanlangan, uzoq muddatli yuklamada barqaror ishlaydigan professional kompyuter tizimi.</p></div>
+
+  <h3>Loyihalashning 7 prinsipi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Vazifa profilidan boshlang</div><p>«Eng kuchlisi» emas, «aynan shu ishga mosi». 1080p YouTube montaji, 4K reklama roliklari, 3D animatsiya va ovoz yozish studiyasi — to‘rt xil kompyuter talab qiladi. Qaysi dastur (DaVinci Resolve, Premiere Pro, Blender, After Effects), qaysi format, qanday hajm?</p></li>
+    <li><div class="st-title">Muvozanat (balans)</div><p>Tor bo‘g‘iz bo‘lmasligi kerak. Kuchli GPU’ni 8 GB RAM bilan birga qo‘yish — pulni behuda sarflash.</p></li>
+    <li><div class="st-title">Xotira yetarliligi</div><p>Video montajda odatiy tavsiya: 1080p uchun 16–32 GB, 4K uchun 32–64 GB, murakkab VFX/3D uchun 64 GB va undan ko‘p. Xotira yetmasa — swap, tizim keskin sekinlashadi.</p></li>
+    <li><div class="st-title">Saqlash pog‘onalari</div><p>Tizim va dasturlar — tez NVMe; joriy loyiha va kesh fayllar — alohida NVMe; arxiv — katta HDD yoki tarmoq ombori (NAS). Muhim fayllar uchun zaxira nusxa.</p></li>
+    <li><div class="st-title">Apparat tezlashtirish</div><p>Video kodlash/dekodlash bloklari (NVENC, Intel Quick Sync, AMD VCN), GPU hisoblash (CUDA, OpenCL) qo‘llab-quvvatlanishini tekshiring — dastur ulardan foydalana olishi kerak.</p></li>
+    <li><div class="st-title">Quvvat va sovutish</div><p>Render soatlab davom etadi. Quvvat bloki zaxira bilan (yig‘indi quvvatdan ~30% ko‘p), sovutish esa issiqlik sababli chastota pasayishiga (throttling) yo‘l qo‘ymasligi kerak.</p></li>
+    <li><div class="st-title">Kengaytirish va interfeyslar</div><p>Bo‘sh DIMM va M.2 uyalari, yetarli PCIe liniyalari, tezkor portlar (USB 3.2/USB4, Thunderbolt, 2,5/10 Gbit Ethernet), rangni aniq ko‘rsatuvchi monitor uchun DisplayPort/HDMI.</p></li>
+  </ol>
+
+  <div class="table-wrap"><div class="cap">1.3-jadval. Vazifa profiliga qarab namunaviy talablar (yo‘nalish beruvchi, qat’iy emas)</div>
+  <table><thead><tr><th>Profil</th><th>Protsessor</th><th>RAM</th><th>GPU</th><th>Saqlash</th></tr></thead><tbody>
+    <tr><td>Bloger: 1080p montaj, foto</td><td>6–8 yadro</td><td>16–32 GB</td><td>Boshlang‘ich/o‘rta, apparat kodlash bilan</td><td>1 TB NVMe</td></tr>
+    <tr><td>4K reklama, rang korreksiyasi</td><td>8–16 yadro</td><td>32–64 GB</td><td>O‘rta/yuqori, ≥ 12 GB videoxotira</td><td>2 × NVMe + HDD arxiv</td></tr>
+    <tr><td>3D animatsiya, VFX</td><td>16+ yadro</td><td>64–128 GB</td><td>Yuqori sinf, katta videoxotira</td><td>NVMe + NAS</td></tr>
+    <tr><td>Ovoz yozish studiyasi</td><td>Yuqori chastotali 6–8 yadro</td><td>32 GB</td><td>Integratsiyalashgan yetarli</td><td>NVMe + jim ishlash muhim</td></tr>
+  </tbody></table></div>
+
+  <h3>Hisob-kitob: quvvat bloki tanlash</h3>
+  <p>Loyihalashning oddiy, lekin muhim qismi — quvvat byudjeti. Komponentlar maksimal quvvatlari yig‘iladi va ~30% zaxira qo‘shiladi, so‘ng eng yaqin standart qiymatga (50 W qadam bilan) yuqoriga yaxlitlanadi.</p>
+  <div class="w-py" data-title="Topshiriq: quvvat bloki kalkulyatori" data-desc="Uch qator kiritiladi: CPU quvvati, GPU quvvati, qolgan komponentlar (W, butun son). Jami quvvatni 1.3 ga ko‘paytiring va 50 ga karrali eng yaqin katta songa yaxlitlang. Chiqish: ikki qator — «Jami: X W» va «Quvvat bloki: Y W». Maslahat: kasr sonlardan qochish uchun butun sonlar bilan hisoblang." data-stdin="125\n320\n75">
+  <script type="text/plain" class="kod">
+cpu = int(input())
+gpu = int(input())
+boshqa = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"125\n320\n75","out":"Jami: 520 W\nQuvvat bloki: 700 W","nom":"o‘rta stansiya"},{"in":"65\n200\n60","out":"Jami: 325 W\nQuvvat bloki: 450 W","nom":"boshlang‘ich"},{"in":"250\n450\n100","out":"Jami: 800 W\nQuvvat bloki: 1050 W","nom":"yuqori sinf"},{"in":"100\n0\n50","out":"Jami: 150 W\nQuvvat bloki: 200 W","nom":"GPU’siz"}]</script>
+  <script type="text/plain" class="yechim">
+cpu = int(input())
+gpu = int(input())
+boshqa = int(input())
+jami = cpu + gpu + boshqa
+kerak = jami * 13          # 1.3 marta, 10 ga ko‘paytirilgan holda
+blok = (kerak + 499) // 500 * 50
+print(f"Jami: {jami} W")
+print(f"Quvvat bloki: {blok} W")
+  </script></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: Amdal bo‘yicha tezlanish</h3>
+    <p>Studiya 8 yadroli protsessorni 16 yadroliga almashtirmoqchi. Ikki qator kiritiladi: <code>p</code> — dastur vaqtining parallel qismi foizda (butun son) va <code>k</code> — yadrolar soni. Amdal formulasi bo‘yicha tezlanishni 2 xona aniqlikda chiqaring: <code>Tezlanish: 4.71 marta</code>. <span class="xp">+30 XP</span></p>
+    <div class="w-py" data-title="Amdal qonuni" data-stdin="90\n8">
+    <script type="text/plain" class="kod">
+p = int(input())
+k = int(input())
+# p ni foizdan ulushga aylantiring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"90\n8","out":"Tezlanish: 4.71 marta"},{"in":"50\n16","out":"Tezlanish: 1.88 marta"},{"in":"95\n4","out":"Tezlanish: 3.48 marta"},{"in":"100\n6","out":"Tezlanish: 6.00 marta","nom":"to‘liq parallel"},{"in":"0\n64","out":"Tezlanish: 1.00 marta","nom":"to‘liq ketma-ket"}]</script>
+    <script type="text/plain" class="yechim">
+p = int(input())
+k = int(input())
+f = p / 100
+S = 1 / ((1 - f) + f / k)
+print(f"Tezlanish: {S:.2f} marta")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri fikr</th><th>Nima uchun xato</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«Protsessor qancha kuchli bo‘lsa, kompyuter shuncha tez»</td><td>Tizim tezligini eng sekin komponent belgilaydi</td><td>Avval tor bo‘g‘izni aniqlang, keyin aynan uni yaxshilang</td></tr>
+    <tr><td>«Arxitektura va tashkil etish — bir narsa»</td><td>Arxitektura dasturchiga ko‘rinadigan qoidalar, tashkil etish — ularning apparat amalga oshirilishi</td><td>Bitta arxitekturani turli tashkil etish bilan qurish mumkin (2-ma’ruza)</td></tr>
+    <tr><td>«16 yadro = 16 marta tez»</td><td>Amdal qonuni: ketma-ket qism tezlashmaydi</td><td>S = 1 / ((1 − p) + p/k)</td></tr>
+    <tr><td>«1 TB disk 1000 GB ko‘rinishi kerak»</td><td>Ishlab chiqaruvchi 10⁹ bayt (GB), Windows esa 2³⁰ bayt (GiB) bilan hisoblaydi</td><td>1 TB = 10¹² B ≈ 931 GiB</td></tr>
+    <tr><td>«Quvvat bloki aynan yig‘indi quvvatga teng bo‘lsa yetadi»</td><td>Cho‘qqi yuklamada qisqa sakrashlar bo‘ladi, blok to‘liq quvvatda qiziydi va samaradorligi pasayadi</td><td>~30% zaxira bilan tanlang</td></tr>
+    <tr><td>«Modulli tizimda istalgan qism istalgan joyga mos keladi»</td><td>Soket, xotira turi (DDR4/DDR5), form-faktor mos bo‘lishi shart</td><td>Moslikni tekshiring: AM5 platasiga faqat DDR5 xotira</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Fon Neyman: ikkilik kodlash, dasturiy boshqaruv, bir jinsli xotira, adreslilik, ketma-ket bajarish.</li>
+    <li>Garvard: buyruq va ma’lumot alohida; zamonaviy CPU — modifikatsiyalangan Garvard (L1i + L1d).</li>
+    <li>Murakkablikka qarshi qurol: modullilik (standart interfeyslar) va iyerarxiya (abstraksiya pog‘onalari).</li>
+    <li>Funksional bloklar: protsessor, xotira, kiritish-chiqarish, o‘zaro bog‘lanish (shinalar).</li>
+    <li>Tor bo‘g‘iz va Amdal qonuni: eng sekin qism va ketma-ket ulush tezlanishni cheklaydi.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-video:</span><b>Video studiya</b>Montajchi kompyuteri 8 GB RAM bilan qotib qoladi — 32 GB qo‘shilgach, o‘sha protsessor bilan ish ikki baravar tezlashadi.</div>
+    <div><span class="e">:ik-oyin:</span><b>Kibersport klubi</b>O‘yin kompyuterlarida GPU asosiy yuklamani oladi; protsessorni o‘ta kuchlisiga almashtirish FPS’ni deyarli oshirmaydi.</div>
+    <div><span class="e">:ik-server:</span><b>Bank serverlari</b>Ortiqchalik orqali ishonchlilik: ikkita quvvat bloki, ECC xotira, RAID — Payme to‘lovlari to‘xtamasligi uchun.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Standart interfeyslar tufayli turli ishlab chiqaruvchilarning modullari bir tizimda ishlay oladi.","a":true,"e":"Masalan, Kingston xotirasi MSI platasida, Samsung SSD esa ASUS platasida ishlaydi."},
+   {"s":"ISA pog‘onasi mikroarxitektura pog‘onasidan pastda joylashgan.","a":false,"e":"Aksincha: ISA (buyruqlar tizimi) mikroarxitektura orqali amalga oshiriladi, demak mikroarxitektura quyiroqda."},
+   {"s":"Agar dasturning 75% qismi parallel bo‘lsa, maksimal tezlanish 4 marta.","a":true,"e":"1 / (1 − 0,75) = 4."},
+   {"s":"Operativ xotira yetmasa, OT ma’lumotlarning bir qismini diskka chiqaradi va tizim sekinlashadi.","a":true,"e":"Bu sahifalash/swap mexanizmi — 7-ma’ruzada (virtual xotira) batafsil."},
+   {"s":"Multimedia stansiyasi uchun eng muhim narsa — eng qimmat protsessor.","a":false,"e":"Muvozanat muhim: RAM, GPU, saqlash va sovutish ham vazifaga mos bo‘lishi kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="1-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Qaysi prinsip Fon Neyman prinsiplariga kirmaydi?","o":["Buyruq va ma’lumotlar uchun alohida xotira","Ikkilik kodlash","Xotiraning bir jinsliligi","Adreslilik"],"a":0,"e":"Alohida xotira — Garvard arxitekturasining belgisi."},
+   {"q":"«Fon Neyman tor bo‘g‘izi» nimani anglatadi?","o":["Protsessor va xotira o‘rtasidagi yagona yo‘l tufayli protsessorning xotirani kutishi","Protsessor yadrolarining kamligi","Quvvat blokining yetishmasligi","Monitor chastotasining pastligi"],"a":0,"e":"Buyruq ham, ma’lumot ham bitta yo‘ldan o‘qiladi — o‘tkazish qobiliyati cheklanadi."},
+   {"q":"Zamonaviy protsessorlardagi L1i va L1d keshlarining ajratilishi qaysi g‘oyaga mos?","o":["Modifikatsiyalangan Garvard arxitekturasi","Sof Fon Neyman arxitekturasi","Amdal qonuni","Modullilik"],"a":0,"e":"Kesh pog‘onasida ajratilgan, asosiy xotira esa umumiy."},
+   {"q":"Tanenbaum modelida «Buyruqlar tizimi arxitekturasi» pog‘onasidan bevosita pastda qaysi pog‘ona turadi?","o":["Mikroarxitektura","Operatsion tizim","Assembler tili","Ilova"],"a":0,"e":"ISA mikroarxitektura tomonidan amalga oshiriladi."},
+   {"q":"Modullilikning asosiy sharti nima?","o":["Standart interfeyslar","Barcha qismlarni bitta firma ishlab chiqarishi","Faqat noutbuklarda qo‘llanishi","Kesh xotiraning bo‘lishi"],"a":0,"e":"Standart interfeys (soket, DIMM, PCIe, M.2, USB) modullarni almashtirish imkonini beradi."},
+   {"q":"Dasturning 60% qismi parallel. 4 yadroda Amdal bo‘yicha tezlanish taxminan qancha?","o":["1,82 marta","2,4 marta","4 marta","1,6 marta"],"a":0,"e":"1 / (0,4 + 0,6/4) = 1 / 0,55 ≈ 1,82."},
+   {"q":"Video montajda RAM yetishmasa, eng avvalo nima kuzatiladi?","o":["Tizim diskka swap qilib, keskin sekinlashadi","Protsessor chastotasi oshadi","GPU o‘chib qoladi","Monitor o‘chadi"],"a":0,"e":"OT ma’lumotlarni sekin diskka chiqarib-kiritib ishlaydi."},
+   {"q":"Komponentlar jami quvvati 400 W. 30% zaxira bilan, 50 W qadamda qanday quvvat bloki tanlanadi?","o":["550 W","400 W","450 W","500 W"],"a":0,"e":"400 × 1,3 = 520 → 50 ga karrali yuqori qiymat — 550 W."},
+   {"q":"Qaysi biri «ortiqchalik orqali ishonchlilik» prinsipiga misol?","o":["RAID 1 massivi (ikki diskda bir xil nusxa)","Konveyer","Shartli o‘tishni bashorat qilish","Kesh xotira"],"a":0,"e":"Bir disk buzilsa, ikkinchisidagi nusxa ishlashda davom etadi."},
+   {"q":"Multimedia ish stansiyasini loyihalash nimadan boshlanadi?","o":["Vazifa profili va dasturiy talablarni aniqlashdan","Eng qimmat GPU tanlashdan","Korpus rangini tanlashdan","Quvvat blokidan"],"a":0,"e":"Avval qanday ish bajarilishini bilish kerak, keyin komponentlar muvozanatli tanlanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Kompyuter tizimini tashkil etish deganda nima tushuniladi?</summary><p>Funksional bloklar (protsessor, xotira, kiritish-chiqarish, shinalar) qanday qurilgani, bog‘langani va ma’lumot ular orasida qanday harakatlanishini belgilovchi qoidalar va yechimlar majmuasi.</p></details>
+    <details class="qa"><summary>Fon Neyman prinsiplarini sanab bering.</summary><p>Ikkilik kodlash, dasturiy boshqaruv, xotiraning bir jinsliligi, adreslilik, buyruqlarni ketma-ket bajarish (o‘tish buyruqlari bilan).</p></details>
+    <details class="qa"><summary>Fon Neyman va Garvard arxitekturalarining asosiy farqi nimada?</summary><p>Fon Neymanda dastur va ma’lumot bitta xotirada va bitta yo‘ldan o‘qiladi; Garvardda ular alohida xotirada, alohida yo‘llar bilan. Zamonaviy CPU — modifikatsiyalangan Garvard (alohida L1i/L1d, umumiy RAM).</p></details>
+    <details class="qa"><summary>Modullilik nima va uning afzalliklari qanday?</summary><p>Tizimni standart interfeysli mustaqil bloklarga ajratish. Afzalliklari: almashtirish, kengaytirish, ta’mirlash osonligi, turli ishlab chiqaruvchilar raqobati.</p></details>
+    <details class="qa"><summary>Tanenbaum bo‘yicha abstraksiya pog‘onalarini ayting.</summary><p>Raqamli mantiq (0), mikroarxitektura (1), buyruqlar tizimi — ISA (2), operatsion tizim (3), assembler tili (4), yuqori darajali (muammoga yo‘naltirilgan) tillar (5).</p></details>
+    <details class="qa"><summary>Kompyuterning to‘rtta asosiy funksiyasi qaysilar?</summary><p>Ma’lumotni qayta ishlash, saqlash, ko‘chirish (kiritish-chiqarish) va boshqarish.</p></details>
+    <details class="qa"><summary>Tor bo‘g‘iz nima? Uni qanday aniqlash mumkin?</summary><p>Butun tizim tezligini cheklovchi eng sekin komponent. Yuklamani monitoring qilish orqali (Task Manager, HWiNFO): qaysi resurs doimiy 100% yuklangan bo‘lsa, o‘sha tor bo‘g‘iz.</p></details>
+    <details class="qa"><summary>Amdal qonuni nimani ko‘rsatadi?</summary><p>Tizimning bir qismini tezlashtirganda umumiy tezlanish ketma-ket qolgan qism bilan cheklanishini: S = 1 / ((1 − p) + p/k), chegara 1/(1 − p).</p></details>
+    <details class="qa"><summary>Multimedia ish stansiyasini loyihalashning asosiy prinsiplari qaysilar?</summary><p>Vazifa profilidan boshlash, muvozanat, yetarli xotira, saqlash pog‘onalari, apparat tezlashtirish, quvvat va sovutish zaxirasi, kengaytirish imkoniyati va zarur interfeyslar.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«Kompyuter tizimlarini tashkil etishning zamonaviy prinsiplari»</b> (4 soat) va <b>«Fon Neyman, Garvard va modifikatsiyalangan arxitekturalarning qiyosiy tahlili»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi qurilma uchun funksional blok-sxema chizing: protsessor, xotira, saqlash, kiritish-chiqarish va ular orasidagi aloqalar (interfeys nomlari bilan).</li>
+    <li>Ushbu darsdagi 8 ta loyihalash g‘oyasidan kamida 4 tasi qurilmangizda qanday amalga oshirilganini misol bilan yozing.</li>
+    <li>Qurilmangiz protsessori qaysi arxitektura turiga (Fon Neyman, Garvard yoki modifikatsiyalangan Garvard) mansub? Uchala arxitekturani taqqoslovchi jadval tuzing (xotira, shinalar, afzallik, kamchilik, qo‘llanish sohasi) va mikrokontrollerlar (masalan, AVR) misolini ham keltiring.</li>
+    <li>Qurilmaning ehtimoliy tor bo‘g‘izini asoslab ko‘rsating va uni bartaraf etish yo‘lini taklif qiling.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Talabaning noutbuki (o‘z noutbukingiz yoki tanlangan model): video darslarni montaj qilish uchun.","Smartfon: 4K video yozish va Instagram Reels tahrirlash jarayoni.","Kibersport klubidagi o‘yin kompyuteri.","Telekanal montaj xonasidagi 4K ish stansiyasi.","Ovoz yozish studiyasi kompyuteri (podkast va musiqa).","Universitet kompyuter sinfi (30 ta o‘quv kompyuteri va server).","Bank filialidagi operator kompyuteri va to‘lov terminali.","Smart-televizor (video oqim va dekodlash).","Videokuzatuv tizimi (16 kamera + yozib boruvchi qurilma NVR).","Uy media-server (NAS): film va foto arxivi.","Grafik dizayner uchun ish stansiyasi (Photoshop, Illustrator, Figma).","3D vizualizatsiya studiyasi uchun render-kompyuter (Blender, 3ds Max)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Funksional blok-sxema to‘liq va interfeyslar to‘g‘ri ko‘rsatilgan</td><td>2</td></tr>
+    <tr><td>Loyihalash prinsiplari aniq misollar bilan tahlil qilingan</td><td>1</td></tr>
+    <tr><td>Tor bo‘g‘iz asoslangan va yechim taklif qilingan</td><td>1</td></tr>
+    <tr><td>Manbalar ko‘rsatilgan, ish mustaqil va savodli yozilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Fon Neyman</b>Ikkilik kod, dastur xotirada, bir jinsli xotira, adreslilik, ketma-ket bajarish.</div>
+    <div><b>Garvard</b>Buyruq va ma’lumot alohida; bugungi CPU — modifikatsiyalangan Garvard.</div>
+    <div><b>Buyuk g‘oyalar</b>Abstraksiya, tez-tez uchraydiganni tezlashtirish, parallellik, konveyer, bashorat, iyerarxiya, ortiqchalik.</div>
+    <div><b>Modullilik</b>Standart interfeyslar (soket, DIMM, PCIe, M.2, USB) — «Lego» tamoyili.</div>
+    <div><b>Iyerarxiya</b>Ilova → til → assembler → OT → ISA → mikroarxitektura → mantiq → tranzistor.</div>
+    <div><b>Funksional bloklar</b>Protsessor, xotira, kiritish-chiqarish, o‘zaro bog‘lanish — bir-biriga bog‘liq.</div>
+    <div><b>Tor bo‘g‘iz va Amdal</b>Eng sekin qism va ketma-ket ulush tezlikni cheklaydi: S = 1/((1 − p) + p/k).</div>
+    <div><b>Ish stansiyasi</b>Vazifa profili → muvozanat → xotira → saqlash → tezlashtirish → quvvat/sovutish → kengaytirish.</div>
+  </div>
+</section>

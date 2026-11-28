@@ -1,0 +1,751 @@
+<!--meta
+{
+  "lead": "Video eksport 40 daqiqa davom etdi — aybdor kim: protsessormi, videokartami, xotirami yoki disk? Bugun kompyuterning «muhandislik paneli» — <b>Task Manager</b>, <b>Resource Monitor</b>, <b>Performance Monitor</b> va <b>nvidia-smi</b> bilan ishlaymiz: multimedia vazifasi davomida resurslarni kuzatamiz, jurnal yozamiz va Python’da o‘rtacha, cho‘qqi, p95 hamda <b>tor bo‘g‘iz</b>ni (bottleneck) avtomatik aniqlaymiz.",
+  "goals": [
+    "Task Manager, Resource Monitor va Performance Monitor’da CPU, xotira, disk va GPU ko‘rsatkichlarini o‘qiy va izohlay olasiz",
+    "GPU dvigatellarini (3D, Copy, Video Encode, Video Decode, Compute) farqlab, video eksport qaysi blokda bajarilayotganini aniqlay olasiz",
+    "typeperf, Get-Counter va nvidia-smi yordamida monitoring jurnalini (log) faylga yoza olasiz",
+    "jurnal bo‘yicha o‘rtacha, cho‘qqi, p95 va yuqori yuklama oraliqlarini Python’da hisoblay olasiz",
+    "belgilarga qarab tor bo‘g‘izni (CPU, bir oqim, GPU, RAM, disk) aniqlab, asoslangan tavsiya bera olasiz",
+    "monitoring natijalari bo‘yicha amaliy hisobot tuza olasiz"
+  ],
+  "z": "Taxmin emas — o‘lchov",
+  "pyto": "Monitoringning oltin qoidasi: <b>bitta raqamga ishonmang</b>. «CPU 25%» yolg‘on gapirishi mumkin — bitta yadro 100% band bo‘lsa ham. Har doim umumiy grafik + yadrolar + vaqt bo‘yicha jurnalga birga qarang."
+}
+-->
+<div class="hook"><b class="q">Nega to‘y videosining eksporti 40 daqiqa davom etdi, videokarta esa deyarli «dam oldi»?</b><p>Andijonlik videomontajchi Sardor 15 daqiqalik 4K to‘y videosini eksport qildi. Kutdi, kutdi… Task Manager’ni ochsa: <b>CPU — 100%</b>, barcha yadrolar qip-qizil, <b>GPU — 8%</b>. Ma’lum bo‘ldiki, eksport sozlamasida «Software Encoding» tanlangan ekan — kodlashni faqat protsessor bajargan. «Hardware Encoding» (NVENC) yoqilgach, xuddi shu video bir necha barobar tez tayyor bo‘ldi, CPU esa bo‘shab qoldi. Muammoni topish uchun hech qanday qimmat dastur kerak bo‘lmadi — faqat <b>to‘g‘ri joyga qarash</b> kerak edi. Bugun aynan shuni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="10 ta atama"><script type="application/json">
+  [
+   {"t":"Monitoring","d":"Tizim resurslarining (CPU, RAM, disk, GPU, tarmoq) holatini vaqt bo‘yicha muntazam o‘lchab, kuzatib borish. Bir martalik «skrinshot» emas — <b>vaqt qatori</b>."},
+   {"t":"Yuklama (utilization)","d":"Resursning band bo‘lgan vaqt ulushi, foizda. CPU 70% — o‘lchov oralig‘ining 70% qismida protsessor buyruq bajargan."},
+   {"t":"Task Manager (Диспетчер задач)","d":"Windows’ning asosiy monitoring vositasi: <code>Ctrl+Shift+Esc</code>. «Jarayonlar» (Processes) va «Unumdorlik» (Performance) yorliqlarida CPU, xotira, disk, tarmoq va GPU grafiklari."},
+   {"t":"Resource Monitor (resmon)","d":"Task Manager’dan chuqurroq: qaysi jarayon qaysi faylni o‘qiyapti, disk navbati, javob vaqti (ms), tarmoq ulanishlari. <code>Win+R → resmon</code>."},
+   {"t":"Performance Monitor (perfmon)","d":"Windows hisoblagichlari (performance counters) asosida grafik chizadi va jurnal yozadi (Data Collector Set). Buyruq qatoridagi «ukasi» — <code>typeperf</code>."},
+   {"t":"Tor bo‘g‘iz (bottleneck)","d":"Butun tizim tezligini cheklab turgan eng sekin/eng band resurs. Shishaning tor bo‘g‘zi kabi: suv qancha bo‘lsa ham, oqim tor joyga bog‘liq."},
+   {"t":"GPU dvigatellari (engines)","d":"GPU ichidagi mustaqil bloklar: <b>3D</b> (grafika), <b>Compute</b> (CUDA/OpenCL), <b>Copy</b> (nusxalash), <b>Video Encode</b> (NVENC/Quick Sync/AMF), <b>Video Decode</b> (NVDEC). Har biri alohida yuklanadi."},
+   {"t":"Sahifa fayli (pagefile, файл подкачки)","d":"RAM yetmaganda Windows xotira sahifalarini diskka (pagefile.sys) chiqaradi. Belgisi: RAM ~95–100%, disk faolligi keskin oshadi, dastur «qotadi»."},
+   {"t":"Javob vaqti (response time)","d":"Disk so‘rovining bajarilish vaqti, ms. NVMe SSD’da odatda bir necha ms dan kam, yuklangan HDD’da o‘nlab–yuzlab ms. Resource Monitor’da ko‘rinadi."},
+   {"t":"p95 (95-protsentil)","d":"O‘lchovlarning 95% i shu qiymatdan katta emas. O‘rtachadan farqli ravishda qisqa «sakrashlar»ni yashirmaydi, maksimumdan farqli ravishda bitta tasodifiy cho‘qqiga aldanmaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>14-ma’ruzada unumdorlik ko‘rsatkichlari, 17–18-amaliyotlarda esa GPU’da multimedia ishlovi va apparat kodlash bilan tanishdingiz. Bugun ularni <b>real vaqtda kuzatish</b>ni o‘rganamiz. Multimedia vazifasi (montaj, eksport, render, striming) bir vaqtning o‘zida to‘rt resursni yuklaydi — qaysi biri birinchi bo‘lib «to‘lib qolsa», o‘sha tezlikni belgilaydi.</p>
+  <div class="table-wrap"><div class="cap">19.1-jadval. Asosiy ko‘rsatkichlar: qayerda ko‘rish va qachon xavotirlanish kerak</div>
+  <table><thead><tr><th>Resurs</th><th>Ko‘rsatkich</th><th>Qayerda</th><th>Ogohlantiruvchi belgi</th></tr></thead><tbody>
+    <tr><td><b>CPU</b></td><td>umumiy %, har bir mantiqiy protsessor %, chastota (GHz)</td><td>Task Manager → Performance → CPU (o‘ng tugma → «Logical processors»)</td><td>uzoq vaqt 90–100%; yoki umumiy past, lekin <b>bitta yadro</b> 100%</td></tr>
+    <tr><td><b>RAM</b></td><td>In use, Committed, Cached, Available</td><td>Task Manager → Memory; Resource Monitor → Memory</td><td>90% dan yuqori, «Hard Faults/sec» ko‘p, disk birdan band</td></tr>
+    <tr><td><b>Disk</b></td><td>Active time %, o‘qish/yozish MB/s, javob vaqti</td><td>Task Manager → Disk; Resource Monitor → Disk</td><td>active time ~100%, javob vaqti o‘nlab–yuzlab ms</td></tr>
+    <tr><td><b>GPU</b></td><td>dvigatellar % (3D, Copy, Video Encode/Decode, Compute), ajratilgan xotira (VRAM), harorat</td><td>Task Manager → GPU; <code>nvidia-smi</code>; GPU-Z</td><td>3D/Compute ~99% (render) yoki VRAM to‘la</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Muhim nozik jihat: Task Manager’dagi GPU foizi</span><p>«Jarayonlar» yorlig‘idagi GPU ustuni jarayonning <b>eng band dvigateli</b> foizini ko‘rsatadi. Video Encode 80%, 3D 5% bo‘lsa — GPU ustunida taxminan 80% chiqadi. Shuning uchun Performance → GPU oynasida grafik sarlavhasini bosib, kerakli dvigatelni (masalan, <b>Video Encode</b> yoki <b>Cuda</b>) tanlang — aks holda NVENC ishlayotganini «ko‘rmay» qolasiz.</p></div>
+  <div class="grid c3">
+    <div class="card"><h4>O‘rtacha</h4><p>Butun jarayondagi umumiy yuklama. Eksport davomida «resurs qancha ishladi?» degan savolga javob.</p></div>
+    <div class="card"><h4>Cho‘qqi (maksimum)</h4><p>Eng yuqori qiymat. VRAM va RAM uchun hal qiluvchi: bir lahza to‘lsa ham, dastur xato berishi mumkin.</p></div>
+    <div class="card"><h4>p95</h4><p>«Odatdagi yuqori» yuklama. Qisqa cho‘qqilarga aldanmay, uzoq davom etgan og‘ir rejimni ko‘rsatadi.</p></div>
+  </div>
+  <div class="w-tf" data-title="Isinish: 5 ta fikr"><script type="application/json">
+  [{"s":"Task Manager’da umumiy CPU 25% bo‘lsa, protsessor albatta tor bo‘g‘iz emas.","a":false,"e":"Bitta oqimli dastur bitta mantiqiy protsessorni 100% band qiladi, 20 oqimli CPU’da bu umumiy ~5% bo‘lib ko‘rinadi. Yadrolar grafigiga qarash shart."},
+   {"s":"NVENC bilan eksport paytida Task Manager’dagi «3D» grafigi past bo‘lishi mumkin.","a":true,"e":"Apparat kodlash alohida <b>Video Encode</b> dvigatelida bajariladi; 3D grafik deyarli bo‘sh qolishi tabiiy."},
+   {"s":"RAM 98% band va disk faolligi birdan 100% ga chiqsa, bu ko‘pincha sahifa faylidan foydalanish belgisi.","a":true,"e":"Xotira yetmaganda Windows sahifalarni pagefile.sys ga chiqaradi — disk band bo‘ladi, ish sekinlashadi."},
+   {"s":"Monitoring jurnalida o‘lchov oralig‘i qancha katta bo‘lsa, qisqa cho‘qqilar shuncha aniq ko‘rinadi.","a":false,"e":"Aksincha: 10 soniyalik oraliqda 2 soniyalik cho‘qqi o‘rtachalanib «yo‘qolib» ketadi. Multimedia uchun odatda 1 s oraliq yetarli."},
+   {"s":"Disk «Active time» 100% bo‘lishi uchun o‘qish tezligi albatta yuzlab MB/s bo‘lishi kerak.","a":false,"e":"HDD’da ko‘plab mayda tasodifiy so‘rovlar diskni 100% band qiladi, tezlik esa bir necha MB/s bo‘lishi mumkin. Javob vaqtiga ham qarang."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Resurslar monitoringi" data-sub="19.1-mavzu">
+  <h2>Tizim resurslarini multimedia vazifalari davomida monitoring qilish</h2>
+  <p class="lead-p">Ishni uch bosqichda bajaramiz: (1) simulyatorda Task Manager va Resource Monitor’ni «o‘qish»ni mashq qilamiz, (2) o‘z kompyuteringizda real multimedia vazifasi davomida jurnal yozasiz, (3) jurnalni Python’da tahlil qilib, tor bo‘g‘izni aniqlaysiz.</p>
+
+  <div class="grid c2">
+    <div class="card"><h4>:ik-maqsad: Ish maqsadi</h4><p>Multimedia vazifalari (video eksport, 3D render, audio ishlov, striming) davomida CPU, RAM, disk va GPU yuklamasini kuzatish, monitoring jurnalini yozish va tahlil qilish, tizimning tor bo‘g‘izini aniqlab, uni bartaraf etish bo‘yicha asoslangan tavsiya berish.</p></div>
+    <div class="card"><h4>:ik-asbob: Jihozlar va dasturlar</h4><ul>
+      <li>Windows 10/11 kompyuter (noutbuk ham bo‘ladi)</li>
+      <li>Task Manager, Resource Monitor (<code>resmon</code>), Performance Monitor (<code>perfmon</code>), <code>typeperf</code> — Windows tarkibida</li>
+      <li>NVIDIA GPU bo‘lsa: <code>nvidia-smi</code> (drayver bilan birga o‘rnatiladi); ixtiyoriy — HWiNFO, GPU-Z</li>
+      <li>Multimedia dastur: DaVinci Resolve, Premiere Pro, Shotcut, HandBrake, Blender yoki OBS Studio (bepullari yetarli)</li>
+      <li>Shu sahifadagi Python muharriri (jurnal tahlili uchun)</li>
+    </ul></div>
+  </div>
+
+  <h3>Simulyator 1: Task Manager va Resource Monitor nusxasi</h3>
+  <p>Quyida haqiqiy Windows vositalarining soddalashtirilgan, lekin «halol» nusxasi. Namuna tizim: <b>Intel Core i7-12700</b> (12 yadro, 20 mantiqiy protsessor), <b>32 GB DDR4</b>, <b>NVIDIA GeForce RTX 3060 12 GB</b>, NVMe SSD + ma’lumotlar uchun HDD. Ssenariyni tanlang va grafiklar 1 soniyalik oraliq bilan qanday o‘zgarishini kuzating. Chap ustundagi kichik grafiklarni bosib, katta grafikni almashtiring; «Jurnal» tugmasi o‘lchovlarni CSV ko‘rinishida yozadi — ularni pastdagi Python topshiriqlarida ishlatishingiz mumkin.</p>
+
+  <div class="card" id="a19-tm">
+    <style>
+      #a19-tm{padding:14px}
+      #a19-tm .a19-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      #a19-tm select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:7px 9px;font:inherit;max-width:100%;flex:1 1 280px}
+      #a19-tm .a19-desc{font-size:.95rem;color:var(--text-2);margin:8px 0 4px;min-height:2.6em}
+      #a19-tm .a19-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+      #a19-tm .a19-tab{border:1px solid var(--line-2);background:transparent;color:var(--text-2);border-radius:8px;padding:5px 12px;font:600 .95rem var(--f-body);cursor:pointer}
+      #a19-tm .a19-tab.on{background:rgba(var(--accent-rgb),.16);color:var(--text);border-color:var(--accent)}
+      #a19-tm .a19-pane{display:none}
+      #a19-tm .a19-pane.on{display:block}
+      #a19-tm .a19-perf{display:grid;grid-template-columns:210px 1fr;gap:12px}
+      @media (max-width:720px){#a19-tm .a19-perf{grid-template-columns:1fr}}
+      #a19-tm .a19-side{display:flex;flex-direction:column;gap:6px}
+      @media (max-width:720px){#a19-tm .a19-side{display:grid;grid-template-columns:1fr 1fr}}
+      #a19-tm .a19-it{display:flex;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:6px;cursor:pointer;font:inherit}
+      #a19-tm .a19-it.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.10)}
+      #a19-tm .a19-it canvas{width:64px;height:36px;flex:none;border:1px solid var(--line);border-radius:4px}
+      #a19-tm .a19-it b{display:block;font-size:.95rem}
+      #a19-tm .a19-it small{font-family:var(--f-mono);font-size:.8rem;color:var(--text-2)}
+      #a19-tm .a19-big{border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+      #a19-tm .a19-bh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:baseline}
+      #a19-tm .a19-bh b{font:700 1.15rem var(--f-display)}
+      #a19-tm .a19-bh span{font-family:var(--f-mono);font-size:.85rem;color:var(--text-2)}
+      #a19-tm canvas.a19-bc{width:100%;height:190px;display:block;margin-top:6px;border:1px solid var(--line);border-radius:6px}
+      #a19-tm .a19-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px}
+      #a19-tm .a19-stats div{background:var(--surface-2);border-radius:8px;padding:6px 8px;font-size:.85rem;color:var(--text-2)}
+      #a19-tm .a19-stats div b{display:block;font:700 1.05rem var(--f-mono);color:var(--text)}
+      #a19-tm .a19-extra{margin-top:8px}
+      #a19-tm .a19-cores{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+      #a19-tm .a19-core{height:42px;border:1px solid var(--line);border-radius:4px;position:relative;overflow:hidden;background:var(--surface)}
+      #a19-tm .a19-core i{position:absolute;left:0;right:0;bottom:0;background:rgba(34,211,238,.55)}
+      #a19-tm .a19-core i.hot{background:rgba(251,113,133,.75)}
+      #a19-tm .a19-core span{position:absolute;top:1px;left:3px;font:.62rem var(--f-mono);color:var(--text-2)}
+      #a19-tm .a19-eng{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+      #a19-tm .a19-eng div{border:1px solid var(--line);border-radius:8px;padding:6px;font-size:.82rem}
+      #a19-tm .a19-bar{height:8px;border-radius:4px;background:var(--surface-2);margin-top:4px;overflow:hidden}
+      #a19-tm .a19-bar i{display:block;height:100%;background:#FB923C}
+      #a19-tm table{width:100%;border-collapse:collapse;font-size:.9rem}
+      #a19-tm th,#a19-tm td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+      #a19-tm th:first-child,#a19-tm td:first-child{text-align:left}
+      #a19-tm td.a19-h{background:rgba(251,146,60,.22)}
+      #a19-tm td.a19-hh{background:rgba(251,113,133,.35)}
+      #a19-tm .a19-tw{overflow-x:auto}
+      #a19-tm .a19-verd{margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);font-weight:600}
+      #a19-tm .a19-log{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+      #a19-tm textarea{width:100%;min-height:110px;margin-top:6px;background:var(--code-bg);color:#CFE8F5;border:1px solid var(--line-2);border-radius:8px;font:.82rem var(--f-mono);padding:8px;resize:vertical}
+    </style>
+    <div class="a19-top">
+      <select class="a19-sc" aria-label="Ssenariy"></select>
+      <button class="btn sm a19-pause" type="button">:ik-pauza: Pauza</button>
+    </div>
+    <div class="a19-desc"></div>
+    <div class="a19-tabs">
+      <button class="a19-tab on" type="button" data-p="perf">Unumdorlik (Performance)</button>
+      <button class="a19-tab" type="button" data-p="proc">Jarayonlar (Processes)</button>
+      <button class="a19-tab" type="button" data-p="disk">Resource Monitor: Disk</button>
+    </div>
+    <div class="a19-pane on" data-p="perf">
+      <div class="a19-perf">
+        <div class="a19-side"></div>
+        <div class="a19-big">
+          <div class="a19-bh"><b class="a19-bt">CPU</b><span class="a19-bs"></span></div>
+          <canvas class="a19-bc"></canvas>
+          <div class="a19-stats"></div>
+          <div class="a19-extra"></div>
+        </div>
+      </div>
+    </div>
+    <div class="a19-pane" data-p="proc"><div class="a19-tw"><table><thead><tr><th>Nomi</th><th>CPU</th><th>Xotira</th><th>Disk</th><th>GPU</th><th>GPU dvigateli</th></tr></thead><tbody class="a19-pt"></tbody></table></div><p style="font-size:.85rem;color:var(--text-2);margin:6px 0 0">Jadval CPU bo‘yicha saralangan. Rangli katak — resursdan ko‘p foydalanayotgan jarayon (Task Manager’dagi kabi).</p></div>
+    <div class="a19-pane" data-p="disk"><div class="a19-tw"><table><thead><tr><th>Jarayon</th><th>Fayl</th><th>O‘qish (MB/s)</th><th>Yozish (MB/s)</th><th>Javob vaqti (ms)</th></tr></thead><tbody class="a19-dt"></tbody></table></div><div class="a19-dq" style="font-size:.9rem;margin-top:6px"></div></div>
+    <div class="a19-verd"></div>
+    <div class="a19-log">
+      <button class="btn sm primary a19-rec" type="button">:ik-ijro: Jurnalni yozish</button>
+      <button class="btn sm a19-boss" type="button">Boss formatida nusxa</button>
+      <button class="btn sm a19-clr" type="button">:ik-axlat: Tozalash</button>
+      <span class="a19-cnt" style="font-family:var(--f-mono);font-size:.85rem;color:var(--text-2)">0 ta o‘lchov</span>
+    </div>
+    <textarea class="a19-ta" readonly aria-label="Monitoring jurnali" placeholder="t,cpu,gpu,ram,disk — «Jurnalni yozish» tugmasini bosing"></textarea>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a19-tm'); if(!w) return;
+    function R(a){ return a[0]+(Math.random()*2-1)*a[1]; }
+    function C(v){ return Math.max(0,Math.min(100,v)); }
+    var S=[
+      {n:"Bo‘sh turish: Telegram + brauzer (5 ta tab)",d:"Fon rejimi: tizim deyarli bo‘sh. Shu holatni «nol nuqta» sifatida yozib oling — keyingi o‘lchovlarni u bilan solishtirasiz.",
+       core:"all",cpu:[4,3],e:{d3:[3,2],copy:[0,0],enc:[0,0],dec:[0,0],comp:[0,0]},vram:[0.9,0.05],ram:[9.6,0.2],disk:[2,2],rd:[0.3,0.3],wr:[0.4,0.3],resp:[0.4,0.2],
+       pr:[["Google Chrome",2,1850,0.1,2,"3D"],["Telegram Desktop",0.4,310,0,0,"—"],["Desktop Window Manager",0.6,120,0,1,"3D"],["Windows Explorer",0.2,140,0,0,"—"],["Antimalware Service Executable",0.3,240,0.1,0,"—"]],
+       fl:[["chrome.exe","C:\\Users\\Sardor\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Cache",0.2,0.3,0.4]]},
+      {n:"Premiere Pro: 4K H.264 eksport — dasturiy kodlash (CPU)",d:"Eksport sozlamasida «Software Encoding». Kodlashni protsessor bajaradi: barcha 20 mantiqiy protsessor band, GPU deyarli bo‘sh.",
+       core:"all",cpu:[97,3],e:{d3:[9,4],copy:[1,1],enc:[0,0],dec:[22,6],comp:[0,0]},vram:[2.6,0.1],ram:[18.4,0.4],disk:[14,5],rd:[38,8],wr:[6,2],resp:[1.1,0.4],
+       pr:[["Adobe Premiere Pro",92,9800,42,24,"Video Decode"],["Adobe Media Encoder",3,1300,4,2,"3D"],["Google Chrome",1,1700,0,1,"3D"],["Telegram Desktop",0.2,300,0,0,"—"]],
+       fl:[["Adobe Premiere Pro.exe","D:\\Toy_2026\\A001_C003_4K.mp4",31,0,1.0],["Adobe Premiere Pro.exe","D:\\Toy_2026\\Eksport\\toy_final.mp4",0,6,0.9]]},
+      {n:"Premiere Pro: 4K H.264 eksport — apparat kodlash (NVENC)",d:"«Hardware Encoding» yoqilgan: kodlashni GPU ichidagi Video Encode bloki bajaradi. CPU faqat effektlar va ma’lumot tayyorlash bilan band.",
+       core:"all",cpu:[36,9],e:{d3:[18,6],copy:[6,3],enc:[84,6],dec:[47,8],comp:[0,0]},vram:[4.1,0.2],ram:[17.2,0.4],disk:[22,6],rd:[115,20],wr:[24,6],resp:[1.0,0.3],
+       pr:[["Adobe Premiere Pro",33,9500,135,84,"Video Encode"],["Adobe Media Encoder",2,1250,3,3,"3D"],["Google Chrome",1,1650,0,1,"3D"],["Desktop Window Manager",0.5,120,0,2,"3D"]],
+       fl:[["Adobe Premiere Pro.exe","D:\\Toy_2026\\A001_C003_4K.mp4",96,0,0.9],["Adobe Premiere Pro.exe","D:\\Toy_2026\\Eksport\\toy_final.mp4",0,24,0.8]]},
+      {n:"Blender Cycles: CPU render",d:"Har bir mantiqiy protsessor o‘z «plitka»sini hisoblaydi — barcha yadrolar 100%. Bu ko‘p oqimli yuklamaning namunasi.",
+       core:"all",cpu:[99.5,0.5],e:{d3:[4,2],copy:[0,0],enc:[0,0],dec:[0,0],comp:[0,0]},vram:[1.2,0.05],ram:[12.4,0.3],disk:[1,1],rd:[0.2,0.2],wr:[0.1,0.1],resp:[0.4,0.2],
+       pr:[["Blender",98,5600,0.1,3,"3D"],["Google Chrome",0.8,1600,0,1,"3D"],["Telegram Desktop",0.2,300,0,0,"—"]],
+       fl:[["blender.exe","C:\\Users\\Sardor\\AppData\\Local\\Temp\\blender_render.tmp",0,0.1,0.4]]},
+      {n:"Blender Cycles: GPU render (OptiX)",d:"Render videokartaning hisoblash yadrolarida (CUDA/OptiX). Task Manager’da GPU grafigini «Cuda» yoki «Compute» ga almashtirmasangiz, 3D past ko‘rinadi!",
+       core:"one",cpu:[7,3],e:{d3:[6,3],copy:[3,2],enc:[0,0],dec:[0,0],comp:[99,1]},vram:[10.9,0.3],ram:[10.1,0.3],disk:[1,1],rd:[0.2,0.2],wr:[0.1,0.1],resp:[0.4,0.2],
+       pr:[["Blender",6,4800,0.1,99,"Cuda"],["Google Chrome",0.8,1600,0,1,"3D"],["Desktop Window Manager",0.5,120,0,2,"3D"]],
+       fl:[["blender.exe","C:\\Users\\Sardor\\Documents\\sahna.blend",0,0,0.4]]},
+      {n:"DaVinci Resolve: 8 ta 4K qatlam, RAM yetmayapti",d:"Murakkab loyiha: ko‘p qatlam, Fusion effektlari. 32 GB xotira to‘lgan, Windows sahifalarni pagefile.sys ga chiqaryapti — SSD birdan band bo‘ldi.",
+       core:"all",cpu:[52,12],e:{d3:[30,10],copy:[12,4],enc:[0,0],dec:[64,10],comp:[48,12]},vram:[11.6,0.2],ram:[31.4,0.3],disk:[88,8],rd:[180,40],wr:[95,30],resp:[14,6],
+       pr:[["DaVinci Resolve",49,26800,240,64,"Video Decode"],["System (pagefile)",2,0,95,0,"—"],["Google Chrome",1,1500,0,1,"3D"]],
+       fl:[["System","C:\\pagefile.sys",120,95,16],["Resolve.exe","D:\\Loyiha\\Kamera_B\\B007.mov",62,0,9]]},
+      {n:"HDD’dagi 4K materialdan proksi yaratish",d:"Manba fayllar 5400 rpm HDD’da. Disk 100% band, javob vaqti katta; CPU va GPU kutib turibdi — ular «och qolgan».",
+       core:"all",cpu:[24,8],e:{d3:[5,3],copy:[2,1],enc:[22,10],dec:[18,8],comp:[0,0]},vram:[2.2,0.1],ram:[13.8,0.3],disk:[100,0],rd:[92,25],wr:[11,4],resp:[160,60],
+       pr:[["DaVinci Resolve",22,8800,103,22,"Video Encode"],["Google Chrome",1,1500,0,1,"3D"],["Windows Search Indexer",1,90,2,0,"—"]],
+       fl:[["Resolve.exe","E:\\Arxiv_HDD\\2025_Navruz\\C0041.MP4",88,0,170],["Resolve.exe","E:\\Arxiv_HDD\\Proxy\\C0041_proxy.mov",0,11,140],["SearchIndexer.exe","E:\\Arxiv_HDD\\$MFT",2,0,210]]},
+      {n:"Audacity: MP3 eksport (LAME, bitta oqim)",d:"Umumiy CPU atigi ~6–8%, lekin bitta mantiqiy protsessor 100% band (Windows uni vaqti-vaqti bilan boshqa yadroga ko‘chiradi). Bu — bir oqimli cheklov.",
+       core:"one",cpu:[2,1.5],e:{d3:[2,1],copy:[0,0],enc:[0,0],dec:[0,0],comp:[0,0]},vram:[0.8,0.05],ram:[8.9,0.2],disk:[3,2],rd:[2,1],wr:[1,0.5],resp:[0.5,0.2],
+       pr:[["Audacity",5.2,640,1.8,0,"—"],["Google Chrome",0.8,1600,0,1,"3D"],["Telegram Desktop",0.2,300,0,0,"—"]],
+       fl:[["Audacity.exe","D:\\Podkast\\epizod_12.aup3",1.5,0,0.6],["Audacity.exe","D:\\Podkast\\epizod_12.mp3",0,1,0.5]]},
+      {n:"OBS Studio striming (x264) + o‘yin",d:"O‘yin GPU’ni (3D) yuklaydi, OBS esa videoni protsessorda (x264) kodlaydi. Ikkalasi ham chegarada — kadrlar tashlanishi (dropped frames) mumkin.",
+       core:"all",cpu:[86,7],e:{d3:[96,3],copy:[8,3],enc:[0,0],dec:[0,0],comp:[0,0]},vram:[9.4,0.3],ram:[21.5,0.5],disk:[6,3],rd:[4,2],wr:[2,1],resp:[0.7,0.3],
+       pr:[["eFootball",41,7400,3,95,"3D"],["OBS Studio",43,900,1,8,"3D"],["Discord",1,450,0,1,"3D"],["Google Chrome",1,1500,0,1,"3D"]],
+       fl:[["eFootball.exe","C:\\Games\\eFootball\\data\\stadium_03.cpk",3,0,0.6]]}
+    ];
+    var sel=w.querySelector('.a19-sc'); S.forEach(function(s,i){ var o=document.createElement('option'); o.value=i; o.textContent=(i+1)+'. '+s.n; sel.appendChild(o); });
+    var K=['cpu','ram','disk','gpu'], NOM={cpu:'CPU',ram:'Xotira',disk:'Disk (D:, E:)',gpu:'GPU 0'}, COL={cpu:'#22D3EE',ram:'#A78BFA',disk:'#34D399',gpu:'#FB923C'};
+    var H={cpu:[],ram:[],disk:[],gpu:[]}, last=null, hot=0, tick=0, sc=S[0], cur='cpu', paused=false, rec=false, log=[], t0=0, vis=true;
+    var side=w.querySelector('.a19-side'), mini={};
+    K.forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.className='a19-it'+(k===cur?' on':''); b.innerHTML='<canvas></canvas><div><b>'+NOM[k]+'</b><small>—</small></div>'; b.addEventListener('click',function(){ cur=k; side.querySelectorAll('.a19-it').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); draw(); }); side.appendChild(b); mini[k]=b; });
+    function sizeCv(cv){ var r=window.devicePixelRatio||1, W=Math.max(10,cv.clientWidth), Hh=Math.max(10,cv.clientHeight); if(cv.width!==Math.round(W*r)){ cv.width=Math.round(W*r); cv.height=Math.round(Hh*r); } return r; }
+    function plot(cv,arr,col,grid){ var r=sizeCv(cv), c=cv.getContext('2d'), W=cv.width, Hh=cv.height; c.clearRect(0,0,W,Hh);
+      if(grid){ c.strokeStyle='rgba(127,140,160,.22)'; c.lineWidth=1; for(var g=1;g<4;g++){ c.beginPath(); c.moveTo(0,Hh*g/4); c.lineTo(W,Hh*g/4); c.stroke(); } for(var v=1;v<6;v++){ c.beginPath(); c.moveTo(W*v/6,0); c.lineTo(W*v/6,Hh); c.stroke(); } }
+      if(!arr.length) return; var step=W/59; c.beginPath();
+      for(var i=0;i<arr.length;i++){ var x=W-(arr.length-1-i)*step, y=Hh-arr[i]/100*(Hh-2)-1; if(i===0) c.moveTo(x,y); else c.lineTo(x,y); }
+      c.strokeStyle=col; c.lineWidth=1.6*r; c.stroke(); c.lineTo(W,Hh); c.lineTo(W-(arr.length-1)*step,Hh); c.closePath(); c.fillStyle=col+'33'; c.fill(); }
+    function gen(){ var s=sc, cores=[], i;
+      if(s.core==='one'){ if(tick%7===0) hot=Math.floor(Math.random()*20); for(i=0;i<20;i++) cores.push(C(i===hot?R([97,3]):R(s.cpu))); }
+      else for(i=0;i<20;i++) cores.push(C(R(s.cpu)));
+      var cpu=cores.reduce(function(a,b){return a+b;},0)/20;
+      var e={}; for(var k in s.e) e[k]=C(R(s.e[k]));
+      var gpu=Math.max(e.d3,e.copy,e.enc,e.dec,e.comp);
+      var ramGB=Math.min(31.8,Math.max(0,R(s.ram)));
+      return {cores:cores,cpu:cpu,e:e,gpu:gpu,vram:Math.min(12,R(s.vram)),ramGB:ramGB,ram:ramGB/32*100,disk:C(R(s.disk)),rd:Math.max(0,R(s.rd)),wr:Math.max(0,R(s.wr)),resp:Math.max(0.1,R(s.resp))}; }
+    function avg(a){ return a.length? a.reduce(function(x,y){return x+y;},0)/a.length : 0; }
+    function f1(v){ return (Math.round(v*10)/10).toFixed(1); }
+    function verdict(){ var n=Math.min(5,H.cpu.length); if(!n) return '';
+      var c=avg(H.cpu.slice(-n)), g=avg(H.gpu.slice(-n)), r=avg(H.ram.slice(-n)), d=avg(H.disk.slice(-n)), mx=Math.max.apply(null,last.cores);
+      if(g>=95) return ':ik-ogoh: Tashxis: <b>GPU tor bo‘g‘iz</b> — eng band dvigatel ~'+Math.round(g)+'%. Tezlikni videokarta belgilayapti.';
+      if(c>=90) return ':ik-ogoh: Tashxis: <b>CPU tor bo‘g‘iz</b> — barcha yadrolar band (~'+Math.round(c)+'%). Apparat kodlash yoki ko‘proq yadro yordam beradi.';
+      if(r>=90) return ':ik-ogoh: Tashxis: <b>RAM tor bo‘g‘iz</b> — xotira ~'+Math.round(r)+'%, disk sahifa fayli bilan band. Xotira hajmini oshirish kerak.';
+      if(d>=90) return ':ik-ogoh: Tashxis: <b>Disk tor bo‘g‘iz</b> — faol vaqt ~'+Math.round(d)+'%, javob vaqti katta. Fayllarni NVMe SSD ga ko‘chiring.';
+      if(mx>=90 && c<50) return ':ik-ogoh: Tashxis: <b>bir oqimli cheklov</b> — umumiy CPU ~'+Math.round(c)+'%, lekin bitta mantiqiy protsessor ~'+Math.round(mx)+'%.';
+      return ':ik-ok: Tashxis: aniq tor bo‘g‘iz yo‘q — hech bir resurs to‘yinmagan.'; }
+    var lastV='';
+    function draw(){ if(!last) return;
+      K.forEach(function(k){ var cv=mini[k].querySelector('canvas'); plot(cv,H[k],COL[k],false);
+        var t= k==='cpu'? Math.round(last.cpu)+'% · '+(last.cpu>60?'4.6':'4.1')+' GHz' : k==='ram'? f1(last.ramGB)+'/32 GB ('+Math.round(last.ram)+'%)' : k==='disk'? 'HDD/SSD '+Math.round(last.disk)+'%' : 'RTX 3060 '+Math.round(last.gpu)+'%';
+        mini[k].querySelector('small').textContent=t; });
+      var a=H[cur]; w.querySelector('.a19-bt').textContent= cur==='cpu'?'CPU — Intel Core i7-12700': cur==='ram'?'Xotira — 32 GB DDR4-3200': cur==='disk'?'Disk — faol vaqt (Active time)':'GPU 0 — NVIDIA GeForce RTX 3060';
+      w.querySelector('.a19-bs').textContent= cur==='gpu'? '% eng band dvigatel · 60 s' : '% · 60 s';
+      plot(w.querySelector('.a19-bc'),a,COL[cur],true);
+      var mx=Math.max.apply(null,a), st=w.querySelector('.a19-stats'), ex=w.querySelector('.a19-extra'), h='';
+      h+='<div>Joriy<b>'+Math.round(a[a.length-1])+'%</b></div><div>O‘rtacha (60 s)<b>'+f1(avg(a))+'%</b></div><div>Cho‘qqi<b>'+Math.round(mx)+'%</b></div>';
+      if(cur==='cpu') h+='<div>Jarayonlar<b>'+(212+Math.round(Math.random()*6))+'</b></div><div>Mantiqiy protsessor<b>20</b></div>';
+      if(cur==='ram') h+='<div>Ishlatilmoqda<b>'+f1(last.ramGB)+' GB</b></div><div>Mavjud<b>'+f1(32-last.ramGB)+' GB</b></div><div>Committed<b>'+f1(last.ramGB*1.18)+'/37.5 GB</b></div>';
+      if(cur==='disk') h+='<div>O‘qish<b>'+f1(last.rd)+' MB/s</b></div><div>Yozish<b>'+f1(last.wr)+' MB/s</b></div><div>O‘rt. javob vaqti<b>'+f1(last.resp)+' ms</b></div>';
+      if(cur==='gpu') h+='<div>Ajratilgan GPU xotirasi<b>'+f1(last.vram)+'/12.0 GB</b></div><div>Harorat<b>'+Math.round(38+last.gpu*0.36)+' °C</b></div>';
+      st.innerHTML=h;
+      if(cur==='cpu'){ var g='<div class="a19-cores">'; last.cores.forEach(function(v,i){ g+='<div class="a19-core" title="CPU '+i+'"><i class="'+(v>=90?'hot':'')+'" style="height:'+v.toFixed(0)+'%"></i><span>'+i+'</span></div>'; }); ex.innerHTML=g+'</div><div style="font-size:.82rem;color:var(--text-2);margin-top:4px">Mantiqiy protsessorlar (Task Manager: o‘ng tugma → Change graph to → Logical processors). Qizil — 90% dan yuqori.</div>'; }
+      else if(cur==='gpu'){ var nm={d3:'3D',copy:'Copy',enc:'Video Encode',dec:'Video Decode',comp:'Cuda (Compute)'}, q='<div class="a19-eng">'; for(var k in nm){ q+='<div>'+nm[k]+' <b style="float:right;font-family:var(--f-mono)">'+Math.round(last.e[k])+'%</b><div class="a19-bar"><i style="width:'+last.e[k].toFixed(0)+'%"></i></div></div>'; } ex.innerHTML=q+'</div>'; }
+      else ex.innerHTML='';
+      var pt=w.querySelector('.a19-pt'), rows=sc.pr.map(function(p){ var j=function(v){ return v*(1+(Math.random()-0.5)*0.12); }; return [p[0],j(p[1]),j(p[2]),j(p[3]),p[4]?Math.min(100,j(p[4])):0,p[5]]; });
+      rows.sort(function(x,y){return y[1]-x[1];});
+      pt.innerHTML=rows.map(function(r){ var cc=r[1]>=50?'a19-hh':r[1]>=10?'a19-h':'', mc=r[2]>=8000?'a19-hh':r[2]>=2000?'a19-h':'', dc=r[3]>=50?'a19-hh':r[3]>=10?'a19-h':'', gc=r[4]>=50?'a19-hh':r[4]>=10?'a19-h':'';
+        return '<tr><td>'+r[0]+'</td><td class="'+cc+'">'+f1(r[1])+'%</td><td class="'+mc+'">'+Math.round(r[2]).toLocaleString('ru-RU')+' MB</td><td class="'+dc+'">'+f1(r[3])+' MB/s</td><td class="'+gc+'">'+Math.round(r[4])+'%</td><td>'+r[5]+'</td></tr>'; }).join('');
+      w.querySelector('.a19-dt').innerHTML=sc.fl.map(function(f){ var j=function(v){ return Math.max(0,v*(1+(Math.random()-0.5)*0.25)); }; return '<tr><td>'+f[0]+'</td><td style="text-align:left;white-space:normal;word-break:break-all">'+f[1]+'</td><td>'+f1(j(f[2]))+'</td><td>'+f1(j(f[3]))+'</td><td>'+Math.round(j(f[4])*10)/10+'</td></tr>'; }).join('');
+      w.querySelector('.a19-dq').innerHTML='Disk navbati (Disk Queue Length): <b>'+f1(last.disk>=99?2+Math.random()*3:last.disk/100)+'</b> · faol vaqt: <b>'+Math.round(last.disk)+'%</b>';
+      var v=verdict(); if(v!==lastV){ w.querySelector('.a19-verd').innerHTML=v; lastV=v; } }
+    function step(){ if(paused||!vis) return; tick++; last=gen();
+      H.cpu.push(last.cpu); H.ram.push(last.ram); H.disk.push(last.disk); H.gpu.push(last.gpu);
+      K.forEach(function(k){ if(H[k].length>60) H[k].shift(); });
+      if(rec){ t0++; log.push(t0+','+Math.round(last.cpu)+','+Math.round(last.gpu)+','+Math.round(last.ram)+','+Math.round(last.disk)); showLog(); }
+      draw(); }
+    function showLog(){ w.querySelector('.a19-ta').value='t,cpu,gpu,ram,disk\n'+log.join('\n'); w.querySelector('.a19-cnt').textContent=log.length+' ta o‘lchov'; }
+    function reset(){ sc=S[+sel.value]; H={cpu:[],ram:[],disk:[],gpu:[]}; w.querySelector('.a19-desc').textContent=sc.d; for(var i=0;i<8;i++){ tick++; last=gen(); H.cpu.push(last.cpu); H.ram.push(last.ram); H.disk.push(last.disk); H.gpu.push(last.gpu); } lastV=''; draw(); }
+    sel.addEventListener('change',reset);
+    w.querySelectorAll('.a19-tab').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.a19-tab').forEach(function(x){x.classList.toggle('on',x===b);}); w.querySelectorAll('.a19-pane').forEach(function(p){ p.classList.toggle('on',p.dataset.p===b.dataset.p); }); draw(); }); });
+    w.querySelector('.a19-pause').addEventListener('click',function(){ paused=!paused; this.innerHTML=paused?':ik-ijro: Davom ettirish':':ik-pauza: Pauza'; });
+    w.querySelector('.a19-rec').addEventListener('click',function(){ rec=!rec; this.innerHTML=rec?':ik-toxta: Yozishni to‘xtatish':':ik-ijro: Jurnalni yozish'; });
+    w.querySelector('.a19-clr').addEventListener('click',function(){ log=[]; t0=0; showLog(); w.querySelector('.a19-ta').value=''; });
+    w.querySelector('.a19-boss').addEventListener('click',function(){ if(!log.length){ w.querySelector('.a19-ta').value='Avval «Jurnalni yozish» bilan kamida bir necha soniya o‘lchov yig‘ing.'; return; } var t=log.length+'\nt,cpu,gpu,ram,disk\n'+log.join('\n'); w.querySelector('.a19-ta').value=t; try{ navigator.clipboard.writeText(t); }catch(e){} });
+    if('IntersectionObserver' in window){ new IntersectionObserver(function(en){ vis=en[0].isIntersecting; }).observe(w); }
+    reset(); setInterval(step,1000);
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 1. Simulyatorda «tashxis qo‘yish»</h3>
+  <p><b>Shart:</b> 2- va 3-ssenariylarni (dasturiy va apparat kodlash) solishtiring. Qaysi resurs tor bo‘g‘iz, nega GPU foizi ikkinchi holatda oshdi, CPU esa tushdi?</p>
+  <ol class="steps">
+    <li><div class="st-title">«Nol nuqta»ni yozing</div><p>1-ssenariy (bo‘sh turish): CPU ~4%, RAM ~9.6 GB, GPU ~3%. Bu fon yuklama — keyingi o‘lchovlardan uni ayirib fikrlaysiz.</p></li>
+    <li><div class="st-title">Umumiy grafikdan boshlang</div><p>2-ssenariyda CPU ~97%. Avval qaysi resurs <b>to‘yingan</b>ini toping: 90% dan yuqori uzoq «plato» — birinchi gumondor.</p></li>
+    <li><div class="st-title">Yadrolarga qarang</div><p>CPU katta grafigi ostidagi 20 ta katak hammasi qizil — yuklama barcha yadrolarga teng taqsimlangan. Demak, bu ko‘p oqimli kodlash, «bir oqim» muammosi emas.</p></li>
+    <li><div class="st-title">GPU dvigatellarini tekshiring</div><p>GPU 0 grafigini tanlang: Video Encode 0%, Video Decode ~22%. Demak, GPU faqat manba faylni dekodlayapti, kodlash protsessorda. 3-ssenariyda esa Video Encode ~84% — NVENC ishga tushgan.</p></li>
+    <li><div class="st-title">Disk va jarayonlarni tasdiqlang</div><p>«Jarayonlar» yorlig‘ida Premiere Pro CPU ustunida birinchi. «Resource Monitor: Disk» — manba fayl 30–100 MB/s o‘qilyapti, javob vaqti ~1 ms: disk tor bo‘g‘iz emas.</p></li>
+    <li><div class="st-title">Xulosa va tavsiya</div><p>2-holat: <b>CPU tor bo‘g‘iz</b> — tavsiya: eksportda apparat kodlashni yoqish. 3-holat: hech bir resurs to‘yinmagan, CPU yengillashgan, GPU’ning maxsus kodlash bloki ishlayapti.</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq 2. O‘z kompyuteringizda monitoring jurnalini yozish</h3>
+  <p>Endi xuddi shu ishni haqiqiy tizimda bajaramiz. Multimedia vazifasi sifatida kamida 2–3 daqiqa davom etadigan ish tanlang: 1080p/4K videoni HandBrake yoki DaVinci Resolve’da eksport qilish, Blender’da render, OBS’da yozib olish.</p>
+  <ol class="steps">
+    <li><div class="st-title">Tayyorgarlik</div><p>Keraksiz dasturlarni yoping, noutbukni zaryadlovchiga ulang va quvvat rejimini «Yuqori unumdorlik»ka qo‘ying (batareyada protsessor chastotasi pasayadi — natija buziladi). Task Manager’ni oching: <code>Ctrl+Shift+Esc</code> → «Подробнее / More details» → Performance.</p></li>
+    <li><div class="st-title">Fonni o‘lchang (1 daqiqa)</div><p>Hech narsa qilmay, 60 soniya jurnal yozing. Bu «nol nuqta» — sizning tizimingizning fon yuklamasi.</p></li>
+    <li><div class="st-title">Jurnalni ishga tushiring</div><p>Quyidagi buyruqlardan birini PowerShell yoki CMD’da ishga tushiring, <b>so‘ng</b> eksport/renderni boshlang. Hisoblagich nomlari Windows tiliga bog‘liq: rus tilidagi Windows’da ular ruscha (masalan, <code>\Процессор(_Total)\% загруженности процессора</code>) — aniq nomlarni <code>typeperf -q</code> yoki perfmon’dagi «Add counters» oynasidan oling.</p></li>
+    <li><div class="st-title">Vazifa davomida kuzating</div><p>Task Manager’da CPU (mantiqiy protsessorlar ko‘rinishi), Memory, Disk va GPU (Video Encode/Decode, 3D, Cuda) grafiklarining skrinshotlarini oling. Resource Monitor’da (<code>resmon</code>) Disk yorlig‘idan qaysi fayl o‘qilayotganini va javob vaqtini yozib oling.</p></li>
+    <li><div class="st-title">To‘xtating va saqlang</div><p>Vazifa tugagach, <code>Ctrl+C</code> bilan jurnalni to‘xtating. Vazifa davomiyligini (soniya) va natija faylining hajmini qayd eting.</p></li>
+    <li><div class="st-title">Tahlil qiling</div><p>CSV faylni ochib, qiymatlarni pastdagi Python topshiriqlariga qo‘ying: o‘rtacha, cho‘qqi, p95, tor bo‘g‘iz. Keyin bitta sozlamani o‘zgartirib (masalan, apparat kodlashni yoqib), tajribani takrorlang va solishtiring.</p></li>
+  </ol>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>CMD / PowerShell — monitoring jurnali</span></div><pre><span class="tc"># 1) typeperf: har 1 soniyada, 300 ta o‘lchov (5 daqiqa), CSV faylga</span>
+typeperf "\Processor(_Total)\% Processor Time" "\Memory\Available MBytes" "\PhysicalDisk(_Total)\% Disk Time" -si 1 -sc 300 -f CSV -o monitoring.csv
+
+<span class="tc"># 2) PowerShell: GPU Video Encode dvigateli yuklamasi (barcha jarayonlar bo‘yicha)</span>
+(Get-Counter "\GPU Engine(*engtype_VideoEncode)\Utilization Percentage").CounterSamples | Measure-Object CookedValue -Sum
+
+<span class="tc"># 3) NVIDIA: har 1 soniyada GPU yuklamasi, VRAM, harorat, quvvat — CSV</span>
+nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used,temperature.gpu,power.draw --format=csv,noheader -l 1 &gt; gpu_log.csv
+
+<span class="tc"># 4) NVIDIA: SM (hisoblash), xotira, enc (NVENC) va dec (NVDEC) yuklamasi</span>
+nvidia-smi dmon -s u</pre></div>
+  <div class="callout tip"><span class="ct">Perfmon bilan grafik jurnal (Data Collector Set)</span><p><code>Win+R → perfmon</code> → Data Collector Sets → User Defined → o‘ng tugma → New → Data Collector Set → «Create manually» → Performance counter → kerakli hisoblagichlarni qo‘shing (Processor, Memory, PhysicalDisk, GPU Engine), oraliq 1 s → Finish. Keyin to‘plamni Start/Stop qiling: natija .blg fayl ko‘rinishida saqlanadi va Performance Monitor’da grafik sifatida ochiladi. Linux’da muqobillari: <code>htop</code>, <code>vmstat 1</code>, <code>iostat -x 1</code>, <code>nvtop</code>.</p></div>
+
+  <p>typeperf yozgan CSV faylning ko‘rinishi va uni Python’da o‘qish — quyidagi namunada. Ma’lumotlar fayldan emas, satrdan o‘qilyapti (brauzerda fayl tizimi yo‘q), lekin kod o‘z kompyuteringizda <code>open("monitoring.csv")</code> bilan xuddi shunday ishlaydi.</p>
+  <div class="w-py" data-title="Namuna: typeperf CSV jurnalini o‘qish" data-desc="Ishga tushiring: kod CSV sarlavhasidan hisoblagich nomlarini, qatorlardan qiymatlarni ajratib, har biri uchun o‘rtacha va cho‘qqini chiqaradi.">
+  <script type="text/plain" class="kod">
+import csv, io
+
+jurnal = '''"(PDH-CSV 4.0)","\\\\STUDIO\\Processor(_Total)\\% Processor Time","\\\\STUDIO\\Memory\\Available MBytes","\\\\STUDIO\\PhysicalDisk(_Total)\\% Disk Time"
+"11/28/2026 10:00:01.512","12.4","22510","1.9"
+"11/28/2026 10:00:02.515","88.7","21980","35.2"
+"11/28/2026 10:00:03.517","97.3","20840","41.0"
+"11/28/2026 10:00:04.520","98.9","19960","38.6"
+"11/28/2026 10:00:05.522","99.1","19890","40.3"
+"11/28/2026 10:00:06.524","96.4","19870","12.8"'''
+
+qatorlar = list(csv.reader(io.StringIO(jurnal)))
+sarlavha = qatorlar[0][1:]                       # birinchi ustun — vaqt
+nomlar = [s.split("\\")[-1] for s in sarlavha]   # faqat hisoblagich nomi
+for j, nom in enumerate(nomlar, start=1):
+    qiymat = [float(q[j]) for q in qatorlar[1:]]
+    print(f"{nom:22} o‘rtacha {sum(qiymat)/len(qiymat):8.1f}   cho‘qqi {max(qiymat):8.1f}")
+
+print("\nDiqqat: 'Available MBytes' — BO‘SH xotira. Uning eng kichik qiymati muhim!")
+  </script></div>
+
+  <h3>Simulyator 2: Tor bo‘g‘iz detektivi</h3>
+  <p>Har bir «ish»da monitoring ko‘rsatkichlari berilgan. Tashxis qo‘ying: qaysi resurs tezlikni cheklayapti? Diqqat: ba’zida javob grafikning o‘zida emas, <b>yadrolar</b> yoki <b>GPU dvigatellari</b> tafsilotida yashiringan.</p>
+  <div class="card" id="a19-det">
+    <style>
+      #a19-det{padding:14px}
+      #a19-det .a19d-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+      #a19-det .a19d-h b{font:700 1.05rem var(--f-display)}
+      #a19-det .a19d-m{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+      #a19-det .a19d-m div{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface)}
+      #a19-det .a19d-m small{color:var(--text-2);display:block}
+      #a19-det .a19d-m b{font:700 1.2rem var(--f-mono)}
+      #a19-det .a19d-bar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-top:4px}
+      #a19-det .a19d-bar i{display:block;height:100%}
+      #a19-det .a19d-x{font-size:.92rem;color:var(--text-2);background:var(--surface-2);border-radius:8px;padding:8px 10px}
+      #a19-det .a19d-btns{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+      #a19-det .a19d-fb{padding:10px 12px;border-radius:10px;display:none}
+      #a19-det .a19d-fb.ok{display:block;border:1px solid var(--ok);background:rgba(52,211,153,.10)}
+      #a19-det .a19d-fb.bad{display:block;border:1px solid var(--bad);background:rgba(251,113,133,.10)}
+    </style>
+    <div class="a19d-h"><b class="a19d-t"></b><span class="a19d-s" style="font-family:var(--f-mono)"></span></div>
+    <div class="a19d-m"></div>
+    <div class="a19d-x"></div>
+    <div class="a19d-btns"></div>
+    <div class="a19d-fb"></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm primary a19d-next" type="button">Keyingi ish :ik-oldinga:</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a19-det'); if(!w) return;
+    var O=[['cpu','CPU (ko‘p yadro)'],['one','Bitta oqim'],['gpu','GPU'],['ram','RAM'],['disk','Disk'],['none','Tor bo‘g‘iz yo‘q']];
+    var D=[
+      {t:'HandBrake: 1080p → H.265, x265 (dasturiy)',m:[96,7,41,12],x:'Mantiqiy protsessorlar: 20 tadan 20 tasi 92–100%. GPU: 3D 3%, Video Encode 0%.',a:'cpu',e:'Barcha yadrolar to‘yingan, GPU kodlash bloki ishlatilmayapti. Yechim: NVENC H.265 kodekni tanlash yoki ko‘proq yadroli CPU.'},
+      {t:'Eski plagin bilan audio «normalize» qilish',m:[7,3,28,2],x:'Mantiqiy protsessorlar: CPU 6 — 100%, qolganlari 1–4%. Ish 6 daqiqa davom etyapti.',a:'one',e:'Umumiy 7% aldaydi: bitta oqim bitta yadroni 100% band qilgan. Bunday dasturni ko‘p yadro emas, yuqori bir yadroli unumdorlik (IPC × chastota) tezlashtiradi.'},
+      {t:'Blender Cycles: GPU render, 4K sahna',m:[9,99,35,1],x:'GPU dvigatellari: Cuda 99%, 3D 5%. VRAM 11.2/12 GB. Harorat 76 °C.',a:'gpu',e:'Hisoblash dvigateli to‘liq band. Tezroq render — kuchliroq GPU (ko‘proq CUDA/RT yadro) yoki sahnani soddalashtirish orqali. VRAM ham chegarada!'},
+      {t:'DaVinci Resolve, 16 GB RAM’li noutbuk',m:[41,35,98,94],x:'Committed: 23.8/24.0 GB. Disk: C:\\pagefile.sys — o‘qish 140 MB/s, yozish 80 MB/s. Hard faults/sec: 2 100.',a:'ram',e:'Disk band bo‘lishining sababi — xotira yetishmovchiligi (sahifa fayli). Asosiy davo — RAM’ni oshirish, disk esa faqat «simptom».'},
+      {t:'Tashqi USB HDD’dan 4K kliplarni import qilish',m:[16,8,37,100],x:'Resource Monitor: E:\\Kamera\\*.MP4 — o‘qish 35 MB/s, javob vaqti 190 ms, disk navbati 4.2.',a:'disk',e:'Faol vaqt 100%, javob vaqti juda katta — HDD tor bo‘g‘iz. Faylni avval ichki NVMe SSD ga nusxalash ishni tezlashtiradi.'},
+      {t:'Shotcut: NVENC bilan 1080p eksport',m:[34,63,44,18],x:'GPU dvigatellari: Video Encode 63%, Video Decode 30%, 3D 9%. Eksport tezligi 260 fps.',a:'none',e:'Hech bir resurs to‘yinmagan (90% dan past). Bunday holatda tezlik dasturning o‘z cheklovlari va resurslar orasidagi navbat bilan belgilanadi — bu muvozanatli holat.'},
+      {t:'Premiere Pro: 6 ta 4K HEVC 10-bit klip bir vaqtda ijro',m:[58,100,62,21],x:'GPU dvigatellari: Video Decode 100%, 3D 22%, Video Encode 0%. Ko‘rish oynasida kadrlar tashlanyapti.',a:'gpu',e:'Task Manager’dagi GPU 100% — bu dekodlash dvigateli. Yechim: proksi fayllar yaratish (yengil kodek) yoki ijro sifatini 1/2 ga tushirish.'}
+    ];
+    var i=0, ball=0, javob=false;
+    function show(){ var d=D[i]; javob=false; w.querySelector('.a19d-t').textContent=(i+1)+'/'+D.length+'. '+d.t; w.querySelector('.a19d-s').textContent='Ball: '+ball;
+      var nm=['CPU','GPU','RAM','Disk'], cl=['#22D3EE','#FB923C','#A78BFA','#34D399'];
+      w.querySelector('.a19d-m').innerHTML=d.m.map(function(v,k){ return '<div><small>'+nm[k]+'</small><b>'+v+'%</b><div class="a19d-bar"><i style="width:'+v+'%;background:'+cl[k]+'"></i></div></div>'; }).join('');
+      w.querySelector('.a19d-x').textContent='Tafsilot: '+d.x;
+      var fb=w.querySelector('.a19d-fb'); fb.className='a19d-fb'; fb.innerHTML='';
+      var bx=w.querySelector('.a19d-btns'); bx.innerHTML='';
+      O.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=o[1]; b.addEventListener('click',function(){ if(javob) return; javob=true; var ok=o[0]===d.a; if(ok) ball++; fb.className='a19d-fb '+(ok?'ok':'bad'); var t=''; O.forEach(function(p){ if(p[0]===d.a) t=p[1]; }); fb.innerHTML=(ok?':ik-ok: To‘g‘ri! ':':ik-xato: Javob: <b>'+t+'</b>. ')+d.e; w.querySelector('.a19d-s').textContent='Ball: '+ball; }); bx.appendChild(b); }); }
+    w.querySelector('.a19d-next').addEventListener('click',function(){ if(i===D.length-1){ w.querySelector('.a19d-fb').className='a19d-fb ok'; w.querySelector('.a19d-fb').innerHTML=':ik-kubok: Yakun: '+ball+'/'+D.length+'. '+(ball>=6?'Siz haqiqiy «tizim shifokori»siz!':'Yana bir bor urinib ko‘ring — tafsilotlarga e’tibor bering.'); i=0; ball=0; javob=true; return; } i++; show(); });
+    show();
+  })();
+  </script>
+
+  <div class="w-match" data-title="Belgi → tashxis"><script type="application/json">
+  [["CPU 100%, barcha yadrolar band, GPU Video Encode 0%","Dasturiy kodlash: apparat kodlashni yoqing"],
+   ["Umumiy CPU 6%, bitta mantiqiy protsessor 100%","Bir oqimli cheklov"],
+   ["RAM 97%, disk birdan 90% band, pagefile.sys faol","Xotira yetishmovchiligi"],
+   ["Disk faol vaqti 100%, javob vaqti 150+ ms","Sekin disk (HDD) — fayllarni SSD ga ko‘chirish"],
+   ["GPU Cuda 99%, VRAM deyarli to‘la","GPU hisoblash quvvati yetmayapti"],
+   ["GPU Video Decode 100%, ijroda kadrlar tashlanyapti","Proksi fayllar bilan ishlash kerak"]]
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Bitta oqim — umumiy grafikda qancha?","task":"<p>Protsessorda 20 ta mantiqiy protsessor bor. Dastur bitta oqimda ishlab, bitta mantiqiy protsessorni 100% band qildi, qolganlari bo‘sh.</p>","predict":{"q":"Task Manager’dagi umumiy CPU qancha ko‘rsatadi?","o":["~5%","~50%","100%","~20%"],"a":0},"result":"<b>~5%</b> (100% / 20)","why":"Umumiy CPU — barcha mantiqiy protsessorlarning o‘rtachasi: 100 / 20 = 5%. Shu sababli umumiy grafik bir oqimli muammoni «yashiradi».","more":"Diagnostika qoidasi: CPU past, lekin dastur sekin bo‘lsa — darhol «Logical processors» ko‘rinishiga o‘ting."},
+   {"t":"10 soniyalik oraliq","task":"<p>typeperf <code>-si 10</code> (har 10 s) bilan ishlamoqda. 10 soniyalik oraliqning 3 soniyasida CPU 100%, qolgan 7 soniyasida 10% bo‘ldi.</p>","predict":{"q":"Jurnalga qanday qiymat yoziladi?","o":["~37%","100%","10%","55%"],"a":0},"result":"<b>~37%</b>","why":"<code>% Processor Time</code> — oraliq bo‘yicha o‘rtacha: (3·100 + 7·10) / 10 = 37. Qisqa cho‘qqi jurnalda ko‘rinmay qoldi.","more":"Multimedia vazifalari uchun 1 s oraliq yaxshi muvozanat: yetarlicha aniq, fayl esa kichik."},
+   {"t":"NVENC yoqildi — GPU 3D grafigi","task":"<p>Eksport apparat kodlashga (NVENC) o‘tkazildi. Talaba Task Manager’da GPU oynasining standart «3D» grafigiga qaradi.</p>","predict":{"q":"3D grafigi nimani ko‘rsatadi?","o":["Past yuklama (5–20%)","100%","Grafik umuman yo‘qoladi","CPU bilan bir xil"],"a":0},"result":"<b>Past yuklama</b> — kodlash 3D’da emas","why":"NVENC — GPU ichidagi alohida maxsus blok. Uning yuklamasi «Video Encode» grafigida ko‘rinadi.","more":"Grafik sarlavhasidagi ochiluvchi ro‘yxatdan «Video Encode»ni tanlang yoki <code>nvidia-smi dmon -s u</code> dagi <code>enc</code> ustuniga qarang."},
+   {"t":"RAM to‘ldi — kim aybdor?","task":"<p>16 GB RAM’li noutbukda Resolve sekinlashdi. Task Manager: RAM 96%, Disk (C:) 98%, CPU 35%.</p>","predict":{"q":"Birinchi navbatda nimani yaxshilash kerak?","o":["RAM hajmini oshirish","Tezroq SSD olish","Kuchliroq CPU","Videokartani almashtirish"],"a":0},"result":"<b>RAM hajmini oshirish</b>","why":"Disk band bo‘lishining sababi — pagefile.sys. Xotira yetarli bo‘lsa, disk faolligi o‘z-o‘zidan tushadi.","more":"Simptom bilan sababni farqlang: Resource Monitor → Memory yorlig‘idagi «Hard Faults/sec» ham buni tasdiqlaydi."}]
+  </script></div>
+
+  <div class="hayot">
+    <div><span class="e">:ik-video:</span><b>YouTube blogeri</b>Eksport sekin bo‘lsa, birinchi qadam — Task Manager. Ko‘pincha yechim yangi kompyuter emas, bitta sozlama (apparat kodlash) bo‘ladi.</div>
+    <div><span class="e">:ik-oyin:</span><b>Striming</b>OBS «Encoding overloaded» deb ogohlantirsa — CPU (x264) to‘yingan. Monitoring buni tasdiqlaydi, NVENC’ga o‘tish esa yechadi.</div>
+    <div><span class="e">:ik-server:</span><b>Render-ferma</b>Studiyalar render serverlarini doimiy monitoring qiladi: qaysi tugun bo‘sh, qaysi biri qiziyapti — avtomatik ogohlantirish yuboriladi.</div>
+    <div><span class="e">:ik-noutbuk:</span><b>Noutbuk xaridi</b>Do‘kondagi «32 GB, 8 yadro» degan yozuvdan ko‘ra, sizning vazifangizdagi monitoring jurnali qaysi resurs kerakligini aniqroq aytadi.</div>
+  </div>
+
+  <h3>Hisobot shakli</h3>
+  <p>Amaliy ish bo‘yicha hisobot (PDF yoki Word, 3–5 bet) quyidagi bandlardan iborat bo‘ladi. Har bir bandni bajarib, belgilab boring:</p>
+  <ul class="checklist">
+    <li data-pts="1">Tizim tavsifi: CPU (yadro/oqim), RAM hajmi va turi, GPU modeli va VRAM, disk turlari (Task Manager → Performance skrinshotlari).</li>
+    <li data-pts="1">Fon yuklamasi («nol nuqta»): 60 soniyalik o‘lchov natijalari.</li>
+    <li data-pts="2">Multimedia vazifasi tavsifi (dastur, fayl, sozlamalar) va kamida 2 daqiqalik monitoring jurnali (CSV yoki .blg).</li>
+    <li data-pts="2">Har bir resurs uchun o‘rtacha, cho‘qqi va p95 (Python yoki Excel bilan hisoblangan) jadvali.</li>
+    <li data-pts="1">CPU mantiqiy protsessorlari va GPU dvigatellari (Video Encode/Decode, 3D, Cuda) skrinshotlari.</li>
+    <li data-pts="1">Resource Monitor’dan disk faolligi: fayl, tezlik, javob vaqti.</li>
+    <li data-pts="2">Tor bo‘g‘iz tashxisi, asoslangan tavsiya va bitta sozlama o‘zgartirilgandan keyingi takroriy o‘lchov bilan solishtirish.</li>
+  </ul>
+
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Monitoring — vaqt qatori: avval fon, keyin vazifa, oxirida solishtirish.</li>
+    <li>Umumiy CPU past bo‘lsa ham, yadrolar grafigini tekshiring — bir oqimli cheklov yashirinadi.</li>
+    <li>GPU — bir nechta dvigatel: 3D, Compute (Cuda), Copy, Video Encode, Video Decode.</li>
+    <li>RAM to‘lsa — disk band bo‘ladi (pagefile). Sababni simptomdan farqlang.</li>
+    <li>Disk: faol vaqt + javob vaqti. HDD’da 100% faollik past MB/s bilan ham bo‘ladi.</li>
+    <li>Statistika: o‘rtacha (umumiy), cho‘qqi (xavf), p95 (odatdagi og‘ir rejim).</li>
+  </ol></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq: monitoring jurnallarini tahlil qiluvchi kichik dasturlar. <code>input()</code> ni taklif matnisiz yozing. Har birida :ik-tekshir: Tekshirish — avtomatik testlar.</p>
+
+  <div class="w-py" data-title="1. O‘rtacha, cho‘qqi va minimum" data-desc="Birinchi qatorda o‘lchovlar soni n, ikkinchi qatorda n ta butun son — har soniyadagi CPU yuklamasi (%). Chiqaring: «O‘rtacha: X.X%», «Cho‘qqi: Y% (k-soniya)» (k — cho‘qqi birinchi uchragan o‘lchov raqami, 1 dan boshlab), «Minimum: Z%»." data-stdin="10\n12 35 60 88 98 97 71 55 40 78">
+  <script type="text/plain" class="kod">
+n = int(input())
+q = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"10\n12 35 60 88 98 97 71 55 40 78","out":"O‘rtacha: 63.4%\nCho‘qqi: 98% (5-soniya)\nMinimum: 12%"},{"in":"5\n100 100 100 99 100","out":"O‘rtacha: 99.8%\nCho‘qqi: 100% (1-soniya)\nMinimum: 99%","nom":"bir nechta cho‘qqi"},{"in":"4\n3 7 2 6","out":"O‘rtacha: 4.5%\nCho‘qqi: 7% (2-soniya)\nMinimum: 2%","nom":"bo‘sh tizim"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+q = list(map(int, input().split()))
+m = max(q)
+print(f"O‘rtacha: {sum(q) / n:.1f}%")
+print(f"Cho‘qqi: {m}% ({q.index(m) + 1}-soniya)")
+print(f"Minimum: {min(q)}%")
+  </script></div>
+
+  <div class="w-py" data-title="2. Yuqori yuklama oraliqlari" data-desc="Kiritish: chegara T, o‘lchovlar soni n, so‘ng bir qatorda n ta qiymat (%). T dan qat’iy katta qiymatlar — «yuqori yuklama». Chiqaring: «Chegaradan yuqori: k ta o‘lchov (p%)» (p = k·100 // n, butun qism) va «Eng uzun ketma-ket: m s» (ketma-ket kelgan yuqori o‘lchovlarning eng uzun zanjiri, har o‘lchov 1 s)." data-stdin="90\n10\n50 92 95 91 60 97 98 99 93 40">
+  <script type="text/plain" class="kod">
+t = int(input())
+n = int(input())
+q = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"90\n10\n50 92 95 91 60 97 98 99 93 40","out":"Chegaradan yuqori: 7 ta o‘lchov (70%)\nEng uzun ketma-ket: 4 s"},{"in":"80\n5\n80 80 79 81 10","out":"Chegaradan yuqori: 1 ta o‘lchov (20%)\nEng uzun ketma-ket: 1 s","nom":"80 — chegara, kirmaydi"},{"in":"50\n3\n10 20 30","out":"Chegaradan yuqori: 0 ta o‘lchov (0%)\nEng uzun ketma-ket: 0 s","nom":"yuqori yuklama yo‘q"},{"in":"70\n6\n71 72 73 74 75 76","out":"Chegaradan yuqori: 6 ta o‘lchov (100%)\nEng uzun ketma-ket: 6 s","nom":"butunlay yuqori"}]</script>
+  <script type="text/plain" class="yechim">
+t = int(input())
+n = int(input())
+q = list(map(int, input().split()))
+k = 0
+eng = 0
+joriy = 0
+for v in q:
+    if v > t:
+        k += 1
+        joriy += 1
+        eng = max(eng, joriy)
+    else:
+        joriy = 0
+print(f"Chegaradan yuqori: {k} ta o‘lchov ({k * 100 // n}%)")
+print(f"Eng uzun ketma-ket: {eng} s")
+  </script></div>
+
+  <div class="w-py" data-title="3. RAM bosimi" data-desc="Kiritish: umumiy RAM (GB, kasr bo‘lishi mumkin), o‘lchovlar soni n, so‘ng bir qatorda n ta band xotira qiymati (GB). Chiqaring: «Cho‘qqi: X.X GB (Y.Y%)». So‘ng holat: Y &lt; 80 — «Holat: yetarli», 80 ≤ Y &lt; 90 — «Holat: chegarada», Y ≥ 90 — «Holat: tanqis (sahifa fayli ishlatiladi)»." data-stdin="32\n6\n14.2 18.5 22.1 25.9 24.0 19.3">
+  <script type="text/plain" class="kod">
+jami = float(input())
+n = int(input())
+q = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"32\n6\n14.2 18.5 22.1 25.9 24.0 19.3","out":"Cho‘qqi: 25.9 GB (80.9%)\nHolat: chegarada"},{"in":"16\n4\n15.1 15.6 15.4 14.9","out":"Cho‘qqi: 15.6 GB (97.5%)\nHolat: tanqis (sahifa fayli ishlatiladi)"},{"in":"64\n3\n20 31.5 28","out":"Cho‘qqi: 31.5 GB (49.2%)\nHolat: yetarli"},{"in":"10\n2\n8 9","out":"Cho‘qqi: 9.0 GB (90.0%)\nHolat: tanqis (sahifa fayli ishlatiladi)","nom":"aynan 90%"}]</script>
+  <script type="text/plain" class="yechim">
+jami = float(input())
+n = int(input())
+q = list(map(float, input().split()))
+m = max(q)
+p = m / jami * 100
+print(f"Cho‘qqi: {m:.1f} GB ({p:.1f}%)")
+if p < 80:
+    print("Holat: yetarli")
+elif p < 90:
+    print("Holat: chegarada")
+else:
+    print("Holat: tanqis (sahifa fayli ishlatiladi)")
+  </script></div>
+
+  <div class="w-py" data-title="4. Eksport tezligi va real vaqt koeffitsienti" data-desc="Kiritish: video davomiyligi (s, butun), kadr chastotasi fps (butun), eksport paytida o‘lchangan kodlash tezligi (kadr/s, kasr bo‘lishi mumkin). Chiqaring: «Kadrlar: N», «Kodlash vaqti: D daq S s» (umumiy soniya round() bilan yaxlitlanadi), «Tezlik: X.XXx real vaqt» (kodlash tezligi / fps)." data-stdin="600\n30\n72">
+  <script type="text/plain" class="kod">
+dav = int(input())
+fps = int(input())
+tez = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"600\n30\n72","out":"Kadrlar: 18000\nKodlash vaqti: 4 daq 10 s\nTezlik: 2.40x real vaqt"},{"in":"120\n60\n45","out":"Kadrlar: 7200\nKodlash vaqti: 2 daq 40 s\nTezlik: 0.75x real vaqt","nom":"real vaqtdan sekin"},{"in":"3600\n25\n250","out":"Kadrlar: 90000\nKodlash vaqti: 6 daq 0 s\nTezlik: 10.00x real vaqt","nom":"NVENC"},{"in":"90\n24\n17.5","out":"Kadrlar: 2160\nKodlash vaqti: 2 daq 3 s\nTezlik: 0.73x real vaqt","nom":"kasr tezlik"}]</script>
+  <script type="text/plain" class="yechim">
+dav = int(input())
+fps = int(input())
+tez = float(input())
+kadr = dav * fps
+vaqt = round(kadr / tez)
+print(f"Kadrlar: {kadr}")
+print(f"Kodlash vaqti: {vaqt // 60} daq {vaqt % 60} s")
+print(f"Tezlik: {tez / fps:.2f}x real vaqt")
+  </script></div>
+
+  <div class="w-py" data-title="5. Tor bo‘g‘iz detektori" data-desc="Kiritish: n, so‘ng n qator «cpu gpu ram disk» (butun %, bo‘sh joy bilan). Har bir o‘lchov shu TARTIBDA tasniflanadi: gpu ≥ 95 → GPU; aks holda cpu ≥ 90 → CPU; aks holda ram ≥ 90 → RAM; aks holda disk ≥ 90 → Disk; aks holda Muvozanat. Chiqaring «GPU: a», «CPU: b», «RAM: c», «Disk: d», «Muvozanat: e» va «Asosiy tor bo‘g‘iz: X» — GPU/CPU/RAM/Disk orasida eng ko‘p uchragani (tenglikda shu tartibda birinchisi); hammasi 0 bo‘lsa — «yo‘q»." data-stdin="5\n97 40 55 10\n99 35 60 12\n60 98 70 20\n50 50 92 40\n30 20 40 95">
+  <script type="text/plain" class="kod">
+n = int(input())
+for _ in range(n):
+    cpu, gpu, ram, disk = map(int, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\n97 40 55 10\n99 35 60 12\n60 98 70 20\n50 50 92 40\n30 20 40 95","out":"GPU: 1\nCPU: 2\nRAM: 1\nDisk: 1\nMuvozanat: 0\nAsosiy tor bo‘g‘iz: CPU"},{"in":"3\n95 96 50 10\n92 99 50 10\n20 97 40 5","out":"GPU: 3\nCPU: 0\nRAM: 0\nDisk: 0\nMuvozanat: 0\nAsosiy tor bo‘g‘iz: GPU","nom":"GPU ustuvor"},{"in":"2\n10 10 10 10\n50 60 70 80","out":"GPU: 0\nCPU: 0\nRAM: 0\nDisk: 0\nMuvozanat: 2\nAsosiy tor bo‘g‘iz: yo‘q","nom":"muvozanat"},{"in":"2\n95 10 10 10\n10 99 10 10","out":"GPU: 1\nCPU: 1\nRAM: 0\nDisk: 0\nMuvozanat: 0\nAsosiy tor bo‘g‘iz: GPU","nom":"tenglik"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+sanoq = {"GPU": 0, "CPU": 0, "RAM": 0, "Disk": 0, "Muvozanat": 0}
+for _ in range(n):
+    cpu, gpu, ram, disk = map(int, input().split())
+    if gpu >= 95:
+        k = "GPU"
+    elif cpu >= 90:
+        k = "CPU"
+    elif ram >= 90:
+        k = "RAM"
+    elif disk >= 90:
+        k = "Disk"
+    else:
+        k = "Muvozanat"
+    sanoq[k] += 1
+for k in sanoq:
+    print(f"{k}: {sanoq[k]}")
+eng = None
+for k in ["GPU", "CPU", "RAM", "Disk"]:
+    if sanoq[k] > 0 and (eng is None or sanoq[k] > sanoq[eng]):
+        eng = k
+print("Asosiy tor bo‘g‘iz:", eng if eng else "yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="6. Mantiqiy protsessorlar tahlili" data-desc="Bir qatorda har bir mantiqiy protsessor yuklamasi (butun %, soni ixtiyoriy). Chiqaring: «Yadrolar: n», «O‘rtacha: X.X%», «Eng band: CPU i (v%)» (i — 0 dan boshlanadigan indeks, birinchi uchragan maksimum). Xulosa: maks ≥ 90 va o‘rtacha &lt; 50 — «Xulosa: bir oqimli cheklov»; aks holda o‘rtacha ≥ 85 — «Xulosa: barcha yadrolar band»; aks holda — «Xulosa: CPU zaxirasi bor»." data-stdin="5 3 100 4 6 2 8 4">
+  <script type="text/plain" class="kod">
+q = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5 3 100 4 6 2 8 4","out":"Yadrolar: 8\nO‘rtacha: 16.5%\nEng band: CPU 2 (100%)\nXulosa: bir oqimli cheklov"},{"in":"97 99 100 98 96 99 100 98","out":"Yadrolar: 8\nO‘rtacha: 98.4%\nEng band: CPU 2 (100%)\nXulosa: barcha yadrolar band"},{"in":"40 55 62 38","out":"Yadrolar: 4\nO‘rtacha: 48.8%\nEng band: CPU 2 (62%)\nXulosa: CPU zaxirasi bor"},{"in":"92 10 12 8","out":"Yadrolar: 4\nO‘rtacha: 30.5%\nEng band: CPU 0 (92%)\nXulosa: bir oqimli cheklov","nom":"CPU 0"}]</script>
+  <script type="text/plain" class="yechim">
+q = list(map(int, input().split()))
+n = len(q)
+o = sum(q) / n
+m = max(q)
+print(f"Yadrolar: {n}")
+print(f"O‘rtacha: {o:.1f}%")
+print(f"Eng band: CPU {q.index(m)} ({m}%)")
+if m >= 90 and o < 50:
+    print("Xulosa: bir oqimli cheklov")
+elif o >= 85:
+    print("Xulosa: barcha yadrolar band")
+else:
+    print("Xulosa: CPU zaxirasi bor")
+  </script></div>
+
+  <div class="w-py" data-title="7. nvidia-smi jurnalini tahlil qilish" data-desc="Kiritish: n, so‘ng n qator nvidia-smi CSV formatida: «vaqt, yuklama %, xotira MiB, harorat, quvvat W» (maydonlar vergul va bo‘sh joy bilan ajratilgan, birliklar qiymatdan keyin bo‘sh joy bilan). Chiqaring: «GPU yuklama (o‘rtacha): X.X%», «VRAM cho‘qqisi: M MiB», «Harorat cho‘qqisi: T °C», «Quvvat (o‘rtacha): P.P W»." data-stdin="4\n2026/11/28 10:00:01.120, 87 %, 5321 MiB, 71, 182.35 W\n2026/11/28 10:00:02.121, 92 %, 5410 MiB, 73, 190.10 W\n2026/11/28 10:00:03.122, 95 %, 5502 MiB, 74, 195.75 W\n2026/11/28 10:00:04.124, 90 %, 5498 MiB, 74, 188.20 W">
+  <script type="text/plain" class="kod">
+n = int(input())
+for _ in range(n):
+    q = [x.strip() for x in input().split(",")]
+    # q[1] = "87 %", q[2] = "5321 MiB", q[3] = "71", q[4] = "182.35 W"
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n2026/11/28 10:00:01.120, 87 %, 5321 MiB, 71, 182.35 W\n2026/11/28 10:00:02.121, 92 %, 5410 MiB, 73, 190.10 W\n2026/11/28 10:00:03.122, 95 %, 5502 MiB, 74, 195.75 W\n2026/11/28 10:00:04.124, 90 %, 5498 MiB, 74, 188.20 W","out":"GPU yuklama (o‘rtacha): 91.0%\nVRAM cho‘qqisi: 5502 MiB\nHarorat cho‘qqisi: 74 °C\nQuvvat (o‘rtacha): 189.1 W"},{"in":"2\n2026/11/28 09:00:00.000, 10 %, 800 MiB, 45, 30.00 W\n2026/11/28 09:00:01.000, 0 %, 790 MiB, 44, 25.60 W","out":"GPU yuklama (o‘rtacha): 5.0%\nVRAM cho‘qqisi: 800 MiB\nHarorat cho‘qqisi: 45 °C\nQuvvat (o‘rtacha): 27.8 W","nom":"bo‘sh GPU"},{"in":"3\na, 99 %, 11800 MiB, 81, 168.4 W\nb, 99 %, 11950 MiB, 83, 171.0 W\nc, 98 %, 11990 MiB, 84, 170.2 W","out":"GPU yuklama (o‘rtacha): 98.7%\nVRAM cho‘qqisi: 11990 MiB\nHarorat cho‘qqisi: 84 °C\nQuvvat (o‘rtacha): 169.9 W","nom":"render, VRAM to‘la"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+yuk, xot, har, quv = [], [], [], []
+for _ in range(n):
+    q = [x.strip() for x in input().split(",")]
+    yuk.append(int(q[1].split()[0]))
+    xot.append(int(q[2].split()[0]))
+    har.append(int(q[3]))
+    quv.append(float(q[4].split()[0]))
+print(f"GPU yuklama (o‘rtacha): {sum(yuk) / n:.1f}%")
+print(f"VRAM cho‘qqisi: {max(xot)} MiB")
+print(f"Harorat cho‘qqisi: {max(har)} °C")
+print(f"Quvvat (o‘rtacha): {sum(quv) / n:.1f} W")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Faqat umumiy CPU foiziga qarash</td><td>bir oqimli cheklov «ko‘rinmaydi» (20 oqimli CPU’da 5%)</td><td>«Logical processors» ko‘rinishi va jarayon bo‘yicha CPU</td></tr>
+    <tr><td>GPU’ni faqat «3D» grafigida kuzatish</td><td>NVENC/Cuda yuklamasi sezilmaydi, «GPU ishlamayapti» degan xato xulosa</td><td>Video Encode, Video Decode, Cuda grafiklarini tanlash yoki <code>nvidia-smi dmon</code></td></tr>
+    <tr><td>Noutbukda batareyadan o‘lchash</td><td>chastota pasaygan — natijalar boshqa sharoitdagidan farq qiladi</td><td>zaryadlovchiga ulash, bir xil quvvat rejimi</td></tr>
+    <tr><td>Fon yuklamasini yozmaslik</td><td>antivirus yoki yangilanish ta’sirini vazifaga «qo‘shib» yuborasiz</td><td>avval 60 s «nol nuqta» o‘lchovi</td></tr>
+    <tr><td>Disk 100% — darhol «disk yomon» deyish</td><td>asl sabab (RAM yetishmovchiligi) e’tibordan chetda qoladi</td><td>avval RAM va pagefile’ni tekshirish</td></tr>
+    <tr><td>Bitta o‘lchov (skrinshot) asosida xulosa</td><td>tasodifiy cho‘qqi yoki tushish xulosani buzadi</td><td>1 s oraliqli jurnal, o‘rtacha + p95 + cho‘qqi</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: o‘rtacha va cho‘qqi" data-desc="n va bir qatorda n ta CPU qiymati kiritiladi. Dastur «O‘rtacha: X.X%» va «Cho‘qqi: Y%» chiqarishi kerak. Dasturda 3 ta xato bor (biri faqat ma’lum kiritishlarda ko‘rinadi!)." data-stdin="4\n50 100 98 72">
+  <script type="text/plain" class="kod">
+n = int(input())
+q = input().split()
+jami = 0
+for i in range(1, n):
+    jami = jami + q[i]
+print(f"O‘rtacha: {jami / n}%")
+print(f"Cho‘qqi: {max(q)}%")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n50 100 98 72","out":"O‘rtacha: 80.0%\nCho‘qqi: 100%","nom":"«100» satr sifatida «98» dan kichik!"},{"in":"3\n10 20 30","out":"O‘rtacha: 20.0%\nCho‘qqi: 30%"},{"in":"1\n7","out":"O‘rtacha: 7.0%\nCho‘qqi: 7%","nom":"bitta o‘lchov"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+q = list(map(int, input().split()))
+jami = 0
+for i in range(n):
+    jami = jami + q[i]
+print(f"O‘rtacha: {jami / n:.1f}%")
+print(f"Cho‘qqi: {max(q)}%")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: monitoring hisobotini avtomatlashtirish</h3>
+    <p>Studiya administratori har bir eksportdan keyin CSV jurnalni yuboradi. Sizning dasturingiz undan qisqa hisobot tuzishi kerak. <span class="xp">+60 XP</span></p>
+    <p><b>Kiritish:</b> birinchi qatorda o‘lchovlar soni n, ikkinchi qatorda sarlavha <code>t,cpu,gpu,ram,disk</code>, so‘ng n ta CSV qator (butun sonlar). Simulyator 1 dagi «Boss formatida nusxa» tugmasi aynan shu formatni beradi.</p>
+    <p><b>Chiqarish:</b> har bir ustun (cpu, gpu, ram, disk — shu tartibda) uchun <code>nom: o‘rtacha X.X, p95 P, maks M</code>. p95 — o‘sish tartibida saralangan qiymatlarning k-elementi (1 dan sanaganda), bunda <code>k = (95·n + 99) // 100</code>. So‘ng 5-topshiriqdagi qoida bilan: <code>Tor bo‘g‘iz: X (k/n o‘lchov)</code> yoki <code>Tor bo‘g‘iz: yo‘q</code>. Oxirida tavsiya:</p>
+    <div class="table-wrap"><table><thead><tr><th>Tor bo‘g‘iz</th><th>Tavsiya qatori (aynan)</th></tr></thead><tbody>
+      <tr><td>GPU</td><td><code>Tavsiya: kuchliroq GPU yoki yengilroq eksport sozlamalari</code></td></tr>
+      <tr><td>CPU</td><td><code>Tavsiya: apparat kodlashni yoqing yoki ko‘proq yadroli CPU tanlang</code></td></tr>
+      <tr><td>RAM</td><td><code>Tavsiya: RAM hajmini oshiring</code></td></tr>
+      <tr><td>Disk</td><td><code>Tavsiya: media fayllarni NVMe SSD ga ko‘chiring</code></td></tr>
+      <tr><td>yo‘q</td><td><code>Tavsiya: tizim muvozanatli</code></td></tr>
+    </tbody></table></div>
+    <div class="w-py" data-title="Monitoring hisoboti" data-stdin="6\nt,cpu,gpu,ram,disk\n1,96,12,55,20\n2,99,10,56,22\n3,98,15,57,18\n4,97,11,57,25\n5,60,40,58,30\n6,30,8,50,10" data-rows="18">
+    <script type="text/plain" class="kod">
+n = int(input())
+sarlavha = input().split(",")
+# n ta qatorni o‘qing va hisobotni chiqaring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"6\nt,cpu,gpu,ram,disk\n1,96,12,55,20\n2,99,10,56,22\n3,98,15,57,18\n4,97,11,57,25\n5,60,40,58,30\n6,30,8,50,10","out":"cpu: o‘rtacha 80.0, p95 99, maks 99\ngpu: o‘rtacha 16.0, p95 40, maks 40\nram: o‘rtacha 55.5, p95 58, maks 58\ndisk: o‘rtacha 20.8, p95 30, maks 30\nTor bo‘g‘iz: CPU (4/6 o‘lchov)\nTavsiya: apparat kodlashni yoqing yoki ko‘proq yadroli CPU tanlang","nom":"dasturiy kodlash"},{"in":"4\nt,cpu,gpu,ram,disk\n1,40,99,60,10\n2,42,98,61,12\n3,38,97,60,11\n4,20,30,55,5","out":"cpu: o‘rtacha 35.0, p95 42, maks 42\ngpu: o‘rtacha 81.0, p95 99, maks 99\nram: o‘rtacha 59.0, p95 61, maks 61\ndisk: o‘rtacha 9.5, p95 12, maks 12\nTor bo‘g‘iz: GPU (3/4 o‘lchov)\nTavsiya: kuchliroq GPU yoki yengilroq eksport sozlamalari","nom":"GPU render"},{"in":"3\nt,cpu,gpu,ram,disk\n1,20,20,20,20\n2,30,30,30,30\n3,40,40,40,40","out":"cpu: o‘rtacha 30.0, p95 40, maks 40\ngpu: o‘rtacha 30.0, p95 40, maks 40\nram: o‘rtacha 30.0, p95 40, maks 40\ndisk: o‘rtacha 30.0, p95 40, maks 40\nTor bo‘g‘iz: yo‘q\nTavsiya: tizim muvozanatli","nom":"muvozanat"},{"in":"4\nt,cpu,gpu,ram,disk\n1,50,40,95,95\n2,50,40,92,60\n3,30,20,70,99\n4,30,20,61,96","out":"cpu: o‘rtacha 40.0, p95 50, maks 50\ngpu: o‘rtacha 30.0, p95 40, maks 40\nram: o‘rtacha 79.5, p95 95, maks 95\ndisk: o‘rtacha 87.5, p95 99, maks 99\nTor bo‘g‘iz: RAM (2/4 o‘lchov)\nTavsiya: RAM hajmini oshiring","nom":"RAM va Disk teng — RAM birinchi"},{"in":"20\nt,cpu,gpu,ram,disk\n1,10,20,30,95\n2,10,20,30,96\n3,10,20,30,97\n4,10,20,30,98\n5,10,20,30,99\n6,10,20,30,100\n7,10,20,30,91\n8,10,20,30,92\n9,10,20,30,93\n10,10,20,30,94\n11,10,20,30,50\n12,10,20,30,51\n13,10,20,30,52\n14,10,20,30,53\n15,10,20,30,54\n16,10,20,30,55\n17,10,20,30,56\n18,10,20,30,57\n19,10,20,30,58\n20,10,20,30,59","out":"cpu: o‘rtacha 10.0, p95 10, maks 10\ngpu: o‘rtacha 20.0, p95 20, maks 20\nram: o‘rtacha 30.0, p95 30, maks 30\ndisk: o‘rtacha 75.0, p95 99, maks 100\nTor bo‘g‘iz: Disk (10/20 o‘lchov)\nTavsiya: media fayllarni NVMe SSD ga ko‘chiring","nom":"n = 20: p95 maksimumdan farq qiladi"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+sarlavha = input().split(",")
+ustun = {"cpu": [], "gpu": [], "ram": [], "disk": []}
+qoida = []
+for _ in range(n):
+    t, c, g, r, d = map(int, input().split(","))
+    ustun["cpu"].append(c)
+    ustun["gpu"].append(g)
+    ustun["ram"].append(r)
+    ustun["disk"].append(d)
+    if g >= 95:
+        qoida.append("GPU")
+    elif c >= 90:
+        qoida.append("CPU")
+    elif r >= 90:
+        qoida.append("RAM")
+    elif d >= 90:
+        qoida.append("Disk")
+k = (95 * n + 99) // 100
+for nom in ["cpu", "gpu", "ram", "disk"]:
+    v = ustun[nom]
+    s = sorted(v)
+    print(f"{nom}: o‘rtacha {sum(v) / n:.1f}, p95 {s[k - 1]}, maks {max(v)}")
+eng = None
+for x in ["GPU", "CPU", "RAM", "Disk"]:
+    if qoida.count(x) > 0 and (eng is None or qoida.count(x) > qoida.count(eng)):
+        eng = x
+TAVSIYA = {
+    "GPU": "kuchliroq GPU yoki yengilroq eksport sozlamalari",
+    "CPU": "apparat kodlashni yoqing yoki ko‘proq yadroli CPU tanlang",
+    "RAM": "RAM hajmini oshiring",
+    "Disk": "media fayllarni NVMe SSD ga ko‘chiring",
+}
+if eng:
+    print(f"Tor bo‘g‘iz: {eng} ({qoida.count(eng)}/{n} o‘lchov)")
+    print("Tavsiya:", TAVSIYA[eng])
+else:
+    print("Tor bo‘g‘iz: yo‘q")
+    print("Tavsiya: tizim muvozanatli")
+    </script></div>
+    <p><b>Qo‘shimcha (+20 XP):</b> dasturni o‘z kompyuteringizda typeperf jurnaliga moslang: CSV’dan vaqt ustunini tashlab, «Available MBytes» ni band xotira foiziga aylantiring (umumiy RAM’ni bilgan holda) va hisobotni o‘z eksportingiz uchun chiqaring.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Video eksport paytida CPU 99%, barcha yadrolar band, GPU Video Encode 0%. Eng to‘g‘ri birinchi qadam?","o":["Eksportda apparat kodlashni (NVENC/Quick Sync/AMF) yoqish","RAM qo‘shish","Diskni defragmentatsiya qilish","Monitorni almashtirish"],"a":0,"e":"Kodlash protsessorda ketyapti, GPU’ning maxsus kodlash bloki bo‘sh. Apparat kodlash yukni o‘sha blokka o‘tkazadi."},
+   {"q":"Task Manager’dagi «Jarayonlar» yorlig‘ida GPU ustuni nimani ko‘rsatadi?","o":["Jarayon ishlatayotgan eng band GPU dvigatelining foizini","Barcha dvigatellar yig‘indisini","Faqat 3D dvigatelni","VRAM hajmini"],"a":0,"e":"GPU ustuni — jarayonning eng ko‘p yuklangan dvigateli (3D, Video Encode, Cuda…) foizi; qaysi dvigatel ekani yonidagi ustunda ko‘rinadi."},
+   {"q":"Qaysi buyruq NVIDIA GPU’da NVENC (enc) va NVDEC (dec) yuklamasini alohida ustunlarda ko‘rsatadi?","o":["<code>nvidia-smi dmon -s u</code>","<code>typeperf -q</code>","<code>resmon</code>","<code>ipconfig /all</code>"],"a":0,"e":"<code>dmon -s u</code> — utilization guruhi: sm, mem, enc, dec ustunlari."},
+   {"q":"20 ta o‘lchovdan iborat jurnalda p95 qaysi elementga teng (k = (95·n + 99) // 100)?","o":["Saralangan ro‘yxatning 19-elementi","20-elementi (maksimum)","10-elementi","O‘rtacha qiymatga"],"a":0,"e":"k = (1900 + 99) // 100 = 19. Eng katta bitta qiymat «tashlab yuboriladi»."},
+   {"q":"16 GB RAM’li noutbukda: RAM 97%, disk 95% band, CPU 30%. Tor bo‘g‘iz?","o":["RAM — disk faolligi sahifa faylidan","Disk — SSD sekin","CPU","GPU"],"a":0,"e":"Disk — simptom: xotira yetmagani uchun Windows sahifalarni pagefile.sys ga chiqaryapti."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Monitoring bitta skrinshotdan nimasi bilan farq qiladi?</summary><p>Monitoring — vaqt bo‘yicha o‘lchovlar qatori (jurnal). U fon yuklamasini, cho‘qqilarni, uzoq davom etgan og‘ir rejimni va vazifa bosqichlarini ko‘rsatadi; skrinshot esa faqat bitta lahzani.</p></details>
+    <details class="qa"><summary>Task Manager, Resource Monitor va Performance Monitor qanday farqlanadi?</summary><p>Task Manager — tezkor umumiy ko‘rinish va jarayonlar; Resource Monitor — chuqur tafsilot (fayllar, disk javob vaqti, navbat, tarmoq ulanishlari); Performance Monitor — istalgan hisoblagich bo‘yicha grafik va uzoq muddatli jurnal (Data Collector Set, .blg).</p></details>
+    <details class="qa"><summary>Bir oqimli cheklovni qanday aniqlaysiz?</summary><p>Umumiy CPU past (masalan, 5–15%), lekin «Logical processors» ko‘rinishida bitta protsessor ~100% band. Dastur sekin, qolgan yadrolar bo‘sh.</p></details>
+    <details class="qa"><summary>GPU’ning qaysi dvigatellarini bilasiz va ular qaysi vazifada yuklanadi?</summary><p>3D — grafika va o‘yinlar; Compute/Cuda — render, AI, hisoblash; Copy — xotira nusxalash; Video Encode — apparat kodlash (NVENC, Quick Sync, AMF); Video Decode — apparat dekodlash (ijro, montaj vaqt chizig‘i).</p></details>
+    <details class="qa"><summary>Nega RAM yetishmasa disk band bo‘ladi?</summary><p>Windows foydalanilmayotgan xotira sahifalarini sahifa fayliga (pagefile.sys) yozadi va kerak bo‘lganda qayta o‘qiydi. Bu disk faolligini keskin oshiradi va dasturni sekinlashtiradi.</p></details>
+    <details class="qa"><summary>Disk tor bo‘g‘iz ekanini qaysi ko‘rsatkichlar tasdiqlaydi?</summary><p>Faol vaqt (Active time) ~100%, katta javob vaqti (o‘nlab–yuzlab ms), disk navbati 1 dan katta, CPU va GPU esa nisbatan bo‘sh. Resource Monitor qaysi fayl va jarayon diskni band qilayotganini ko‘rsatadi.</p></details>
+    <details class="qa"><summary>O‘rtacha, cho‘qqi va p95 ning har biri qaysi savolga javob beradi?</summary><p>O‘rtacha — umumiy yuklama; cho‘qqi — xavfli lahzalar (masalan, VRAM yoki RAM to‘lishi); p95 — odatdagi og‘ir rejim, tasodifiy bitta sakrashga aldanmaydi.</p></details>
+    <details class="qa"><summary>Monitoring o‘lchovining to‘g‘riligiga nimalar ta’sir qiladi?</summary><p>O‘lchov oralig‘i, fon jarayonlari (antivirus, yangilanish), noutbukning quvvat manbai va quvvat rejimi, harorat (throttling), takroriy o‘lchovlar soni. Shuning uchun sharoitni bir xil saqlash va tajribani takrorlash kerak.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Kompyuter tizimlarining unumdorligini baholash va benchmark texnologiyalari»</b> (4 soat). Variantingizdagi multimedia vazifasini o‘z kompyuteringizda (yoki kompyuter sinfida) kamida <b>3 daqiqa</b> davomida monitoring qiling, jurnalni Python bilan tahlil qiling va ikki xil sozlamani solishtiring.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["HandBrake: 1080p videoni H.264 ga kodlash — x264 (CPU) va NVENC/Quick Sync/AMF (GPU) rejimlarini solishtiring. CPU va Video Encode yuklamasi, eksport vaqti.",
+   "DaVinci Resolve: 4K vaqt chizig‘ini ijro etish — asl fayllar va proksi fayllar bilan. Video Decode, CPU va tashlangan kadrlar.",
+   "Blender Cycles: bitta sahnani CPU va GPU (CUDA/OptiX yoki HIP) bilan render qilish. Yuklama, VRAM, harorat va render vaqti.",
+   "OBS Studio: 1080p60 yozuv — x264 va apparat kodlovchi bilan. CPU, GPU dvigatellari va «Encoding overloaded» ogohlantirishlari.",
+   "Audacity yoki Reaper: 1 soatlik audioga effektlar zanjirini qo‘llash. Mantiqiy protsessorlar bo‘yicha yuklama — bir oqimli cheklov bormi?",
+   "Premiere Pro yoki Shotcut: bir xil loyihani SSD va HDD (yoki USB fleshka) dagi manba fayllar bilan eksport qilish. Disk faol vaqti va javob vaqti.",
+   "Brauzerda 4K YouTube video ijrosi: apparat dekodlash yoqilgan va o‘chirilgan holatda (brauzer sozlamalari). CPU va Video Decode.",
+   "GIMP yoki Krita: katta (8000×8000) tasvirga filtrlar qo‘llash. RAM cho‘qqisi, CPU yadrolari va sahifa faylidan foydalanish.",
+   "FFmpeg: <code>-c:v libx265</code> va <code>-c:v hevc_nvenc</code> (yoki <code>hevc_qsv</code>/<code>hevc_amf</code>) bilan bir xil faylni kodlash. Tezlik (fps) va yuklama.",
+   "Bir vaqtda ikki vazifa: video eksport + brauzerda video qo‘ng‘iroq (Zoom/Telegram). Resurslar raqobati va qo‘ng‘iroq sifati.",
+   "Noutbukda bir xil eksportni zaryadlovchi ulangan va batareyada bajarish. CPU chastotasi, yuklama va vaqt farqi.",
+   "DaVinci Resolve: Fusion yoki shovqin kamaytirish (noise reduction) effekti bilan 30 soniyalik klip render. GPU Compute, VRAM va CPU."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Tizim tavsifi, fon o‘lchovi va ikki rejimdagi monitoring jurnallari (CSV/.blg + skrinshotlar)</td><td>1</td></tr>
+    <tr><td>Python bilan hisoblangan statistika: o‘rtacha, cho‘qqi, p95 (kod ilova qilingan)</td><td>1</td></tr>
+    <tr><td>GPU dvigatellari, yadrolar va disk tafsilotlari to‘g‘ri talqin qilingan</td><td>1</td></tr>
+    <tr><td>Tor bo‘g‘iz tashxisi va ikki rejimni solishtirish (jadval yoki grafik)</td><td>1</td></tr>
+    <tr><td>Asoslangan tavsiya va xulosa (yaxshilanish foizda)</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>O‘lcha, keyin hukm qil</b>Tor bo‘g‘izni taxmin qilmaymiz — jurnal yozib, raqamlar bilan aniqlaymiz.</div>
+    <div><b>Uch vosita</b>Task Manager — tezkor ko‘rinish, Resource Monitor — tafsilot, Performance Monitor/typeperf — jurnal.</div>
+    <div><b>Yadrolarga qarang</b>Umumiy CPU past bo‘lsa ham, bitta oqim butun ishni sekinlashtirishi mumkin.</div>
+    <div><b>GPU — ko‘p dvigatelli</b>3D, Cuda, Copy, Video Encode, Video Decode alohida yuklanadi; NVENC «3D» grafigida ko‘rinmaydi.</div>
+    <div><b>Sabab va simptom</b>RAM to‘lsa — disk band bo‘ladi. Avval asl sababni toping.</div>
+    <div><b>To‘g‘ri statistika</b>O‘rtacha + cho‘qqi + p95, 1 s oraliq, fon o‘lchovi va takroriy tajriba.</div>
+    <div><b>Keyingi qadam</b>Yuklama oshganda quvvat sarfi va harorat ham ortadi — 20-amaliyotda ularni HWiNFO bilan tahlil qilamiz.</div>
+  </div>
+</section>

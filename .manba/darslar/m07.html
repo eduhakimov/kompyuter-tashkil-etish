@@ -1,0 +1,642 @@
+<!--meta
+{
+  "lead": "Protsessor bir taktda yuzlab pikosekundda ishlaydi, operativ xotira esa javob berish uchun 60–100 nanosekund «o‘ylaydi». Shu ulkan farqni ikkita muhandislik hiylasi yashiradi: <b>kesh xotira</b> (kerakli ma’lumotni protsessor yonida ushlab turish) va <b>virtual xotira</b> (har bir dasturga o‘zining «xayoliy» manzil maydonini berish). Bu darsda kesh qanday qaror qabul qilishini, manzil qanday <b>tag | index | offset</b> ga bo‘linishini va virtual manzil fizik manzilga qanday aylanishini simulyatorlarda o‘z qo‘lingiz bilan kuzatasiz.",
+  "goals": [
+    "kesh xotiraning vazifasini, hit/miss tushunchalarini va lokallik prinsipini misollar bilan tushuntira olasiz",
+    "L1, L2, L3 kesh darajalarini sig‘imi, tezligi va joylashuvi bo‘yicha taqqoslay olasiz",
+    "to‘g‘ridan-to‘g‘ri, to‘liq assotsiativ va to‘plamli assotsiativ joylashtirishni farqlab, manzilni tag/index/offset ga ajrata olasiz",
+    "virtual manzilni sahifa jadvali va TLB yordamida fizik manzilga aylantirish jarayonini qadamma-qadam bajara olasiz",
+    "sahifa xatosi (page fault) qanday qayta ishlanishini tartib bilan ayta olasiz",
+    "AMAT formulasi orqali kesh va virtual xotiraning unumdorlikka ta’sirini hisoblay olasiz"
+  ],
+  "z": "Tez — yaqin, katta — uzoq",
+  "pyto": "Kesh haqida eng muhim gap: protsessor ma’lumotni <b>bayt-baytlab emas, 64 baytli qatorlar</b> bilan oladi. Shuning uchun massivni ketma-ket o‘qish tez, tasodifiy sakrash esa sekin. Simulyatorlarda buni o‘zingiz ko‘rasiz :ik-koz:"
+}
+-->
+<div class="hook"><b class="q">Nega Telegram’ni ikkinchi marta ochganingizda u bir zumda ochiladi?</b><p>Birinchi marta ilova diskdan yuklanadi, uning kodi va ma’lumotlari operativ xotiraga, keyin esa protsessor ichidagi kichkina, lekin juda tez <b>kesh</b>ga ko‘chadi. Ikkinchi safar ko‘p narsa allaqachon «qo‘l ostida» turadi. Xuddi shunday, kompyuteringizda 8 GB RAM bo‘lsa ham, Chrome’da 40 ta tab, Photoshop va o‘yinni bir vaqtda ochsangiz, tizim «qulab tushmaydi» — u <b>virtual xotira</b> yordamida diskning bir qismini RAM davomi sifatida ishlatadi. Bugun shu ikki «sehr»ning ichini ochamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Kesh xotira (cache)","d":"Protsessor bilan operativ xotira orasidagi kichik, juda tez SRAM xotira. Ko‘p ishlatiladigan ma’lumot va buyruqlarning nusxasini saqlaydi."},
+   {"t":"Kesh qatori (cache line)","d":"Kesh va RAM o‘rtasida almashinadigan eng kichik blok. Zamonaviy x86 va ARM protsessorlarda odatda 64 bayt."},
+   {"t":"Hit / Miss","d":"Hit — so‘ralgan ma’lumot keshda topildi. Miss — topilmadi, uni pastki pog‘onadan (L2, L3, RAM) olib kelish kerak."},
+   {"t":"Lokallik (locality)","d":"Dasturlarning xususiyati: yaqinda ishlatilgan ma’lumot yana ishlatiladi (vaqt bo‘yicha), yonidagi manzillar ham tez orada kerak bo‘ladi (fazo bo‘yicha)."},
+   {"t":"Tag | Index | Offset","d":"Manzilning uch qismi: offset — qator ichidagi bayt, index — keshdagi to‘plam (set) raqami, tag — qaysi blok ekanini tasdiqlovchi «imzo»."},
+   {"t":"Assotsiativlik (ways)","d":"Bitta to‘plamda nechta qator borligi. 8-way — har bir blok to‘plamdagi 8 ta joydan istalganiga tushishi mumkin."},
+   {"t":"LRU","d":"Least Recently Used — eng uzoq vaqt ishlatilmagan qatorni chiqarib tashlash siyosati."},
+   {"t":"Virtual manzil","d":"Dastur ko‘radigan manzil. Har bir jarayonning o‘z virtual manzil maydoni bor; apparat uni fizik manzilga aylantiradi."},
+   {"t":"Sahifa (page) va freym (frame)","d":"Virtual xotira teng bo‘laklarga — sahifalarga (odatda 4 KB), fizik xotira esa xuddi shunday o‘lchamli freymlarga bo‘linadi."},
+   {"t":"TLB","d":"Translation Lookaside Buffer — MMU ichidagi kichik kesh, yaqinda bajarilgan «sahifa → freym» tarjimalarini saqlaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kesh vazifasi" data-sub="7.1-mavzu">
+  <h2>Kesh xotiraning vazifasi va ishlash prinsipi</h2>
+  <p class="lead-p">Tasavvur qiling: siz kutubxonada referat yozyapsiz. Har bir iqtibos uchun omborxonaga borib kitob olib kelsangiz, ish bir haftaga cho‘ziladi. Aqlli talaba kerakli 5–6 kitobni <b>stol ustiga</b> qo‘yib oladi. Stol — kesh, omborxona — operativ xotira, siz esa — protsessor.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Kesh xotira</strong> — markaziy protsessor va operativ xotira (RAM) orasida joylashgan, statik RAM (SRAM) asosida qurilgan, kichik sig‘imli, lekin juda tez xotira. U protsessor yaqin orada murojaat qilishi ehtimoli katta bo‘lgan ma’lumot va buyruqlarning <b>nusxasini</b> saqlab, xotiraga murojaat qilishning o‘rtacha vaqtini kamaytiradi.</p></div>
+
+  <h3>Muammo: protsessor va xotira orasidagi «tezlik jarligi»</h3>
+  <p>1980-yillardan beri protsessorlar unumdorligi xotiraga qaraganda ancha tez o‘sdi. Bu farq ingliz adabiyotida <b>memory wall</b> («xotira devori») deb ataladi. Bugun 5 GGs chastotali protsessorning bitta takti 0,2 ns davom etadi, DRAM’dan ma’lumot kutish esa yuzlab taktga teng.</p>
+  <div class="table-wrap"><div class="cap">7.1-jadval. Zamonaviy ish stoli kompyuterida murojaat vaqtlari (taxminiy, tipik qiymatlar)</div>
+  <table><thead><tr><th>Qayerdan o‘qiladi</th><th>Vaqt</th><th>Taktlarda (≈ 4–5 GGs)</th><th>Agar 1 takt = 1 soniya bo‘lsa</th></tr></thead><tbody>
+    <tr><td>Registr</td><td>&lt; 0,3 ns</td><td>≈ 1</td><td>1 soniya</td></tr>
+    <tr><td>L1 kesh</td><td>≈ 1 ns</td><td>≈ 4–5</td><td>5 soniya — qo‘l cho‘zish</td></tr>
+    <tr><td>L2 kesh</td><td>≈ 3 ns</td><td>≈ 12–16</td><td>15 soniya — tokchaga borish</td></tr>
+    <tr><td>L3 kesh</td><td>≈ 10 ns</td><td>≈ 40–60</td><td>1 daqiqa — qo‘shni xonaga</td></tr>
+    <tr><td>Operativ xotira (DDR4/DDR5)</td><td>≈ 70–100 ns</td><td>≈ 300–450</td><td>≈ 6 daqiqa — do‘konga</td></tr>
+    <tr><td>NVMe SSD</td><td>≈ 50–100 µs</td><td>≈ 250 000+</td><td>≈ 3 kun</td></tr>
+    <tr><td>HDD (qattiq disk)</td><td>≈ 5–10 ms</td><td>≈ 25 000 000+</td><td>≈ 10 oy</td></tr>
+  </tbody></table></div>
+
+  <h3>Nega kesh ishlaydi? Lokallik prinsipi</h3>
+  <p>Kesh xotira sig‘imi RAM’nikidan minglab marta kichik, lekin baribir so‘rovlarning 90–99 foizi aynan keshda topiladi. Sababi — dasturlar xotiraga tasodifiy emas, <b>ma’lum qonuniyat</b> bilan murojaat qiladi:</p>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">T</div><h4>Vaqt bo‘yicha lokallik (temporal)</h4><p>Yaqinda ishlatilgan ma’lumot yaqin orada yana ishlatiladi. Misol: sikl hisoblagichi <code>i</code>, yig‘indi o‘zgaruvchisi <code>s</code>, siklning o‘z buyruqlari — har aylanishda qayta kerak.</p></div>
+    <div class="feature"><div class="ic">F</div><h4>Fazo bo‘yicha lokallik (spatial)</h4><p>Murojaat qilingan manzilning yonidagi manzillar ham tez orada kerak bo‘ladi. Misol: massiv elementlari <code>a[0], a[1], a[2]…</code> xotirada yonma-yon turadi; buyruqlar ham ketma-ket bajariladi.</p></div>
+  </div>
+  <pre class="code"><span class="code-cap">C tilida — ikkala lokallik bir siklda</span><span class="tk">int</span> s = <span class="tn">0</span>;
+<span class="tk">for</span> (<span class="tk">int</span> i = <span class="tn">0</span>; i &lt; <span class="tn">1000000</span>; i++)
+    s += a[i];      <span class="tc">// s, i — vaqt bo‘yicha; a[i], a[i+1] — fazo bo‘yicha lokallik</span></pre>
+
+  <h3>Kesh qanday ishlaydi: so‘rovning yo‘li</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 720 210" role="img" aria-label="Kesh hit va miss yo‘li">
+      <defs><marker id="m07a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22D3EE"/></marker>
+      <marker id="m07a2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#FB923C"/></marker></defs>
+      <g font-size="14" text-anchor="middle">
+        <rect x="20" y="70" width="130" height="70" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/>
+        <text x="85" y="102" class="svg-text" font-weight="700">CPU yadrosi</text><text x="85" y="122" class="svg-muted" font-size="12">manzil so‘raydi</text>
+        <rect x="270" y="70" width="160" height="70" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"/>
+        <text x="350" y="100" class="svg-text" font-weight="700">Kesh (SRAM)</text><text x="350" y="120" class="svg-muted" font-size="12">tag solishtiriladi</text>
+        <rect x="560" y="70" width="140" height="70" rx="10" fill="rgba(251,146,60,.12)" stroke="#FB923C" stroke-width="2"/>
+        <text x="630" y="100" class="svg-text" font-weight="700">RAM (DRAM)</text><text x="630" y="120" class="svg-muted" font-size="12">sekin, katta</text>
+        <line x1="150" y1="90" x2="266" y2="90" stroke="#22D3EE" stroke-width="2" marker-end="url(#m07a1)"/>
+        <text x="208" y="80" class="svg-muted" font-size="12">1. so‘rov</text>
+        <line x1="268" y1="125" x2="154" y2="125" stroke="#34D399" stroke-width="2" marker-end="url(#m07a1)"/>
+        <text x="208" y="150" fill="#34D399" font-size="12">HIT: ≈ 1 ns</text>
+        <line x1="430" y1="90" x2="556" y2="90" stroke="#FB923C" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m07a2)"/>
+        <text x="493" y="80" fill="#FB923C" font-size="12">2. MISS → so‘rov</text>
+        <line x1="558" y1="125" x2="434" y2="125" stroke="#FB923C" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m07a2)"/>
+        <text x="493" y="150" fill="#FB923C" font-size="12">3. 64 B qator keladi</text>
+        <text x="360" y="190" class="svg-muted" font-size="12">Miss bo‘lsa butun qator keshga yoziladi, keyin so‘ralgan bayt CPU ga beriladi</text>
+      </g>
+    </svg>
+    <figcaption><b>7.1-rasm.</b> Kesh hit va kesh miss: miss holatida RAM’dan bitta bayt emas, butun kesh qatori olib kelinadi</figcaption>
+  </figure>
+  <ol class="num-list">
+    <li>Protsessor manzil bo‘yicha ma’lumot so‘raydi.</li>
+    <li>Kesh kontrolleri manzildan to‘plam (set) raqamini ajratib, shu to‘plamdagi qatorlarning <b>tag</b>larini so‘ralgan tag bilan bir vaqtda solishtiradi.</li>
+    <li>Moslik bor va qator <b>valid</b> (yaroqli) bo‘lsa — <b>hit</b>: ma’lumot bir necha taktda qaytadi.</li>
+    <li>Moslik yo‘q bo‘lsa — <b>miss</b>: so‘rov pastki pog‘onaga (L2 → L3 → RAM) o‘tadi, kelgan qator keshga joylanadi (kerak bo‘lsa eski qator chiqariladi), so‘ng ma’lumot protsessorga beriladi.</li>
+  </ol>
+  <div class="callout info"><span class="ct">Asosiy ko‘rsatkichlar</span><p><b>Hit rate</b> (topilish ulushi) = hit / (hit + miss). <b>Miss rate</b> = 1 − hit rate. <b>Miss penalty</b> (jarima) — miss bo‘lganda qo‘shimcha kutish vaqti. Bu uchtasi 7.4-mavzudagi AMAT formulasining «g‘ishtlari».</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 7.1-mavzu"><script type="application/json">
+  [{"s":"Kesh xotira odatda DRAM asosida quriladi.","a":false,"e":"Kesh — SRAM (statik RAM): har bir bit 6 ta tranzistorli triggerda saqlanadi, yangilash (refresh) talab qilmaydi va juda tez."},
+   {"s":"Miss bo‘lganda RAM’dan faqat so‘ralgan bitta bayt o‘qiladi.","a":false,"e":"Butun kesh qatori (odatda 64 bayt) olib kelinadi — fazo bo‘yicha lokallikdan foydalanish uchun."},
+   {"s":"Massivni ketma-ket aylanib chiqish fazo bo‘yicha lokallikka misol bo‘ladi.","a":true,"e":"Qo‘shni elementlar bitta kesh qatoriga tushadi: birinchisi miss, keyingilari hit."},
+   {"s":"Hit rate 95% bo‘lsa, miss rate 5% bo‘ladi.","a":true,"e":"Miss rate = 1 − hit rate."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Darajalar va joylashtirish" data-sub="7.2-mavzu">
+  <h2>Kesh xotira darajalari va ma’lumotlarni joylashtirish mexanizmlari</h2>
+  <p class="lead-p">Bitta katta va tez kesh qurib bo‘lmaydi: kesh qancha katta bo‘lsa, unda qidirish shuncha uzoq davom etadi va chipda ko‘p joy egallaydi. Shuning uchun muhandislar keshni <b>pog‘onalarga</b> bo‘lishdi — xuddi Uzum’ning mahalladagi topshirish punkti, shahar ombori va respublika markaziy omboriga o‘xshab.</p>
+
+  <h3>L1, L2, L3 — uch pog‘ona</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 720 230" role="img" aria-label="Ko‘p yadroli protsessorda kesh darajalari">
+      <g font-size="13" text-anchor="middle">
+        <rect x="10" y="10" width="700" height="210" rx="14" fill="none" class="svg-stroke" stroke-dasharray="5 5"/>
+        <text x="360" y="30" class="svg-muted">Protsessor kristali (die)</text>
+        <g>
+          <rect x="30" y="42" width="150" height="110" rx="10" fill="rgba(34,211,238,.10)" stroke="#22D3EE"/>
+          <text x="105" y="62" class="svg-text" font-weight="700">Yadro 0</text>
+          <rect x="42" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="72" y="92" class="svg-text" font-size="11">L1-I</text>
+          <rect x="108" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="138" y="92" class="svg-text" font-size="11">L1-D</text>
+          <rect x="42" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="105" y="131" class="svg-text" font-size="12">L2 (shaxsiy)</text>
+        </g>
+        <g>
+          <rect x="200" y="42" width="150" height="110" rx="10" fill="rgba(34,211,238,.10)" stroke="#22D3EE"/>
+          <text x="275" y="62" class="svg-text" font-weight="700">Yadro 1</text>
+          <rect x="212" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="242" y="92" class="svg-text" font-size="11">L1-I</text>
+          <rect x="278" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="308" y="92" class="svg-text" font-size="11">L1-D</text>
+          <rect x="212" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="275" y="131" class="svg-text" font-size="12">L2 (shaxsiy)</text>
+        </g>
+        <g>
+          <rect x="370" y="42" width="150" height="110" rx="10" fill="rgba(34,211,238,.10)" stroke="#22D3EE"/>
+          <text x="445" y="62" class="svg-text" font-weight="700">Yadro 2</text>
+          <rect x="382" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="412" y="92" class="svg-text" font-size="11">L1-I</text>
+          <rect x="448" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="478" y="92" class="svg-text" font-size="11">L1-D</text>
+          <rect x="382" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="445" y="131" class="svg-text" font-size="12">L2 (shaxsiy)</text>
+        </g>
+        <g>
+          <rect x="540" y="42" width="150" height="110" rx="10" fill="rgba(34,211,238,.10)" stroke="#22D3EE"/>
+          <text x="615" y="62" class="svg-text" font-weight="700">Yadro 3</text>
+          <rect x="552" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="582" y="92" class="svg-text" font-size="11">L1-I</text>
+          <rect x="618" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="648" y="92" class="svg-text" font-size="11">L1-D</text>
+          <rect x="552" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="615" y="131" class="svg-text" font-size="12">L2 (shaxsiy)</text>
+        </g>
+        <rect x="30" y="165" width="660" height="40" rx="10" fill="rgba(251,146,60,.16)" stroke="#FB923C"/>
+        <text x="360" y="190" class="svg-text" font-weight="700">L3 — barcha yadrolar uchun umumiy (LLC, Last Level Cache)</text>
+      </g>
+    </svg>
+    <figcaption><b>7.2-rasm.</b> To‘rt yadroli protsessorda keshning tipik tashkil etilishi: L1 buyruq (I) va ma’lumot (D) uchun alohida, L2 har yadroga shaxsiy, L3 umumiy</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">7.2-jadval. Kesh darajalarining tipik ko‘rsatkichlari (zamonaviy ish stoli protsessorlari, bitta yadro uchun)</div>
+  <table><thead><tr><th>Daraja</th><th>Sig‘im</th><th>Kechikish</th><th>Kimga tegishli</th><th>Vazifasi</th></tr></thead><tbody>
+    <tr><td><b>L1</b> (I + D)</td><td>32–64 KB (buyruq) + 32–48 KB (ma’lumot)</td><td>≈ 4–5 takt</td><td>har bir yadroga</td><td>eng tez; Garvard g‘oyasi — buyruq va ma’lumot alohida</td></tr>
+    <tr><td><b>L2</b></td><td>512 KB – 3 MB</td><td>≈ 12–16 takt</td><td>har bir yadroga (ba’zan klasterga)</td><td>L1 dan tushib qolganlarni ushlaydi</td></tr>
+    <tr><td><b>L3</b> (LLC)</td><td>8 – 96 MB va undan ko‘p</td><td>≈ 40–60 takt</td><td>barcha yadrolarga umumiy</td><td>yadrolar o‘rtasida ma’lumot almashish, RAM’ga murojaatni kamaytirish</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Kompyuteringizda tekshiring</span><p>Windows: <b>Task Manager → Performance → CPU</b> oynasining pastida «L1 cache», «L2 cache», «L3 cache» qiymatlari ko‘rsatiladi. Batafsil ma’lumotni CPU-Z dasturining <b>Caches</b> yorlig‘i beradi: masalan, «L1 Data 6 x 48 KBytes 12-way» — 6 yadro, har birida 48 KB, 12 yo‘lli assotsiativ.</p></div>
+  <p><b>Inklyuziv va eksklyuziv kesh.</b> Inklyuziv (inclusive) siyosatda L1 dagi har bir qator L3 da ham bo‘ladi — kogerentlikni (yadrolar o‘rtasida moslikni) tekshirish oson. Eksklyuziv (exclusive) siyosatda qator faqat bitta darajada saqlanadi — umumiy foydali sig‘im kattaroq. Turli avlod protsessorlarida turli yondashuvlar (va ularning aralashmasi — NINE, «non-inclusive non-exclusive») ishlatiladi.</p>
+
+  <h3>Joylashtirish: blok keshning qayeriga tushadi?</h3>
+  <p>RAM’dagi millionlab bloklardan qaysi biri keshning qaysi qatoriga yozilishini <b>joylashtirish (mapping) usuli</b> belgilaydi. Uchta asosiy usul bor:</p>
+  <div class="grid c3">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">To‘g‘ridan-to‘g‘ri (direct-mapped)</h4><p>Har bir blok faqat <b>bitta aniq</b> qatorga tushadi: <code>qator = blok raqami mod qatorlar soni</code>. Oddiy va tez, lekin ikki «raqib» blok bir-birini doim siqib chiqaradi (konflikt).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">To‘liq assotsiativ (fully associative)</h4><p>Blok <b>istalgan</b> qatorga tushishi mumkin. Konflikt yo‘q, lekin qidirishda barcha taglarni bir vaqtda solishtirish kerak — qimmat. TLB kabi kichik tuzilmalarda ishlatiladi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">To‘plamli assotsiativ (N-way set-associative)</h4><p>Kesh to‘plamlarga (set) bo‘linadi, har birida N ta qator. Blok aniq bitta <b>to‘plamga</b>, uning ichida esa N ta joydan biriga tushadi. Zamonaviy L1/L2/L3 aynan shunday (8–16 way).</p></div>
+  </div>
+
+  <h3>Manzilni bo‘laklash: tag | index | offset</h3>
+  <div class="callout def"><span class="ct">Formulalar</span><p>
+  <b>offset bitlari</b> = log₂(qator o‘lchami baytda)<br>
+  <b>to‘plamlar soni</b> = kesh sig‘imi / (qator o‘lchami × ways)<br>
+  <b>index bitlari</b> = log₂(to‘plamlar soni)<br>
+  <b>tag bitlari</b> = manzil bitlari − index − offset</p></div>
+  <p><b>Misol.</b> L1-D kesh: 32 KB, qator 64 B, 8-way, manzil 48 bit. Offset = log₂64 = <b>6 bit</b>. To‘plamlar = 32768 / (64 × 8) = 64 → index = <b>6 bit</b>. Tag = 48 − 6 − 6 = <b>36 bit</b>.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 720 120" role="img" aria-label="Manzilning tag index offset qismlari">
+      <g font-size="13" text-anchor="middle">
+        <rect x="20" y="30" width="430" height="44" rx="8" fill="rgba(251,146,60,.16)" stroke="#FB923C"/>
+        <rect x="450" y="30" width="130" height="44" rx="8" fill="rgba(167,139,250,.18)" stroke="#A78BFA"/>
+        <rect x="580" y="30" width="120" height="44" rx="8" fill="rgba(34,211,238,.16)" stroke="#22D3EE"/>
+        <text x="235" y="57" class="svg-text" font-weight="700">TAG — 36 bit</text>
+        <text x="515" y="57" class="svg-text" font-weight="700">INDEX — 6</text>
+        <text x="640" y="57" class="svg-text" font-weight="700">OFFSET — 6</text>
+        <text x="235" y="98" class="svg-muted" font-size="12">«bu qaysi blok?» — tag xotirasida saqlanadi</text>
+        <text x="515" y="98" class="svg-muted" font-size="12">64 to‘plamdan qaysi biri</text>
+        <text x="640" y="98" class="svg-muted" font-size="12">64 baytdan qaysi biri</text>
+        <text x="20" y="20" class="svg-muted" font-size="11" text-anchor="start">bit 47</text>
+        <text x="700" y="20" class="svg-muted" font-size="11" text-anchor="end">bit 0</text>
+      </g>
+    </svg>
+    <figcaption><b>7.3-rasm.</b> 32 KB, 8-way, 64 B qatorli kesh uchun 48 bitli manzilning bo‘linishi</figcaption>
+  </figure>
+  <div class="w-py" data-title="Manzil bo‘laklagich" data-desc="Kesh parametrlarini va manzilni o‘zgartirib, tag, index va offset qanday o‘zgarishini kuzating.">
+  <script type="text/plain" class="kod">
+import math
+
+kesh_bayt = 32 * 1024      # 32 KB
+qator = 64                 # kesh qatori, bayt
+ways = 8                   # assotsiativlik
+manzil_bit = 48
+manzil = 0x7FFE12345678    # tekshiriladigan manzil
+
+offset_bit = int(math.log2(qator))
+setlar = kesh_bayt // (qator * ways)
+index_bit = int(math.log2(setlar))
+tag_bit = manzil_bit - index_bit - offset_bit
+
+offset = manzil & (qator - 1)
+index = (manzil >> offset_bit) & (setlar - 1)
+tag = manzil >> (offset_bit + index_bit)
+
+print(f"To‘plamlar soni: {setlar}")
+print(f"Bitlar: tag={tag_bit}, index={index_bit}, offset={offset_bit}")
+print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
+  </script></div>
+
+  <h3>Simulyator: kesh hit/miss animatsiyasi</h3>
+  <p>Quyidagi o‘quv keshi 8 ta qatordan iborat, har bir qator <b>16 bayt</b>, manzillar 8 bitli (00–FF). Joylashtirish usulini tanlang, manzillar oqimini bering va qadamma-qadam kuzating. «Konflikt» oqimini avval <b>direct-mapped</b>, keyin <b>2-way</b> bilan ishga tushiring — farqni ko‘rasiz.</p>
+  <div class="card" id="m07-kesh">
+    <style>
+      #m07-kesh .k-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      #m07-kesh select,#m07-kesh input[type=text]{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;font:inherit}
+      #m07-kesh input[type=text]{flex:1;min-width:220px;font-family:var(--f-mono)}
+      #m07-kesh .k-addr{display:flex;gap:4px;margin:12px 0 6px;font-family:var(--f-mono);flex-wrap:wrap;align-items:center}
+      #m07-kesh .k-addr span{padding:6px 10px;border-radius:8px;border:1px solid var(--line-2)}
+      #m07-kesh .k-t{background:rgba(251,146,60,.18);border-color:#FB923C!important}
+      #m07-kesh .k-i{background:rgba(167,139,250,.2);border-color:#A78BFA!important}
+      #m07-kesh .k-o{background:rgba(34,211,238,.16);border-color:#22D3EE!important}
+      #m07-kesh .k-grid{display:grid;gap:6px;margin-top:8px}
+      #m07-kesh .k-set{display:flex;gap:6px;align-items:stretch}
+      #m07-kesh .k-sl{width:64px;font:700 .8rem var(--f-mono);color:var(--muted);display:flex;align-items:center}
+      #m07-kesh .k-ln{flex:1;min-width:0;border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;font:.85rem var(--f-mono);background:var(--surface);transition:background .3s}
+      #m07-kesh .k-ln.hit{background:rgba(52,211,153,.3);border-color:var(--ok)}
+      #m07-kesh .k-ln.miss{background:rgba(251,113,133,.3);border-color:var(--bad)}
+      #m07-kesh .k-ln.cur{outline:2px solid #A78BFA}
+      #m07-kesh .k-stat{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-family:var(--f-mono)}
+      #m07-kesh .k-stat b{font-size:1.2rem}
+      #m07-kesh .k-log{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--surface-2);font:.88rem var(--f-mono);min-height:2.4em}
+      #m07-kesh .k-hist{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;font:.78rem var(--f-mono)}
+      #m07-kesh .k-hist span{padding:2px 6px;border-radius:6px}
+    </style>
+    <h4 style="margin-top:0">:ik-kubik: Kesh hit/miss simulyatori</h4>
+    <div class="k-top">
+      <label>Usul: <select class="k-map"><option value="1">Direct-mapped (8 to‘plam × 1)</option><option value="2">2-way (4 to‘plam × 2)</option><option value="4">4-way (2 to‘plam × 4)</option><option value="8">To‘liq assotsiativ (1 × 8)</option></select></label>
+      <label>Oqim: <select class="k-pre"><option value="0">Massiv bo‘ylab (fazo lokalligi)</option><option value="1">Konflikt (00 va 80 navbat bilan)</option><option value="2">Sikl ichida qayta murojaat</option><option value="3">Katta massiv (sig‘im yetmaydi)</option></select></label>
+    </div>
+    <div class="k-top" style="margin-top:8px"><input type="text" class="k-str" aria-label="Manzillar oqimi (hex)"></div>
+    <div class="k-addr"></div>
+    <div class="k-grid"></div>
+    <div class="k-stat"><span>Hit: <b class="k-h" style="color:var(--ok)">0</b></span><span>Miss: <b class="k-m" style="color:var(--bad)">0</b></span><span>Hit rate: <b class="k-r">—</b></span><span>Qadam: <b class="k-n">0</b></span></div>
+    <div class="k-log">«Qadam» tugmasini bosing.</div>
+    <div class="k-hist"></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary k-step" type="button">:ik-oldinga: Qadam</button><button class="btn sm k-auto" type="button">:ik-ijro: Avto</button><button class="btn sm k-reset" type="button">:ik-takror: Qayta</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m07-kesh'); if(!w) return;
+    var PRE=["00,04,08,0C,10,14,18,1C,20,24,28,2C,30,34,38,3C","00,80,00,80,00,80,04,84,08,88","10,20,10,20,30,10,20,30,10,20","00,10,20,30,40,50,60,70,80,90,00,10,20,30,40,50,60,70,80,90"];
+    var sel=w.querySelector('.k-map'), pre=w.querySelector('.k-pre'), str=w.querySelector('.k-str');
+    var ways,sets,ib,cache,pos,hits,miss,timer,clock,list;
+    function hx(n){return (n<16?'0':'')+n.toString(16).toUpperCase();}
+    function bin(n,l){var s=n.toString(2);while(s.length<l)s='0'+s;return l?s:'';}
+    function reset(){
+      ways=+sel.value; sets=8/ways; ib=Math.round(Math.log(sets)/Math.LN2);
+      cache=[];for(var s=0;s<sets;s++){cache.push([]);for(var j=0;j<ways;j++)cache[s].push({v:false,tag:0,t:0});}
+      list=str.value.split(/[\s,;]+/).filter(function(x){return x;}).map(function(x){return parseInt(x,16)&255;});
+      pos=0;hits=0;miss=0;clock=0;stop();
+      w.querySelector('.k-hist').innerHTML='';w.querySelector('.k-log').textContent='«Qadam» tugmasini bosing. Manzil: 8 bit = tag '+(4-ib)+' bit | index '+ib+' bit | offset 4 bit.';
+      w.querySelector('.k-addr').innerHTML='';draw(-1,-1,'');
+    }
+    function draw(cs,cw,cls){
+      var g=w.querySelector('.k-grid'),h='';
+      for(var s=0;s<sets;s++){h+='<div class="k-set"><div class="k-sl">set '+s+'</div>';
+        for(var j=0;j<ways;j++){var L=cache[s][j],c='k-ln'+(s===cs&&j===cw?' '+cls:'')+(s===cs&&cls===''?' cur':'');
+          h+='<div class="'+c+'">'+(L.v?'V=1 tag='+bin(L.tag,4-ib||0)+(4-ib?'':'—')+'<br><span style="color:var(--muted)">blok '+hx((L.tag<<(ib+4))|(s<<4))+'–'+hx(((L.tag<<(ib+4))|(s<<4))+15)+'</span>':'<span style="color:var(--muted)">bo‘sh (V=0)</span>')+'</div>';}
+        h+='</div>';}
+      g.innerHTML=h;
+      w.querySelector('.k-h').textContent=hits;w.querySelector('.k-m').textContent=miss;w.querySelector('.k-n').textContent=pos+'/'+list.length;
+      w.querySelector('.k-r').textContent=(hits+miss)?Math.round(100*hits/(hits+miss))+'%':'—';
+    }
+    function step(){
+      if(pos>=list.length){stop();w.querySelector('.k-log').innerHTML=':ik-bayroq: Oqim tugadi. Hit rate = '+hits+'/'+(hits+miss)+'. Boshqa usulni tanlab, «Qayta» bosing va solishtiring.';return;}
+      var a=list[pos++],off=a&15,idx=(a>>4)&(sets-1),tag=a>>(4+ib),S=cache[idx],wj=-1,k;clock++;
+      var tb=4-ib;
+      w.querySelector('.k-addr').innerHTML='<b>0x'+hx(a)+'</b> = '+(tb?'<span class="k-t">tag '+bin(tag,tb)+'</span>':'')+(ib?'<span class="k-i">index '+bin(idx,ib)+'</span>':'')+'<span class="k-o">offset '+bin(off,4)+'</span>';
+      for(k=0;k<ways;k++){if(S[k].v&&S[k].tag===tag){wj=k;break;}}
+      var hist=w.querySelector('.k-hist'),sp=document.createElement('span');
+      if(wj>=0){hits++;S[wj].t=clock;draw(idx,wj,'hit');
+        w.querySelector('.k-log').innerHTML='<b style="color:var(--ok)">HIT</b> — set '+idx+' da tag '+(tb?bin(tag,tb):'(yo‘q)')+' topildi. Ma’lumot 1–4 taktda qaytadi.';
+        sp.style.background='rgba(52,211,153,.3)';}
+      else{miss++;var v=-1;for(k=0;k<ways;k++){if(!S[k].v){v=k;break;}}
+        var msg;
+        if(v<0){v=0;for(k=1;k<ways;k++){if(S[k].t<S[v].t)v=k;}msg='to‘plam to‘la — LRU bo‘yicha eng eski qator (blok '+hx((S[v].tag<<(ib+4))|(idx<<4))+') chiqarildi';}
+        else msg='bo‘sh qatorga yozildi';
+        S[v]={v:true,tag:tag,t:clock};draw(idx,v,'miss');
+        w.querySelector('.k-log').innerHTML='<b style="color:var(--bad)">MISS</b> — set '+idx+' da bunday tag yo‘q. RAM’dan 16 baytli blok '+hx(a&0xF0)+'–'+hx((a&0xF0)+15)+' olib kelindi, '+msg+'.';
+        sp.style.background='rgba(251,113,133,.3)';}
+      sp.textContent=hx(a);hist.appendChild(sp);
+      if(pos>=list.length)stop();
+    }
+    function stop(){if(timer){clearInterval(timer);timer=null;w.querySelector('.k-auto').innerHTML=':ik-ijro: Avto';}}
+    w.querySelector('.k-step').addEventListener('click',step);
+    w.querySelector('.k-reset').addEventListener('click',reset);
+    w.querySelector('.k-auto').addEventListener('click',function(){if(timer){stop();return;}if(pos>=list.length)reset();this.innerHTML=':ik-pauza: To‘xtat';timer=setInterval(step,700);});
+    sel.addEventListener('change',reset);
+    pre.addEventListener('change',function(){str.value=PRE[+pre.value];reset();});
+    str.addEventListener('change',reset);
+    str.value=PRE[0];reset();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Simulyatordan xulosalar</span><p>1) «Massiv bo‘ylab» oqimida har 4 murojaatdan bittasi miss — qolgan 3 tasi shu 16 baytli blokdan hit (fazo lokalligi). 2) «Konflikt» oqimida direct-mapped kesh 0% ga yaqin ishlaydi: 00 va 80 bloklari bitta qatorga da’vo qiladi. 2-way’da ikkalasi ham sig‘adi. 3) «Katta massiv» oqimida 10 ta blok 8 qatorga sig‘maydi — bu <b>sig‘im (capacity)</b> missi; uni assotsiativlik emas, faqat katta kesh davolaydi.</p></div>
+
+  <h3>Almashtirish va yozish siyosatlari</h3>
+  <div class="table-wrap"><div class="cap">7.3-jadval. Kesh siyosatlari</div>
+  <table><thead><tr><th>Savol</th><th>Variantlar</th><th>Izoh</th></tr></thead><tbody>
+    <tr><td>To‘plam to‘la bo‘lsa, kimni chiqaramiz?</td><td><b>LRU</b>, pseudo-LRU, FIFO, Random</td><td>Haqiqiy protsessorlarda aniq LRU qimmat, shuning uchun uning soddalashtirilgan (pseudo-LRU) variantlari ishlatiladi</td></tr>
+    <tr><td>Yozishda RAM qachon yangilanadi?</td><td><b>Write-through</b> — darhol; <b>write-back</b> — qator chiqarilganda</td><td>Write-back’da qator o‘zgarganini <b>dirty bit</b> eslab qoladi; trafik kam, shuning uchun L1/L2/L3 odatda write-back</td></tr>
+    <tr><td>Yozishda miss bo‘lsa?</td><td><b>Write-allocate</b> — qatorni keshga olib kelib yozish; <b>no-write-allocate</b> — to‘g‘ridan-to‘g‘ri RAM’ga</td><td>Write-back odatda write-allocate bilan juftlashadi</td></tr>
+  </tbody></table></div>
+  <p><b>Missning uch turi (3C modeli):</b> <b>Compulsory</b> (majburiy, «sovuq») — blokka birinchi murojaat; <b>Capacity</b> (sig‘im) — ishchi to‘plam keshga sig‘maydi; <b>Conflict</b> (to‘qnashuv) — joy bor, lekin bloklar bitta to‘plamga tushib, bir-birini siqib chiqaradi. Ko‘p yadroli tizimlarda to‘rtinchisi ham bor — <b>coherence</b> (kogerentlik) missi: boshqa yadro qatorni o‘zgartirgani uchun nusxa bekor qilinadi.</p>
+
+  <div class="w-quiz" data-title="Joylashtirish bo‘yicha savollar"><script type="application/json">
+  [{"q":"64 KB, 4-way, qatori 64 B bo‘lgan keshda nechta to‘plam bor?","o":["256","1024","64","16"],"a":0,"e":"65536 / (64 × 4) = 256 to‘plam → index 8 bit."},
+   {"q":"Qatori 32 bayt bo‘lgan keshda offset necha bit?","o":["5","6","4","32"],"a":0,"e":"log₂32 = 5."},
+   {"q":"Konflikt misslarini kamaytirish uchun eng to‘g‘ri choralardan biri?","o":["Assotsiativlikni oshirish","Qator o‘lchamini 1 baytga tushirish","Write-through ga o‘tish","Keshni o‘chirish"],"a":0,"e":"Ko‘proq yo‘l (way) — bir to‘plamga tushgan bloklar uchun ko‘proq joy."},
+   {"q":"Dirty bit qaysi siyosatda kerak?","o":["Write-back","Write-through","FIFO","Direct-mapped"],"a":0,"e":"Write-back’da RAM keyinroq yangilanadi; qator o‘zgarganini dirty bit eslab qoladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Virtual xotira" data-sub="7.3-mavzu">
+  <h2>Virtual xotiraning tashkil etilishi va ishlash prinsipi</h2>
+  <p class="lead-p">Mehmonxonani tasavvur qiling: har bir mehmon kalitida «101-xona» deb yozilgan bo‘lishi mumkin, lekin ma’muriyat jadvali bo‘yicha birinchi mehmon aslida 3-qavatdagi 312-xonada, ikkinchisi 5-qavatdagi 517-xonada yashaydi. Dasturlar ham shunday: har biri o‘zini xotirada yolg‘iz deb «o‘ylaydi», haqiqiy joyni esa operatsion tizim va apparat belgilaydi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Virtual xotira</strong> — har bir jarayonga uzluksiz va katta mantiqiy (virtual) manzil maydonini taqdim etuvchi, uni operativ xotira va diskdagi maydon (Windows’da <code>pagefile.sys</code>, Linux’da swap) yordamida amalga oshiruvchi apparat-dasturiy mexanizm. Virtual manzilni fizik manzilga protsessordagi <b>MMU</b> (Memory Management Unit — xotirani boshqarish bloki) aylantiradi.</p></div>
+
+  <h3>Virtual xotira nima beradi?</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>Himoya va ajratish</h4><p>Bir dastur boshqasining xotirasini o‘qiy yoki buzib qo‘ya olmaydi: har birining o‘z sahifa jadvali bor.</p></div>
+    <div class="feature"><div class="ic">:ik-quti:</div><h4>RAM’dan katta maydon</h4><p>Kam ishlatiladigan sahifalar diskka chiqariladi, kerak bo‘lganda qaytariladi.</p></div>
+    <div class="feature"><div class="ic">:ik-pazl:</div><h4>Uzluksizlik illyuziyasi</h4><p>Fizik xotirada «tilim-tilim» bo‘lib yotgan sahifalar dasturga yaxlit massivdek ko‘rinadi.</p></div>
+  </div>
+
+  <h3>Sahifalash (paging)</h3>
+  <p>Virtual manzil maydoni teng o‘lchamli bo‘laklarga — <b>sahifalarga</b> (page), fizik xotira esa xuddi shunday <b>freymlarga</b> (page frame) bo‘linadi. x86-64 va ARM’da standart sahifa — <b>4 KB</b> (2<sup>12</sup> bayt); katta ma’lumotlar uchun 2 MB va 1 GB li «katta sahifalar» (huge pages) ham bor. Virtual manzil ikki qismga ajraladi:</p>
+  <figure class="fig">
+    <svg viewBox="0 0 720 210" role="img" aria-label="Virtual manzilni fizik manzilga tarjima qilish">
+      <defs><marker id="m07a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22D3EE"/></marker></defs>
+      <g font-size="13" text-anchor="middle">
+        <text x="160" y="22" class="svg-muted">Virtual manzil (VA)</text>
+        <rect x="20" y="32" width="170" height="40" rx="8" fill="rgba(251,146,60,.16)" stroke="#FB923C"/><text x="105" y="57" class="svg-text" font-weight="700">VPN (sahifa raqami)</text>
+        <rect x="190" y="32" width="120" height="40" rx="8" fill="rgba(34,211,238,.16)" stroke="#22D3EE"/><text x="250" y="57" class="svg-text" font-weight="700">offset (12 bit)</text>
+        <rect x="250" y="110" width="210" height="80" rx="10" fill="rgba(167,139,250,.14)" stroke="#A78BFA"/>
+        <text x="355" y="135" class="svg-text" font-weight="700">TLB → sahifa jadvali</text>
+        <text x="355" y="157" class="svg-muted" font-size="12">VPN → PFN, V, R/W, U/S, D, A, NX</text>
+        <text x="355" y="177" class="svg-muted" font-size="12">MMU apparati bajaradi</text>
+        <path d="M105,72 C105,140 200,150 246,150" fill="none" stroke="#FB923C" stroke-width="2" marker-end="url(#m07a3)"/>
+        <text x="560" y="22" class="svg-muted">Fizik manzil (PA)</text>
+        <rect x="470" y="32" width="120" height="40" rx="8" fill="rgba(52,211,153,.16)" stroke="#34D399"/><text x="530" y="57" class="svg-text" font-weight="700">PFN (freym)</text>
+        <rect x="590" y="32" width="120" height="40" rx="8" fill="rgba(34,211,238,.16)" stroke="#22D3EE"/><text x="650" y="57" class="svg-text" font-weight="700">offset (12 bit)</text>
+        <path d="M460,150 C520,150 530,110 530,76" fill="none" stroke="#34D399" stroke-width="2" marker-end="url(#m07a3)"/>
+        <path d="M250,72 C260,95 600,95 646,76" fill="none" stroke="#22D3EE" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#m07a3)"/>
+        <text x="450" y="92" fill="#22D3EE" font-size="12">offset o‘zgarmay ko‘chiriladi</text>
+      </g>
+    </svg>
+    <figcaption><b>7.4-rasm.</b> Tarjima: sahifa raqami (VPN) freym raqamiga (PFN) almashtiriladi, sahifa ichidagi siljish (offset) o‘zgarmaydi</figcaption>
+  </figure>
+  <p><b>Misol (4 KB sahifa).</b> VA = <code>0x00403A7C</code>. Offset — oxirgi 12 bit = oxirgi 3 ta hex raqam: <code>A7C</code>. VPN = <code>0x00403</code>. Sahifa jadvalida 0x403-yozuv: PFN = <code>0x1F2B6</code> bo‘lsa, PA = <code>0x1F2B6A7C</code>.</p>
+
+  <h3>Sahifa jadvali yozuvi (PTE)</h3>
+  <div class="table-wrap"><div class="cap">7.4-jadval. Sahifa jadvali yozuvining asosiy maydonlari (x86-64 misolida)</div>
+  <table><thead><tr><th>Maydon</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td><b>P / V</b> (present, valid)</td><td>Sahifa hozir RAM’dami? 0 bo‘lsa — murojaatda <b>sahifa xatosi</b> (page fault)</td></tr>
+    <tr><td><b>PFN</b></td><td>Fizik freym raqami</td></tr>
+    <tr><td><b>R/W</b></td><td>Yozishga ruxsat bormi (faqat o‘qish uchun kod sahifalari)</td></tr>
+    <tr><td><b>U/S</b></td><td>Foydalanuvchi rejimidan murojaat mumkinmi yoki faqat yadro (kernel)</td></tr>
+    <tr><td><b>A</b> (accessed), <b>D</b> (dirty)</td><td>Sahifaga murojaat bo‘lganmi / o‘zgartirilganmi — almashtirish algoritmlari uchun</td></tr>
+    <tr><td><b>NX / XD</b></td><td>Bu sahifadagi baytlarni kod sifatida bajarish taqiqlangan (xavfsizlik)</td></tr>
+  </tbody></table></div>
+  <p><b>Ko‘p darajali jadvallar.</b> 48 bitli virtual manzil va 4 KB sahifa uchun bitta tekis jadval 2<sup>36</sup> yozuvdan iborat bo‘lardi — bu juda katta. Shuning uchun x86-64 <b>4 darajali</b> jadval ishlatadi: 48 = 9 + 9 + 9 + 9 + 12 (har daraja 512 yozuvli jadval). Yangi serverlarda 57 bitli manzil uchun 5 darajali variant ham mavjud. Jadvalning faqat ishlatiladigan qismlari yaratiladi.</p>
+
+  <h3>TLB — tarjimalar keshi</h3>
+  <p>4 darajali jadvalni har murojaatda «aylanib chiqish» (page walk) — xotiraga 4 ta qo‘shimcha murojaat. Bunga yo‘l qo‘yib bo‘lmaydi, shuning uchun MMU yaqinda ishlatilgan tarjimalarni <b>TLB</b> da saqlaydi. L1 TLB odatda bir necha o‘nlab yozuvli, ikkinchi daraja TLB esa 1–3 ming yozuvgacha bo‘ladi. Lokallik tufayli TLB hit rate odatda 99% dan yuqori.</p>
+
+  <h3>Sahifa xatosi (page fault) qanday qayta ishlanadi?</h3>
+  <div class="w-order" data-title="Sahifa xatosini qayta ishlash tartibi" data-desc="Qadamlarni to‘g‘ri ketma-ketlikka keltiring."><script type="application/json">
+  ["Protsessor virtual manzilga murojaat qiladi, TLB da yozuv topilmaydi","MMU sahifa jadvalini o‘qiydi va P (present) = 0 ekanini ko‘radi","Apparat «page fault» istisnosini (exception) hosil qiladi, boshqaruv OT yadrosiga o‘tadi","OT bo‘sh freym topadi yoki almashtirish algoritmi bilan qurbon sahifani tanlaydi (dirty bo‘lsa diskka yozadi)","Kerakli sahifa diskdan (pagefile/swap yoki fayldan) freymga o‘qiladi","Sahifa jadvali yangilanadi: PFN yoziladi, P = 1","Uzilgan buyruq qaytadan bajariladi — endi tarjima muvaffaqiyatli"]
+  </script></div>
+  <div class="callout info"><span class="ct">Minor va major fault</span><p>Agar sahifa allaqachon RAM’da bo‘lsa (masalan, boshqa jarayon bilan umumiy kutubxona sahifasi) va faqat jadvalga yozish kerak bo‘lsa — <b>soft (minor) fault</b>, mikrosekundlarda hal bo‘ladi. Diskdan o‘qish kerak bo‘lsa — <b>hard (major) fault</b>: SSD’da o‘nlab–yuzlab mikrosekund, HDD’da millisekundlar. Windows’dagi Resource Monitor’ning «Hard Faults/sec» ustuni aynan ikkinchisini sanaydi.</p></div>
+
+  <h3>Simulyator: virtual manzildan fizik manzilga</h3>
+  <p>O‘quv tizimi: 16 bitli virtual manzil, sahifa <b>4 KB</b> (demak, birinchi hex raqam — VPN, qolgan 3 tasi — offset), RAM’da faqat <b>4 ta freym</b>, TLB — 2 yozuv. Manzil kiriting yoki tugmalardan birini bosing. Bir xil sahifaga qayta murojaat qilib, TLB hit’ni; yangi sahifaga murojaat qilib, page fault va almashtirishni kuzating.</p>
+  <div class="card" id="m07-vm">
+    <style>
+      #m07-vm .v-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:10px}
+      @media (max-width:760px){#m07-vm .v-g{grid-template-columns:1fr}}
+      #m07-vm table{width:100%;border-collapse:collapse;font:.82rem var(--f-mono)}
+      #m07-vm td,#m07-vm th{border:1px solid var(--line);padding:3px 6px;text-align:center}
+      #m07-vm tr.on td{background:rgba(167,139,250,.28)}
+      #m07-vm tr.pf td{background:rgba(251,113,133,.28)}
+      #m07-vm tr.ok td{background:rgba(52,211,153,.28)}
+      #m07-vm input{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;font:1rem var(--f-mono);width:110px}
+      #m07-vm .v-steps{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--surface-2);font:.88rem var(--f-mono);white-space:pre-wrap;min-height:5em}
+      #m07-vm .v-stat{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--f-mono);margin-top:8px}
+      #m07-vm h5{margin:0 0 4px;font-size:.9rem;color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-kalit: MMU tarjimoni</h4>
+    <div class="row"><span>VA = 0x</span><input class="v-in" value="2A7C" maxlength="4" aria-label="Virtual manzil hex"><button class="btn sm primary v-go" type="button">Tarjima qilish</button><button class="btn sm v-rnd" type="button">Tasodifiy</button><button class="btn sm v-same" type="button">Shu sahifa, boshqa offset</button><button class="btn sm v-reset" type="button">:ik-takror: Qayta</button></div>
+    <div class="v-g">
+      <div><h5>TLB (2 yozuv, LRU)</h5><table class="v-tlb"></table></div>
+      <div><h5>Sahifa jadvali (16 yozuv)</h5><table class="v-pt"></table></div>
+      <div><h5>Fizik xotira (4 freym)</h5><table class="v-ram"></table></div>
+    </div>
+    <div class="v-steps">Manzil kiriting va «Tarjima qilish» ni bosing.</div>
+    <div class="v-stat"><span>TLB hit: <b class="v-th" style="color:var(--ok)">0</b></span><span>TLB miss: <b class="v-tm" style="color:var(--warn)">0</b></span><span>Page fault: <b class="v-pf" style="color:var(--bad)">0</b></span></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m07-vm'); if(!w) return;
+    var pt,tlb,ram,fifo,clk,th,tm,pf;
+    function H(n,l){var s=n.toString(16).toUpperCase();while(s.length<l)s='0'+s;return s;}
+    function reset(){
+      pt=[];for(var i=0;i<16;i++)pt.push({v:false,f:0});
+      pt[0]={v:true,f:2};pt[2]={v:true,f:0};pt[5]={v:true,f:3};pt[9]={v:true,f:1};
+      ram=[2,9,0,5];fifo=[2,9,0,5];tlb=[{v:true,p:2,f:0,t:0},{v:false,p:0,f:0,t:0}];clk=1;th=tm=pf=0;draw(-1,'');
+      w.querySelector('.v-steps').textContent='Manzil kiriting va «Tarjima qilish» ni bosing.';
+    }
+    function draw(vp,cls){
+      var h='<tr><th>VPN</th><th>PFN</th></tr>';
+      tlb.forEach(function(e){h+='<tr class="'+(e.v&&e.p===vp?cls:'')+'"><td>'+(e.v?H(e.p,1):'—')+'</td><td>'+(e.v?e.f:'—')+'</td></tr>';});
+      w.querySelector('.v-tlb').innerHTML=h;
+      h='<tr><th>VPN</th><th>V</th><th>PFN</th></tr>';
+      pt.forEach(function(e,i){h+='<tr class="'+(i===vp?(e.v?(cls==='pf'?'pf':'on'):'pf'):'')+'"><td>'+H(i,1)+'</td><td>'+(e.v?1:0)+'</td><td>'+(e.v?e.f:'disk')+'</td></tr>';});
+      w.querySelector('.v-pt').innerHTML=h;
+      h='<tr><th>Freym</th><th>Kimniki</th><th>PA oralig‘i</th></tr>';
+      ram.forEach(function(p,f){h+='<tr class="'+(p===vp?'ok':'')+'"><td>'+f+'</td><td>sahifa '+H(p,1)+'</td><td>'+H(f*4096,4)+'–'+H(f*4096+4095,4)+'</td></tr>';});
+      w.querySelector('.v-ram').innerHTML=h;
+      w.querySelector('.v-th').textContent=th;w.querySelector('.v-tm').textContent=tm;w.querySelector('.v-pf').textContent=pf;
+    }
+    function go(){
+      var s=w.querySelector('.v-in').value.trim().replace(/^0x/i,'');
+      if(!/^[0-9a-fA-F]{1,4}$/.test(s)){w.querySelector('.v-steps').innerHTML=':ik-xato: 1–4 ta hex raqam kiriting (0000–FFFF).';return;}
+      var va=parseInt(s,16),vp=va>>12,off=va&4095,out=[],i,e=null,cls='';clk++;
+      out.push('1) VA 0x'+H(va,4)+' → VPN = '+H(vp,1)+', offset = 0x'+H(off,3));
+      for(i=0;i<tlb.length;i++){if(tlb[i].v&&tlb[i].p===vp){e=tlb[i];break;}}
+      if(e){th++;e.t=clk;cls='ok';out.push('2) TLB HIT: VPN '+H(vp,1)+' → freym '+e.f+'. Sahifa jadvaliga murojaat shart emas.');}
+      else{tm++;out.push('2) TLB MISS → MMU sahifa jadvalini o‘qiydi (page walk).');
+        if(pt[vp].v){cls='on';out.push('3) Jadvalda V = 1: sahifa RAM’da, freym '+pt[vp].f+'.');}
+        else{pf++;cls='pf';out.push('3) Jadvalda V = 0 → PAGE FAULT! Boshqaruv OT ga o‘tadi.');
+          var victim=fifo.shift(),fr=pt[victim].f;pt[victim]={v:false,f:0};
+          for(i=0;i<tlb.length;i++){if(tlb[i].v&&tlb[i].p===victim)tlb[i].v=false;}
+          out.push('4) Bo‘sh freym yo‘q. FIFO bo‘yicha sahifa '+H(victim,1)+' freym '+fr+' dan diskka chiqarildi (TLB dan ham o‘chirildi).');
+          out.push('5) Sahifa '+H(vp,1)+' diskdan freym '+fr+' ga o‘qildi, jadvalda V = 1, PFN = '+fr+'.');
+          pt[vp]={v:true,f:fr};ram[fr]=vp;fifo.push(vp);}
+        var t=0;for(i=1;i<tlb.length;i++){if(!tlb[i].v||(tlb[t].v&&tlb[i].t<tlb[t].t))t=i;}
+        if(!tlb[0].v)t=0;
+        tlb[t]={v:true,p:vp,f:pt[vp].f,t:clk};out.push('   TLB yangilandi (LRU yozuv almashtirildi).');}
+      var f=pt[vp].f,pa=f*4096+off;
+      out.push('→ PA = freym '+f+' × 4096 + offset = 0x'+H(pa,4));
+      draw(vp,cls);w.querySelector('.v-steps').textContent=out.join('\n');
+    }
+    w.querySelector('.v-go').addEventListener('click',go);
+    w.querySelector('.v-in').addEventListener('keydown',function(ev){if(ev.key==='Enter')go();});
+    w.querySelector('.v-rnd').addEventListener('click',function(){w.querySelector('.v-in').value=H(Math.floor(Math.random()*65536),4);go();});
+    w.querySelector('.v-same').addEventListener('click',function(){var s=w.querySelector('.v-in').value.trim().replace(/^0x/i,'');var v=(parseInt(s,16)||0)&0xF000;w.querySelector('.v-in').value=H(v|Math.floor(Math.random()*4096),4);go();});
+    w.querySelector('.v-reset').addEventListener('click',reset);
+    reset();
+  })();
+  </script>
+  <div class="w-tf" data-title="Tez tekshiruv: 7.3-mavzu"><script type="application/json">
+  [{"s":"4 KB sahifada offset 12 bitdan iborat.","a":true,"e":"4096 = 2¹²."},
+   {"s":"Tarjima paytida offset ham o‘zgaradi.","a":false,"e":"Faqat sahifa raqami freym raqamiga almashadi, offset aynan ko‘chiriladi."},
+   {"s":"TLB — sahifa jadvali yozuvlari uchun maxsus kesh.","a":true,"e":"U yaqinda ishlatilgan VPN → PFN juftliklarini saqlaydi."},
+   {"s":"Har bir page fault — dasturdagi xato va u dastur yopilishiga olib keladi.","a":false,"e":"Ko‘pchilik page fault — normal holat: OT sahifani yuklab, buyruqni qayta bajaradi. Faqat ruxsatsiz manzilga murojaat (segmentation fault / access violation) dasturni to‘xtatadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Unumdorlikka ta’siri" data-sub="7.4-mavzu">
+  <h2>Kesh va virtual xotiraning kompyuter tizimi unumdorligiga ta’siri</h2>
+  <p class="lead-p">«Protsessorim 5 GGs, nega dastur sekin?» — ko‘pincha javob takt chastotasida emas, xotiraga murojaatda. Kesh va virtual xotira samaradorligini bitta raqam bilan o‘lchash mumkin.</p>
+  <div class="callout def"><span class="ct">AMAT formulasi</span><p><strong>AMAT</strong> (Average Memory Access Time — o‘rtacha murojaat vaqti) = <b>Hit time + Miss rate × Miss penalty</b>.<br>Ko‘p darajali kesh uchun: AMAT = t<sub>L1</sub> + m<sub>L1</sub> × (t<sub>L2</sub> + m<sub>L2</sub> × (t<sub>L3</sub> + m<sub>L3</sub> × t<sub>RAM</sub>)), bu yerda m — shu darajaning <b>lokal</b> miss ulushi.</p></div>
+  <p><b>Misol.</b> L1: 1 ns, miss 5%; L2: 4 ns, miss 20%; RAM: 80 ns. AMAT = 1 + 0,05 × (4 + 0,2 × 80) = 1 + 0,05 × 20 = <b>2 ns</b>. Kesh bo‘lmaganida har murojaat 80 ns bo‘lardi — 40 barobar sekin!</p>
+  <div class="table-wrap"><div class="cap">7.5-jadval. Miss rate’ning kichik o‘zgarishi katta farq beradi (t<sub>L1</sub> = 1 ns, miss penalty = 80 ns)</div>
+  <table><thead><tr><th>L1 hit rate</th><th>AMAT</th><th>99% ga nisbatan</th></tr></thead><tbody>
+    <tr><td>99%</td><td>1 + 0,01 × 80 = 1,8 ns</td><td>1×</td></tr>
+    <tr><td>97%</td><td>1 + 0,03 × 80 = 3,4 ns</td><td>≈ 1,9× sekin</td></tr>
+    <tr><td>90%</td><td>1 + 0,10 × 80 = 9 ns</td><td>5× sekin</td></tr>
+  </tbody></table></div>
+  <h3>Virtual xotiraning «narxi»</h3>
+  <p><b>Samarali murojaat vaqti</b> (EAT) TLB bilan: EAT ≈ TLB hit rate × t<sub>mem</sub> + TLB miss rate × (t<sub>walk</sub> + t<sub>mem</sub>). Sahifa xatolari bilan esa: EAT = (1 − p) × t<sub>mem</sub> + p × t<sub>fault</sub>. Agar t<sub>mem</sub> = 100 ns, hard fault 8 ms (HDD) bo‘lsa, hatto <b>p = 0,001</b> (mingtadan bittasi) ham EAT ni ≈ 8,1 µs ga — <b>80 baravar</b> sekinlashtiradi. SSD’da fault arzonroq, lekin baribir RAM’dan minglab marta sekin.</p>
+  <div class="callout warn"><span class="ct">Thrashing («chayqalish»)</span><p>Jarayonlarning ishchi to‘plami RAM’ga sig‘masa, tizim vaqtining ko‘p qismini sahifalarni disk va RAM o‘rtasida tashishga sarflaydi: disk indikatori to‘xtovsiz yonadi, sichqoncha «qotadi». Davo — RAM qo‘shish, dasturlarni yopish yoki ishchi to‘plamni kamaytirish. Pagefile’ni kattalashtirish faqat ishdan chiqishning oldini oladi, tezlik bermaydi.</p></div>
+
+  <h3>Dasturchi ham keshga yordam bera oladi</h3>
+  <p>C/C++ da ikki o‘lchamli massiv xotirada <b>qatorma-qator</b> (row-major) joylashadi. Quyidagi ikki sikl bir xil yig‘indini hisoblaydi, lekin katta massivlarda birinchisi bir necha baravar tez ishlaydi:</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Qator bo‘yicha (kesh uchun qulay)</h4><pre class="code"><span class="tk">for</span> (i = <span class="tn">0</span>; i &lt; N; i++)
+  <span class="tk">for</span> (j = <span class="tn">0</span>; j &lt; N; j++)
+    s += a[i][j];  <span class="tc">// qo‘shni manzillar</span></pre><p style="margin:0">Bitta 64 baytli qatordan 16 ta <code>int</code> ketma-ket olinadi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ Ustun bo‘yicha (sekin)</h4><pre class="code"><span class="tk">for</span> (j = <span class="tn">0</span>; j &lt; N; j++)
+  <span class="tk">for</span> (i = <span class="tn">0</span>; i &lt; N; i++)
+    s += a[i][j];  <span class="tc">// har safar N×4 bayt sakrash</span></pre><p style="margin:0">Har murojaat yangi qatorga tushadi, ko‘p miss; katta N da TLB miss ham ko‘payadi.</p></div>
+  </div>
+  <div class="hayot">
+    <div><span class="e">:ik-video:</span><b>4K video montaj</b>Premiere Pro’da kadrlar bufferi kesh va RAM’ga sig‘sa, vaqt chizig‘i silliq; sig‘masa — sahifalash boshlanadi va preview qotadi.</div>
+    <div><span class="e">:ik-oyin:</span><b>O‘yinlar</b>Katta L3 kesh (masalan, 3D V-Cache texnologiyasi) ba’zi o‘yinlarda FPS ni sezilarli oshiradi — ma’lumot RAM’ga kamroq «yuguradi».</div>
+    <div><span class="e">:ik-baza:</span><b>Ma’lumotlar bazasi</b>Serverlar katta sahifalar (huge pages) ishlatadi: TLB ko‘proq xotirani qamraydi, page walk kamayadi.</div>
+  </div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: AMAT kalkulyatori</h3>
+    <p>Dastur 5 ta sonni kiritadi (har biri alohida qatorda): L1 hit vaqti (ns), L1 miss ulushi (%), L2 hit vaqti (ns), L2 lokal miss ulushi (%), RAM murojaat vaqti (ns). <b>AMAT = X.XX ns</b> ko‘rinishida (2 xona aniqlikda) chiqaring. <span class="xp">+30 XP</span></p>
+    <div class="w-py" data-title="AMAT kalkulyatori" data-stdin="1\n5\n4\n20\n80">
+    <script type="text/plain" class="kod">
+t1 = float(input())
+m1 = float(input())
+t2 = float(input())
+m2 = float(input())
+tram = float(input())
+# AMAT = t1 + m1 * (t2 + m2 * tram), foizlarni ulushga aylantirishni unutmang
+    </script>
+    <script type="application/json" class="testlar">[{"in":"1\n5\n4\n20\n80","out":"AMAT = 2.00 ns","nom":"darslikdagi misol"},{"in":"1\n10\n5\n50\n100","out":"AMAT = 6.50 ns"},{"in":"0.8\n3\n3.5\n25\n90","out":"AMAT = 1.58 ns"},{"in":"1\n0\n4\n20\n80","out":"AMAT = 1.00 ns","nom":"miss yo‘q"}]</script>
+    <script type="text/plain" class="yechim">
+t1 = float(input())
+m1 = float(input())
+t2 = float(input())
+m2 = float(input())
+tram = float(input())
+amat = t1 + m1 / 100 * (t2 + m2 / 100 * tram)
+print(f"AMAT = {amat:.2f} ns")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri fikr</th><th>Aslida</th></tr></thead><tbody>
+    <tr><td>«Kesh — RAM’ning bir qismi»</td><td>Kesh — protsessor kristali ichidagi alohida SRAM xotira; RAM — alohida modullardagi DRAM.</td></tr>
+    <tr><td>«L3 qancha katta bo‘lsa, protsessor shuncha tez»</td><td>Faqat ishchi to‘plami L2 dan katta, lekin L3 ga sig‘adigan vazifalarda sezilarli. Sig‘im oshganda kechikish ham biroz oshadi.</td></tr>
+    <tr><td>Offset bitlarini kesh sig‘imidan hisoblash</td><td>Offset — <b>qator</b> o‘lchamidan: log₂(64) = 6. Sig‘im to‘plamlar sonini (index) belgilaydi.</td></tr>
+    <tr><td>To‘plamlar sonini ways ga bo‘lishni unutish</td><td>Sets = sig‘im / (qator × ways). 32 KB, 64 B, 8-way → 64 set, 512 emas.</td></tr>
+    <tr><td>«Virtual xotira = pagefile.sys»</td><td>Pagefile — faqat sahifalar chiqariladigan joy. Virtual xotira — butun tarjima mexanizmi (MMU, jadvallar, TLB, himoya).</td></tr>
+    <tr><td>«Pagefile’ni o‘chirsam kompyuter tezlashadi»</td><td>RAM yetganda deyarli farq yo‘q, yetmaganda esa dasturlar «xotira yetarli emas» xatosi bilan yopiladi. Windows tavsiyasi — tizim boshqaradigan o‘lcham.</td></tr>
+    <tr><td>TLB va L1 keshni adashtirish</td><td>TLB manzil <b>tarjimalarini</b>, L1 esa <b>ma’lumot va buyruqlarni</b> saqlaydi.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Kesh — CPU va RAM orasidagi tez SRAM; lokallik tufayli 90–99% so‘rov keshda topiladi.</li>
+    <li>Qator = 64 B; manzil = tag | index | offset; sets = sig‘im / (qator × ways).</li>
+    <li>Direct-mapped → konflikt ko‘p; N-way → murosaviy; to‘liq assotsiativ → qimmat.</li>
+    <li>Virtual manzil = VPN | offset; MMU, sahifa jadvali va TLB uni fizik manzilga aylantiradi.</li>
+    <li>AMAT = hit time + miss rate × miss penalty; page fault — eng qimmat miss.</li>
+  </ol></div>
+  <div class="w-match" data-title="Tushuncha va uning tavsifi"><script type="application/json">
+  [["Compulsory miss","Blokka birinchi marta murojaat"],["Capacity miss","Ishchi to‘plam keshga sig‘maydi"],["Conflict miss","Bloklar bitta to‘plamga tushib, bir-birini siqib chiqaradi"],["Write-back","RAM qator chiqarilganda yangilanadi"],["TLB","Manzil tarjimalari keshi"],["Hard page fault","Sahifa diskdan o‘qiladi"]]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"L1 kesh odatda buyruqlar va ma’lumotlar uchun alohida bo‘ladi.","a":true,"e":"L1-I va L1-D — protsessor ichidagi «kichik Garvard arxitekturasi»."},
+   {"s":"To‘liq assotsiativ keshda index maydoni yo‘q.","a":true,"e":"To‘plam bitta — manzil faqat tag va offset’dan iborat."},
+   {"s":"Huge pages TLB samaradorligini oshiradi.","a":true,"e":"Bitta TLB yozuvi 4 KB o‘rniga 2 MB ni qamraydi."},
+   {"s":"Sahifa o‘lchamini oshirish har doim foydali.","a":false,"e":"Katta sahifalarda ichki fragmentatsiya ko‘payadi (ishlatilmagan joy isrof bo‘ladi) va disk bilan almashish qimmatlashadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="7-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Kesh xotiraning asosiy vazifasi nima?","o":["Xotiraga murojaatning o‘rtacha vaqtini kamaytirish","RAM sig‘imini oshirish","Diskdagi fayllarni saqlash","Protsessor chastotasini oshirish"],"a":0,"e":"Kesh tez-tez kerak bo‘ladigan ma’lumot nusxasini protsessor yonida saqlaydi."},
+   {"q":"Sikl ichidagi i o‘zgaruvchisiga qayta-qayta murojaat qaysi lokallikka misol?","o":["Vaqt bo‘yicha (temporal)","Fazo bo‘yicha (spatial)","Ketma-ket (sequential)","Lokallik emas"],"a":0,"e":"Bir xil manzil yaqin vaqt ichida qayta ishlatiladi."},
+   {"q":"Barcha yadrolar uchun umumiy bo‘lgan kesh darajasi odatda qaysi?","o":["L3","L1-D","L1-I","L2"],"a":0,"e":"L3 — LLC (last level cache), yadrolar o‘rtasida umumiy."},
+   {"q":"128 KB, 8-way, qatori 64 B keshda index necha bit?","o":["8","7","9","6"],"a":0,"e":"131072 / (64 × 8) = 256 set → log₂256 = 8."},
+   {"q":"Direct-mapped keshning asosiy kamchiligi?","o":["Konflikt misslari ko‘p","Qidirish juda sekin","Tag kerak emas","Faqat o‘qish uchun ishlaydi"],"a":0,"e":"Bir qatorga tushadigan ikki blok bir-birini doim siqib chiqaradi."},
+   {"q":"4 KB sahifali tizimda VA = 0x00ABC123. Offset qaysi?","o":["0x123","0xC123","0xABC","0x23"],"a":0,"e":"Offset — oxirgi 12 bit, ya’ni oxirgi 3 ta hex raqam."},
+   {"q":"Sahifa jadvalidagi P (present) = 0 bo‘lgan sahifaga murojaat nimaga olib keladi?","o":["Page fault (sahifa xatosi)","TLB hit","Cache hit","Kompyuter qayta yuklanadi"],"a":0,"e":"OT sahifani diskdan yuklab, buyruqni qayta bajaradi."},
+   {"q":"TLB nimani saqlaydi?","o":["Virtual sahifa → fizik freym tarjimalarini","Oxirgi ochilgan fayllarni","Kesh qatorlarining ma’lumotlarini","Uzilishlar vektorlarini"],"a":0,"e":"TLB — tarjimalar keshi, MMU ichida joylashadi."},
+   {"q":"L1: 1 ns, miss 10%, miss penalty 50 ns. AMAT = ?","o":["6 ns","5 ns","51 ns","1,5 ns"],"a":0,"e":"1 + 0,1 × 50 = 6 ns."},
+   {"q":"Thrashing holatiga qaysi belgi xos?","o":["Disk doimiy band, tizim juda sekin, hard fault/sec yuqori","Protsessor harorati pasayadi","Kesh hit rate 100% bo‘ladi","Internet tezligi oshadi"],"a":0,"e":"Ishchi to‘plam RAM’ga sig‘maydi — sahifalar to‘xtovsiz almashtiriladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Kesh xotira nima uchun kerak va u qanday texnologiyada quriladi?</summary><p>Protsessor va RAM tezliklari orasidagi farqni yashirish uchun; tez-tez kerakli ma’lumot nusxasini protsessor yonida saqlaydi. SRAM asosida, protsessor kristali ichida quriladi.</p></details>
+    <details class="qa"><summary>Vaqt va fazo bo‘yicha lokallikni misollar bilan tushuntiring.</summary><p>Vaqt bo‘yicha — sikl hisoblagichi, sikl buyruqlari qayta ishlatiladi. Fazo bo‘yicha — massivning qo‘shni elementlari, ketma-ket buyruqlar.</p></details>
+    <details class="qa"><summary>L1, L2 va L3 keshlar qanday farqlanadi?</summary><p>L1 — eng kichik (o‘nlab KB) va tez (≈ 4–5 takt), buyruq/ma’lumot uchun alohida, har yadroga. L2 — yuzlab KB–bir necha MB, ≈ 12–16 takt, odatda har yadroga. L3 — o‘nlab MB, ≈ 40–60 takt, barcha yadrolarga umumiy.</p></details>
+    <details class="qa"><summary>Direct-mapped, to‘liq assotsiativ va to‘plamli assotsiativ keshni taqqoslang.</summary><p>Direct-mapped: blok bitta aniq qatorga — sodda, konflikt ko‘p. To‘liq assotsiativ: istalgan qatorga — konflikt yo‘q, lekin barcha taglarni solishtirish qimmat. N-way: blok bitta to‘plamning N ta qatoridan biriga — murosaviy yechim.</p></details>
+    <details class="qa"><summary>Manzil tag, index va offset qismlariga qanday ajratiladi?</summary><p>Offset = log₂(qator o‘lchami), index = log₂(sig‘im / (qator × ways)), tag = qolgan yuqori bitlar.</p></details>
+    <details class="qa"><summary>Write-through va write-back siyosatlarining farqi nimada?</summary><p>Write-through — har yozishda RAM ham darhol yangilanadi (sodda, trafik ko‘p). Write-back — faqat kesh yangilanadi, dirty bit qo‘yiladi, RAM qator chiqarilganda yangilanadi.</p></details>
+    <details class="qa"><summary>Virtual xotira qanday afzalliklar beradi?</summary><p>Jarayonlarni bir-biridan himoyalash, RAM’dan katta manzil maydoni, uzluksiz xotira illyuziyasi, umumiy kutubxonalarni bo‘lishish.</p></details>
+    <details class="qa"><summary>Virtual manzil fizik manzilga qanday aylantiriladi?</summary><p>VA VPN va offset’ga bo‘linadi; MMU avval TLB dan, topilmasa sahifa jadvalidan VPN ga mos PFN ni topadi; PA = PFN va o‘zgarmagan offset.</p></details>
+    <details class="qa"><summary>Page fault qanday qayta ishlanadi?</summary><p>MMU P = 0 ni ko‘rib istisno hosil qiladi; OT freym ajratadi (kerak bo‘lsa qurbon sahifani chiqaradi), sahifani diskdan yuklaydi, jadvalni yangilaydi va buyruq qayta bajariladi.</p></details>
+    <details class="qa"><summary>AMAT nima va uni qanday kamaytirish mumkin?</summary><p>O‘rtacha murojaat vaqti = hit time + miss rate × miss penalty. Kamaytirish: keshni kattalashtirish yoki assotsiativlikni oshirish (miss rate), ko‘p darajali kesh (miss penalty), kesh uchun qulay kod yozish.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«Kesh xotiraning L1, L2 va L3 darajalari»</b> (2 soat) va <b>«Virtual xotiraning tashkil etilishi va ishlash prinsipi»</b> (2 soat).</p>
+  <ol class="num-list">
+    <li>O‘z kompyuteringizdagi (yoki laboratoriya kompyuteridagi) protsessorning L1, L2, L3 kesh parametrlarini Task Manager va CPU-Z orqali aniqlang: sig‘im, ways, qator o‘lchami. Ekran rasmlarini ilova qiling.</li>
+    <li>Variantingizdagi kesh uchun manzilni tag/index/offset ga ajrating va 8 ta manzildan iborat oqim uchun hit/miss jadvalini qo‘lda tuzing (simulyatorda tekshiring).</li>
+    <li>Variantingizdagi virtual xotira tizimi uchun berilgan VA ni PA ga aylantiring, natijani bitlar sxemasi bilan ko‘rsating.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kesh: 32 KB, 8-way, qator 64 B, manzil 32 bit. VA 0x0040A3F4, sahifa 4 KB, VPN 0x0040A → PFN 0x1C3.",
+   "Kesh: 64 KB, 4-way, qator 64 B, manzil 32 bit. VA 0x7FFE1B20, sahifa 4 KB, VPN 0x7FFE1 → PFN 0x0A9.",
+   "Kesh: 16 KB, direct-mapped, qator 32 B, manzil 32 bit. VA 0x00012ABC, sahifa 4 KB, VPN 0x00012 → PFN 0x3F0.",
+   "Kesh: 256 KB, 8-way, qator 64 B, manzil 40 bit. VA 0x0000C0DE, sahifa 4 KB, VPN 0x0000C → PFN 0x015.",
+   "Kesh: 512 KB, 16-way, qator 64 B, manzil 36 bit. VA 0x00BEEF00, sahifa 4 KB, VPN 0x00BEE → PFN 0x2D1.",
+   "Kesh: 8 KB, 2-way, qator 16 B, manzil 16 bit. VA 0x3A7C, sahifa 1 KB, VPN 0xE → PFN 0x5.",
+   "Kesh: 1 MB, 16-way, qator 64 B, manzil 48 bit. VA 0x00401000, sahifa 4 KB, VPN 0x00401 → PFN 0x8A2.",
+   "Kesh: 48 KB, 12-way, qator 64 B, manzil 48 bit. VA 0x00ABCDEF, sahifa 4 KB, VPN 0x00ABC → PFN 0x777.",
+   "Kesh: 4 KB, to‘liq assotsiativ (64 qator), qator 64 B, manzil 32 bit. VA 0x1234F00D, sahifa 8 KB, VPN = VA >> 13 → PFN 0x40.",
+   "Kesh: 2 MB, 16-way, qator 64 B, manzil 40 bit. VA 0x00FACE12, sahifa 4 KB, VPN 0x00FAC → PFN 0x123.",
+   "Kesh: 32 KB, 4-way, qator 32 B, manzil 32 bit. VA 0x0001F004, sahifa 4 KB, VPN 0x0001F → PFN 0x0B0.",
+   "Kesh: 128 KB, 8-way, qator 128 B, manzil 32 bit. VA 0x80001FFF, sahifa 4 KB, VPN 0x80001 → PFN 0x9C4."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>O‘z kompyuteringiz kesh parametrlari aniqlangan va izohlangan</td><td>1</td></tr>
+    <tr><td>Tag/index/offset to‘g‘ri hisoblangan (formulalar bilan)</td><td>1</td></tr>
+    <tr><td>Hit/miss jadvali to‘g‘ri, miss turlari (3C) ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>VA → PA tarjimasi to‘g‘ri, bitlar sxemasi chizilgan</td><td>1</td></tr>
+    <tr><td>Xulosa: kesh va virtual xotiraning unumdorlikka ta’siri (AMAT misoli bilan)</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Kesh</b>CPU va RAM orasidagi tez SRAM; RAM kechikishini yashiradi.</div>
+    <div><b>Lokallik</b>Vaqt va fazo bo‘yicha — keshning ishlashiga asos.</div>
+    <div><b>L1 / L2 / L3</b>Kichik va tezdan katta va sekinroqqa; L3 — umumiy.</div>
+    <div><b>Joylashtirish</b>Direct-mapped, to‘liq assotsiativ, N-way; manzil = tag | index | offset.</div>
+    <div><b>Siyosatlar</b>LRU almashtirish; write-back + dirty bit; 3C miss modeli.</div>
+    <div><b>Virtual xotira</b>VA = VPN | offset; MMU, sahifa jadvali, TLB; himoya va katta maydon.</div>
+    <div><b>Page fault</b>Sahifa RAM’da yo‘q → OT yuklaydi → buyruq qayta bajariladi.</div>
+    <div><b>AMAT</b>Hit time + miss rate × miss penalty — kichik miss rate farqi katta tezlik farqi.</div>
+  </div>
+</section>

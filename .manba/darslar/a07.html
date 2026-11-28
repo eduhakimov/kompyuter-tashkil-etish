@@ -1,0 +1,441 @@
+<!--meta
+{
+  "lead": "Noutbukda «16 GB RAM» deb yozilgan — lekin u bitta modulmi yoki ikkita? 3200 MT/s da ishlayaptimi yoki BIOS’da XMP yoqilmagani uchun 2133 da? Bu savollarga javob o‘yindagi FPS, video eksport vaqti va hatto protsessor ichidagi grafikaning tezligini o‘zgartiradi. Bugun operativ xotira unumdorligini <b>o‘lchaymiz</b>: Task Manager va CPU-Z bilan xotira pasportini olamiz, AIDA64 «Cache & Memory Benchmark» replikasi bilan o‘qish, yozish, nusxalash tezligi va kechikishni o‘lchaymiz, natijani nazariy qiymat bilan solishtiramiz.",
+  "goals": [
+    "Task Manager’ning Memory oynasi va CPU-Z ma’lumotlaridan xotira pasportini (tur, hajm, MT/s, kanallar, slotlar, taymlar) tuza olasiz",
+    "AIDA64 Cache & Memory Benchmark natijalarini (Read, Write, Copy, Latency) o‘qib, talqin qila olasiz",
+    "nazariy o‘tkazish qobiliyatini hisoblab, o‘lchangan qiymat bilan samaradorlikni baholay olasiz",
+    "bir va ikki kanalli rejim, XMP/EXPO profili, DDR4 va DDR5 ning unumdorlikka ta’sirini tushuntira olasiz",
+    "multimedia loyihasi uchun kerakli RAM hajmi va tezligini hisoblay olasiz",
+    "o‘lchov natijalari asosida xotira konfiguratsiyasini yaxshilash bo‘yicha asoslangan tavsiya bera olasiz"
+  ],
+  "z": "Hajm, tezlik, kechikish — uchalasi",
+  "pyto": "Kichik sir: ko‘p kompyuterlarda qimmat xotira o‘z tezligida ishlamaydi, chunki BIOS’da XMP (yoki EXPO) profili yoqilmagan. Bugungi replikada «XMP o‘chiq» variantini tanlab, qancha unumdorlik «stol ustida qolib ketishini» ko‘ring."
+}
+-->
+<div class="hook"><b class="q">Bir xil 16 GB — ikki xil tezlik?</b><p>Ikki noutbukni tasavvur qiling: birida 1 × 16 GB modul, ikkinchisida 2 × 8 GB. Hajm bir xil, lekin ikkinchisi xotiradan ma’lumotni deyarli <b>ikki baravar tez</b> o‘qiydi. Do‘kondagi narx yorlig‘ida buni hech kim yozmaydi — uni o‘lchash kerak. Bugun aynan shu o‘lchovni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"MT/s (megatransfers per second)","d":"Sekundiga million uzatish. DDR4-3200 — 3200 MT/s. CPU-Z esa haqiqiy takt chastotasini ko‘rsatadi: 1600 MHz (DDR — ikki marta)."},
+   {"t":"Kanal (channel)","d":"Xotira kontrollerining mustaqil 64 bitli yo‘li. Ikki kanal (dual channel) — ikkita modul turli kanallarda, o‘tkazish qobiliyati ikki baravar."},
+   {"t":"Taymlar (timings) CL-tRCD-tRP-tRAS","d":"Xotira ichki amallarining kechikishlari takt hisobida, masalan 16-18-18-36. Birinchisi — CAS-kechikish (CL)."},
+   {"t":"XMP / EXPO","d":"Moduldagi «tezkor profil» (Intel XMP, AMD EXPO). BIOS’da yoqilmasa, xotira sekinroq standart (JEDEC) rejimda ishlaydi."},
+   {"t":"Read / Write / Copy","d":"AIDA64 o‘lchaydigan uch o‘tkazish qobiliyati: xotiradan o‘qish, xotiraga yozish va xotira ichida nusxalash (MB/s)."},
+   {"t":"Latency (kechikish)","d":"Tasodifiy manzildan ma’lumot kelguncha vaqt, ns. Zamonaviy tizimlarda RAM uchun odatda 60–100 ns."},
+   {"t":"Committed (ajratilgan)","d":"Task Manager’da: dasturlar so‘ragan jami xotira (RAM + sahifalash fayli) va uning chegarasi."},
+   {"t":"Samaradorlik (efficiency)","d":"O‘lchangan o‘tkazish qobiliyatining nazariy qiymatga nisbati, %. Odatda 80–95%."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>6-ma’ruzadan ikki formula: <code>B = MT/s × 8 × kanallar</code> (MB/s) va <code>CAS = CL × 2000 / MT/s</code> (ns). Masalan, DDR4-3200 CL16, ikki kanal: B = 51 200 MB/s, CAS = 10 ns. AIDA64 ko‘rsatadigan «Latency» esa to‘liq murojaat vaqti (kontroller, qator ochish, kesh misslari bilan) — u CAS dan ancha katta, odatda 60–100 ns.</p>
+  <div class="table-wrap"><div class="cap">7.1-jadval. DDR4 va DDR5 ning asosiy farqlari</div>
+  <table><thead><tr><th>Xususiyat</th><th>DDR4</th><th>DDR5</th></tr></thead><tbody>
+    <tr><td>Odatiy tezliklar</td><td>2133–3600 MT/s</td><td>4800–6400 MT/s va undan yuqori</td></tr>
+    <tr><td>Modul ichidagi kanallar</td><td>Bitta 64 bitli</td><td>Ikkita mustaqil 32 bitli kichik kanal</td></tr>
+    <tr><td>Kuchlanish (standart)</td><td>1,2 V</td><td>1,1 V</td></tr>
+    <tr><td>Quvvat boshqaruvi</td><td>Anakartda</td><td>Modulning o‘zida (PMIC)</td></tr>
+    <tr><td>Xatolarni tuzatish</td><td>Faqat ECC modullarda</td><td>Kristall ichidagi ECC (on-die) barcha modullarda</td></tr>
+    <tr><td>CL raqamlari</td><td>Kichikroq (16–18)</td><td>Kattaroq (30–40), lekin ns da kechikish o‘xshash</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish"><script type="application/json">
+  [{"s":"CPU-Z da «DRAM Frequency: 1600 MHz» ko‘rinsa, bu DDR4-3200 xotira.","a":true,"e":"DDR har bir taktda ikki marta uzatadi: 1600 × 2 = 3200 MT/s."},
+   {"s":"Ikki modulni bitta kanalga (masalan, A1 va A2 slotlarga) qo‘yish ham ikki kanalli rejim beradi.","a":false,"e":"Ikki kanal uchun modullar turli kanallarda bo‘lishi kerak (odatda A2 va B2 — anakart qo‘llanmasiga qarang)."},
+   {"s":"AIDA64 Memory Latency qiymati CAS-kechikishga teng.","a":false,"e":"Latency — to‘liq murojaat vaqti; CAS — uning faqat bir qismi."},
+   {"s":"XMP yoqilmasa, 3600 MT/s modul ancha past standart tezlikda ishlashi mumkin.","a":true,"e":"Standart (JEDEC) rejimda masalan 2133 yoki 2400 MT/s."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="RAM unumdorligini o‘lchash" data-sub="7-amaliy">
+  <h2>Operativ xotira unumdorligini o‘lchash</h2>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Ish maqsadi</h4><p>Xotira konfiguratsiyasini aniqlash, o‘tkazish qobiliyati va kechikishni o‘lchash, nazariy qiymat bilan solishtirish.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Jihozlar</h4><p>Windows 10/11 li kompyuter, rozetkaga ulangan noutbuk; imkon bo‘lsa — ikki modulli tizim.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Dasturlar</h4><p>Task Manager (Memory), CPU-Z (Memory va SPD yorliqlari), AIDA64 Extreme (Tools → Cache &amp; Memory Benchmark).</p></div>
+  </div>
+
+  <h3>1-replika: Task Manager → Performance → Memory</h3>
+  <p>Real oynada xotira ishlatilishi, «Speed» (MT/s), «Slots used» (masalan, 2 of 4) va «Form factor» ko‘rsatiladi. Replikada dasturlarni «ochib», xotira tarkibi qanday o‘zgarishini kuzating.</p>
+  <div class="card" id="a07-tm">
+    <style>
+      #a07-tm .tm{background:#1F1F1F;color:#E8E8E8;border-radius:10px;border:1px solid #3A3A3A;font-family:"Segoe UI",system-ui,sans-serif;font-size:.85rem;padding:12px 14px}
+      #a07-tm .h{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:baseline}
+      #a07-tm .h b{font-size:1.5rem;font-weight:600}
+      #a07-tm .cap{display:flex;justify-content:space-between;color:#A0A0A0;font-size:.75rem;margin-top:8px}
+      #a07-tm .use{height:110px;border:1px solid #8E44AD;background:#1B1B1B;position:relative;overflow:hidden}
+      #a07-tm .use i{position:absolute;left:0;right:0;bottom:0;background:rgba(142,68,173,.45);transition:height .6s}
+      #a07-tm .comp{display:flex;height:26px;border:1px solid #8E44AD;margin-top:4px}
+      #a07-tm .comp div{transition:width .6s}
+      #a07-tm .kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;margin-top:10px}
+      @media (max-width:640px){#a07-tm .kv{grid-template-columns:repeat(2,1fr)}}
+      #a07-tm .kv small{display:block;color:#A0A0A0;font-size:.75rem}
+      #a07-tm .kv b{font-weight:500;font-size:1.05rem}
+      #a07-tm .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    </style>
+    <div class="tm">
+      <div class="h"><b>Memory</b><span>16.0 GB</span></div>
+      <div class="cap"><span>Memory usage</span><span>15.9 GB</span></div>
+      <div class="use"><i class="a07-ub"></i></div>
+      <div class="cap"><span>Memory composition</span><span></span></div>
+      <div class="comp"><div class="a07-c1" style="background:rgba(142,68,173,.6)"></div><div class="a07-c2" style="background:rgba(142,68,173,.3)"></div><div class="a07-c3" style="background:rgba(142,68,173,.12)"></div></div>
+      <div class="kv">
+        <div><small>In use (Compressed)</small><b class="a07-iu"></b></div><div><small>Available</small><b class="a07-av"></b></div><div><small>Speed:</small><b>3200 MT/s</b></div><div><small>Slots used:</small><b>2 of 4</b></div>
+        <div><small>Committed</small><b class="a07-cm"></b></div><div><small>Cached</small><b class="a07-ca"></b></div><div><small>Form factor:</small><b>DIMM</b></div><div><small>Hardware reserved:</small><b>112 MB</b></div>
+        <div><small>Paged pool</small><b class="a07-pp"></b></div><div><small>Non-paged pool</small><b>412 MB</b></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <button class="btn sm a07-o" type="button" data-g="1.4">Brauzer (20 tab) +1,4 GB</button>
+      <button class="btn sm a07-o" type="button" data-g="3.2">Video muharrir +3,2 GB</button>
+      <button class="btn sm a07-o" type="button" data-g="5.5">4K loyiha (kadr keshi) +5,5 GB</button>
+      <button class="btn sm a07-r" type="button">Hammasini yopish</button>
+    </div>
+    <p class="a07-msg" style="margin:8px 0 0;color:var(--text-2)"></p>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a07-tm'); if(!w) return;
+    var TOT=15.9, base=5.1, extra=0, cache=6.2;
+    function upd(){
+      var use=Math.min(base+extra, TOT-0.3), comp=Math.max(0,(base+extra)-(TOT-0.3)), avail=TOT-use, cached=Math.max(0.4,Math.min(cache,avail-0.2)), free=Math.max(0,avail-cached);
+      w.querySelector('.a07-ub').style.height=(use/TOT*100)+'%';
+      w.querySelector('.a07-c1').style.width=(use/TOT*100)+'%'; w.querySelector('.a07-c2').style.width=(cached/TOT*100)+'%'; w.querySelector('.a07-c3').style.width=(free/TOT*100)+'%';
+      w.querySelector('.a07-iu').textContent=use.toFixed(1)+' GB ('+(comp>0?Math.round(comp*1000):Math.round(90+extra*20))+' MB)';
+      w.querySelector('.a07-av').textContent=avail.toFixed(1)+' GB';
+      var com=base+extra+2.4; w.querySelector('.a07-cm').textContent=com.toFixed(1)+'/18.3 GB';
+      w.querySelector('.a07-ca').textContent=cached.toFixed(1)+' GB';
+      w.querySelector('.a07-pp').textContent=(0.55+extra*0.02).toFixed(2)+' GB';
+      var m=w.querySelector('.a07-msg');
+      if(com>18.3){ m.style.color='var(--bad)'; m.textContent='Committed chegaradan oshdi — Windows sahifalash faylini kattalashtiradi yoki «xotira yetmayapti» ogohlantirishini beradi. Tizim SSD ga almashish tufayli keskin sekinlashadi.'; }
+      else if(avail<1.5){ m.style.color='var(--warn)'; m.textContent='Available juda kam: Windows sahifalarni siqmoqda (Compressed o‘sdi) va keshni bo‘shatmoqda.'; }
+      else { m.style.color=''; m.textContent='Cached — fayllar keshi: kerak bo‘lsa dasturlarga darhol bo‘shatiladi, shuning uchun u «Available» ichiga kiradi.'; }
+    }
+    Array.prototype.forEach.call(w.querySelectorAll('.a07-o'),function(b){ b.addEventListener('click',function(){ extra+=parseFloat(b.dataset.g); upd(); }); });
+    w.querySelector('.a07-r').addEventListener('click',function(){ extra=0; upd(); }); upd();
+  })();
+  </script>
+
+  <h3>2-replika: AIDA64 → Tools → Cache &amp; Memory Benchmark</h3>
+  <p>Real AIDA64’da: <b>Tools → Cache &amp; Memory Benchmark → Start Benchmark</b>. Test vaqtida boshqa dasturlarga tegmang. Replikada konfiguratsiyani tanlab, «Start Benchmark» ni bosing — kataklar real dasturdagi kabi ketma-ket to‘ladi.</p>
+  <div class="callout note"><span class="ct">Diqqat</span><p>Replikadagi raqamlar <b>o‘quv maqsadida berilgan taxminiy qiymatlar</b>: ular konfiguratsiyalar orasidagi farqni to‘g‘ri tartibda ko‘rsatadi, lekin aniq qiymatlar protsessor, anakart va taymlarga qarab farq qiladi.</p></div>
+  <div class="card" id="a07-ai">
+    <style>
+      #a07-ai .ai{background:#F0F0F0;color:#111;border-radius:8px;border:1px solid #999;font-family:Tahoma,"Segoe UI",sans-serif;font-size:.8rem;overflow:hidden}
+      #a07-ai .ai-t{background:linear-gradient(#2A5D8F,#1D4670);color:#fff;padding:5px 10px;font-weight:600}
+      #a07-ai .ai-w{overflow-x:auto;padding:8px}
+      #a07-ai table{border-collapse:collapse;min-width:520px;width:100%;background:#fff}
+      #a07-ai th{background:#E2E2E2;border:1px solid #BBB;padding:4px 8px;font-weight:600;text-align:center}
+      #a07-ai td{border:1px solid #CCC;padding:4px 8px;text-align:right;min-width:90px}
+      #a07-ai td.l{text-align:left;font-weight:600;background:#F4F4F4}
+      #a07-ai td.run{background:#FFF2B3}
+      #a07-ai .inf{display:grid;grid-template-columns:150px 1fr;gap:2px 10px;padding:6px 10px;border-top:1px solid #BBB}
+      #a07-ai .inf span:nth-child(odd){color:#555}
+      #a07-ai .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 10px;border-top:1px solid #BBB;background:#E4E4E4}
+      #a07-ai .bar button{font:inherit;padding:3px 12px;border:1px solid #888;background:#FAFAFA;border-radius:3px;cursor:pointer;color:#111}
+      #a07-ai .bar button:disabled{opacity:.5}
+      #a07-ai select{font:inherit;padding:2px 4px;color:#111;background:#fff}
+    </style>
+    <div class="ai">
+      <div class="ai-t">AIDA64 Cache &amp; Memory Benchmark — replika</div>
+      <div class="ai-w"><table class="a07-tb"></table></div>
+      <div class="inf a07-inf"></div>
+      <div class="bar"><span>Konfiguratsiya:</span><select class="a07-cfg" aria-label="Konfiguratsiya">
+        <option value="0">DDR4-3200 CL16, 2 × 8 GB (ikki kanal)</option>
+        <option value="1">DDR4-3200 CL16, 1 × 16 GB (bir kanal)</option>
+        <option value="2">DDR4-3200 modul, XMP o‘chiq (2133, 2 kanal)</option>
+        <option value="3">DDR5-6000 CL30, 2 × 16 GB (ikki kanal)</option>
+      </select><button type="button" class="a07-go">Start Benchmark</button><span class="a07-st"></span></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a07-ai'); if(!w) return;
+    var C=[
+      {m:[47480,46820,44910,72.4],c:[[1926,975,1895,0.9],[958,630,880,2.6],[521,498,505,10.6]],info:['AMD Ryzen 5 5600X','DDR4-3200 SDRAM (16-18-18-36 CR1)','Dual DDR4-3200','1600.0 MHz']},
+      {m:[24610,24150,23180,76.8],c:[[1926,975,1895,0.9],[958,630,880,2.6],[521,498,505,10.6]],info:['AMD Ryzen 5 5600X','DDR4-3200 SDRAM (16-18-18-36 CR1)','Single DDR4-3200','1600.0 MHz']},
+      {m:[32480,31950,30380,85.3],c:[[1926,975,1895,0.9],[958,630,880,2.6],[515,492,498,10.9]],info:['AMD Ryzen 5 5600X','DDR4-2133 SDRAM (15-15-15-36 CR1)','Dual DDR4-2133','1066.7 MHz']},
+      {m:[88150,82470,84020,69.8],c:[[2650,1330,2610,0.8],[1310,860,1190,2.9],[760,690,720,13.8]],info:['Intel Core i5-13600K','DDR5-6000 SDRAM (30-38-38-96 CR2)','Dual DDR5-6000','3000.0 MHz']}
+    ];
+    var rows=['Memory','L1 Cache','L2 Cache','L3 Cache'], cols=['Read','Write','Copy','Latency'], sel=w.querySelector('.a07-cfg'), go=w.querySelector('.a07-go');
+    function fmt(r,j,v){ if(j===3) return v.toFixed(1)+' ns'; return r===0? v.toLocaleString('en-US')+' MB/s' : v.toFixed(1)+' GB/s'; }
+    function empty(){ var h='<tr><th></th>'+cols.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>'; rows.forEach(function(r,i){ h+='<tr><td class="l">'+r+'</td>'; for(var j=0;j<4;j++) h+='<td data-r="'+i+'" data-c="'+j+'"></td>'; h+='</tr>'; }); w.querySelector('.a07-tb').innerHTML=h;
+      var x=C[+sel.value].info; w.querySelector('.a07-inf').innerHTML='<span>CPU Type</span><span>'+x[0]+'</span><span>Memory Type</span><span>'+x[1]+'</span><span>Memory Bus</span><span>'+x[3]+'</span><span>Rejim</span><span>'+x[2]+'</span>'; w.querySelector('.a07-st').textContent=''; }
+    sel.addEventListener('change',empty);
+    go.addEventListener('click',function(){
+      empty(); go.disabled=true; sel.disabled=true; var cfg=C[+sel.value], seq=[];
+      for(var j=0;j<4;j++) seq.push([0,j]); for(var r=1;r<4;r++) for(j=0;j<4;j++) seq.push([r,j]);
+      var k=0;
+      (function nx(){
+        if(k>=seq.length){ go.disabled=false; sel.disabled=false; w.querySelector('.a07-st').textContent='Tayyor.'; return; }
+        var r=seq[k][0], j=seq[k][1], td=w.querySelector('td[data-r="'+r+'"][data-c="'+j+'"]'); td.className='run'; td.textContent='…';
+        w.querySelector('.a07-st').textContent=rows[r]+' '+cols[j]+' o‘lchanmoqda…';
+        setTimeout(function(){ var v=r===0?cfg.m[j]:cfg.c[r-1][j]; td.className=''; td.textContent=fmt(r,j,v); k++; nx(); }, r===0?420:160);
+      })();
+    });
+    empty();
+  })();
+  </script>
+
+  <div class="w-trials" data-title="Replikada sinang: avval bashorat"><script type="application/json">
+  [{"t":"Bir kanal","task":"<p>«1 × 16 GB (bir kanal)» ni tanlab Start Benchmark’ni bosing va Memory Read ni ikki kanalli variant bilan solishtiring.</p>","predict":{"q":"Memory Read qanday o‘zgaradi?","o":["Deyarli ikki baravar kamayadi","O‘zgarmaydi","10% kamayadi","Oshadi"],"a":0},"result":"47 480 → 24 610 MB/s (−48%)","why":"Nazariy qiymat 51,2 dan 25,6 GB/s ga tushadi: faqat bitta 64 bitli kanal ishlaydi.","more":"L1/L2/L3 kesh natijalari esa o‘zgarmaydi — ular protsessor ichida."},
+   {"t":"XMP o‘chiq","task":"<p>«XMP o‘chiq (2133)» variantini tanlang.</p>","predict":{"q":"Qaysi ko‘rsatkichlar yomonlashadi?","o":["Read/Write/Copy kamayadi va Latency oshadi","Faqat Latency oshadi","Faqat L1 kesh sekinlashadi","Hech narsa"],"a":0},"result":"Read ≈ 32 500 MB/s (−32%), Latency 72 → 85 ns","why":"MT/s pasaydi: nazariy B = 2133 × 8 × 2 = 34,1 GB/s. Kontroller takti ham pasaygani uchun kechikish oshadi.","more":"Davosi oddiy: BIOS/UEFI da XMP (Intel) yoki EXPO (AMD) profilini yoqish."},
+   {"t":"DDR5 kechikishi","task":"<p>«DDR5-6000 CL30» natijalarini DDR4-3200 CL16 bilan solishtiring.</p>","predict":{"q":"DDR5 ning Latency qiymati qanday?","o":["DDR4 ga yaqin (60–80 ns)","2 marta kichik","2 marta katta","0 ns"],"a":0},"result":"≈ 70 ns — DDR4 ga yaqin, o‘tkazish qobiliyati esa ≈ 1,9 marta katta","why":"CL 30 ning ns dagi qiymati 30 × 2000 / 6000 = 10 ns — DDR4-3200 CL16 bilan bir xil. DDR5 ning asosiy yutug‘i — o‘tkazish qobiliyati.","more":"Kechikish platformaga (protsessor, kontroller) ham bog‘liq — turli protsessorlarda natija farq qiladi."}]
+  </script></div>
+
+  <h3>Namunaviy topshiriq: o‘z kompyuteringizda</h3>
+  <ol class="steps">
+    <li><div class="st-title">Task Manager pasporti</div><p><b>Ctrl + Shift + Esc → Performance → Memory</b>: umumiy hajm, Speed, Slots used, Form factor, Hardware reserved, bo‘sh holatdagi In use va Available ni yozing.</p></li>
+    <li><div class="st-title">CPU-Z: Memory va SPD</div><p>CPU-Z (cpuid.com) → <b>Memory</b> yorlig‘i: Type, Size, Channel #, DRAM Frequency, CL, tRCD, tRP, tRAS. <b>SPD</b> yorlig‘ida har bir slotdagi modul: ishlab chiqaruvchi, hajm, maksimal tezlik va XMP/EXPO profillari.</p></li>
+    <li><div class="st-title">XMP tekshiruvi</div><p>DRAM Frequency × 2 ni SPD dagi XMP tezligi bilan solishtiring. Mos kelmasa — profil yoqilmagan (BIOS’ga o‘qituvchi ruxsatisiz kirmang, faqat qayd eting).</p></li>
+    <li><div class="st-title">AIDA64 o‘lchovi</div><p>Barcha dasturlarni yoping. AIDA64 → <b>Tools → Cache &amp; Memory Benchmark → Start Benchmark</b>. 3 marta takrorlang, har safar ekran rasmini oling.</p></li>
+    <li><div class="st-title">Hisob-kitob</div><p>Nazariy o‘tkazish qobiliyatini hisoblang, o‘lchangan Read/Write/Copy o‘rtachasi bilan solishtiring (samaradorlik, %). Pastdagi Python topshiriqlaridan foydalaning.</p></li>
+    <li><div class="st-title">Yuklama ostida kuzatish</div><p>Video muharrirda 4K loyiha (yoki brauzerda 30 ta tab) ochib, Task Manager’da In use, Committed va Compressed qanday o‘zgarishini yozing.</p></li>
+  </ol>
+  <div class="w-match" data-title="Vosita va ma’lumot"><script type="application/json">
+  [["Task Manager → Memory","Speed, Slots used, In use, Committed"],["CPU-Z → Memory","DRAM Frequency, Channel #, CL-tRCD-tRP-tRAS"],["CPU-Z → SPD","Har bir modulning ishlab chiqaruvchisi va XMP profillari"],["AIDA64 Cache & Memory Benchmark","Read, Write, Copy, Latency"],["BIOS/UEFI","XMP / EXPO profilini yoqish"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq, oson → qiyin. Barcha hisoblarda 1 GB = 1000 MB. <code>input()</code> taklifsiz.</p>
+
+  <div class="w-py" data-title="1. Nazariy qiymat va samaradorlik" data-desc="MT/s, kanallar soni va AIDA64 Memory Read (MB/s) kiritiladi. «Nazariy: X MB/s» (butun) va «Samaradorlik: Y%» (1 xona) chiqaring." data-stdin="3200\n2\n47480">
+  <script type="text/plain" class="kod">
+mts = int(input())
+kanal = int(input())
+read = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3200\n2\n47480","out":"Nazariy: 51200 MB/s\nSamaradorlik: 92.7%"},{"in":"3200\n1\n24610","out":"Nazariy: 25600 MB/s\nSamaradorlik: 96.1%"},{"in":"6000\n2\n88150","out":"Nazariy: 96000 MB/s\nSamaradorlik: 91.8%"}]</script>
+  <script type="text/plain" class="yechim">
+mts = int(input())
+kanal = int(input())
+read = int(input())
+naz = mts * 8 * kanal
+print(f"Nazariy: {naz} MB/s")
+print(f"Samaradorlik: {read / naz * 100:.1f}%")
+  </script></div>
+
+  <div class="w-py" data-title="2. CPU-Z dan MT/s va XMP holati" data-desc="CPU-Z dagi DRAM Frequency (MHz, kasr) va moduldagi XMP tezligi (MT/s, butun) kiritiladi. «Ishchi tezlik: X MT/s» (yaxlitlangan butun) chiqaring; ishchi tezlik XMP tezligidan 2% dan ko‘p past bo‘lsa — «XMP yoqilmagan: Y% tezlik yo‘qotilmoqda» (1 xona), aks holda «XMP yoqilgan»." data-stdin="1066.7\n3200">
+  <script type="text/plain" class="kod">
+mhz = float(input())
+xmp = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1066.7\n3200","out":"Ishchi tezlik: 2133 MT/s\nXMP yoqilmagan: 33.3% tezlik yo‘qotilmoqda"},{"in":"1600.0\n3200","out":"Ishchi tezlik: 3200 MT/s\nXMP yoqilgan"},{"in":"2992.5\n6000","out":"Ishchi tezlik: 5985 MT/s\nXMP yoqilgan","nom":"o‘lchov xatoligi doirasida"},{"in":"1200\n3600","out":"Ishchi tezlik: 2400 MT/s\nXMP yoqilmagan: 33.3% tezlik yo‘qotilmoqda"}]</script>
+  <script type="text/plain" class="yechim">
+mhz = float(input())
+xmp = int(input())
+ish = round(mhz * 2)
+print(f"Ishchi tezlik: {ish} MT/s")
+if ish < xmp * 0.98:
+    print(f"XMP yoqilmagan: {(1 - ish / xmp) * 100:.1f}% tezlik yo‘qotilmoqda")
+else:
+    print("XMP yoqilgan")
+  </script></div>
+
+  <div class="w-py" data-title="3. Bir va ikki kanal: yutuq" data-desc="Bir kanalli va ikki kanalli rejimda o‘lchangan Memory Copy (MB/s) kiritiladi. «Yutuq: X%» (1 xona) va «Ikki kanal X marta tez» (2 xona) chiqaring." data-stdin="23180\n44910">
+  <script type="text/plain" class="kod">
+bir = int(input())
+ikki = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"23180\n44910","out":"Yutuq: 93.7%\nIkki kanal 1.94 marta tez"},{"in":"20000\n30000","out":"Yutuq: 50.0%\nIkki kanal 1.50 marta tez"}]</script>
+  <script type="text/plain" class="yechim">
+bir = int(input())
+ikki = int(input())
+print(f"Yutuq: {(ikki / bir - 1) * 100:.1f}%")
+print(f"Ikki kanal {ikki / bir:.2f} marta tez")
+  </script></div>
+
+  <div class="w-py" data-title="4. Eng kichik kechikishli to‘plam (CSV)" data-desc="Birinchi qatorda n, keyin n qator «nom;MT/s;CL». Har biri uchun «nom: X ns» (2 xona), oxirida «Eng kichik CAS: nom» (teng bo‘lsa — birinchisi)." data-stdin="4\nDDR4-3200 CL16;3200;16\nDDR4-3600 CL18;3600;18\nDDR5-6000 CL30;6000;30\nDDR5-5600 CL36;5600;36">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nDDR4-3200 CL16;3200;16\nDDR4-3600 CL18;3600;18\nDDR5-6000 CL30;6000;30\nDDR5-5600 CL36;5600;36","out":"DDR4-3200 CL16: 10.00 ns\nDDR4-3600 CL18: 10.00 ns\nDDR5-6000 CL30: 10.00 ns\nDDR5-5600 CL36: 12.86 ns\nEng kichik CAS: DDR4-3200 CL16"},{"in":"2\nA;3000;15\nB;3600;16","out":"A: 10.00 ns\nB: 8.89 ns\nEng kichik CAS: B"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+eng, eng_nom = None, ""
+for _ in range(n):
+    nom, mts, cl = input().split(";")
+    t = int(cl) * 2000 / int(mts)
+    print(f"{nom}: {t:.2f} ns")
+    if eng is None or t < eng - 1e-9:
+        eng, eng_nom = t, nom
+print("Eng kichik CAS:", eng_nom)
+  </script></div>
+
+  <div class="w-py" data-title="5. AIDA64 natijalaridan pog‘onalar nisbati" data-desc="4 qator kiritiladi (Memory, L1, L2, L3 tartibida): «nom;read_GB/s;latency_ns». Har bir kesh pog‘onasi uchun «L1: Memory dan 40.6 marta tez, kechikish 80.4 marta kichik» (1 xona) chiqaring." data-stdin="Memory;47.48;72.4\nL1;1926;0.9\nL2;958;2.6\nL3;521;10.6">
+  <script type="text/plain" class="kod">
+qatorlar = [input().split(";") for _ in range(4)]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Memory;47.48;72.4\nL1;1926;0.9\nL2;958;2.6\nL3;521;10.6","out":"L1: Memory dan 40.6 marta tez, kechikish 80.4 marta kichik\nL2: Memory dan 20.2 marta tez, kechikish 27.8 marta kichik\nL3: Memory dan 11.0 marta tez, kechikish 6.8 marta kichik"},{"in":"Memory;88.15;69.8\nL1;2650;0.8\nL2;1310;2.9\nL3;760;13.8","out":"L1: Memory dan 30.1 marta tez, kechikish 87.2 marta kichik\nL2: Memory dan 14.9 marta tez, kechikish 24.1 marta kichik\nL3: Memory dan 8.6 marta tez, kechikish 5.1 marta kichik"}]</script>
+  <script type="text/plain" class="yechim">
+qatorlar = [input().split(";") for _ in range(4)]
+m_bw, m_lat = float(qatorlar[0][1]), float(qatorlar[0][2])
+for nom, bw, lat in qatorlar[1:]:
+    print(f"{nom}: Memory dan {float(bw) / m_bw:.1f} marta tez, kechikish {m_lat / float(lat):.1f} marta kichik")
+  </script></div>
+
+  <div class="w-py" data-title="6. 4K loyiha uchun qancha RAM kerak?" data-desc="OT va fon dasturlari (GB), montaj dasturi (GB), keshdagi kadrlar soni, kadr o‘lchami (kenglik, balandlik) va piksel uchun bayt (RGB 16 bit = 6) kiritiladi. Jami ehtiyojni 1 xona aniqlikda chiqaring va 16, 32, 64, 128 dan ehtiyojning 1,25 baravaridan katta yoki teng bo‘lgan eng kichigini tavsiya qiling." data-stdin="4\n3\n300\n3840\n2160\n6">
+  <script type="text/plain" class="kod">
+ot = float(input())
+dastur = float(input())
+kadr = int(input())
+w = int(input())
+h = int(input())
+bpp = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n3\n300\n3840\n2160\n6","out":"Kadr keshi: 14.9 GB\nJami ehtiyoj: 21.9 GB\nTavsiya: 32 GB"},{"in":"3.5\n2\n120\n1920\n1080\n3","out":"Kadr keshi: 0.7 GB\nJami ehtiyoj: 6.2 GB\nTavsiya: 16 GB"},{"in":"5\n6\n900\n3840\n2160\n6","out":"Kadr keshi: 44.8 GB\nJami ehtiyoj: 55.8 GB\nTavsiya: 128 GB"}]</script>
+  <script type="text/plain" class="yechim">
+ot = float(input())
+dastur = float(input())
+kadr = int(input())
+w = int(input())
+h = int(input())
+bpp = int(input())
+kesh = kadr * w * h * bpp / 1e9
+jami = ot + dastur + kesh
+print(f"Kadr keshi: {kesh:.1f} GB")
+print(f"Jami ehtiyoj: {jami:.1f} GB")
+for v in (16, 32, 64, 128):
+    if v >= jami * 1.25:
+        print(f"Tavsiya: {v} GB")
+        break
+else:
+    print("Tavsiya: 128 GB dan ko‘p (ish stansiyasi)")
+  </script></div>
+
+  <div class="w-py" data-title="7. RAM kadrlarni qanchalik tez «tashiy» oladi?" data-desc="AIDA64 Memory Copy (MB/s), kadr o‘lchami (kenglik, balandlik) va piksel uchun bayt kiritiladi. Bitta kadrni nusxalash vaqtini ms da (3 xona) va sekundiga nechta kadr nusxalash mumkinligini (butun, pastga yaxlitlab) chiqaring." data-stdin="44910\n3840\n2160\n6">
+  <script type="text/plain" class="kod">
+copy = int(input())
+w = int(input())
+h = int(input())
+bpp = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"44910\n3840\n2160\n6","out":"Bitta kadr: 1.108 ms\nSekundiga: 902 kadr"},{"in":"23180\n3840\n2160\n6","out":"Bitta kadr: 2.147 ms\nSekundiga: 465 kadr"},{"in":"84020\n7680\n4320\n6","out":"Bitta kadr: 2.369 ms\nSekundiga: 422 kadr","nom":"8K"}]</script>
+  <script type="text/plain" class="yechim">
+copy = int(input())
+w = int(input())
+h = int(input())
+bpp = int(input())
+kadr_mb = w * h * bpp / 1e6
+t = kadr_mb / copy * 1000
+print(f"Bitta kadr: {t:.3f} ms")
+print(f"Sekundiga: {int(copy / kadr_mb)} kadr")
+  </script></div>
+  <div class="callout info"><span class="ct">Bu raqam nima beradi?</span><p>7-topshiriqdagi «sekundiga 900 kadr» katta ko‘rinadi, lekin real montajda har bir kadr bir necha marta o‘qiladi va yoziladi (dekodlash, effektlar, rang korreksiyasi, kompozitsiya, eksport), ustiga protsessorning boshqa ishlari ham xotirani band qiladi. Shuning uchun bir kanalli xotirada 4K timeline sezilarli darajada sekinroq bo‘ladi.</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>CPU-Z dagi 1600 MHz ni «sekin xotira» deb o‘ylash</td><td>Noto‘g‘ri xulosa</td><td>DDR: MT/s = MHz × 2 = 3200</td></tr>
+    <tr><td>Ikki modulni bir kanal slotlariga qo‘yish</td><td>Bir kanalli rejim, o‘tkazish qobiliyati yarmi</td><td>Anakart qo‘llanmasidagi tavsiya slotlar (ko‘pincha A2 + B2)</td></tr>
+    <tr><td>XMP/EXPO ni yoqmaslik</td><td>Xotira JEDEC tezligida ishlaydi</td><td>BIOS/UEFI da profilni yoqish (o‘qituvchi nazoratida)</td></tr>
+    <tr><td>Benchmark vaqtida brauzerda video ko‘rish</td><td>Natijalar past va tebranuvchan</td><td>Hamma dasturlarni yoping, 3 marta o‘lchang</td></tr>
+    <tr><td>MB/s va GB/s, MB va MiB ni aralashtirish</td><td>1000 yoki 1024 marta xato</td><td>Birliklarni hisob boshida aniq belgilang</td></tr>
+    <tr><td>«Cached» ni band xotira deb hisoblash</td><td>«RAM to‘lib qolgan» degan noto‘g‘ri xavotir</td><td>Cached — kerak bo‘lsa bo‘shatiladigan fayllar keshi</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: multimedia stansiyasi uchun RAM to‘plamini tanlash</h3>
+    <p>Kerakli hajm (GB) va byudjet (ming so‘m) kiritiladi, keyin n va n qator: <code>nom;hajm_GB;MT/s;CL;narx</code> (har bir to‘plam 2 ta modul, ikki kanalda ishlaydi). Shartlarga (hajm ≥ kerakli, narx ≤ byudjet) mos to‘plamlar orasidan o‘tkazish qobiliyati eng kattasini, teng bo‘lsa — CAS ns kichigini, yana teng bo‘lsa — arzonini tanlang. Chiqish:<br><code>Tanlov: nom</code><br><code>O‘tkazish: 96.0 GB/s, CAS: 10.00 ns</code><br>Mos to‘plam bo‘lmasa: <code>Mos to‘plam yo‘q</code>. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="RAM tanlovchi" data-stdin="32\n2200\n4\nDDR4-3200 CL16;32;3200;16;1100\nDDR4-3600 CL18;32;3600;18;1250\nDDR5-6000 CL30;32;6000;30;1650\nDDR5-6400 CL32;32;6400;32;2400" data-rows="16">
+    <script type="text/plain" class="kod">
+kerak = int(input())
+byudjet = int(input())
+n = int(input())
+# shu yerdan davom ettiring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"32\n2200\n4\nDDR4-3200 CL16;32;3200;16;1100\nDDR4-3600 CL18;32;3600;18;1250\nDDR5-6000 CL30;32;6000;30;1650\nDDR5-6400 CL32;32;6400;32;2400","out":"Tanlov: DDR5-6000 CL30\nO‘tkazish: 96.0 GB/s, CAS: 10.00 ns"},{"in":"64\n1500\n2\nA;32;3200;16;900\nB;64;3200;16;1800","out":"Mos to‘plam yo‘q"},{"in":"16\n1000\n3\nX;16;3600;18;700\nY;16;3600;16;800\nZ;32;3600;16;750","out":"Tanlov: Z\nO‘tkazish: 57.6 GB/s, CAS: 8.89 ns","nom":"teng o‘tkazish: CAS, so‘ng narx"}]</script>
+    <script type="text/plain" class="yechim">
+kerak = int(input())
+byudjet = int(input())
+n = int(input())
+nomzod = []
+for _ in range(n):
+    nom, hajm, mts, cl, narx = input().split(";")
+    hajm, mts, cl, narx = int(hajm), int(mts), int(cl), int(narx)
+    if hajm >= kerak and narx <= byudjet:
+        bw = mts * 8 * 2 / 1000
+        cas = cl * 2000 / mts
+        nomzod.append((-bw, round(cas, 9), narx, nom, bw, cas))
+if not nomzod:
+    print("Mos to‘plam yo‘q")
+else:
+    nomzod.sort()
+    _, _, _, nom, bw, cas = nomzod[0]
+    print("Tanlov:", nom)
+    print(f"O‘tkazish: {bw:.1f} GB/s, CAS: {cas:.2f} ns")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"CPU-Z: DRAM Frequency 1800 MHz. Xotira qaysi tezlikda ishlayapti?","o":["3600 MT/s","1800 MT/s","900 MT/s","7200 MT/s"],"a":0,"e":"DDR: 1800 × 2 = 3600 MT/s."},
+   {"q":"DDR4-2666, ikki kanal. Nazariy o‘tkazish qobiliyati:","o":["42 656 MB/s","21 328 MB/s","2 666 MB/s","85 312 MB/s"],"a":0,"e":"2666 × 8 × 2 = 42 656 MB/s."},
+   {"q":"Task Manager «Slots used: 1 of 2» ko‘rsatsa, nimani taxmin qilish mumkin?","o":["Xotira katta ehtimol bilan bir kanalli rejimda","Xotira ikki kanalli","Slot buzilgan","XMP yoqilgan"],"a":0,"e":"Bitta modul — bitta kanal (DDR5 da modul ichida ikki kichik kanal bo‘lsa ham, umumiy kenglik 64 bit)."},
+   {"q":"AIDA64 da qaysi qatorlar RAM konfiguratsiyasi (kanallar, MT/s) o‘zgarganda deyarli o‘zgarmaydi?","o":["L1, L2 Cache","Memory Read","Memory Copy","Memory Latency"],"a":0,"e":"L1/L2 protsessor ichida — ularga RAM ta’sir qilmaydi."},
+   {"q":"O‘lchangan Read 40 000 MB/s, nazariy 51 200 MB/s. Samaradorlik:","o":["≈ 78%","≈ 128%","≈ 51%","100%"],"a":0,"e":"40 000 / 51 200 ≈ 0,78."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Operativ xotira unumdorligi qaysi ko‘rsatkichlar bilan tavsiflanadi?</summary><p>O‘tkazish qobiliyati (Read, Write, Copy, MB/s), kechikish (Latency, ns), hajm (GB), shuningdek MT/s, kanallar soni va taymlar.</p></details>
+    <details class="qa"><summary>Task Manager’ning Memory oynasidan qanday ma’lumot olish mumkin?</summary><p>Hajm, In use (Compressed), Available, Committed, Cached, Paged/Non-paged pool, Speed, Slots used, Form factor, Hardware reserved.</p></details>
+    <details class="qa"><summary>CPU-Z dagi DRAM Frequency va moduldagi MT/s qanday bog‘langan?</summary><p>DDR har taktda ikki marta uzatadi: MT/s = DRAM Frequency × 2.</p></details>
+    <details class="qa"><summary>Ikki kanalli rejim nima beradi va uni qanday ta’minlash kerak?</summary><p>O‘tkazish qobiliyatini taxminan ikki baravar oshiradi. Ikki (yoki to‘rt) bir xil modulni anakart tavsiya qilgan turli kanal slotlariga o‘rnatish kerak.</p></details>
+    <details class="qa"><summary>XMP/EXPO nima va u yoqilmagani qanday aniqlanadi?</summary><p>Moduldagi tezkor ishlash profili. CPU-Z dagi ishchi tezlik (MHz × 2) SPD dagi XMP tezligidan past bo‘lsa — yoqilmagan.</p></details>
+    <details class="qa"><summary>AIDA64 Read, Write, Copy va Latency nimani o‘lchaydi?</summary><p>Xotiradan o‘qish, xotiraga yozish, xotira ichida nusxalash tezliklari va tasodifiy murojaat kechikishini.</p></details>
+    <details class="qa"><summary>Nega o‘lchangan o‘tkazish qobiliyati nazariy qiymatdan kichik?</summary><p>Yangilash (refresh), qator ochish/yopish, buyruqlar uzatish, kontroller va kesh xarajatlari — odatda samaradorlik 80–95%.</p></details>
+    <details class="qa"><summary>DDR4 va DDR5 ning asosiy farqlarini ayting.</summary><p>DDR5: yuqori MT/s, modulda ikki 32 bitli kichik kanal, 1,1 V, modulda PMIC, on-die ECC; CL raqami katta, lekin ns da kechikish o‘xshash.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«DDR4 va DDR5 operativ xotira texnologiyalarini taqqoslash»</b> (4 soat). O‘z kompyuteringizda o‘lchovni bajaring, variantingizdagi DDR4 va DDR5 to‘plamlarini taqqoslang va hisobot topshiring.</p>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="2">Xotira pasporti: Task Manager va CPU-Z (Memory, SPD) ekran rasmlari, tur, hajm, MT/s, kanallar, taymlar, XMP holati</li>
+    <li data-pts="3">AIDA64 Cache &amp; Memory Benchmark: 3 o‘lchov jadvali va o‘rtacha qiymatlar</li>
+    <li data-pts="2">Nazariy qiymat, samaradorlik va CAS hisob-kitoblari</li>
+    <li data-pts="2">Yuklama ostidagi kuzatuv: In use, Committed, Compressed o‘zgarishi</li>
+    <li data-pts="3">Variantdagi DDR4 va DDR5 to‘plamlarini taqqoslash jadvali (MT/s, CL, ns, GB/s, kuchlanish, narx)</li>
+    <li data-pts="2">Xulosa va tavsiya: konfiguratsiyani yaxshilash (kanallar, XMP, hajm) bo‘yicha</li>
+  </ul>
+  <div class="w-variant" data-title="Individual topshiriq (taqqoslanadigan to‘plamlar)"><script type="application/json">
+  ["DDR4-3200 CL16 2×8 GB va DDR5-4800 CL40 2×8 GB","DDR4-3600 CL18 2×16 GB va DDR5-6000 CL30 2×16 GB","DDR4-2666 CL19 1×16 GB va DDR5-5600 CL36 1×16 GB","DDR4-3200 CL22 2×16 GB (JEDEC) va DDR5-5200 CL40 2×16 GB","DDR4-4000 CL19 2×8 GB va DDR5-6400 CL32 2×16 GB","DDR4-3000 CL15 2×8 GB va DDR5-6000 CL36 2×16 GB","SO-DIMM DDR4-3200 CL22 2×8 GB va SO-DIMM DDR5-4800 CL40 2×8 GB","DDR4-3600 CL16 2×16 GB va DDR5-7200 CL34 2×16 GB","DDR4-2400 CL17 2×8 GB va DDR5-4800 CL40 2×16 GB","DDR4-3200 CL16 4×16 GB va DDR5-5600 CL36 2×32 GB","LPDDR4X-4266 (noutbuk) va LPDDR5-6400 (noutbuk)","DDR4-3200 CL16 2×32 GB va DDR5-6000 CL30 2×32 GB"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Hisobot shakli bandlari</td><td>14</td></tr>
+    <tr><td>Mustaqil topshiriqlar (avtomatik tekshiruv)</td><td>4</td></tr>
+    <tr><td>Boss level</td><td>2</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Pasport</b>Task Manager (Speed, Slots used) + CPU-Z (Channel #, taymlar, SPD).</div>
+    <div><b>MT/s = MHz × 2</b>CPU-Z dagi chastotani ikkiga ko‘paytiring.</div>
+    <div><b>AIDA64</b>Read, Write, Copy, Latency — Memory qatori RAM ga, L1–L3 protsessorga tegishli.</div>
+    <div><b>Nazariy qiymat</b>MT/s × 8 × kanallar; samaradorlik odatda 80–95%.</div>
+    <div><b>Ikki kanal</b>O‘tkazish qobiliyati ≈ 2 baravar — modullarni to‘g‘ri slotlarga qo‘ying.</div>
+    <div><b>XMP/EXPO</b>Yoqilmasa, xotira o‘z tezligida ishlamaydi.</div>
+    <div><b>DDR5</b>O‘tkazish qobiliyati katta, ns dagi kechikish DDR4 ga yaqin.</div>
+    <div><b>Multimedia</b>Hajm (kadr keshi) va o‘tkazish qobiliyati montaj tezligini belgilaydi.</div>
+  </div>
+</section>

@@ -1,0 +1,545 @@
+<!--meta
+{
+  "lead": "10 daqiqalik to‘y videosini HandBrake protsessorda (x264) 2 daqiqadan ko‘proq, videokartadagi NVENC esa bir daqiqadan kamroq vaqtda kodlaydi. Fayl hajmi va sifati qanday o‘zgaradi? Strimda nega x264 o‘yinni «qotiradi»? Bugun HandBrake va OBS ning o‘quv nusxalarida dasturiy va apparat kodlovchilarni sinaymiz, natijalarni bitreyt, vaqt, VMAF va energiya bo‘yicha tahlil qilamiz, keyin xuddi shu tajribani o‘z kompyuteringizda takrorlaysiz.",
+  "goals": [
+    "bitreyt, fayl hajmi, bpp, kodlash tezligi va «× real vaqt» ni hisoblay olasiz",
+    "HandBrake da kodlovchi (x264, x265, NVENC, QSV, VCN/AMF), preset va sifat rejimini (RF yoki o‘rtacha bitreyt) tanlay olasiz",
+    "dasturiy va apparat kodlash natijalarini tezlik, hajm, sifat (VMAF) va energiya bo‘yicha taqqoslay olasiz",
+    "OBS da striming uchun kodlovchi, bitreyt va presetni tanlab, «encoding lag» va tarmoq sababli tushgan kadrlarni tahlil qila olasiz",
+    "FFmpeg buyruqlari bilan apparat kodlovchilarni ishga tushirib, hisobot tayyorlay olasiz"
+  ],
+  "z": "Tezlik, hajm, sifat — uchtasini o‘lcha",
+  "pyto": "Bu amaliyotda <b>ikkita o‘quv stendi</b> bor: HandBrake va OBS. Har bir kodlashdan keyin natija jadvalga tushadi — kamida 4 xil kodlovchini sinab, keyin Python topshiriqlarida aynan shu raqamlarni tahlil qilasiz :ik-video:"
+}
+-->
+<div class="hook"><b class="q">Qaysi biri yaxshi: tez, kichik yoki chiroyli?</b><p>Video kodlashning «oltin uchburchagi»: <b>tezlik</b>, <b>fayl hajmi</b> va <b>sifat</b>. Bittasini yaxshilasangiz, boshqasi yomonlashadi: x264 ning <code>veryslow</code> preseti kichik va sifatli fayl beradi, lekin soatlab ishlaydi; NVENC bir necha barobar tez, lekin bir xil sifat uchun biroz ko‘proq bit sarflaydi. Muhandisning vazifasi — vazifaga mos <b>murosani</b> topish. Bugun buni raqamlar bilan qilamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Bitreyt (bitrate)","d":"Sekundiga video uchun ajratilgan bitlar: kbit/s yoki Mbit/s. Fayl hajmi = bitreyt × davomiylik / 8."},
+   {"t":"RF / CRF / CQ","d":"«Doimiy sifat» rejimi: kodlovchi bitreytni o‘zi tanlaydi. x264 da CRF 0–51 (kichik — sifatli), NVENC da CQ. +6 birlik — hajm taxminan ikki barobar kichik."},
+   {"t":"CBR / VBR / CQP","d":"CBR — doimiy bitreyt (striming), VBR — o‘zgaruvchan (fayl), CQP — doimiy kvantlash parametri (apparat kodlovchilarda tez-tez)."},
+   {"t":"Preset","d":"Kodlovchining tezlik/samaradorlik balansi: x264 da ultrafast … veryslow, NVENC da P1 (eng tez) … P7 (eng sifatli)."},
+   {"t":"Kalit kadr intervali (GOP)","d":"I-kadrlar orasidagi masofa. Strimda odatda 2 soniya — platformalar shuni talab qiladi."},
+   {"t":"VMAF","d":"Netflix ishlab chiqqan obyektiv sifat ko‘rsatkichi (0–100), inson bahosiga yaqin. ≈ 93+ — farqni sezish qiyin, 80 dan past — artefaktlar sezilarli."},
+   {"t":"Kodlash tezligi","d":"Sekundiga kodlangan kadrlar (fps). 30 kadr/s videoni 300 fps da kodlash — 10× real vaqt."},
+   {"t":"Encoding lag (OBS)","d":"Kodlovchi kadrni o‘z vaqtida siqishga ulgurmasa, OBS kadrni tashlab yuboradi: «Skipped frames due to encoding lag»."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">18.1-jadval. Kerakli formulalar</div>
+  <table><thead><tr><th>Kattalik</th><th>Formula</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Fayl hajmi</td><td>(video + audio, kbit/s) × t (s) / 8 / 1000 = MB</td><td>(6000 + 160) × 600 / 8000 = 462 MB</td></tr>
+    <tr><td>Kerakli bitreyt</td><td>hajm (MB) × 8000 / t − audio</td><td>200 MB, 300 s: 200 × 8000 / 300 − 128 = 5205 kbit/s</td></tr>
+    <tr><td>Bit / piksel (bpp)</td><td>bitreyt / (eni × bo‘yi × fps)</td><td>6000 kbit/s, 1080p30: 0,096</td></tr>
+    <tr><td>Kodlash vaqti</td><td>kadrlar soni / kodlash fps</td><td>18 000 kadr / 135 fps = 133 s</td></tr>
+    <tr><td>Real vaqtga nisbat</td><td>kodlash fps / video fps</td><td>135 / 30 = 4,5×</td></tr>
+    <tr><td>Energiya</td><td>quvvat × vaqt</td><td>150 W × 133 s ≈ 5,5 W·soat</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">18.2-jadval. FFmpeg dagi kodlovchilar nomlari</div>
+  <table><thead><tr><th>Kodek</th><th>Dasturiy (CPU)</th><th>NVIDIA</th><th>Intel</th><th>AMD</th><th>Apple</th></tr></thead><tbody>
+    <tr><td>H.264</td><td><code>libx264</code></td><td><code>h264_nvenc</code></td><td><code>h264_qsv</code></td><td><code>h264_amf</code></td><td><code>h264_videotoolbox</code></td></tr>
+    <tr><td>H.265/HEVC</td><td><code>libx265</code></td><td><code>hevc_nvenc</code></td><td><code>hevc_qsv</code></td><td><code>hevc_amf</code></td><td><code>hevc_videotoolbox</code></td></tr>
+    <tr><td>AV1</td><td><code>libsvtav1</code>, <code>libaom-av1</code></td><td><code>av1_nvenc</code> (RTX 40+)</td><td><code>av1_qsv</code> (Arc, Core Ultra)</td><td><code>av1_amf</code> (RX 7000+)</td><td>—</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"CRF 22 dan CRF 28 ga o‘tilsa, fayl hajmi taxminan ikki barobar kamayadi.","a":true,"e":"Taxminiy qoida: +6 CRF ≈ hajm yarmi (sifat ham pasayadi)."},
+   {"s":"Bitreyt 8000 kbit/s bo‘lsa, 1 daqiqa video taxminan 60 MB bo‘ladi.","a":true,"e":"8000 × 60 / 8000 = 60 MB."},
+   {"s":"Strim uchun eng mos rejim — CRF.","a":false,"e":"Strimda tarmoq barqaror bo‘lishi uchun CBR ishlatiladi."},
+   {"s":"x264 ning veryslow preseti ultrafast ga qaraganda bir xil CRF da odatda kichikroq fayl beradi.","a":true,"e":"Sekin preset ko‘proq qidiradi va siqish samaradorligi yuqori."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Apparat kodlashni sinash" data-sub="18-amaliy">
+  <h2>Video kodlashda apparat tezlashtirishni sinash</h2>
+  <p class="lead-p">Manba fayl: <b>toy_videosi.mp4</b> — telefonda yozilgan 1920 × 1080, 30 kadr/s, 10:00 daqiqa (18 000 kadr), H.264 ≈ 20 Mbit/s. Maqsad: YouTube’ga yuklash va arxivlash uchun eng yaxshi sozlamani topish. Stendlardagi raqamlar haqiqiy tizim tartibidagi taxminiy model (8 yadroli CPU + o‘rta sinf GPU + Intel iGPU); sizning kompyuteringizda boshqacha bo‘ladi — shuning uchun uyda o‘zingiz o‘lchaysiz.</p>
+
+  <h3>Namunaviy topshiriq 1. HandBrake: kodlovchilarni taqqoslash</h3>
+  <ol class="steps">
+    <li><div class="st-title">Manba va preset</div><p>HandBrake’da <b>Open Source</b> → faylni tanlash → <b>Preset: Fast 1080p30</b>. Bu preset H.264 (x264), RF 22 dan boshlaydi.</p></li>
+    <li><div class="st-title">Video yorlig‘i</div><p><b>Video Encoder</b> ro‘yxatidan kodlovchini, <b>Encoder Preset</b> slayderidan tezlikni, <b>Quality</b> bo‘limida «Constant Quality» (RF) yoki «Avg Bitrate» ni tanlang. Framerate: «Same as source».</p></li>
+    <li><div class="st-title">Start Encode</div><p>Pastdagi holat qatorida foiz, joriy va o‘rtacha fps, qolgan vaqt (ETA) ko‘rinadi. Tugagach natija jadvalga tushadi.</p></li>
+    <li><div class="st-title">Taqqoslang</div><p>Kamida 4 ta kodlovchi: x264 (medium), x265, NVEnc H.264 va yana biri. RF ni bir xil qoldiring, keyin «Avg Bitrate» bilan ham sinang.</p></li>
+  </ol>
+  <div class="card" id="a18-hb">
+    <style>
+      #a18-hb .a18-win{border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:var(--surface)}
+      #a18-hb .a18-tb{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+      #a18-hb .a18-tb span{padding:4px 10px;border-radius:7px;font-size:.85rem;color:var(--text-2)}
+      #a18-hb .a18-tb span.on{background:rgba(var(--accent-rgb),.2);color:var(--text)}
+      #a18-hb .a18-src{padding:8px 12px;font-family:var(--f-mono);font-size:.85rem;color:var(--text-2);border-bottom:1px solid var(--line)}
+      #a18-hb .a18-body{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:12px}
+      #a18-hb label{display:block;font-size:.85rem;color:var(--text-2);margin-top:6px}
+      #a18-hb select{width:100%;padding:6px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--line-2);font:600 .92rem var(--f-body)}
+      #a18-hb input[type=range]{width:100%;accent-color:var(--accent)}
+      #a18-hb input[type=number]{width:110px;padding:5px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--line-2)}
+      #a18-hb .a18-rd label{display:flex;gap:6px;align-items:center;color:var(--text);font-size:.92rem}
+      #a18-hb .a18-st{padding:8px 12px;border-top:1px solid var(--line);font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2)}
+      #a18-hb .a18-pg{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+      #a18-hb .a18-pg i{display:block;height:100%;width:0;background:var(--accent)}
+      #a18-hb pre{margin:8px 0 0;white-space:pre-wrap;word-break:break-all}
+      #a18-hb table{width:100%;font-size:.84rem}
+      @media (max-width:700px){#a18-hb .a18-body{grid-template-columns:1fr}}
+    </style>
+    <h4 style="margin-top:0">:ik-sozlama: HandBrake — o‘quv nusxa</h4>
+    <div class="a18-win">
+      <div class="a18-tb"><span>Summary</span><span>Dimensions</span><span>Filters</span><span class="on">Video</span><span>Audio</span><span>Subtitles</span><span>Chapters</span></div>
+      <div class="a18-src">Source: toy_videosi.mp4 · 1920x1080 · 30 FPS · 00:10:00 · Preset: Fast 1080p30 · Audio: AAC 160 kbps</div>
+      <div class="a18-body">
+        <div>
+          <label>Video Encoder</label>
+          <select class="a18-enc">
+            <option value="x264">H.264 (x264)</option><option value="x265">H.265 (x265)</option><option value="svt">AV1 (SVT)</option>
+            <option value="nv264">H.264 (NVEnc)</option><option value="nv265">H.265 (NVEnc)</option><option value="nvav1">AV1 (NVEnc)</option>
+            <option value="qsv264">H.264 (Intel QSV)</option><option value="qsv265">H.265 (Intel QSV)</option>
+            <option value="amf264">H.264 (AMD VCN)</option><option value="amf265">H.265 (AMD VCN)</option>
+          </select>
+          <label>Framerate (FPS)</label><select disabled><option>Same as source</option></select>
+          <label>Encoder Preset: <b class="a18-pv"></b></label><input class="a18-pre" type="range" min="0" max="8" value="5">
+        </div>
+        <div>
+          <div class="a18-rd"><label><input type="radio" name="a18q" value="rf" checked> Constant Quality</label></div>
+          <label>RF: <b class="a18-rfv">22</b> (kichik — sifatli, katta fayl)</label><input class="a18-rf" type="range" min="14" max="36" value="22">
+          <div class="a18-rd" style="margin-top:8px"><label><input type="radio" name="a18q" value="br"> Avg Bitrate (kbps): <input class="a18-br" type="number" min="500" max="50000" step="100" value="6000"></label></div>
+        </div>
+      </div>
+      <div class="a18-st"><span class="a18-stt">Ready</span><div class="a18-pg"><i></i></div></div>
+    </div>
+    <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn sm primary a18-go" type="button">▶ Start Encode</button><button class="btn sm a18-clr" type="button">Jadvalni tozalash</button></div>
+    <label style="font-size:.85rem;color:var(--text-2);display:block;margin-top:8px">FFmpeg ekvivalenti (o‘z kompyuteringizda sinash uchun):</label>
+    <pre class="code a18-ff"></pre>
+    <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Kodlovchi</th><th>Preset</th><th>Sifat</th><th>Vaqt</th><th>O‘rt. fps</th><th>Hajm, MB</th><th>Bitreyt</th><th>VMAF</th><th>CPU / GPU enc</th><th>Energiya</th></tr></thead><tbody class="a18-res"></tbody></table></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a18-hb'); if(!w) return;
+    var P9=['ultrafast','superfast','veryfast','faster','fast','medium','slow','slower','veryslow'], E9=[1.30,1.20,1.10,1.05,1.02,1.0,0.95,0.93,0.91];
+    var PS=['12','10','8','6','4'], ES=[1.15,1.07,1.0,0.94,0.90];
+    var PN=['P1','P2','P3','P4','P5','P6','P7'], EN=[1.12,1.09,1.05,1.02,1.0,0.98,0.97];
+    var P3=['speed','balanced','quality'], E3=[1.08,1.0,0.95];
+    var EN_={
+      x264:{n:'H.264 (x264)',p:P9,e:E9,d:5,f:[620,450,320,230,180,135,80,38,16],eff:1.0,hw:0,W:150,ff:'libx264'},
+      x265:{n:'H.265 (x265)',p:P9,e:E9,d:5,f:[210,150,95,70,55,36,16,7,3],eff:0.68,hw:0,W:155,ff:'libx265'},
+      svt:{n:'AV1 (SVT)',p:PS,e:ES,d:2,f:[210,110,55,18,5],eff:0.58,hw:0,W:155,ff:'libsvtav1'},
+      nv264:{n:'H.264 (NVEnc)',p:PN,e:EN,d:3,f:[950,880,760,620,480,330,240],eff:1.12,hw:1,W:75,ff:'h264_nvenc'},
+      nv265:{n:'H.265 (NVEnc)',p:PN,e:EN,d:3,f:[880,800,690,560,420,290,200],eff:0.76,hw:1,W:75,ff:'hevc_nvenc'},
+      nvav1:{n:'AV1 (NVEnc)',p:PN,e:EN,d:3,f:[820,740,640,510,380,260,180],eff:0.64,hw:1,W:75,ff:'av1_nvenc'},
+      qsv264:{n:'H.264 (Intel QSV)',p:P3,e:E3,d:1,f:[620,480,330],eff:1.15,hw:1,W:55,ff:'h264_qsv'},
+      qsv265:{n:'H.265 (Intel QSV)',p:P3,e:E3,d:1,f:[520,400,270],eff:0.80,hw:1,W:55,ff:'hevc_qsv'},
+      amf264:{n:'H.264 (AMD VCN)',p:P3,e:E3,d:1,f:[560,430,300],eff:1.25,hw:1,W:80,ff:'h264_amf'},
+      amf265:{n:'H.265 (AMD VCN)',p:P3,e:E3,d:1,f:[500,380,260],eff:0.85,hw:1,W:80,ff:'hevc_amf'}
+    };
+    var B0=6000, FR=18000, DUR=600, AUD=160, rows=[], busy=false, used={};
+    var se=w.querySelector('.a18-enc'), sp=w.querySelector('.a18-pre'), rf=w.querySelector('.a18-rf'), br=w.querySelector('.a18-br');
+    function E(){ return EN_[se.value]; }
+    function mode(){ return w.querySelector('input[name=a18q]:checked').value; }
+    function setEnc(){ var e=E(); sp.max=e.p.length-1; sp.value=e.d; ui(); }
+    function hms(s){ s=Math.round(s); var h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h<10?'0':'')+h+'h'+(m<10?'0':'')+m+'m'+(x<10?'0':'')+x+'s'; }
+    function calc(){
+      var e=E(), i=+sp.value, pe=e.e[i], fps=e.f[i], kb, RF;
+      if(mode()==='rf'){ RF=+rf.value; kb=B0*Math.pow(2,(22-RF)/6)*e.eff*pe; }
+      else { kb=+br.value; RF=22-6*Math.log(kb/(B0*e.eff*pe))/Math.LN2; }
+      var vm=101-2.0*(RF-18)-(e.hw?1.5:0)+(i>=e.d?0.5:0)-(i===0?1:0);
+      vm=Math.max(20,Math.min(99.5,vm));
+      var t=FR/fps, mb=(kb+AUD)*DUR/8000;
+      return {e:e,i:i,fps:fps,kb:kb,RF:RF,vm:vm,t:t,mb:mb,wh:e.W*t/3600};
+    }
+    function ff(){
+      var e=E(), p=e.p[+sp.value], q=mode()==='rf', v=+rf.value, b=+br.value, c='ffmpeg -i toy_videosi.mp4 ';
+      if(e.ff==='libx264'||e.ff==='libx265') c+='-c:v '+e.ff+' -preset '+p+(q?' -crf '+v:' -b:v '+b+'k');
+      else if(e.ff==='libsvtav1') c+='-c:v libsvtav1 -preset '+p+(q?' -crf '+v:' -b:v '+b+'k');
+      else if(e.ff.indexOf('nvenc')>0) c+='-c:v '+e.ff+' -preset '+p.toLowerCase()+(q?' -rc vbr -cq '+v+' -b:v 0':' -rc vbr -b:v '+b+'k');
+      else if(e.ff.indexOf('qsv')>0) c+='-c:v '+e.ff+' -preset '+({speed:'veryfast',balanced:'medium',quality:'veryslow'})[p]+(q?' -global_quality '+v:' -b:v '+b+'k');
+      else c+='-c:v '+e.ff+' -quality '+p+(q?' -rc cqp -qp_i '+v+' -qp_p '+v:' -rc vbr_peak -b:v '+b+'k');
+      return c+' -c:a aac -b:a 160k natija.mp4';
+    }
+    function ui(){ w.querySelector('.a18-pv').textContent=E().p[+sp.value]; w.querySelector('.a18-rfv').textContent=rf.value; w.querySelector('.a18-ff').textContent=ff(); }
+    function tbl(){
+      w.querySelector('.a18-res').innerHTML=rows.map(function(r){ return '<tr><td>'+r.n+'</td><td>'+r.p+'</td><td>'+r.q+'</td><td>'+hms(r.t)+'</td><td>'+r.fps.toFixed(0)+'</td><td>'+r.mb.toFixed(0)+'</td><td>'+(r.kb/1000).toFixed(2)+' Mbit/s</td><td>'+r.vm.toFixed(1)+'</td><td>'+r.cpu+'</td><td>'+r.wh.toFixed(1)+' W·soat</td></tr>'; }).join('');
+    }
+    se.addEventListener('change',setEnc); sp.addEventListener('input',ui); rf.addEventListener('input',ui); br.addEventListener('input',ui);
+    w.querySelectorAll('input[name=a18q]').forEach(function(r){ r.addEventListener('change',ui); });
+    w.querySelector('.a18-go').addEventListener('click',function(){
+      if(busy) return; busy=true; var r=calc(), st=w.querySelector('.a18-stt'), pg=w.querySelector('.a18-pg i'), k=0, N=40;
+      var iv=setInterval(function(){
+        k++; var pc=k/N*100, cur=r.fps*(0.96+Math.random()*0.08), left=r.t*(1-k/N);
+        st.textContent='Encoding: task 1 of 1, '+pc.toFixed(2)+' % ('+cur.toFixed(2)+' fps, avg '+r.fps.toFixed(2)+' fps, ETA '+hms(left)+')';
+        pg.style.width=pc+'%';
+        if(k>=N){ clearInterval(iv); busy=false;
+          st.textContent='Queue Finished · '+hms(r.t)+' · '+r.mb.toFixed(0)+' MB';
+          rows.push({n:r.e.n,p:r.e.p[r.i],q:mode()==='rf'?'RF '+rf.value:br.value+' kbps',t:r.t,fps:r.fps,mb:r.mb,kb:r.kb,vm:r.vm,cpu:r.e.hw?'≈ 12% / ≈ 70%':'≈ 98% / 0%',wh:r.wh});
+          if(rows.length>8) rows.shift(); tbl();
+          used[se.value]=1; if(Object.keys(used).length>=4 && window.KG && window.KG.setScore) window.KG.setScore('a18-hb',1,1,'HandBrake stendi');
+        }
+      },70);
+    });
+    w.querySelector('.a18-clr').addEventListener('click',function(){ rows=[]; tbl(); });
+    setEnc();
+  })();
+  </script>
+
+  <div class="w-trials" data-title="HandBrake stendida bashorat"><script type="application/json">
+  [{"t":"x264 va NVEnc, bir xil RF","task":"<p>RF 22 da avval «H.264 (x264)» medium, so‘ng «H.264 (NVEnc)» P4 ni kodlang.</p>","predict":{"q":"NVEnc natijasi qanday bo‘ladi?","o":["Bir necha barobar tez, fayl biroz kattaroq","Sekinroq, lekin kichikroq","Bir xil tezlik va hajm","Sifat 2 barobar yomon"],"a":0},"result":"x264: ≈ 2 daq 13 s, ≈ 462 MB; NVEnc: ≈ 29 s, ≈ 500+ MB","why":"Apparat blok qidiruvni soddalashtiradi: bir xil sifat darajasi uchun biroz ko‘proq bit kerak, ammo tezlik va energiya bo‘yicha katta yutuq.","more":"Energiya ustunini solishtiring: W·soat qanchaga kamaydi?"},
+   {"t":"Kodekni almashtirish","task":"<p>«H.265 (NVEnc)» va «AV1 (NVEnc)» ni RF 22 da sinang.</p>","predict":{"q":"Fayl hajmi H.264 (NVEnc) ga nisbatan qanday o‘zgaradi?","o":["Sezilarli kamayadi (≈ 30–45%)","Oshadi","O‘zgarmaydi","10 barobar kamayadi"],"a":0},"result":"HEVC ≈ 32%, AV1 ≈ 43% kichikroq (modelda)","why":"Yangi kodeklar bir xil sifatni kamroq bit bilan beradi. Apparat blok tufayli tezlik deyarli saqlanadi — faqat kodek qo‘llab-quvvatlanishi kerak (AV1 kodlash RTX 40+ da).","more":"Lekin eski telefon yoki televizor AV1 ni o‘ynatolmasligi mumkin — moslikni ham hisobga oling."},
+   {"t":"x265 veryslow","task":"<p>«H.265 (x265)», preset «veryslow».</p>","predict":{"q":"Qancha vaqt ketadi?","o":["Bir necha soat (≈ 1 soat 40 daq)","1 daqiqa","10 daqiqa","Darhol"],"a":0},"result":"≈ 3 fps → 18 000 kadr ≈ 6000 s","why":"Eng sekin presetlar arxiv sifati uchun; kundalik ishda samaradorlikning oxirgi bir necha foizi soatlab vaqtga arzimaydi.","more":"Aynan shuning uchun YouTube uchun tez yuklash kerak bo‘lsa, apparat kodlash tanlanadi."},
+   {"t":"Avg Bitrate rejimi","task":"<p>«Avg Bitrate» ni tanlab, 3000 kbps bilan x264 va NVEnc H.264 ni kodlang.</p>","predict":{"q":"Hajm va VMAF qanday bo‘ladi?","o":["Hajm bir xil, VMAF da x264 biroz yuqori","Hajm har xil, VMAF bir xil","Ikkalasi bir xil","NVEnc hajmi 2 barobar"],"a":0},"result":"Ikkalasi ≈ 237 MB; VMAF farqi bir necha ball","why":"Bitreyt belgilansa, hajm bir xil bo‘ladi — endi farq sifatda ko‘rinadi. Bir xil bitga samaraliroq kodlovchi yuqori VMAF beradi.","more":"Bu — kodlovchilarni adolatli taqqoslashning ikkinchi usuli."}]
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. OBS Studio: striming uchun kodlovchi</h3>
+  <p>OBS’da sozlamalar: <b>Settings → Output</b> (Output Mode: Advanced) → <b>Streaming</b>: Encoder, Rate Control (CBR), Bitrate, Keyframe Interval (2 s), Preset; <b>Settings → Video</b>: Output (Scaled) Resolution va FPS. Strim paytida <b>View → Stats</b> oynasi uch xil muammoni alohida ko‘rsatadi: <i>Frames missed due to rendering lag</i> (GPU sahnani chizishga ulgurmadi), <i>Skipped frames due to encoding lag</i> (kodlovchi ulgurmadi), <i>Dropped frames (Network)</i> (internet yetmadi). O‘yin bir vaqtda CPU ni band qilib turibdi — kodlovchini tanlang.</p>
+  <div class="card" id="a18-obs">
+    <style>
+      #a18-obs .a18-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      #a18-obs label{display:block;font-size:.85rem;color:var(--text-2);margin-top:6px}
+      #a18-obs select{width:100%;padding:6px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--line-2);font:600 .92rem var(--f-body)}
+      #a18-obs input[type=range]{width:100%;accent-color:var(--accent)}
+      #a18-obs .a18-stats{margin-top:12px;background:var(--code-bg);color:#E6F6FF;border-radius:10px;padding:10px 14px;font-family:var(--f-mono);font-size:.88rem;line-height:1.7}
+      #a18-obs .a18-stats .bad{color:#FB7185}#a18-obs .a18-stats .ok{color:#34D399}#a18-obs .a18-stats .wr{color:#FBBF24}
+      @media (max-width:640px){#a18-obs .a18-g{grid-template-columns:1fr}}
+    </style>
+    <h4 style="margin-top:0">:ik-karnay: OBS Studio — Settings → Output (o‘quv nusxa)</h4>
+    <div class="a18-g">
+      <div>
+        <label>Encoder</label><select class="o-enc"><option value="x264">x264</option><option value="nv">NVIDIA NVENC H.264</option><option value="qsv">QuickSync H.264</option><option value="amd">AMD HW H.264 (AVC)</option></select>
+        <label>Rate Control</label><select disabled><option>CBR</option></select>
+        <label>Bitrate: <b class="o-bv">6000</b> Kbps</label><input class="o-br" type="range" min="2500" max="12000" step="500" value="6000">
+        <label>Keyframe Interval</label><select disabled><option>2 s</option></select>
+        <label>Preset</label><select class="o-pre"></select>
+      </div>
+      <div>
+        <label>Output Resolution / FPS (Settings → Video)</label><select class="o-res"><option value="0.22">1280×720, 30 FPS</option><option value="0.44">1280×720, 60 FPS</option><option value="0.5">1920×1080, 30 FPS</option><option value="1" selected>1920×1080, 60 FPS</option></select>
+        <label>O‘yinning CPU yuklamasi: <b class="o-gv">55</b>%</label><input class="o-game" type="range" min="20" max="90" step="5" value="55">
+        <label>Internet yuklash (upload) tezligi: <b class="o-uv">10</b> Mbit/s</label><input class="o-up" type="range" min="3" max="50" step="1" value="10">
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary o-go" type="button">▶ Start Streaming (60 s sinov)</button></div>
+    <div class="a18-stats">Stats oynasi: strimni boshlang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a18-obs'); if(!w) return;
+    var PX=['ultrafast','superfast','veryfast','faster','fast','medium'], CX=[25,35,48,62,78,105], PH=['P1: Fastest','P2: Faster','P3: Fast','P4: Medium','P5: Slow','P6: Slower','P7: Slowest'], done=false;
+    var enc=w.querySelector('.o-enc'), pre=w.querySelector('.o-pre');
+    function fill(){ var l=enc.value==='x264'?PX:PH; pre.innerHTML=l.map(function(p,i){ return '<option value="'+i+'">'+p+'</option>'; }).join(''); pre.value=enc.value==='x264'?2:4; }
+    enc.addEventListener('change',fill); fill();
+    [['.o-br','.o-bv'],['.o-game','.o-gv'],['.o-up','.o-uv']].forEach(function(p){ var s=w.querySelector(p[0]); s.addEventListener('input',function(){ w.querySelector(p[1]).textContent=s.value; }); });
+    w.querySelector('.o-go').addEventListener('click',function(){
+      var e=enc.value, pi=+pre.value, sc=+w.querySelector('.o-res').value, fps=(sc===0.22||sc===0.5)?30:60, game=+w.querySelector('.o-game').value, kb=+w.querySelector('.o-br').value, up=+w.querySelector('.o-up').value;
+      var req, gfps, skip=0, tot=fps*60;
+      if(e==='x264'){ req=CX[pi]*sc; var av=100-game; if(req>av) skip=(req-av)/req; gfps=144*Math.max(0.2,Math.min(1,(100-req)/game)); }
+      else { req=4+pi*0.5; var hwl=[0.035,0.02,0.05][['nv','qsv','amd'].indexOf(e)]; gfps=144*(1-hwl); skip=(e!=='x264'&&pi>=6&&sc===1&&e!=='nv')?0.03:0; }
+      var total=kb+160, drop=0, note='';
+      if(total>up*1000){ drop=(total-up*1000)/total; }
+      else if(total>up*800){ drop=0.01; note=' (bitreyt yuklash tezligining 80% idan oshdi — chegarada)'; }
+      var sk=Math.round(tot*skip), dr=Math.round(tot*drop);
+      var h='CPU Usage: '+Math.min(100,game+req).toFixed(0)+'%<br>';
+      h+='Frames missed due to rendering lag: <span class="ok">0 / '+tot+' (0.0%)</span><br>';
+      h+='Skipped frames due to encoding lag: <span class="'+(sk?'bad':'ok')+'">'+sk+' / '+tot+' ('+(skip*100).toFixed(1)+'%)</span><br>';
+      h+='Dropped frames (Network): <span class="'+(dr?(drop>0.02?'bad':'wr'):'ok')+'">'+dr+' / '+tot+' ('+(drop*100).toFixed(1)+'%)</span>'+note+'<br>';
+      h+='O‘yin FPS (taxminiy): '+gfps.toFixed(0)+'<br>';
+      var good=!sk&&!dr&&kb>=4500&&sc===1;
+      h+=good?'<span class="ok">:ik-ok: Barqaror 1080p60 strim, sifatli bitreyt.</span>':(sk?'<span class="bad">:ik-ogoh: Kodlovchi ulgurmayapti: presetni tezlating yoki apparat kodlovchiga o‘ting.</span>':(dr?'<span class="bad">:ik-ogoh: Internet yetmayapti: bitreytni kamaytiring.</span>':'<span class="wr">Barqaror, lekin 1080p60 uchun sifat/bitreytni oshirish mumkin.</span>'));
+      w.querySelector('.a18-stats').innerHTML=h;
+      if(good&&!done&&window.KG&&window.KG.setScore){ done=true; window.KG.setScore('a18-obs',1,1,'OBS strim sozlamasi'); }
+    });
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Strim bo‘yicha amaliy qoida</span><p>Bitreyt yuklash tezligining <b>75–80%</b> idan oshmasin. Twitch 1080p60 uchun odatda 6000 kbit/s atrofidagi bitreytni tavsiya qiladi; YouTube yuqoriroq bitreytni qabul qiladi. Bir kompyuterda o‘ynab strim qilsangiz — apparat kodlovchi (NVENC/AMF/QSV) CPU ni o‘yinga qoldiradi.</p></div>
+
+  <h3>Namunaviy topshiriq 3. O‘z kompyuteringizda bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Apparat kodlovchilaringizni aniqlang</div><p>Vazifalar menejeri → Unumdorlik → GPU (model nomi); HandBrake → Tools → Preferences → Video bo‘limida apparat kodlovchilarni yoqish belgilarini tekshiring (versiyaga qarab nomi farq qilishi mumkin). Video Encoder ro‘yxatida NVEnc/QSV/VCN paydo bo‘lishi kerak.</p></li>
+    <li><div class="st-title">Manba</div><p>Telefon bilan 1–2 daqiqalik 1080p video yozing (harakatli sahna: ko‘cha, futbol). Fayl xususiyatlarini MediaInfo yoki <code>ffprobe</code> bilan yozing.</p></li>
+    <li><div class="st-title">Kodlash seriyasi</div><p>«Fast 1080p30» presetida faqat <b>Video Encoder</b> ni o‘zgartirib kamida 3 marta kodlang (x264, x265 va bitta apparat kodlovchi). Har safar Activity Log’dan vaqt va o‘rtacha fps ni, fayl xususiyatlaridan hajmni yozing.</p></li>
+    <li><div class="st-title">Yuklamani kuzating</div><p>Kodlash paytida Vazifalar menejerida CPU foizi va GPU ning <b>Video Encode</b> grafigini skrinshot qiling. Apparat kodlashda CPU deyarli bo‘sh bo‘lishiga e’tibor bering.</p></li>
+    <li><div class="st-title">Sifat</div><p>Fayllarni yonma-yon ko‘ring (harakatli joylarda «kvadratchalar» bormi). Qo‘shimcha: agar FFmpeg <code>libvmaf</code> bilan yig‘ilgan bo‘lsa, <code>ffmpeg -i natija.mp4 -i manba.mp4 -lavfi libvmaf -f null -</code> buyrug‘i VMAF ni chiqaradi (birinchi — tekshiriladigan, ikkinchi — asl fayl).</p></li>
+    <li><div class="st-title">FFmpeg bilan takrorlash</div><p>Stenddagi «FFmpeg ekvivalenti» buyruqlarini terminalda ishga tushiring. Natijadagi <code>speed=</code> qiymati — «× real vaqt».</p></li>
+  </ol>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>cmd.exe — ffmpeg</span></div><pre>&gt; ffmpeg -hide_banner -encoders | findstr /i "nvenc qsv amf"
+ V....D av1_nvenc            NVIDIA NVENC av1 encoder (codec av1)
+ V....D h264_nvenc           NVIDIA NVENC H.264 encoder (codec h264)
+ V....D hevc_nvenc           NVIDIA NVENC hevc encoder (codec hevc)
+ V..... h264_qsv             H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 (Intel Quick Sync Video acceleration) (codec h264)
+ ...
+&gt; ffmpeg -i toy.mp4 -c:v h264_nvenc -preset p4 -rc vbr -cq 22 -b:v 0 -c:a aac -b:a 160k nv.mp4
+frame=18000 fps=612 q=22.0 Lsize=  512345kB time=00:10:00.00 bitrate=6995.2kbits/s speed=20.4x</pre></div>
+  <p style="font-size:.9rem;color:var(--text-2)">Yuqoridagi chiqish — namuna: ro‘yxat sizning FFmpeg yig‘ilmasi va apparatingizga, raqamlar esa kompyuteringizga bog‘liq.</p>
+
+  <h3>Hisobot tarkibi</h3>
+  <ul class="checklist">
+    <li data-pts="1">Kompyuter va manba fayl parametrlari (CPU, GPU, drayver, HandBrake/FFmpeg versiyasi, manba bitreyti)</li>
+    <li data-pts="2">Kamida 3 kodlovchi bo‘yicha jadval: vaqt, o‘rtacha fps, hajm, bitreyt</li>
+    <li data-pts="1">CPU va «Video Encode» yuklamasi skrinshotlari</li>
+    <li data-pts="2">Sifat taqqoslovi (vizual kadrlar yoki VMAF)</li>
+    <li data-pts="1">OBS stendi: barqaror 1080p60 strim sozlamasi va asoslash</li>
+    <li data-pts="2">Python topshiriqlari bo‘yicha hisob-kitoblar (hajm, bpp, tezlik, energiya)</li>
+    <li data-pts="1">Xulosa: qaysi vazifa uchun qaysi kodlovchi</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. 1 MB = 1000 KB = 8000 kbit deb oling. <code>input()</code> taklifsiz; chiqish formati shartdagidek.</p>
+
+  <div class="w-py" data-title="1. Fayl hajmi" data-desc="Kiriting: video bitreyti (kbit/s), audio bitreyti (kbit/s), davomiylik «daqiqa:soniya». Chiqish: «Hajm: X MB» (1 xona)." data-stdin="6000\n160\n10:00">
+  <script type="text/plain" class="kod">
+video = int(input())
+audio = int(input())
+vaqt = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6000\n160\n10:00","out":"Hajm: 462.0 MB"},{"in":"2500\n128\n3:30","out":"Hajm: 69.0 MB"},{"in":"45000\n320\n1:05","out":"Hajm: 368.2 MB","nom":"4K telefon video"}]</script>
+  <script type="text/plain" class="yechim">
+video = int(input())
+audio = int(input())
+vaqt = input()
+d, s = map(int, vaqt.split(":"))
+t = d * 60 + s
+print(f"Hajm: {(video + audio) * t / 8000:.1f} MB")
+  </script></div>
+
+  <div class="w-py" data-title="2. Hajm chegarasiga sig‘dirish" data-desc="Platforma faylga chegara qo‘ygan. Kiriting: maksimal hajm (MB), davomiylik (soniya), audio bitreyti (kbit/s). Video bitreyti (butun, pastga yaxlitlangan) = hajm × 8000 / t − audio. Chiqish: «Video bitreyti: X kbit/s»; agar X ≤ 0 bo‘lsa — «Imkonsiz»." data-stdin="200\n300\n128">
+  <script type="text/plain" class="kod">
+hajm = float(input())
+t = float(input())
+audio = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"200\n300\n128","out":"Video bitreyti: 5205 kbit/s"},{"in":"2000\n3600\n160","out":"Video bitreyti: 4284 kbit/s","nom":"1 soatlik dars, 2 GB"},{"in":"1\n600\n128","out":"Imkonsiz"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+hajm = float(input())
+t = float(input())
+audio = int(input())
+x = math.floor(hajm * 8000 / t - audio)
+if x <= 0:
+    print("Imkonsiz")
+else:
+    print(f"Video bitreyti: {x} kbit/s")
+  </script></div>
+
+  <div class="w-py" data-title="3. Bit / piksel (bpp)" data-desc="Kiriting: bitreyt (kbit/s), eni, bo‘yi, fps. bpp = bitreyt × 1000 / (eni × bo‘yi × fps). Chiqish: «bpp: X» (3 xona) va baho: bpp &lt; 0.05 — «past», 0.05 ≤ bpp ≤ 0.1 — «o‘rtacha», aks holda — «yuqori»." data-stdin="6000\n1920\n1080\n30">
+  <script type="text/plain" class="kod">
+kb = float(input())
+eni = int(input())
+boyi = int(input())
+fps = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6000\n1920\n1080\n30","out":"bpp: 0.096\no‘rtacha"},{"in":"6000\n1920\n1080\n60","out":"bpp: 0.048\npast"},{"in":"20000\n1920\n1080\n30","out":"bpp: 0.322\nyuqori"},{"in":"12000\n3840\n2160\n30","out":"bpp: 0.048\npast","nom":"4K"}]</script>
+  <script type="text/plain" class="yechim">
+kb = float(input())
+eni = int(input())
+boyi = int(input())
+fps = float(input())
+bpp = kb * 1000 / (eni * boyi * fps)
+print(f"bpp: {bpp:.3f}")
+if bpp < 0.05:
+    print("past")
+elif bpp <= 0.1:
+    print("o‘rtacha")
+else:
+    print("yuqori")
+  </script></div>
+
+  <div class="w-py" data-title="4. Kodlash vaqti va real vaqtga nisbat" data-desc="Kiriting: video davomiyligi (soniya), video fps, kodlovchi tezligi (fps). Chiqish: «Kadrlar: N», «Vaqt: MM:SS» (soniya yuqoriga yaxlitlanadi, daqiqa 2 xonali), «Tezlik: X.Xx real vaqt»." data-stdin="600\n30\n135">
+  <script type="text/plain" class="kod">
+dur = float(input())
+fps = float(input())
+enc = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"600\n30\n135","out":"Kadrlar: 18000\nVaqt: 02:14\nTezlik: 4.5x real vaqt"},{"in":"600\n30\n620","out":"Kadrlar: 18000\nVaqt: 00:30\nTezlik: 20.7x real vaqt","nom":"NVENC"},{"in":"120\n60\n36","out":"Kadrlar: 7200\nVaqt: 03:20\nTezlik: 0.6x real vaqt","nom":"x265 sekin"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+dur = float(input())
+fps = float(input())
+enc = float(input())
+kadr = round(dur * fps)
+t = math.ceil(kadr / enc)
+print("Kadrlar:", kadr)
+print(f"Vaqt: {t // 60:02d}:{t % 60:02d}")
+print(f"Tezlik: {enc / fps:.1f}x real vaqt")
+  </script></div>
+
+  <div class="w-py" data-title="5. Kodlash natijalarini taqqoslash" data-desc="Birinchi qatorda minimal VMAF, ikkinchisida n, keyin n qator: «nom vaqt_s hajm_mb vmaf». Birinchi qator — bazaviy. Har biri uchun: «nom: tezlik X.XXx, hajm +Y%, VMAF +Z» (tezlik = baza_vaqt / vaqt; hajm foizi butun, belgisi bilan: +12% yoki -30%; VMAF farqi 1 xona belgisi bilan). Oxirida VMAF ≥ minimal bo‘lganlardan eng tezi: «Tanlov: nom» yoki «Tanlov: yo‘q»." data-stdin="90\n4\nx264 133 462 94.5\nnvenc 29 520 93.0\nhevc_nvenc 43 355 93.5\nx265 500 320 95.2">
+  <script type="text/plain" class="kod">
+min_vmaf = float(input())
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"90\n4\nx264 133 462 94.5\nnvenc 29 520 93.0\nhevc_nvenc 43 355 93.5\nx265 500 320 95.2","out":"x264: tezlik 1.00x, hajm +0%, VMAF +0.0\nnvenc: tezlik 4.59x, hajm +13%, VMAF -1.5\nhevc_nvenc: tezlik 3.09x, hajm -23%, VMAF -1.0\nx265: tezlik 0.27x, hajm -31%, VMAF +0.7\nTanlov: nvenc"},{"in":"94\n3\nx264 133 462 94.5\nnvenc 29 520 93.0\nx265 500 320 95.2","out":"x264: tezlik 1.00x, hajm +0%, VMAF +0.0\nnvenc: tezlik 4.59x, hajm +13%, VMAF -1.5\nx265: tezlik 0.27x, hajm -31%, VMAF +0.7\nTanlov: x264","nom":"qat’iy sifat"},{"in":"99\n2\na 10 100 90\nb 5 120 91","out":"a: tezlik 1.00x, hajm +0%, VMAF +0.0\nb: tezlik 2.00x, hajm +20%, VMAF +1.0\nTanlov: yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+min_vmaf = float(input())
+n = int(input())
+qatorlar = []
+for _ in range(n):
+    nom, t, h, v = input().split()
+    qatorlar.append((nom, float(t), float(h), float(v)))
+bt, bh, bv = qatorlar[0][1], qatorlar[0][2], qatorlar[0][3]
+tanlov, eng_t = None, None
+for nom, t, h, v in qatorlar:
+    foiz = round((h - bh) / bh * 100)
+    print(f"{nom}: tezlik {bt / t:.2f}x, hajm {foiz:+d}%, VMAF {v - bv:+.1f}")
+    if v >= min_vmaf and (eng_t is None or t < eng_t):
+        tanlov, eng_t = nom, t
+print("Tanlov:", tanlov if tanlov else "yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="6. Strim tarmoqqa sig‘adimi?" data-desc="Kiriting: yuklash tezligi (Mbit/s), video bitreyti (kbit/s), audio bitreyti (kbit/s). Jami = video + audio. Jami ≤ 75% yuklash — «Barqaror», ≤ 100% — «Xavfli», aks holda — «Imkonsiz». Ikkinchi qatorda: «Tavsiya: maksimal X kbit/s video» (X = int(0.75 × yuklash × 1000) − audio)." data-stdin="10\n6000\n160">
+  <script type="text/plain" class="kod">
+up = float(input())
+video = int(input())
+audio = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"10\n6000\n160","out":"Barqaror\nTavsiya: maksimal 7340 kbit/s video"},{"in":"8\n7000\n160","out":"Xavfli\nTavsiya: maksimal 5840 kbit/s video"},{"in":"5\n6000\n160","out":"Imkonsiz\nTavsiya: maksimal 3590 kbit/s video"}]</script>
+  <script type="text/plain" class="yechim">
+up = float(input())
+video = int(input())
+audio = int(input())
+jami = video + audio
+if jami <= 0.75 * up * 1000:
+    print("Barqaror")
+elif jami <= up * 1000:
+    print("Xavfli")
+else:
+    print("Imkonsiz")
+print(f"Tavsiya: maksimal {int(0.75 * up * 1000) - audio} kbit/s video")
+  </script></div>
+
+  <div class="w-py" data-title="7. Kodlash energiyasi" data-desc="Kiriting: dasturiy kodlash quvvati (W) va vaqti (s), keyin apparat kodlash quvvati (W) va vaqti (s). Chiqish: «Dasturiy: X W·soat», «Apparat: Y W·soat» (2 xona), «Tejash: Z%» (butun, yaxlitlangan)." data-stdin="150\n133\n75\n29">
+  <script type="text/plain" class="kod">
+p1 = float(input())
+t1 = float(input())
+p2 = float(input())
+t2 = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"150\n133\n75\n29","out":"Dasturiy: 5.54 W·soat\nApparat: 0.60 W·soat\nTejash: 89%"},{"in":"120\n3600\n60\n900","out":"Dasturiy: 120.00 W·soat\nApparat: 15.00 W·soat\nTejash: 88%"},{"in":"100\n60\n100\n60","out":"Dasturiy: 1.67 W·soat\nApparat: 1.67 W·soat\nTejash: 0%"}]</script>
+  <script type="text/plain" class="yechim">
+p1 = float(input())
+t1 = float(input())
+p2 = float(input())
+t2 = float(input())
+e1 = p1 * t1 / 3600
+e2 = p2 * t2 / 3600
+print(f"Dasturiy: {e1:.2f} W·soat")
+print(f"Apparat: {e2:.2f} W·soat")
+print(f"Tejash: {round((e1 - e2) / e1 * 100)}%")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Kodlovchilarni turli RF/CQ da taqqoslash</td><td>«Tez va kichik» degan noto‘g‘ri xulosa</td><td>Bir xil sifat (RF/VMAF) yoki bir xil bitreytda taqqoslang</td></tr>
+    <tr><td>x264 CRF va NVENC CQ shkalasini bir xil deb hisoblash</td><td>Bir xil raqam — har xil sifat</td><td>Natijani VMAF yoki vizual tekshiring</td></tr>
+    <tr><td>Strimda CRF/VBR ishlatish</td><td>Bitreyt sakrab, tarmoqda kadrlar tushadi</td><td>CBR, kalit kadr intervali 2 s</td></tr>
+    <tr><td>Strimda x264 ning sekin presetini tanlash</td><td>«Skipped frames due to encoding lag», o‘yin qotadi</td><td>Tezroq preset yoki NVENC/AMF/QSV</td></tr>
+    <tr><td>Bitreytni yuklash tezligiga teng qo‘yish</td><td>Tarmoq sababli kadrlar tushadi</td><td>Yuklash tezligining 75–80% i</td></tr>
+    <tr><td>AV1 ni hamma joyda ishlatish</td><td>Eski qurilmalar o‘ynatolmaydi yoki CPU da qiynaladi</td><td>Tomoshabin qurilmalarining dekodlash imkoniyatini hisobga oling</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: kodlovchi tanlovchi</h3>
+    <p>Studiya 10 daqiqalik (18 000 kadr) videoni kodlashi kerak. Talablar: vaqt chegarasi, fayl hajmi chegarasi va minimal VMAF. Talablarga mos kodlovchilardan <b>eng kam energiya</b> sarflaydiganini tanlang. <span class="xp">+50 XP</span></p>
+    <p><b>Kirish:</b> 1-qator — <code>kadrlar max_vaqt_s max_hajm_mb min_vmaf</code>; 2-qator — n; keyin n qator: <code>nom fps hajm_mb vmaf quvvat_W</code>. Vaqt = kadrlar / fps, energiya = quvvat × vaqt / 3600 (W·soat). <b>Chiqish</b> har biri uchun: <code>nom: vaqt X s, energiya Y W·soat, OK</code> yoki <code>…, RAD (sabab)</code> — X 1 xona, Y 2 xona; sabablar tartibda, vergul bilan: <code>vaqt</code>, <code>hajm</code>, <code>sifat</code>. Oxirida <code>Tanlov: nom</code> (energiya teng bo‘lsa — birinchisi) yoki <code>Tanlov: mos kodlovchi yo‘q</code>.</p>
+    <div class="w-py" data-title="Kodlovchi tanlovchi" data-stdin="18000 300 500 92\n5\nx264_medium 135 462 94.5 150\nx265_medium 36 320 95.2 155\nnvenc_p4 620 520 93.0 75\nhevc_nvenc_p4 560 355 93.5 75\nqsv_h264 480 540 92.1 55" data-rows="16">
+    <script type="text/plain" class="kod">
+kadr, max_t, max_h, min_v = input().split()
+n = int(input())
+    </script>
+    <script type="application/json" class="testlar">[{"in":"18000 300 500 92\n5\nx264_medium 135 462 94.5 150\nx265_medium 36 320 95.2 155\nnvenc_p4 620 520 93.0 75\nhevc_nvenc_p4 560 355 93.5 75\nqsv_h264 480 540 92.1 55","out":"x264_medium: vaqt 133.3 s, energiya 5.56 W·soat, OK\nx265_medium: vaqt 500.0 s, energiya 21.53 W·soat, RAD (vaqt)\nnvenc_p4: vaqt 29.0 s, energiya 0.60 W·soat, RAD (hajm)\nhevc_nvenc_p4: vaqt 32.1 s, energiya 0.67 W·soat, OK\nqsv_h264: vaqt 37.5 s, energiya 0.57 W·soat, RAD (hajm)\nTanlov: hevc_nvenc_p4"},{"in":"18000 60 300 95\n2\nx264_slow 80 420 95.3 150\nnvenc_p7 240 480 94.0 80","out":"x264_slow: vaqt 225.0 s, energiya 9.38 W·soat, RAD (vaqt, hajm)\nnvenc_p7: vaqt 75.0 s, energiya 1.67 W·soat, RAD (vaqt, hajm, sifat)\nTanlov: mos kodlovchi yo‘q","nom":"hech biri mos emas"}]</script>
+    <script type="text/plain" class="yechim">
+kadr, max_t, max_h, min_v = input().split()
+kadr, max_t, max_h, min_v = int(kadr), float(max_t), float(max_h), float(min_v)
+n = int(input())
+tanlov, eng_e = None, None
+for _ in range(n):
+    nom, fps, h, v, p = input().split()
+    fps, h, v, p = float(fps), float(h), float(v), float(p)
+    t = kadr / fps
+    e = p * t / 3600
+    sabab = []
+    if t > max_t:
+        sabab.append("vaqt")
+    if h > max_h:
+        sabab.append("hajm")
+    if v < min_v:
+        sabab.append("sifat")
+    if sabab:
+        print(f"{nom}: vaqt {t:.1f} s, energiya {e:.2f} W·soat, RAD ({', '.join(sabab)})")
+    else:
+        print(f"{nom}: vaqt {t:.1f} s, energiya {e:.2f} W·soat, OK")
+        if eng_e is None or e < eng_e:
+            tanlov, eng_e = nom, e
+print("Tanlov:", tanlov if tanlov else "mos kodlovchi yo‘q")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"8 Mbit/s video + 192 kbit/s audio, 5 daqiqa. Hajm taxminan?","o":["≈ 307 MB","≈ 40 MB","≈ 3 GB","≈ 150 MB"],"a":0,"e":"8192 × 300 / 8000 ≈ 307 MB."},
+   {"q":"OBS Stats’da «Skipped frames due to encoding lag» ko‘paydi. Eng to‘g‘ri chora?","o":["x264 presetini tezlatish yoki apparat kodlovchiga o‘tish","Bitreytni oshirish","Internet tarifini o‘zgartirish","Monitor yorqinligini pasaytirish"],"a":0,"e":"Bu kodlovchi ulgurmayotganini bildiradi, tarmoq emas."},
+   {"q":"Bir xil RF da NVENC H.264 va x264 medium ni taqqoslaganda odatda nima kuzatiladi?","o":["NVENC ancha tez, fayl biroz kattaroq","NVENC sekinroq va kichikroq","Natijalar bir xil","x264 tezroq"],"a":0,"e":"Apparat blok tezlik va energiyada yutadi, siqish samaradorligida biroz yutqazadi."},
+   {"q":"Intel protsessoridagi apparat kodlovchi FFmpeg da qanday nomlanadi (H.264)?","o":["h264_qsv","h264_nvenc","h264_amf","libx264"],"a":0,"e":"QSV — Quick Sync Video."},
+   {"q":"Strim uchun to‘g‘ri sozlama?","o":["CBR, kalit kadr intervali 2 s, bitreyt yuklash tezligining ≈ 75%","CRF 18, kalit kadr 10 s","VBR, bitreyt = yuklash tezligi","CQP 0"],"a":0,"e":"Barqaror oqim va platforma talablari."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Fayl hajmi bitreyt va davomiylikdan qanday hisoblanadi?</summary><p>Hajm (MB) = (video + audio, kbit/s) × t (s) / 8000.</p></details>
+    <details class="qa"><summary>RF (CRF) va o‘rtacha bitreyt rejimlarining farqi nimada?</summary><p>RF — doimiy sifat, hajm sahnaga qarab o‘zgaradi; Avg Bitrate — hajm oldindan ma’lum, sifat sahnaga qarab o‘zgaradi.</p></details>
+    <details class="qa"><summary>Preset nima va u natijaga qanday ta’sir qiladi?</summary><p>Tezlik va siqish samaradorligi o‘rtasidagi balans: sekin preset — kichikroq fayl/yuqori sifat, lekin uzoq kodlash.</p></details>
+    <details class="qa"><summary>Dasturiy va apparat kodlashni qaysi mezonlar bo‘yicha taqqoslaysiz?</summary><p>Kodlash vaqti (fps), fayl hajmi (bitreyt), sifat (VMAF yoki vizual), CPU/GPU yuklamasi, energiya.</p></details>
+    <details class="qa"><summary>VMAF nima?</summary><p>Netflix ishlab chiqqan obyektiv sifat ko‘rsatkichi (0–100); asl va kodlangan videoni taqqoslab, inson bahosiga yaqin ball beradi.</p></details>
+    <details class="qa"><summary>OBS Stats’dagi uch xil «tushgan kadr» nimani bildiradi?</summary><p>Rendering lag — GPU sahnani chizishga ulgurmadi; encoding lag — kodlovchi ulgurmadi; network — internet yetmadi.</p></details>
+    <details class="qa"><summary>HandBrake’da apparat kodlovchi ro‘yxatda ko‘rinmasa nima qilish kerak?</summary><p>Preferences → Video da apparat kodlovchilarni yoqish, drayverni yangilash, iGPU (QSV uchun) yoqilganini va GPU kodekni qo‘llab-quvvatlashini tekshirish.</p></details>
+    <details class="qa"><summary>FFmpeg da NVIDIA apparat kodlovchisi bilan doimiy sifat rejimi qanday beriladi?</summary><p><code>-c:v h264_nvenc -preset p4 -rc vbr -cq 22 -b:v 0</code>.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«NVENC, Intel Quick Sync va boshqa apparat video tezlashtirish texnologiyalari»</b> (2 soat). Variantingizdagi vazifa uchun kodlovchi, kodek, preset va sifat/bitreyt sozlamasini tanlang; hisob-kitoblarni (hajm, bpp, vaqt, energiya) bajaring va tanlovingizni dasturiy alternativ bilan taqqoslab asoslang. Imkon bo‘lsa, HandBrake yoki FFmpeg da 1 daqiqalik namuna bilan tekshiring.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Instagram Reels: 60 soniya, 1080×1920, 30 kadr/s — telefonda va kompyuterda eksport",
+   "YouTube: 20 daqiqalik 4K dars videosi — yuklash tezligi va sifat",
+   "Twitch strim: 1080p60, uy interneti 10 Mbit/s",
+   "Telegram kanal: 2 GB chegarasiga 2 soatlik ma’ruzani sig‘dirish",
+   "To‘y videosi arxivi: 3 soat, maksimal sifat, vaqt cheklanmagan",
+   "Kuzatuv kamerasi yozuvi: 24 soat, 1080p, minimal hajm",
+   "Onlayn imtihon yozuvi: 90 daqiqa, 720p, 500 MB chegarasi",
+   "Futbol o‘yinini jonli efirga uzatish: tez harakatli sahna, 1080p50",
+   "Noutbukda batareyadan eksport: energiya tejash ustuvor",
+   "Podkast videosi: statik kadr, 1 soat, kichik hajm",
+   "Kinoteatr uchun treyler: 4K HDR, 10 bit, sifat ustuvor",
+   "Universitet video arxivi: 100 soatlik ma’ruzalarni HEVC ga qayta kodlash (vaqt va energiya hisobi)"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Kodlovchi, kodek, preset va rejim to‘g‘ri tanlangan va asoslangan</td><td>2</td></tr>
+    <tr><td>Hisob-kitoblar (hajm, bpp, vaqt, energiya) to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Dasturiy alternativ bilan taqqoslash</td><td>1</td></tr>
+    <tr><td>Amaliy sinov natijasi yoki FFmpeg buyrug‘i</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Uchburchak</b>Tezlik, hajm, sifat — bittasini yutib, boshqasini to‘laysiz.</div>
+    <div><b>Formulalar</b>Hajm = bitreyt × t / 8; bpp; vaqt = kadrlar / fps; energiya = P × t.</div>
+    <div><b>Apparat kodlash</b>Bir necha barobar tez, CPU bo‘sh, energiya kam; bir xil sifatga biroz ko‘proq bit.</div>
+    <div><b>Dasturiy kodlash</b>Sekin presetlar — eng ixcham fayl, arxiv uchun.</div>
+    <div><b>Yangi kodeklar</b>HEVC va AV1 bir xil sifatni kamroq bit bilan beradi — moslikni tekshiring.</div>
+    <div><b>Strim</b>CBR, 2 s GOP, bitreyt ≤ 75% upload, o‘yinda — apparat kodlovchi.</div>
+    <div><b>Adolatli test</b>Bir xil manba, bir xil sifat yoki bitreyt, takroriy o‘lchov.</div>
+  </div>
+</section>

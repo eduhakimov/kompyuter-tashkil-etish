@@ -1,0 +1,444 @@
+<!--meta
+{
+  "lead": "Protsessor — bir nechta «professor»: har biri juda aqlli va tez, lekin ular atigi 8–16 ta. Videokarta (GPU) esa minglab «talaba»: har biri oddiyroq, lekin hammasi bir vaqtda ishlaydi. 4K ekrandagi 8 milliondan ortiq pikselni har soniyada 60–144 marta chizish uchun aynan shunday «armiya» kerak. Bugun GPU ichini ochamiz: SM bloklari, minglab yadrolar, warp’lar va videoxotira — hamda qaysi ishni CPU’ga, qaysini GPU’ga berish kerakligini simulyatorda tekshiramiz.",
+  "goals": [
+    "GPU’ning asosiy komponentlarini (GPC, SM/CU, CUDA yadrolari, tensor va RT yadrolar, TMU, ROP, kesh, videoxotira, NVENC/NVDEC) va ularning vazifalarini tushuntira olasiz",
+    "SIMT modeli, oqim–blok–grid ierarxiyasi va 32 oqimli warp tushunchalarini misol bilan izohlay olasiz",
+    "GPU’ning nazariy FP32 unumdorligini (yadrolar × chastota × 2) va xotira o‘tkazish qobiliyatini hisoblay olasiz",
+    "CPU va GPU arxitekturalarini taqqoslab, vazifani qaysi biriga berish foydali ekanini (uzatish narxi, Amdahl qonuni) asoslay olasiz",
+    "grafik konveyer bosqichlarini va video ma’lumotlarni parallel qayta ishlash prinsiplarini tushuntira olasiz"
+  ],
+  "z": "Minglab yadro — bitta buyruq",
+  "pyto": "GPU’ni tushunishning kaliti — bitta savol: <b>«Bu ishni mingta bo‘lakka bo‘lib, hammasini bir vaqtda qilsa bo‘ladimi?»</b> Ha bo‘lsa — GPU, yo‘q bo‘lsa — CPU. Simulyatorda ikkala holatni ham sinab ko‘ring."
+}
+-->
+<div class="hook"><b class="q">Nega o‘yinni protsessorning o‘zida (videokartasiz) ishga tushirsangiz, u slayd-shouga aylanadi?</b><p>4K kadrda 3840 × 2160 = <b>8 294 400</b> ta piksel bor. Har bir piksel uchun yorug‘lik, soya, tekstura bo‘yicha o‘nlab–yuzlab amal kerak, va bu sekundiga 60 marta. Kuchli protsessorning 16 ta yadrosi bu ishni bajarishga ulgurmaydi. Videokartada esa bir necha ming hisoblash yadrosi bor va ular <b>har bir pikselga bir xil dasturni</b> bir vaqtning o‘zida qo‘llaydi. Bu — GPU arxitekturasining butun falsafasi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"GPU (Graphics Processing Unit)","d":"Grafik protsessor: minglab soddalashtirilgan hisoblash yadrolaridan iborat, bir xil amalni katta hajmdagi ma’lumotga parallel qo‘llashga ixtisoslashgan protsessor."},
+   {"t":"SM / CU","d":"Streaming Multiprocessor (NVIDIA) yoki Compute Unit (AMD) — GPU’ning asosiy «qurilish bloki»: o‘z yadrolari, rejalashtiruvchisi, registrlari va keshiga ega."},
+   {"t":"CUDA yadrosi (shader protsessor)","d":"SM ichidagi oddiy arifmetik blok: har taktda bitta FP32 amal (yoki FMA — ko‘paytirish + qo‘shish) bajaradi. AMD’da — stream processor."},
+   {"t":"Warp / wavefront","d":"Bir xil buyruqni birga bajaradigan oqimlar guruhi: NVIDIA’da 32 ta oqim (warp), AMD’da 32 yoki 64 (wavefront)."},
+   {"t":"SIMT","d":"Single Instruction, Multiple Threads — bitta buyruq ko‘p oqimlarda, har biri o‘z ma’lumoti bilan bajariladi."},
+   {"t":"Kernel (yadro funksiyasi)","d":"GPU’da minglab oqimlarda parallel ishga tushiriladigan funksiya. Masalan, «har bir pikselning yorqinligini oshir»."},
+   {"t":"Videoxotira (VRAM)","d":"GPU’ning o‘z tezkor xotirasi: GDDR6/GDDR6X yoki HBM. Keng shina (128–384 bit) hisobiga yuzlab GB/s o‘tkazish qobiliyati."},
+   {"t":"Tensor yadrolari","d":"Matritsalarni ko‘paytirishga ixtisoslashgan bloklar: neyron tarmoqlar, DLSS, AI filtrlari uchun."},
+   {"t":"RT yadrolari","d":"Nurni kuzatish (ray tracing) uchun apparat bloklari: nur va uchburchak kesishishini tez hisoblaydi."},
+   {"t":"TMU va ROP","d":"TMU (Texture Mapping Unit) — teksturalardan namuna oladi va filtrlaydi; ROP (Render Output Unit) — tayyor pikselni kadr buferiga yozadi, aralashtiradi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="GPU tuzilishi" data-sub="12.1-mavzu">
+  <h2>GPU arxitekturasi va uning asosiy komponentlari</h2>
+  <p class="lead-p">Agar CPU — bir nechta universal ustaxona bo‘lsa, GPU — konveyerli zavod: bir xil operatsiyani bajaradigan yuzlab bir xil sexlar. Har bir «sex» — <b>SM</b>, ular <b>GPC</b> (Graphics Processing Cluster) larga birlashgan, umumiy <b>L2 kesh</b> va <b>xotira kontrollerlari</b> orqali videoxotiraga ulangan.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 760 360" role="img" aria-label="GPU blok-sxemasi">
+      <g font-family="Share Tech Mono, monospace" font-size="12">
+        <rect x="10" y="10" width="740" height="340" rx="14" fill="rgba(255,255,255,.02)" stroke="#22D3EE" stroke-width="2"/>
+        <rect x="30" y="24" width="160" height="34" rx="8" fill="rgba(34,211,238,.15)" stroke="#22D3EE"/><text x="110" y="46" text-anchor="middle" fill="#22D3EE">PCIe 4.0 interfeysi</text>
+        <rect x="210" y="24" width="190" height="34" rx="8" fill="rgba(251,146,60,.15)" stroke="#FB923C"/><text x="305" y="46" text-anchor="middle" fill="#FB923C">GigaThread (rejalashtirish)</text>
+        <rect x="420" y="24" width="150" height="34" rx="8" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="495" y="46" text-anchor="middle" fill="#34D399">NVENC / NVDEC</text>
+        <rect x="590" y="24" width="140" height="34" rx="8" fill="rgba(167,139,250,.15)" stroke="#A78BFA"/><text x="660" y="46" text-anchor="middle" fill="#A78BFA">Displey (HDMI/DP)</text>
+        <g>
+          <rect x="30" y="74" width="225" height="150" rx="10" fill="rgba(34,211,238,.05)" stroke="#5F8196"/><text x="142" y="92" text-anchor="middle" fill="#9FC3D6">GPC 0</text>
+          <rect x="268" y="74" width="225" height="150" rx="10" fill="rgba(34,211,238,.05)" stroke="#5F8196"/><text x="380" y="92" text-anchor="middle" fill="#9FC3D6">GPC 1</text>
+          <rect x="506" y="74" width="225" height="150" rx="10" fill="rgba(34,211,238,.05)" stroke="#5F8196"/><text x="618" y="92" text-anchor="middle" fill="#9FC3D6">GPC 2</text>
+        </g>
+        <g fill="rgba(34,211,238,.2)" stroke="#22D3EE">
+          <rect x="42" y="102" width="62" height="52" rx="6"/><rect x="112" y="102" width="62" height="52" rx="6"/><rect x="182" y="102" width="62" height="52" rx="6"/>
+          <rect x="42" y="162" width="62" height="52" rx="6"/><rect x="112" y="162" width="62" height="52" rx="6"/><rect x="182" y="162" width="62" height="52" rx="6"/>
+          <rect x="280" y="102" width="62" height="52" rx="6"/><rect x="350" y="102" width="62" height="52" rx="6"/><rect x="420" y="102" width="62" height="52" rx="6"/>
+          <rect x="280" y="162" width="62" height="52" rx="6"/><rect x="350" y="162" width="62" height="52" rx="6"/><rect x="420" y="162" width="62" height="52" rx="6"/>
+          <rect x="518" y="102" width="62" height="52" rx="6"/><rect x="588" y="102" width="62" height="52" rx="6"/><rect x="658" y="102" width="62" height="52" rx="6"/>
+          <rect x="518" y="162" width="62" height="52" rx="6"/><rect x="588" y="162" width="62" height="52" rx="6"/><rect x="658" y="162" width="62" height="52" rx="6"/>
+        </g>
+        <g fill="#E6F6FF" text-anchor="middle" font-size="12">
+          <text x="73" y="133">SM</text><text x="143" y="133">SM</text><text x="213" y="133">SM</text><text x="73" y="193">SM</text><text x="143" y="193">SM</text><text x="213" y="193">SM</text>
+          <text x="311" y="133">SM</text><text x="381" y="133">SM</text><text x="451" y="133">SM</text><text x="311" y="193">SM</text><text x="381" y="193">SM</text><text x="451" y="193">SM</text>
+          <text x="549" y="133">SM</text><text x="619" y="133">SM</text><text x="689" y="133">SM</text><text x="549" y="193">SM</text><text x="619" y="193">SM</text><text x="689" y="193">SM</text>
+        </g>
+        <rect x="30" y="236" width="700" height="34" rx="8" fill="rgba(251,191,36,.12)" stroke="#FBBF24"/><text x="380" y="258" text-anchor="middle" fill="#FBBF24">L2 kesh (umumiy, megabaytlar)</text>
+        <g fill="rgba(167,139,250,.15)" stroke="#A78BFA">
+          <rect x="30" y="282" width="160" height="26" rx="6"/><rect x="210" y="282" width="160" height="26" rx="6"/><rect x="390" y="282" width="160" height="26" rx="6"/><rect x="570" y="282" width="160" height="26" rx="6"/>
+        </g>
+        <g fill="#A78BFA" text-anchor="middle" font-size="11"><text x="110" y="299">xotira kontr. 32 bit</text><text x="290" y="299">xotira kontr. 32 bit</text><text x="470" y="299">xotira kontr. 32 bit</text><text x="650" y="299">xotira kontr. 32 bit</text></g>
+        <text x="380" y="334" text-anchor="middle" fill="#9FC3D6">↓ GDDR6 videoxotira mikrosxemalari (shina kengligi = kontrollerlar × 32 bit)</text>
+      </g>
+    </svg>
+    <figcaption><b>12.1-rasm.</b> Zamonaviy GPU’ning soddalashtirilgan blok-sxemasi (rasmda 3 GPC × 6 SM; haqiqiy chiplarda soni turlicha)</figcaption>
+  </figure>
+
+  <h3>SM ichida nima bor?</h3>
+  <p>NVIDIA’ning Ada Lovelace (RTX 40 seriyasi; o‘quv misoli — 2026-yil holatiga ko‘ra yangi avlod Blackwell, RTX 50) arxitekturasida har bir SM 4 ta bo‘limga (partition) bo‘lingan. Har bo‘limda o‘z warp rejalashtiruvchisi, registrlar fayli va 32 ta FP32 yadro bor. Jami bitta SM’da:</p>
+  <div class="table-wrap"><div class="cap">12.1-jadval. Bitta SM tarkibi (Ada Lovelace, RTX 40)</div>
+  <table><thead><tr><th>Blok</th><th>Soni</th><th>Vazifasi</th></tr></thead><tbody>
+    <tr><td>FP32 (CUDA) yadrolari</td><td>128</td><td>suzuvchi nuqtali va butun sonli hisoblar</td></tr>
+    <tr><td>Warp rejalashtiruvchilari</td><td>4</td><td>har taktda tayyor warp’ni tanlab buyruq beradi</td></tr>
+    <tr><td>Tensor yadrolari</td><td>4</td><td>matritsa amallari (AI, DLSS)</td></tr>
+    <tr><td>RT yadrosi</td><td>1</td><td>nur–uchburchak kesishishi (ray tracing)</td></tr>
+    <tr><td>TMU</td><td>4</td><td>teksturadan namuna olish va filtrlash</td></tr>
+    <tr><td>Registrlar fayli</td><td>256 KB</td><td>minglab oqimlarning registrlari bir vaqtda saqlanadi</td></tr>
+    <tr><td>L1 kesh / umumiy (shared) xotira</td><td>128 KB</td><td>blok ichidagi oqimlar ma’lumot almashadi</td></tr>
+  </tbody></table></div>
+
+  <h3>Real videokartalar: raqamlarda</h3>
+  <div class="table-wrap"><div class="cap">12.2-jadval. Ikki GPU’ning texnik parametrlari (ishlab chiqaruvchi ma’lumotlari bo‘yicha, taxminiy)</div>
+  <table><thead><tr><th>Parametr</th><th>GeForce RTX 4060</th><th>GeForce RTX 4090</th></tr></thead><tbody>
+    <tr><td>Grafik protsessor</td><td>AD107</td><td>AD102</td></tr>
+    <tr><td>SM soni</td><td>24</td><td>128</td></tr>
+    <tr><td>CUDA yadrolari</td><td>3 072</td><td>16 384</td></tr>
+    <tr><td>Boost chastotasi</td><td>2 460 MHz</td><td>2 520 MHz</td></tr>
+    <tr><td>Videoxotira</td><td>8 GB GDDR6, 128 bit, 17 Gbit/s</td><td>24 GB GDDR6X, 384 bit, 21 Gbit/s</td></tr>
+    <tr><td>Xotira o‘tkazish qobiliyati</td><td>272 GB/s</td><td>1 008 GB/s</td></tr>
+    <tr><td>L2 kesh</td><td>24 MB</td><td>72 MB</td></tr>
+    <tr><td>Interfeys</td><td>PCIe 4.0 x8</td><td>PCIe 4.0 x16</td></tr>
+    <tr><td>Quvvat (TGP)</td><td>115 W</td><td>450 W</td></tr>
+  </tbody></table></div>
+
+  <h3>Ikki asosiy formula</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-kalkulyator: Nazariy FP32 unumdorlik</h4><p><b>FLOPS = yadrolar × chastota × 2</b></p><p>«× 2» — chunki har bir yadro har taktda bitta <b>FMA</b> (a × b + c) bajaradi, bu 2 ta amal. RTX 4060: 3072 × 2,46 GHz × 2 ≈ <b>15,1 TFLOPS</b>. RTX 4090: 16 384 × 2,52 × 2 ≈ <b>82,6 TFLOPS</b>.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-tez: Xotira o‘tkazish qobiliyati</h4><p><b>B = (shina kengligi / 8) × samarali tezlik</b></p><p>RTX 4060: 128 / 8 = 16 bayt × 17 Gbit/s = <b>272 GB/s</b>. RTX 4090: 384 / 8 = 48 × 21 = <b>1008 GB/s</b>. Taqqoslang: DDR5-6000 ikki kanal ≈ 96 GB/s.</p></div>
+  </div>
+  <div class="w-py" data-title="Hisoblab ko‘ring: TFLOPS va GB/s" data-desc="Ma’lumotlarni o‘zgartirib, boshqa videokartalarni hisoblang (masalan, RTX 3060: 3584 yadro, 1777 MHz, 192 bit, 15 Gbit/s).">
+  <script type="text/plain" class="kod">
+kartalar = [
+    ("RTX 4060", 3072, 2460, 128, 17),
+    ("RTX 4090", 16384, 2520, 384, 21),
+    ("RTX 3060", 3584, 1777, 192, 15),
+]
+for nom, yadro, mhz, bit, gbps in kartalar:
+    tflops = yadro * mhz * 1e6 * 2 / 1e12
+    gbs = bit / 8 * gbps
+    print(f"{nom}: {tflops:5.1f} TFLOPS, {gbs:6.0f} GB/s, 1 GB/s ga {tflops*1000/gbs:4.0f} GFLOPS")
+  </script></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Oxirgi ustun — «xotira o‘tkazuvchanligiga nisbatan hisoblash quvvati»: GPU har bir baytga qancha amal bajarishga «qodir». Agar dastur har bir baytga bundan kam amal qilsa, u <b>xotiraga bog‘liq</b> (memory-bound) bo‘ladi va TFLOPS’ning to‘liq kuchidan foydalanilmaydi. Bu — Roofline modeli g‘oyasi.</p></div>
+
+  <div class="w-match" data-title="Komponent va vazifasi"><script type="application/json">
+  [["SM / CU","Yadrolar, rejalashtiruvchi va keshdan iborat asosiy blok"],["Tensor yadrolari","Matritsa amallari, AI tezlashtirish"],["RT yadrolari","Nur kuzatish (ray tracing)"],["TMU","Teksturadan namuna olish va filtrlash"],["ROP","Tayyor pikselni kadr buferiga yozish"],["NVENC / NVDEC","Videoni apparat kodlash va dekodlash"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Parallel hisoblash" data-sub="12.2-mavzu">
+  <h2>GPUda parallel hisoblashning tashkil etilishi</h2>
+  <p class="lead-p">GPU dasturchisi bitta piksel yoki bitta element uchun funksiya (<b>kernel</b>) yozadi va uni bir yo‘la millionlab nusxada ishga tushiradi. Bu nusxalar — <b>oqimlar</b> (threads). Ularni boshqarish uchun uch qavatli ierarxiya ishlatiladi.</p>
+
+  <h3>Oqim → blok → grid</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Oqim (thread)</h4><p>Kernel’ning bitta nusxasi; o‘z registrlari va indeksi bor. Masalan, «512-piksel».</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Blok (thread block)</h4><p>Odatda 128–1024 oqim. Bitta SM’da bajariladi, umumiy (shared) xotira orqali ma’lumot almasha oladi va sinxronlana oladi.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Grid</h4><p>Bitta kernel ishga tushirilganda yaratilgan barcha bloklar. Bloklar bir-biridan mustaqil — istalgan tartibda istalgan SM’da bajariladi.</p></div>
+  </div>
+  <pre class="code"><span class="code-cap">CUDA C: har bir piksel yorqinligini oshiruvchi kernel</span><span class="tk">__global__</span> <span class="tk">void</span> <span class="tb">yorqinlik</span>(<span class="tk">unsigned char</span>* img, <span class="tk">int</span> n, <span class="tk">int</span> delta) {
+    <span class="tk">int</span> i = blockIdx.x * blockDim.x + threadIdx.x;   <span class="tc">// global oqim raqami</span>
+    <span class="tk">if</span> (i &lt; n) {                                    <span class="tc">// ortiqcha oqimlar hech narsa qilmaydi</span>
+        <span class="tk">int</span> v = img[i] + delta;
+        img[i] = v &gt; <span class="tn">255</span> ? <span class="tn">255</span> : v;
+    }
+}
+<span class="tc">// ishga tushirish: 256 oqimli bloklar, n ta element uchun yetarli bloklar</span>
+yorqinlik&lt;&lt;&lt;(n + <span class="tn">255</span>) / <span class="tn">256</span>, <span class="tn">256</span>&gt;&gt;&gt;(d_img, n, <span class="tn">40</span>);</pre>
+  <p>E’tibor bering: kernelda <b>sikl yo‘q</b>! Sikl o‘rniga — millionta oqim, har biri o‘z <code>i</code> raqami bilan. Global raqam formulasi: <b>i = blockIdx × blockDim + threadIdx</b>.</p>
+
+  <h3>Warp: 32 ta oqim — bitta buyruq</h3>
+  <p>SM blokdagi oqimlarni 32 tadan <b>warp</b>larga bo‘ladi. Warp’dagi barcha 32 oqim bir vaqtda <b>bir xil buyruqni</b> bajaradi (SIMT). Bu ikki muhim oqibatga olib keladi:</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-ogoh: Tarmoqlanish divergensiyasi</h4><p>Agar warp ichida <code>if</code> sharti yarim oqimlar uchun rost, yarmi uchun yolg‘on bo‘lsa, warp <b>ikkala tarmoqni ketma-ket</b> bajaradi: avval bir guruh ishlaydi, ikkinchisi kutadi, keyin aksincha. Unumdorlik ikki baravar tushadi.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-vaqt: Kechikishni yashirish</h4><p>Videoxotiradan o‘qish yuzlab takt oladi. CPU buni katta kesh bilan yengadi, GPU esa <b>boshqa warp’ga o‘tadi</b>: SM’da o‘nlab warp «tayyor turadi», ularning registrlari doim SM’da — almashish narxi deyarli nol. Shuning uchun GPU’ga minglab oqim kerak.</p></div>
+  </div>
+
+  <h3>Xotira ierarxiyasi va birlashtirilgan murojaat</h3>
+  <div class="table-wrap"><div class="cap">12.3-jadval. GPU xotira ierarxiyasi (yuqoridan pastga — sekinroq, kattaroq)</div>
+  <table><thead><tr><th>Daraja</th><th>Kim ko‘radi</th><th>Hajm (tartib)</th></tr></thead><tbody>
+    <tr><td>Registrlar</td><td>bitta oqim</td><td>SM’da 256 KB</td></tr>
+    <tr><td>Umumiy (shared) xotira / L1</td><td>blok ichidagi oqimlar</td><td>SM’da ~100–228 KB</td></tr>
+    <tr><td>L2 kesh</td><td>butun GPU</td><td>bir necha – 100 MB gacha</td></tr>
+    <tr><td>Global xotira (VRAM)</td><td>barcha oqimlar va CPU (PCIe orqali)</td><td>8–24 GB va undan ko‘p</td></tr>
+  </tbody></table></div>
+  <p><b>Birlashtirilgan murojaat (coalescing):</b> agar warp’dagi 32 oqim xotiraning <b>ketma-ket</b> manzillarini o‘qisa (0, 1, 2, … 31-element), GPU ularni bitta katta tranzaksiyaga birlashtiradi. Tarqoq manzillarda esa 32 ta alohida murojaat kerak bo‘ladi — tezlik bir necha barobar tushadi.</p>
+
+  <div class="w-py" data-title="Mini-topshiriq: grid o‘lchami" data-desc="Elementlar soni n va blokdagi oqimlar soni b kiritiladi. Kerakli bloklar sonini (yuqoriga yaxlitlab), jami oqimlarni, ortiqcha (bo‘sh) oqimlarni va bitta blokdagi warp’lar sonini (32 talik, yuqoriga yaxlitlab) chiqaring. Format namunadagidek." data-stdin="1000000\n256">
+  <script type="text/plain" class="kod">
+n = int(input())
+b = int(input())
+# Bloklar: ...
+# Oqimlar: ...
+# Ortiqcha: ...
+# Warp/blok: ...
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1000000\n256","out":"Bloklar: 3907\nOqimlar: 1000192\nOrtiqcha: 192\nWarp/blok: 8"},{"in":"8294400\n1024","out":"Bloklar: 8100\nOqimlar: 8294400\nOrtiqcha: 0\nWarp/blok: 32","nom":"4K kadr"},{"in":"100\n96","out":"Bloklar: 2\nOqimlar: 192\nOrtiqcha: 92\nWarp/blok: 3"},{"in":"50\n40","out":"Bloklar: 2\nOqimlar: 80\nOrtiqcha: 30\nWarp/blok: 2","nom":"40 oqim → 2 warp (biri chala)"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+b = int(input())
+bloklar = (n + b - 1) // b
+oqimlar = bloklar * b
+print("Bloklar:", bloklar)
+print("Oqimlar:", oqimlar)
+print("Ortiqcha:", oqimlar - n)
+print("Warp/blok:", (b + 31) // 32)
+  </script></div>
+  <div class="callout tip"><span class="ct">Maslahat</span><p>Blok o‘lchamini doim <b>32 ga karrali</b> tanlang (128, 256, 512). 40 oqimli blok 2 ta warp egallaydi, lekin ikkinchisida 32 tadan atigi 8 tasi ishlaydi — qolgan 24 «yo‘lak» bekor turadi.</p></div>
+</section>
+
+<section class="sec" data-toc="CPU va GPU" data-sub="12.3-mavzu">
+  <h2>CPU va GPU o‘rtasida hisoblash vazifalarini taqsimlash</h2>
+  <p class="lead-p">CPU va GPU raqib emas, sherik. CPU — <b>kechikish</b> uchun optimallashtirilgan (bitta vazifani imkon qadar tez bajarish), GPU — <b>o‘tkazish qobiliyati</b> uchun (ko‘p vazifani birga, har biri sekinroq bo‘lsa ham). Muhandisning vazifasi — ishni ikkalasi o‘rtasida to‘g‘ri taqsimlash.</p>
+
+  <div class="table-wrap"><div class="cap">12.4-jadval. CPU va GPU arxitekturalarining taqqoslanishi</div>
+  <table><thead><tr><th>Mezon</th><th>CPU</th><th>GPU</th></tr></thead><tbody>
+    <tr><td>Yadrolar soni</td><td>4–24 (iste’mol kompyuterlarida)</td><td>bir necha mingdan o‘n minggacha</td></tr>
+    <tr><td>Bitta yadro</td><td>murakkab: navbatdan tashqari bajarish, tarmoq bashorati, superskalyar</td><td>oddiy: tartib bilan bajarish, murakkab bashoratsiz</td></tr>
+    <tr><td>Chastota</td><td>4–6 GHz</td><td>1,5–2,8 GHz</td></tr>
+    <tr><td>Kristall maydonining katta qismi</td><td>kesh va boshqaruv mantig‘i</td><td>arifmetik bloklar</td></tr>
+    <tr><td>Kechikishga qarshi kurash</td><td>katta keshlar, bashorat</td><td>minglab warp’lar orasida almashish</td></tr>
+    <tr><td>Xotira o‘tkazish qobiliyati</td><td>~50–100 GB/s (DDR5)</td><td>~250–1000+ GB/s (GDDR6/X, HBM)</td></tr>
+    <tr><td>Eng yaxshi ishi</td><td>ketma-ket mantiq, tarmoqlanish, OT, kichik vazifalar</td><td>bir xil amal katta massivga: piksel, matritsa, video kadr</td></tr>
+  </tbody></table></div>
+
+  <h3>Simulyator: 8 ta professor yoki 192 ta talaba?</h3>
+  <p>Ekranda 32 × 18 = 576 pikselli rasm. CPU’da 8 ta yadro, har biri pikselni <b>1 vaqt birligida</b> hisoblaydi. GPU’da (soddalashtirilgan) 192 ta yadro, har biri sekinroq — <b>3 birlik</b>, va ma’lumotni PCIe orqali uzatish uchun qo‘shimcha vaqt. Ikkita vazifani sinang: mustaqil piksellar va har bir piksel oldingisiga bog‘liq bo‘lgan «zanjir» hisob.</p>
+  <div class="card" id="m12-par">
+    <style>
+      #m12-par .m12-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:700px){#m12-par .m12-g{grid-template-columns:1fr}}
+      #m12-par .m12-cv{width:100%;aspect-ratio:32/18;border-radius:8px;background:#0B1020;display:block;image-rendering:pixelated}
+      #m12-par h5{margin:0 0 4px;font:700 .9rem var(--f-mono);color:var(--accent)}
+      #m12-par .m12-t{font:700 1.1rem var(--f-mono);margin-top:4px}
+      #m12-par .m12-res{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+      #m12-par .btn.on{outline:2px solid var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-rasm: CPU va GPU: rasmni parallel chizish</h4>
+    <div class="row">
+      <button class="btn sm m12-w on" type="button" data-w="par">Mustaqil piksellar (filtr)</button>
+      <button class="btn sm m12-w" type="button" data-w="seq">Zanjir hisob (har biri oldingisiga bog‘liq)</button>
+      <button class="btn sm primary m12-go" type="button">:ik-ijro: Ishga tushirish</button>
+    </div>
+    <div class="m12-g" style="margin-top:10px">
+      <div><h5>CPU: 8 yadro × 1 birlik</h5><canvas class="m12-cv m12-c1" width="32" height="18"></canvas><div class="m12-t">Vaqt: <span class="m12-tc">0</span></div></div>
+      <div><h5>GPU: 192 yadro × 3 birlik + uzatish 12</h5><canvas class="m12-cv m12-c2" width="32" height="18"></canvas><div class="m12-t">Vaqt: <span class="m12-tg">0</span></div></div>
+    </div>
+    <div class="m12-res">Vazifani tanlab, «Ishga tushirish»ni bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m12-par'); if(!w) return;
+    var W=32,H=18,N=W*H, mode='par', timer=null;
+    var c1=w.querySelector('.m12-c1').getContext('2d'), c2=w.querySelector('.m12-c2').getContext('2d');
+    w.querySelectorAll('.m12-w').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.m12-w').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); mode=b.dataset.w; }); });
+    function col(i){ var x=i%W, y=Math.floor(i/W); var r=Math.round(255*(0.95-y/H*0.5)), g=Math.round(90+120*(x/W)*(1-y/H)), b=Math.round(80+150*y/H); if(y>12 && Math.abs(x-16)<(y-12)*2) { r=30; g=40; b=70; } return 'rgb('+r+','+g+','+b+')'; }
+    function clear(c){ c.fillStyle='#0B1020'; c.fillRect(0,0,W,H); }
+    function px(c,i){ c.fillStyle=col(i); c.fillRect(i%W,Math.floor(i/W),1,1); }
+    function sched(cores,cost,start){ var done=[]; if(mode==='par'){ for(var i=0;i<N;i++){ done.push(start+(Math.floor(i/cores)+1)*cost); } } else { for(var j=0;j<N;j++){ done.push(start+(j+1)*cost); } } return done; }
+    w.querySelector('.m12-go').addEventListener('click',function(){
+      clearInterval(timer); clear(c1); clear(c2);
+      var d1=sched(8,1,0), d2=sched(192,3,12), T1=d1[N-1], T2=d2[N-1], t=0, i1=0, i2=0, sp=mode==='par'?1:4;
+      w.querySelector('.m12-res').textContent='Hisoblanmoqda…';
+      timer=setInterval(function(){
+        t+=sp;
+        while(i1<N && d1[i1]<=t){ px(c1,i1); i1++; }
+        while(i2<N && d2[i2]<=t){ px(c2,i2); i2++; }
+        w.querySelector('.m12-tc').textContent=Math.min(t,T1); w.querySelector('.m12-tg').textContent=Math.min(t,T2);
+        if(i1>=N && i2>=N){ clearInterval(timer);
+          var r=w.querySelector('.m12-res');
+          if(mode==='par') r.innerHTML=':ik-tez: Mustaqil piksellar: CPU '+T1+' birlik, GPU '+T2+' birlik (shundan 12 — PCIe uzatish). GPU ~'+(T1/T2).toFixed(1)+' marta tez. Har bir yadro sekin bo‘lsa ham, ular ko‘p!';
+          else r.innerHTML=':ik-ogoh: Zanjir hisob: har piksel oldingisini kutadi, parallellik yo‘q. CPU '+T1+' birlik, GPU '+T2+' birlik — GPU ~'+(T2/T1).toFixed(1)+' marta SEKIN. Bunday ishni CPU’da qoldiring.';
+        }
+      },25);
+    });
+    clear(c1); clear(c2);
+  })();
+  </script>
+
+  <h3>Qachon GPU’ga berish foydali? Uchta savol</h3>
+  <ol class="steps">
+    <li><div class="st-title">Parallellik bormi?</div><p>Ish minglab mustaqil bo‘laklarga bo‘linadimi? Piksellar, matritsa elementlari, neyronlar — ha. Matn faylini qatorma-qator tahlil qilish, ma’lumotlar bazasi tranzaksiyasi — ko‘pincha yo‘q.</p></li>
+    <li><div class="st-title">Uzatish narxi oqlanadimi?</div><p>Diskret GPU’ga ma’lumot PCIe orqali boradi (PCIe 4.0 x16 ≈ 32 GB/s, VRAM’dan ancha sekin). Shart: <b>t<sub>CPU</sub> &gt; t<sub>uzatish</sub> + t<sub>GPU</sub></b>. Kichik massiv uchun uzatishning o‘zi CPU hisobidan uzoq bo‘lishi mumkin.</p></li>
+    <li><div class="st-title">Ketma-ket qism qancha? (Amdahl qonuni)</div><p>Agar dasturning <b>p</b> ulushi tezlashtirilsa (s marta), umumiy tezlanish: <b>S = 1 / ((1 − p) + p / s)</b>. p = 0,9 va GPU 100 marta tez bo‘lsa ham, S ≈ 9,2 — ketma-ket 10 % hamma narsani cheklaydi.</p></li>
+  </ol>
+  <div class="w-py" data-title="Mini-topshiriq: GPU’ga beraymi?" data-desc="Ma’lumot hajmi (MB), CPU’da hisoblash vaqti (ms), GPU’da hisoblash vaqti (ms) va PCIe tezligi (GB/s) kiritiladi. Ma’lumot GPU’ga borib, natija xuddi shu hajmda qaytadi (2 marta uzatish; 1 GB = 1000 MB). GPU umumiy vaqtini 2 xona aniqlikda «GPU jami: X ms» deb chiqaring, keyin «GPU’ga berish foydali» yoki «CPU’da qoldiring» (teng bo‘lsa — CPU)." data-stdin="400\n120\n6\n25">
+  <script type="text/plain" class="kod">
+mb = float(input())
+t_cpu = float(input())
+t_gpu = float(input())
+pcie = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"400\n120\n6\n25","out":"GPU jami: 38.00 ms\nGPU’ga berish foydali","nom":"katta massiv"},{"in":"10\n0.5\n0.05\n25","out":"GPU jami: 0.85 ms\nCPU’da qoldiring","nom":"kichik massiv"},{"in":"100\n9\n1\n25","out":"GPU jami: 9.00 ms\nCPU’da qoldiring","nom":"teng"},{"in":"2000\n900\n30\n12","out":"GPU jami: 363.33 ms\nGPU’ga berish foydali","nom":"PCIe 3.0 x16"}]</script>
+  <script type="text/plain" class="yechim">
+mb = float(input())
+t_cpu = float(input())
+t_gpu = float(input())
+pcie = float(input())
+t_copy = 2 * mb / (pcie * 1000) * 1000
+jami = t_copy + t_gpu
+print(f"GPU jami: {jami:.2f} ms")
+if jami < t_cpu:
+    print("GPU’ga berish foydali")
+else:
+    print("CPU’da qoldiring")
+  </script></div>
+
+  <div class="callout info"><span class="ct">Integratsiyalashgan GPU va umumiy xotira</span><p>Noutbuklardagi Intel Iris Xe / Arc, AMD Radeon 780M / 890M, Apple M-seriyasi GPU’lari CPU bilan <b>bitta xotirani</b> bo‘lishadi: PCIe orqali nusxalash shart emas (unified memory). Lekin ular umumiy xotira o‘tkazish qobiliyati (~100 GB/s) bilan cheklangan. GPU hisoblash uchun dasturiy platformalar: <b>CUDA</b> (faqat NVIDIA), <b>OpenCL</b> (ko‘p ishlab chiqaruvchi), <b>DirectCompute / Vulkan Compute</b>, <b>Metal</b> (Apple), <b>ROCm / HIP</b> (AMD).</p></div>
+</section>
+
+<section class="sec" data-toc="Grafik va video" data-sub="12.4-mavzu">
+  <h2>Grafik va video ma’lumotlarini parallel qayta ishlash</h2>
+  <p class="lead-p">GPU dastlab aynan grafika uchun yaratilgan: o‘yin sahnasidagi millionlab uchburchakni ekrandagi millionlab pikselga aylantirish. Bugun xuddi shu parallel mashina video montaj, effektlar, upscaling va AI uchun ham ishlaydi.</p>
+
+  <h3>Grafik konveyer (rendering pipeline)</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 760 150" role="img" aria-label="Grafik konveyer bosqichlari">
+      <defs><marker id="m12a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#22D3EE"/></marker></defs>
+      <g font-family="Share Tech Mono, monospace" font-size="12" text-anchor="middle">
+        <rect x="10" y="40" width="125" height="60" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE"/><text x="72" y="66" fill="#22D3EE">Uchlar</text><text x="72" y="84" fill="#9FC3D6" font-size="11">(vertex shader)</text>
+        <rect x="160" y="40" width="125" height="60" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE"/><text x="222" y="66" fill="#22D3EE">Primitivlar</text><text x="222" y="84" fill="#9FC3D6" font-size="11">(uchburchaklar)</text>
+        <rect x="310" y="40" width="125" height="60" rx="10" fill="rgba(251,146,60,.15)" stroke="#FB923C"/><text x="372" y="66" fill="#FB923C">Rasterlash</text><text x="372" y="84" fill="#9FC3D6" font-size="11">(qaysi piksellar?)</text>
+        <rect x="460" y="40" width="125" height="60" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="522" y="66" fill="#34D399">Piksel shader</text><text x="522" y="84" fill="#9FC3D6" font-size="11">(rang, yorug‘lik)</text>
+        <rect x="610" y="40" width="140" height="60" rx="10" fill="rgba(167,139,250,.15)" stroke="#A78BFA"/><text x="680" y="66" fill="#A78BFA">ROP</text><text x="680" y="84" fill="#9FC3D6" font-size="11">(kadr buferiga)</text>
+        <g stroke="#22D3EE" stroke-width="2" marker-end="url(#m12a1)"><line x1="137" y1="70" x2="156" y2="70"/><line x1="287" y1="70" x2="306" y2="70"/><line x1="437" y1="70" x2="456" y2="70"/><line x1="587" y1="70" x2="606" y2="70"/></g>
+        <text x="380" y="130" fill="#5F8196" font-size="11">har bir bosqichda minglab uch / piksel bir vaqtda — SM’larda parallel</text>
+      </g>
+    </svg>
+    <figcaption><b>12.2-rasm.</b> Grafik konveyerning asosiy bosqichlari</figcaption>
+  </figure>
+  <div class="w-order" data-title="Konveyer bosqichlarini tartiblang"><script type="application/json">
+  ["Uch (vertex) shader: 3D koordinatalarni ekran koordinatalariga aylantirish","Uchlarni uchburchaklarga (primitivlarga) yig‘ish","Rasterlash: uchburchak qaysi piksellarni qoplashini aniqlash","Piksel (fragment) shader: har bir piksel rangini hisoblash, teksturalar (TMU)","ROP: chuqurlik testi, aralashtirish va kadr buferiga yozish","Displey kontrolleri kadrni monitorga chiqaradi"]
+  </script></div>
+
+  <h3>Video ma’lumotlarini qayta ishlash: nega GPU?</h3>
+  <p>Video — bu kadrlar ketma-ketligi, kadr esa piksellar massivi. Ko‘pchilik effektlar <b>har bir pikselga mustaqil</b> qo‘llanadi: yorqinlik, kontrast, rang korreksiyasi (LUT), xiralashtirish, o‘lchamni o‘zgartirish. Bu — GPU uchun ideal ish. DaVinci Resolve, Premiere Pro, CapCut kabi dasturlar effektlarni GPU’da (CUDA, OpenCL, Metal) hisoblaydi.</p>
+  <div class="table-wrap"><div class="cap">12.5-jadval. Video qayta ishlash vazifalari va GPU bloklari</div>
+  <table><thead><tr><th>Vazifa</th><th>Qaysi GPU qismi</th><th>Parallellik turi</th></tr></thead><tbody>
+    <tr><td>Rang korreksiyasi, filtrlar</td><td>CUDA yadrolari (shader’lar)</td><td>har bir piksel mustaqil</td></tr>
+    <tr><td>Masshtablash, aylantirish</td><td>TMU (tekstura filtrlash)</td><td>har bir chiqish pikseli mustaqil</td></tr>
+    <tr><td>AI upscaling (DLSS), shovqinni yo‘qotish, fonni olib tashlash</td><td>tensor yadrolari</td><td>matritsa amallari</td></tr>
+    <tr><td>H.264 / HEVC / AV1 kodlash va dekodlash</td><td>NVENC / NVDEC (alohida apparat blok)</td><td>kadr bloklari bo‘yicha, maxsus sxema</td></tr>
+  </tbody></table></div>
+  <p>Kodlash va dekodlash uchun universal yadrolar emas, <b>alohida apparat bloklar</b> ishlatiladi — ular kam energiya sarflab, CUDA yadrolarini o‘yin yoki effektlar uchun bo‘sh qoldiradi. Bu mavzu 13-ma’ruzada batafsil ko‘riladi.</p>
+
+  <div class="w-py" data-title="Mini-topshiriq: piksel byudjeti" data-desc="Kenglik, balandlik, kadr/s va GPU unumdorligi (TFLOPS, kasr son) kiritiladi. Sekundiga piksellar sonini va bitta pikselga to‘g‘ri keladigan amallar byudjetini (FLOP, butun qismi) chiqaring. Format: «Piksel/s: 497664000» va «Byudjet: 30341 FLOP/piksel»." data-stdin="3840\n2160\n60\n15.1">
+  <script type="text/plain" class="kod">
+w = int(input())
+h = int(input())
+fps = int(input())
+tflops = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3840\n2160\n60\n15.1","out":"Piksel/s: 497664000\nByudjet: 30341 FLOP/piksel","nom":"4K60, RTX 4060"},{"in":"1920\n1080\n144\n15.1","out":"Piksel/s: 298598400\nByudjet: 50569 FLOP/piksel","nom":"1080p144"},{"in":"3840\n2160\n120\n82.6","out":"Piksel/s: 995328000\nByudjet: 82987 FLOP/piksel","nom":"4K120, RTX 4090"}]</script>
+  <script type="text/plain" class="yechim">
+w = int(input())
+h = int(input())
+fps = int(input())
+tflops = float(input())
+ps = w * h * fps
+print("Piksel/s:", ps)
+print(f"Byudjet: {int(tflops * 1e12 / ps)} FLOP/piksel")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri tasavvur</th><th>Aslida</th></tr></thead><tbody>
+    <tr><td>«GPU yadrosi CPU yadrosiga teng, shunchaki ko‘p»</td><td>CUDA yadrosi — oddiy arifmetik yo‘lak; u mustaqil buyruqlar oqimiga ega emas, warp tarkibida ishlaydi. Uni CPU yadrosi bilan bevosita solishtirib bo‘lmaydi.</td></tr>
+    <tr><td>«Har qanday dastur GPU’da tezroq ishlaydi»</td><td>Faqat yaxshi parallellanadigan va yetarlicha katta vazifalar. Ketma-ket mantiq, kichik hajm va ko‘p tarmoqlanish GPU’da sekin.</td></tr>
+    <tr><td>«Ko‘proq VRAM — tezroq videokarta»</td><td>VRAM hajmi — sig‘im; tezlik yadrolar, chastota va xotira o‘tkazish qobiliyatiga bog‘liq. 16 GB li kuchsiz karta 8 GB li kuchli kartadan sekin bo‘lishi mumkin.</td></tr>
+    <tr><td>«TFLOPS — o‘yindagi FPS ning aniq ko‘rsatkichi»</td><td>TFLOPS nazariy chegara. Haqiqiy natija xotira, kesh, drayver va o‘yin optimallashtirishiga bog‘liq — buni benchmark ko‘rsatadi (15-amaliy).</td></tr>
+    <tr><td>«PCIe uzatish bepul»</td><td>PCIe VRAM’dan o‘nlab marta sekin. Ma’lumotni qayta-qayta CPU ↔ GPU tashish unumdorlikni yo‘q qiladi.</td></tr>
+    <tr><td>«Blok o‘lchami ixtiyoriy»</td><td>32 ga karrali bo‘lmasa, warp’lar chala to‘ladi va yadrolar bekor turadi.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>GPU = GPC → SM (CUDA, tensor, RT yadrolar, TMU, registrlar, L1) → L2 → xotira kontrollerlari → VRAM; + NVENC/NVDEC, displey.</li>
+    <li>FLOPS = yadrolar × chastota × 2; o‘tkazish qobiliyati = shina/8 × Gbit/s.</li>
+    <li>Oqim → blok → grid; global indeks = blockIdx × blockDim + threadIdx; warp = 32 oqim, SIMT.</li>
+    <li>Divergensiya warp’ni sekinlatadi; kechikish warp almashish bilan yashiriladi; murojaatlar birlashtirilishi kerak.</li>
+    <li>GPU’ga berish sharti: parallellik + t<sub>CPU</sub> &gt; t<sub>uzatish</sub> + t<sub>GPU</sub>; Amdahl: S = 1/((1−p)+p/s).</li>
+    <li>Grafik konveyer: uchlar → primitivlar → rasterlash → piksel shader → ROP.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-oyin:</span><b>O‘yinlar</b>Har bir kadrda millionlab piksel shader nusxasi — warp’lar bilan parallel.</div>
+    <div><span class="e">:ik-video:</span><b>CapCut / Premiere</b>Filtr va effektlar — CUDA yadrolarida, eksport — NVENC’da.</div>
+    <div><span class="e">:ik-miya:</span><b>Sun’iy intellekt</b>ChatGPT kabi modellarni o‘qitish — minglab GPU’ning tensor yadrolarida.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"NVIDIA GPU’sida warp 32 ta oqimdan iborat.","a":true,"e":"Warp — SIMT bajarilishining asosiy birligi."},
+   {"s":"Bloklar bir-biri bilan shared xotira orqali bevosita ma’lumot almasha oladi.","a":false,"e":"Shared xotira faqat bitta blok ichidagi oqimlar uchun. Bloklar o‘zaro global xotira orqali ishlaydi."},
+   {"s":"RTX 4090 ning xotira o‘tkazish qobiliyati 384 / 8 × 21 = 1008 GB/s.","a":true,"e":"Shina kengligi baytda × samarali tezlik."},
+   {"s":"GPU xotira kechikishini asosan juda katta L1 kesh hisobiga yashiradi.","a":false,"e":"Asosiy usul — ko‘p warp’lar orasida tez almashish (latency hiding)."},
+   {"s":"Integratsiyalashgan GPU CPU bilan umumiy operativ xotiradan foydalanadi.","a":true,"e":"Shuning uchun PCIe orqali nusxalash shart emas, lekin xotira o‘tkazish qobiliyati cheklangan."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="12-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"NVIDIA GPU’sining asosiy hisoblash bloki qanday ataladi?","o":["SM (Streaming Multiprocessor)","ALU","ROP","PCH"],"a":0,"e":"AMD’da uning analogi — CU (Compute Unit)."},
+   {"q":"GPU nazariy FP32 unumdorligi formulasi qaysi?","o":["yadrolar × chastota × 2","yadrolar + chastota","shina kengligi × chastota","VRAM × chastota"],"a":0,"e":"× 2 — har taktdagi FMA (ko‘paytirish + qo‘shish)."},
+   {"q":"3072 yadro va 2,46 GHz chastotali GPU ning nazariy FP32 unumdorligi?","o":["≈ 15,1 TFLOPS","≈ 7,6 TFLOPS","≈ 30,2 TFLOPS","≈ 1,5 TFLOPS"],"a":0,"e":"3072 × 2,46 × 2 ≈ 15 114 GFLOPS."},
+   {"q":"192 bitli shina va 15 Gbit/s GDDR6 qanday o‘tkazish qobiliyati beradi?","o":["360 GB/s","2880 GB/s","180 GB/s","15 GB/s"],"a":0,"e":"192 / 8 = 24 bayt × 15 = 360 GB/s."},
+   {"q":"Warp ichida if sharti oqimlarning yarmi uchun rost bo‘lsa nima bo‘ladi?","o":["Ikkala tarmoq ketma-ket bajariladi, unumdorlik tushadi","Warp ikkiga bo‘linib, parallel bajariladi","GPU xato beradi","Shart e’tiborga olinmaydi"],"a":0,"e":"Bu — tarmoqlanish divergensiyasi."},
+   {"q":"Global oqim indeksi qanday hisoblanadi?","o":["blockIdx × blockDim + threadIdx","threadIdx × gridDim","blockIdx + threadIdx","blockDim × gridDim"],"a":0,"e":"Bloklar oldidagi oqimlar + blok ichidagi raqam."},
+   {"q":"GPU xotiradan o‘qish kechikishini asosan qanday yashiradi?","o":["Ko‘p warp’lar orasida tez almashish orqali","Tarmoq bashorati orqali","Chastotani oshirish orqali","Diskka yozish orqali"],"a":0,"e":"SM’da o‘nlab warp tayyor turadi."},
+   {"q":"Qaysi vazifa GPU’ga eng kam mos?","o":["Har bir qadam oldingisining natijasiga bog‘liq ketma-ket hisob","4K videoga rang filtri","Neyron tarmoqni o‘qitish","Rasmni o‘lchamini o‘zgartirish"],"a":0,"e":"Parallellik yo‘q — GPU’ning afzalligi yo‘qoladi."},
+   {"q":"Dasturning 90 % i GPU’da 100 marta tezlashsa, Amdahl bo‘yicha umumiy tezlanish taxminan?","o":["≈ 9,2 marta","100 marta","90 marta","≈ 50 marta"],"a":0,"e":"1 / (0,1 + 0,9/100) ≈ 9,17."},
+   {"q":"Grafik konveyerda pikselning yakuniy rangini kadr buferiga yozuvchi blok?","o":["ROP","TMU","NVDEC","Vertex shader"],"a":0,"e":"ROP — Render Output Unit: chuqurlik testi, aralashtirish, yozish."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>GPU qanday asosiy komponentlardan tashkil topgan?</summary><p>PCIe interfeysi, rejalashtiruvchi, GPC klasterlari ichidagi SM’lar (CUDA, tensor, RT yadrolar, TMU, registrlar, L1/shared), umumiy L2 kesh, xotira kontrollerlari va VRAM, ROP, displey kontrolleri, NVENC/NVDEC.</p></details>
+    <details class="qa"><summary>SM ichida qanday bloklar bor va ular nima qiladi?</summary><p>FP32 yadrolar — arifmetika; warp rejalashtiruvchilari — buyruq berish; tensor yadrolar — matritsa; RT yadro — nur kuzatish; TMU — teksturalar; registrlar fayli va L1/shared xotira — oqimlar ma’lumoti.</p></details>
+    <details class="qa"><summary>GPU’ning nazariy unumdorligi va xotira o‘tkazish qobiliyati qanday hisoblanadi?</summary><p>FLOPS = yadrolar × chastota × 2; o‘tkazish qobiliyati = shina kengligi (bit) / 8 × samarali tezlik (Gbit/s).</p></details>
+    <details class="qa"><summary>Oqim, blok, grid va warp tushunchalarini tushuntiring.</summary><p>Oqim — kernel nusxasi; blok — bitta SM’da bajariladigan, shared xotira bo‘lishadigan oqimlar guruhi; grid — kernelning barcha bloklari; warp — birga bitta buyruqni bajaradigan 32 oqim.</p></details>
+    <details class="qa"><summary>SIMT nima va tarmoqlanish divergensiyasi nima uchun zararli?</summary><p>Bitta buyruq ko‘p oqimlarda bajariladi. Warp ichida oqimlar turli tarmoqqa ketsa, tarmoqlar ketma-ket bajarilib, yo‘laklarning bir qismi bekor turadi.</p></details>
+    <details class="qa"><summary>GPU xotira kechikishini qanday yashiradi?</summary><p>SM’da ko‘plab warp’lar bir vaqtda «yashaydi»; biri xotirani kutganda rejalashtiruvchi darhol boshqasiga o‘tadi — almashish deyarli bepul, chunki registrlar SM’da saqlanadi.</p></details>
+    <details class="qa"><summary>CPU va GPU arxitekturalari qanday farqlanadi?</summary><p>CPU — kam, murakkab, yuqori chastotali yadrolar, katta kesh, kechikishga yo‘naltirilgan; GPU — minglab oddiy yadrolar, ko‘p tranzistor arifmetikaga, o‘tkazish qobiliyatiga yo‘naltirilgan, juda tez VRAM.</p></details>
+    <details class="qa"><summary>Vazifani GPU’ga berish foydali ekanini qanday baholaysiz?</summary><p>Parallellik borligi, t<sub>CPU</sub> &gt; t<sub>uzatish</sub> + t<sub>GPU</sub> sharti va Amdahl qonuni bo‘yicha ketma-ket qism ulushi.</p></details>
+    <details class="qa"><summary>Grafik konveyer bosqichlarini ayting.</summary><p>Vertex shader → primitivlarni yig‘ish → rasterlash → piksel (fragment) shader → ROP → kadr buferi → displey.</p></details>
+    <details class="qa"><summary>Video qayta ishlashda GPU’ning qaysi bloklari ishlatiladi?</summary><p>Filtrlar va rang korreksiyasi — CUDA yadrolari; masshtablash — TMU; AI effektlar — tensor yadrolari; kodlash/dekodlash — NVENC/NVDEC.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«GPU arxitekturasining rivojlanishi va zamonaviy grafik protsessorlar»</b> (2 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi GPU (yoki arxitektura avlodi) uchun texnik parametrlar jadvalini tuzing: SM/CU soni, yadrolar, chastota, VRAM turi, shina kengligi, quvvat, chiqarilgan yil.</li>
+    <li>Nazariy FP32 TFLOPS va xotira o‘tkazish qobiliyatini formulalar bilan hisoblang; natijani ishlab chiqaruvchi ma’lumoti bilan solishtiring.</li>
+    <li>Shu avlodda oldingisiga nisbatan qanday arxitektura yangiliklari paydo bo‘lganini (masalan, tensor/RT yadrolar, katta L2 kesh, AV1 kodlash) 5–7 gapda yozing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["NVIDIA GeForce GTX 1060 (Pascal)","NVIDIA GeForce GTX 1650 (Turing)","NVIDIA GeForce RTX 2060 (Turing)","NVIDIA GeForce RTX 3060 (Ampere)","NVIDIA GeForce RTX 3080 (Ampere)","NVIDIA GeForce RTX 4060 (Ada Lovelace)","NVIDIA GeForce RTX 4070 (Ada Lovelace)","AMD Radeon RX 580 (Polaris, GCN)","AMD Radeon RX 6600 (RDNA 2)","AMD Radeon RX 7600 (RDNA 3)","Intel Arc A750 (Alchemist)","Integratsiyalashgan GPU: AMD Radeon 780M yoki Intel Iris Xe"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Texnik parametrlar jadvali to‘liq, manbalar ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>TFLOPS to‘g‘ri hisoblangan (formula va birliklar)</td><td>1</td></tr>
+    <tr><td>Xotira o‘tkazish qobiliyati to‘g‘ri hisoblangan</td><td>1</td></tr>
+    <tr><td>Arxitektura yangiliklari aniq va to‘g‘ri yoritilgan</td><td>1</td></tr>
+    <tr><td>Xulosa: GPU qaysi multimedia vazifalari uchun mosligi asoslangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>GPU falsafasi</b>Ko‘p oddiy yadro + bitta buyruq ko‘p ma’lumotga = ulkan o‘tkazish qobiliyati.</div>
+    <div><b>Tuzilish</b>GPC → SM → CUDA/tensor/RT yadrolar, TMU, L1; umumiy L2, xotira kontrollerlari, VRAM.</div>
+    <div><b>Formulalar</b>TFLOPS = yadro × GHz × 2 / 1000; GB/s = shina/8 × Gbit/s.</div>
+    <div><b>SIMT</b>Oqim → blok → grid; warp = 32 oqim; divergensiyadan qoching.</div>
+    <div><b>Kechikish</b>Kesh bilan emas, minglab warp’lar orasida almashish bilan yashiriladi.</div>
+    <div><b>Taqsimlash</b>Parallel va katta ish — GPU; ketma-ket va kichik — CPU; PCIe narxi va Amdahl’ni hisoblang.</div>
+    <div><b>Grafika va video</b>Konveyer: uchlar → rasterlash → piksel shader → ROP; filtrlar — yadrolarda, kodek — NVENC/NVDEC.</div>
+    <div><b>Keyingi qadam</b>CPU, GPU va apparat tezlashtirish birga — 13-ma’ruza.</div>
+  </div>
+</section>

@@ -1,0 +1,583 @@
+<!--meta
+{
+  "lead": "Telefoningiz 4K videoni soatlab yozadi va qizib ketmaydi, eski noutbuk esa 10 daqiqalik klipni eksport qilganda ventilyatorini «samolyot»ga aylantiradi. Farq — protsessor kuchida emas, <b>ishni kim bajarishida</b>: universal CPU yadrolari, minglab GPU oqimlari yoki faqat bitta ish uchun yasalgan <b>apparat bloklari</b>. Bu darsda multimedia konveyerini qismlarga ajratib, har bir qismni eng mos «ishchi»ga topshirishni o‘rganasiz.",
+  "goals": [
+    "multimedia ma’lumotlari hajmini (xom video va audio oqimi) hisoblab, qayta ishlash konveyeri bosqichlarini ayta olasiz",
+    "CPU va GPU ning multimedia vazifalaridagi kuchli va zaif tomonlarini taqqoslab, bosqichlarni ular orasida taqsimlay olasiz",
+    "geterogen hisoblash tushunchasini, xost–qurilma modelini va ma’lumot ko‘chirish narxini tushuntira olasiz",
+    "NVENC/NVDEC, Intel Quick Sync Video, AMD VCN kabi apparat tezlashtirish bloklarining o‘rni va cheklovlarini izohlay olasiz",
+    "video kodekdagi parallellik darajalarini (kadr, slays, tayl, WPP, blok) farqlay olasiz",
+    "apparat dekodlash va kodlash ishlayotganini Vazifalar menejeri va dastur sozlamalari orqali aniqlay olasiz"
+  ],
+  "z": "Har ishga — o‘z ishchisi",
+  "pyto": "Bu darsda ikkita simulyator bor: <b>konveyer dispetcheri</b> (bosqichlarni CPU, GPU va maxsus bloklarga taqsimlaysiz) va <b>WPP to‘lqini</b> (kodlovchi kadrni qanday parallel ishlashini ko‘rasiz). Avval o‘zingiz taxmin qiling, keyin tugmani bosing :ik-miya:"
+}
+-->
+<style>
+  .m13f text{font-family:var(--f-mono);font-size:13px;fill:var(--text)}
+  .m13f .mut{fill:var(--text-2);font-size:11.5px}
+  .m13f .box{fill:var(--surface-2);stroke:var(--line-2);stroke-width:1.5}
+  .m13f .acc{stroke:var(--accent);fill:rgba(var(--accent-rgb),.10);stroke-width:2}
+  .m13f .acc2{stroke:var(--accent-2);fill:rgba(251,146,60,.10);stroke-width:2}
+  .m13f .okb{stroke:var(--ok);fill:rgba(52,211,153,.10);stroke-width:2}
+  .m13f .ln{stroke:var(--text-2);stroke-width:1.6;fill:none}
+  .m13f .lna{stroke:var(--accent);stroke-width:2;fill:none}
+  .m13f .ttl{font-weight:700;fill:var(--accent)}
+  .m13f .ttl2{font-weight:700;fill:var(--accent-2)}
+</style>
+
+<div class="hook"><b class="q">Nega CapCut’da «Apparat kodlash» belgisini yoqsangiz, eksport 5 barobar tezlashadi?</b><p>Instagram uchun 3 daqiqalik reels tayyorladingiz. Eksport tugmasini bosdingiz — progress chizig‘i sudralib bormoqda, noutbuk qizimoqda. Sozlamalarda «Hardware encoding» (apparat kodlash) belgisini yoqib qayta bosasiz — va video bir necha barobar tez tayyor bo‘ladi, protsessor esa deyarli bo‘sh. Sehr emas: videokartaning ichida <b>faqat video kodlash uchun yasalgan alohida mikrosxema</b> bor. Bugun bu «yashirin ishchilar» bilan tanishamiz va multimedia ishini CPU, GPU hamda maxsus bloklar o‘rtasida qanday taqsimlashni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Multimedia konveyeri (media pipeline)","d":"Video yoki audio ma’lumot o‘tadigan bosqichlar zanjiri: qabul qilish → dekodlash → ishlov berish (filtrlar) → kodlash → konteynerga joylash (mux)."},
+   {"t":"Kodek (codec)","d":"<b>Ko</b>dlovchi + <b>dek</b>odlovchi. Videoni siqib (encode) va qayta ochib (decode) beruvchi algoritm: H.264/AVC, H.265/HEVC, AV1, VP9."},
+   {"t":"Geterogen hisoblash (heterogeneous computing)","d":"Bitta tizimda turli arxitekturadagi hisoblash qurilmalaridan (CPU, GPU, NPU, DSP, FPGA, maxsus bloklar) birgalikda foydalanish."},
+   {"t":"Xost va qurilma (host / device)","d":"Geterogen dasturda boshqaruvchi CPU — xost, ish topshiriladigan GPU yoki akselerator — qurilma. Qurilmada bajariladigan funksiya — yadro (kernel)."},
+   {"t":"Apparat tezlashtirish (hardware acceleration)","d":"Biror vazifani universal yadrolar o‘rniga shu vazifaga maxsus yasalgan apparat orqali tezroq va kam energiya bilan bajarish."},
+   {"t":"Fiksirlangan funksiyali blok (fixed-function)","d":"Faqat bitta ishni (masalan, H.264 kodlash) bajaradigan, dasturlab bo‘lmaydigan sxema. Juda tejamkor, lekin moslashuvchan emas."},
+   {"t":"NVENC / NVDEC","d":"NVIDIA GPU laridagi alohida apparat video kodlovchi (encoder) va dekodlovchi (decoder) bloklar. CUDA yadrolarini band qilmaydi."},
+   {"t":"Intel Quick Sync Video (QSV)","d":"Intel protsessorlarining o‘rnatilgan grafikasi (iGPU) va Arc kartalaridagi apparat media dvigateli. 2011-yilda Sandy Bridge bilan paydo bo‘lgan."},
+   {"t":"AMD VCN va AMF","d":"VCN (Video Core Next) — AMD GPU va APU laridagi apparat video bloki; AMF (Advanced Media Framework) — unga dasturlar murojaat qiladigan SDK."},
+   {"t":"WPP (Wavefront Parallel Processing)","d":"HEVC dagi parallellik usuli: kadr qatorlari «to‘lqin» bo‘lib, har bir keyingi qator oldingisidan 2 blok orqada ishlanadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="CPU va GPU da multimedia" data-sub="13.1-mavzu">
+  <h2>CPU va GPU asosida multimedia ma’lumotlarini qayta ishlash</h2>
+  <p class="lead-p">Avval masshtabni his qilaylik: siqilmagan (xom) video qancha joy egallaydi? Har bir kadr — piksellar massivi, sekundiga esa 30 yoki 60 ta kadr. Mana shu ulkan oqimni real vaqtda «hazm qilish» — multimedia apparatining asosiy vazifasi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Multimedia ma’lumotlarini qayta ishlash</strong> — tasvir, video va audio signallarni qabul qilish, dekodlash, o‘zgartirish (masshtab, rang, effekt, shovqin tozalash), kodlash va saqlash/uzatish jarayonlari majmui. Uning asosiy xususiyati — <b>katta hajm</b>, <b>qat’iy vaqt chegarasi</b> (kadr kechikmasligi kerak) va <b>bir xil amalning millionlab elementlarga takrorlanishi</b>.</p></div>
+
+  <h3>Xom video qancha «og‘ir»?</h3>
+  <p>Telefon kamerasi chiqaradigan odatiy format — <b>YUV 4:2:0, 8 bit</b>: har bir piksel uchun o‘rtacha 1,5 bayt (yorqinlik Y har pikselda, ikkita rang komponenti esa to‘rtta piksel uchun bittadan). Shunda bir kadr hajmi = <code>eni × bo‘yi × 1,5</code> bayt.</p>
+  <div class="table-wrap"><div class="cap">13.1-jadval. Siqilmagan video oqimi (YUV 4:2:0, 8 bit)</div>
+  <table><thead><tr><th>Format</th><th>Bir kadr</th><th>30 kadr/s</th><th>60 kadr/s</th><th>1 daqiqa (30 kadr/s)</th></tr></thead><tbody>
+    <tr><td>720p (1280×720)</td><td>1,38 MB</td><td>41,5 MB/s</td><td>82,9 MB/s</td><td>≈ 2,5 GB</td></tr>
+    <tr><td>1080p (1920×1080)</td><td>3,11 MB</td><td>93,3 MB/s</td><td>186,6 MB/s</td><td>≈ 5,6 GB</td></tr>
+    <tr><td>4K UHD (3840×2160)</td><td>12,44 MB</td><td>373,2 MB/s</td><td>746,5 MB/s</td><td>≈ 22,4 GB</td></tr>
+    <tr><td>Audio: 48 kHz, 16 bit, stereo</td><td colspan="4">48 000 × 2 bayt × 2 kanal = 192 KB/s (1536 kbit/s) — videoga nisbatan juda kichik</td></tr>
+  </tbody></table></div>
+  <p>Taqqoslang: YouTube’dagi 1080p video odatda bor-yo‘g‘i <b>4–10 Mbit/s</b> (0,5–1,25 MB/s) oqim bilan keladi. Demak, kodek ma’lumotni <b>taxminan 100 barobar</b> siqadi — va bu siqish ham, qayta ochish ham juda ko‘p hisob talab qiladi.</p>
+
+  <div class="w-py" data-title="Xom video kalkulyatori" data-desc="Formatni o‘zgartirib ko‘ring: 4K 60 kadr/s 10 daqiqa qancha bo‘ladi? 10 bitli video uchun bayt/piksel = 1.875 (4:2:0).">
+  <script type="text/plain" class="kod">
+eni, boyi = 1920, 1080      # piksel
+fps = 30                    # kadr/s
+bayt_piksel = 1.5           # YUV 4:2:0, 8 bit
+daqiqa = 1
+
+kadr = eni * boyi * bayt_piksel            # bayt
+oqim = kadr * fps                          # bayt/s
+jami = oqim * daqiqa * 60                  # bayt
+print(f"Bir kadr: {kadr/1e6:.2f} MB")
+print(f"Oqim:     {oqim/1e6:.1f} MB/s = {oqim*8/1e6:.0f} Mbit/s")
+print(f"{daqiqa} daqiqa: {jami/1e9:.2f} GB")
+print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
+  </script></div>
+
+  <h3>Konveyer: video qaysi bosqichlardan o‘tadi?</h3>
+  <figure class="fig m13f">
+    <svg viewBox="0 0 760 190" role="img" aria-label="Multimedia qayta ishlash konveyeri">
+      <defs><marker id="m13ar1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--text-2)"/></marker></defs>
+      <rect class="box" x="10" y="40" width="120" height="60" rx="10"/><text x="70" y="66" text-anchor="middle">Fayl / kamera</text><text class="mut" x="70" y="86" text-anchor="middle">siqilgan oqim</text>
+      <rect class="acc2" x="160" y="40" width="120" height="60" rx="10"/><text x="220" y="66" text-anchor="middle">Dekodlash</text><text class="mut" x="220" y="86" text-anchor="middle">bitstream → kadr</text>
+      <rect class="acc" x="310" y="40" width="140" height="60" rx="10"/><text x="380" y="62" text-anchor="middle">Ishlov berish</text><text class="mut" x="380" y="80" text-anchor="middle">masshtab, rang,</text><text class="mut" x="380" y="94" text-anchor="middle">effekt, shovqin</text>
+      <rect class="acc2" x="480" y="40" width="120" height="60" rx="10"/><text x="540" y="66" text-anchor="middle">Kodlash</text><text class="mut" x="540" y="86" text-anchor="middle">kadr → bitstream</text>
+      <rect class="box" x="630" y="40" width="120" height="60" rx="10"/><text x="690" y="66" text-anchor="middle">Mux / uzatish</text><text class="mut" x="690" y="86" text-anchor="middle">MP4, stream</text>
+      <path class="ln" d="M130 70 H158" marker-end="url(#m13ar1)"/><path class="ln" d="M280 70 H308" marker-end="url(#m13ar1)"/><path class="ln" d="M450 70 H478" marker-end="url(#m13ar1)"/><path class="ln" d="M600 70 H628" marker-end="url(#m13ar1)"/>
+      <text class="ttl2" x="220" y="130" text-anchor="middle">maxsus blok (NVDEC, QSV)</text>
+      <text class="ttl" x="380" y="130" text-anchor="middle">GPU yadrolari / CPU SIMD</text>
+      <text class="ttl2" x="540" y="130" text-anchor="middle">maxsus blok yoki CPU</text>
+      <text class="mut" x="70" y="130" text-anchor="middle">CPU (I/O, demux)</text><text class="mut" x="690" y="130" text-anchor="middle">CPU</text>
+      <text class="mut" x="380" y="170" text-anchor="middle">Siqilmagan kadrlar faqat o‘rtadagi uch bosqichda yuradi — eng og‘ir trafik shu yerda.</text>
+    </svg>
+    <figcaption><b>13.1-rasm.</b> Video qayta ishlash konveyeri va odatda har bir bosqichni bajaradigan qurilma</figcaption>
+  </figure>
+
+  <h3>CPU va GPU: kim nimada kuchli?</h3>
+  <p>12-ma’ruzada GPU minglab sodda yadrolardan iboratligini ko‘rgan edik. Multimedia uchun bu shuni anglatadiki: <b>har bir pikselga bir xil amal</b> qo‘llanadigan ishlarda (rang o‘zgartirish, masshtab, blur, effekt) GPU juda kuchli. Lekin ketma-ket bog‘liq, ko‘p shartli ishlar (masalan, kodekdagi entropiya kodlash — har bir bit oldingisiga bog‘liq) CPU ga yoki maxsus blokka mos.</p>
+  <div class="table-wrap"><div class="cap">13.2-jadval. Multimedia vazifalarida CPU va GPU</div>
+  <table><thead><tr><th>Mezon</th><th>CPU</th><th>GPU</th></tr></thead><tbody>
+    <tr><td>Yadrolar</td><td>4–24 ta murakkab yadro, yuqori chastota</td><td>Minglab sodda oqim protsessorlari</td></tr>
+    <tr><td>Parallellik turi</td><td>Bir necha oqim + SIMD (SSE, AVX2, AVX-512, ARM NEON)</td><td>Ommaviy ma’lumot parallelligi (SIMT): har piksel — alohida oqim</td></tr>
+    <tr><td>Kuchli tomoni</td><td>Shartli mantiq, ketma-ket algoritmlar, entropiya kodlash, fayl/tarmoq bilan ishlash</td><td>Piksel filtrlari, masshtab, rang makonini o‘zgartirish, 3D, SI (neyron tarmoq) effektlari</td></tr>
+    <tr><td>Zaif tomoni</td><td>Pikselma-piksel ishlar sekin, quvvat sarfi katta</td><td>Tarmoqlanish ko‘p bo‘lsa samarasiz; ma’lumotni GPU xotirasiga ko‘chirish kerak</td></tr>
+    <tr><td>Dastur misollari</td><td>x264/x265 dasturiy kodlash, audio miksing, demux</td><td>DaVinci Resolve effektlari, Premiere Pro Mercury Playback Engine, OBS sahna kompozitsiyasi</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>CPU ham «mini-parallel» ishlay oladi: <b>SIMD</b> (Single Instruction, Multiple Data) buyruqlari bitta buyruq bilan 16 yoki 32 ta pikselni birdaniga qo‘shadi. x264 kodlovchisi tezligining katta qismi aynan qo‘lda yozilgan SIMD (assembler) kodiga bog‘liq. 3-ma’ruzadagi «protsessorning multimedia imkoniyatlari» — xuddi shu buyruqlar.</p></div>
+
+  <h3>Simulyator: konveyer dispetcheri</h3>
+  <p>4K videodan 1080p ga o‘tkazib, rangini to‘g‘rilab, shovqinini tozalab, H.264 ga kodlaymiz. Har bir bosqichni CPU, GPU yadrolari yoki maxsus apparat blokiga topshiring. Qoidalar: qurilmalar <b>bir vaqtda</b> ishlaydi (konveyer), shuning uchun kadr/s eng band qurilma bilan belgilanadi; siqilmagan kadr CPU xotirasi va GPU xotirasi o‘rtasida ko‘chsa, PCIe orqali <b>uzatish vaqti</b> qo‘shiladi (4K kadr — 1,5 ms, 1080p — 0,6 ms). Maqsad: <b>≥ 60 kadr/s</b> va iloji boricha kam <b>energiya/kadr</b>.</p>
+  <div class="card" id="m13-pipe">
+    <style>
+      #m13-pipe .m13-st{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:6px;align-items:center;margin:4px 0}
+      #m13-pipe .m13-st b{font-size:.95rem}
+      #m13-pipe .m13-st button{padding:6px 4px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:600 .85rem var(--f-body);cursor:pointer}
+      #m13-pipe .m13-st button.on{background:rgba(var(--accent-rgb),.22);border-color:var(--accent);color:var(--text)}
+      #m13-pipe .m13-st button:disabled{opacity:.3;cursor:not-allowed}
+      #m13-pipe .m13-st small{display:block;color:var(--text-2);font-family:var(--f-mono);font-size:.75rem}
+      #m13-pipe .m13-hd{font:700 .8rem var(--f-mono);color:var(--text-2);text-align:center}
+      #m13-pipe .m13-bars{margin-top:12px;display:grid;gap:6px}
+      #m13-pipe .m13-bar{display:grid;grid-template-columns:110px 1fr 80px;gap:8px;align-items:center;font-family:var(--f-mono);font-size:.85rem}
+      #m13-pipe .m13-bar .tr{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden}
+      #m13-pipe .m13-bar .tr i{display:block;height:100%;background:var(--accent);transition:width .3s}
+      #m13-pipe .m13-bar.bn .tr i{background:var(--bad)}
+      #m13-pipe .m13-res{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+      #m13-pipe .m13-res div{background:var(--surface-2);border-radius:12px;padding:8px;text-align:center}
+      #m13-pipe .m13-res b{display:block;font:700 1.25rem var(--f-mono);color:var(--accent)}
+      #m13-pipe .m13-res span{font-size:.8rem;color:var(--text-2)}
+      #m13-pipe .m13-msg{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.95rem}
+      @media (max-width:640px){#m13-pipe .m13-st{grid-template-columns:1fr 1fr 1fr}#m13-pipe .m13-st b{grid-column:1/-1}#m13-pipe .m13-hd{display:none}#m13-pipe .m13-res{grid-template-columns:1fr 1fr}}
+    </style>
+    <h4 style="margin-top:0">:ik-sozlama: Konveyer dispetcheri (1 kadr uchun vaqt, ms — taxminiy qiymatlar)</h4>
+    <div class="m13-st"><span></span><span class="m13-hd">CPU</span><span class="m13-hd">GPU yadrolari</span><span class="m13-hd">Maxsus blok</span></div>
+    <div class="m13-rows"></div>
+    <div class="m13-bars"></div>
+    <div class="m13-res">
+      <div><b class="m13-fps">–</b><span>kadr/s (o‘tkazuvchanlik)</span></div>
+      <div><b class="m13-lat">–</b><span>kechikish, ms</span></div>
+      <div><b class="m13-w">–</b><span>o‘rtacha quvvat, W</span></div>
+      <div><b class="m13-j">–</b><span>energiya / kadr, J</span></div>
+    </div>
+    <div class="m13-msg">Bosqichlarni taqsimlang…</div>
+    <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+      <button class="btn sm m13-allc" type="button">Hammasi CPU da</button>
+      <button class="btn sm m13-mix" type="button">«Chalkash» taqsimot</button>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-pipe'); if(!w) return;
+    var S=[
+      {n:'Dekodlash (4K H.264)',o:[5.0,12.0,1.0],an:'NVDEC',out:1.5},
+      {n:'Masshtab 4K → 1080p',o:[4.0,0.3,null],out:0.6},
+      {n:'Rang korreksiyasi (LUT)',o:[7.0,0.5,null],out:0.6},
+      {n:'Shovqin tozalash',o:[38.0,3.5,null],out:0.6},
+      {n:'Kodlash (H.264)',o:[22.0,15.0,2.0],an:'NVENC',out:0}
+    ];
+    var pick=[0,0,0,0,0], done=false;
+    var rows=w.querySelector('.m13-rows');
+    S.forEach(function(s,i){
+      var d=document.createElement('div'); d.className='m13-st';
+      var h='<b>'+(i+1)+'. '+s.n+'</b>';
+      ['CPU','GPU','Blok'].forEach(function(lb,k){
+        var v=s.o[k]; h+='<button type="button" data-i="'+i+'" data-k="'+k+'"'+(v===null?' disabled':'')+'>'+(k===2&&s.an?s.an:lb)+'<small>'+(v===null?'yo‘q':v.toFixed(1)+' ms')+'</small></button>';
+      });
+      d.innerHTML=h; rows.appendChild(d);
+    });
+    function dom(k){ return k===0?'C':'G'; }
+    function calc(){
+      var dev={CPU:0,GPU:0,DEC:0,ENC:0,PCIe:0}, lat=0, nt=0;
+      S.forEach(function(s,i){
+        var k=pick[i], v=s.o[k]; lat+=v;
+        if(k===0) dev.CPU+=v; else if(k===1) dev.GPU+=v; else { if(i===0) dev.DEC+=v; else dev.ENC+=v; }
+        if(i<S.length-1 && dom(k)!==dom(pick[i+1])){ dev.PCIe+=s.out; lat+=s.out; nt++; }
+      });
+      var per=Math.max(dev.CPU,dev.GPU,dev.DEC,dev.ENC,dev.PCIe);
+      var fps=1000/per;
+      var Pw={CPU:95,GPU:160,DEC:8,ENC:8,PCIe:6};
+      var watt=25; Object.keys(dev).forEach(function(k){ watt+=Pw[k]*dev[k]/per; });
+      var J=watt*per/1000;
+      return {dev:dev,per:per,fps:fps,lat:lat,watt:watt,J:J,nt:nt};
+    }
+    function draw(){
+      w.querySelectorAll('.m13-st button[data-i]').forEach(function(b){ b.classList.toggle('on',+b.dataset.k===pick[+b.dataset.i]); });
+      var r=calc(), bars=w.querySelector('.m13-bars'), h='';
+      var mx=Math.max(r.per,1);
+      [['CPU','CPU'],['GPU','GPU yadrolari'],['DEC','Dekoder bloki'],['ENC','Enkoder bloki'],['PCIe','PCIe uzatish']].forEach(function(p){
+        var v=r.dev[p[0]]; h+='<div class="m13-bar'+(v===r.per&&v>0?' bn':'')+'"><span>'+p[1]+'</span><div class="tr"><i style="width:'+(v/mx*100)+'%"></i></div><span>'+v.toFixed(1)+' ms</span></div>';
+      });
+      bars.innerHTML=h;
+      w.querySelector('.m13-fps').textContent=r.fps.toFixed(0);
+      w.querySelector('.m13-lat').textContent=r.lat.toFixed(1);
+      w.querySelector('.m13-w').textContent=r.watt.toFixed(0);
+      w.querySelector('.m13-j').textContent=r.J.toFixed(2);
+      var m=w.querySelector('.m13-msg'), bn=Object.keys(r.dev).filter(function(k){return r.dev[k]===r.per;})[0];
+      var nm={CPU:'CPU',GPU:'GPU yadrolari',DEC:'dekoder bloki',ENC:'enkoder bloki',PCIe:'PCIe uzatish'}[bn];
+      if(r.fps>=60){
+        m.innerHTML=':ik-ok: <b>'+r.fps.toFixed(0)+' kadr/s</b> — real vaqt bajarildi. «Tor bo‘g‘iz» — '+nm+'. Uzatishlar soni: '+r.nt+'. '+(r.J<1.0?'Energiya ham juda tejamkor (barcha og‘ir bosqichlar GPU va maxsus bloklarda, uzatish yo‘q) — professional dasturlar aynan shunday sxemani tanlaydi.':'Energiya/kadrni yana kamaytirib ko‘ring: qaysi bosqich keraksiz ko‘chishga sabab bo‘lyapti?');
+        if(!done && window.KG && window.KG.setScore){ done=true; window.KG.setScore('m13-pipe',1,1,'Konveyer dispetcheri'); }
+      } else {
+        m.innerHTML=':ik-ogoh: '+r.fps.toFixed(0)+' kadr/s — real vaqtga yetmadi. Eng band qurilma: <b>'+nm+'</b> ('+r.per.toFixed(1)+' ms/kadr). '+(r.nt>1?'Kadr '+r.nt+' marta CPU ↔ GPU orasida ko‘chyapti — bu ham vaqt.':'Shu qurilmadagi og‘ir bosqichni boshqa ishchiga bering.');
+      }
+    }
+    w.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b||b.disabled) return; pick[+b.dataset.i]=+b.dataset.k; draw(); });
+    w.querySelector('.m13-allc').addEventListener('click',function(){ pick=[0,0,0,0,0]; draw(); });
+    w.querySelector('.m13-mix').addEventListener('click',function(){ pick=[2,0,1,0,2]; draw(); });
+    draw();
+  })();
+  </script>
+  <div class="w-trials" data-title="Dispetcher bilan tajribalar"><script type="application/json">
+  [{"t":"Hammasi CPU da","task":"<p>«Hammasi CPU da» tugmasini bosing.</p>","predict":{"q":"Taxminan necha kadr/s chiqadi?","o":["13 ga yaqin","60 dan ko‘p","30 ga yaqin","200 dan ko‘p"],"a":0},"result":"≈ 13 kadr/s, kadr uchun ≈ 76 ms","why":"Barcha bosqichlar bitta qurilmada ketma-ket: 5 + 4 + 7 + 38 + 22 = 76 ms. Shovqin tozalash va kodlash CPU uchun eng og‘ir ishlar.","more":"Faqat shovqin tozalashni GPU ga bering — nechta uzatish paydo bo‘ladi?"},
+   {"t":"Dekodlashni GPU yadrolariga berish","task":"<p>1-bosqichda «GPU» ni tanlang (12 ms).</p>","predict":{"q":"Nega GPU yadrolarida dekodlash CPU dan ham sekin?","o":["Entropiya dekodlash ketma-ket — minglab yadrolar ishsiz qoladi","GPU chastotasi past bo‘lgani uchun","GPU H.264 ni bilmaydi","Bu simulyator xatosi"],"a":0},"result":"12 ms — CPU dagidan (5 ms) sekinroq","why":"Siqilgan oqimni ochishning birinchi qismi (CABAC/CAVLC) bit-bit ketma-ket bajariladi: har bir bit oldingisiga bog‘liq. Bunday ishni minglab oqimga bo‘lib bo‘lmaydi. Shu sabab GPU ichiga alohida NVDEC bloki qo‘yilgan.","more":"Endi NVDEC ni tanlang: 1 ms."},
+   {"t":"«Chalkash» taqsimot","task":"<p>«Chalkash taqsimot» tugmasini bosing va PCIe chizig‘iga qarang.</p>","predict":{"q":"Bu sxemada kadr necha marta CPU ↔ GPU chegarasidan o‘tadi?","o":["4 marta","1 marta","0 marta","2 marta"],"a":0},"result":"4 ta uzatish, PCIe ≈ 3,3 ms; CPU baribir 42 ms band","why":"Har bir chegarani kesib o‘tish — siqilmagan kadrni PCIe orqali nusxalash. Geterogen tizimda ishni bo‘lish emas, <b>ma’lumotni bir joyda ushlab turish</b> ham muhim.","more":"Bosqichlarni shunday joylang-ki, uzatishlar soni 0 bo‘lsin."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Geterogen hisoblash" data-sub="13.2-mavzu">
+  <h2>Geterogen hisoblash tushunchasi va uning tashkil etilishi</h2>
+  <p class="lead-p">Zamonaviy smartfon protsessori (SoC) ichida bir nechta CPU yadro klasteri, GPU, NPU, tasvir signal protsessori (ISP), audio DSP va video kodek bloklari yonma-yon turadi. Kamera tugmasini bossangiz, ularning deyarli hammasi bir kadr ustida navbatma-navbat ishlaydi. Bu — geterogen hisoblash.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Geterogen hisoblash</strong> — har xil arxitekturaga va buyruqlar tizimiga ega hisoblash qurilmalarini (CPU, GPU, NPU, DSP, FPGA, ASIC) bitta tizimda birlashtirib, har bir vazifani unga eng mos qurilmada bajarish. Maqsad — bir xil ishni <b>tezroq</b> va <b>kamroq energiya</b> bilan bajarish.</p></div>
+
+  <h3>Geterogen tizimlarning tashkil etilish turlari</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>CPU + diskret GPU</h4><p>Alohida videokarta PCIe orqali ulanadi, o‘z xotirasi (GDDR6/GDDR6X) bor. Kuchli, lekin ma’lumotni <b>ko‘chirish</b> kerak. Misol: o‘yin kompyuteri, montaj stansiyasi.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>APU / SoC (umumiy xotira)</h4><p>CPU, GPU, NPU bitta kristallda va bitta operativ xotirani ulashadi. Ko‘chirish yo‘q yoki juda arzon. Misol: Apple M seriyasi, Snapdragon, AMD Ryzen APU, Intel Core Ultra.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>CPU + FPGA / ASIC</h4><p>Dasturlanadigan mantiq (FPGA) yoki maxsus mikrosxema. Ma’lumot markazlarida video transkodlash, tarmoq va SI uchun ishlatiladi.</p></div>
+  </div>
+
+  <figure class="fig m13f">
+    <svg viewBox="0 0 760 230" role="img" aria-label="Xost va qurilma modeli">
+      <defs><marker id="m13ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--accent)"/></marker></defs>
+      <rect class="acc2" x="20" y="30" width="230" height="170" rx="14"/><text class="ttl2" x="135" y="55" text-anchor="middle">XOST (CPU)</text>
+      <rect class="box" x="45" y="70" width="180" height="40" rx="8"/><text x="135" y="95" text-anchor="middle">Dastur mantiqi, fayl</text>
+      <rect class="box" x="45" y="125" width="180" height="55" rx="8"/><text x="135" y="148" text-anchor="middle">Tizim xotirasi (DDR5)</text><text class="mut" x="135" y="167" text-anchor="middle">~60–100 GB/s</text>
+      <rect class="acc" x="510" y="30" width="230" height="170" rx="14"/><text class="ttl" x="625" y="55" text-anchor="middle">QURILMA (GPU)</text>
+      <rect class="box" x="535" y="70" width="180" height="40" rx="8"/><text x="625" y="95" text-anchor="middle">Yadro (kernel) × minglab</text>
+      <rect class="box" x="535" y="125" width="180" height="55" rx="8"/><text x="625" y="148" text-anchor="middle">Video xotira (GDDR6)</text><text class="mut" x="625" y="167" text-anchor="middle">~400–1000 GB/s</text>
+      <path class="lna" d="M250 140 H505" marker-end="url(#m13ar2)"/><path class="lna" d="M505 165 H255" marker-end="url(#m13ar2)"/>
+      <text x="380" y="130" text-anchor="middle">① nusxa H→D</text><text x="380" y="190" text-anchor="middle">③ nusxa D→H</text>
+      <text class="mut" x="380" y="155" text-anchor="middle">PCIe 4.0 x16 ≈ 32 GB/s</text>
+      <path class="ln" d="M225 90 H530" marker-end="url(#m13ar1)"/><text x="380" y="82" text-anchor="middle">② yadroni ishga tushirish</text>
+    </svg>
+    <figcaption><b>13.2-rasm.</b> Xost–qurilma modeli: GPU dagi hisob tez, lekin PCIe «ko‘prigi» video xotiradan o‘nlab marta tor</figcaption>
+  </figure>
+
+  <p>Rasmga e’tibor bering: GPU o‘z xotirasidan sekundiga yuzlab gigabayt o‘qiydi, ammo CPU xotirasidan ma’lumot olib kelish PCIe orqali ancha sekin. Shuning uchun geterogen dasturning oltin qoidasi: <b>ma’lumotni bir marta ko‘chir, ustida ko‘p ish qil, natijani bir marta qaytar</b>.</p>
+
+  <div class="w-order" data-title="GPU ga ish topshirish tartibi" data-desc="Xost dastur GPU da filtr ishlatmoqchi. Qadamlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Qurilmada (GPU) xotira ajratish","Kadrni xost xotirasidan qurilma xotirasiga nusxalash (H→D)","Yadroni (kernel) minglab oqim bilan ishga tushirish","Yadro tugashini kutish (sinxronizatsiya)","Natijani qurilmadan xost xotirasiga nusxalash (D→H)","Qurilmadagi xotirani bo‘shatish"]
+  </script></div>
+
+  <h3>Dasturiy platformalar</h3>
+  <div class="table-wrap"><div class="cap">13.3-jadval. Geterogen hisoblash uchun dasturlash vositalari</div>
+  <table><thead><tr><th>Platforma</th><th>Kimniki</th><th>Qayerda ishlaydi</th><th>Multimedia misoli</th></tr></thead><tbody>
+    <tr><td>CUDA</td><td>NVIDIA</td><td>Faqat NVIDIA GPU</td><td>DaVinci Resolve, Premiere Pro effektlari, FFmpeg CUDA filtrlari</td></tr>
+    <tr><td>OpenCL</td><td>Khronos Group (ochiq standart)</td><td>CPU, GPU (NVIDIA, AMD, Intel), FPGA</td><td>Eski Adobe va Resolve rejimlari, ilmiy dasturlar</td></tr>
+    <tr><td>HIP / ROCm</td><td>AMD</td><td>AMD GPU (HIP kodi NVIDIA da ham)</td><td>Blender HIP render</td></tr>
+    <tr><td>oneAPI / SYCL</td><td>Intel (SYCL — Khronos standarti)</td><td>Intel CPU, GPU va boshqalar</td><td>Intel Arc da media va SI</td></tr>
+    <tr><td>Metal</td><td>Apple</td><td>Apple GPU</td><td>Final Cut Pro, macOS dagi Resolve</td></tr>
+    <tr><td>Vulkan compute, DirectX 12 / DirectML</td><td>Khronos / Microsoft</td><td>Deyarli barcha zamonaviy GPU</td><td>O‘yinlar, Windows SI effektlari</td></tr>
+  </tbody></table></div>
+
+  <h3>Ko‘chirishga arziydimi? Hisoblab ko‘ramiz</h3>
+  <p>GPU ga ish topshirishning umumiy vaqti: <code>T = T(H→D) + T(yadro) + T(D→H)</code>. Agar bu CPU dagi vaqtdan kam bo‘lsa — arziydi. Kichik ishlarda ko‘chirish narxi foydadan oshib ketishi mumkin.</p>
+  <div class="w-py" data-title="GPU ga topshirish: foyda bormi?" data-desc="Ma’lumot hajmini (MB) va CPU vaqtini o‘zgartirib ko‘ring. Kichik rasmlarda nima bo‘ladi?">
+  <script type="text/plain" class="kod">
+hajm_mb = 12.4        # 4K kadr (YUV 4:2:0)
+pcie_gbs = 25         # real PCIe 4.0 x16 tezligi, GB/s
+t_cpu_ms = 9.0        # filtr CPU da
+t_kernel_ms = 0.4     # shu filtr GPU yadrolarida
+ishga_tush_ms = 0.05  # yadroni ishga tushirish xarajati
+
+t_kochir = hajm_mb / 1000 / pcie_gbs * 1000   # ms, bir tomonga
+t_gpu = 2 * t_kochir + t_kernel_ms + ishga_tush_ms
+print(f"Bir tomonga nusxalash: {t_kochir:.2f} ms")
+print(f"GPU jami: {t_gpu:.2f} ms,  CPU: {t_cpu_ms:.2f} ms")
+if t_gpu < t_cpu_ms:
+    print(f"GPU foydali: {t_cpu_ms / t_gpu:.1f} marta tez")
+else:
+    print("CPU da qoldiring: ko‘chirish narxi foydadan katta")
+  </script></div>
+  <div class="callout tip"><span class="ct">Muhandis maslahati</span><p>Umumiy xotirali tizimlarda (Apple M, zamonaviy APU) GPU va CPU bitta xotirani ko‘radi — «ko‘chirish» deyarli yo‘q (<b>zero-copy</b>, <b>unified memory</b>). Shuning uchun nisbatan kuchsiz GPU ga ega noutbuk ham montajda kutilganidan yaxshi natija berishi mumkin.</p></div>
+
+  <div class="w-quiz" data-title="Tez tekshiruv: 13.2-mavzu"><script type="application/json">
+  [{"q":"Geterogen hisoblashning asosiy g‘oyasi qaysi?","o":["Har bir vazifani unga eng mos arxitekturadagi qurilmada bajarish","Barcha yadrolarni bir xil qilish","Faqat GPU dan foydalanish","CPU chastotasini oshirish"],"a":0,"e":"«Geterogen» — har xil. Turli qurilmalar o‘z kuchli tomoni bo‘yicha ishlaydi."},
+   {"q":"Diskret GPU da kichik ish CPU dan sekin bo‘lib qolishining asosiy sababi?","o":["PCIe orqali ma’lumot ko‘chirish va ishga tushirish xarajati","GPU yadrolari kam","GPU tasvirni tushunmaydi","Operatsion tizim taqiqlaydi"],"a":0,"e":"Hisobning o‘zi tez, ammo ko‘chirish vaqti foydani yeb qo‘yadi."},
+   {"q":"Faqat bitta ishlab chiqaruvchining GPU larida ishlaydigan platforma qaysi?","o":["CUDA","OpenCL","Vulkan","SYCL"],"a":0,"e":"CUDA — NVIDIA ning xususiy platformasi; OpenCL va Vulkan ochiq standartlar."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Apparat tezlashtirish" data-sub="13.3-mavzu">
+  <h2>Apparat tezlashtirishning multimedia ma’lumotlarini qayta ishlashdagi o‘rni</h2>
+  <p class="lead-p">Agar bitta ish millionlab kompyuter va telefonda har kuni milliardlab marta bajarilsa (masalan, H.264 videoni ochish), uni universal yadrolarda «dastur» sifatida emas, kremniyning o‘zida «qotirilgan» sxema sifatida bajarish foydali. Shunday sxema kichik, tez va juda kam quvvat yeydi.</p>
+
+  <h3>Moslashuvchanlik va samaradorlik spektri</h3>
+  <figure class="fig m13f">
+    <svg viewBox="0 0 760 200" role="img" aria-label="CPU, GPU, FPGA, ASIC spektri">
+      <defs><linearGradient id="m13gr" x1="0" x2="1"><stop offset="0" stop-color="#FB923C"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs>
+      <rect x="40" y="70" width="680" height="16" rx="8" fill="url(#m13gr)"/>
+      <circle cx="80" cy="78" r="13" class="acc2"/><circle cx="290" cy="78" r="13" class="acc2"/><circle cx="480" cy="78" r="13" class="acc"/><circle cx="680" cy="78" r="13" class="acc"/>
+      <text class="ttl2" x="80" y="52" text-anchor="middle">CPU</text><text class="ttl2" x="290" y="52" text-anchor="middle">GPU</text><text class="ttl" x="480" y="52" text-anchor="middle">FPGA</text><text class="ttl" x="680" y="52" text-anchor="middle">ASIC / maxsus blok</text>
+      <text class="mut" x="80" y="115" text-anchor="middle">har qanday dastur</text><text class="mut" x="290" y="115" text-anchor="middle">parallel dasturlar</text><text class="mut" x="480" y="115" text-anchor="middle">qayta sozlanuvchi sxema</text><text class="mut" x="680" y="115" text-anchor="middle">bitta ish (NVENC, QSV)</text>
+      <text x="40" y="160">← Moslashuvchanlik yuqori</text><text x="720" y="160" text-anchor="end">Tezlik va W ga nisbatan samaradorlik yuqori →</text>
+      <text class="mut" x="380" y="188" text-anchor="middle">Qanchalik o‘ngga borsangiz, shunchalik tez va tejamkor, lekin yangi kodek chiqsa — yangi apparat kerak</text>
+    </svg>
+    <figcaption><b>13.3-rasm.</b> Hisoblash qurilmalari spektri: universal ↔ ixtisoslashgan</figcaption>
+  </figure>
+
+  <h3>Asosiy apparat media dvigatellari</h3>
+  <div class="table-wrap"><div class="cap">13.4-jadval. Ishlab chiqaruvchilarning apparat video bloklari (2026-yil holatiga ko‘ra; yangi avlodlar imkoniyatlarni kengaytirib boradi)</div>
+  <table><thead><tr><th>Ishlab chiqaruvchi</th><th>Blok nomi</th><th>Qayerda</th><th>Dasturlash interfeysi (API)</th><th>Eslatma</th></tr></thead><tbody>
+    <tr><td>NVIDIA</td><td>NVENC (kodlash), NVDEC (dekodlash)</td><td>GeForce, RTX, professional kartalar</td><td>NVIDIA Video Codec SDK</td><td>2012-yil (Kepler) dan beri; AV1 kodlash — RTX 40 seriyasidan</td></tr>
+    <tr><td>Intel</td><td>Quick Sync Video (QSV)</td><td>CPU ichidagi iGPU, Arc kartalar</td><td>oneVPL (avvalgi Media SDK), VA-API</td><td>2011-yil (Sandy Bridge) dan beri; AV1 kodlash — Arc va Core Ultra da</td></tr>
+    <tr><td>AMD</td><td>VCE → VCN (Video Core Next)</td><td>Radeon kartalar, Ryzen APU</td><td>AMF (Advanced Media Framework), VA-API</td><td>AV1 kodlash — RDNA 3 (RX 7000) dan</td></tr>
+    <tr><td>Apple</td><td>Media Engine</td><td>M seriyasi, A seriyasi (iPhone)</td><td>VideoToolbox</td><td>«Pro/Max» chiplarida ProRes ham apparat darajasida</td></tr>
+    <tr><td>Mobil SoC (Qualcomm, MediaTek, Samsung)</td><td>Video protsessor (VPU), ISP</td><td>Smartfonlar</td><td>Android MediaCodec</td><td>4K/8K yozuv va HDR ni kam quvvatda bajaradi</td></tr>
+  </tbody></table></div>
+
+  <div class="callout warn"><span class="ct">Diqqat: blok ≠ CUDA yadrolari</span><p>NVENC — GPU ichidagi <b>alohida</b> sxema. U ishlayotganda o‘yin yoki 3D uchun ishlatiladigan yadrolar deyarli band bo‘lmaydi. Shu sababli striming qilayotgan o‘yinchi NVENC tanlasa, o‘yin FPS i deyarli tushmaydi. Windows Vazifalar menejeridagi (Task Manager) GPU grafiklarida <b>«Video Encode»</b> va <b>«Video Decode»</b> alohida ko‘rsatilishining sababi ham shu.</p></div>
+
+  <h3>Dasturlar apparatga qanday yetib boradi?</h3>
+  <ol class="steps">
+    <li><div class="st-title">Ilova</div><p>OBS Studio, HandBrake, DaVinci Resolve, CapCut, brauzer (YouTube’ni ochganda), Telegram Desktop.</p></li>
+    <li><div class="st-title">Media freymvork</div><p>FFmpeg, GStreamer, Windows Media Foundation — ilova bilan apparat orasidagi universal qatlam.</p></li>
+    <li><div class="st-title">Ishlab chiqaruvchi API si</div><p>NVENC/NVDEC SDK, oneVPL (Intel), AMF (AMD), VideoToolbox (Apple); umumiy dekodlash API lari: DXVA2/D3D11VA (Windows), VA-API (Linux).</p></li>
+    <li><div class="st-title">Drayver</div><p>Videokarta drayveri buyruqlarni apparat tushunadigan ko‘rinishga keltiradi. Eski drayver — yangi kodeklar ishlamasligi sababi bo‘lishi mumkin.</p></li>
+    <li><div class="st-title">Apparat bloki</div><p>Kadr GPU xotirasida turadi, blok uni o‘qib, siqilgan bitstream qaytaradi.</p></li>
+  </ol>
+  <div class="w-match" data-title="API va uning egasi"><script type="application/json">
+  [["NVENC / NVDEC SDK","NVIDIA"],["oneVPL (Quick Sync)","Intel"],["AMF","AMD"],["VideoToolbox","Apple"],["VA-API","Linux dagi umumiy video tezlashtirish interfeysi"],["D3D11VA / DXVA2","Windows dagi apparat dekodlash interfeysi"]]
+  </script></div>
+
+  <h3>Afzallik va cheklovlar</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-ok: Afzalliklari</h4><ul>
+      <li>Dasturiy kodlashdan bir necha barobar tez (real vaqtda 4K mumkin)</li>
+      <li>Quvvat sarfi bir necha vatt — noutbuk batareyasi tejaladi</li>
+      <li>CPU va GPU yadrolari boshqa ish uchun bo‘sh qoladi (o‘yin + striming)</li>
+      <li>Shovqin va harorat past</li>
+    </ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">:ik-yoq: Cheklovlari</h4><ul>
+      <li>Bir xil bitreytda sekin dasturiy presetlarga (x264 <code>slow</code>, x265) nisbatan sifat biroz pastroq bo‘lishi mumkin</li>
+      <li>Faqat apparatga «qotirilgan» kodek va profillar (yangi kodek uchun yangi chip kerak)</li>
+      <li>Sozlamalar soni kamroq</li>
+      <li>Iste’molchi kartalarida bir vaqtdagi kodlash seanslari soni drayver orqali cheklanishi mumkin</li>
+    </ul></div>
+  </div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 13.3-mavzu"><script type="application/json">
+  [{"s":"NVENC ishlaganda o‘yin uchun ishlatiladigan GPU yadrolari to‘liq band bo‘ladi.","a":false,"e":"NVENC — alohida apparat blok; u asosan o‘zining sxemasidan foydalanadi."},
+   {"s":"Intel Quick Sync Video protsessorning o‘rnatilgan grafikasi (iGPU) bilan bog‘liq.","a":true,"e":"QSV — Intel grafik yadrosidagi media dvigatel; iGPU o‘chirilgan bo‘lsa, odatda ishlamaydi."},
+   {"s":"Eski videokartada yangi AV1 kodekini apparat darajasida kodlash har doim drayverni yangilash bilan qo‘shiladi.","a":false,"e":"Fiksirlangan blok faqat loyihalanganda qo‘yilgan kodeklarni biladi. AV1 kodlash uchun yangi avlod chipi kerak."},
+   {"s":"ASIC moslashuvchanlik bo‘yicha CPU dan yuqori turadi.","a":false,"e":"Aksincha: ASIC eng kam moslashuvchan, ammo eng tejamkor."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kodekdagi parallellik" data-sub="13.4-mavzu">
+  <h2>Video kodlash va dekodlash jarayonlarida parallel hisoblash imkoniyatlaridan foydalanish</h2>
+  <p class="lead-p">Kodlovchi nima ish qiladi? Qisqasi: kadrni bloklarga bo‘ladi, har bir blokni oldingi kadrdan yoki qo‘shni bloklardan «bashorat qiladi», faqat farqni siqib yozadi. Bu ishning qaysi qismlarini parallel qilish mumkinligi — kodlash tezligining kaliti.</p>
+
+  <h3>Kodlovchining asosiy bosqichlari</h3>
+  <div class="table-wrap"><div class="cap">13.5-jadval. H.264/HEVC kodlovchisi bosqichlari va parallellik</div>
+  <table><thead><tr><th>Bosqich</th><th>Nima qiladi</th><th>Parallellik</th></tr></thead><tbody>
+    <tr><td>Bloklarga bo‘lish</td><td>Kadr makrobloklarga (H.264: 16×16) yoki CTU larga (HEVC: 64×64 gacha) bo‘linadi</td><td>—</td></tr>
+    <tr><td>Harakatni baholash (motion estimation)</td><td>Har blok uchun oldingi kadrda eng o‘xshash joyni qidiradi — eng og‘ir hisob</td><td><b>Juda yuqori</b>: bloklar va nomzodlar mustaqil (GPU, SIMD)</td></tr>
+    <tr><td>Ichki bashorat (intra)</td><td>Blokni qo‘shni (chap va yuqori) bloklardan bashorat qiladi</td><td>Cheklangan: qo‘shnilarga bog‘liq</td></tr>
+    <tr><td>Transformatsiya (DCT) va kvantlash</td><td>Farqni chastotalarga o‘tkazib, mayda detallarni tashlaydi — sifat/hajm shu yerda boshqariladi</td><td>Yuqori: SIMD</td></tr>
+    <tr><td>Entropiya kodlash (CABAC)</td><td>Natijani bitlarga eng ixcham yozadi</td><td><b>Past</b>: bit-bit ketma-ket</td></tr>
+    <tr><td>Siklik filtrlar (deblocking, SAO)</td><td>Bloklar chegarasidagi «kvadratchalar»ni silliqlaydi</td><td>Yuqori</td></tr>
+  </tbody></table></div>
+
+  <h3>I, P, B kadrlar va GOP</h3>
+  <p><b>I-kadr</b> (intra) o‘zi to‘liq — rasm kabi. <b>P-kadr</b> oldingi kadrga tayanadi, <b>B-kadr</b> esa oldingi va keyingi kadrlarga. I-kadrdan keyingi I-kadrgacha bo‘lgan guruh — <b>GOP</b> (Group of Pictures). Video tasmasini oldinga surganingizda pleyer eng yaqin I-kadrdan boshlaydi — shuning uchun ba’zan rasm bir zum «kvadrat» bo‘ladi.</p>
+
+  <h3>Parallellik darajalari</h3>
+  <div class="table-wrap"><div class="cap">13.6-jadval. Kodlash/dekodlashda parallellik qayerdan olinadi</div>
+  <table><thead><tr><th>Daraja</th><th>G‘oya</th><th>Narxi</th></tr></thead><tbody>
+    <tr><td>GOP / segment</td><td>Videoni bo‘laklarga bo‘lib, har birini alohida kodlash (bulutli transkodlash xizmatlari)</td><td>Bo‘lak chegarasida I-kadr — hajm biroz oshadi</td></tr>
+    <tr><td>Kadr darajasi</td><td>Bir necha kadr bir vaqtda, har biri o‘z oqimida (x264 frame threads)</td><td>Kechikish (latency) oshadi, xotira ko‘p</td></tr>
+    <tr><td>Slays (slice)</td><td>Kadr mustaqil gorizontal bo‘laklarga bo‘linadi</td><td>Bo‘laklar orasida bashorat yo‘q — siqish yomonlashadi</td></tr>
+    <tr><td>Tayl (tile) — HEVC, AV1</td><td>Kadr to‘rtburchak mustaqil hududlarga bo‘linadi</td><td>Siqish ozgina yomonlashadi; 4K/8K dekoderlar uchun qulay</td></tr>
+    <tr><td>WPP — HEVC</td><td>Qatorlar to‘lqin bo‘lib, 2 blok kechikish bilan</td><td>Siqish deyarli yo‘qolmaydi, lekin to‘lqin boshida/oxirida oqimlar bo‘sh</td></tr>
+    <tr><td>Blok / piksel</td><td>SIMD buyruqlari, GPU da harakatni baholash</td><td>Maxsus kod kerak</td></tr>
+  </tbody></table></div>
+
+  <h3>Simulyator: to‘lqin (WPP) va tayllar</h3>
+  <p>Kadr 10×6 = 60 ta CTU blokdan iborat. Har bir blokni kodlash — 1 qadam. Ketma-ket kodlashda 60 qadam kerak. WPP da blok o‘zidan <b>yuqoridagi qatorning o‘ngdagi bloki</b> tayyor bo‘lishini kutadi (shuning uchun har bir qator oldingisidan 2 blok orqada). Tayllarda kadr 4 ta mustaqil hududga bo‘linadi. Avval qadamlar sonini taxmin qiling, keyin «Ishga tushirish»ni bosing.</p>
+  <div class="card" id="m13-wpp">
+    <style>
+      #m13-wpp canvas{width:100%;max-width:620px;display:block;margin:8px auto;border-radius:10px;background:var(--surface-2)}
+      #m13-wpp .m13-md{display:flex;gap:6px;flex-wrap:wrap}
+      #m13-wpp .m13-md button.on{background:rgba(var(--accent-rgb),.25);border-color:var(--accent)}
+      #m13-wpp .m13-out{font-family:var(--f-mono);font-size:.95rem;margin-top:6px;padding:8px 12px;border-radius:10px;background:var(--surface-2)}
+    </style>
+    <h4 style="margin-top:0">:ik-video: Kadrni kodlash: 1 oqim, WPP yoki 4 tayl</h4>
+    <div class="m13-md">
+      <button class="btn sm on" type="button" data-m="seq">Ketma-ket (1 oqim)</button>
+      <button class="btn sm" type="button" data-m="wpp">WPP (6 oqim)</button>
+      <button class="btn sm" type="button" data-m="tile">4 tayl (4 oqim)</button>
+      <button class="btn sm primary m13-go" type="button">▶ Ishga tushirish</button>
+    </div>
+    <canvas width="620" height="372" aria-label="CTU bloklar panjarasi"></canvas>
+    <div class="m13-out">Rejimni tanlang va ishga tushiring.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-wpp'); if(!w) return;
+    var cv=w.querySelector('canvas'), cx=cv.getContext('2d'), out=w.querySelector('.m13-out');
+    var W=10,H=6,B=62, mode='seq', timer=null, seen={};
+    var cols=['#22D3EE','#FB923C','#34D399','#A78BFA','#F472B6','#FBBF24'];
+    function T(r,c){ if(mode==='seq') return r*W+c; if(mode==='wpp') return c+2*r; return (r%3)*5+(c%5); }
+    function TH(r,c){ if(mode==='seq') return 0; if(mode==='wpp') return r; return (r<3?0:2)+(c<5?0:1); }
+    function total(){ var m=0; for(var r=0;r<H;r++)for(var c=0;c<W;c++) m=Math.max(m,T(r,c)); return m+1; }
+    function paint(step){
+      cx.clearRect(0,0,cv.width,cv.height);
+      cx.font='13px monospace'; cx.textAlign='center'; cx.textBaseline='middle';
+      for(var r=0;r<H;r++)for(var c=0;c<W;c++){
+        var t=T(r,c), x=c*B+1, y=r*B+1;
+        if(step>t){ cx.fillStyle=cols[TH(r,c)%6]; cx.globalAlpha=.8; cx.fillRect(x,y,B-3,B-3); cx.globalAlpha=1; cx.fillStyle='#050A14'; cx.fillText(String(t+1),x+B/2-1,y+B/2-1); }
+        else if(step===t){ cx.strokeStyle=cols[TH(r,c)%6]; cx.lineWidth=3; cx.strokeRect(x+2,y+2,B-7,B-7); }
+        else { cx.strokeStyle='rgba(159,195,214,.35)'; cx.lineWidth=1; cx.strokeRect(x,y,B-3,B-3); }
+      }
+      if(mode==='tile'){ cx.strokeStyle='#FB7185'; cx.lineWidth=3; cx.beginPath(); cx.moveTo(5*B-1,0); cx.lineTo(5*B-1,H*B); cx.moveTo(0,3*B-1); cx.lineTo(W*B,3*B-1); cx.stroke(); }
+    }
+    function run(){
+      clearInterval(timer); var s=0, N=total();
+      timer=setInterval(function(){ paint(s); var act=0; for(var r=0;r<H;r++)for(var c=0;c<W;c++) if(T(r,c)===s) act++;
+        out.textContent='Qadam '+Math.min(s+1,N)+' / '+N+' · shu qadamda ishlayotgan oqimlar: '+act;
+        if(s>=N){ clearInterval(timer); var sp=60/N;
+          out.innerHTML='Tayyor: <b>'+N+' qadam</b>, tezlanish 60 / '+N+' = <b>'+sp.toFixed(1)+'×</b>. '+(mode==='seq'?'Bitta oqim — hech qanday parallellik yo‘q.':mode==='wpp'?'6 oqim bor, lekin tezlanish 6× emas: to‘lqin boshida va oxirida oqimlar kutib turadi. Siqish samaradorligi esa saqlanadi.':'Tayllar mustaqil, shuning uchun 4 oqim 4× beradi. Ammo qizil chiziqlar orqali bashorat qilib bo‘lmaydi — hajm biroz oshadi.');
+          seen[mode]=1; if(Object.keys(seen).length===3 && window.KG && window.KG.setScore) window.KG.setScore('m13-wpp',1,1,'WPP simulyatori'); }
+        s++; },mode==='seq'?110:260);
+    }
+    w.querySelectorAll('[data-m]').forEach(function(b){ b.addEventListener('click',function(){ clearInterval(timer); mode=b.dataset.m; w.querySelectorAll('[data-m]').forEach(function(x){x.classList.toggle('on',x===b);}); paint(-1); out.textContent='Rejim tanlandi. Necha qadam ketishini taxmin qiling va ishga tushiring.'; }); });
+    w.querySelector('.m13-go').addEventListener('click',run);
+    paint(-1);
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Formula</span><p>W ta ustun va H ta qatorli kadr uchun: ketma-ket — <code>W × H</code> qadam; WPP — <code>W + 2·(H − 1)</code> qadam (oqimlar yetarli bo‘lsa); k×k tayl — <code>(W/k) × (H/k)</code> qadam. 4K kadrda HEVC 64×64 CTU bilan W = 60, H = 34: ketma-ket 2040, WPP 60 + 66 = 126 qadam — nazariy jihatdan 16 barobar tezroq.</p></div>
+
+  <h3>Dekodlash: siz har kuni ishlatadigan tezlashtirish</h3>
+  <p>YouTube’da 4K videoni ko‘rayotganda brauzer odatda apparat dekoderdan foydalanadi. Buni tekshirish oson: videoni o‘ng tugma bilan bosib <b>«Statistika (Stats for nerds)»</b> ni oching — u yerda kodek (masalan, <code>av01</code> yoki <code>vp09</code>) ko‘rinadi; Vazifalar menejeridagi GPU bo‘limida esa <b>Video Decode</b> grafigi ko‘tariladi. Agar kompyuteringiz bu kodekni apparat darajasida bilmasa, xuddi shu video CPU ni qattiq yuklaydi va kadrlar tushib qoladi.</p>
+  <div class="hayot">
+    <div><span class="e">:ik-video:</span><b>YouTube va brauzer</b>Sozlamalardagi «Apparat tezlashtirishdan foydalanish» (hardware acceleration) — aynan NVDEC/QSV/VCN ni yoqish.</div>
+    <div><span class="e">:ik-telefon:</span><b>Telegram «video siqish»</b>Telefon yuborishdan oldin videoni qayta kodlaydi — bu ishni SoC dagi apparat kodek bajaradi, shuning uchun bir necha soniya ketadi.</div>
+    <div><span class="e">:ik-oyin:</span><b>Striming (Twitch, YouTube Live)</b>O‘yin GPU yadrolarida, video kodlash esa NVENC/AMF da — ikkala ish bir-biriga xalaqit bermaydi.</div>
+  </div>
+
+  <div class="w-py" data-title="WPP qadamlarini hisoblash" data-desc="Kadr o‘lchami va CTU o‘lchamini kiriting: ketma-ket va WPP qadamlari hamda tezlanish chiqadi. Masalan: 3840, 2160, 64." data-stdin="3840\n2160\n64">
+  <script type="text/plain" class="kod">
+import math
+eni = int(input())
+boyi = int(input())
+ctu = int(input())
+W = math.ceil(eni / ctu)
+H = math.ceil(boyi / ctu)
+ketma = W * H
+wpp = W + 2 * (H - 1)
+print("CTU panjara:", W, "x", H)
+print("Ketma-ket qadamlar:", ketma)
+print("WPP qadamlar:", wpp)
+print(f"Nazariy tezlanish: {ketma / wpp:.1f}x")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri tasavvur</th><th>Aslida</th></tr></thead><tbody>
+    <tr><td>«GPU har doim CPU dan tez»</td><td>Faqat parallel, katta hajmli ishlarda. Kichik yoki ketma-ket ishlarda ko‘chirish xarajati va ishsiz yadrolar uni sekinlashtiradi.</td></tr>
+    <tr><td>«NVENC — bu CUDA da yozilgan dastur»</td><td>NVENC — alohida fiksirlangan apparat blok. CUDA yadrolari faqat oldindan ishlov (masalan, masshtab) uchun ishlatilishi mumkin.</td></tr>
+    <tr><td>«Apparat kodlash sifati doim yomon»</td><td>Zamonaviy bloklar bir xil bitreytda o‘rta dasturiy presetlarga yaqin sifat beradi; eng sekin dasturiy presetlar hamon biroz ixchamroq fayl beradi.</td></tr>
+    <tr><td>«Ko‘proq yadro — kodlash chiziqli tezlashadi»</td><td>Entropiya kodlash ketma-ket, WPP to‘lqini va kadr bog‘liqliklari tezlanishni cheklaydi (Amdal qonuni).</td></tr>
+    <tr><td>«Kompyuterda iGPU kerak emas, diskret karta bor»</td><td>Intel kompyuterlarida iGPU o‘chirilsa, Quick Sync ham yo‘qoladi — ba’zi montaj dasturlari aynan undan dekodlash uchun foydalanadi.</td></tr>
+    <tr><td>«Drayver yangilansa, eski karta AV1 kodlay boshlaydi»</td><td>Kodek apparatga «qotirilgan»: blokda bo‘lmagan kodekni drayver qo‘sha olmaydi.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Xom 1080p30 video ≈ 93 MB/s; kodek uni ≈ 100 marta siqadi.</li>
+    <li>Konveyer: dekodlash → ishlov (GPU yadrolari) → kodlash → mux; og‘ir bosqichlar — maxsus bloklarda.</li>
+    <li>Geterogen hisoblash: CPU + GPU + NPU + DSP + ASIC; xost boshqaradi, qurilma hisoblaydi.</li>
+    <li>Diskret GPU da oltin qoida: ma’lumotni kam ko‘chir, ustida ko‘p ishla.</li>
+    <li>NVENC/NVDEC, Quick Sync, VCN/AMF, Media Engine — fiksirlangan bloklar: tez va tejamkor, lekin moslashuvchan emas.</li>
+    <li>Kodekda parallellik: GOP, kadr, slays, tayl, WPP, blok (SIMD); CABAC — ketma-ket.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-kamera:</span><b>Smartfon kamerasi</b>ISP rasmni tozalaydi, NPU sahnani taniydi, video bloki HEVC ga siqadi — barchasi bitta SoC da.</div>
+    <div><span class="e">:ik-noutbuk:</span><b>Onlayn dars (Zoom, Meet)</b>Kamera tasviri apparat kodlanadi, kelgan videolar apparat dekodlanadi — shuning uchun noutbuk soatlab qizimaydi.</div>
+    <div><span class="e">:ik-bulut:</span><b>Bulutli transkodlash</b>Yuklangan video segmentlarga bo‘linib, yuzlab serverlarda parallel kodlanadi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Entropiya kodlash (CABAC) GPU ning minglab yadrolarida juda yaxshi parallellanadi.","a":false,"e":"CABAC da har bir bit oldingi holatga bog‘liq — bu ketma-ket jarayon."},
+   {"s":"WPP da har bir qator oldingi qatordan 2 blok orqada kodlanadi.","a":true,"e":"Chunki blok yuqoridagi va yuqori-o‘ngdagi blok ma’lumotlaridan foydalanadi."},
+   {"s":"Tayllar mustaqil bo‘lgani uchun siqish samaradorligi biroz pasayadi.","a":true,"e":"Tayl chegarasi orqali bashorat qilinmaydi."},
+   {"s":"Umumiy xotirali SoC larda CPU dan GPU ga ma’lumot ko‘chirish PCIe orqali bajariladi.","a":false,"e":"SoC da CPU va GPU bitta xotirani ulashadi — PCIe orqali ko‘chirish yo‘q."},
+   {"s":"Windows Vazifalar menejeri GPU ning Video Encode va Video Decode yuklamasini alohida ko‘rsata oladi.","a":true,"e":"GPU bo‘limidagi grafik turlarini «Video Encode», «Video Decode» ga almashtirish mumkin."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="13-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"1080p (1920×1080), YUV 4:2:0, 8 bit formatdagi bitta kadr taxminan qancha joy egallaydi?","o":["3,1 MB","6,2 MB","1,0 MB","12,4 MB"],"a":0,"e":"1920 × 1080 × 1,5 = 3 110 400 bayt."},
+   {"q":"Video konveyerining qaysi bosqichi GPU yadrolarida eng samarali bajariladi?","o":["Rang korreksiyasi va masshtablash","Entropiya dekodlash","Fayldan o‘qish","Konteynerga joylash (mux)"],"a":0,"e":"Har piksel uchun bir xil amal — ommaviy parallel ish."},
+   {"q":"Geterogen hisoblash deganda nima tushuniladi?","o":["Turli arxitekturadagi qurilmalarni bitta tizimda birgalikda ishlatish","Bir xil yadrolarni ko‘paytirish","Faqat bulutda hisoblash","Faqat GPU da hisoblash"],"a":0,"e":"CPU + GPU + NPU + DSP + ASIC — har biri o‘z ishida."},
+   {"q":"Xost–qurilma modelida «yadro» (kernel) nima?","o":["Qurilmada minglab oqimda bajariladigan funksiya","Operatsion tizim yadrosi","CPU ning fizik yadrosi","Video xotira turi"],"a":0,"e":"CUDA/OpenCL da GPU da ishlaydigan funksiya kernel deyiladi."},
+   {"q":"Diskret GPU ga 12 MB kadrni PCIe (25 GB/s) orqali bir tomonga ko‘chirish qancha vaqt oladi?","o":["≈ 0,5 ms","≈ 50 ms","≈ 5 ms","≈ 0,005 ms"],"a":0,"e":"12 MB / 25 000 MB/s = 0,00048 s ≈ 0,5 ms."},
+   {"q":"Intel protsessorlaridagi apparat video dvigatel qanday ataladi?","o":["Quick Sync Video","NVENC","VCN","Media Engine"],"a":0,"e":"NVENC — NVIDIA, VCN — AMD, Media Engine — Apple."},
+   {"q":"Fiksirlangan funksiyali video blokning asosiy kamchiligi?","o":["Faqat loyihalashda qo‘yilgan kodek va rejimlarni biladi","Juda ko‘p quvvat sarflaydi","CPU dan sekin","Dasturlash juda oson"],"a":0,"e":"Moslashuvchanlik — tejamkorlik uchun to‘lanadigan narx."},
+   {"q":"Kodlovchining eng ko‘p hisob talab qiladigan va yaxshi parallellanadigan bosqichi?","o":["Harakatni baholash (motion estimation)","Entropiya kodlash","Mux","Fayl sarlavhasini yozish"],"a":0,"e":"Har blok uchun ko‘plab nomzod joylar mustaqil tekshiriladi."},
+   {"q":"10×6 CTU li kadr WPP bilan (oqimlar yetarli) necha qadamda kodlanadi?","o":["20","60","16","10"],"a":0,"e":"W + 2(H − 1) = 10 + 10 = 20."},
+   {"q":"Striming paytida o‘yin FPS i tushmasligi uchun qaysi kodlovchi tanlanadi?","o":["Videokartadagi apparat kodlovchi (NVENC/AMF/QSV)","x264 «veryslow» preseti","Kodlashsiz xom video","CPU dagi x265"],"a":0,"e":"Apparat blok o‘yin uchun kerakli yadrolarni deyarli band qilmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Multimedia ma’lumotlarini qayta ishlashning qanday xususiyatlari uni apparat uchun og‘ir qiladi?</summary><p>Katta hajm (xom 1080p30 ≈ 93 MB/s), qat’iy vaqt chegarasi (60 kadr/s da har kadrga 16,7 ms) va bir xil amallarning millionlab piksellarga takrorlanishi.</p></details>
+    <details class="qa"><summary>Video qayta ishlash konveyeri qanday bosqichlardan iborat?</summary><p>Qabul qilish/demux → dekodlash → ishlov berish (masshtab, rang, effekt, shovqin tozalash) → kodlash → mux va saqlash/uzatish.</p></details>
+    <details class="qa"><summary>Qaysi multimedia vazifalari CPU ga, qaysilari GPU ga mos?</summary><p>CPU: shartli mantiq, entropiya kodlash, fayl va tarmoq bilan ishlash, audio miksing. GPU: piksel filtrlari, masshtab, rang makonini o‘zgartirish, kompozitsiya, neyron tarmoq effektlari.</p></details>
+    <details class="qa"><summary>Geterogen hisoblash nima? Uning qanday tashkil etilish turlari bor?</summary><p>Turli arxitekturadagi qurilmalarning bitta tizimda birgalikda ishlashi. Turlari: CPU + diskret GPU (alohida xotira), APU/SoC (umumiy xotira), CPU + FPGA/ASIC.</p></details>
+    <details class="qa"><summary>Xost–qurilma modelida GPU ga ish topshirish qadamlarini ayting.</summary><p>Qurilmada xotira ajratish, H→D nusxalash, yadroni ishga tushirish, sinxronizatsiya, D→H nusxalash, xotirani bo‘shatish.</p></details>
+    <details class="qa"><summary>Nima uchun kichik ishlarni diskret GPU ga topshirish foydasiz bo‘lishi mumkin?</summary><p>PCIe orqali ko‘chirish va yadroni ishga tushirish xarajati hisobdan olingan yutuqdan katta bo‘lib qoladi.</p></details>
+    <details class="qa"><summary>Apparat tezlashtirish nima va u qanday afzallik beradi?</summary><p>Vazifani maxsus yasalgan sxemada bajarish. Afzalliklari: yuqori tezlik, kam quvvat, CPU/GPU yadrolarini bo‘shatish, past harorat.</p></details>
+    <details class="qa"><summary>NVENC, Quick Sync va VCN qaysi ishlab chiqaruvchilarga tegishli va qaysi API orqali ishlatiladi?</summary><p>NVENC — NVIDIA (Video Codec SDK), Quick Sync — Intel (oneVPL/Media SDK), VCN — AMD (AMF). Linux da umumiy VA-API ham bor.</p></details>
+    <details class="qa"><summary>Video kodlashda qanday parallellik darajalari mavjud?</summary><p>GOP/segment, kadr, slays, tayl, WPP, blok/piksel (SIMD, GPU). Har biri tezlik va siqish samaradorligi o‘rtasida murosaga ega.</p></details>
+    <details class="qa"><summary>WPP va tayllarning farqi nimada?</summary><p>WPP qator bog‘liqliklarini saqlaydi (2 blok kechikish bilan), shuning uchun siqish deyarli yomonlashmaydi, ammo to‘lqin boshida va oxirida parallellik kam. Tayllar to‘liq mustaqil — parallellik yaxshi, lekin chegaralarda bashorat yo‘qligi sababli hajm biroz oshadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«Multimedia ma’lumotlarini apparat va dasturiy usulda qayta ishlash»</b> (2 soat) va <b>«Video va audio kodlash-dekodlashning apparat asoslari»</b> (2 soat).</p>
+  <ol class="num-list">
+    <li>Kompyuteringiz (yoki smartfoningiz) qaysi kodeklarni apparat darajasida dekodlay va kodlay olishini aniqlang: protsessor va videokarta modelini toping, ishlab chiqaruvchi saytidagi texnik ma’lumot bilan jadval tuzing (H.264, HEVC, VP9, AV1 — dekodlash/kodlash).</li>
+    <li>YouTube’da bitta videoni 1080p va 4K da oching, «Stats for nerds» dagi kodekni va Vazifalar menejeridagi CPU hamda «Video Decode» yuklamasini yozib oling. Brauzer sozlamasida apparat tezlashtirishni o‘chirib, tajribani takrorlang (keyin yana yoqing!).</li>
+    <li>Variantingiz bo‘yicha 1–2 betlik tahliliy yozma ish tayyorlang: konveyer sxemasi, qaysi bosqich qaysi qurilmada bajariladi va nima uchun.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["YouTube’da 4K video tomosha qilish: dekodlashdan ekrangacha bo‘lgan konveyer va har bir bosqich bajaruvchisi.",
+   "Twitch/YouTube Live’ga o‘yin strimi: o‘yin, sahna kompozitsiyasi (OBS) va NVENC o‘rtasida ishning taqsimlanishi.",
+   "Smartfonda 4K60 video yozish: kamera sensori → ISP → kodek → xotira; qaysi bloklar ishtirok etadi.",
+   "Zoom/Google Meet videoqo‘ng‘irog‘i: kamera tasvirini kodlash, kelgan oqimlarni dekodlash, fon xiralashtirish.",
+   "CapCut/Premiere Pro’da reels eksporti: dasturiy va apparat kodlash rejimlarini taqqoslash.",
+   "Telegram’da videoni siqib yuborish: telefonda qayta kodlash jarayoni va uning parametrlari.",
+   "Kuzatuv kamerasi tizimi (16 ta kamera): videoregistratorda dekodlash va yozish yuklamasi.",
+   "Bulutli transkodlash xizmati: bitta videoni 5 xil sifatga o‘tkazish (1080p, 720p, 480p…) va segment parallelligi.",
+   "AV1 kodeki: apparat qo‘llab-quvvatlash tarixi va nega u yangi avlod chiplarini talab qiladi.",
+   "Apple M seriyasidagi Media Engine va umumiy xotira: montajdagi afzalliklar.",
+   "Intel Quick Sync Video: iGPU o‘chirilganda montaj dasturida nima o‘zgaradi.",
+   "Audio qayta ishlash: DSP, shovqin bostirish va audio kodeklar (AAC, Opus) — apparat va dasturiy yondashuv."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Konveyer sxemasi to‘g‘ri va to‘liq (barcha bosqichlar)</td><td>2</td></tr>
+    <tr><td>Har bir bosqich uchun bajaruvchi qurilma asoslangan (CPU/GPU/blok)</td><td>1</td></tr>
+    <tr><td>O‘z kompyuteri/telefonidagi kuzatuv natijalari (raqamlar, skrinshot)</td><td>1</td></tr>
+    <tr><td>Manbalar ko‘rsatilgan, atamalar to‘g‘ri ishlatilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Hajm</b>Xom video sekundiga yuzlab MB; kodek uni ≈ 100 marta siqadi — bu juda ko‘p hisob.</div>
+    <div><b>Konveyer</b>Dekodlash → ishlov → kodlash: har bosqichga mos bajaruvchi tanlanadi.</div>
+    <div><b>CPU va GPU</b>CPU — ketma-ket va shartli ishlar, GPU — pikselma-piksel parallel ishlar.</div>
+    <div><b>Geterogenlik</b>CPU + GPU + NPU + DSP + ASIC bitta tizimda; xost boshqaradi, qurilma hisoblaydi.</div>
+    <div><b>Ko‘chirish narxi</b>PCIe video xotiradan tor: ma’lumotni bir joyda ushlang.</div>
+    <div><b>Apparat bloklar</b>NVENC/NVDEC, Quick Sync, VCN, Media Engine — tez va tejamkor, ammo qotirilgan.</div>
+    <div><b>Kodek parallelligi</b>GOP, kadr, slays, tayl, WPP, SIMD; CABAC ketma-ket qoladi.</div>
+    <div><b>Keyingi qadam</b>14-ma’ruzada bu tezlikning «narxi» — quvvat, issiqlik va barqarorlikni o‘rganamiz.</div>
+  </div>
+</section>

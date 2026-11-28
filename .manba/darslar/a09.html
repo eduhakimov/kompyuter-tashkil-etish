@@ -1,0 +1,552 @@
+<!--meta
+{
+  "lead": "Oldingi mashg‘ulotlarda RAM va keshni alohida o‘lchadik. Endi butun <b>xotira tizimi</b>ni — kesh, operativ xotira, TLB va diskdagi sahifalash faylini — bitta zanjir sifatida tahlil qilamiz. Resource Monitor va Performance Monitor ko‘rsatkichlarini o‘qishni, «xotira yetishmayapti» holatini raqamlar bilan isbotlashni va virtual xotira unumdorligini Python’da modellashtirishni o‘rganasiz.",
+  "goals": [
+    "Task Manager, Resource Monitor va Performance Monitor’dagi xotira ko‘rsatkichlarini (In use, Committed, Standby, Hard faults/sec) izohlay olasiz",
+    "xotira tanqisligi va thrashing belgilarini o‘lchov natijalari asosida aniqlay olasiz",
+    "virtual manzilni sahifa jadvali bo‘yicha fizik manzilga aylantiruvchi va TLB ni modellashtiruvchi dastur yoza olasiz",
+    "FIFO, LRU va OPT sahifa almashtirish algoritmlarini sahifa xatolari soni bo‘yicha taqqoslay olasiz",
+    "TLB va sahifa xatolarini hisobga olgan holda samarali murojaat vaqtini (EAT) hisoblay olasiz",
+    "o‘lchovlar asosida xotira tizimini yaxshilash bo‘yicha asoslangan tavsiya bera olasiz"
+  ],
+  "z": "Zanjir eng zaif bo‘g‘inidan uziladi",
+  "pyto": "Xotira tahlilida eng muhim ko‘rsatkich — <b>Hard Faults/sec</b> (diskdan o‘qilgan sahifalar). «Memory 85%» qo‘rqinchli emas: Windows bo‘sh RAM’ni kesh (Standby) uchun ishlatadi. Agar hard fault’lar doimiy yuzlab-minglab bo‘lsa — ana o‘shanda RAM haqiqatan yetmayapti :ik-qidiruv:"
+}
+-->
+<div class="hook"><b class="q">Task Manager «Memory: 92%» deyapti. Yangi RAM sotib olish kerakmi?</b><p>Shoshilmang! Windows bo‘sh turgan xotirani «isrof» deb biladi va uni diskdan o‘qilgan fayllar keshi bilan to‘ldiradi — kerak bo‘lsa, bir zumda bo‘shatadi. Haqiqiy muammoni boshqa belgilar ko‘rsatadi: disk to‘xtovsiz ishlashi, sekundiga yuzlab <b>hard fault</b>lar, «Committed» ning chegaraga yaqinlashishi. Bugun siz kompyuterni «doktor» kabi tekshirib, tashxisni raqamlar bilan qo‘yishni o‘rganasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"In use (ishlatilmoqda)","d":"Jarayonlar, drayverlar va OT yadrosi hozir band qilgan fizik xotira. Task Manager’da qavs ichida siqilgan (Compressed) qismi ham ko‘rsatiladi."},
+   {"t":"Committed (ajratilgan)","d":"Jarayonlarga va’da qilingan virtual xotira miqdori. Chegarasi (commit limit) = fizik RAM + sahifalash fayli."},
+   {"t":"Standby / Cached","d":"Yaqinda ishlatilgan, lekin hozir hech kimga tegishli bo‘lmagan sahifalar — fayl keshi. Kerak bo‘lsa darhol bo‘shatiladi."},
+   {"t":"Working set (ishchi to‘plam)","d":"Jarayonning hozir fizik RAM’da turgan sahifalari to‘plami."},
+   {"t":"Hard fault","d":"Kerakli sahifa RAM’da yo‘q va u diskdan (pagefile yoki fayldan) o‘qiladi. Eng qimmat xotira hodisasi."},
+   {"t":"Sahifalash fayli (pagefile.sys)","d":"Diskdagi maxsus fayl: RAM’dan chiqarilgan sahifalar shu yerda saqlanadi."},
+   {"t":"Xotira siqish (memory compression)","d":"Windows 10/11 kam ishlatiladigan sahifalarni diskka chiqarish o‘rniga RAM’ning o‘zida siqib saqlaydi — diskdan ko‘ra tezroq."},
+   {"t":"EAT","d":"Effective Access Time — TLB missi, kesh missi va sahifa xatolarini hisobga olgan o‘rtacha murojaat vaqti."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>Protsessor «xotiradan o‘qish» buyrug‘ini bajarganda so‘rov quyidagi zanjirdan o‘tadi. Har bir bo‘g‘in o‘z «missi»ga ega va umumiy vaqt shu bo‘g‘inlar yig‘indisidan iborat:</p>
+  <figure class="fig">
+    <svg viewBox="0 0 720 150" role="img" aria-label="Xotira tizimi zanjiri">
+      <defs><marker id="a09a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22D3EE"/></marker></defs>
+      <g font-size="12" text-anchor="middle">
+        <rect x="5" y="30" width="95" height="56" rx="8" fill="rgba(34,211,238,.14)" stroke="#22D3EE"/><text x="52" y="54" class="svg-text" font-weight="700">VA</text><text x="52" y="72" class="svg-muted">dastur manzili</text>
+        <rect x="125" y="30" width="95" height="56" rx="8" fill="rgba(167,139,250,.16)" stroke="#A78BFA"/><text x="172" y="54" class="svg-text" font-weight="700">TLB</text><text x="172" y="72" class="svg-muted">≈ 1 takt</text>
+        <rect x="245" y="30" width="105" height="56" rx="8" fill="rgba(167,139,250,.16)" stroke="#A78BFA"/><text x="297" y="54" class="svg-text" font-weight="700">Page walk</text><text x="297" y="72" class="svg-muted">TLB miss: + o‘nlab ns</text>
+        <rect x="375" y="30" width="100" height="56" rx="8" fill="rgba(52,211,153,.16)" stroke="#34D399"/><text x="425" y="54" class="svg-text" font-weight="700">L1/L2/L3</text><text x="425" y="72" class="svg-muted">1–15 ns</text>
+        <rect x="500" y="30" width="95" height="56" rx="8" fill="rgba(251,146,60,.16)" stroke="#FB923C"/><text x="547" y="54" class="svg-text" font-weight="700">RAM</text><text x="547" y="72" class="svg-muted">60–110 ns</text>
+        <rect x="620" y="30" width="95" height="56" rx="8" fill="rgba(251,113,133,.16)" stroke="#FB7185"/><text x="667" y="54" class="svg-text" font-weight="700">Disk</text><text x="667" y="72" class="svg-muted">hard fault: µs–ms</text>
+        <g stroke="#22D3EE" stroke-width="2" marker-end="url(#a09a1)"><line x1="100" y1="58" x2="121" y2="58"/><line x1="220" y1="58" x2="241" y2="58"/><line x1="350" y1="58" x2="371" y2="58"/><line x1="475" y1="58" x2="496" y2="58"/><line x1="595" y1="58" x2="616" y2="58"/></g>
+        <text x="360" y="120" class="svg-muted">Har bir pog‘ona keyingisidan 3–1000 barobar tez; tizim unumdorligi eng ko‘p miss bo‘layotgan bo‘g‘inga bog‘liq</text>
+      </g>
+    </svg>
+    <figcaption><b>9.1-rasm.</b> Bitta xotira murojaatining yo‘li: tarjima (TLB, sahifa jadvali) va ma’lumot (kesh, RAM, disk)</figcaption>
+  </figure>
+  <pre class="code"><span class="code-cap">asosiy formulalar</span>AMAT = t_L1 + m1 * (t_L2 + m2 * (t_L3 + m3 * t_RAM))
+EAT_TLB   = h * (t_tlb + t_mem) + (1 - h) * (t_tlb + (k + 1) * t_mem)   <span class="tc"># k — jadval darajalari</span>
+EAT_fault = (1 - p) * t_mem + p * t_fault                                <span class="tc"># p — sahifa xatosi ehtimoli</span>
+PA        = PFN * sahifa + offset;  VPN = VA // sahifa;  offset = VA % sahifa</pre>
+  <div class="table-wrap"><div class="cap">9.1-jadval. Windows xotira ko‘rsatkichlari: qayerda va nima uchun</div>
+  <table><thead><tr><th>Ko‘rsatkich</th><th>Qayerda</th><th>Nimani bildiradi</th></tr></thead><tbody>
+    <tr><td>In use (Compressed), Available</td><td>Task Manager → Performance → Memory</td><td>band va darhol berilishi mumkin bo‘lgan RAM</td></tr>
+    <tr><td>Committed X / Y GB</td><td>Task Manager</td><td>va’da qilingan / chegara (RAM + pagefile)</td></tr>
+    <tr><td>Speed, Slots used, Form factor</td><td>Task Manager</td><td>RAM chastotasi, band slotlar — kanallarni tekshirish uchun</td></tr>
+    <tr><td>Hardware Reserved / In Use / Modified / Standby / Free</td><td>Resource Monitor → Memory</td><td>fizik xotiraning taqsimoti</td></tr>
+    <tr><td>Hard Faults/sec (jarayon bo‘yicha)</td><td>Resource Monitor → Memory</td><td>qaysi dastur diskdan sahifa o‘qiyapti</td></tr>
+    <tr><td><code>\Memory\Available MBytes</code>, <code>\Memory\Pages/sec</code></td><td>Performance Monitor (perfmon), PowerShell <code>Get-Counter</code></td><td>vaqt bo‘yicha monitoring va log</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Tayyorgarlik">
+  <h2>Ish maqsadi, dasturlar va bajarish tartibi</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p>Kompyuter xotira tizimining (RAM, virtual xotira, sahifalash) yuklama ostidagi holatini o‘lchash, tor bo‘g‘inlarni aniqlash va natijalarni hisob-kitoblar (EAT, sahifa xatolari) bilan asoslash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Vositalar</h4><ul><li>Task Manager (<code>Ctrl+Shift+Esc</code>)</li><li>Resource Monitor (<code>resmon</code>)</li><li>Performance Monitor (<code>perfmon</code>)</li><li>PowerShell, <code>systeminfo</code></li><li>Linux’da: <code>free -h</code>, <code>vmstat 1</code>, <code>/proc/meminfo</code></li></ul></div>
+  </div>
+  <h3>O‘z kompyuteringizda bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Konfiguratsiyani yozib oling</div><p>Task Manager → Performance → Memory: hajm, Speed, Slots used, Form factor, Hardware reserved. PowerShell’da modullar: <code>Get-CimInstance Win32_PhysicalMemory | Select-Object DeviceLocator, Capacity, Speed, ConfiguredClockSpeed</code>. Sahifalash fayli: <code>systeminfo</code> chiqishidagi «Virtual Memory» va «Page File Location(s)» qatorlari.</p></li>
+    <li><div class="st-title">Bo‘sh holat (baseline)</div><p>Kompyuter yuklanganidan 5 daqiqa keyin Resource Monitor → Memory yorlig‘ida rangli chiziqni (In Use, Modified, Standby, Free) va Committed qiymatini yozib oling.</p></li>
+    <li><div class="st-title">Monitoringni yoqing</div><p>PowerShell: <code>Get-Counter '\Memory\Available MBytes','\Memory\Pages/sec' -SampleInterval 2 -MaxSamples 60 | Export-Counter -Path $HOME\xotira.blg</code> — 2 daqiqalik log. Muqobil: perfmon’da shu hisoblagichlarni grafikka qo‘shing.</p></li>
+    <li><div class="st-title">Yuklama bering</div><p>Bosqichma-bosqich og‘ir dasturlarni oching: brauzerda 20–30 tab, video muharrir, o‘yin yoki virtual mashina. Har bosqichda Resource Monitor’dagi Hard Faults/sec va Committed ni yozing.</p></li>
+    <li><div class="st-title">Tahlil va xulosa</div><p>Logdan o‘rtacha va maksimal qiymatlarni chiqaring (7-topshiriq dasturi), EAT ni hisoblang, «RAM yetarlimi?» degan savolga raqamlar bilan javob bering.</p></li>
+  </ol>
+  <div class="callout warn"><span class="ct">Ehtiyot bo‘ling</span><p>Sahifalash faylini o‘chirish yoki tizim sozlamalarini o‘zgartirish shart emas — bu ishda faqat <b>kuzatamiz</b>. Laboratoriya kompyuterida administrator ruxsatisiz sozlamalarni o‘zgartirmang.</p></div>
+</section>
+
+<section class="sec" data-toc="Xotira tizimi tahlili" data-sub="9-amaliy">
+  <h2>Xotira tizimining unumdorligini tahlil qilish</h2>
+  <p class="lead-p">Uchta namunaviy topshiriq: (1) Resource Monitor ko‘rsatkichlarini yuklama ostida o‘qish, (2) to‘liq zanjir bo‘yicha samarali murojaat vaqtini hisoblash, (3) sahifa almashtirish algoritmlarini solishtirish.</p>
+
+  <h3>Namunaviy topshiriq 1. Yuklama ostidagi xotira (Resource Monitor replikasi)</h3>
+  <p>Quyidagi o‘quv replikada kompyuterning RAM hajmini tanlang va dasturlarni birma-bir «oching». Rangli chiziq, Committed va Hard Faults/sec qanday o‘zgarishini kuzating. Qiymatlar — realistik <b>namuna modeli</b>, haqiqiy o‘lchov emas.</p>
+  <div class="card" id="a09-resmon">
+    <style>
+      #a09-resmon .rm-win{border:1px solid #6b7c93;border-radius:6px;background:#f5f6f8;color:#111;font:13px Segoe UI,Tahoma,sans-serif;overflow:hidden}
+      #a09-resmon .rm-tb{background:linear-gradient(#2b5797,#1e3f73);color:#fff;padding:5px 10px;font-weight:600}
+      #a09-resmon .rm-body{padding:10px}
+      #a09-resmon .rm-apps{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:8px}
+      #a09-resmon .rm-apps label{display:flex;gap:4px;align-items:center;cursor:pointer}
+      #a09-resmon table{border-collapse:collapse;width:100%;font:12px Segoe UI,Tahoma,sans-serif}
+      #a09-resmon th{background:#e4e9ef;border:1px solid #c5ced8;padding:3px 6px;text-align:left;color:#123;text-transform:none;letter-spacing:0;font:600 12px Segoe UI,Tahoma,sans-serif}
+      #a09-resmon td{border:1px solid #d6dde5;padding:3px 6px;background:#fff;font-family:Consolas,monospace;color:#111}
+      #a09-resmon td.hf{color:#b00020;font-weight:700}
+      #a09-resmon .rm-bar{display:flex;height:26px;border:1px solid #8796a8;margin:10px 0 4px}
+      #a09-resmon .rm-bar div{height:100%;transition:width .4s}
+      #a09-resmon .rm-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px}
+      #a09-resmon .rm-leg i{display:inline-block;width:10px;height:10px;margin-right:3px;vertical-align:middle}
+      #a09-resmon .rm-sum{margin-top:6px;font:12px Consolas,monospace;line-height:1.6}
+      #a09-resmon .rm-ver{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--surface-2);font-size:.95rem}
+      #a09-resmon select{font:13px Segoe UI,Tahoma,sans-serif;background:#fff;color:#111;border:1px solid #999;border-radius:2px;padding:2px}
+      #a09-resmon input[type=checkbox]{accent-color:#2b5797}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: Resource Monitor → Memory (o‘quv replikasi)</h4>
+    <div class="rm-win"><div class="rm-tb">Resource Monitor — Memory</div><div class="rm-body">
+      <div style="margin-bottom:6px">Fizik RAM: <select class="rm-ram"><option value="8">8 GB</option><option value="16" selected>16 GB</option><option value="32">32 GB</option></select> &nbsp; Sahifalash fayli: <b class="rm-pf"></b></div>
+      <div class="rm-apps"></div>
+      <table><thead><tr><th>Image</th><th>Hard Faults/sec</th><th>Commit (MB)</th><th>Working Set (MB)</th></tr></thead><tbody class="rm-t"></tbody></table>
+      <div class="rm-bar"></div>
+      <div class="rm-leg"><span><i style="background:#8a8a8a"></i>Hardware Reserved</span><span><i style="background:#3cb043"></i>In Use</span><span><i style="background:#f08c1a"></i>Modified</span><span><i style="background:#2f6fd6"></i>Standby</span><span><i style="background:#9fd0ff"></i>Free</span></div>
+      <div class="rm-sum"></div>
+    </div></div>
+    <div class="rm-ver"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a09-resmon'); if(!w) return;
+    var APPS=[['System + xizmatlar',2600,true,1],['chrome.exe (30 tab)',3400,false,0],['Telegram.exe',450,false,0],['Adobe Premiere Pro (4K loyiha)',6200,false,0],['O‘yin (zamonaviy, ochiq dunyo)',7400,false,0],['VirtualBox VM (4 GB)',4300,false,0],['python.exe (pandas tahlil)',2800,false,0]];
+    var ap=w.querySelector('.rm-apps'),h='';
+    APPS.forEach(function(a,i){h+='<label><input type="checkbox" data-i="'+i+'"'+(a[2]?' checked disabled':'')+'> '+a[0]+'</label>';});
+    ap.innerHTML=h;
+    function upd(){
+      var ram=+w.querySelector('.rm-ram').value*1024,hr=200,phys=ram-hr,pf=Math.min(ram,16384);
+      w.querySelector('.rm-pf').textContent=(pf/1024)+' GB (tizim boshqaradi)';
+      var on=[],D=0;ap.querySelectorAll('input').forEach(function(c){if(c.checked){var a=APPS[+c.dataset.i];on.push(a);D+=a[1];}});
+      var avail=phys*0.96,ratio=Math.min(1,avail/D),over=Math.max(0,D-avail)/avail;
+      var comp=over>0?Math.min(D-avail,D*0.12):0;
+      var inuse=Math.min(D,avail),mod=Math.min(300+over*1500,900,phys-inuse),left=Math.max(0,phys-inuse-mod),stb=left*0.75,free=left-stb;
+      var commit=D*1.18,limit=ram+pf,hfTot=0,rows='';
+      on.forEach(function(a){var ws=a[1]*ratio,hf=over>0?Math.round(a[1]/D*(over*9000)+ (a[3]?20:5)):(a[3]?3:0);hfTot+=hf;
+        rows+='<tr><td>'+a[0]+'</td><td class="'+(hf>100?'hf':'')+'">'+hf+'</td><td>'+Math.round(a[1]*1.18).toLocaleString('en-US')+'</td><td>'+Math.round(ws).toLocaleString('en-US')+'</td></tr>';});
+      w.querySelector('.rm-t').innerHTML=rows;
+      var seg=[[hr,'#8a8a8a'],[inuse,'#3cb043'],[mod,'#f08c1a'],[stb,'#2f6fd6'],[free,'#9fd0ff']],b='';
+      seg.forEach(function(s){b+='<div style="width:'+(s[0]/ram*100)+'%;background:'+s[1]+'"></div>';});
+      w.querySelector('.rm-bar').innerHTML=b;
+      function g(x){return (x/1024).toFixed(1)+' GB';}
+      w.querySelector('.rm-sum').innerHTML='In Use '+g(inuse)+(comp?' (siqilgan ≈ '+g(comp)+')':'')+' · Modified '+g(mod)+' · Standby '+g(stb)+' · Free '+g(free)+'<br>Available = Standby + Free = '+g(stb+free)+'<br>Committed '+g(commit)+' / '+g(limit)+' ('+Math.round(commit/limit*100)+'%) · Jami Hard Faults/sec: '+hfTot;
+      var v;
+      if(commit>limit)v=':ik-taqiq: <b>Commit chegarasi oshdi!</b> Windows «Kompyuterda xotira yetarli emas» ogohlantirishini beradi va dasturlar yopilishi mumkin. Yechim: dasturlarni yoping yoki RAM qo‘shing.';
+      else if(over>0.15)v=':ik-xato: <b>Thrashing.</b> Ishchi to‘plamlar RAM’ga sig‘maydi ('+Math.round(over*100)+'% ortiqcha). Hard fault’lar sekundiga '+hfTot+' — disk to‘xtovsiz ishlaydi, tizim sezilarli sekinlashadi. Bu holatda RAM qo‘shish eng samarali yechim.';
+      else if(over>0)v=':ik-ogoh: <b>Chegarada.</b> Standby kesh tugadi, Windows sahifalarni siqmoqda va diskka chiqarmoqda. Hard fault’lar paydo bo‘ldi — sekinlashish seziladi.';
+      else if(stb+free<ram*0.15)v=':ik-info: <b>Yuklama yuqori, lekin normal.</b> Available kam, ammo hard fault’lar deyarli yo‘q — RAM hali yetarli.';
+      else v=':ik-ok: <b>Hammasi joyida.</b> Bo‘sh RAM’ning katta qismi Standby — Windows uni fayl keshi sifatida foydali ishlatmoqda.';
+      w.querySelector('.rm-ver').innerHTML=v;
+    }
+    ap.addEventListener('change',upd);w.querySelector('.rm-ram').addEventListener('change',upd);upd();
+  })();
+  </script>
+  <div class="w-quiz" data-title="Replika bo‘yicha savollar"><script type="application/json">
+  [{"q":"16 GB tizimda Chrome, Telegram va Premiere Pro ochiq. «Available» kam, lekin Hard Faults/sec deyarli 0. Xulosa?","o":["RAM hozircha yetarli","Darhol RAM qo‘shish kerak","Pagefile’ni o‘chirish kerak","Disk buzilgan"],"a":0,"e":"Hard fault’lar yo‘q — ishchi to‘plamlar RAM’ga sig‘moqda."},
+   {"q":"8 GB tizimda o‘yin va Chrome birga ochilganda nima kuzatiladi?","o":["Hard fault’lar keskin oshadi, ishchi to‘plamlar qisqaradi","Standby oshadi","Committed kamayadi","Hech narsa o‘zgarmaydi"],"a":0,"e":"Talab RAM’dan oshdi — sahifalar diskka chiqarilib, qayta o‘qilmoqda."},
+   {"q":"Committed chegarasi (commit limit) nimaga teng?","o":["Fizik RAM + sahifalash fayli","Faqat fizik RAM","Disk hajmi","L3 kesh × yadrolar"],"a":0,"e":"Windows jarayonlarga shu chegaragacha virtual xotira va’da qila oladi."}]
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. To‘liq zanjir bo‘yicha samarali murojaat vaqti</h3>
+  <p><b>Shart:</b> TLB hit rate 98%, TLB qidirish 1 ns, 4 darajali sahifa jadvali, xotiraga murojaat (kesh va RAM aralash, AMAT) 5 ns; sahifa xatosi ehtimoli 1 / 1 000 000, xatoni qayta ishlash (SSD) 100 µs. EAT ni hisoblang.</p>
+  <ol class="steps">
+    <li><div class="st-title">TLB qismi</div><p>Hit: 1 + 5 = 6 ns. Miss: 1 + (4 + 1) × 5 = 26 ns. EAT<sub>TLB</sub> = 0,98 × 6 + 0,02 × 26 = 6,4 ns.</p></li>
+    <li><div class="st-title">Sahifa xatolari</div><p>EAT = (1 − p) × 6,4 + p × 100 000 ns = 6,4 + 0,1 ≈ 6,5 ns. Bitta xato 100 µs bo‘lsa ham, milliondan biri — atigi +1,6%.</p></li>
+    <li><div class="st-title">Taqqoslang</div><p>Agar p = 1 / 1000 (thrashing) bo‘lsa: EAT ≈ 6,4 + 100 = 106 ns — <b>16 barobar</b> sekin. HDD (8 ms) da esa ≈ 8 µs — 1250 barobar!</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna: EAT kalkulyatori" data-desc="p va t_fault ni o‘zgartirib, sahifa xatolari qanchalik «qimmat» ekanini his qiling.">
+  <script type="text/plain" class="kod">
+h, t_tlb, k, t_mem = 0.98, 1, 4, 5          # TLB hit, TLB ns, jadval darajalari, AMAT ns
+eat_tlb = h * (t_tlb + t_mem) + (1 - h) * (t_tlb + (k + 1) * t_mem)
+print(f"EAT (TLB bilan): {eat_tlb:.2f} ns")
+
+for nom, t_fault in [("SSD", 100_000), ("HDD", 8_000_000)]:
+    for p in [1e-6, 1e-4, 1e-3]:
+        eat = (1 - p) * eat_tlb + p * t_fault
+        print(f"{nom}: p = {p:g} -> EAT = {eat:10.1f} ns ({eat / eat_tlb:7.1f} marta sekin)")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Sahifa almashtirish algoritmlari</h3>
+  <p>RAM to‘la bo‘lganda OT qaysi sahifani chiqarishini tanlaydi. <b>FIFO</b> — eng oldin kelganini, <b>LRU</b> — eng uzoq ishlatilmaganini, <b>OPT</b> (Belady’ning optimal algoritmi) — kelajakda eng kech kerak bo‘ladiganini (amalda imkonsiz, lekin solishtirish uchun «ideal» o‘lchov). Quyidagi kodda bitta murojaatlar qatori uchun uchalasini solishtiring.</p>
+  <div class="w-py" data-title="Namuna: FIFO, LRU, OPT" data-desc="ref qatorini va freymlar sonini o‘zgartiring. FIFO uchun 3 va 4 freymni solishtiring: 1 2 3 4 1 2 5 1 2 3 4 5 qatorida freym ko‘paysa, xato ham ko‘payadi (Belady anomaliyasi)!">
+  <script type="text/plain" class="kod">
+ref = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
+freym = 3
+
+def fifo(ref, n):
+    mem, x = [], 0
+    for p in ref:
+        if p not in mem:
+            x += 1
+            if len(mem) == n:
+                mem.pop(0)
+            mem.append(p)
+    return x
+
+def lru(ref, n):
+    mem, x = [], 0
+    for p in ref:
+        if p in mem:
+            mem.remove(p)
+        else:
+            x += 1
+            if len(mem) == n:
+                mem.pop(0)
+        mem.append(p)
+    return x
+
+def opt(ref, n):
+    mem, x = [], 0
+    for i, p in enumerate(ref):
+        if p in mem:
+            continue
+        x += 1
+        if len(mem) == n:
+            kelajak = ref[i + 1:]
+            qurbon = max(mem, key=lambda q: kelajak.index(q) if q in kelajak else 10**9)
+            mem.remove(qurbon)
+        mem.append(p)
+    return x
+
+for n in (freym, freym + 1):
+    print(f"{n} freym: FIFO={fifo(ref, n)}, LRU={lru(ref, n)}, OPT={opt(ref, n)}")
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Belady anomaliyasi","task":"<p>Yuqoridagi namunada <code>freym = 3</code>.</p>","predict":{"q":"FIFO da 4 freymda xato 3 freymdagidan…","o":["ko‘p bo‘ladi (10 > 9)","kam bo‘ladi","teng bo‘ladi","0 bo‘ladi"],"a":0},"result":"<code>3 freym: FIFO=9 …</code>, <code>4 freym: FIFO=10 …</code>","why":"FIFO «stek xususiyati»ga ega emas: freym qo‘shilganda ba’zi qatorlarda xatolar ko‘payishi mumkin. LRU va OPT da bunday bo‘lmaydi."},
+   {"t":"Task Manager 90%","task":"<p>Task Manager’da Memory 90%, Resource Monitor’da Standby 5 GB, Hard Faults/sec ≈ 0.</p>","predict":{"q":"Tashxis?","o":["Normal: kesh band, RAM yetarli","Thrashing","RAM nosoz","Virus"],"a":0},"result":"Normal holat","why":"Standby — bo‘shatilishi mumkin bo‘lgan kesh. Hard fault’lar yo‘q — ishchi to‘plamlar sig‘moqda."},
+   {"t":"Bitta modul yoki ikkita","task":"<p>Task Manager: 16 GB, Slots used: 1 of 2, Speed 3200 MT/s.</p>","predict":{"q":"Nima tavsiya qilasiz?","o":["Ikkinchi slotga bir xil modul qo‘shib, ikki kanalli rejimga o‘tish","Hech narsa","Pagefile’ni kattalashtirish","Diskni defragmentatsiya qilish"],"a":0},"result":"Ikki kanal — o‘tkazuvchanlik ≈ 2 barobar","why":"Bitta modul — bitta kanal (25,6 GB/s); ikki modul — 51,2 GB/s. Ayniqsa integratsiyalashgan grafika va video ishlov berishda sezilarli."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. <code>input()</code> ni taklif matnisiz yozing.</p>
+
+  <div class="w-py" data-title="1. Sahifa jadvali bo‘yicha tarjima" data-desc="Kiritiladi: sahifa o‘lchami (bayt), virtual manzil (hex, 0x bilan), n, so‘ng n qatorda «VPN PFN» (hex, 0x siz). 1-qator: «VPN=0x.., offset=0x..»; 2-qator: «PA=0x..» yoki «Page fault» (hex — kichik harf, Python hex() kabi)." data-stdin="4096\n0x3a7c\n3\n3 1f\n5 2\n9 0">
+  <script type="text/plain" class="kod">
+sahifa = int(input())
+va = int(input(), 16)
+n = int(input())
+jadval = {}
+for _ in range(n):
+    v, p = input().split()
+    jadval[int(v, 16)] = int(p, 16)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "4096\n0x3a7c\n3\n3 1f\n5 2\n9 0", "out": "VPN=0x3, offset=0xa7c\nPA=0x1fa7c"}, {"in": "4096\n0x5001\n3\n3 1f\n5 2\n9 0", "out": "VPN=0x5, offset=0x1\nPA=0x2001"}, {"in": "4096\n0x7123\n3\n3 1f\n5 2\n9 0", "out": "VPN=0x7, offset=0x123\nPage fault", "nom": "page fault"}, {"in": "1024\n0x2bff\n2\na 7\nb 3", "out": "VPN=0xa, offset=0x3ff\nPA=0x1fff", "nom": "1 KB sahifa"}]</script>
+  <script type="text/plain" class="yechim">
+sahifa = int(input())
+va = int(input(), 16)
+n = int(input())
+jadval = {}
+for _ in range(n):
+    v, p = input().split()
+    jadval[int(v, 16)] = int(p, 16)
+vpn = va // sahifa
+off = va % sahifa
+print(f"VPN={hex(vpn)}, offset={hex(off)}")
+if vpn in jadval:
+    print(f"PA={hex(jadval[vpn] * sahifa + off)}")
+else:
+    print("Page fault")
+  </script></div>
+
+  <div class="w-py" data-title="2. TLB simulyatori (LRU)" data-desc="Kiritiladi: TLB yozuvlari soni, sahifa o‘lchami (bayt), bitta qatorda hex manzillar (0x siz). «TLB hit: H, TLB miss: M, Hit rate: X%» (1 xona) chiqaring." data-stdin="2\n4096\n1000 1004 2000 1008 3000 2004 1010">
+  <script type="text/plain" class="kod">
+n = int(input())
+sahifa = int(input())
+oqim = [int(x, 16) for x in input().split()]
+  </script>
+  <script type="application/json" class="testlar">[{"in": "2\n4096\n1000 1004 2000 1008 3000 2004 1010", "out": "TLB hit: 2, TLB miss: 5, Hit rate: 28.6%"}, {"in": "4\n4096\n0 1000 2000 3000 0 1000 2000 3000", "out": "TLB hit: 4, TLB miss: 4, Hit rate: 50.0%", "nom": "hammasi sig‘adi"}, {"in": "3\n4096\n0 1000 2000 3000 0 1000 2000 3000", "out": "TLB hit: 0, TLB miss: 8, Hit rate: 0.0%", "nom": "LRU patologiyasi"}, {"in": "1\n256\n100 1ff 200 2ff 100", "out": "TLB hit: 2, TLB miss: 3, Hit rate: 40.0%", "nom": "kichik sahifa"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+sahifa = int(input())
+oqim = [int(x, 16) for x in input().split()]
+tlb = []
+hit = 0
+for a in oqim:
+    vpn = a // sahifa
+    if vpn in tlb:
+        hit += 1
+        tlb.remove(vpn)
+    elif len(tlb) == n:
+        tlb.pop(0)
+    tlb.append(vpn)
+miss = len(oqim) - hit
+print(f"TLB hit: {hit}, TLB miss: {miss}, Hit rate: {100 * hit / len(oqim):.1f}%")
+  </script></div>
+
+  <div class="w-py" data-title="3. FIFO sahifa almashtirish" data-desc="Kiritiladi: freymlar soni va bitta qatorda sahifa raqamlari. Har murojaat uchun F (xato) yoki . (xato yo‘q) belgilarini probelsiz chiqaring, keyingi qatorda «Sahifa xatolari: N»." data-stdin="3\n7 0 1 2 0 3 0 4 2 3 0 3 2">
+  <script type="text/plain" class="kod">
+n = int(input())
+ref = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "3\n7 0 1 2 0 3 0 4 2 3 0 3 2", "out": "FFFF.FFFFFF..\nSahifa xatolari: 10"}, {"in": "3\n1 2 3 4 1 2 5 1 2 3 4 5", "out": "FFFFFFF..FF.\nSahifa xatolari: 9", "nom": "Belady, 3 freym"}, {"in": "4\n1 2 3 4 1 2 5 1 2 3 4 5", "out": "FFFF..FFFFFF\nSahifa xatolari: 10", "nom": "Belady, 4 freym"}, {"in": "2\n1 1 1 2 2 1", "out": "F..F..\nSahifa xatolari: 2"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+ref = list(map(int, input().split()))
+mem = []
+s = ""
+for p in ref:
+    if p in mem:
+        s += "."
+    else:
+        s += "F"
+        if len(mem) == n:
+            mem.pop(0)
+        mem.append(p)
+print(s)
+print(f"Sahifa xatolari: {s.count('F')}")
+  </script></div>
+
+  <div class="w-py" data-title="4. LRU va OPT taqqoslash" data-desc="Kiritiladi: freymlar soni va sahifa raqamlari. «LRU: a», «OPT: b», «LRU/OPT: c» (2 xona) chiqaring. OPT da bir nechta sahifa kelajakda umuman uchramasa — xotirada eng oldin turgan (ro‘yxatda birinchi) shundaylarni chiqaring." data-stdin="3\n7 0 1 2 0 3 0 4 2 3 0 3 2">
+  <script type="text/plain" class="kod">
+n = int(input())
+ref = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "3\n7 0 1 2 0 3 0 4 2 3 0 3 2", "out": "LRU: 9\nOPT: 7\nLRU/OPT: 1.29"}, {"in": "3\n1 2 3 4 1 2 5 1 2 3 4 5", "out": "LRU: 10\nOPT: 7\nLRU/OPT: 1.43"}, {"in": "4\n1 2 3 4 5 1 2 3 4 5", "out": "LRU: 10\nOPT: 6\nLRU/OPT: 1.67", "nom": "sikl > freym"}, {"in": "2\n1 2 1 2 1 2", "out": "LRU: 2\nOPT: 2\nLRU/OPT: 1.00", "nom": "sig‘adi"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+ref = list(map(int, input().split()))
+mem, lru = [], 0
+for p in ref:
+    if p in mem:
+        mem.remove(p)
+    else:
+        lru += 1
+        if len(mem) == n:
+            mem.pop(0)
+    mem.append(p)
+mem, opt = [], 0
+for i, p in enumerate(ref):
+    if p in mem:
+        continue
+    opt += 1
+    if len(mem) == n:
+        kelajak = ref[i + 1:]
+        qurbon = max(mem, key=lambda q: kelajak.index(q) if q in kelajak else 10**9 - mem.index(q))
+        mem.remove(qurbon)
+    mem.append(p)
+print(f"LRU: {lru}")
+print(f"OPT: {opt}")
+print(f"LRU/OPT: {lru / opt:.2f}")
+  </script></div>
+
+  <div class="w-py" data-title="5. TLB bilan EAT" data-desc="Kiritiladi: TLB qidirish vaqti (ns), xotira murojaati (ns), TLB hit rate (%), sahifa jadvali darajalari soni. «EAT = X.X ns» va «Sekinlashish: Y.YY marta» (xotira murojaatiga nisbatan) chiqaring." data-stdin="1\n5\n98\n4">
+  <script type="text/plain" class="kod">
+t_tlb = float(input())
+t_mem = float(input())
+h = float(input()) / 100
+k = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "1\n5\n98\n4", "out": "EAT = 6.4 ns\nSekinlashish: 1.28 marta"}, {"in": "2\n100\n80\n1", "out": "EAT = 122.0 ns\nSekinlashish: 1.22 marta", "nom": "darslik klassikasi"}, {"in": "1\n80\n99.5\n4", "out": "EAT = 82.6 ns\nSekinlashish: 1.03 marta"}, {"in": "0\n10\n100\n4", "out": "EAT = 10.0 ns\nSekinlashish: 1.00 marta", "nom": "ideal TLB"}]</script>
+  <script type="text/plain" class="yechim">
+t_tlb = float(input())
+t_mem = float(input())
+h = float(input()) / 100
+k = int(input())
+eat = h * (t_tlb + t_mem) + (1 - h) * (t_tlb + (k + 1) * t_mem)
+print(f"EAT = {eat:.1f} ns")
+print(f"Sekinlashish: {eat / t_mem:.2f} marta")
+  </script></div>
+
+  <div class="w-py" data-title="6. Sahifa xatolari narxi" data-desc="Kiritiladi: xotira murojaati t (ns), xatoni qayta ishlash vaqti (µs), N (o‘rtacha har N murojaatda bitta xato). «EAT = X.X ns», «Sekinlashish: Y.Y marta» va «10% chegarasi: N ≥ Z» (EAT ≤ 1.1·t bo‘lishi uchun eng kichik butun N) chiqaring." data-stdin="100\n100\n100000">
+  <script type="text/plain" class="kod">
+import math
+t = float(input())
+f_us = float(input())
+N = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "100\n100\n100000", "out": "EAT = 101.0 ns\nSekinlashish: 1.0 marta\n10% chegarasi: N ≥ 9990", "nom": "SSD"}, {"in": "100\n8000\n1000000", "out": "EAT = 108.0 ns\nSekinlashish: 1.1 marta\n10% chegarasi: N ≥ 799990", "nom": "HDD"}, {"in": "80\n50\n1000", "out": "EAT = 129.9 ns\nSekinlashish: 1.6 marta\n10% chegarasi: N ≥ 6240", "nom": "thrashing"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+t = float(input())
+f_us = float(input())
+N = int(input())
+f = f_us * 1000
+p = 1 / N
+eat = (1 - p) * t + p * f
+print(f"EAT = {eat:.1f} ns")
+print(f"Sekinlashish: {eat / t:.1f} marta")
+# (1-p)t + pf <= 1.1t  ->  p <= 0.1t / (f - t)  ->  N >= (f - t) / (0.1t)
+print(f"10% chegarasi: N ≥ {math.ceil((f - t) / (0.1 * t))}")
+  </script></div>
+
+  <div class="w-py" data-title="7. Monitoring logini tahlil qilish" data-desc="Kiritiladi: n, so‘ng n qatorda «Available_MB Pages_sec». Chiqarish: «Min Available: X MB», «O‘rtacha Pages/sec: Y» (1 xona) va tashxis: min ≥ 1024 va o‘rtacha &lt; 100 → «Xotira yetarli»; min &lt; 512 yoki o‘rtacha ≥ 500 → «Xotira tanqis»; aks holda «Chegarada». (Bu o‘quv mezonlari.)" data-stdin="5\n6200 3\n5800 12\n4100 40\n3900 25\n5100 8">
+  <script type="text/plain" class="kod">
+n = int(input())
+av, pg = [], []
+for _ in range(n):
+    a, p = input().split()
+    av.append(float(a))
+    pg.append(float(p))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "5\n6200 3\n5800 12\n4100 40\n3900 25\n5100 8", "out": "Min Available: 3900 MB\nO‘rtacha Pages/sec: 17.6\nXotira yetarli"}, {"in": "4\n900 120\n700 340\n650 610\n800 200", "out": "Min Available: 650 MB\nO‘rtacha Pages/sec: 317.5\nChegarada", "nom": "chegarada"}, {"in": "4\n480 900\n350 1500\n300 2100\n420 1200", "out": "Min Available: 300 MB\nO‘rtacha Pages/sec: 1425.0\nXotira tanqis", "nom": "tanqis"}, {"in": "3\n2000 450\n1800 520\n1500 600", "out": "Min Available: 1500 MB\nO‘rtacha Pages/sec: 523.3\nXotira tanqis", "nom": "o‘rtacha 523"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+av, pg = [], []
+for _ in range(n):
+    a, p = input().split()
+    av.append(float(a))
+    pg.append(float(p))
+mn = min(av)
+ort = sum(pg) / n
+print(f"Min Available: {mn:.0f} MB")
+print(f"O‘rtacha Pages/sec: {ort:.1f}")
+if mn >= 1024 and ort < 100:
+    print("Xotira yetarli")
+elif mn < 512 or ort >= 500:
+    print("Xotira tanqis")
+else:
+    print("Chegarada")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«Memory 90%» ni muammo deb hisoblash</td><td>Keraksiz RAM xaridi yoki «optimizator» dasturlar</td><td>Standby va Hard Faults/sec ni ham qarang</td></tr>
+    <tr><td>Soft fault va hard fault’ni adashtirish</td><td>Page Faults/sec million ko‘rinib qo‘rqitadi</td><td>Ko‘pchiligi soft fault (RAM ichida); disk faqat hard fault’da</td></tr>
+    <tr><td>Pagefile’ni «tezlik uchun» o‘chirish</td><td>Commit chegarasi kamayadi, dasturlar xato bilan yopiladi</td><td>Tizim boshqaradigan o‘lchamda qoldiring</td></tr>
+    <tr><td>Bitta qisqa o‘lchov bilan xulosa</td><td>Tasodifiy cho‘qqi tashxisni buzadi</td><td>Log (perfmon, Get-Counter) va o‘rtacha/maksimum</td></tr>
+    <tr><td>Sahifa jadvali tarjimasida offset’ni ham almashtirish</td><td>Noto‘g‘ri PA</td><td>PA = PFN × sahifa + offset; offset o‘zgarmaydi</td></tr>
+    <tr><td>LRU simulyatorida hit bo‘lganda tartibni yangilamaslik</td><td>Aslida FIFO bo‘lib qoladi</td><td>Hit bo‘lgan elementni ro‘yxat oxiriga ko‘chiring</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: virtual xotira tizimi simulyatori</h3>
+    <p>To‘liq modelni quring. Kiritish: 1-qator — TLB yozuvlari soni, RAM freymlari soni, sahifa o‘lchami (bayt); 2-qator — narxlar (ns): xotira murojaati, TLB missdagi page walk, sahifa xatosi; 3-qator — hex manzillar (0x siz). Qoidalar: TLB ham, freymlar ham <b>LRU</b>. Har murojaatda: TLB da bo‘lsa — TLB hit; aks holda TLB miss (+page walk); sahifa RAM’da bo‘lmasa — sahifa xatosi (+xato narxi), freym to‘la bo‘lsa LRU sahifa chiqariladi va u TLB dan ham o‘chiriladi. Har murojaat — +xotira murojaati. Sahifaga har qanday murojaat (TLB hit ham) freymlar LRU tartibini yangilaydi. Chiqarish: <code>TLB hit: a, TLB miss: b</code>, <code>Sahifa xatolari: c</code>, <code>Jami vaqt: X.X us</code>. <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Virtual xotira simulyatori" data-stdin="2 3 4096\n100 400 100000\n1000 2000 1004 3000 4000 1008 2000 5000 1000" data-rows="18">
+    <script type="text/plain" class="kod">
+n_tlb, n_fr, sahifa = map(int, input().split())
+t_mem, t_walk, t_fault = map(float, input().split())
+oqim = [int(x, 16) for x in input().split()]
+    </script>
+    <script type="application/json" class="testlar">[{"in": "2 3 4096\n100 400 100000\n1000 2000 1004 3000 4000 1008 2000 5000 1000", "out": "TLB hit: 1, TLB miss: 8\nSahifa xatolari: 6\nJami vaqt: 604.1 us"}, {"in": "4 4 4096\n100 400 100000\n0 1000 2000 3000 0 1000 2000 3000", "out": "TLB hit: 4, TLB miss: 4\nSahifa xatolari: 4\nJami vaqt: 402.4 us", "nom": "hammasi sig‘adi"}, {"in": "1 2 256\n50 200 8000000\n100 200 300 100 200 300", "out": "TLB hit: 0, TLB miss: 6\nSahifa xatolari: 6\nJami vaqt: 48001.5 us", "nom": "HDD, thrashing"}, {"in": "2 8 4096\n100 400 100000\n0 4 8 c 10 1000 2000 0", "out": "TLB hit: 4, TLB miss: 4\nSahifa xatolari: 3\nJami vaqt: 302.4 us", "nom": "fazo lokalligi"}]</script>
+    <script type="text/plain" class="yechim">
+n_tlb, n_fr, sahifa = map(int, input().split())
+t_mem, t_walk, t_fault = map(float, input().split())
+oqim = [int(x, 16) for x in input().split()]
+tlb, ram = [], []
+th = tm = pf = 0
+vaqt = 0.0
+for a in oqim:
+    v = a // sahifa
+    vaqt += t_mem
+    if v in tlb:
+        th += 1
+        tlb.remove(v)
+    else:
+        tm += 1
+        vaqt += t_walk
+        if v not in ram:
+            pf += 1
+            vaqt += t_fault
+            if len(ram) == n_fr:
+                q = ram.pop(0)
+                if q in tlb:
+                    tlb.remove(q)
+        if len(tlb) == n_tlb:
+            tlb.pop(0)
+    tlb.append(v)
+    if v in ram:
+        ram.remove(v)
+    ram.append(v)
+print(f"TLB hit: {th}, TLB miss: {tm}")
+print(f"Sahifa xatolari: {pf}")
+print(f"Jami vaqt: {vaqt / 1000:.1f} us")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Xotira tanqisligining eng ishonchli belgisi qaysi?","o":["Doimiy yuqori Hard Faults/sec va kam Available","Task Manager’da Memory 80%","Standby katta","Committed 30%"],"a":0,"e":"Diskdan sahifalar o‘qilishi — RAM yetmasligining bevosita belgisi."},
+   {"q":"Sahifa 4096 B, VA = 0x5ABC, VPN 5 → PFN 0x12. PA = ?","o":["0x12abc","0x5abc","0x12005","0xabc"],"a":0,"e":"0x12 × 0x1000 + 0xABC = 0x12ABC."},
+   {"q":"TLB hit 99%, t_tlb 1 ns, t_mem 100 ns, 1 darajali jadval. EAT = ?","o":["102 ns","101 ns","200 ns","99 ns"],"a":0,"e":"0,99 × 101 + 0,01 × 201 = 102."},
+   {"q":"Qaysi algoritm Belady anomaliyasiga uchrashi mumkin?","o":["FIFO","LRU","OPT","Hech biri"],"a":0,"e":"LRU va OPT stek xususiyatiga ega — freym qo‘shilsa xato ko‘paymaydi."},
+   {"q":"Windows’da RAM’dan chiqarilgan sahifalar diskda qayerda saqlanadi?","o":["pagefile.sys","hiberfil.sys","bootmgr","System32\\config"],"a":0,"e":"hiberfil.sys — uyqu (hibernation) uchun, boshqa vazifa."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Hisobot" data-sub="Topshirish">
+  <h2>Hisobot shakli</h2>
+  <ul class="checklist">
+    <li data-pts="1">Titul va kompyuter konfiguratsiyasi: RAM hajmi, turi, Speed, Slots used, kanallar, pagefile o‘lchami</li>
+    <li data-pts="2">Bo‘sh holat va 3 bosqichli yuklama: Resource Monitor ekran rasmlari, Committed va Hard Faults/sec jadvali</li>
+    <li data-pts="2">Get-Counter / perfmon logi va 7-topshiriq dasturi bilan chiqarilgan tashxis</li>
+    <li data-pts="2">Mustaqil topshiriqlar 1–7: kod va Tekshirish natijasi</li>
+    <li data-pts="1">Boss level yechimi va o‘zingiz tuzgan 1 ta qo‘shimcha test</li>
+    <li data-pts="2">Xulosa: xotira tizimining tor bo‘g‘ini va asoslangan tavsiya (EAT hisobi bilan)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>In use, Committed va Available ko‘rsatkichlarining farqi nimada?</summary><p>In use — hozir band fizik RAM; Committed — jarayonlarga va’da qilingan virtual xotira (chegarasi RAM + pagefile); Available — darhol berilishi mumkin bo‘lgan RAM (Standby + Free).</p></details>
+    <details class="qa"><summary>Standby xotira nima va u nega «bo‘sh» hisoblanadi?</summary><p>Yaqinda ishlatilgan sahifalar keshi; hech bir jarayonga tegishli emas, kerak bo‘lsa darhol qayta ishlatiladi, shu bilan birga keraklisi qayta so‘ralsa diskka murojaatsiz qaytariladi.</p></details>
+    <details class="qa"><summary>Hard fault va soft fault qanday farqlanadi?</summary><p>Hard — sahifa diskdan o‘qiladi (qimmat); soft — sahifa RAM’da bor, faqat jadvalga ulanadi (arzon).</p></details>
+    <details class="qa"><summary>Thrashing belgilari va sabablari qanday?</summary><p>Doimiy yuqori hard fault’lar, disk 100% band, tizim juda sekin; sabab — faol jarayonlarning ishchi to‘plamlari RAM’ga sig‘maydi.</p></details>
+    <details class="qa"><summary>Performance Monitor’da xotira uchun qaysi hisoblagichlar muhim?</summary><p>Memory\Available MBytes, Memory\Pages/sec, Memory\Page Faults/sec, Memory\Committed Bytes, Paging File\% Usage.</p></details>
+    <details class="qa"><summary>TLB samarali murojaat vaqtiga qanday ta’sir qiladi?</summary><p>Hit bo‘lsa tarjima ≈ 1 takt; miss bo‘lsa sahifa jadvali darajalari soniga teng qo‘shimcha murojaatlar. EAT = h(t_tlb + t_mem) + (1 − h)(t_tlb + (k + 1)t_mem).</p></details>
+    <details class="qa"><summary>FIFO, LRU va OPT algoritmlarini taqqoslang.</summary><p>FIFO — sodda, Belady anomaliyasi bo‘lishi mumkin; LRU — amalda yaxshi, apparat qo‘llovi kerak; OPT — eng kam xato, lekin kelajakni bilishni talab qiladi, faqat solishtirish uchun.</p></details>
+    <details class="qa"><summary>Bitta RAM modul o‘rniga ikkita modul qo‘yish nima beradi?</summary><p>Ikki kanalli rejim — xotira o‘tkazuvchanligi taxminan 2 barobar oshadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Kompyuter xotira tizimlari: RAM, kesh, virtual xotira va xotiraga murojaat qilish mexanizmlarini kompleks o‘rganish»</b> (2 soat). Variantingizdagi parametrlar bo‘yicha: (1) EAT ni TLB va sahifa xatolarini hisobga olib hisoblang; (2) murojaatlar qatori uchun FIFO, LRU, OPT xatolarini toping; (3) o‘z kompyuteringizda 10 daqiqalik xotira logini yozib, tashxis qo‘ying.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["TLB 98%, t_mem 80 ns, 4 daraja, p = 1/10⁶, SSD 100 µs; qator: 7 0 1 2 0 3 0 4 2 3, 3 freym",
+   "TLB 95%, t_mem 100 ns, 2 daraja, p = 1/10⁵, HDD 8 ms; qator: 1 2 3 4 1 2 5 1 2 3 4 5, 3 freym",
+   "TLB 99%, t_mem 60 ns, 4 daraja, p = 1/10⁴, SSD 80 µs; qator: 1 2 3 4 1 2 5 1 2 3 4 5, 4 freym",
+   "TLB 90%, t_mem 100 ns, 1 daraja, p = 1/10⁶, HDD 10 ms; qator: 2 3 2 1 5 2 4 5 3 2 5 2, 3 freym",
+   "TLB 99,5%, t_mem 70 ns, 5 daraja, p = 1/10⁷, SSD 50 µs; qator: 0 1 2 3 0 1 4 0 1 2 3 4, 3 freym",
+   "TLB 97%, t_mem 90 ns, 4 daraja, p = 1/5·10⁵, SSD 120 µs; qator: 5 4 3 2 1 5 4 3 2 1, 4 freym",
+   "TLB 98%, t_mem 110 ns, 3 daraja, p = 1/10³, SSD 100 µs (thrashing); qator: 1 3 1 2 4 1 3 5 2 1, 3 freym",
+   "TLB 96%, t_mem 75 ns, 4 daraja, p = 1/2·10⁶, HDD 6 ms; qator: 6 1 6 2 6 3 6 4 6 5, 2 freym",
+   "TLB 99%, t_mem 85 ns, 4 daraja, p = 1/10⁵, SSD 90 µs; qator: 1 2 3 1 4 5 2 1 3 4, 3 freym",
+   "TLB 93%, t_mem 100 ns, 2 daraja, p = 1/10⁴, HDD 9 ms; qator: 9 8 7 9 6 8 9 5 7 9, 3 freym",
+   "TLB 98,5%, t_mem 65 ns, 4 daraja, p = 1/10⁶, SSD 70 µs; qator: 3 2 1 0 3 2 4 3 2 1 0 4, 3 freym",
+   "TLB 97,5%, t_mem 95 ns, 4 daraja, p = 1/3·10⁵, SSD 150 µs; qator: 1 2 1 3 1 4 1 5 1 6, 2 freym"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>EAT hisobi to‘g‘ri (TLB va sahifa xatolari bilan)</td><td>1</td></tr>
+    <tr><td>FIFO, LRU, OPT jadvallari to‘g‘ri, natijalar taqqoslangan</td><td>1</td></tr>
+    <tr><td>O‘z kompyuteringiz logi va grafiklari</td><td>1</td></tr>
+    <tr><td>Tashxis va tavsiya raqamlar bilan asoslangan</td><td>2</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Zanjir</b>VA → TLB → page walk → kesh → RAM → disk; har bo‘g‘inning o‘z missi bor.</div>
+    <div><b>To‘g‘ri ko‘rsatkich</b>Memory % emas — Hard Faults/sec, Available va Committed/limit.</div>
+    <div><b>Standby</b>Foydali kesh, kerak bo‘lsa darhol bo‘shatiladi.</div>
+    <div><b>EAT</b>TLB missi o‘nlab ns, hard fault esa µs–ms qo‘shadi.</div>
+    <div><b>Almashtirish</b>OPT ≤ LRU; FIFO da Belady anomaliyasi mumkin.</div>
+    <div><b>Monitoring</b>perfmon / Get-Counter logi va o‘rtacha-maksimum tahlili.</div>
+    <div><b>Tavsiya</b>Thrashing — RAM qo‘shish; bitta modul — ikkinchisini qo‘shib ikki kanal.</div>
+  </div>
+</section>

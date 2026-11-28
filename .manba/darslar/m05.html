@@ -1,0 +1,514 @@
+<!--meta
+{
+  "lead": "To‘yga 300 kishilik osh kerak. Bitta oshpaz uni 5 soatda tayyorlaydi. 8 ta oshpaz chaqirsangiz — 40 daqiqada bitadimi? Yo‘q: qozon bitta, sabzini to‘g‘rash parallel bo‘ladi, lekin damlash parallel bo‘lmaydi, oshpazlar esa bir-biriga xalaqit berishi mumkin. Ko‘p yadroli protsessor ham xuddi shunday: yadrolar ko‘p, lekin umumiy resurslar, ketma-ket qismlar va sinxronlash muammolari bor. Bu darsda yadrolar qanday tashkil etilganini, vazifalar ular orasida qanday taqsimlanishini, oqimlar qanday sinxronlanishini va multimedia dasturlari bularning barchasidan qanday foydalanishini ko‘rasiz.",
+  "goals": [
+    "ko‘p yadroli protsessorning tuzilishini (xususiy va umumiy keshlar, yadrolararo aloqa, SMT, gibrid yadrolar) tushuntira olasiz",
+    "nima uchun chastota o‘rniga yadrolar soni oshirila boshlanganini izohlay olasiz",
+    "vazifalarni yadrolar orasida taqsimlash usullarini va yuk muvozanatini baholay olasiz",
+    "Amdahl va Gustafson qonunlari bo‘yicha tezlanishni hisoblay olasiz",
+    "poyga holati (race condition), mutex, semafor, to‘siq va o‘zaro blokirovka tushunchalarini misollar bilan tushuntira olasiz",
+    "video kodlash, montaj, audio va 3D render dasturlari ko‘p yadrolardan qanday foydalanishini tahlil qila olasiz"
+  ],
+  "z": "Ko‘p qo‘l — bir ish",
+  "pyto": "Bugun qo‘lingizda uchta panel: <b>Amdahl kalkulyatori</b>, <b>yadrolar dispetcheri</b> va <b>poyga holati laboratoriyasi</b>. Ayniqsa oxirgisida ikki oqimni o‘zingiz «navbatma-navbat» yurgizib, hisoblagich qanday qilib noto‘g‘ri qiymat olishini ko‘ring — bu xatoni bir marta ko‘rgan dasturchi uni umrbod unutmaydi."
+}
+-->
+<div class="hook"><b class="q">16 yadroli noutbuk nega ba’zi o‘yinlarda 6 yadrolidan tez emas?</b><p>Do‘konda «16 yadro, 24 oqim» yozuvi juda jozibali ko‘rinadi. Lekin o‘yin asosiy mantiqni bitta-ikkita oqimda hisoblasa, qolgan yadrolar shunchaki dam oladi. Video eksportda esa xuddi shu 16 yadro 6 yadroliga nisbatan ancha tez ishlaydi. Farq — dasturning <b>qancha qismi parallel</b> ekanida. Bugun shu «qancha»ni formula bilan o‘lchashni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Yadro (core, ядро)","d":"Mustaqil ravishda buyruqlar oqimini bajaradigan to‘liq hisoblash bloki: o‘z konveyeri, registrlari, ALU lari va L1 keshi bor."},
+   {"t":"Oqim (thread, поток)","d":"Jarayon ichidagi mustaqil bajariladigan buyruqlar ketma-ketligi. Bir jarayonning oqimlari umumiy xotirani ishlatadi."},
+   {"t":"Jarayon (process)","d":"Bajarilayotgan dastur: o‘z manzillar maydoni, resurslari va kamida bitta oqimi bor."},
+   {"t":"SMT / Hyper-Threading","d":"Bir fizik yadroning ikki (yoki ko‘proq) apparat oqimini bir vaqtda bajarishi. OT ularni alohida mantiqiy protsessor sifatida ko‘radi."},
+   {"t":"Gibrid arxitektura (P-core / E-core)","d":"Bir kristallda unumdor (Performance) va tejamkor (Efficient) yadrolarning birga ishlashi. ARM’da big.LITTLE deb ataladi."},
+   {"t":"Amdahl qonuni","d":"Dasturning ketma-ket qismi tezlanishni cheklaydi: S = 1 / ((1 − p) + p / N)."},
+   {"t":"Poyga holati (race condition)","d":"Natija oqimlarning bajarilish tartibiga (tasodifga) bog‘liq bo‘lib qoladigan xato. Odatda umumiy o‘zgaruvchini himoyasiz o‘zgartirishda yuz beradi."},
+   {"t":"Mutex (mutual exclusion)","d":"«Bir vaqtda faqat bitta oqim» qoidasini ta’minlovchi qulf: kritik bo‘limga kirishdan oldin olinadi, chiqqach bo‘shatiladi."},
+   {"t":"O‘zaro blokirovka (deadlock)","d":"Ikki yoki undan ko‘p oqim bir-birining qulfini kutib, abadiy to‘xtab qolishi."},
+   {"t":"Kesh kogerentligi (cache coherence)","d":"Turli yadrolarning keshlaridagi bir xil ma’lumot nusxalarini mos holda saqlash mexanizmi (masalan, MESI protokoli)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p yadroli tuzilma" data-sub="5.1-mavzu">
+  <h2>Ko‘p yadroli protsessorlarning tashkil etilishi va ishlash prinsipi</h2>
+  <p class="lead-p">2000-yillarning boshigacha protsessorlar asosan <b>chastotani</b> oshirib tezlashdi. Lekin taxminan 2004–2005-yillarda «quvvat devori»ga (power wall) urilindi: chastota oshgani sari quvvat sarfi va issiqlik keskin o‘sdi, kristallni sovitish qiyinlashdi. Tranzistorlar soni esa ko‘payishda davom etdi. Muhandislar qaror qildi: bitta juda tez yadro o‘rniga bir kristallga <b>bir nechta oddiyroq yadro</b> joylash.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Ko‘p yadroli protsessor (multi-core processor)</strong> — bitta kristallda (yoki bitta korpusda) joylashgan, umumiy xotira tizimi va yadrolararo aloqa tarmog‘i orqali bog‘langan ikki yoki undan ko‘p mustaqil hisoblash yadrosidan iborat protsessor. U <b>oqimlar darajasidagi parallellik (TLP)</b>dan foydalanadi — 4-ma’ruzadagi buyruqlar darajasidagi parallellikdan (ILP) farqli ravishda.</p></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 270" role="img" aria-label="To‘rt yadroli protsessor sxemasi">
+      <g font-family="Share Tech Mono, monospace" font-size="12" text-anchor="middle">
+        <rect x="10" y="10" width="660" height="250" rx="16" fill="none" stroke="#22D3EE" stroke-dasharray="6 4"/>
+        <text x="340" y="30" fill="#9FC3D6">Protsessor kristalli</text>
+        <g>
+          <rect x="30" y="44" width="140" height="96" rx="10" fill="#22D3EE" fill-opacity=".12" stroke="#22D3EE"/><text x="100" y="66" fill="#E6F6FF">Yadro 0</text><text x="100" y="84" fill="#9FC3D6">T0 · T1 (SMT)</text>
+          <rect x="45" y="94" width="50" height="34" rx="5" fill="#A78BFA" fill-opacity=".25" stroke="#A78BFA"/><text x="70" y="116" fill="#E6F6FF">L1</text>
+          <rect x="105" y="94" width="50" height="34" rx="5" fill="#60A5FA" fill-opacity=".25" stroke="#60A5FA"/><text x="130" y="116" fill="#E6F6FF">L2</text>
+        </g>
+        <g>
+          <rect x="190" y="44" width="140" height="96" rx="10" fill="#22D3EE" fill-opacity=".12" stroke="#22D3EE"/><text x="260" y="66" fill="#E6F6FF">Yadro 1</text><text x="260" y="84" fill="#9FC3D6">T2 · T3</text>
+          <rect x="205" y="94" width="50" height="34" rx="5" fill="#A78BFA" fill-opacity=".25" stroke="#A78BFA"/><text x="230" y="116" fill="#E6F6FF">L1</text>
+          <rect x="265" y="94" width="50" height="34" rx="5" fill="#60A5FA" fill-opacity=".25" stroke="#60A5FA"/><text x="290" y="116" fill="#E6F6FF">L2</text>
+        </g>
+        <g>
+          <rect x="350" y="44" width="140" height="96" rx="10" fill="#22D3EE" fill-opacity=".12" stroke="#22D3EE"/><text x="420" y="66" fill="#E6F6FF">Yadro 2</text><text x="420" y="84" fill="#9FC3D6">T4 · T5</text>
+          <rect x="365" y="94" width="50" height="34" rx="5" fill="#A78BFA" fill-opacity=".25" stroke="#A78BFA"/><text x="390" y="116" fill="#E6F6FF">L1</text>
+          <rect x="425" y="94" width="50" height="34" rx="5" fill="#60A5FA" fill-opacity=".25" stroke="#60A5FA"/><text x="450" y="116" fill="#E6F6FF">L2</text>
+        </g>
+        <g>
+          <rect x="510" y="44" width="140" height="96" rx="10" fill="#22D3EE" fill-opacity=".12" stroke="#22D3EE"/><text x="580" y="66" fill="#E6F6FF">Yadro 3</text><text x="580" y="84" fill="#9FC3D6">T6 · T7</text>
+          <rect x="525" y="94" width="50" height="34" rx="5" fill="#A78BFA" fill-opacity=".25" stroke="#A78BFA"/><text x="550" y="116" fill="#E6F6FF">L1</text>
+          <rect x="585" y="94" width="50" height="34" rx="5" fill="#60A5FA" fill-opacity=".25" stroke="#60A5FA"/><text x="610" y="116" fill="#E6F6FF">L2</text>
+        </g>
+        <rect x="30" y="156" width="620" height="26" rx="8" fill="#FB923C" fill-opacity=".18" stroke="#FB923C"/><text x="340" y="174" fill="#E6F6FF">Yadrolararo aloqa (halqa / to‘r / Infinity Fabric) + kogerentlik</text>
+        <rect x="30" y="192" width="620" height="28" rx="8" fill="#34D399" fill-opacity=".16" stroke="#34D399"/><text x="340" y="211" fill="#E6F6FF">Umumiy L3 kesh (LLC)</text>
+        <rect x="200" y="228" width="280" height="24" rx="8" fill="#FBBF24" fill-opacity=".16" stroke="#FBBF24"/><text x="340" y="245" fill="#E6F6FF">Xotira kontrolleri → DDR4/DDR5</text>
+      </g>
+    </svg>
+    <figcaption><b>5.1-rasm.</b> To‘rt yadroli, SMT li protsessor: har bir yadroda xususiy L1 va L2, barcha yadrolar uchun umumiy L3 va xotira kontrolleri (4 yadro, 8 mantiqiy protsessor)</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">5.1-jadval. Ko‘p yadroli protsessorning tashkiliy elementlari</div>
+  <table><thead><tr><th>Element</th><th>Vazifasi</th><th>Hayotiy o‘xshatish</th></tr></thead><tbody>
+    <tr><td>Xususiy L1/L2 keshlar</td><td>Har bir yadroning eng tez, shaxsiy ma’lumot ombori</td><td>Har bir oshpazning stoli</td></tr>
+    <tr><td>Umumiy L3 (LLC)</td><td>Yadrolar o‘rtasida ma’lumot almashish va katta ishchi to‘plamni ushlash</td><td>Oshxonadagi umumiy muzlatgich</td></tr>
+    <tr><td>Yadrolararo aloqa (interconnect)</td><td>Yadrolar, kesh bo‘laklari va kontrollerlar orasida ma’lumot tashish: halqa (ring), to‘r (mesh), chipletlararo shina</td><td>Oshxonadagi yo‘laklar</td></tr>
+    <tr><td>Kesh kogerentligi (MESI)</td><td>Bir yadro ma’lumotni o‘zgartirsa, boshqalardagi eski nusxalarni yaroqsiz qiladi</td><td>«Retsept o‘zgardi!» deb hammaga e’lon</td></tr>
+    <tr><td>SMT (Hyper-Threading)</td><td>Bir yadroning bo‘sh turgan bajaruvchi bloklarini ikkinchi oqim bilan to‘ldirish</td><td>Bir oshpaz ikki taomni navbatma-navbat kuzatadi</td></tr>
+    <tr><td>Gibrid yadrolar</td><td>Og‘ir ishlar P-yadrolarda, fon vazifalari E-yadrolarda</td><td>Bosh oshpaz va yordamchilar</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">Zamonaviy misollar</span><p>Intel 2021-yildan boshlab (Alder Lake, 12-avlod) iste’mol protsessorlarida P- va E-yadrolarni birlashtirdi; masalan, 8 ta P-yadro (SMT bilan 16 oqim) + 4 ta E-yadro = <b>20 oqim</b>. AMD Ryzen protsessorlarida yadrolar 8 yadroli <b>chiplet</b>larga (CCD) joylashtirilib, alohida kiritish-chiqarish kristalli (IOD) bilan bog‘lanadi. Smartfonlardagi ARM protsessorlarida «katta» va «kichik» yadrolar birikmasi ancha oldin keng tarqalgan.</p></div>
+
+  <h3>SMT bergan foyda nima uchun 2 marta emas?</h3>
+  <p>SMT yadroning bajaruvchi bloklarini <b>ko‘paytirmaydi</b> — faqat ular bo‘sh turgan taktlarni (masalan, birinchi oqim xotirani kutayotganda) ikkinchi oqim bilan to‘ldiradi. Shuning uchun SMT odatda yuklama turiga qarab bir necha foizdan 20–30% gacha qo‘shimcha unumdorlik beradi, ba’zi vazifalarda esa umuman bermaydi yoki hatto kesh uchun raqobat tufayli sekinlashtiradi.</p>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 5.1-mavzu"><script type="application/json">
+  [{"s":"Ko‘p yadrolilikka o‘tishning asosiy sababi — chastotani oshirishda quvvat va issiqlik cheklovlari.","a":true,"e":"«Quvvat devori» chastota o‘sishini to‘xtatdi, tranzistorlar esa ko‘payishda davom etdi."},
+   {"s":"4 yadroli SMT li protsessorni Windows 8 ta mantiqiy protsessor sifatida ko‘rsatadi.","a":true,"e":"Har bir fizik yadro 2 ta apparat oqimi beradi."},
+   {"s":"SMT yadrodagi ALU lar sonini ikki baravar ko‘paytiradi.","a":false,"e":"Bajaruvchi bloklar o‘sha-o‘sha; faqat ularni ikki oqim bo‘lishib ishlatadi."},
+   {"s":"L3 kesh odatda har bir yadroga alohida, L1 esa umumiy bo‘ladi.","a":false,"e":"Aksincha: L1 (va ko‘pincha L2) — xususiy, L3 — umumiy."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Vazifalarni taqsimlash" data-sub="5.2-mavzu">
+  <h2>Hisoblash vazifalarini protsessor yadrolari o‘rtasida taqsimlash</h2>
+  <p class="lead-p">Yadrolarni ishga solishning ikki asosiy usuli bor. Masalan, 1000 ta fotosuratga filtr qo‘llash kerak:</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Ma’lumotlar parallelligi (data parallelism)</h4><p>Bir xil amal turli ma’lumot bo‘laklariga qo‘llanadi: 8 yadroning har biri 125 tadan rasmga filtr qo‘yadi. Rasm, video kadr, audio bloklari — ideal nomzodlar.</p></div>
+    <div class="card"><h4 style="margin-top:0">Vazifalar parallelligi (task parallelism)</h4><p>Turli vazifalar turli yadrolarda: bir yadro videoni dekodlaydi, ikkinchisi audioni, uchinchisi interfeysni chizadi, to‘rtinchisi faylni yozadi.</p></div>
+  </div>
+
+  <h3>Kim taqsimlaydi?</h3>
+  <p>Oqimlarni yadrolarga <b>operatsion tizim rejalashtiruvchisi (scheduler)</b> joylaydi. U har bir yadroning navbatini kuzatadi, yuk muvozanatini saqlaydi (load balancing), oqimni imkon qadar o‘sha yadroda qoldirishga harakat qiladi (keshi «issiq» bo‘lgani uchun), gibrid protsessorlarda esa qaysi oqim P-yadroga, qaysi biri E-yadroga borishini hal qiladi. Dasturchi esa ishni oqimlarga bo‘lib beradi va kerak bo‘lsa oqimni muayyan yadrolarga «bog‘laydi» (<b>affinity</b>).</p>
+
+  <h3>Amdahl qonuni: ketma-ket qism hammani kutadi</h3>
+  <p>Dastur vaqtining <i>p</i> qismi parallellashadi, (1 − <i>p</i>) qismi esa faqat ketma-ket bajariladi. <i>N</i> ta yadroda:</p>
+  <div class="callout def"><span class="ct">Formulalar</span><p><b>Amdahl</b> (masala hajmi o‘zgarmas): <code>S(N) = 1 / ((1 − p) + p / N)</code>, chegarasi <code>N → ∞ da S → 1 / (1 − p)</code>.<br><b>Gustafson</b> (yadrolar ko‘paygani sari masala ham kattalashadi): <code>S(N) = (1 − p) + p · N</code>.<br><b>Samaradorlik</b>: <code>E = S / N</code>.</p></div>
+  <p>Masalan, p = 0,9 bo‘lsa, hatto 1000 yadro ham 10 martadan ortiq tezlanish bermaydi! Gustafson esa boshqa savolga javob beradi: «Ko‘proq yadro bilan <b>shu vaqtning o‘zida</b> qancha katta ish bajara olaman?» — masalan, 1080p o‘rniga 4K videoni xuddi shu vaqtda eksport qilish.</p>
+
+  <div class="card" id="m05-amd">
+    <style>
+      #m05-amd .m05a-row{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;margin:6px 0}
+      #m05-amd input[type=range]{width:100%;accent-color:var(--accent)}
+      #m05-amd .v{font-family:var(--f-mono);color:var(--accent);text-align:right}
+      #m05-amd svg{width:100%;height:auto;display:block;margin-top:8px}
+      #m05-amd .m05a-out{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+      #m05-amd .m05a-out div{padding:6px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono)}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: TEZLANISH-PANEL · Amdahl va Gustafson</h4>
+    <div class="m05a-row"><span>Parallel qism p</span><input type="range" class="m05a-p" min="0" max="100" value="90" aria-label="p"><span class="v m05a-pv"></span></div>
+    <div class="m05a-row"><span>Yadrolar soni N</span><input type="range" class="m05a-n" min="1" max="64" value="8" aria-label="N"><span class="v m05a-nv"></span></div>
+    <div class="m05a-out"></div>
+    <svg viewBox="0 0 640 260" class="m05a-svg" role="img" aria-label="Tezlanish grafigi"></svg>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-amd'); if(!w) return;
+    var ps=w.querySelector('.m05a-p'), ns=w.querySelector('.m05a-n'), svg=w.querySelector('.m05a-svg');
+    function A(p,n){ return 1/((1-p)+p/n); } function G(p,n){ return (1-p)+p*n; }
+    function draw(){
+      var p=ps.value/100, N=+ns.value;
+      w.querySelector('.m05a-pv').textContent=p.toFixed(2); w.querySelector('.m05a-nv').textContent=N;
+      var sa=A(p,N), sg=G(p,N), lim=p<1?(1/(1-p)):Infinity;
+      w.querySelector('.m05a-out').innerHTML='<div>Amdahl: S = '+sa.toFixed(2)+'×</div><div>E = '+(sa/N*100).toFixed(0)+'%</div><div>Chegara: '+(isFinite(lim)?lim.toFixed(1)+'×':'∞')+'</div><div style="color:#FB923C">Gustafson: S = '+sg.toFixed(2)+'×</div>';
+      var X0=50,Y0=230,Wd=570,Hd=200,maxY=Math.max(8,Math.ceil(Math.min(64,Math.max(sg,sa))*1.1));
+      function x(n){return X0+(n-1)/63*Wd;} function y(s){return Y0-Math.min(s,maxY)/maxY*Hd;}
+      var h='<g font-family="Share Tech Mono, monospace" font-size="11" fill="#9FC3D6">';
+      h+='<line x1="'+X0+'" y1="'+Y0+'" x2="'+(X0+Wd)+'" y2="'+Y0+'" stroke="#5F8196"/><line x1="'+X0+'" y1="'+Y0+'" x2="'+X0+'" y2="'+(Y0-Hd)+'" stroke="#5F8196"/>';
+      [1,16,32,48,64].forEach(function(n){ h+='<text x="'+x(n)+'" y="'+(Y0+16)+'" text-anchor="middle">'+n+'</text>'; });
+      for(var k=0;k<=4;k++){ var s=maxY*k/4; h+='<text x="'+(X0-6)+'" y="'+(y(s)+4)+'" text-anchor="end">'+s.toFixed(0)+'</text><line x1="'+X0+'" x2="'+(X0+Wd)+'" y1="'+y(s)+'" y2="'+y(s)+'" stroke="#5F8196" stroke-opacity=".25"/>'; }
+      h+='<text x="'+(X0+Wd)+'" y="'+(Y0-6)+'" text-anchor="end">yadrolar N</text><text x="'+(X0+4)+'" y="'+(Y0-Hd-6)+'">tezlanish S</text>';
+      var pa='',pg='',pi=''; for(var n=1;n<=64;n++){ pa+=(n>1?'L':'M')+x(n).toFixed(1)+' '+y(A(p,n)).toFixed(1); pg+=(n>1?'L':'M')+x(n).toFixed(1)+' '+y(G(p,n)).toFixed(1); pi+=(n>1?'L':'M')+x(n).toFixed(1)+' '+y(n).toFixed(1); }
+      h+='<path d="'+pi+'" fill="none" stroke="#5F8196" stroke-dasharray="4 4"/><path d="'+pg+'" fill="none" stroke="#FB923C" stroke-width="2"/><path d="'+pa+'" fill="none" stroke="#22D3EE" stroke-width="2.5"/>';
+      h+='<circle cx="'+x(N)+'" cy="'+y(sa)+'" r="5" fill="#22D3EE"/><circle cx="'+x(N)+'" cy="'+y(sg)+'" r="4" fill="#FB923C"/>';
+      h+='<text x="'+(X0+Wd-4)+'" y="'+(y(A(p,64))-8)+'" text-anchor="end" fill="#22D3EE">Amdahl</text><text x="'+(X0+Wd-90)+'" y="'+(y(Math.min(maxY,G(p,56)))+16)+'" fill="#FB923C">Gustafson</text><text x="'+(X0+8)+'" y="'+(Y0-Hd+14)+'">ideal S = N (punktir)</text></g>';
+      svg.innerHTML=h;
+    }
+    ps.addEventListener('input',draw); ns.addEventListener('input',draw); draw();
+  })();
+  </script>
+
+  <h3>Laboratoriya: yadrolar dispetcheri</h3>
+  <p>Video montaj dasturi 8 ta vazifani bajarishi kerak (raqam — shartli vaqt birligi). Yadrolar sonini va taqsimlash strategiyasini tanlang. <b>Navbat tartibida</b>: navbatdagi vazifa birinchi bo‘shagan yadroga beriladi. <b>Eng uzuni birinchi</b> (LPT): vazifalar avval kamayish tartibida saralanadi. Gantt diagrammasida kimning ish vaqti eng kech tugashini (makespan) va yadrolar qancha bo‘sh turganini kuzating.</p>
+  <div class="card" id="m05-sch">
+    <style>
+      #m05-sch .m05s-ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+      #m05-sch select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:5px 8px;font:inherit}
+      #m05-sch .m05s-gantt{margin-top:12px;font-family:var(--f-mono);font-size:.8rem}
+      #m05-sch .lane{display:flex;align-items:center;gap:8px;margin:5px 0}
+      #m05-sch .lane>b{width:64px;flex:none;color:var(--text-2)}
+      #m05-sch .track{position:relative;height:30px;flex:1;background:var(--surface-2);border-radius:8px;overflow:hidden}
+      #m05-sch .blk{position:absolute;top:3px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#050A14;font-weight:700;overflow:hidden;white-space:nowrap;transition:width .4s}
+      #m05-sch .m05s-res{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+      #m05-sch .m05s-res div{padding:6px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono)}
+      #m05-sch .tasks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+      #m05-sch .tasks span{padding:2px 8px;border-radius:6px;font-family:var(--f-mono);font-size:.8rem;color:#050A14;font-weight:700}
+    </style>
+    <h4 style="margin-top:0">:ik-sozlama: DISPETCHER · vazifalarni yadrolarga taqsimlash</h4>
+    <div class="m05s-ctl">
+      <span>Yadrolar:</span><select class="m05s-n" aria-label="Yadrolar soni"><option>1</option><option>2</option><option selected>4</option><option>8</option></select>
+      <span>Strategiya:</span><select class="m05s-p" aria-label="Strategiya"><option value="fifo">Navbat tartibida</option><option value="lpt">Eng uzuni birinchi (LPT)</option></select>
+      <span>Ketma-ket qism:</span><select class="m05s-s" aria-label="Ketma-ket qism"><option value="0">yo‘q</option><option value="4" selected>4 birlik (fayl ochish)</option></select>
+    </div>
+    <div class="tasks"></div>
+    <div class="m05s-gantt"></div>
+    <div class="m05s-res"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-sch'); if(!w) return;
+    var T=[['Dekod',6],['Rang',3],['Titr',2],['Audio',5],['Effekt',4],['Ko‘rinish',4],['Masshtab',7],['Shovqin',9]];
+    var C=['#22D3EE','#FB923C','#34D399','#A78BFA','#FBBF24','#60A5FA','#FB7185','#5EEAD4'];
+    var ns=w.querySelector('.m05s-n'), ps=w.querySelector('.m05s-p'), ss=w.querySelector('.m05s-s');
+    w.querySelector('.tasks').innerHTML=T.map(function(t,i){return '<span style="background:'+C[i]+'">'+t[0]+' '+t[1]+'</span>';}).join('');
+    function run(){
+      var N=+ns.value, ser=+ss.value, order=T.map(function(t,i){return i;});
+      if(ps.value==='lpt') order.sort(function(a,b){return T[b][1]-T[a][1] || a-b;});
+      var fin=[]; for(var c=0;c<N;c++) fin.push(ser);
+      var lanes=[]; for(c=0;c<N;c++) lanes.push([]);
+      order.forEach(function(i){ var best=0; for(var c=1;c<N;c++) if(fin[c]<fin[best]) best=c; lanes[best].push([i,fin[best]]); fin[best]+=T[i][1]; });
+      var mk=Math.max.apply(null,fin), work=0; T.forEach(function(t){work+=t[1];});
+      var scale=Math.max(44,mk), h='';
+      for(c=0;c<N;c++){
+        h+='<div class="lane"><b>Yadro '+c+'</b><div class="track">';
+        if(ser && c===0) h+='<div class="blk" style="left:0;width:'+(ser/scale*100)+'%;background:#5F8196;color:#E6F6FF">ketma-ket</div>';
+        lanes[c].forEach(function(x){ h+='<div class="blk" style="left:'+(x[1]/scale*100)+'%;width:'+(T[x[0]][1]/scale*100)+'%;background:'+C[x[0]]+'" title="'+T[x[0]][0]+'">'+T[x[0]][0]+'</div>'; });
+        h+='</div></div>';
+      }
+      w.querySelector('.m05s-gantt').innerHTML=h;
+      var t1=work+ser, S=t1/mk, util=(work+ser)/(mk*N)*100;
+      w.querySelector('.m05s-res').innerHTML='<div>Makespan: '+mk+'</div><div>1 yadroda: '+t1+'</div><div>Tezlanish: '+S.toFixed(2)+'×</div><div>Yadrolar bandligi: '+util.toFixed(0)+'%</div>';
+    }
+    [ns,ps,ss].forEach(function(e){e.addEventListener('change',run);}); run();
+  })();
+  </script>
+  <div class="w-quiz" data-title="Dispetcher bo‘yicha savollar"><script type="application/json">
+  [{"q":"4 yadro, ketma-ket qismsiz: «Navbat tartibida» va «LPT» strategiyalarining makespan’lari qanday?","o":["LPT qisqaroq (11 ga qarshi 15)","Navbat tartibida qisqaroq","Ikkalasi bir xil","LPT 2 marta qisqa"],"a":0,"e":"Navbat tartibida eng uzun «Shovqin» (9) oxirida qoladi va bitta yadroda katta «dum» hosil qiladi. Uzun vazifalarni oldin taqsimlash buning oldini oladi."},
+   {"q":"8 yadro tanlanganda nega tezlanish 8 ga yetmaydi?","o":["Eng uzun vazifa (Shovqin, 9) bo‘linmaydi va ketma-ket qism bor","Yadrolar sekinlashadi","Kesh yetmaydi","OT yadrolarni o‘chiradi"],"a":0,"e":"Makespan eng uzun bo‘linmas vazifa va ketma-ket qismdan kichik bo‘lolmaydi — bu Amdahl qonunining amaliy ko‘rinishi."}]
+  </script></div>
+
+  <div class="w-py" data-title="Amdahl kalkulyatori (test bilan)" data-stdin="0.9\n8">
+  <script type="text/plain" class="kod">
+# Kirish: p (parallel qism, 0..1) va N (yadrolar soni).
+# Chiqish (2 xona aniqlikda):
+#   Amdahl: S=...
+#   Gustafson: S=...
+#   Samaradorlik: ...%   (Amdahl bo'yicha, 1 xona)
+p = float(input())
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0.9\n8","out":"Amdahl: S=4.71\nGustafson: S=7.30\nSamaradorlik: 58.8%"},{"in":"0.5\n2","out":"Amdahl: S=1.33\nGustafson: S=1.50\nSamaradorlik: 66.7%"},{"in":"0.99\n64","out":"Amdahl: S=39.26\nGustafson: S=63.37\nSamaradorlik: 61.3%"},{"in":"0\n16","out":"Amdahl: S=1.00\nGustafson: S=1.00\nSamaradorlik: 6.2%","nom":"to‘liq ketma-ket"}]</script>
+  <script type="text/plain" class="yechim">
+p = float(input())
+n = int(input())
+sa = 1 / ((1 - p) + p / n)
+sg = (1 - p) + p * n
+print(f"Amdahl: S={sa:.2f}")
+print(f"Gustafson: S={sg:.2f}")
+print(f"Samaradorlik: {sa / n * 100:.1f}%")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Oqimlar va sinxronlash" data-sub="5.3-mavzu">
+  <h2>Oqimlarni boshqarish va sinxronlashtirish mexanizmlari</h2>
+  <p class="lead-p">Oqimlar bitta jarayonning umumiy xotirasini birga ishlatadi — bu qulay (ma’lumot almashish tez), lekin xavfli: ikki oqim bir o‘zgaruvchini bir vaqtda o‘zgartirsa, natija «tasodifiy» bo‘lib qolishi mumkin.</p>
+
+  <div class="table-wrap"><div class="cap">5.2-jadval. Jarayon va oqim</div>
+  <table><thead><tr><th>Belgi</th><th>Jarayon (process)</th><th>Oqim (thread)</th></tr></thead><tbody>
+    <tr><td>Xotira</td><td>O‘z manzillar maydoni</td><td>Jarayon xotirasini boshqa oqimlar bilan bo‘lishadi</td></tr>
+    <tr><td>Yaratish narxi</td><td>Qimmatroq</td><td>Arzonroq</td></tr>
+    <tr><td>Ma’lumot almashish</td><td>Maxsus mexanizmlar (IPC: quvur, soket, umumiy xotira)</td><td>Oddiy o‘zgaruvchilar orqali (lekin sinxronlash shart)</td></tr>
+    <tr><td>Xato ta’siri</td><td>Bir jarayon qulasa, boshqalari ishlayveradi</td><td>Bir oqim xatosi butun jarayonni yiqitishi mumkin</td></tr>
+    <tr><td>Misol</td><td>Brauzerning har bir tab’i alohida jarayon bo‘lishi mumkin</td><td>Bir tab ichida render, tarmoq va JS oqimlari</td></tr>
+  </tbody></table></div>
+
+  <h3>Poyga holati: <code>counter += 1</code> nega xavfli?</h3>
+  <p>Yuqori darajadagi bitta qator protsessor uchun uchta amal: <b>LOAD</b> (xotiradan registrga o‘qish) → <b>ADD</b> (registrga 1 qo‘shish) → <b>STORE</b> (xotiraga yozish). Ikki oqim bu amallarni aralash tartibda bajarsa, bir oqimning yangilanishi «yo‘qolib» ketadi. Quyidagi laboratoriyada oqimlarni navbatma-navbat o‘zingiz yurgizing.</p>
+
+  <div class="card" id="m05-race">
+    <style>
+      #m05-race .m05r-g{display:grid;grid-template-columns:1fr 160px 1fr;gap:12px;align-items:start}
+      @media (max-width:700px){#m05-race .m05r-g{grid-template-columns:1fr}}
+      #m05-race .th{border:1px solid var(--line-2);border-radius:12px;padding:10px}
+      #m05-race .th h5{margin:0 0 6px;font-family:var(--f-mono);color:var(--accent)}
+      #m05-race ol{margin:0;padding-left:1.4em;font-family:var(--f-mono);font-size:.88rem}
+      #m05-race li{padding:2px 6px;border-radius:6px}
+      #m05-race li.done{opacity:.45;text-decoration:line-through}
+      #m05-race li.next{background:rgba(var(--accent-rgb),.2)}
+      #m05-race li.wait{background:rgba(251,146,60,.25)}
+      #m05-race .mem{border:2px solid #FBBF24;border-radius:14px;padding:12px;text-align:center;font-family:var(--f-mono)}
+      #m05-race .mem .big{font-size:2rem;color:#FBBF24}
+      #m05-race .reg{font-family:var(--f-mono);margin-top:6px;color:var(--text-2)}
+      #m05-race .log{margin-top:10px;font-family:var(--f-mono);font-size:.85rem;background:var(--surface-2);border-radius:10px;padding:8px 10px;max-height:150px;overflow:auto;white-space:pre-wrap}
+      #m05-race .m05r-msg{margin-top:8px;font-weight:600}
+    </style>
+    <h4 style="margin-top:0">:ik-ogoh: POYGA-LAB · ikki oqim, bitta hisoblagich</h4>
+    <label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" class="m05r-mx"> Mutex bilan himoyalash</label>
+    <div class="m05r-g" style="margin-top:10px">
+      <div class="th"><h5>Oqim A (like bosildi)</h5><ol class="m05r-a"></ol><div class="reg m05r-ra"></div><button class="btn sm primary m05r-ba" type="button" style="margin-top:8px">A: qadam</button></div>
+      <div class="mem"><div>counter (xotira)</div><div class="big m05r-c">0</div><div class="reg m05r-lk"></div></div>
+      <div class="th"><h5>Oqim B (like bosildi)</h5><ol class="m05r-b"></ol><div class="reg m05r-rb"></div><button class="btn sm primary m05r-bb" type="button" style="margin-top:8px">B: qadam</button></div>
+    </div>
+    <div class="m05r-msg"></div>
+    <div class="log"></div>
+    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm m05r-bad" type="button">Xavfli tartibni ko‘rsat</button><button class="btn sm m05r-rs" type="button">Boshidan</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-race'); if(!w) return;
+    var mx=w.querySelector('.m05r-mx'), st;
+    function prog(){ return mx.checked?['LOCK(m)','LOAD r ← counter','ADD r ← r + 1','STORE counter ← r','UNLOCK(m)']:['LOAD r ← counter','ADD r ← r + 1','STORE counter ← r']; }
+    function reset(){ st={c:0,pc:{A:0,B:0},r:{A:null,B:null},lock:null,log:[]}; draw(); }
+    function exec(t){
+      var p=prog(), i=st.pc[t]; if(i>=p.length) return;
+      var op=p[i];
+      if(op.indexOf('LOCK')===0 && op.indexOf('UN')!==0){ if(st.lock && st.lock!==t){ st.log.push(t+': LOCK kutmoqda — qulf '+st.lock+' oqimida'); draw(); return; } st.lock=t; }
+      else if(op.indexOf('UNLOCK')===0){ st.lock=null; }
+      else if(op.indexOf('LOAD')===0){ st.r[t]=st.c; }
+      else if(op.indexOf('ADD')===0){ st.r[t]=st.r[t]+1; }
+      else if(op.indexOf('STORE')===0){ st.c=st.r[t]; }
+      st.log.push(t+': '+op+(op.indexOf('LOAD')===0||op.indexOf('ADD')===0?'   (r = '+st.r[t]+')':'')+(op.indexOf('STORE')===0?'   (counter = '+st.c+')':''));
+      st.pc[t]++; draw();
+    }
+    function list(t){ var p=prog(); return p.map(function(op,i){ var cl=i<st.pc[t]?'done':(i===st.pc[t]?((op.indexOf('LOCK')===0&&st.lock&&st.lock!==t)?'wait':'next'):''); return '<li class="'+cl+'">'+op+'</li>'; }).join(''); }
+    function draw(){
+      var p=prog();
+      w.querySelector('.m05r-a').innerHTML=list('A'); w.querySelector('.m05r-b').innerHTML=list('B');
+      w.querySelector('.m05r-ra').textContent='registr r = '+(st.r.A===null?'—':st.r.A);
+      w.querySelector('.m05r-rb').textContent='registr r = '+(st.r.B===null?'—':st.r.B);
+      w.querySelector('.m05r-c').textContent=st.c;
+      w.querySelector('.m05r-lk').textContent=mx.checked?('qulf: '+(st.lock||'bo‘sh')):'qulf yo‘q';
+      w.querySelector('.log').textContent=st.log.join('\n')||'Jurnal bo‘sh. Oqimlarni navbatma-navbat yurgizing.';
+      var m=w.querySelector('.m05r-msg');
+      if(st.pc.A>=p.length && st.pc.B>=p.length){
+        if(st.c===2){ m.style.color='var(--ok)'; m.textContent='✓ counter = 2 — ikkala «like» ham hisoblandi.'; }
+        else { m.style.color='var(--bad)'; m.textContent='✗ counter = '+st.c+' — bitta yangilanish yo‘qoldi! Bu poyga holati (lost update).'; }
+      } else { m.style.color=''; m.textContent='Kutilgan natija: counter = 2.'; }
+    }
+    w.querySelector('.m05r-ba').addEventListener('click',function(){exec('A');});
+    w.querySelector('.m05r-bb').addEventListener('click',function(){exec('B');});
+    w.querySelector('.m05r-rs').addEventListener('click',reset);
+    mx.addEventListener('change',reset);
+    w.querySelector('.m05r-bad').addEventListener('click',function(){ reset(); var seq=mx.checked?['A','A','B','A','A','A','B','B','B','B','B']:['A','B','A','B','A','B']; seq.forEach(function(t){exec(t);}); });
+    reset();
+  })();
+  </script>
+
+  <p>Brauzer ichidagi Python haqiqiy parallel oqimlarni ishga tushira olmaydi, shuning uchun quyida <b>barcha mumkin bo‘lgan aralashish tartiblarini</b> deterministik tarzda sanab chiqamiz. Ikki oqimning 3 tadan amali 20 xil tartibda aralashishi mumkin — ulardan nechtasi noto‘g‘ri natija beradi?</p>
+  <div class="w-py" data-title="Barcha aralashishlarni sanash" data-desc="Natijani tushuntiring: qaysi tartiblarda counter = 2 bo‘ladi?">
+  <script type="text/plain" class="kod">
+from itertools import combinations
+
+AMALLAR = ["LOAD", "ADD", "STORE"]
+
+def bajar(tartib):
+    counter = 0
+    r = {"A": 0, "B": 0}
+    pc = {"A": 0, "B": 0}
+    for t in tartib:
+        op = AMALLAR[pc[t]]
+        if op == "LOAD":
+            r[t] = counter
+        elif op == "ADD":
+            r[t] += 1
+        else:
+            counter = r[t]
+        pc[t] += 1
+    return counter
+
+natijalar = {}
+for a_joylari in combinations(range(6), 3):
+    tartib = ["A" if i in a_joylari else "B" for i in range(6)]
+    c = bajar(tartib)
+    natijalar[c] = natijalar.get(c, 0) + 1
+    if c == 1 and natijalar[c] <= 2:
+        print("Xavfli tartib:", "".join(tartib), "-> counter =", c)
+
+for c in sorted(natijalar):
+    print(f"counter = {c}: {natijalar[c]} ta tartib")
+  </script></div>
+
+  <h3>Sinxronlash vositalari</h3>
+  <div class="table-wrap"><div class="cap">5.3-jadval. Asosiy sinxronlash primitivlari</div>
+  <table><thead><tr><th>Vosita</th><th>Mohiyati</th><th>Qachon ishlatiladi</th></tr></thead><tbody>
+    <tr><td><b>Mutex (qulf)</b></td><td>Kritik bo‘limga bir vaqtda faqat bitta oqim kiradi</td><td>Umumiy o‘zgaruvchi, ro‘yxat, fayl</td></tr>
+    <tr><td><b>Semafor</b></td><td>Hisoblagichli qulf: bir vaqtda ko‘pi bilan N ta oqim</td><td>N ta ulanishli hovuz, N ta bufer</td></tr>
+    <tr><td><b>Atomar amal</b></td><td>Protsessor darajasida bo‘linmas amal (masalan, x86 dagi <code>LOCK XADD</code>, «taqqosla va almashtir» — CAS)</td><td>Oddiy hisoblagichlar, bayroqlar</td></tr>
+    <tr><td><b>To‘siq (barrier)</b></td><td>Hamma oqim shu nuqtaga yetmaguncha hech biri davom etmaydi</td><td>Video kadr bo‘laklari tayyor bo‘lgach birlashtirish</td></tr>
+    <tr><td><b>Shartli o‘zgaruvchi</b></td><td>Oqim biror shart bajarilishini «uxlab» kutadi</td><td>Ishlab chiqaruvchi – iste’molchi navbati</td></tr>
+  </tbody></table></div>
+
+  <div class="callout warn"><span class="ct">O‘zaro blokirovka (deadlock)</span><p>A oqimi 1-qulfni olib, 2-qulfni kutmoqda; B oqimi 2-qulfni olib, 1-qulfni kutmoqda — ikkalasi abadiy to‘xtaydi. Deadlock uchun 4 shart birga bajarilishi kerak (Koffman shartlari): <b>o‘zaro istisno</b>, <b>ushlab turib kutish</b>, <b>tortib olib bo‘lmaslik</b>, <b>aylanma kutish</b>. Eng oddiy profilaktika — barcha oqimlar qulflarni <b>bir xil tartibda</b> olishi (aylanma kutishni yo‘qotadi).</p></div>
+  <div class="callout note"><span class="ct">Apparat yordami</span><p>Sinxronlash faqat dastur ishi emas: protsessor atomar buyruqlar, xotira to‘siqlari (memory fence) va kesh kogerentligi protokoli orqali buni qo‘llab-quvvatlaydi. Bitta qulfni ko‘p yadrolar talashsa, kesh qatori yadrolar orasida «ping-pong» qiladi va unumdorlik keskin tushadi — shuning uchun yaxshi parallel dasturda umumiy yozuvlar kam bo‘ladi.</p></div>
+
+  <div class="w-order" data-title="Mutex bilan himoyalangan oqim amallari tartibi" data-desc="Bitta oqim umumiy hisoblagichni xavfsiz oshirishi uchun amallarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Mutexni olish (lock)","counter qiymatini registrga o‘qish (LOAD)","Registrga 1 qo‘shish (ADD)","Natijani counter ga yozish (STORE)","Mutexni bo‘shatish (unlock)"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Multimedia dasturlarida" data-sub="5.4-mavzu">
+  <h2>Ko‘p yadroli protsessorlardan multimedia dasturlarida foydalanish</h2>
+  <p class="lead-p">Multimedia — parallellik uchun eng «mazali» soha: kadr, piksel, audio namunalar va 3D nurlar minglab mustaqil bo‘laklarga bo‘linadi. Lekin har bir dastur buni turlicha uddalaydi.</p>
+  <div class="table-wrap"><div class="cap">5.4-jadval. Multimedia vazifalarida parallellik</div>
+  <table><thead><tr><th>Vazifa</th><th>Qanday bo‘linadi</th><th>Ko‘p yadroga moyilligi</th><th>Cheklovchi omil</th></tr></thead><tbody>
+    <tr><td>Video kodlash (H.264/H.265, x264/x265)</td><td>Kadrlar, kadr bo‘laklari (slice, tile), to‘lqinsimon parallellik (WPP)</td><td>Yuqori</td><td>Kadrlararo bog‘liqlik (B/P-kadrlar)</td></tr>
+    <tr><td>3D render (Blender Cycles, CPU)</td><td>Tasvir bo‘laklari (tile) yoki namunalar</td><td>Juda yuqori</td><td>Xotira o‘tkazish qobiliyati</td></tr>
+    <tr><td>Foto paketli qayta ishlash</td><td>Har bir rasm — alohida vazifa</td><td>Juda yuqori</td><td>Disk tezligi</td></tr>
+    <tr><td>Audio (DAW, ko‘p trekli)</td><td>Treklar va effekt zanjirlari</td><td>O‘rtacha</td><td>Past kechikish talabi, bitta zanjir ketma-ket</td></tr>
+    <tr><td>Video montaj timeline’i (real vaqtda ko‘rish)</td><td>Dekodlash, effektlar, kompozitsiya oqimlari</td><td>O‘rtacha – yuqori</td><td>Effektlar zanjiri, GPU bilan almashish</td></tr>
+    <tr><td>O‘yinlar</td><td>Render tayyorlash, fizika, audio, AI oqimlari</td><td>O‘rtacha</td><td>Asosiy oqim (main thread) va kadr sinxronizatsiyasi</td></tr>
+  </tbody></table></div>
+
+  <div class="hayot">
+    <div><span class="e">:ik-video:</span><b>YouTube uchun eksport</b>10 daqiqalik 1080p videoni eksport qilishda barcha yadrolar 90–100% yuklanadi — Task Manager’da buni ko‘rasiz (6-amaliy mashg‘ulot).</div>
+    <div><span class="e">:ik-musiqa:</span><b>Podkast montaji</b>Har bir mikrofon treki o‘z oqimida ishlanadi, lekin master-zanjir oxirida birlashtiriladi — to‘siq (barrier).</div>
+    <div><span class="e">:ik-rasm:</span><b>To‘y fotolari</b>2000 ta RAW rasmni JPEG ga o‘girish — «bir rasm = bir vazifa», deyarli ideal parallellik.</div>
+  </div>
+
+  <div class="callout tip"><span class="ct">Dasturchi uchun eslatma</span><p>Python’ning standart (CPython) talqinida GIL (global qulf) sababli oqimlar Python kodini bir vaqtda faqat bitta yadroda bajaradi; hisoblash uchun ko‘pincha jarayonlar (<code>multiprocessing</code>) yoki ichida C/C++ da parallellashtirilgan kutubxonalar (NumPy, OpenCV, FFmpeg) ishlatiladi. Python 3.13 da GIL siz (free-threaded) yig‘ma eksperimental tarzda paydo bo‘ldi, 3.14 da esa rasman qo‘llab-quvvatlanadigan bo‘ldi (lekin hali asosiy yig‘ma emas). C++ da <code>std::thread</code>, OpenMP, Intel TBB; multimedia kutubxonalarining aksariyati ichkarida o‘z oqim hovuziga (thread pool) ega.</p></div>
+
+  <div class="w-py" data-title="Video eksportni bo‘laklarga bo‘lish" data-desc="Kadrlar ishchi oqimlarga statik (teng bo‘lak) taqsimlanadi. kadr_vaqti ro‘yxatini o‘zgartirib, qaysi oqim kech qolishini ko‘ring.">
+  <script type="text/plain" class="kod">
+# Har bir kadrni kodlash vaqti (ms): sahnaga qarab farq qiladi
+kadr_vaqti = [12, 11, 13, 40, 42, 39, 41, 12, 10, 11, 12, 13]
+oqimlar = 4
+
+bolak = len(kadr_vaqti) // oqimlar
+yuk = []
+for i in range(oqimlar):
+    qism = kadr_vaqti[i * bolak:(i + 1) * bolak]
+    yuk.append(sum(qism))
+    print(f"Oqim {i}: kadrlar {i * bolak}-{(i + 1) * bolak - 1}, vaqt {sum(qism)} ms")
+
+jami = sum(kadr_vaqti)
+makespan = max(yuk)
+print(f"1 oqimda: {jami} ms, {oqimlar} oqimda: {makespan} ms")
+print(f"Tezlanish: {jami / makespan:.2f}x (ideal {oqimlar}x)")
+print(f"Nomutanosiblik: eng band oqim o'rtachadan {makespan / (jami / oqimlar):.2f} marta ko'p ishladi")
+  </script></div>
+  <p>Ko‘rib turganingizdek, «harakatli sahna» kadrlari bitta oqimga to‘planib qolsa, qolgan oqimlar ertaroq bo‘shab, uni kutadi. Shuning uchun kodeklar va render dasturlari <b>dinamik taqsimlash</b>dan foydalanadi: bo‘sh qolgan oqim navbatdagi kichik bo‘lakni o‘zi oladi (work stealing).</p>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri fikr</th><th>Aslida</th></tr></thead><tbody>
+    <tr><td>«8 yadro = 8 marta tez»</td><td>Faqat to‘liq parallel vazifada va ideal sharoitda. Amdahl qonuni ketma-ket qism bilan cheklaydi.</td></tr>
+    <tr><td>«Oqimlar soni = yadrolar soni»</td><td>SMT bilan mantiqiy protsessorlar ko‘proq; dasturda esa yuzlab oqim bo‘lishi mumkin — OT ularni navbat bilan bajaradi.</td></tr>
+    <tr><td>«Hyper-Threading yadrolarni ikki baravar qiladi»</td><td>Faqat bo‘sh resurslarni to‘ldiradi; qo‘shimcha foyda yuklamaga bog‘liq va odatda ancha kichik.</td></tr>
+    <tr><td>«<code>counter += 1</code> — bitta amal, xavfsiz»</td><td>Protsessor uchun bu LOAD-ADD-STORE; himoyasiz bo‘lsa yangilanishlar yo‘qoladi.</td></tr>
+    <tr><td>«Qulf qancha ko‘p, shuncha xavfsiz»</td><td>Ortiqcha qulflar unumdorlikni o‘ldiradi va deadlock xavfini oshiradi.</td></tr>
+    <tr><td>«Poyga xatosi testda chiqmadi — demak yo‘q»</td><td>Poyga xatolari kamdan-kam, tasodifiy tartibda yuz beradi; ularni dizayn bilan oldini olish kerak.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Ko‘p yadrolilik — «quvvat devori»ga javob; TLP dan foydalanadi.</li>
+    <li>L1/L2 xususiy, L3 umumiy; kogerentlik (MESI) nusxalarni moslaydi.</li>
+    <li>SMT: 1 yadro — 2 mantiqiy protsessor; gibrid: P + E yadrolar.</li>
+    <li>Amdahl: <code>S = 1/((1−p) + p/N)</code>; Gustafson: <code>S = (1−p) + pN</code>.</li>
+    <li>Umumiy ma’lumot → mutex / atomar amal; qulflarni bir xil tartibda oling.</li>
+  </ol></div>
+  <div class="w-match" data-title="Tushuncha va misol"><script type="application/json">
+  [["Ma’lumotlar parallelligi","8 yadro 1000 ta rasmni 125 tadan bo‘lib ishlaydi"],["Vazifalar parallelligi","Bir oqim audio, boshqasi video dekodlaydi"],["Poyga holati","Ikki like bosildi, hisoblagich 1 ga oshdi"],["Deadlock","Ikki oqim bir-birining qulfini abadiy kutadi"],["To‘siq (barrier)","Barcha kadr bo‘laklari tayyor bo‘lgach birlashtiriladi"],["Affinity","Oqim faqat 2- va 3-yadrolarda ishlashga bog‘landi"]]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"p = 0,95 bo‘lsa, Amdahl bo‘yicha tezlanish hech qachon 20 dan oshmaydi.","a":true,"e":"Chegara 1 / (1 − 0,95) = 20."},
+   {"s":"Bir jarayonning oqimlari umumiy manzillar maydoniga ega.","a":true,"e":"Shuning uchun ular tez ma’lumot almashadi va sinxronlash talab qilinadi."},
+   {"s":"Semafor bir vaqtda bir nechta oqimni resursga kiritishi mumkin.","a":true,"e":"Hisoblagichli semafor N ta joyni boshqaradi."},
+   {"s":"Qulflarni barcha oqimlar bir xil tartibda olsa, aylanma kutish yuz bermaydi.","a":true,"e":"Bu deadlockning oldini olishning klassik usuli."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="5-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Protsessor ishlab chiqaruvchilarining ko‘p yadrolilikka o‘tishining asosiy sababi:","o":["Chastotani oshirishda quvvat sarfi va issiqlik cheklovi","Tranzistorlar tugab qolgani","OT talab qilgani","Kesh xotira arzonlashgani"],"a":0,"e":"Quvvat devori: yuqori chastota → keskin ko‘p quvvat va issiqlik."},
+   {"q":"6 yadroli, SMT li protsessorda nechta mantiqiy protsessor bor?","o":["12","6","3","24"],"a":0,"e":"Har bir yadroda 2 ta apparat oqimi."},
+   {"q":"8 P-yadro (SMT bilan) va 4 E-yadro (SMT siz) bo‘lsa, oqimlar soni:","o":["20","24","12","16"],"a":0,"e":"8×2 + 4×1 = 20."},
+   {"q":"p = 0,8, N = 4. Amdahl bo‘yicha tezlanish:","o":["2,5","3,2","4","1,25"],"a":0,"e":"1 / (0,2 + 0,8/4) = 1 / 0,4 = 2,5."},
+   {"q":"Gustafson qonuni qaysi holatni tasvirlaydi?","o":["Yadrolar ko‘payganda masala hajmi ham kattalashadi","Masala hajmi o‘zgarmas","Faqat GPU uchun","Faqat ketma-ket dasturlar"],"a":0,"e":"Bir xil vaqtda kattaroq ish bajarish — masshtablangan tezlanish."},
+   {"q":"Kesh kogerentligi protokoli nimani ta’minlaydi?","o":["Turli yadrolar keshlaridagi bir xil manzil nusxalarining mosligini","Kesh hajmini oshirishni","Chastotani boshqarishni","Oqimlarni rejalashtirishni"],"a":0,"e":"Masalan, MESI: bir yadro yozsa, boshqalardagi nusxalar Invalid bo‘ladi."},
+   {"q":"<code>counter += 1</code> ni ikki oqim himoyasiz bajarsa, nima bo‘lishi mumkin?","o":["Bitta yangilanish yo‘qolishi (natija 1)","Dastur kompilyatsiya bo‘lmaydi","Natija doim 2","Natija doim 0"],"a":0,"e":"LOAD-ADD-STORE aralashib ketsa, ikkala oqim bir xil eski qiymatni o‘qiydi."},
+   {"q":"Bir vaqtda ko‘pi bilan 3 ta oqimni resursga kiritish uchun qaysi vosita qulay?","o":["Hisoblagichli semafor","Mutex","Barrier","Atomar o‘qish"],"a":0,"e":"Semafor qiymati 3 bilan boshlanadi."},
+   {"q":"Quyidagilardan qaysi biri deadlockning Koffman shartlaridan EMAS?","o":["Yuqori takt chastotasi","O‘zaro istisno","Ushlab turib kutish","Aylanma kutish"],"a":0,"e":"To‘rt shart: o‘zaro istisno, ushlab turib kutish, tortib olib bo‘lmaslik, aylanma kutish."},
+   {"q":"Video kodlashda kadrlarni oqimlarga statik teng bo‘lish nega yomon bo‘lishi mumkin?","o":["Kadrlarning murakkabligi har xil — yuk nomutanosib bo‘ladi","Kadrlar soni toq bo‘lishi mumkin","Kodek oqimlarni qo‘llamaydi","Kesh to‘lib qoladi"],"a":0,"e":"Harakatli sahna kadrlari uzoqroq kodlanadi; dinamik taqsimlash (work stealing) yaxshiroq."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Nima uchun protsessorlar ko‘p yadroli bo‘lib qoldi?</summary><p>Chastotani oshirish quvvat va issiqlik bo‘yicha cheklovga (quvvat devori) duch keldi, tranzistorlar soni esa o‘sishda davom etdi; ularni bir nechta yadro uchun ishlatish samaraliroq bo‘ldi.</p></details>
+    <details class="qa"><summary>Ko‘p yadroli protsessorda qaysi resurslar xususiy, qaysilari umumiy?</summary><p>Odatda L1 va L2 keshlar, registrlar, konveyer — xususiy; L3 kesh, xotira kontrolleri, yadrolararo aloqa va tashqi interfeyslar — umumiy.</p></details>
+    <details class="qa"><summary>SMT (Hyper-Threading) qanday ishlaydi va nima uchun 2 marta tezlik bermaydi?</summary><p>Bir yadro ikki apparat oqimining holatini saqlab, bo‘sh bajaruvchi bloklarni ikkinchi oqim buyruqlari bilan to‘ldiradi. Bloklar soni o‘zgarmaydi, shuning uchun foyda cheklangan.</p></details>
+    <details class="qa"><summary>Gibrid (P/E) arxitekturaning afzalligi nimada?</summary><p>Og‘ir oqimlar unumdor yadrolarda, fon vazifalari tejamkor yadrolarda bajariladi — unumdorlik va energiya samaradorligi muvozanati.</p></details>
+    <details class="qa"><summary>Ma’lumotlar va vazifalar parallelligining farqini misol bilan tushuntiring.</summary><p>Ma’lumotlar parallelligi: bir xil amal turli bo‘laklarga (rasmlar). Vazifalar parallelligi: turli amallar turli oqimlarda (audio, video, interfeys).</p></details>
+    <details class="qa"><summary>Amdahl qonunini yozing va p = 0,75, N = 3 uchun tezlanishni toping.</summary><p><code>S = 1/((1−p) + p/N)</code> = 1/(0,25 + 0,25) = 2.</p></details>
+    <details class="qa"><summary>Poyga holati qanday yuz beradi va uni qanday oldini olish mumkin?</summary><p>Bir nechta oqim umumiy ma’lumotni himoyasiz o‘qib-yozganda amallar aralashib ketadi. Mutex, atomar amallar yoki ma’lumotni oqimlarga ajratish orqali oldi olinadi.</p></details>
+    <details class="qa"><summary>Mutex va semaforning farqi nimada?</summary><p>Mutex — bir vaqtda faqat bitta egasi bo‘lgan qulf; semafor — N ta ruxsatli hisoblagich, bir vaqtda N tagacha oqimga ruxsat beradi.</p></details>
+    <details class="qa"><summary>Deadlock uchun qanday shartlar zarur va uni qanday oldini olish mumkin?</summary><p>O‘zaro istisno, ushlab turib kutish, tortib olib bo‘lmaslik, aylanma kutish. Qulflarni hamma joyda bir xil tartibda olish aylanma kutishni yo‘qotadi.</p></details>
+    <details class="qa"><summary>Video kodlash dasturlari ko‘p yadrolardan qanday foydalanadi?</summary><p>Kadrlar, kadr bo‘laklari (slice/tile) va to‘lqinsimon parallellik orqali ishni oqimlarga bo‘ladi, dinamik taqsimlash bilan yukni muvozanatlaydi; kadrlararo bog‘liqlik asosiy cheklov.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«Ko‘p yadroli protsessorlarning rivojlanish tendensiyalari»</b> (2 soat) va <b>«Multithreading va oqimlarni boshqarish texnologiyalari»</b> (2 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi protsessor uchun ishlab chiqaruvchining rasmiy saytidan: yadrolar va oqimlar soni, yadro turlari (agar gibrid bo‘lsa), kesh hajmlari, chiqarilgan yili. Jadval tuzing.</li>
+    <li>Variantdagi p qiymati uchun N = 1, 2, 4, 8, 16 da Amdahl va Gustafson tezlanishini hisoblang va grafik chizing (qo‘lda yoki jadval dasturida).</li>
+    <li>Variantdagi multimedia vazifasi qanday parallellashtirilishini (ma’lumot yoki vazifa parallelligi, qayerda sinxronlash kerak) 1 sahifada tushuntiring.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Intel Core i5-12400 · p = 0,90 · 4K video eksport","AMD Ryzen 5 5600X · p = 0,85 · fotosuratlarni paketli qayta ishlash","Intel Core i7-12700K · p = 0,95 · Blender’da 3D render","AMD Ryzen 7 7700X · p = 0,80 · ko‘p trekli audio miksing","Apple M1 · p = 0,92 · smartfon videosini montaj qilish","Intel Core i9-13900K · p = 0,97 · H.265 kodlash","AMD Ryzen 9 7950X · p = 0,98 · fotogrammetriya (3D skan)","Intel Core i3-12100 · p = 0,70 · onlayn dars translyatsiyasi (OBS)","Qualcomm Snapdragon 8 Gen 2 · p = 0,75 · telefon kamerasida HDR suratga olish","AMD Ryzen 5 7600 · p = 0,88 · GIF va qisqa videolar yaratish","Intel Core Ultra 7 155H · p = 0,90 · podkast shovqinini tozalash","AMD Ryzen 7 5800X3D · p = 0,60 · zamonaviy kompyuter o‘yini"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Protsessor ma’lumotlari rasmiy manba asosida, to‘liq va to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Amdahl va Gustafson hisoblari va grafigi to‘g‘ri</td><td>2</td></tr>
+    <tr><td>Multimedia vazifasini parallellashtirish tahlili (sinxronlash nuqtalari bilan)</td><td>1</td></tr>
+    <tr><td>Xulosa: qaysi yadrolar soni bu vazifa uchun oqilona</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Nega ko‘p yadro</b>Chastota devorga urildi — tranzistorlar yadrolarga sarflandi.</div>
+    <div><b>Tuzilma</b>Xususiy L1/L2, umumiy L3, yadrolararo aloqa, kesh kogerentligi.</div>
+    <div><b>SMT va gibrid</b>Mantiqiy protsessorlar ko‘payadi; P- va E-yadrolar ish turiga qarab tanlanadi.</div>
+    <div><b>Taqsimlash</b>OT rejalashtiruvchisi, yuk muvozanati, affinity; ma’lumot va vazifa parallelligi.</div>
+    <div><b>Amdahl</b>Ketma-ket qism tezlanishni 1/(1−p) bilan cheklaydi.</div>
+    <div><b>Gustafson</b>Ko‘p yadro — bir xil vaqtda kattaroq masala.</div>
+    <div><b>Sinxronlash</b>Mutex, semafor, atomar amallar, to‘siqlar; deadlock’dan ehtiyot bo‘ling.</div>
+    <div><b>Multimedia</b>Kadr, bo‘lak, trek, tile — parallellikning tabiiy birliklari; dinamik taqsimlash muhim.</div>
+  </div>
+</section>

@@ -1,0 +1,550 @@
+<!--meta
+{
+  "lead": "Ma’ruzada kesh qanday ishlashini nazariy ko‘rdik. Bugun uni <b>o‘lchaymiz</b>: AIDA64 «Cache &amp; Memory Benchmark» natijalarini o‘qish va tahlil qilishni o‘rganamiz, brauzerning o‘zida haqiqiy <b>kechikish testi</b>ni ishga tushirib, kompyuteringizdagi L1, L2, L3 chegaralarini grafikdan topamiz, keyin Python’da o‘z kesh simulyatoringizni yozasiz.",
+  "goals": [
+    "AIDA64 Cache & Memory Benchmark oynasidagi Read, Write, Copy va Latency ko‘rsatkichlarini o‘qib, izohlay olasiz",
+    "o‘z kompyuteringizda kesh parametrlarini (Task Manager, CPU-Z, PowerShell) aniqlay olasiz",
+    "kechikish – ishchi to‘plam grafigidan kesh darajalari sig‘imini topa olasiz",
+    "manzilni tag/index/offset ga ajratuvchi va hit/miss sanovchi Python dasturlarini yoza olasiz",
+    "to‘g‘ridan-to‘g‘ri va to‘plamli assotsiativ keshni bitta oqimda solishtira olasiz",
+    "benchmark natijalari asosida hisobot tayyorlay olasiz"
+  ],
+  "z": "O‘lchamasang — bilmaysan",
+  "pyto": "Benchmark qoidasi: <b>bir marta o‘lchash — o‘lchash emas</b>. Testni kamida 3 marta takrorlang, boshqa dasturlarni yoping, noutbukni zaryadga ulang va natijalarning o‘rtachasini oling :ik-grafik:"
+}
+-->
+<div class="hook"><b class="q">Kesh tezligi 2000 GB/s, RAM esa 50 GB/s. Bu raqamlar qayerdan keladi?</b><p>AIDA64 dasturida «Start Benchmark» tugmasini bosgan talaba birinchi marta hayron qoladi: protsessor ichidagi L1 kesh operativ xotiradan <b>40 barobar</b> tez, kechikishi esa <b>80 barobar</b> kichik. Bugun bu raqamlarni nafaqat o‘qiysiz, balki ularni o‘zingiz o‘lchaysiz — shu sahifadagi test kompyuteringiz keshini haqiqatan «paypaslab» ko‘radi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Benchmark","d":"Tizim yoki qurilma unumdorligini standart sharoitda o‘lchab, boshqalar bilan solishtirish imkonini beruvchi test dasturi."},
+   {"t":"Read / Write / Copy","d":"Xotiradan o‘qish, xotiraga yozish va bir joydan ikkinchisiga nusxalash tezligi (GB/s yoki MB/s)."},
+   {"t":"Latency (kechikish)","d":"Bitta murojaatga javob kelguncha ketadigan vaqt, ns. Kesh darajasi qancha past (L1) bo‘lsa, shuncha kichik."},
+   {"t":"Ishchi to‘plam (working set)","d":"Dastur ma’lum vaqt oralig‘ida faol ishlatadigan ma’lumotlar hajmi. U qaysi kesh darajasiga sig‘sa — o‘sha daraja tezligida ishlaydi."},
+   {"t":"Pointer chasing","d":"Har bir element keyingisining manzilini saqlaydigan zanjir bo‘ylab yurish. Protsessor oldindan o‘qiy olmaydi — sof kechikish o‘lchanadi."},
+   {"t":"Stride (qadam)","d":"Ketma-ket murojaatlar orasidagi masofa. Qadam kesh qatoridan (64 B) katta bo‘lsa, har murojaat yangi qatorga tushadi."},
+   {"t":"Prefetcher","d":"Protsessorning keyingi kerakli qatorlarni oldindan keshga olib keluvchi bloki. Ketma-ket o‘qishni tezlashtiradi."},
+   {"t":"Kesh simulyatori","d":"Manzillar oqimini qabul qilib, kesh tuzilmasini dasturiy modellashtiruvchi va hit/miss sanovchi dastur."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">8.1-jadval. Kesh darajalari va kutiladigan benchmark natijalari (ish stoli PC, taxminiy)</div>
+  <table><thead><tr><th>Daraja</th><th>Sig‘im (bitta yadro / umumiy)</th><th>Kechikish</th><th>AIDA64 Read (butun protsessor)</th></tr></thead><tbody>
+    <tr><td>L1-D</td><td>32–48 KB / yadro</td><td>≈ 0,8–1,2 ns</td><td>1–3 TB/s</td></tr>
+    <tr><td>L2</td><td>0,5–2 MB / yadro</td><td>≈ 2,5–4 ns</td><td>0,3–1 TB/s</td></tr>
+    <tr><td>L3</td><td>8–64 MB umumiy</td><td>≈ 9–15 ns</td><td>0,15–0,6 TB/s</td></tr>
+    <tr><td>RAM</td><td>8–64 GB</td><td>≈ 60–110 ns</td><td>20–100 GB/s</td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">formulalar</span>offset_bit = log2(qator)                <span class="tc"># 64 B -> 6</span>
+setlar     = kesh / (qator * ways)      <span class="tc"># 32 KB, 8-way -> 64</span>
+index_bit  = log2(setlar)
+tag_bit    = manzil_bit - index_bit - offset_bit
+blok       = manzil // qator            <span class="tc"># qaysi 64 baytli blok</span>
+set_no     = blok % setlar
+tag        = blok // setlar
+AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"AIDA64 da L1 kesh tezligi GB/s, RAM tezligi MB/s da ko‘rsatiladi.","a":true,"e":"Raqamlar juda katta farq qilgani uchun keshlar odatda GB/s da beriladi — birliklarga diqqat qiling!"},
+   {"s":"Ko‘p yadroli protsessorda L1 Read natijasi barcha yadrolar yig‘indisi.","a":true,"e":"Test barcha yadrolarda parallel ishlaydi, har birining L1 i alohida."},
+   {"s":"Kechikish testida prefetcher yordam berishi kerak.","a":false,"e":"Aksincha: kechikishni sof o‘lchash uchun murojaatlar tasodifiy zanjir (pointer chasing) qilinadi, shunda prefetcher «taxmin» qila olmaydi."},
+   {"s":"Ishchi to‘plam L2 ga sig‘sa, kechikish L2 darajasida bo‘ladi.","a":true,"e":"Grafikda shu hajmlar oralig‘ida «zinapoya pog‘onasi» ko‘rinadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Tayyorgarlik">
+  <h2>Ish maqsadi, dasturlar va bajarish tartibi</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p>Kesh xotira darajalarining tezligi va kechikishini benchmark yordamida o‘lchash, natijalarni nazariy qiymatlar bilan taqqoslash va kesh tuzilmasining unumdorlikka ta’sirini dasturiy modellashtirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Dasturlar</h4><ul><li><b>AIDA64 Extreme</b> (sinov versiyasi yetarli; unda ayrim katakchalar yopiq bo‘lishi mumkin) — Tools → Cache &amp; Memory Benchmark</li><li><b>CPU-Z</b> — Caches yorlig‘i</li><li><b>Task Manager</b> va <b>PowerShell</b></li><li>Muqobil bepul vosita: Intel Memory Latency Checker (buyruq satri)</li><li>Shu sahifadagi brauzer testi</li></ul></div>
+  </div>
+  <h3>O‘z kompyuteringizda bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Tayyorlanish</div><p>Barcha og‘ir dasturlarni (brauzer tablari, o‘yin, torrent) yoping. Noutbukni zaryadga ulang va quvvat rejimini «Eng yuqori unumdorlik» (Best performance) ga qo‘ying. 2–3 daqiqa kuting — fon jarayonlari tinchlansin.</p></li>
+    <li><div class="st-title">Kesh parametrlarini yozib oling</div><p><b>Task Manager → Performance → CPU</b>: L1, L2, L3 hajmlari. <b>CPU-Z → Caches</b>: har bir daraja uchun hajm, yadrolar soni, assotsiativlik (way) va qator o‘lchami (Line Size). PowerShell’da: <code>Get-CimInstance Win32_Processor | Select-Object Name, L2CacheSize, L3CacheSize</code> (KB da).</p></li>
+    <li><div class="st-title">Benchmarkni ishga tushiring</div><p>AIDA64 → <b>Tools → Cache &amp; Memory Benchmark</b> → <b>Start Benchmark</b>. Test 30–60 soniya davom etadi; bu vaqtda sichqonchani qimirlatmang.</p></li>
+    <li><div class="st-title">Uch marta takrorlang</div><p>Har natijani <b>Save</b> (rasm sifatida) bilan saqlang yoki ekran rasmini oling. Har bir katak uchun 3 ta qiymatning o‘rtachasini hisoblang.</p></li>
+    <li><div class="st-title">Brauzer testi</div><p>Pastdagi «Kesh zinapoyasi» testini ishga tushiring va pog‘onalar qaysi hajmlarda ekanini yozib oling. Ularni CPU-Z dagi kesh hajmlari bilan solishtiring.</p></li>
+    <li><div class="st-title">Tahlil</div><p>Mustaqil topshiriqlardagi Python dasturlari bilan o‘z natijalaringizni (AMAT, nisbatlar, chegaralar) hisoblang va hisobotga kiriting.</p></li>
+  </ol>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Benchmark paytida protsessor qiziydi va chastotasi o‘zgaradi (turbo, throttling). Natijalar ±5–10% tebranishi normal. Noutbukda batareyadan ishlaganda natijalar ancha past bo‘lishi mumkin — buni hisobotda albatta ko‘rsating.</p></div>
+</section>
+
+<section class="sec" data-toc="Kesh benchmarki" data-sub="8-amaliy">
+  <h2>Kesh xotira ishlashini benchmark orqali tahlil qilish</h2>
+  <p class="lead-p">Uchta namunaviy topshiriq: (1) benchmark oynasini o‘qish, (2) o‘z kompyuteringizda kechikish zinapoyasini o‘lchash, (3) kesh simulyatorini Python’da qurish.</p>
+
+  <h3>Namunaviy topshiriq 1. Benchmark natijalarini o‘qish</h3>
+  <p>Quyida AIDA64 «Cache &amp; Memory Benchmark» oynasining o‘quv replikasi. Uchta namunaviy kompyuter uchun realistik <b>namuna ma’lumotlari</b> berilgan (haqiqiy natija emas, tartibni his qilish uchun). Tizimni tanlang va «Start Benchmark» ni bosing.</p>
+  <div class="card" id="a08-aida">
+    <style>
+      #a08-aida .ai-win{border:1px solid #6b7c93;border-radius:6px;background:#f0f0f0;color:#111;font:13px Segoe UI,Tahoma,sans-serif;max-width:720px;overflow:hidden}
+      #a08-aida .ai-tb{background:linear-gradient(#2b5797,#1e3f73);color:#fff;padding:5px 10px;font-weight:600;display:flex;justify-content:space-between}
+      #a08-aida .ai-body{padding:10px;overflow-x:auto}
+      #a08-aida table{border-collapse:collapse;width:100%;min-width:520px;font:13px Segoe UI,Tahoma,sans-serif}
+      #a08-aida th{background:#dfe6ee;color:#123;padding:5px 8px;border:1px solid #b9c4d1;text-align:center;text-transform:none;letter-spacing:0;font:600 13px Segoe UI,Tahoma,sans-serif}
+      #a08-aida td{padding:5px 8px;border:1px solid #c9d2dc;background:#fff;text-align:right;font-family:Consolas,monospace;color:#123;min-width:90px}
+      #a08-aida td.lb{text-align:left;font-family:Segoe UI,Tahoma,sans-serif;font-weight:700;background:#eef2f6}
+      #a08-aida td.run{background:#fff7d1}
+      #a08-aida .ai-info{margin-top:8px;font-size:12px;color:#333;line-height:1.5}
+      #a08-aida .ai-btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+      #a08-aida .ai-btns button,#a08-aida select{font:13px Segoe UI,Tahoma,sans-serif;padding:4px 12px;border:1px solid #8a99ab;border-radius:3px;background:linear-gradient(#fdfdfd,#e3e7ec);color:#111;cursor:pointer}
+      #a08-aida .ai-note{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--surface-2);font-size:.95rem}
+    </style>
+    <h4 style="margin-top:0">:ik-kompyuter: Benchmark replikasi (o‘quv)</h4>
+    <div class="ai-win">
+      <div class="ai-tb"><span>AIDA64 Cache &amp; Memory Benchmark</span><span>–&nbsp;&nbsp;✕</span></div>
+      <div class="ai-body">
+        <table><thead><tr><th></th><th>Read</th><th>Write</th><th>Copy</th><th>Latency</th></tr></thead><tbody class="ai-t"></tbody></table>
+        <div class="ai-info"></div>
+        <div class="ai-btns"><select class="ai-sys" aria-label="Tizim"><option value="0">Ish stoli: 6 yadro / 12 oqim, DDR4-3200 ×2 (namuna)</option><option value="1">Noutbuk: 4 yadro / 8 oqim, LPDDR5 (namuna)</option><option value="2">Eski ofis PC: 2 yadro, DDR3-1333 ×1 (namuna)</option></select><button class="ai-go" type="button">Start Benchmark</button><button class="ai-clr" type="button">Clear</button></div>
+      </div>
+    </div>
+    <div class="ai-note">Natijalar to‘lgach, pastdagi savollarga javob bering.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a08-aida'); if(!w) return;
+    var R=['Memory','L1 Cache','L2 Cache','L3 Cache'];
+    var D=[
+      {m:[47850,44920,43610,74.3],c:[[1868.5,940.2,1859.7,0.9],[621.4,409.8,560.3,2.9],[412.6,259.4,331.8,11.6]],info:'CPU: 6 yadro / 12 oqim @ 4.4 GHz · L1D 48 KB ×6 · L2 1.25 MB ×6 · L3 18 MB · DDR4-3200, 2 kanal (namuna)'},
+      {m:[68200,61500,63100,108.5],c:[[1050.4,530.7,1021.9,1.1],[340.2,211.6,301.4,3.5],[190.8,131.5,170.2,14.2]],info:'CPU: 4 yadro / 8 oqim @ 3.8 GHz · L1D 48 KB ×4 · L2 1.25 MB ×4 · L3 12 MB · LPDDR5, 128 bit (namuna)'},
+      {m:[9800,9200,9500,78.0],c:[[230.4,115.2,229.8,1.3],[88.1,58.0,76.4,3.9],[52.3,38.1,47.2,13.5]],info:'CPU: 2 yadro @ 3.1 GHz · L1D 32 KB ×2 · L2 256 KB ×2 · L3 3 MB · DDR3-1333, 1 kanal (namuna)'}];
+    var tb=w.querySelector('.ai-t'),timer=null;
+    function blank(){var h='';R.forEach(function(r){h+='<tr><td class="lb">'+r+'</td><td></td><td></td><td></td><td></td></tr>';});tb.innerHTML=h;w.querySelector('.ai-info').textContent=D[+w.querySelector('.ai-sys').value].info;}
+    function fmt(v,row,col){if(col===3)return v.toFixed(1)+' ns';return row===0?Math.round(v).toLocaleString('en-US')+' MB/s':v.toFixed(1)+' GB/s';}
+    w.querySelector('.ai-go').addEventListener('click',function(){
+      if(timer)return;blank();var s=D[+w.querySelector('.ai-sys').value],order=[],i,j;
+      for(i=0;i<4;i++)for(j=0;j<4;j++)order.push([i,j]);var k=0;
+      timer=setInterval(function(){
+        if(k>0){var p=order[k-1];tb.rows[p[0]].cells[p[1]+1].className='';}
+        if(k>=order.length){clearInterval(timer);timer=null;
+          var m=s.m,c=s.c;
+          w.querySelector('.ai-note').innerHTML=':ik-grafik: <b>Tahlil:</b> L1 o‘qish RAM’dan <b>'+(c[0][0]*1000/m[0]).toFixed(0)+'×</b> tez; kechikish RAM’da L1 dagidan <b>'+(m[3]/c[0][3]).toFixed(0)+'×</b> katta. L1→L2 kechikish '+(c[1][3]/c[0][3]).toFixed(1)+'×, L2→L3 '+(c[2][3]/c[1][3]).toFixed(1)+'×, L3→RAM '+(m[3]/c[2][3]).toFixed(1)+'× o‘sadi. E’tibor bering: Write odatda Read dan past, chunki yozishda qatorni avval o‘qib olish (write-allocate) kerak.';
+          return;}
+        var q=order[k],v=q[0]===0?s.m[q[1]]:s.c[q[0]-1][q[1]],cell=tb.rows[q[0]].cells[q[1]+1];
+        cell.className='run';cell.textContent=fmt(v,q[0],q[1]);k++;
+      },220);
+    });
+    w.querySelector('.ai-clr').addEventListener('click',function(){if(timer){clearInterval(timer);timer=null;}blank();w.querySelector('.ai-note').textContent='Natijalar to‘lgach, pastdagi savollarga javob bering.';});
+    w.querySelector('.ai-sys').addEventListener('change',function(){if(!timer)blank();});
+    blank();
+  })();
+  </script>
+  <div class="w-quiz" data-title="Benchmark oynasini o‘qing (ish stoli namunasi bo‘yicha)"><script type="application/json">
+  [{"q":"Ish stoli namunasida RAM kechikishi L1 kechikishidan taxminan necha marta katta?","o":["≈ 80 marta","≈ 8 marta","≈ 800 marta","Teng"],"a":0,"e":"74,3 / 0,9 ≈ 83."},
+   {"q":"Nega eski ofis PC da Memory Read (9 800 MB/s) ish stolidagidan (47 850) ~5 marta past?","o":["Bitta kanal va eski DDR3-1333: 8 B × 1333 MT/s ≈ 10,7 GB/s nazariy","Kesh kichikligi uchun","Protsessor 2 yadroli bo‘lgani uchun RAM sekinlashadi","AIDA64 xato o‘lchagan"],"a":0,"e":"Xotira o‘tkazuvchanligi kanal soni va MT/s ga bog‘liq; 2 kanal DDR4-3200 — 51,2 GB/s nazariy."},
+   {"q":"Noutbukda RAM tezligi yuqori (68 GB/s), lekin kechikish katta (108 ns). Bu nimani bildiradi?","o":["O‘tkazuvchanlik va kechikish — alohida ko‘rsatkichlar; LPDDR5 keng, lekin kechikishi katta","Test xato","Noutbuk ish stolidan har tomonlama tez","Kesh o‘chirilgan"],"a":0,"e":"Katta fayllar uchun bandwidth, tasodifiy murojaatlar uchun latency muhim."},
+   {"q":"Qaysi daraja barcha yadrolar uchun umumiy va shuning uchun yadrolar ko‘paysa ham Read unchalik o‘smaydi?","o":["L3","L1","L2","Registrlar"],"a":0,"e":"L1 va L2 har yadroda alohida — yadro qo‘shilsa, yig‘indi o‘sadi."}]
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Kesh zinapoyasini o‘zingiz o‘lchang</h3>
+  <p>Bu test <b>haqiqiy</b>: brauzer turli hajmdagi massivlar yaratadi va har birida tasodifiy zanjir bo‘ylab (pointer chasing, 64 baytlik qadamlar bilan) 2 milliontadan murojaat qiladi. Massiv L1 ga sig‘sa — kechikish kichik, L2 ga — biroz kattaroq, L3 ga — yana kattaroq, RAM’ga tushganda — keskin sakraydi. Natija «zinapoya» shaklida bo‘ladi.</p>
+  <div class="card" id="a08-zina">
+    <style>
+      #a08-zina .z-plot{display:flex;align-items:flex-end;gap:4px;height:220px;margin-top:12px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+      #a08-zina .z-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+      #a08-zina .z-bar{width:100%;border-radius:4px 4px 0 0;background:linear-gradient(0deg,#22D3EE,#A78BFA);transition:height .3s}
+      #a08-zina .z-v{font:.7rem var(--f-mono);color:var(--text-2);margin-bottom:2px}
+      #a08-zina .z-x{font:.68rem var(--f-mono);color:var(--muted);margin-top:4px;white-space:nowrap}
+      #a08-zina .z-res{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--surface-2);font:.9rem var(--f-mono);white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">:ik-osish: Kesh zinapoyasi (brauzerdagi haqiqiy test)</h4>
+    <div class="row"><button class="btn sm primary z-go" type="button">:ik-ijro: Testni boshlash</button><label><input type="checkbox" class="z-seq"> ketma-ket o‘qish (prefetcher yordam beradi)</label></div>
+    <div class="z-plot"></div>
+    <div class="z-res">Testni boshlang (5–15 soniya). Boshqa tablarni yopsangiz natija aniqroq bo‘ladi.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a08-zina'); if(!w) return;
+    var KB=[4,8,16,32,64,128,256,512,1024,2048,4096,8192,16384,32768,65536];
+    function lbl(k){return k>=1024?(k/1024)+'M':k+'K';}
+    var plot=w.querySelector('.z-plot'),h='';
+    KB.forEach(function(k){h+='<div class="z-col"><div class="z-v"></div><div class="z-bar" style="height:0"></div><div class="z-x">'+lbl(k)+'</div></div>';});
+    plot.innerHTML=h;
+    var cols=plot.querySelectorAll('.z-col'),busy=false;
+    function build(kb,seq){
+      var n=kb*1024/64,a=new Int32Array(kb*256),idx=new Int32Array(n),i,j,t;
+      for(i=0;i<n;i++)idx[i]=i;
+      if(!seq){for(i=n-1;i>0;i--){j=Math.floor(Math.random()*i);t=idx[i];idx[i]=idx[j];idx[j]=t;}}
+      for(i=0;i<n;i++)a[idx[i]*16]=idx[(i+1)%n]*16;
+      return a;
+    }
+    function measure(a){
+      var K=2000000,p=0,i,t0=performance.now();
+      for(i=0;i<K;i++)p=a[p];
+      var dt=performance.now()-t0;
+      return {ns:dt*1e6/K,p:p};
+    }
+    w.querySelector('.z-go').addEventListener('click',function(){
+      if(busy)return;busy=true;var seq=w.querySelector('.z-seq').checked,res=[],k=0,btn=this;btn.disabled=true;
+      cols.forEach(function(c){c.querySelector('.z-bar').style.height='0';c.querySelector('.z-v').textContent='';});
+      w.querySelector('.z-res').textContent='O‘lchanmoqda…';
+      (function next(){
+        if(k>=KB.length){busy=false;btn.disabled=false;finish(res,seq);return;}
+        var a=build(KB[k],seq);measure(a);var r=measure(a),r2=measure(a),ns=Math.min(r.ns,r2.ns);res.push(ns);
+        var mx=Math.max.apply(null,res.concat([seq?5:60]));
+        res.forEach(function(v,i){cols[i].querySelector('.z-bar').style.height=(Math.log(1+v)/Math.log(1+mx)*180)+'px';cols[i].querySelector('.z-v').textContent=v<10?v.toFixed(1):v.toFixed(0);});
+        w.querySelector('.z-res').textContent='O‘lchanmoqda: '+lbl(KB[k])+' → '+ns.toFixed(2)+' ns/murojaat';
+        k++;setTimeout(next,30);
+      })();
+    });
+    function finish(res,seq){
+      var out=['Natija (ns/murojaat):'],jumps=[];
+      KB.forEach(function(k,i){out.push('  '+lbl(k)+'B'+'      '.slice(lbl(k).length)+res[i].toFixed(2));});
+      for(var i=1;i<res.length;i++){if(res[i]>=res[i-1]*1.35&&res[i]-res[i-1]>0.4)jumps.push(lbl(KB[i-1])+'B → '+lbl(KB[i])+'B');}
+      out.push('');
+      if(seq)out.push('Ketma-ket rejimda prefetcher keyingi qatorlarni oldindan olib keladi — zinapoya deyarli yo‘qoladi. Bu fazo lokalligining kuchi!');
+      else out.push('Keskin sakrashlar: '+(jumps.length?jumps.join(', '):'aniq ko‘rinmadi')+'.\nHar bir sakrash — ishchi to‘plam navbatdagi kesh darajasidan oshib ketgan joy. CPU-Z dagi L1, L2, L3 hajmlari bilan solishtiring.\nEslatma: JavaScript ham qo‘shimcha vaqt sarflaydi, shuning uchun L1 qiymati AIDA64 dagidan kattaroq chiqadi.');
+      w.querySelector('.z-res').textContent=out.join('\n');
+    }
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Natijani qanday o‘qish kerak?</span><p>Zinapoyaning har bir «pog‘onasi» bitta kesh darajasiga mos keladi. Masalan, 32K gacha ≈ 1–2 ns (L1), 64K–1M oralig‘ida ≈ 3–5 ns (L2), 2M–16M oralig‘ida ≈ 10–20 ns (L3), 32M dan keyin ≈ 70–120 ns (RAM + TLB missi). Pog‘ona chegarasi odatda kesh hajmiga yaqin, lekin aniq teng emas: keshda boshqa dasturlar ma’lumoti ham bor, L3 esa barcha yadrolar uchun umumiy.</p></div>
+
+  <h3>Namunaviy topshiriq 3. Python’da kesh simulyatori</h3>
+  <ol class="steps">
+    <li><div class="st-title">Kesh tuzilmasini tanlang</div><p>Har bir to‘plam (set) — Python ro‘yxati; unda taglar LRU tartibida saqlanadi: oxirgi element — eng yaqinda ishlatilgan.</p></li>
+    <li><div class="st-title">Manzilni bo‘laklang</div><p><code>blok = manzil // qator</code>, <code>s = blok % setlar</code>, <code>tag = blok // setlar</code>.</p></li>
+    <li><div class="st-title">Hit yoki miss</div><p>Tag to‘plamda bo‘lsa — hit: uni ro‘yxat oxiriga ko‘chiring. Bo‘lmasa — miss: to‘plam to‘la bo‘lsa birinchi (eng eski) elementni chiqarib, yangi tagni oxiriga qo‘shing.</p></li>
+    <li><div class="st-title">Sanang va chiqaring</div><p>Hit, miss va hit rate’ni hisoblang. Oqimni o‘zgartirib, natijani bashorat qiling, keyin tekshiring.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna: LRU kesh simulyatori" data-trace data-desc="setlar va ways ni o‘zgartirib ko‘ring: 4×1 (direct-mapped), 2×2, 1×4 (to‘liq assotsiativ). Jami qatorlar soni bir xil — 4.">
+  <script type="text/plain" class="kod">
+setlar, ways, qator = 2, 2, 16
+oqim = [0x00, 0x40, 0x00, 0x80, 0x40, 0x00, 0xC0, 0x80]
+
+kesh = [[] for _ in range(setlar)]
+hit = miss = 0
+for a in oqim:
+    blok = a // qator
+    s = blok % setlar
+    tag = blok // setlar
+    if tag in kesh[s]:
+        hit += 1
+        kesh[s].remove(tag)
+        kesh[s].append(tag)
+        print(f"{a:#04x}: HIT  set={s}")
+    else:
+        miss += 1
+        if len(kesh[s]) == ways:
+            kesh[s].pop(0)
+        kesh[s].append(tag)
+        print(f"{a:#04x}: MISS set={s}")
+print(f"Hit: {hit}, Miss: {miss}, Hit rate: {100 * hit / len(oqim):.1f}%")
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Direct-mapped va konflikt","task":"<p>Yuqoridagi simulyatorda <code>setlar, ways = 4, 1</code> qo‘ying va oqimni <code>[0x00, 0x40, 0x00, 0x40, 0x00, 0x40]</code> qiling.</p>","predict":{"q":"Nechta hit bo‘ladi?","o":["0","3","4","6"],"a":0},"result":"<code>Hit: 0, Miss: 6</code>","why":"0x00 → blok 0, set 0; 0x40 → blok 4, set 0. Ikkalasi bitta qatorga da’vo qiladi va bir-birini doim siqib chiqaradi — konflikt missi.","more":"<code>setlar, ways = 2, 2</code> qilsangiz, 4 ta hit bo‘ladi."},
+   {"t":"Fazo lokalligi","task":"<p><code>setlar, ways, qator = 4, 1, 16</code> va oqim <code>list(range(0, 32, 4))</code> (0, 4, 8, … 28).</p>","predict":{"q":"Hit rate qancha?","o":["75%","0%","50%","100%"],"a":0},"result":"<code>Hit: 6, Miss: 2, Hit rate: 75.0%</code>","why":"Har 16 baytli qatorga 4 ta murojaat: birinchisi miss, qolgan 3 tasi hit. 8 ta murojaat → 2 ta qator → 2 miss.","more":"Qator 32 baytga oshirilsa, hit rate 87,5% bo‘ladi."},
+   {"t":"Sig‘im yetmasa","task":"<p><code>setlar, ways, qator = 1, 4, 16</code> (to‘liq assotsiativ, 4 qator), oqim: 0x00, 0x10, 0x20, 0x30, 0x40 va yana shu 5 tasi.</p>","predict":{"q":"Ikkinchi aylanishda nechta hit?","o":["0","4","5","1"],"a":0},"result":"<code>Hit: 0, Miss: 10</code>","why":"5 ta blok 4 ta joyga sig‘maydi; LRU har safar aynan keyingi kerak bo‘ladigan blokni chiqarib yuboradi. Bu — sig‘im (capacity) missi va LRU ning «patologik» holati.","more":"Real protsessorlar shuning uchun aniq LRU emas, aralash siyosatlarni ishlatadi."},
+   {"t":"Benchmark birliklari","task":"<p>AIDA64 da L1 Read = 1868,5 GB/s, Memory Read = 47 850 MB/s.</p>","predict":{"q":"L1 necha marta tez?","o":["≈ 39 marta","≈ 0,04 marta","≈ 39 000 marta","Teng"],"a":0},"result":"1868,5 / 47,85 ≈ 39","why":"Avval birliklarni tenglashtiring: 47 850 MB/s = 47,85 GB/s."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. <code>input()</code> ni taklif matnisiz yozing. Har birida <b>Tekshirish</b> tugmasi dasturingizni bir nechta test bilan sinaydi.</p>
+
+  <div class="w-py" data-title="1. Manzilni bo‘laklash" data-desc="Kiritiladi: kesh hajmi (KB), qator (B), ways, manzil bitlari, manzil (hex, 0x bilan). Chiqarish (3 qator): «Setlar: S», «Tag: T bit, Index: I bit, Offset: O bit», «tag=0x.., index=N, offset=N» (tag kichik harfli hex)." data-stdin="32\n64\n8\n48\n0x7ffe12345678">
+  <script type="text/plain" class="kod">
+import math
+kb = int(input())
+qator = int(input())
+ways = int(input())
+bits = int(input())
+manzil = int(input(), 16)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"32\n64\n8\n48\n0x7ffe12345678","out":"Setlar: 64\nTag: 36 bit, Index: 6 bit, Offset: 6 bit\ntag=0x7ffe12345, index=25, offset=56"},{"in":"256\n64\n4\n32\n0x0040a3f4","out":"Setlar: 1024\nTag: 16 bit, Index: 10 bit, Offset: 6 bit\ntag=0x40, index=655, offset=52"},{"in":"16\n32\n1\n32\n0x00012abc","out":"Setlar: 512\nTag: 18 bit, Index: 9 bit, Offset: 5 bit\ntag=0x4, index=341, offset=28","nom":"direct-mapped"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+kb = int(input())
+qator = int(input())
+ways = int(input())
+bits = int(input())
+manzil = int(input(), 16)
+setlar = kb * 1024 // (qator * ways)
+o = int(math.log2(qator))
+i = int(math.log2(setlar))
+t = bits - i - o
+print(f"Setlar: {setlar}")
+print(f"Tag: {t} bit, Index: {i} bit, Offset: {o} bit")
+print(f"tag={hex(manzil >> (o + i))}, index={(manzil >> o) % setlar}, offset={manzil % qator}")
+  </script></div>
+
+  <div class="w-py" data-title="2. Qadam (stride) va misslar" data-desc="Massivda N ta element, har biri E bayt; i = 0, S, 2S, … (i &lt; N) indeksli elementlarga murojaat qilinadi. Massiv 0-manzildan boshlanadi, qator L bayt, kesh yetarlicha katta (faqat majburiy misslar). «Murojaatlar: A, Miss: M, Hit rate: X%» (1 xona) chiqaring." data-stdin="1024\n4\n1\n64">
+  <script type="text/plain" class="kod">
+n = int(input())
+e = int(input())
+s = int(input())
+l = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1024\n4\n1\n64","out":"Murojaatlar: 1024, Miss: 64, Hit rate: 93.8%","nom":"ketma-ket"},{"in":"1024\n4\n16\n64","out":"Murojaatlar: 64, Miss: 64, Hit rate: 0.0%","nom":"qadam = qator"},{"in":"1000\n8\n2\n64","out":"Murojaatlar: 500, Miss: 125, Hit rate: 75.0%"},{"in":"100\n4\n3\n64","out":"Murojaatlar: 34, Miss: 7, Hit rate: 79.4%"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+e = int(input())
+s = int(input())
+l = int(input())
+qatorlar = set()
+a = 0
+for i in range(0, n, s):
+    qatorlar.add(i * e // l)
+    a += 1
+m = len(qatorlar)
+print(f"Murojaatlar: {a}, Miss: {m}, Hit rate: {100 * (a - m) / a:.1f}%")
+  </script></div>
+
+  <div class="w-py" data-title="3. Direct-mapped kesh" data-desc="Kiritiladi: qatorlar soni, qator o‘lchami (B) va bitta qatorda probel bilan ajratilgan o‘nlik manzillar. 1-qator: har murojaat uchun H yoki M (probelsiz), 2-qator: «Hit rate: X%» (1 xona)." data-stdin="4\n16\n0 4 64 0 128 64 8">
+  <script type="text/plain" class="kod">
+qatorlar = int(input())
+q = int(input())
+manzillar = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n16\n0 4 64 0 128 64 8","out":"MHMMMMM\nHit rate: 14.3%"},{"in":"8\n16\n0 16 32 0 16 32","out":"MMMHHH\nHit rate: 50.0%"},{"in":"2\n32\n0 64 0 64 32 96 32","out":"MMMMMMM\nHit rate: 0.0%","nom":"konflikt"},{"in":"4\n64\n0 8 16 24 32 40 48 56","out":"MHHHHHHH\nHit rate: 87.5%","nom":"bitta qator"}]</script>
+  <script type="text/plain" class="yechim">
+qatorlar = int(input())
+q = int(input())
+manzillar = list(map(int, input().split()))
+kesh = [None] * qatorlar
+natija = ""
+for a in manzillar:
+    blok = a // q
+    i = blok % qatorlar
+    tag = blok // qatorlar
+    if kesh[i] == tag:
+        natija += "H"
+    else:
+        natija += "M"
+        kesh[i] = tag
+print(natija)
+print(f"Hit rate: {100 * natija.count('H') / len(natija):.1f}%")
+  </script></div>
+
+  <div class="w-py" data-title="4. To‘plamli assotsiativ LRU kesh" data-desc="Kiritiladi: setlar, ways, qator (B) va bitta qatorda probel bilan ajratilgan hex manzillar (0x siz). «Hit: H, Miss: M» chiqaring." data-stdin="2\n2\n16\n00 40 00 80 40 00 c0 80">
+  <script type="text/plain" class="kod">
+setlar = int(input())
+ways = int(input())
+q = int(input())
+oqim = [int(x, 16) for x in input().split()]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\n2\n16\n00 40 00 80 40 00 c0 80","out":"Hit: 1, Miss: 7"},{"in":"4\n1\n16\n00 40 00 40 00 40","out":"Hit: 0, Miss: 6","nom":"direct-mapped konflikt"},{"in":"2\n2\n16\n00 40 00 40 00 40","out":"Hit: 4, Miss: 2","nom":"2-way"},{"in":"1\n4\n16\n00 10 20 30 40 00 10 20 30 40","out":"Hit: 0, Miss: 10","nom":"LRU patologiyasi"},{"in":"1\n4\n16\n00 10 20 30 00 10 20 30","out":"Hit: 4, Miss: 4"}]</script>
+  <script type="text/plain" class="yechim">
+setlar = int(input())
+ways = int(input())
+q = int(input())
+oqim = [int(x, 16) for x in input().split()]
+kesh = [[] for _ in range(setlar)]
+hit = miss = 0
+for a in oqim:
+    blok = a // q
+    s = blok % setlar
+    tag = blok // setlar
+    if tag in kesh[s]:
+        hit += 1
+        kesh[s].remove(tag)
+    else:
+        miss += 1
+        if len(kesh[s]) == ways:
+            kesh[s].pop(0)
+    kesh[s].append(tag)
+print(f"Hit: {hit}, Miss: {miss}")
+  </script></div>
+
+  <div class="w-py" data-title="5. Benchmark’dan AMAT" data-desc="1-qatorda 4 ta kechikish (ns): L1 L2 L3 RAM. 2-qatorda 3 ta lokal hit rate (%): L1 L2 L3. Chiqarish: «AMAT = X.XX ns» va «Kesh yutug‘i: Y.Y marta» (RAM kechikishi / AMAT)." data-stdin="0.9 2.9 11.6 74.3\n95 80 70">
+  <script type="text/plain" class="kod">
+t1, t2, t3, tr = map(float, input().split())
+h1, h2, h3 = map(float, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0.9 2.9 11.6 74.3\n95 80 70","out":"AMAT = 1.38 ns\nKesh yutug‘i: 53.7 marta","nom":"ish stoli namunasi"},{"in":"1.1 3.5 14.2 108.5\n90 75 60","out":"AMAT = 2.89 ns\nKesh yutug‘i: 37.5 marta","nom":"noutbuk"},{"in":"1 4 12 80\n100 50 50","out":"AMAT = 1.00 ns\nKesh yutug‘i: 80.0 marta","nom":"L1 da hammasi bor"}]</script>
+  <script type="text/plain" class="yechim">
+t1, t2, t3, tr = map(float, input().split())
+h1, h2, h3 = map(float, input().split())
+m1, m2, m3 = 1 - h1 / 100, 1 - h2 / 100, 1 - h3 / 100
+amat = t1 + m1 * (t2 + m2 * (t3 + m3 * tr))
+print(f"AMAT = {amat:.2f} ns")
+print(f"Kesh yutug‘i: {tr / amat:.1f} marta")
+  </script></div>
+
+  <div class="w-py" data-title="6. Zinapoyadan kesh chegaralarini topish" data-desc="Avval n, keyin n qatorda «hajm_KB kechikish_ns» (hajm o‘sish tartibida). Agar keyingi kechikish joriydan kamida 1.5 marta katta bo‘lsa, joriy hajm — chegara. Har bir chegarani «Chegara: X KB» deb chiqaring; topilmasa — «Chegara yo‘q»." data-stdin="8\n16 1.0\n32 1.0\n64 3.1\n256 3.3\n1024 3.6\n4096 11.8\n16384 12.5\n65536 85.0">
+  <script type="text/plain" class="kod">
+n = int(input())
+data = []
+for _ in range(n):
+    kb, ns = input().split()
+    data.append((int(kb), float(ns)))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"8\n16 1.0\n32 1.0\n64 3.1\n256 3.3\n1024 3.6\n4096 11.8\n16384 12.5\n65536 85.0","out":"Chegara: 32 KB\nChegara: 1024 KB\nChegara: 16384 KB"},{"in":"4\n8 1.2\n16 1.3\n32 1.4\n64 1.5","out":"Chegara yo‘q"},{"in":"5\n32 1.0\n64 1.5\n128 2.0\n512 3.2\n2048 3.4","out":"Chegara: 32 KB\nChegara: 128 KB","nom":"aynan 1.5 marta"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+data = []
+for _ in range(n):
+    kb, ns = input().split()
+    data.append((int(kb), float(ns)))
+topildi = False
+for i in range(n - 1):
+    if data[i + 1][1] >= 1.5 * data[i][1]:
+        print(f"Chegara: {data[i][0]} KB")
+        topildi = True
+if not topildi:
+    print("Chegara yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="7. L1 o‘tkazuvchanligi samaradorligi" data-desc="Kiritiladi: yadrolar soni, chastota (GHz), bir yadroning takt boshiga o‘qiy oladigan baytlari, AIDA64 da o‘lchangan L1 Read (GB/s). «Nazariy: X.X GB/s» va «Samaradorlik: Y.Y%» chiqaring (1 GB = 10⁹ B)." data-stdin="6\n4.4\n128\n1868.5">
+  <script type="text/plain" class="kod">
+yadro = int(input())
+ghz = float(input())
+bayt_takt = int(input())
+olchangan = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\n4.4\n128\n1868.5","out":"Nazariy: 3379.2 GB/s\nSamaradorlik: 55.3%"},{"in":"4\n3.8\n128\n1050.4","out":"Nazariy: 1945.6 GB/s\nSamaradorlik: 54.0%"},{"in":"2\n3.1\n64\n230.4","out":"Nazariy: 396.8 GB/s\nSamaradorlik: 58.1%"}]</script>
+  <script type="text/plain" class="yechim">
+yadro = int(input())
+ghz = float(input())
+bayt_takt = int(input())
+olchangan = float(input())
+nazariy = yadro * ghz * bayt_takt
+print(f"Nazariy: {nazariy:.1f} GB/s")
+print(f"Samaradorlik: {100 * olchangan / nazariy:.1f}%")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>MB/s va GB/s ni solishtirishda birlikni tenglashtirmaslik</td><td>«L1 RAM’dan 0,04 marta tez» kabi absurd xulosa</td><td>Avval bir birlikka keltiring: 47 850 MB/s = 47,85 GB/s</td></tr>
+    <tr><td>Testni bir marta, fon dasturlari ochiq holda o‘tkazish</td><td>Tasodifiy, takrorlanmaydigan natija</td><td>3 marta, toza tizimda, o‘rtacha qiymat</td></tr>
+    <tr><td>Noutbukni batareyada sinash</td><td>Chastota cheklanadi, natija past</td><td>Zaryadga ulang, yuqori unumdorlik rejimi</td></tr>
+    <tr><td>L3 hajmini «har yadroga» deb o‘qish</td><td>Noto‘g‘ri chegara kutish</td><td>L3 — umumiy; CPU-Z da «1 x 18 MBytes»</td></tr>
+    <tr><td>Simulyatorda <code>blok % setlar</code> o‘rniga <code>manzil % setlar</code></td><td>Offset bitlari index’ga aralashadi</td><td>Avval qator o‘lchamiga bo‘ling: <code>blok = manzil // qator</code></td></tr>
+    <tr><td>LRU da hit bo‘lganda tagni oxiriga ko‘chirmaslik</td><td>Aslida FIFO bo‘lib qoladi</td><td><code>remove(tag)</code> + <code>append(tag)</code></td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: qaysi assotsiativlik g‘olib?</h3>
+    <p>Kesh jami <b>L</b> ta qatordan iborat (qator o‘lchami <b>Q</b> bayt). Bitta oqimni 1-way, 2-way, 4-way, … L-way (ikkining darajalari) konfiguratsiyalarda LRU bilan sinang. Har biri uchun <code>N-way: H hit</code> qatorini chiqaring, oxirida <code>Eng yaxshi: N-way</code> (teng bo‘lsa — eng kichik N). Kiritish: L, Q va bitta qatorda o‘nlik manzillar. <span class="xp">+50 XP</span></p>
+    <p><b>Maslahat:</b> 4-topshiriqdagi simulyatorni funksiyaga aylantiring: <code>def sinov(setlar, ways): … return hit</code>, so‘ng <code>ways = 1, 2, 4 …</code> bo‘yicha sikl.</p>
+    <div class="w-py" data-title="Assotsiativlik turniri" data-stdin="4\n16\n0 64 0 64 128 0 64 128" data-rows="16">
+    <script type="text/plain" class="kod">
+L = int(input())
+Q = int(input())
+oqim = list(map(int, input().split()))
+    </script>
+    <script type="application/json" class="testlar">[{"in":"4\n16\n0 64 0 64 128 0 64 128","out":"1-way: 0 hit\n2-way: 2 hit\n4-way: 5 hit\nEng yaxshi: 4-way"},{"in":"4\n16\n0 16 32 48 0 16 32 48","out":"1-way: 4 hit\n2-way: 4 hit\n4-way: 4 hit\nEng yaxshi: 1-way","nom":"hammasi teng"},{"in":"2\n32\n0 64 0 64","out":"1-way: 0 hit\n2-way: 2 hit\nEng yaxshi: 2-way","nom":"2 qator, konflikt"},{"in":"8\n16\n0 128 256 0 128 256 16 144","out":"1-way: 0 hit\n2-way: 0 hit\n4-way: 3 hit\n8-way: 3 hit\nEng yaxshi: 4-way"}]</script>
+    <script type="text/plain" class="yechim">
+L = int(input())
+Q = int(input())
+oqim = list(map(int, input().split()))
+
+def sinov(setlar, ways):
+    kesh = [[] for _ in range(setlar)]
+    hit = 0
+    for a in oqim:
+        blok = a // Q
+        s = blok % setlar
+        tag = blok // setlar
+        if tag in kesh[s]:
+            hit += 1
+            kesh[s].remove(tag)
+        elif len(kesh[s]) == ways:
+            kesh[s].pop(0)
+        kesh[s].append(tag)
+    return hit
+
+eng, eng_w = -1, 0
+w = 1
+while w <= L:
+    h = sinov(L // w, w)
+    print(f"{w}-way: {h} hit")
+    if h > eng:
+        eng, eng_w = h, w
+    w *= 2
+print(f"Eng yaxshi: {eng_w}-way")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Kechikish testida nega tasodifiy zanjir (pointer chasing) ishlatiladi?","o":["Prefetcher keyingi manzilni bashorat qila olmasligi uchun","Test tezroq tugashi uchun","RAM’ni tejash uchun","Kesh o‘chirilgani uchun"],"a":0,"e":"Har keyingi manzil oldingi qiymatdan ma’lum bo‘ladi — sof kechikish o‘lchanadi."},
+   {"q":"Zinapoya grafigida 1M → 2M orasida kechikish 3,5 ns dan 11 ns ga sakradi. Bu nimani bildiradi?","o":["L2 hajmi ≈ 1–2 MB, undan keyin L3 ishlaydi","L1 hajmi 2 MB","RAM 2 MB","Xato o‘lchov"],"a":0,"e":"Ishchi to‘plam L2 dan oshdi."},
+   {"q":"AIDA64 da L1 Write ko‘pincha L1 Read dan qariyb 2 marta past. Asosiy sabab?","o":["Yadro bir taktda ko‘proq o‘qish, kamroq yozish amalini bajara oladi","L1 yozishni qo‘llamaydi","Write RAM’ga boradi","Test xatosi"],"a":0,"e":"Ko‘p mikroarxitekturalarda takt boshiga 2–3 ta o‘qish va 1–2 ta yozish porti bor."},
+   {"q":"2-way, 4 setli keshda 0x00 va 0x40 (qator 16 B) bir xil setga tushadimi?","o":["Ha, ikkalasi set 0 da","Yo‘q","Faqat yozishda","Faqat 0x40 keshga tushadi"],"a":0,"e":"Bloklar 0 va 4; 0 % 4 = 4 % 4 = 0."},
+   {"q":"Benchmark natijalarini hisobotda qanday berish to‘g‘ri?","o":["3 o‘lchovning o‘rtachasi, sharoit (quvvat rejimi, fon dasturlar) ko‘rsatilgan holda","Eng yaxshi natija","Birinchi natija","Faqat RAM natijasi"],"a":0,"e":"Takrorlanuvchanlik va sharoit — ilmiy o‘lchovning asosi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Hisobot" data-sub="Topshirish">
+  <h2>Hisobot shakli</h2>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, amaliy mashg‘ulot raqami va mavzusi, F.I.Sh., guruh, kompyuter (protsessor modeli, RAM turi va kanallari)</li>
+    <li data-pts="1">Task Manager va CPU-Z (Caches) ekran rasmlari; L1/L2/L3 parametrlari jadvali</li>
+    <li data-pts="2">AIDA64 Cache &amp; Memory Benchmark: 3 ta o‘lchov ekran rasmi va o‘rtacha qiymatlar jadvali</li>
+    <li data-pts="2">Brauzer «Kesh zinapoyasi» natijasi va topilgan chegaralarning CPU-Z bilan taqqoslanishi</li>
+    <li data-pts="2">Mustaqil topshiriqlar 1–7: kod va Tekshirish natijasi (barcha testlar yashil)</li>
+    <li data-pts="1">Boss level yechimi</li>
+    <li data-pts="1">Xulosa: kesh darajalari unumdorlikka qanday ta’sir qiladi (AMAT hisobi bilan)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>AIDA64 Cache &amp; Memory Benchmark qanday ko‘rsatkichlarni o‘lchaydi?</summary><p>RAM, L1, L2, L3 uchun Read, Write, Copy (o‘tkazuvchanlik) va Latency (kechikish).</p></details>
+    <details class="qa"><summary>O‘z kompyuteringizdagi kesh parametrlarini qanday aniqlaysiz?</summary><p>Task Manager → Performance → CPU; CPU-Z → Caches (hajm, way, qator); PowerShell: Get-CimInstance Win32_Processor.</p></details>
+    <details class="qa"><summary>Kechikish testi nega pointer chasing usulida qilinadi?</summary><p>Har bir manzil oldingi o‘qish natijasidan ma’lum bo‘ladi, shuning uchun prefetcher va parallel bajarish yordam bera olmaydi — sof kechikish o‘lchanadi.</p></details>
+    <details class="qa"><summary>Zinapoya grafigidan kesh hajmini qanday aniqlaysiz?</summary><p>Kechikish keskin sakragan joy — ishchi to‘plam navbatdagi daraja sig‘imidan oshgan nuqta; sakrashdan oldingi hajm — taxminiy sig‘im.</p></details>
+    <details class="qa"><summary>Nega Write ko‘rsatkichi Read dan past bo‘ladi?</summary><p>Yadroda yozish portlari kamroq; write-allocate siyosatida yozishdan oldin qatorni o‘qish kerak; RAM yozishda qo‘shimcha kechikishlar bor.</p></details>
+    <details class="qa"><summary>Kesh simulyatorida LRU qanday amalga oshiriladi?</summary><p>Har to‘plam — ro‘yxat; hit bo‘lsa tag oxiriga ko‘chiriladi, miss bo‘lib to‘plam to‘la bo‘lsa birinchi (eng eski) element o‘chiriladi.</p></details>
+    <details class="qa"><summary>Konflikt missini simulyatorda qanday ko‘rsatish mumkin?</summary><p>Direct-mapped keshda bir xil index’ga tushadigan ikki blokka navbat bilan murojaat qilish (0x00 va 0x40, 4 set × 16 B) — hit 0 bo‘ladi; 2-way da yo‘qoladi.</p></details>
+    <details class="qa"><summary>Benchmark natijalari ishonchli bo‘lishi uchun qanday shartlar kerak?</summary><p>Fon dasturlari yopiq, quvvat rejimi yuqori, noutbuk zaryadda, kamida 3 ta takrorlash va o‘rtacha, harorat va chastota nazorati.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Kompyuter tizimlarining unumdorligini baholash va benchmark texnologiyalari»</b> (4 soat). Variantingizdagi kesh konfiguratsiyasi va manzillar oqimi uchun: (1) manzillarni tag/index/offset ga qo‘lda ajrating; (2) hit/miss jadvalini tuzing va simulyator bilan tekshiring; (3) shu oqimni 1, 2 va 4-way da solishtiring; (4) o‘z kompyuteringiz uchun AIDA64 natijalari bo‘yicha AMAT ni hisoblang.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["8 qator × 16 B; oqim (hex): 00 10 80 00 90 10 80 A0 00 90",
+   "4 qator × 32 B; oqim: 00 20 40 60 80 00 20 40 60 80",
+   "8 qator × 16 B; oqim: 04 08 0C 40 44 80 84 04 40 80",
+   "4 qator × 16 B; oqim: 00 40 80 C0 00 40 80 C0 00 40",
+   "16 qator × 16 B; oqim: 00 100 200 00 100 200 10 110 210 10",
+   "8 qator × 32 B; oqim: 00 20 40 100 120 140 00 20 40 100",
+   "4 qator × 64 B; oqim: 00 08 10 40 48 80 C0 00 40 80",
+   "8 qator × 16 B; oqim: 30 70 B0 F0 30 70 B0 F0 130 30",
+   "4 qator × 16 B; oqim: 00 10 20 30 40 50 00 10 20 30",
+   "16 qator × 16 B; oqim: 00 40 80 C0 100 140 180 1C0 00 40",
+   "8 qator × 64 B; oqim: 000 200 400 000 200 400 040 240 440 040",
+   "2 qator × 16 B; oqim: 00 10 00 20 00 10 30 00 10 20"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Manzillar to‘g‘ri bo‘laklangan (formulalar bilan)</td><td>1</td></tr>
+    <tr><td>Hit/miss jadvali to‘g‘ri va simulyator bilan mos</td><td>1</td></tr>
+    <tr><td>1/2/4-way taqqoslanishi va miss turlari (3C) izohlangan</td><td>1</td></tr>
+    <tr><td>O‘z kompyuteringiz benchmark natijalari va AMAT hisobi</td><td>1</td></tr>
+    <tr><td>Xulosa: qaysi konfiguratsiya nega yaxshi</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Benchmark</b>AIDA64: Read, Write, Copy, Latency — RAM, L1, L2, L3 uchun.</div>
+    <div><b>Birliklar</b>Keshlar GB/s, RAM MB/s — solishtirishdan oldin tenglashtiring.</div>
+    <div><b>Zinapoya</b>Kechikish – hajm grafigidagi sakrashlar kesh chegaralarini ko‘rsatadi.</div>
+    <div><b>Pointer chasing</b>Tasodifiy zanjir prefetcherni «aldab», sof kechikishni o‘lchaydi.</div>
+    <div><b>Simulyator</b>blok = manzil // qator; set = blok % setlar; LRU — ro‘yxat.</div>
+    <div><b>Assotsiativlik</b>Konflikt misslarini kamaytiradi, sig‘im misslarini emas.</div>
+    <div><b>To‘g‘ri o‘lchash</b>3 marta, toza tizim, zaryad, o‘rtacha qiymat va sharoit hisobotda.</div>
+  </div>
+</section>

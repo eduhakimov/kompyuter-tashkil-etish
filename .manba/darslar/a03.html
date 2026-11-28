@@ -1,0 +1,466 @@
+<!--meta
+{
+  "lead": "Bitta satr kod — <code>for</code> sikli ichida <code>sum += a[i]</code> — protsessor uchun o‘nlab buyruqqa aylanadi va ular aniq bir ketma-ketlikda bajariladi. Bugun siz protsessor «kuzatuvchisi» bo‘lasiz: assembler dasturini qadamma-qadam bajarasiz, har bir buyruqning olish, dekodlash, bajarish, xotira va yozish bosqichlarini ko‘rasiz, bajarilgan buyruqlar sonini, taktlarni va CPI ni hisoblaysiz, buyruqlar orasidagi bog‘liqliklarni topasiz. Oxirida esa Python’da o‘zingizning protsessor emulyatoringizni yozasiz.",
+  "goals": [
+    "buyruqning bajarilish bosqichlarini (IF, ID, EX, MEM, WB) har bir buyruq turi uchun ayta olasiz",
+    "assembler dasturining bajarilish izini (trace) tuzib, statik va dinamik buyruqlar sonini aniqlay olasiz",
+    "buyruqlar sinflari bo‘yicha taktlar va o‘rtacha CPI ni hisoblay olasiz",
+    "ketma-ket buyruqlar orasidagi ma’lumot bog‘liqligini (RAW) aniqlay olasiz",
+    "mashina buyrug‘ining ikkilik formatini dekodlab, assembler ko‘rinishiga keltira olasiz",
+    "oddiy protsessorning buyruq siklini Python’da emulyatsiya qila olasiz"
+  ],
+  "z": "Protsessorni kuzatamiz",
+  "pyto": "Simulyatorda «Qadam» tugmasini bosishdan oldin <b>keyingi qatorni ovoz chiqarib ayting</b>: «lw — xotiradan o‘qiydi, MEM bosqichi ishlaydi, r4 o‘zgaradi». Bu odat keyin konveyer (4-ma’ruza) va xatolarni topishda juda asqotadi."
+}
+-->
+<div class="hook"><b class="q">5 ta sonni qo‘shish uchun protsessor nechta buyruq bajaradi?</b><p>«5 ta qo‘shish» deb javob berasizmi? Aslida — 25 ta buyruq va 48 takt (bugungi simulyatorda o‘zingiz tekshirasiz). Har bir son avval xotiradan o‘qilishi, indeks oshirilishi, sikl sharti tekshirilishi kerak. Video montaj dasturi har bir kadr uchun shunday sikllarni millionlab marta aylantiradi. Qaysi buyruqlar ko‘p vaqt olishini bilgan dasturchi dasturini bir necha baravar tezlashtira oladi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Assembler tili","d":"Mashina buyruqlarining odam o‘qiy oladigan ko‘rinishi: <code>add r3, r3, r4</code>. Har bir satr odatda bitta mashina buyrug‘iga mos."},
+   {"t":"Bajarilish izi (trace)","d":"Dastur ishlaganda haqiqatda bajarilgan buyruqlar ketma-ketligi va har biridan keyingi holat (PC, registrlar)."},
+   {"t":"Statik buyruqlar soni","d":"Dastur matnidagi buyruqlar soni (sikllar hisobga olinmaydi)."},
+   {"t":"Dinamik buyruqlar soni (IC)","d":"Dastur ishlaganda haqiqatda bajarilgan buyruqlar soni. Siklda tana har iteratsiyada qayta sanaladi."},
+   {"t":"Buyruq sinfi","d":"Buyruqlarning bajarilish xususiyatiga ko‘ra guruhi: ALU, ko‘paytirish, LOAD, STORE, o‘tish (branch)."},
+   {"t":"O‘rtacha CPI","d":"Jami taktlar / dinamik buyruqlar soni. Sinflar bo‘yicha: CPI = Σ (ulush × sinf CPI)."},
+   {"t":"RAW bog‘liqlik","d":"Read After Write — buyruq oldingi buyruq yozgan registrni o‘qiydi: <code>lw r4, …</code> → <code>add r3, r3, r4</code>. Konveyerda kutish keltirib chiqaradi."},
+   {"t":"Disassembler","d":"Mashina kodini assembler ko‘rinishiga qaytaruvchi dastur (x64dbg, objdump, Visual Studio’dagi Disassembly oynasi)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>3-ma’ruzada buyruq sikli bosqichlarini ko‘rdik. RISC protsessorlarda ular odatda besh bosqichga ajratiladi va har bir buyruq turi bosqichlardan turlicha foydalanadi:</p>
+  <div class="table-wrap"><div class="cap">3.1-jadval. Buyruq turlari va bosqichlar</div>
+  <table><thead><tr><th>Buyruq</th><th>IF (olish)</th><th>ID (dekodlash, registrlarni o‘qish)</th><th>EX (bajarish)</th><th>MEM (xotira)</th><th>WB (yozish)</th></tr></thead><tbody>
+    <tr><td><code>add r3, r1, r2</code></td><td>✓</td><td>r1, r2 o‘qiladi</td><td>r1 + r2</td><td>—</td><td>r3 ← natija</td></tr>
+    <tr><td><code>lw r4, 8(r1)</code></td><td>✓</td><td>r1 o‘qiladi</td><td>adres = 8 + r1</td><td>M[adres] o‘qiladi</td><td>r4 ← qiymat</td></tr>
+    <tr><td><code>sw r4, 8(r1)</code></td><td>✓</td><td>r4, r1 o‘qiladi</td><td>adres = 8 + r1</td><td>M[adres] ← r4</td><td>—</td></tr>
+    <tr><td><code>bne r1, r2, loop</code></td><td>✓</td><td>r1, r2 o‘qiladi</td><td>solishtirish, yangi PC</td><td>—</td><td>—</td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">asosiy formulalar</span>Taktlar = Σ (sinfdagi buyruqlar soni × sinf CPI)
+CPI     = Taktlar / IC                IPC = 1 / CPI
+Vaqt    = Taktlar / f</pre>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>sw</code> buyrug‘i WB bosqichida registrga yozadi.","a":false,"e":"sw xotiraga yozadi (MEM bosqichi), registrga hech narsa yozilmaydi."},
+   {"s":"Siklli dasturda dinamik buyruqlar soni statik sondan katta bo‘ladi.","a":true,"e":"Sikl tanasi har iteratsiyada qayta bajariladi."},
+   {"s":"<code>lw r4, 0(r1)</code> dan keyin <code>add r3, r3, r4</code> — RAW bog‘liqlik.","a":true,"e":"add lw yozgan r4 ni o‘qiydi."},
+   {"s":"Agar barcha buyruqlar 1 taktda bajarilsa, CPI = 1.","a":true,"e":"Taktlar = IC × 1."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Buyruqlar ketma-ketligi" data-sub="3-amaliy">
+  <h2>Protsessor buyruqlarining bajarilish ketma-ketligini tahlil qilish</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Assembler dasturlarining bajarilish ketma-ketligini bosqichlar darajasida kuzatish, bajarilish izini tuzish, buyruqlar statistikasi, taktlar va CPI ni hisoblash, bog‘liqliklarni aniqlash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Brauzer: ushbu sahifadagi «KTE-R» simulyatori va Python topshiriqlari; <b>Compiler Explorer</b> (godbolt.org) — C kodning assemblerga aylanishini ko‘rish uchun; ixtiyoriy: Visual Studio (Debug → Windows → Disassembly) yoki x64dbg.</p></div>
+  </div>
+
+  <h3>Namunaviy topshiriq: C koddan assemblergacha</h3>
+  <ol class="steps">
+    <li><div class="st-title">Compiler Explorer’ni oching</div><p>godbolt.org saytida til — C, kompilyator — «x86-64 gcc» ni tanlang. Chap oynaga yozing:<br><code>int sum(int *a, int n){ int s = 0; for (int i = 0; i &lt; n; i++) s += a[i]; return s; }</code></p></li>
+    <li><div class="st-title">Optimallashtirishsiz va optimallashtirish bilan</div><p>Kompilyator parametrlariga avval <code>-O0</code>, keyin <code>-O2</code> yozing. Buyruqlar soni qanday o‘zgardi? <code>-O0</code> da o‘zgaruvchilar har safar stekdan o‘qiladi (ko‘p <code>mov</code>), <code>-O2</code> da hammasi registrlarda.</p></li>
+    <li><div class="st-title">Satrlarni moslashtiring</div><p>C satri ustiga sichqonchani olib borsangiz, unga mos assembler buyruqlari bir xil rangda yoritiladi. Sikl tanasini (o‘qish, qo‘shish, indeksni oshirish, solishtirish, o‘tish) toping.</p></li>
+    <li><div class="st-title">KTE-R simulyatorida takrorlang</div><p>Pastdagi simulyatorda «Massiv yig‘indisi» dasturini tanlang — bu o‘sha siklning soddalashtirilgan RISC varianti. «Qadam» bilan bajarib, bosqichlarni kuzating.</p></li>
+    <li><div class="st-title">Iz va statistika</div><p>Iz jadvalidan dinamik buyruqlar sonini, sinflar bo‘yicha taqsimotni, taktlar va CPI ni yozib oling. RAW bog‘liqliklar sonini hisoblang.</p></li>
+    <li><div class="st-title">Tajriba</div><p>Massivga yana 5 ta son qo‘shing (<code>.data</code> satri va <code>li r2, 10</code>). IC va taktlar qanday o‘sdi? Chiziqli bog‘liqlikni tushuntiring.</p></li>
+  </ol>
+
+  <h3>Simulyator: «KTE-R» RISC protsessori</h3>
+  <p>8 ta registr (<code>r0</code> doim 0), 16 so‘zli ma’lumotlar xotirasi. Buyruqlar: <code>li, mov, add, sub, mul, addi, lw, sw, beq, bne, blt, j, out, halt</code>. Taktlar: ALU — 1, <code>mul</code> — 3, <code>lw</code> — 4, <code>sw</code> — 3, o‘tish bajarilsa — 3 (bajarilmasa — 1), <code>j</code> — 2, <code>out/halt</code> — 1. Kodni o‘zgartirishingiz mumkin — «Yig‘ish» tugmasi uni qayta yuklaydi.</p>
+
+  <div class="card" id="a03-rv">
+    <style>
+      #a03-rv .r-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+      #a03-rv select{padding:7px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 .95rem var(--f-body)}
+      #a03-rv .r-g{display:grid;grid-template-columns:minmax(240px,1fr) 1.3fr;gap:14px}
+      @media (max-width:800px){#a03-rv .r-g{grid-template-columns:1fr}}
+      #a03-rv textarea{width:100%;min-height:290px;resize:vertical;background:var(--code-bg);color:#CFFFE3;border:1px solid var(--code-line);border-radius:10px;padding:10px;font:13.5px/1.5 var(--f-mono);box-sizing:border-box}
+      #a03-rv .r-regs,#a03-rv .r-mem{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:8px}
+      #a03-rv .r-c{border:1px solid var(--line);border-radius:7px;padding:3px 4px;text-align:center;background:var(--surface);font-family:var(--f-mono)}
+      #a03-rv .r-c span{display:block;font-size:.7rem;color:var(--muted)}
+      #a03-rv .r-c b{font-size:.95rem}
+      #a03-rv .r-c.ch{border-color:var(--accent-2);background:rgba(251,146,60,.18)}
+      #a03-rv .r-c.rd{background:rgba(96,165,250,.18)}
+      #a03-rv .r-st{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:6px 0}
+      @media (max-width:560px){#a03-rv .r-st{grid-template-columns:1fr}}
+      #a03-rv .r-st div{border:1px solid var(--line);border-radius:8px;padding:5px 6px;background:var(--surface-2);font-size:.8rem;min-height:54px}
+      #a03-rv .r-st div b{display:block;font:700 .78rem var(--f-mono);color:var(--accent)}
+      #a03-rv .r-msg{font-size:.92rem;color:var(--text-2);min-height:22px}
+      #a03-rv .r-stat{padding:8px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-family:var(--f-mono);font-size:.85rem;margin-top:6px}
+      #a03-rv .r-tr{max-height:220px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}
+      #a03-rv .r-tr table{width:100%;border-collapse:collapse;font:12.5px var(--f-mono)}
+      #a03-rv .r-tr th,#a03-rv .r-tr td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+      #a03-rv .r-tr th{position:sticky;top:0;background:var(--bg-2)}
+      #a03-rv .raw{color:#FB923C;font-weight:700}
+    </style>
+    <h4 style="margin-top:0">:ik-kompyuter: KTE-R: bajarilish ketma-ketligi analizatori</h4>
+    <div class="r-top">
+      <select class="r-pr" aria-label="Dastur"></select>
+      <button class="btn sm r-as" type="button">:ik-sozlama: Yig‘ish</button>
+      <button class="btn sm r-st1" type="button">:ik-qadam: Qadam</button>
+      <button class="btn sm primary r-run" type="button">:ik-ijro: Oxirigacha</button>
+    </div>
+    <div class="r-g">
+      <div><textarea class="r-src" spellcheck="false" aria-label="Assembler kodi"></textarea></div>
+      <div>
+        <div style="font-size:.85rem;color:var(--muted)">Registrlar</div><div class="r-regs"></div>
+        <div style="font-size:.85rem;color:var(--muted)">Xotira M[0..15]</div><div class="r-mem"></div>
+        <div class="r-st"><div><b>IF</b><span class="s-if">—</span></div><div><b>ID</b><span class="s-id">—</span></div><div><b>EX</b><span class="s-ex">—</span></div><div><b>MEM</b><span class="s-mem">—</span></div><div><b>WB</b><span class="s-wb">—</span></div></div>
+        <div class="r-msg" aria-live="polite"></div>
+        <div class="r-stat"></div>
+      </div>
+    </div>
+    <div class="r-tr"><table><thead><tr><th>#</th><th>PC</th><th>Buyruq</th><th>Natija</th><th>Takt</th><th>Bog‘liqlik</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a03-rv'); if(!w) return;
+    var PR=[
+      {n:"1. Massiv yig‘indisi",c:".data 5 12 7 3 9\n      li   r1, 0        ; i = 0 (indeks)\n      li   r2, 5        ; n = 5\n      li   r3, 0        ; s = 0\nloop: lw   r4, 0(r1)    ; r4 = a[i]\n      add  r3, r3, r4   ; s = s + a[i]\n      addi r1, r1, 1    ; i = i + 1\n      bne  r1, r2, loop ; i != n bo‘lsa — takror\n      out  r3\n      halt"},
+      {n:"2. Massiv maksimumi",c:".data 5 12 7 3 9\n      li   r1, 0\n      li   r2, 5\n      lw   r3, 0(r1)    ; max = a[0]\nloop: addi r1, r1, 1\n      beq  r1, r2, done\n      lw   r4, 0(r1)\n      blt  r4, r3, loop ; a[i] < max — o‘tkazib yuborish\n      mov  r3, r4       ; yangi maksimum\n      j    loop\ndone: out  r3\n      halt"},
+      {n:"3. Faktorial 5!",c:"      li   r1, 5\n      li   r2, 1\nloop: mul  r2, r2, r1\n      addi r1, r1, -1\n      bne  r1, r0, loop ; r0 doim 0\n      out  r2\n      halt"},
+      {n:"4. Kvadratlarni xotiraga yozish",c:"      li   r1, 0\n      li   r2, 4\nloop: mul  r3, r1, r1\n      sw   r3, 8(r1)    ; M[8 + i] = i*i\n      addi r1, r1, 1\n      bne  r1, r2, loop\n      halt"}
+    ];
+    var CL={li:'ALU',mov:'ALU',add:'ALU',sub:'ALU',addi:'ALU',mul:'MUL',lw:'LOAD',sw:'STORE',beq:'BRANCH',bne:'BRANCH',blt:'BRANCH',j:'BRANCH',out:'IO',halt:'IO'};
+    var CY={ALU:1,MUL:3,LOAD:4,STORE:3,IO:1};
+    var sel=w.querySelector('.r-pr'), src=w.querySelector('.r-src'), msg=w.querySelector('.r-msg'), tb=w.querySelector('tbody');
+    PR.forEach(function(p,i){var o=document.createElement('option');o.value=i;o.textContent=p.n;sel.appendChild(o);});
+    var S;
+    function reg(t){var m=/^r([0-7])$/i.exec((t||'').trim()); if(!m) throw 'registr kutilgan: «'+(t||'')+'»'; return +m[1];}
+    function num(t){var v=parseInt(t,10); if(isNaN(v)) throw 'son kutilgan: «'+(t||'')+'»'; return v;}
+    function mop(t){var m=/^(-?\d+)\((r[0-7])\)$/i.exec((t||'').replace(/\s+/g,'')); if(!m) throw 'xotira operandi kutilgan: «'+(t||'')+'» (masalan, 0(r1))'; return [+m[1],reg(m[2])];}
+    function asm(){
+      var prog=[],lab={},mem=[],e=null,i;
+      for(i=0;i<16;i++) mem.push(0);
+      src.value.split('\n').forEach(function(raw,ln){
+        var s=raw.replace(/[;#].*$/,'').trim(); if(!s) return;
+        if(/^\.data\b/i.test(s)){ s.slice(5).trim().split(/[\s,]+/).forEach(function(v,k){ if(v!==''&&k<16) mem[k]=parseInt(v,10)||0; }); return; }
+        var m=s.match(/^([A-Za-z_]\w*):\s*(.*)$/); if(m){ lab[m[1].toLowerCase()]=prog.length; s=m[2].trim(); if(!s) return; }
+        var op=s.split(/\s+/)[0].toLowerCase(), rest=s.slice(op.length).trim();
+        if(!(op in CL) && !e) e=(ln+1)+'-qator: noma’lum buyruq «'+op+'»';
+        prog.push({op:op,a:rest?rest.split(/\s*,\s*/):[],ln:ln+1,t:s.replace(/\s+/g,' ')});
+      });
+      S={prog:prog,lab:lab,mem:mem,r:[0,0,0,0,0,0,0,0],pc:0,n:0,cyc:0,cls:{},raw:0,out:[],halt:!!e,lastW:null,chR:-1,chM:-1,rdM:-1,rows:[]};
+      tb.innerHTML=''; ['if','id','ex','mem','wb'].forEach(function(k){w.querySelector('.s-'+k).textContent='—';});
+      msg.textContent=e?('Xato: '+e):'Dastur yig‘ildi: '+prog.length+' ta buyruq (statik). «Qadam» tugmasini bosing.';
+      draw();
+    }
+    function target(t){var k=(t||'').trim().toLowerCase(); if(!(k in S.lab)) throw 'belgi topilmadi: «'+t+'»'; return S.lab[k];}
+    function step(){
+      if(S.halt) return false;
+      var p=S.prog[S.pc]; if(!p){S.halt=true;msg.textContent='PC dastur tashqarisiga chiqdi — halt yo‘q. To‘xtatildi.';draw();return false;}
+      var R=S.r,a=p.a,cls=CL[p.op],cyc=CY[cls]||1,npc=S.pc+1,reads=[],wr=null,st={IF:'PC='+S.pc+' → IR ← '+p.t,ID:'',EX:'—',MEM:'—',WB:'—'},res='';
+      S.chR=-1;S.chM=-1;S.rdM=-1;
+      try{
+        var d,s1,s2,v,x,y,ad,mo,c;
+        switch(p.op){
+          case 'li': d=reg(a[0]); v=num(a[1]); st.ID='rd=r'+d+', imm='+v; st.EX='qiymat '+v; wr=[d,v]; break;
+          case 'mov': d=reg(a[0]); s1=reg(a[1]); reads=[s1]; st.ID='o‘qish: r'+s1+'='+R[s1]; st.EX='o‘tkazish'; wr=[d,R[s1]]; break;
+          case 'add': case 'sub': case 'mul': d=reg(a[0]); s1=reg(a[1]); s2=reg(a[2]); reads=[s1,s2]; x=R[s1]; y=R[s2];
+            v=p.op==='add'?x+y:p.op==='sub'?x-y:x*y; st.ID='o‘qish: r'+s1+'='+x+', r'+s2+'='+y; st.EX='ALU: '+x+(p.op==='add'?' + ':p.op==='sub'?' − ':' × ')+y+' = '+v; wr=[d,v]; break;
+          case 'addi': d=reg(a[0]); s1=reg(a[1]); v=num(a[2]); reads=[s1]; st.ID='o‘qish: r'+s1+'='+R[s1]+', imm='+v; st.EX='ALU: '+R[s1]+' + ('+v+') = '+(R[s1]+v); wr=[d,R[s1]+v]; break;
+          case 'lw': d=reg(a[0]); mo=mop(a[1]); reads=[mo[1]]; ad=mo[0]+R[mo[1]]; if(ad<0||ad>15) throw 'adres '+ad+' xotira chegarasidan tashqarida';
+            st.ID='o‘qish: r'+mo[1]+'='+R[mo[1]]; st.EX='adres = '+mo[0]+' + '+R[mo[1]]+' = '+ad; st.MEM='M['+ad+'] = '+S.mem[ad]+' o‘qildi'; S.rdM=ad; wr=[d,S.mem[ad]]; break;
+          case 'sw': s1=reg(a[0]); mo=mop(a[1]); reads=[s1,mo[1]]; ad=mo[0]+R[mo[1]]; if(ad<0||ad>15) throw 'adres '+ad+' xotira chegarasidan tashqarida';
+            st.ID='o‘qish: r'+s1+'='+R[s1]+', r'+mo[1]+'='+R[mo[1]]; st.EX='adres = '+mo[0]+' + '+R[mo[1]]+' = '+ad; st.MEM='M['+ad+'] ← '+R[s1]; S.mem[ad]=R[s1]; S.chM=ad; res='M['+ad+']='+R[s1]; break;
+          case 'beq': case 'bne': case 'blt': s1=reg(a[0]); s2=reg(a[1]); reads=[s1,s2]; x=R[s1]; y=R[s2]; var tg=target(a[2]);
+            c=p.op==='beq'?x===y:p.op==='bne'?x!==y:x<y; st.ID='o‘qish: r'+s1+'='+x+', r'+s2+'='+y;
+            if(c){npc=tg;cyc=3;st.EX='shart rost → PC ← '+tg;res='o‘tish bajarildi';} else {cyc=1;st.EX='shart yolg‘on → davom';res='o‘tish yo‘q';} break;
+          case 'j': npc=target(a[0]); cyc=2; st.ID='belgi: '+a[0]; st.EX='PC ← '+npc; res='o‘tish'; break;
+          case 'out': s1=reg(a[0]); reads=[s1]; st.ID='o‘qish: r'+s1+'='+R[s1]; st.EX='chiqish ← '+R[s1]; S.out.push(R[s1]); res='chiqish: '+R[s1]; break;
+          case 'halt': S.halt=true; st.ID='halt'; st.EX='protsessor to‘xtadi'; res='halt'; break;
+          default: throw 'noma’lum buyruq';
+        }
+      }catch(err){S.halt=true;msg.textContent='Xato ('+p.ln+'-qator): '+err;draw();return false;}
+      if(!st.ID) st.ID='—';
+      if(wr){ if(wr[0]!==0){R[wr[0]]=wr[1];S.chR=wr[0];st.WB='r'+wr[0]+' ← '+wr[1];res='r'+wr[0]+'='+wr[1];} else {st.WB='r0 ga yozilmaydi (doim 0)';res='r0=0';} }
+      var raw=(S.lastW!==null&&S.lastW!==0&&reads.indexOf(S.lastW)>=0)?('RAW r'+S.lastW):'';
+      if(raw) S.raw++;
+      S.lastW=wr?wr[0]:null;
+      S.n++; S.cyc+=cyc; S.cls[cls]=(S.cls[cls]||0)+1;
+      if(S.rows.length<400) S.rows.push([S.n,S.pc,p.t,res,cyc,raw]);
+      ['IF','ID','EX','MEM','WB'].forEach(function(k){w.querySelector('.s-'+k.toLowerCase()).textContent=st[k];});
+      S.pc=npc;
+      if(S.n>=3000&&!S.halt){S.halt=true;msg.textContent='3000 buyruqdan oshdi — cheksiz sikl bo‘lishi mumkin.';}
+      else if(S.halt) msg.textContent='Dastur tugadi. Chiqish: '+(S.out.join(', ')||'—');
+      else msg.textContent='Bajarildi: '+p.t;
+      return !S.halt;
+    }
+    function draw(){
+      w.querySelector('.r-regs').innerHTML=S.r.map(function(v,i){return '<div class="r-c'+(i===S.chR?' ch':'')+'"><span>r'+i+'</span><b>'+v+'</b></div>';}).join('');
+      w.querySelector('.r-mem').innerHTML=S.mem.map(function(v,i){return '<div class="r-c'+(i===S.chM?' ch':'')+(i===S.rdM?' rd':'')+'"><span>'+i+'</span><b>'+v+'</b></div>';}).join('');
+      tb.innerHTML=S.rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td class="raw">'+r[5]+'</td></tr>';}).join('');
+      var tr=w.querySelector('.r-tr'); tr.scrollTop=tr.scrollHeight;
+      var k=Object.keys(S.cls).map(function(c){return c+': '+S.cls[c];}).join(', ');
+      w.querySelector('.r-stat').innerHTML='Statik: '+S.prog.length+' · Dinamik (IC): <b>'+S.n+'</b> · Taktlar: <b>'+S.cyc+'</b> · CPI: <b>'+(S.n?(S.cyc/S.n).toFixed(2):'—')+'</b> · RAW: '+S.raw+'<br>'+(k||'sinflar: —')+'<br>Chiqish: '+(S.out.join(', ')||'—');
+    }
+    function load(){src.value=PR[+sel.value].c;asm();}
+    sel.addEventListener('change',load);
+    w.querySelector('.r-as').addEventListener('click',asm);
+    w.querySelector('.r-st1').addEventListener('click',function(){step();draw();});
+    w.querySelector('.r-run').addEventListener('click',function(){var g=0;while(step()&&g<5000){g++;}draw();});
+    load();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin simulyatorda tekshiring</h3>
+  <div class="w-trials" data-title="Bajarilish ketma-ketligi"><script type="application/json">
+  [{"t":"Massiv yig‘indisi: IC","task":"<p>1-dastur: 3 ta <code>li</code>, sikl tanasi 4 buyruq, 5 iteratsiya, keyin <code>out</code> va <code>halt</code>.</p>","predict":{"q":"Dinamik buyruqlar soni (IC) qancha?","o":["25","9","20","30"],"a":0},"result":"IC = 25","why":"3 + 5 × 4 + 2 = 25. Statik buyruqlar esa atigi 9 ta.","more":"«Oxirigacha» tugmasini bosib, statistikadan tekshiring."},
+   {"t":"Massiv yig‘indisi: taktlar","task":"<p>Taktlar: li — 1, lw — 4, add va addi — 1, bne bajarilsa 3, bajarilmasa 1, out va halt — 1.</p>","predict":{"q":"Jami taktlar va CPI?","o":["48 takt, CPI = 1,92","25 takt, CPI = 1","60 takt, CPI = 2,4","43 takt, CPI = 1,72"],"a":0},"result":"48 takt, CPI = 1,92","why":"3 + 5 × (4 + 1 + 1) + 4 × 3 + 1 + 2 = 48. Eng katta ulush — lw (20 takt): xotiraga murojaat eng qimmat amal.","more":"Shuning uchun keshlar (6–7-ma’ruzalar) unumdorlik uchun muhim."},
+   {"t":"RAW bog‘liqliklar","task":"<p>1-dasturning sikl tanasi: <code>lw r4</code> → <code>add r3, r3, r4</code> → <code>addi r1, r1, 1</code> → <code>bne r1, r2</code>.</p>","predict":{"q":"Bitta iteratsiyada nechta qo‘shni RAW juftlik bor?","o":["2","1","3","0"],"a":0},"result":"2 ta (lw→add r4, addi→bne r1)","why":"5 iteratsiyada jami 10 ta. Oddiy konveyerda har biri kutish (stall) keltirib chiqarishi mumkin — 4-ma’ruza.","more":"Kompilyatorlar buyruqlarni qayta tartiblab, bog‘liq juftliklarni bir-biridan uzoqlashtiradi."},
+   {"t":"Faktorial","task":"<p>3-dastur: r1 = 5 dan 1 gacha kamayadi, har safar <code>mul</code>.</p>","predict":{"q":"Chiqish qiymati?","o":["120","24","720","5"],"a":0},"result":"120","why":"5 × 4 × 3 × 2 × 1 = 120. mul 5 marta bajariladi (har biri 3 takt)."}]
+  </script></div>
+
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="2">Compiler Explorer: -O0 va -O2 dagi assembler kodi ekran rasmi, sikl tanasi buyruqlari belgilangan</li>
+    <li data-pts="2">KTE-R da 4 ta dasturning har biri uchun: chiqish, statik va dinamik IC, taktlar, CPI, RAW soni (jadval)</li>
+    <li data-pts="2">1-dastur uchun birinchi 2 iteratsiyaning to‘liq iz jadvali (PC, buyruq, IF/ID/EX/MEM/WB, registrlar)</li>
+    <li data-pts="1">Massivni 10 elementga kengaytirish tajribasi va IC/taktlar o‘sishi bo‘yicha xulosa</li>
+    <li data-pts="1">Qaysi buyruq sinfi eng ko‘p takt sarflagani va sababi</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">8 ta topshiriq: tartiblash va o‘qishdan boshlab, Python’da o‘z analizatorlaringizni yozishgacha. <code>input()</code> taklif matnisiz.</p>
+
+  <div class="w-order" data-title="1. lw buyrug‘ining bajarilish ketma-ketligi" data-desc="lw r4, 8(r1) buyrug‘i uchun amallarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["IR ← M[PC], PC ← PC + 1 (IF)","Opcode = lw aniqlanadi, r1 o‘qiladi (ID)","Adres = 8 + r1 hisoblanadi (EX)","M[adres] xotiradan o‘qiladi (MEM)","r4 ← o‘qilgan qiymat (WB)"]
+  </script></div>
+
+  <div class="w-quiz" data-title="2. Simulyator natijalari" data-desc="KTE-R da dasturlarni bajarib, javob bering."><script type="application/json">
+  [{"q":"2-dastur (maksimum) chiqishi nechaga teng?","o":["12","9","36","5"],"a":0,"e":".data 5 12 7 3 9 → maksimum 12."},
+   {"q":"4-dasturdan keyin M[11] da qanday qiymat?","o":["9","3","16","0"],"a":0,"e":"i = 3: M[8 + 3] = 3 × 3 = 9."},
+   {"q":"2-dasturda «mov r3, r4» necha marta bajariladi?","o":["1 marta","4 marta","0 marta","5 marta"],"a":0,"e":"Faqat a[1] = 12 da yangi maksimum topiladi; 7, 3, 9 — 12 dan kichik."},
+   {"q":"3-dasturda bne buyrug‘i jami necha marta bajariladi va necha marta o‘tish sodir bo‘ladi?","o":["5 marta, 4 ta o‘tish","5 marta, 5 ta o‘tish","4 marta, 4 ta o‘tish","1 marta"],"a":0,"e":"r1 = 5, 4, 3, 2, 1 → 5 marta; oxirgisida r1 = 0, o‘tish yo‘q."}]
+  </script></div>
+
+  <div class="w-py" data-title="3. Statik va dinamik buyruqlar soni" data-desc="Bir qatorda 4 son: p (sikldan oldingi buyruqlar), b (sikl tanasi), k (iteratsiyalar soni), e (sikldan keyingi buyruqlar). Chiqaring: «Statik: S», «Dinamik: D», «Nisbat: D/S» (2 xona)." data-stdin="3 4 5 2">
+  <script type="text/plain" class="kod">
+p, b, k, e = map(int, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3 4 5 2","out":"Statik: 9\nDinamik: 25\nNisbat: 2.78","nom":"massiv yig‘indisi"},{"in":"2 3 5 2","out":"Statik: 7\nDinamik: 19\nNisbat: 2.71","nom":"faktorial"},{"in":"10 8 1000 4","out":"Statik: 22\nDinamik: 8014\nNisbat: 364.27","nom":"katta sikl"},{"in":"5 0 0 1","out":"Statik: 6\nDinamik: 6\nNisbat: 1.00","nom":"siklsiz"}]</script>
+  <script type="text/plain" class="yechim">
+p, b, k, e = map(int, input().split())
+s = p + b + e
+d = p + k * b + e
+print(f"Statik: {s}")
+print(f"Dinamik: {d}")
+print(f"Nisbat: {d / s:.2f}")
+  </script></div>
+
+  <div class="w-py" data-title="4. Buyruqlar sinflari bo‘yicha CPI" data-desc="Birinchi qatorda chastota f (GHz), ikkinchida sinflar soni n, keyin n qatorda «sinf soni_mln cpi». Chiqaring: «Buyruqlar: N mln», «Taktlar: C mln» (1 xona), «CPI: x.xx», «Vaqt: t ms» (2 xona; mln takt / GHz = ms)." data-stdin="2.0\n4\nALU 130 1\nLOAD 50 4\nBRANCH 50 2.6\nIO 20 1">
+  <script type="text/plain" class="kod">
+f = float(input())
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2.0\n4\nALU 130 1\nLOAD 50 4\nBRANCH 50 2.6\nIO 20 1","out":"Buyruqlar: 250 mln\nTaktlar: 480.0 mln\nCPI: 1.92\nVaqt: 240.00 ms","nom":"massiv yig‘indisi × 10⁷"},{"in":"3.5\n5\nALU 400 1\nMUL 50 3\nLOAD 250 4\nSTORE 100 3\nBRANCH 200 2","out":"Buyruqlar: 1000 mln\nTaktlar: 2250.0 mln\nCPI: 2.25\nVaqt: 642.86 ms","nom":"aralash dastur"},{"in":"4.0\n1\nALU 1000 0.5","out":"Buyruqlar: 1000 mln\nTaktlar: 500.0 mln\nCPI: 0.50\nVaqt: 125.00 ms","nom":"superskalyar (CPI < 1)"},{"in":"1.2\n2\nLOAD 30 5\nALU 70 1","out":"Buyruqlar: 100 mln\nTaktlar: 220.0 mln\nCPI: 2.20\nVaqt: 183.33 ms"}]</script>
+  <script type="text/plain" class="yechim">
+f = float(input())
+n = int(input())
+ic = 0
+takt = 0
+for _ in range(n):
+    sinf, son, cpi = input().split()
+    ic += int(son)
+    takt += int(son) * float(cpi)
+print(f"Buyruqlar: {ic} mln")
+print(f"Taktlar: {takt:.1f} mln")
+print(f"CPI: {takt / ic:.2f}")
+print(f"Vaqt: {takt / f:.2f} ms")
+  </script></div>
+
+  <div class="w-py" data-title="5. Iz bo‘yicha statistika" data-desc="Birinchi qatorda n, keyin n qatorda bajarilgan buyruq mnemonikasi (li, mov, add, sub, addi, mul, lw, sw, beq, bne, blt, j). Sinflar: ALU (li, mov, add, sub, addi), MUL (mul), LOAD (lw), STORE (sw), BRANCH (beq, bne, blt, j). Har bir sinf sonini aynan shu tartibda «ALU: 3» ko‘rinishida chiqaring, oxirida «Jami: n»." data-stdin="6\nli\nlw\nadd\naddi\nbne\nlw">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\nli\nlw\nadd\naddi\nbne\nlw","out":"ALU: 3\nMUL: 0\nLOAD: 2\nSTORE: 0\nBRANCH: 1\nJami: 6"},{"in":"7\nmul\naddi\nbne\nmul\naddi\nbne\nsw","out":"ALU: 2\nMUL: 2\nLOAD: 0\nSTORE: 1\nBRANCH: 2\nJami: 7"},{"in":"4\nj\nbeq\nblt\nmov","out":"ALU: 1\nMUL: 0\nLOAD: 0\nSTORE: 0\nBRANCH: 3\nJami: 4"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+sinf = {"li": "ALU", "mov": "ALU", "add": "ALU", "sub": "ALU", "addi": "ALU",
+        "mul": "MUL", "lw": "LOAD", "sw": "STORE",
+        "beq": "BRANCH", "bne": "BRANCH", "blt": "BRANCH", "j": "BRANCH"}
+soni = {"ALU": 0, "MUL": 0, "LOAD": 0, "STORE": 0, "BRANCH": 0}
+for _ in range(n):
+    soni[sinf[input().strip()]] += 1
+for k in soni:
+    print(f"{k}: {soni[k]}")
+print(f"Jami: {n}")
+  </script></div>
+
+  <div class="w-py" data-title="6. RAW bog‘liqlikni topish" data-desc="Birinchi qatorda n, keyin n qatorda «op yoziladigan o‘qiladigan1 o‘qiladigan2» (yo‘q maydon — «-»), masalan «add r3 r3 r4». Har bir qo‘shni juftlik (i, i+1) uchun, agar (i+1)-buyruq i-buyruq yozgan registrni o‘qisa, «RAW: i-(i+1) (r3)» chiqaring (raqamlash 1 dan). Bog‘liqlik bo‘lmasa — «RAW yo‘q»." data-stdin="4\nlw r4 r1 -\nadd r3 r3 r4\naddi r1 r1 -\nbne - r1 r2">
+  <script type="text/plain" class="kod">
+n = int(input())
+buyruqlar = [input().split() for _ in range(n)]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nlw r4 r1 -\nadd r3 r3 r4\naddi r1 r1 -\nbne - r1 r2","out":"RAW: 1-2 (r4)\nRAW: 3-4 (r1)","nom":"sikl tanasi"},{"in":"3\nli r1 - -\nli r2 - -\nadd r3 r1 r2","out":"RAW: 2-3 (r2)","nom":"faqat qo‘shni"},{"in":"3\nadd r1 r2 r3\nsub r4 r5 r6\nsw - r4 r1","out":"RAW: 2-3 (r4)","nom":"sw o‘qiydi"},{"in":"2\nadd r1 r2 r3\nadd r4 r5 r6","out":"RAW yo‘q","nom":"mustaqil"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+buyruqlar = [input().split() for _ in range(n)]
+topildi = False
+for i in range(n - 1):
+    yoz = buyruqlar[i][1]
+    oqish = buyruqlar[i + 1][2:]
+    if yoz != "-" and yoz in oqish:
+        print(f"RAW: {i + 1}-{i + 2} ({yoz})")
+        topildi = True
+if not topildi:
+    print("RAW yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="7. Mashina buyrug‘ini dekodlash" data-desc="16 bitli buyruq o‘n oltilikda kiritiladi. Format: 15–12 bitlar — opcode (0 add, 1 sub, 2 addi, 3 lw, 4 halt); 11–9 — rd; 8–6 — rs; add/sub uchun 5–3 — rt; addi/lw uchun 5–0 — imm (6 bitli ishorali, qo‘shimcha kodda). Chiqish: «add r1, r2, r3», «addi r2, r2, -1», «lw r4, 8(r1)» yoki «halt»." data-stdin="0x2A45">
+  <script type="text/plain" class="kod">
+x = int(input(), 16)
+op = x >> 12
+# rd, rs, rt, imm ni ajrating; imm >= 32 bo‘lsa, imm - 64
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0x0298","out":"add r1, r2, r3"},{"in":"0x1FC8","out":"sub r7, r7, r1"},{"in":"0x2A45","out":"addi r5, r1, 5"},{"in":"0x24BF","out":"addi r2, r2, -1","nom":"manfiy imm"},{"in":"0x3848","out":"lw r4, 8(r1)"},{"in":"0x363C","out":"lw r3, -4(r0)","nom":"manfiy siljish"},{"in":"0x4000","out":"halt"}]</script>
+  <script type="text/plain" class="yechim">
+x = int(input(), 16)
+op = x >> 12
+rd = (x >> 9) & 7
+rs = (x >> 6) & 7
+rt = (x >> 3) & 7
+imm = x & 0x3F
+if imm >= 32:
+    imm -= 64
+if op == 0:
+    print(f"add r{rd}, r{rs}, r{rt}")
+elif op == 1:
+    print(f"sub r{rd}, r{rs}, r{rt}")
+elif op == 2:
+    print(f"addi r{rd}, r{rs}, {imm}")
+elif op == 3:
+    print(f"lw r{rd}, {imm}(r{rs})")
+else:
+    print("halt")
+  </script></div>
+
+  <div class="w-match" data-title="8. Buyruq va ishlaydigan bosqich"><script type="application/json">
+  [["lw r4, 0(r1)","MEM bosqichida xotiradan o‘qiydi, WB da registrga yozadi"],["sw r4, 0(r1)","MEM bosqichida xotiraga yozadi, WB ishlatilmaydi"],["add r3, r3, r4","EX da ALU, WB da registrga yozadi, MEM ishlatilmaydi"],["bne r1, r2, loop","EX da solishtirib, PC ni o‘zgartiradi"],["halt","Bajarish bosqichida protsessorni to‘xtatadi"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>IC ni dastur matnidagi satrlar soni deb olish</td><td>Vaqt bir necha marta kam baholanadi</td><td>Dinamik IC: sikl tanasi × iteratsiyalar</td></tr>
+    <tr><td>Barcha buyruqlarni 1 taktli deb hisoblash</td><td>LOAD va o‘tishlar narxi yo‘qoladi</td><td>Sinflar bo‘yicha CPI bilan hisoblang</td></tr>
+    <tr><td>Oxirgi iteratsiyadagi o‘tish bajarilmasligini unutish</td><td>Taktlarda xato (+2)</td><td>k iteratsiyada k − 1 ta o‘tish bajariladi</td></tr>
+    <tr><td><code>sw</code> ning birinchi operandini «yoziladigan registr» deb o‘ylash</td><td>RAW tahlili noto‘g‘ri</td><td>sw r4, 0(r1) — r4 va r1 ni <b>o‘qiydi</b>, xotiraga yozadi</td></tr>
+    <tr><td>6 bitli imm ni ishorasiz o‘qish</td><td>0x3F → 63 (aslida −1)</td><td>imm ≥ 32 bo‘lsa, imm − 64</td></tr>
+    <tr><td>-O0 kodini tahlil qilib, «kompilyator yomon» deyish</td><td>Optimallashtirishsiz kod ataylab sodda</td><td>Unumdorlikni -O2 kodida baholang</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: KTE-8 protsessor emulyatori</h3>
+    <p>3-ma’ruzadagi «KTE-8» o‘quv protsessorini Python’da yozing. Bitta qatorda 16 ta bayt (o‘n oltilikda, bo‘sh joy bilan) — xotiraning boshlang‘ich holati kiritiladi. Buyruq: yuqori 4 bit — opcode, quyi 4 bit — adres. 0 HALT, 1 LOAD (ACC ← M[a]), 2 ADD, 3 SUB (8 bitli, natija <code>&amp; 255</code>, Z = natija 0 bo‘lsa 1), 4 STORE, 5 JMP, 6 JZ, 7 OUT. PC 0 dan boshlanadi, olishdan keyin PC = (PC + 1) &amp; 15. Har bir OUT qiymatini alohida qatorda chiqaring, oxirida <code>Buyruqlar: N</code> (HALT ham sanaladi). <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="KTE-8 emulyatori" data-stdin="1D 2E 4F 70 00 00 00 00 00 00 00 00 00 19 11 00" data-rows="20">
+    <script type="text/plain" class="kod">
+mem = [int(x, 16) for x in input().split()]
+pc = 0
+acc = 0
+z = 0
+n = 0
+# buyruq siklini yozing: olish -> dekodlash -> bajarish
+    </script>
+    <script type="application/json" class="testlar">[{"in":"1D 2E 4F 70 00 00 00 00 00 00 00 00 00 19 11 00","out":"42\nBuyruqlar: 5","nom":"25 + 17"},{"in":"1E 70 3F 65 51 70 00 00 00 00 00 00 00 00 03 01","out":"3\n2\n1\n0\nBuyruqlar: 14","nom":"teskari sanoq"},{"in":"1C 2D 4C 1E 3F 4E 68 50 1C 70 00 00 00 06 04 01","out":"24\nBuyruqlar: 34","nom":"6 × 4"},{"in":"1D 2E 4F 70 00 00 00 00 00 00 00 00 00 C8 64 00","out":"44\nBuyruqlar: 5","nom":"200 + 100 (to‘lib ketish)"}]</script>
+    <script type="text/plain" class="yechim">
+mem = [int(x, 16) for x in input().split()]
+pc = 0
+acc = 0
+z = 0
+n = 0
+while True:
+    ir = mem[pc]
+    pc = (pc + 1) & 15
+    op, a = ir >> 4, ir & 15
+    n += 1
+    if op == 0:
+        break
+    elif op == 1:
+        acc = mem[a]
+    elif op == 2 or op == 3:
+        v = acc + mem[a] if op == 2 else acc - mem[a]
+        acc = v & 255
+        z = 1 if acc == 0 else 0
+    elif op == 4:
+        mem[a] = acc
+    elif op == 5:
+        pc = a
+    elif op == 6:
+        if z:
+            pc = a
+    elif op == 7:
+        print(acc)
+print(f"Buyruqlar: {n}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Sikldan oldin 2, tanasi 5, iteratsiyalar 100, keyin 1 buyruq. Dinamik IC?","o":["503","8","500","108"],"a":0,"e":"2 + 100 × 5 + 1 = 503."},
+   {"q":"IC = 200 mln, taktlar = 300 mln. CPI va IPC?","o":["CPI 1,5; IPC ≈ 0,67","CPI 0,67; IPC 1,5","CPI 1,5; IPC 1,5","CPI 300; IPC 200"],"a":0,"e":"CPI = 300/200; IPC = 1/CPI."},
+   {"q":"Qaysi juftlikda RAW bog‘liqlik bor?","o":["addi r1, r1, 1 → bne r1, r2, loop","add r3, r1, r2 → add r4, r5, r6","sw r4, 0(r1) → li r2, 5","li r1, 0 → li r2, 5"],"a":0,"e":"bne addi yozgan r1 ni o‘qiydi."},
+   {"q":"sw buyrug‘i qaysi bosqichni ishlatmaydi?","o":["WB","EX","MEM","IF"],"a":0,"e":"Natija registrga yozilmaydi."},
+   {"q":"6 bitli ishorali imm = 0x3C. Uning qiymati?","o":["−4","60","4","−60"],"a":0,"e":"60 ≥ 32 → 60 − 64 = −4."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Buyruqning bajarilish bosqichlarini sanab, har birida nima bo‘lishini ayting.</summary><p>IF — buyruqni olish va PC ni oshirish; ID — dekodlash, registrlarni o‘qish; EX — ALU amali, adres yoki o‘tish shartini hisoblash; MEM — xotiradan o‘qish/yozish; WB — natijani registrga yozish.</p></details>
+    <details class="qa"><summary>Statik va dinamik buyruqlar soni nima bilan farq qiladi?</summary><p>Statik — dastur matnidagi buyruqlar; dinamik — haqiqatda bajarilganlar (sikllar va o‘tishlar hisobga olinadi). Unumdorlikni dinamik IC belgilaydi.</p></details>
+    <details class="qa"><summary>Bajarilish izi (trace) nima uchun kerak?</summary><p>Dasturning haqiqiy ishlash yo‘lini ko‘rsatadi: qaysi buyruqlar necha marta bajarilgani, registrlar qanday o‘zgargani — xatolarni topish va unumdorlikni tahlil qilish uchun.</p></details>
+    <details class="qa"><summary>O‘rtacha CPI sinflar bo‘yicha qanday hisoblanadi?</summary><p>CPI = Σ (sinf buyruqlari soni × sinf CPI) / jami IC yoki Σ (sinf ulushi × sinf CPI).</p></details>
+    <details class="qa"><summary>RAW bog‘liqlik nima va u nimaga ta’sir qiladi?</summary><p>Buyruq oldingi buyruq natijasini o‘qishi. Ketma-ket bajarishda muammo yo‘q, lekin konveyerda natija tayyor bo‘lguncha kutish yoki uzatish (forwarding) kerak bo‘ladi.</p></details>
+    <details class="qa"><summary>Nima uchun LOAD buyruqlari odatda eng «qimmat»?</summary><p>Xotiraga murojaat protsessor ichidagi amallardan ancha sekin; kesh xotirada bo‘lmasa, RAMdan o‘qish yuzlab takt olishi mumkin.</p></details>
+    <details class="qa"><summary>Kompilyatorning -O0 va -O2 rejimlari natijasi qanday farq qiladi?</summary><p>-O0 da kod sodda va satrma-satr (o‘zgaruvchilar xotirada), -O2 da o‘zgaruvchilar registrlarda, ortiqcha buyruqlar olib tashlanadi, sikllar optimallashtiriladi — IC keskin kamayadi.</p></details>
+    <details class="qa"><summary>Mashina buyrug‘ini qanday dekodlash mumkin?</summary><p>Formatga ko‘ra bit maydonlarini siljitish (&gt;&gt;) va niqob (&amp;) bilan ajratib; ishorali maydonlarni qo‘shimcha koddan o‘nlikka o‘tkazib.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Protsessorda buyruqlarni bajarish siklining bosqichlari»</b> (2 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi masala uchun KTE-R dasturini yozing va simulyatorda sinang (kod va natija ekran rasmi).</li>
+    <li>Dastur uchun statik va dinamik IC, sinflar bo‘yicha taqsimot, taktlar, CPI va RAW sonini jadvalda keltiring.</li>
+    <li>Bitta iteratsiya uchun har bir buyruqning IF, ID, EX, MEM, WB bosqichlarida nima sodir bo‘lishini yozing.</li>
+    <li>Xuddi shu masalani C tilida yozib, Compiler Explorer’da x86-64 (-O2) kodi bilan solishtiring.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Massivdagi (8 ta son) juft sonlar sonini hisoblash (maslahat: 2 ga ayirish sikli yoki juftlikni tekshirish usulini o‘ylab toping).","Massivning minimumini topish.","1 dan n gacha sonlar yig‘indisi (n = 10).","Ikki sonning ko‘paytmasini qo‘shish orqali hisoblash (mul ishlatmasdan).","Massivni boshqa xotira sohasiga nusxalash (M[0..4] → M[8..12]).","Massivdagi berilgan songa teng elementlar sonini sanash.","Fibonachchi sonlarining dastlabki 8 tasini xotiraga yozish.","Massiv elementlarini 2 ga ko‘paytirib, o‘z joyiga yozish.","Ikki massivning (M[0..3] va M[4..7]) skalyar ko‘paytmasi.","Sonning darajasini hisoblash: 3⁴ (mul bilan sikl).","Massivni teskari tartibda boshqa sohaga yozish.","Massivdagi musbat va manfiy sonlar sonini alohida sanash."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dastur simulyatorda to‘g‘ri ishlaydi</td><td>2</td></tr>
+    <tr><td>IC, taktlar, CPI, RAW to‘g‘ri hisoblangan</td><td>1</td></tr>
+    <tr><td>Bosqichlar bo‘yicha tavsif to‘liq</td><td>1</td></tr>
+    <tr><td>x86-64 kodi bilan taqqoslash va xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Bosqichlar</b>IF → ID → EX → MEM → WB; har bir buyruq turi ulardan turlicha foydalanadi.</div>
+    <div><b>Iz</b>Bajarilish izi dasturning haqiqiy yo‘lini va holat o‘zgarishlarini ko‘rsatadi.</div>
+    <div><b>Statik va dinamik</b>Unumdorlikni dinamik IC belgilaydi: p + k × b + e.</div>
+    <div><b>CPI</b>Σ (soni × sinf CPI) / IC; LOAD va o‘tishlar eng qimmat.</div>
+    <div><b>RAW</b>Oldingi natijani o‘qish — konveyerda kutish manbai.</div>
+    <div><b>Dekodlash</b>Bit maydonlari: siljitish va niqob; ishorali maydon — qo‘shimcha kod.</div>
+    <div><b>Kompilyator</b>-O2 IC ni keskin kamaytiradi; tahlilni optimallashtirilgan kodda qiling.</div>
+  </div>
+</section>

@@ -1,0 +1,460 @@
+<!--meta
+{
+  "lead": "Kompyuter do‘konida sotuvchi «i7, 32 giga, RTX» deydi. Bu haqiqatmi? Bugun siz hech qanday vintni burmasdan, faqat Windows’ning o‘z vositalari — <b>msinfo32</b>, <b>dxdiag</b>, <b>Task Manager</b>, <b>Device Manager</b> va <b>PowerShell</b> — yordamida kompyuterning to‘liq «pasporti»ni tuzishni o‘rganasiz. Sahifadagi oynalar real dasturlarning aniq nusxalari: avval shu yerda mashq qilasiz, keyin o‘z kompyuteringizda takrorlaysiz.",
+  "goals": [
+    "msinfo32, dxdiag, Task Manager va Device Manager yordamida protsessor, xotira, disk, video karta va ona plata ma’lumotlarini topa olasiz",
+    "PowerShell’da Get-CimInstance (Win32_Processor, Win32_PhysicalMemory, Win32_DiskDrive, Win32_VideoController, Win32_BaseBoard, Win32_BIOS) buyruqlarini qo‘llay olasiz",
+    "baytlarda berilgan qiymatlarni GB va GiB ga to‘g‘ri o‘tkaza olasiz",
+    "xotira modullari ikki kanal rejimida ishlayotganini aniqlay olasiz",
+    "Python yordamida tizim ma’lumotlarini tahlil qilib, kompyuterning texnik pasportini tuza olasiz"
+  ],
+  "z": "Vint burmasdan diagnostika",
+  "pyto": "Amaliyot qoidasi: <b>bitta ma’lumotni kamida ikki manbadan tekshiring</b>. Masalan, RAM hajmini msinfo32 da ham, PowerShell’da ham ko‘ring. Ular mos kelmasa — sababini toping, bu eng qiziq joy!"
+}
+-->
+<div class="hook"><b class="q">«32 GB» degan noutbukda nega 31,7 GB ko‘rinadi?</b><p>Talaba Dilnoza Uzum Market’dan noutbuk oldi. Tavsifda «32 GB RAM, 1 TB SSD». Windows esa «31,7 GB ishlatish mumkin» va diskda «931 GB» ko‘rsatadi. Sotuvchi aldadimi? Yo‘q! Bugungi amaliyot oxirida siz bu farqlarni ikki daqiqada tushuntira oladigan bo‘lasiz va har qanday kompyuterning haqiqiy konfiguratsiyasini aniqlay olasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Apparat konfiguratsiyasi","d":"Kompyuter tarkibidagi qurilmalar va ularning parametrlari ro‘yxati: protsessor, ona plata, xotira, disklar, video karta, tarmoq adapterlari."},
+   {"t":"msinfo32","d":"Windows’ning «Tizim ma’lumotlari» (System Information) dasturi. Win + R → msinfo32. Hisobotni .txt yoki .nfo faylga eksport qila oladi."},
+   {"t":"dxdiag","d":"DirectX diagnostika vositasi: protsessor, RAM, video karta, displey, ovoz qurilmalari va drayverlar haqida ma’lumot."},
+   {"t":"WMI / CIM","d":"Windows Management Instrumentation — tizim haqidagi ma’lumotlar «bazasi». PowerShell’da Get-CimInstance orqali so‘raladi (Win32_Processor, Win32_DiskDrive…)."},
+   {"t":"Device Manager","d":"Qurilmalar dispetcheri (devmgmt.msc): barcha qurilmalar, ularning drayverlari va muammolari (sariq belgi)."},
+   {"t":"GB va GiB","d":"GB = 10⁹ bayt (ishlab chiqaruvchilar), GiB = 2³⁰ = 1 073 741 824 bayt (Windows aslida shu bilan hisoblaydi, lekin «GB» deb yozadi)."},
+   {"t":"Ikki kanal rejimi (dual channel)","d":"Ikki xotira moduli turli kanallarga o‘rnatilganda o‘tkazish qobiliyati ikki baravar oshadi. Odatda A2 va B2 uyalari tavsiya etiladi."},
+   {"t":"BIOS / UEFI","d":"Ona platadagi boshlang‘ich dastur: qurilmalarni tekshiradi va OT ni yuklaydi. UEFI — zamonaviy, Secure Boot’ni qo‘llaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>1-ma’ruzada kompyuterni funksional bloklarga ajratdik: protsessor, xotira, kiritish-chiqarish va ularni bog‘lovchi shinalar. Konfiguratsiyani aniqlash — shu bloklarning har biri uchun <b>aniq model va parametrlarni</b> topish demakdir.</p>
+  <div class="table-wrap"><div class="cap">1.1-jadval. Qaysi ma’lumotni qayerdan olish mumkin?</div>
+  <table><thead><tr><th>Ma’lumot</th><th>Grafik vosita</th><th>Buyruq</th></tr></thead><tbody>
+    <tr><td>Protsessor, yadrolar, oqimlar</td><td>msinfo32 → System Summary; Task Manager → Performance → CPU</td><td><code>Get-CimInstance Win32_Processor</code></td></tr>
+    <tr><td>RAM: jami hajm, modullar, chastota</td><td>Task Manager → Memory (Speed, Slots used)</td><td><code>Get-CimInstance Win32_PhysicalMemory</code></td></tr>
+    <tr><td>Disklar: model, hajm, turi</td><td>msinfo32 → Components → Storage → Disks; diskmgmt.msc</td><td><code>Get-PhysicalDisk</code>, <code>Win32_DiskDrive</code></td></tr>
+    <tr><td>Video karta, displey</td><td>dxdiag → Display; Device Manager → Display adapters</td><td><code>Get-CimInstance Win32_VideoController</code></td></tr>
+    <tr><td>Ona plata, BIOS</td><td>msinfo32 → BaseBoard, BIOS Version/Date, BIOS Mode</td><td><code>Win32_BaseBoard</code>, <code>Win32_BIOS</code></td></tr>
+    <tr><td>Hammasi bitta matnda</td><td>msinfo32 → File → Export</td><td><code>systeminfo</code>, <code>msinfo32 /report fayl.txt</code>, <code>dxdiag /t fayl.txt</code></td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">wmic haqida</span><p>Eski qo‘llanmalarda <code>wmic cpu get name</code> kabi buyruqlar uchraydi. <b>wmic</b> Windows’ning yangi versiyalarida eskirgan (deprecated) deb e’lon qilingan va ba’zi tizimlarda o‘rnatilmagan bo‘lishi mumkin. Uning o‘rniga PowerShell’dagi <code>Get-CimInstance</code> dan foydalaning.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"msinfo32 ni Win + R oynasiga yozib ochish mumkin.","a":true,"e":"Yoki Pusk menyusida «System Information» deb qidiring."},
+   {"s":"1 TB disk Windows’da 931 GB ko‘rinsa, disk nosoz.","a":false,"e":"10¹² bayt / 2³⁰ ≈ 931,3 GiB — hammasi joyida."},
+   {"s":"Task Manager’ning Memory oynasida band uyalar soni (Slots used) ko‘rsatiladi.","a":true,"e":"Masalan, «Slots used: 2 of 4»."},
+   {"s":"Get-CimInstance faqat administrator huquqi bilan ishlaydi.","a":false,"e":"Konfiguratsiyani o‘qish uchun oddiy foydalanuvchi huquqi yetarli."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Konfiguratsiyani aniqlash" data-sub="1-amaliy">
+  <h2>Kompyuter tizimining apparat konfiguratsiyasini aniqlash</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Windows vositalari yordamida kompyuterning apparat konfiguratsiyasini to‘liq aniqlash, ma’lumotlarni turli manbalardan solishtirish va texnik pasport tuzish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Windows 10/11 o‘rnatilgan kompyuter; msinfo32, dxdiag, Task Manager (Ctrl + Shift + Esc), Device Manager (devmgmt.msc), PowerShell; ushbu sahifadagi simulyatorlar va Python topshiriqlari.</p></div>
+  </div>
+
+  <h3>Namunaviy topshiriq: o‘z kompyuteringizda bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">msinfo32 ni oching</div><p>Win + R → <code>msinfo32</code> → Enter. «System Summary» (Tizim xulosasi) bo‘limida OS nomi, System Model, System Type, Processor, BIOS Version/Date, BIOS Mode, BaseBoard, Installed Physical Memory qatorlarini yozib oling.</p></li>
+    <li><div class="st-title">Komponentlarni ko‘ring</div><p>Components → Display (video karta, ruxsat), Storage → Disks (disk modeli, hajmi), Network → Adapter. Hisobotni saqlang: File → Export → <code>pasport.txt</code>.</p></li>
+    <li><div class="st-title">Task Manager’da tekshiring</div><p>Ctrl + Shift + Esc → Performance. CPU: Base speed, Sockets, Cores, Logical processors, L1/L2/L3 cache. Memory: Speed, Slots used, Form factor. Disk: Type (SSD/HDD). GPU: Dedicated GPU memory.</p></li>
+    <li><div class="st-title">dxdiag ni ishga tushiring</div><p>Win + R → <code>dxdiag</code>. Display yorlig‘ida: Chip Type, Display Memory (VRAM), Current Display Mode. «Save All Information» tugmasi bilan matnli hisobot saqlang.</p></li>
+    <li><div class="st-title">PowerShell bilan aniq raqamlar</div><p>Pastdagi terminal simulyatorida ko‘rsatilgan buyruqlarni o‘z PowerShell’ingizda bajaring. RAM modullari soni, har birining hajmi, chastotasi va qaysi uyada turgani (DeviceLocator)ni yozing.</p></li>
+    <li><div class="st-title">Device Manager</div><p>Win + X → Device Manager. Sariq undov belgili qurilma bormi? Bo‘lsa — drayveri o‘rnatilmagan. Display adapters, Disk drives, Network adapters ro‘yxatini solishtiring.</p></li>
+    <li><div class="st-title">Pasport va xulosa</div><p>Barcha ma’lumotni jadvalga yig‘ing (hisobot shakli pastda). Manbalar o‘rtasidagi farqlarni (GB/GiB, «Installed» va «Total» xotira) izohlang.</p></li>
+  </ol>
+
+  <h3>Simulyator 1: «System Information» oynasi</h3>
+  <p>Bu — msinfo32 oynasining aniq nusxasi (namunaviy kompyuter: i5-12400F, 16 GB DDR4, RTX 3060, NVMe + HDD). Chap tomondagi daraxtdan bo‘limlarni tanlang. Pastdagi «Find what» maydoni haqiqiy dasturdagidek qidiradi.</p>
+
+  <div id="a01-msi" class="card" style="padding:0;overflow:hidden">
+    <style>
+      #a01-msi{font-family:"Segoe UI",var(--f-body);font-size:14px}
+      #a01-msi .a01-tb{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#1F2937;color:#E5E7EB;font-size:13px}
+      #a01-msi .a01-tb b{font-weight:600}
+      #a01-msi .a01-tb .x{margin-left:auto;display:flex;gap:14px;color:#9CA3AF}
+      #a01-msi .a01-menu{padding:4px 10px;background:#F3F4F6;color:#111827;font-size:13px;display:flex;gap:16px;border-bottom:1px solid #D1D5DB}
+      #a01-msi .a01-body{display:grid;grid-template-columns:230px 1fr;background:#FFFFFF;color:#111827;min-height:330px}
+      @media (max-width:700px){#a01-msi .a01-body{grid-template-columns:1fr}}
+      #a01-msi .a01-tree{border-right:1px solid #D1D5DB;padding:6px 0;font-size:13px;overflow:auto;max-height:380px}
+      #a01-msi .a01-tree div{padding:3px 8px;cursor:pointer;white-space:nowrap}
+      #a01-msi .a01-tree div:hover{background:#E5F3FF}
+      #a01-msi .a01-tree div.on{background:#CCE8FF}
+      #a01-msi .a01-tree .l1{padding-left:22px}#a01-msi .a01-tree .l2{padding-left:38px}
+      #a01-msi #a01-msi-t{width:100%;border-collapse:collapse;font-size:13px}
+      #a01-msi .a01-tbl{overflow:auto;max-height:380px}
+      #a01-msi th{position:sticky;top:0;background:#F3F4F6;color:#111827;text-align:left;padding:4px 8px;border-bottom:1px solid #D1D5DB;font-weight:600}
+      #a01-msi td{padding:3px 8px;border-bottom:1px solid #F3F4F6;vertical-align:top;color:#111827;background:#fff}
+      #a01-msi td:first-child{white-space:nowrap;color:#374151}
+      #a01-msi tr.hit td{background:#FEF08A !important}
+      #a01-msi .a01-find{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 10px;background:#F3F4F6;color:#111827;border-top:1px solid #D1D5DB;font-size:13px}
+      #a01-msi .a01-find input{padding:3px 6px;border:1px solid #9CA3AF;border-radius:3px;min-width:180px;color:#111827;background:#fff}
+      #a01-msi .a01-find button{padding:3px 12px;border:1px solid #9CA3AF;border-radius:3px;background:#fff;color:#111827;cursor:pointer}
+      #a01-msi .a01-hint{padding:6px 10px;background:var(--surface-2);color:var(--text-2);font-family:var(--f-body);font-size:.92rem}
+    </style>
+    <div class="a01-tb"><b>System Information</b><span class="x"><span>—</span><span>□</span><span>✕</span></span></div>
+    <div class="a01-menu"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+    <div class="a01-body">
+      <div class="a01-tree" role="tree"></div>
+      <div class="a01-tbl"><table id="a01-msi-t"><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="a01-find"><span>Find what:</span><input class="a01-q" value="Memory" aria-label="Find what"><button type="button" class="a01-go">Find</button><button type="button" class="a01-cl">Close Find</button><span class="a01-res"></span></div>
+    <div class="a01-hint">:ik-info: Maslahat: «Installed Physical Memory» va «Total Physical Memory» qatorlarini toping va farqini izohlang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a01-msi'); if(!w) return;
+    var D={
+      "System Summary":[["OS Name","Microsoft Windows 11 Pro"],["Version","10.0.22631 Build 22631"],["OS Manufacturer","Microsoft Corporation"],["System Name","KTE-LAB-07"],["System Manufacturer","ASUS"],["System Model","System Product Name"],["System Type","x64-based PC"],["System SKU","SKU"],["Processor","12th Gen Intel(R) Core(TM) i5-12400F, 2500 Mhz, 6 Core(s), 12 Logical Processor(s)"],["BIOS Version/Date","American Megatrends Inc. 2212, 14.03.2024"],["SMBIOS Version","3.5"],["BIOS Mode","UEFI"],["BaseBoard Manufacturer","ASUSTeK COMPUTER INC."],["BaseBoard Product","PRIME B660M-A D4"],["Secure Boot State","On"],["Windows Directory","C:\\WINDOWS"],["Boot Device","\\Device\\HarddiskVolume1"],["Installed Physical Memory (RAM)","16.0 GB"],["Total Physical Memory","15.8 GB"],["Available Physical Memory","9.42 GB"],["Total Virtual Memory","18.2 GB"],["Available Virtual Memory","10.9 GB"],["Page File Space","2.38 GB"],["Page File","C:\\pagefile.sys"],["Virtualization-based security","Not enabled"]],
+      "Hardware Resources › IRQs":[["IRQ 0","High precision event timer"],["IRQ 8","High precision event timer"],["IRQ 16","Intel(R) USB 3.2 eXtensible Host Controller"],["IRQ 4294967268","NVIDIA GeForce RTX 3060 (MSI)"],["IRQ 4294967270","Standard NVM Express Controller (MSI)"],["IRQ 4294967271","Realtek PCIe GbE Family Controller (MSI)"]],
+      "Hardware Resources › Memory":[["0xA0000-0xBFFFF","PCI Express Root Complex"],["0xFC000000-0xFCFFFFFF","NVIDIA GeForce RTX 3060"],["0x6000000000-0x61FFFFFFFF","NVIDIA GeForce RTX 3060"],["0x84000000-0x841FFFFF","Standard NVM Express Controller"]],
+      "Components › Display":[["Name","NVIDIA GeForce RTX 3060"],["PNP Device ID","PCI\\VEN_10DE&DEV_2504&SUBSYS_..."],["Adapter Type","NVIDIA GeForce RTX 3060, NVIDIA compatible"],["Adapter RAM","(4,293,918,720) bytes"],["Driver Version","32.0.15.6094"],["Resolution","2560 x 1440 x 144 hertz"],["Bits/Pixel","32"],["Driver","C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nv_dispi.inf_amd64_...\\nvldumdx.dll"]],
+      "Components › Storage › Disks":[["Description","Disk drive"],["Manufacturer","(Standard disk drives)"],["Model","Samsung SSD 980 1TB"],["Media Type","Fixed hard disk media"],["Partitions","3"],["Size","931.51 GB (1,000,202,273,280 bytes)"],["",""],["Description","Disk drive"],["Model","ST1000DM010-2EP102"],["Media Type","Fixed hard disk media"],["Partitions","1"],["Size","931.51 GB (1,000,202,273,280 bytes)"]],
+      "Components › Network › Adapter":[["Name","[00000001] Realtek PCIe GbE Family Controller"],["Adapter Type","Ethernet 802.3"],["Product Type","Realtek PCIe GbE Family Controller"],["Installed","Yes"],["IP Address","192.168.1.37"],["Default IP Gateway","192.168.1.1"],["DHCP Enabled","Yes"],["MAC Address","3C:7C:3F:A1:2B:9E"]],
+      "Components › USB":[["Intel(R) USB 3.20 eXtensible Host Controller - 1.20 (Microsoft)","PCI\\VEN_8086&DEV_7AE0..."],["USB Root Hub (USB 3.0)","USB\\ROOT_HUB30\\..."],["USB Input Device","Logitech keyboard"],["USB Input Device","Mouse"]],
+      "Software Environment › System Drivers":[["stornvme","Running — Standard NVM Express Driver"],["nvlddmkm","Running — NVIDIA Windows Kernel Mode Driver"],["rt640x64","Running — Realtek Ethernet"]]
+    };
+    var keys=Object.keys(D), cur=keys[0];
+    var tree=w.querySelector('.a01-tree'), tb=w.querySelector('tbody'), res=w.querySelector('.a01-res');
+    function lv(k){return (k.match(/›/g)||[]).length;}
+    var nodes=[], seen={};
+    keys.forEach(function(k){
+      var pp=k.split(' › ');
+      for(var j=1;j<pp.length;j++){ var pk=pp.slice(0,j).join(' › '); if(!seen[pk]){ seen[pk]=1; var g=document.createElement('div'); g.className='l'+Math.min(2,j-1); g.style.cursor='default'; g.style.fontWeight='600'; g.textContent='▾ '+pp[j-1]; tree.appendChild(g); } }
+      var d=document.createElement('div'); d.className='l'+Math.min(2,lv(k)); d.textContent=k.split(' › ').pop(); d.title=k;
+      d.addEventListener('click',function(){cur=k;show();});
+      tree.appendChild(d); nodes.push(d);
+    });
+    function show(hits){
+      nodes.forEach(function(n,i){n.className='l'+Math.min(2,lv(keys[i]))+(keys[i]===cur?' on':'');});
+      tb.innerHTML='';
+      D[cur].forEach(function(r,i){var tr=document.createElement('tr'); if(hits&&hits.indexOf(i)>=0) tr.className='hit'; var a=document.createElement('td'); a.textContent=r[0]; var b=document.createElement('td'); b.textContent=r[1]; tr.appendChild(a); tr.appendChild(b); tb.appendChild(tr);});
+    }
+    var last={k:-1,i:-1};
+    w.querySelector('.a01-go').addEventListener('click',function(){
+      var q=w.querySelector('.a01-q').value.trim().toLowerCase(); if(!q) return;
+      var start=keys.indexOf(last.k<0?keys[0]:last.k), found=null;
+      var flat=[]; keys.forEach(function(k){D[k].forEach(function(r,i){flat.push([k,i,(r[0]+' '+r[1]).toLowerCase()]);});});
+      var p=0; for(var j=0;j<flat.length;j++){ if(flat[j][0]===last.k && flat[j][1]===last.i){p=j+1;break;} }
+      for(var n=0;n<flat.length;n++){ var f=flat[(p+n)%flat.length]; if(f[2].indexOf(q)>=0){found=f;break;} }
+      if(!found){res.textContent='Topilmadi';return;}
+      last={k:found[0],i:found[1]}; cur=found[0]; show([found[1]]); res.textContent='Topildi: '+found[0];
+    });
+    w.querySelector('.a01-cl').addEventListener('click',function(){last={k:-1,i:-1};res.textContent='';show();});
+    show();
+  })();
+  </script>
+  <div class="callout info"><span class="ct">Diqqat: Adapter RAM</span><p>RTX 3060 da 12 GB videoxotira bor, lekin msinfo32 «4,293,918,720 bytes» (~4 GB) ko‘rsatadi. Sababi: WMI’dagi <code>AdapterRAM</code> maydoni 32 bitli son — 4 GB dan kattasini sig‘dira olmaydi. Videoxotirani <b>dxdiag</b> (Display Memory) yoki <b>Task Manager → GPU → Dedicated GPU memory</b> dan oling. Bu — «ikki manbadan tekshiring» qoidasining yorqin misoli.</p></div>
+
+  <h3>Simulyator 2: PowerShell terminali</h3>
+  <p>Quyidagi terminal o‘sha namunaviy kompyuterning haqiqiy javoblarini qaytaradi. Buyruqni yozing (yoki tugmani bosing) va Enter bosing. <code>help</code> — qo‘llab-quvvatlanadigan buyruqlar ro‘yxati.</p>
+  <div id="a01-ps" class="card" style="padding:0;overflow:hidden">
+    <style>
+      #a01-ps .a01-pbar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#0E1426;color:#9FC3D6;font:600 12px var(--f-mono)}
+      #a01-ps .a01-scr{background:#012456;color:#EEEDF0;font:13.5px/1.45 Consolas,var(--f-mono);padding:10px 12px;height:300px;overflow:auto;white-space:pre-wrap}
+      #a01-ps .a01-ln{display:flex;gap:6px;align-items:center;background:#012456;padding:0 12px 10px;font:13.5px Consolas,var(--f-mono);color:#EEEDF0}
+      #a01-ps .a01-ln input{flex:1;background:transparent;border:0;color:#FFFF66;font:inherit;outline:none}
+      #a01-ps .a01-btns{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:var(--surface-2)}
+      #a01-ps .a01-btns button{font:600 12px var(--f-mono);padding:4px 8px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);cursor:pointer}
+    </style>
+    <div class="a01-pbar">:ik-terminal: Windows PowerShell</div>
+    <div class="a01-scr" aria-live="polite">Windows PowerShell
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+</div>
+    <div class="a01-ln"><span>PS C:\Users\Talaba&gt;</span><input aria-label="PowerShell buyrug‘i" spellcheck="false" autocomplete="off"></div>
+    <div class="a01-btns"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a01-ps'); if(!w) return;
+    var scr=w.querySelector('.a01-scr'), inp=w.querySelector('input'), bt=w.querySelector('.a01-btns');
+    var O={
+      cpu:"\nName                      : 12th Gen Intel(R) Core(TM) i5-12400F\nManufacturer              : GenuineIntel\nNumberOfCores             : 6\nNumberOfLogicalProcessors : 12\nMaxClockSpeed             : 2500\nL2CacheSize               : 7680\nL3CacheSize               : 18432\nArchitecture              : 9\nSocketDesignation         : LGA1700\n",
+      ram:"\nManufacturer PartNumber           Capacity   Speed DeviceLocator\n------------ ----------           --------   ----- -------------\nKingston     KF432C16BB/8      8589934592   3200 Controller0-DIMM1\nKingston     KF432C16BB/8      8589934592   3200 Controller1-DIMM1\n",
+      disk:"\nModel                     Size          InterfaceType MediaType\n-----                     ----          ------------- ---------\nSamsung SSD 980 1TB       1000202273280 SCSI          Fixed hard disk media\nST1000DM010-2EP102        1000202273280 IDE           Fixed hard disk media\n",
+      pdisk:"\nNumber FriendlyName         SerialNumber    MediaType CanPool OperationalStatus HealthStatus Usage            Size\n------ ------------         ------------    --------- ------- ----------------- ------------ -----            ----\n0      Samsung SSD 980 1TB  0025_38B2_...   SSD       False   OK                Healthy      Auto-Select 931.51 GB\n1      ST1000DM010-2EP102   ZN1A...         HDD       False   OK                Healthy      Auto-Select 931.51 GB\n\n(BusType ni ko‘rish uchun: Get-PhysicalDisk | Select FriendlyName, MediaType, BusType)\n",
+      pbus:"\nFriendlyName        MediaType BusType\n------------        --------- -------\nSamsung SSD 980 1TB SSD       NVMe\nST1000DM010-2EP102  HDD       SATA\n",
+      gpu:"\nName                        : NVIDIA GeForce RTX 3060\nDriverVersion               : 32.0.15.6094\nAdapterRAM                  : 4293918720\nCurrentHorizontalResolution : 2560\nCurrentVerticalResolution   : 1440\nCurrentRefreshRate          : 144\nVideoProcessor              : NVIDIA GeForce RTX 3060\n",
+      board:"\nManufacturer          Product           Version\n------------          -------           -------\nASUSTeK COMPUTER INC. PRIME B660M-A D4  Rev 1.xx\n",
+      bios:"\nManufacturer       : American Megatrends Inc.\nSMBIOSBIOSVersion  : 2212\nReleaseDate        : 14.03.2024 3:00:00\nSMBIOSMajorVersion : 3\nSMBIOSMinorVersion : 5\n",
+      cs:"\nManufacturer              : ASUS\nModel                     : System Product Name\nNumberOfProcessors        : 1\nNumberOfLogicalProcessors : 12\nTotalPhysicalMemory       : 16943476736\nSystemType                : x64-based PC\n",
+      os:"\nCaption        : Microsoft Windows 11 Pro\nVersion        : 10.0.22631\nOSArchitecture : 64-bit\nBuildNumber    : 22631\n",
+      sysinfo:"\nHost Name:                 KTE-LAB-07\nOS Name:                   Microsoft Windows 11 Pro\nOS Version:                10.0.22631 N/A Build 22631\nSystem Manufacturer:       ASUS\nSystem Model:              System Product Name\nSystem Type:               x64-based PC\nProcessor(s):              1 Processor(s) Installed.\n                           [01]: Intel64 Family 6 Model 151 Stepping 5 GenuineIntel ~2500 Mhz\nBIOS Version:              American Megatrends Inc. 2212, 14.03.2024\nTotal Physical Memory:     16 158 MB\nAvailable Physical Memory: 9 646 MB\nVirtual Memory: Max Size:  18 654 MB\nNetwork Card(s):           1 NIC(s) Installed.\n                           [01]: Realtek PCIe GbE Family Controller\n",
+      wcpu:"Name\n12th Gen Intel(R) Core(TM) i5-12400F\n",
+      wmem:"Capacity\n8589934592\n8589934592\n",
+      help:"\nQo‘llab-quvvatlanadigan buyruqlar (namunaviy kompyuter):\n  Get-CimInstance Win32_Processor\n  Get-CimInstance Win32_PhysicalMemory | Select-Object Manufacturer, PartNumber, Capacity, Speed, DeviceLocator\n  Get-CimInstance Win32_DiskDrive\n  Get-PhysicalDisk   |   Get-PhysicalDisk | Select FriendlyName, MediaType, BusType\n  Get-CimInstance Win32_VideoController\n  Get-CimInstance Win32_BaseBoard\n  Get-CimInstance Win32_BIOS\n  Get-CimInstance Win32_ComputerSystem\n  Get-CimInstance Win32_OperatingSystem\n  systeminfo\n  wmic cpu get name   |   wmic memorychip get capacity\n  cls\n"
+    };
+    function run(c){
+      var s=c.trim().toLowerCase().replace(/\s+/g,' ');
+      if(!s) return '';
+      if(s==='cls'||s==='clear') {scr.textContent='';return null;}
+      if(s==='help'||s==='get-help') return O.help;
+      if(s.indexOf('systeminfo')===0) return O.sysinfo;
+      if(/wmic\s+cpu/.test(s)) return O.wcpu;
+      if(/wmic\s+memorychip/.test(s)) return O.wmem;
+      if(s.indexOf('get-physicaldisk')===0) return /bustype/.test(s)?O.pbus:O.pdisk;
+      var m=s.match(/(get-ciminstance|get-wmiobject|gcim)\s+(-classname\s+)?win32_(\w+)/);
+      if(m){ var k={processor:'cpu',physicalmemory:'ram',diskdrive:'disk',videocontroller:'gpu',baseboard:'board',bios:'bios',computersystem:'cs',operatingsystem:'os'}[m[3]];
+        if(k) return O[k];
+        return "\n(Simulyatorda bu sinf yo‘q. O‘z kompyuteringizda sinab ko‘ring.)\n"; }
+      return "\n"+c.trim().split(' ')[0]+" : The term '"+c.trim().split(' ')[0]+"' is not recognized as the name of a cmdlet, function, script file, or operable program.\n(Simulyator: help — buyruqlar ro‘yxati)\n";
+    }
+    function exec(c){
+      var r=run(c);
+      if(r===null) return;
+      scr.textContent+='PS C:\\Users\\Talaba> '+c+'\n'+r+'\n';
+      scr.scrollTop=scr.scrollHeight;
+    }
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ exec(inp.value); inp.value=''; } });
+    [['CPU','Get-CimInstance Win32_Processor'],['RAM','Get-CimInstance Win32_PhysicalMemory | Select-Object Manufacturer, PartNumber, Capacity, Speed, DeviceLocator'],['Disk','Get-PhysicalDisk | Select FriendlyName, MediaType, BusType'],['GPU','Get-CimInstance Win32_VideoController'],['Ona plata','Get-CimInstance Win32_BaseBoard'],['systeminfo','systeminfo'],['help','help']].forEach(function(b){
+      var x=document.createElement('button'); x.type='button'; x.textContent=b[0]; x.addEventListener('click',function(){exec(b[1]);}); bt.appendChild(x);
+    });
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Simulyatorlar bilan bashorat"><script type="application/json">
+  [{"t":"Xotira qaysi kanallarda?","task":"<p>Terminalda <b>RAM</b> tugmasini bosing va DeviceLocator ustuniga qarang.</p>","predict":{"q":"Modullar qanday joylashgan?","o":["Ikkita turli kontroller (kanal) — ikki kanal rejimi","Ikkalasi bitta kanalda","Bitta modul","Aniqlab bo‘lmaydi"],"a":0},"result":"Controller0-DIMM1 va Controller1-DIMM1","why":"Har bir modul alohida kontrollerga ulangan — ikki kanal rejimi ishlaydi. Platalarda bu odatda A2 va B2 uyalariga mos keladi."},
+   {"t":"Disk qaysi shina orqali ulangan?","task":"<p>Terminalda <b>Disk</b> tugmasini bosing.</p>","predict":{"q":"Samsung SSD 980 ning BusType qiymati?","o":["NVMe","SATA","USB","SCSI"],"a":0},"result":"NVMe","why":"Win32_DiskDrive’da InterfaceType «SCSI» chiqishi chalg‘itishi mumkin — NVMe disklar Windows drayveri orqali shunday ko‘rinadi. Get-PhysicalDisk’ning BusType maydoni aniqroq."},
+   {"t":"TotalPhysicalMemory","task":"<p>Terminalda <code>Get-CimInstance Win32_ComputerSystem</code> buyrug‘ini bajaring.</p>","predict":{"q":"16 943 476 736 bayt necha GiB?","o":["≈ 15,78 GiB","16,94 GiB","16 GiB","17 GiB"],"a":0},"result":"16 943 476 736 / 1 073 741 824 ≈ 15,78 GiB","why":"O‘rnatilgan 16 GiB dan bir qismi apparat (firmware, qurilmalar) uchun band qilingan, shuning uchun OT ko‘radigan «Total» biroz kam."}]
+  </script></div>
+
+  <h3>Hisobot shakli</h3>
+  <p>O‘z kompyuteringizda bajargan ishingiz bo‘yicha hisobot quyidagilarni o‘z ichiga olishi kerak (belgilab boring):</p>
+  <ul class="checklist">
+    <li data-pts="2">msinfo32 «System Summary» ekran rasmi va asosiy qatorlar jadvali (OS, System Model, Processor, BIOS Mode, BaseBoard, RAM)</li>
+    <li data-pts="2">Task Manager → Performance: CPU (yadrolar, oqimlar, kesh), Memory (Speed, Slots used), Disk (Type), GPU (Dedicated memory) ekran rasmlari</li>
+    <li data-pts="2">PowerShell buyruqlari va natijalari: Win32_Processor, Win32_PhysicalMemory, Get-PhysicalDisk, Win32_VideoController</li>
+    <li data-pts="1">dxdiag hisoboti (dxdiag /t yoki «Save All Information») dan video karta qismi</li>
+    <li data-pts="1">Device Manager: drayveri o‘rnatilmagan qurilmalar bor-yo‘qligi</li>
+    <li data-pts="2">Texnik pasport jadvali va farqlar izohi (GB/GiB, Installed/Total, AdapterRAM)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. Python topshiriqlarida <code>input()</code> ni taklif matnisiz yozing va <b>Tekshirish</b> tugmasini bosing — dasturingiz real buyruqlar chiqishiga o‘xshash ma’lumotlar bilan sinaladi.</p>
+
+  <div class="w-match" data-title="1. Buyruq va u ko‘rsatadigan ma’lumot"><script type="application/json">
+  [["Get-CimInstance Win32_Processor","Protsessor nomi, yadrolar, mantiqiy protsessorlar"],["Get-CimInstance Win32_PhysicalMemory","Har bir RAM moduli: hajm, chastota, uyasi"],["Get-PhysicalDisk","Disk turi (SSD/HDD) va shinasi (NVMe/SATA)"],["Get-CimInstance Win32_BaseBoard","Ona plata ishlab chiqaruvchisi va modeli"],["dxdiag","Video karta, displey va DirectX ma’lumotlari"],["devmgmt.msc","Qurilmalar va drayverlar holati"]]
+  </script></div>
+
+  <div class="w-quiz" data-title="2. msinfo32 oynasini o‘qing" data-desc="Yuqoridagi «System Information» simulyatoridan foydalanib javob bering."><script type="application/json">
+  [{"q":"Namunaviy kompyuterda OT qaysi rejimda yuklanadi?","o":["UEFI, Secure Boot yoqilgan","Legacy BIOS","UEFI, Secure Boot o‘chirilgan","Aniqlab bo‘lmaydi"],"a":0,"e":"BIOS Mode: UEFI; Secure Boot State: On."},
+   {"q":"Ona plata modeli qaysi?","o":["PRIME B660M-A D4","System Product Name","MS-7D46","American Megatrends"],"a":0,"e":"BaseBoard Product qatori. «System Product Name» — ASUS DIY platalaridagi to‘ldirilmagan System Model maydoni."},
+   {"q":"Kompyuterda nechta fizik disk bor va ularning hajmi qancha?","o":["2 ta, har biri 931,51 GB (1 TB)","1 ta, 1,8 TB","2 ta, 1 TB va 512 GB","3 ta"],"a":0,"e":"Components → Storage → Disks: Samsung SSD 980 va Seagate ST1000DM010."},
+   {"q":"Nega «Installed Physical Memory» 16,0 GB, «Total Physical Memory» esa 15,8 GB?","o":["Xotiraning bir qismi apparat va firmware uchun band qilingan","Bitta modul nosoz","Windows 32 bitli","Page file sababli"],"a":0,"e":"Bu odatiy holat — OT o‘rnatilgan xotiraning hammasidan foydalana olmaydi."}]
+  </script></div>
+
+  <div class="w-py" data-title="3. RAM modullari jami hajmi" data-desc="Birinchi qatorda modullar soni n, keyingi n qatorda har bir modulning Capacity qiymati (baytda, Win32_PhysicalMemory’dan) kiritiladi. Jami hajmni GB (2³⁰ bayt) da butun son ko‘rinishida chiqaring: «Jami: 16 GB»." data-stdin="2\n8589934592\n8589934592">
+  <script type="text/plain" class="kod">
+n = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\n8589934592\n8589934592","out":"Jami: 16 GB","nom":"2 × 8 GB"},{"in":"2\n17179869184\n8589934592","out":"Jami: 24 GB","nom":"16 + 8 GB"},{"in":"1\n34359738368","out":"Jami: 32 GB","nom":"1 × 32 GB"},{"in":"4\n17179869184\n17179869184\n17179869184\n17179869184","out":"Jami: 64 GB","nom":"4 × 16 GB"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+jami = 0
+for _ in range(n):
+    jami += int(input())
+print(f"Jami: {jami // 2**30} GB")
+  </script></div>
+
+  <div class="w-py" data-title="4. Disk hajmi: GB va GiB" data-desc="Disk hajmi baytda kiritiladi (Win32_DiskDrive.Size). Ikki qator chiqaring: ishlab chiqaruvchi hisobida «1000.20 GB» (10⁹) va Windows hisobida «931.51 GiB» (2³⁰), 2 xona aniqlikda." data-stdin="1000202273280">
+  <script type="text/plain" class="kod">
+b = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1000202273280","out":"1000.20 GB\n931.51 GiB","nom":"1 TB"},{"in":"512110190592","out":"512.11 GB\n476.94 GiB","nom":"512 GB"},{"in":"2000398934016","out":"2000.40 GB\n1863.02 GiB","nom":"2 TB"},{"in":"256060514304","out":"256.06 GB\n238.47 GiB","nom":"256 GB"}]</script>
+  <script type="text/plain" class="yechim">
+b = int(input())
+print(f"{b / 10**9:.2f} GB")
+print(f"{b / 2**30:.2f} GiB")
+  </script></div>
+
+  <div class="w-py" data-title="5. Protsessor qatorini tahlil qilish" data-desc="msinfo32 dagi Processor qatori kiritiladi, masalan: «12th Gen Intel(R) Core(TM) i5-12400F, 2500 Mhz, 6 Core(s), 12 Logical Processor(s)». Uch qator chiqaring: «Yadro: 6», «Mantiqiy protsessor: 12», «SMT: ha» (mantiqiy protsessorlar yadrolardan ko‘p bo‘lsa) yoki «SMT: yo‘q»." data-stdin="12th Gen Intel(R) Core(TM) i5-12400F, 2500 Mhz, 6 Core(s), 12 Logical Processor(s)">
+  <script type="text/plain" class="kod">
+s = input()
+qismlar = s.split(", ")
+print(qismlar)   # avval qanday bo‘linganini ko‘ring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"12th Gen Intel(R) Core(TM) i5-12400F, 2500 Mhz, 6 Core(s), 12 Logical Processor(s)","out":"Yadro: 6\nMantiqiy protsessor: 12\nSMT: ha"},{"in":"Intel(R) Core(TM) i5-9400F CPU @ 2.90GHz, 2904 Mhz, 6 Core(s), 6 Logical Processor(s)","out":"Yadro: 6\nMantiqiy protsessor: 6\nSMT: yo‘q","nom":"SMT’siz"},{"in":"AMD Ryzen 9 7950X 16-Core Processor, 4501 Mhz, 16 Core(s), 32 Logical Processor(s)","out":"Yadro: 16\nMantiqiy protsessor: 32\nSMT: ha","nom":"AMD, nomida vergul yo‘q"},{"in":"13th Gen Intel(R) Core(TM) i7-13700H, 2400 Mhz, 14 Core(s), 20 Logical Processor(s)","out":"Yadro: 14\nMantiqiy protsessor: 20\nSMT: ha","nom":"gibrid P+E"}]</script>
+  <script type="text/plain" class="yechim">
+s = input()
+qismlar = s.split(", ")
+yadro = mantiqiy = 0
+for q in qismlar:
+    if "Core(s)" in q:
+        yadro = int(q.split()[0])
+    elif "Logical Processor(s)" in q:
+        mantiqiy = int(q.split()[0])
+print(f"Yadro: {yadro}")
+print(f"Mantiqiy protsessor: {mantiqiy}")
+print("SMT: ha" if mantiqiy > yadro else "SMT: yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="6. Ikki kanal rejimini tekshirish" data-desc="Birinchi qatorda modullar soni n (1 yoki 2), keyingi qatorlarda «uya hajm_GB» (masalan, «A2 8»). Uya harfi — kanal (A yoki B). Natija: bitta modul — «Bir kanal»; ikkalasi bitta kanalda — «Bir kanal: modulni B kanalga o‘tkazing»; turli kanallarda, hajmlar teng — «Ikki kanal»; turli kanallarda, hajmlar har xil — «Ikki kanal (qisman)»." data-stdin="2\nA2 8\nB2 8">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\nA2 8\nB2 8","out":"Ikki kanal","nom":"to‘g‘ri o‘rnatilgan"},{"in":"1\nA2 16","out":"Bir kanal","nom":"bitta modul"},{"in":"2\nA1 8\nA2 8","out":"Bir kanal: modulni B kanalga o‘tkazing","nom":"bitta kanalda"},{"in":"2\nA2 16\nB2 8","out":"Ikki kanal (qisman)","nom":"har xil hajm"},{"in":"2\nB1 8\nA1 8","out":"Ikki kanal","nom":"teskari tartib"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+modullar = []
+for _ in range(n):
+    uya, hajm = input().split()
+    modullar.append((uya[0], int(hajm)))
+if n == 1:
+    print("Bir kanal")
+elif modullar[0][0] == modullar[1][0]:
+    print("Bir kanal: modulni B kanalga o‘tkazing")
+elif modullar[0][1] == modullar[1][1]:
+    print("Ikki kanal")
+else:
+    print("Ikki kanal (qisman)")
+  </script></div>
+
+  <div class="w-py" data-title="7. Disklarni turlash (Get-PhysicalDisk)" data-desc="Birinchi qatorda disklar soni n, keyin n qatorda «Nomi;MediaType;BusType» (masalan, «Samsung SSD 980 1TB;SSD;NVMe»). Har bir disk uchun «Nomi — tur» chiqaring: SSD+NVMe → «NVMe SSD», SSD+SATA → «SATA SSD», HDD → «HDD», BusType USB bo‘lsa → «Tashqi disk (USB)»." data-stdin="3\nSamsung SSD 980 1TB;SSD;NVMe\nST1000DM010-2EP102;HDD;SATA\nKingston A400;SSD;SATA">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nSamsung SSD 980 1TB;SSD;NVMe\nST1000DM010-2EP102;HDD;SATA\nKingston A400;SSD;SATA","out":"Samsung SSD 980 1TB — NVMe SSD\nST1000DM010-2EP102 — HDD\nKingston A400 — SATA SSD"},{"in":"2\nWD Elements;HDD;USB\nWDC PC SN740;SSD;NVMe","out":"WD Elements — Tashqi disk (USB)\nWDC PC SN740 — NVMe SSD","nom":"USB disk"},{"in":"1\nSanDisk Extreme;SSD;USB","out":"SanDisk Extreme — Tashqi disk (USB)","nom":"USB SSD"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+for _ in range(n):
+    nom, media, bus = input().split(";")
+    if bus == "USB":
+        tur = "Tashqi disk (USB)"
+    elif media == "HDD":
+        tur = "HDD"
+    elif bus == "NVMe":
+        tur = "NVMe SSD"
+    else:
+        tur = "SATA SSD"
+    print(f"{nom} — {tur}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Videoxotirani msinfo32 «Adapter RAM» dan olish</td><td>4 GB dan katta xotira noto‘g‘ri (≈4 GB) ko‘rinadi</td><td>dxdiag yoki Task Manager → GPU → Dedicated GPU memory</td></tr>
+    <tr><td>Baytlarni 1000³ ga bo‘lib, Windows bilan solishtirish</td><td>«Disk kichik» degan noto‘g‘ri xulosa</td><td>Windows ko‘rsatgani bilan solishtirish uchun 1024³ ga bo‘ling</td></tr>
+    <tr><td>MaxClockSpeed ni protsessorning maksimal chastotasi deb hisoblash</td><td>i5-12400F uchun 2500 MHz — bu bazaviy chastota</td><td>Turbo chastotani ishlab chiqaruvchi spetsifikatsiyasidan yoki CPU-Z’dan (2-amaliy) ko‘ring</td></tr>
+    <tr><td>Win32_DiskDrive InterfaceType «SCSI» ni ko‘rib, «server disk» deb o‘ylash</td><td>NVMe disk noto‘g‘ri tasniflanadi</td><td><code>Get-PhysicalDisk</code> → BusType</td></tr>
+    <tr><td>Ikki modulni A1 va A2 uyalariga qo‘yish</td><td>Bir kanal rejimi — xotira o‘tkazish qobiliyati yarmiga tushadi</td><td>Plata qo‘llanmasidagi tavsiya: odatda A2 + B2</td></tr>
+    <tr><td>Faqat bitta manbaga ishonish</td><td>Xato ma’lumot hisobotga tushadi</td><td>Kamida ikki vosita bilan solishtiring</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: kompyuterning multimedia pasporti</h3>
+    <p>Kafedra 4K video montaj uchun kompyuter sinfini tekshirmoqda. Har bir kompyuter uchun 5 qator kiritiladi: protsessor nomi, mantiqiy protsessorlar soni, RAM (GB), tizim diski shinasi (<code>NVMe</code>, <code>SATA</code> yoki <code>HDD</code>), videoxotira (GB, integratsiyalashgan bo‘lsa 0). Mezonlar (har biri 1 ball): oqimlar ≥ 12; RAM ≥ 32; disk = NVMe; videoxotira ≥ 8. Chiqish (4 qator):</p>
+    <pre class="code">Protsessor: 12th Gen Intel(R) Core(TM) i5-12400F (12 oqim)
+Ball: 2/4
+Zaif joylar: RAM, GPU
+Xulosa: 1080p montaj uchun yetarli</pre>
+    <p>Zaif joylar tartibi: <code>Protsessor, RAM, Disk, GPU</code>; zaif joy bo‘lmasa — <code>Zaif joylar: yo‘q</code>. Xulosa: 4 ball — <code>4K montajga tayyor</code>, 2–3 ball — <code>1080p montaj uchun yetarli</code>, 0–1 ball — <code>yangilash kerak</code>. <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Multimedia pasporti" data-stdin="12th Gen Intel(R) Core(TM) i5-12400F\n12\n16\nNVMe\n0" data-rows="16">
+    <script type="text/plain" class="kod">
+nom = input()
+oqim = int(input())
+ram = int(input())
+disk = input()
+vram = int(input())
+# mezonlarni tekshiring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"12th Gen Intel(R) Core(TM) i5-12400F\n12\n16\nNVMe\n0","out":"Protsessor: 12th Gen Intel(R) Core(TM) i5-12400F (12 oqim)\nBall: 2/4\nZaif joylar: RAM, GPU\nXulosa: 1080p montaj uchun yetarli"},{"in":"AMD Ryzen 9 7900X 12-Core Processor\n24\n64\nNVMe\n12","out":"Protsessor: AMD Ryzen 9 7900X 12-Core Processor (24 oqim)\nBall: 4/4\nZaif joylar: yo‘q\nXulosa: 4K montajga tayyor","nom":"kuchli stansiya"},{"in":"Intel(R) Core(TM) i3-7100 CPU @ 3.90GHz\n4\n8\nHDD\n0","out":"Protsessor: Intel(R) Core(TM) i3-7100 CPU @ 3.90GHz (4 oqim)\nBall: 0/4\nZaif joylar: Protsessor, RAM, Disk, GPU\nXulosa: yangilash kerak","nom":"eski kompyuter"},{"in":"AMD Ryzen 5 5600 6-Core Processor\n12\n32\nSATA\n8","out":"Protsessor: AMD Ryzen 5 5600 6-Core Processor (12 oqim)\nBall: 3/4\nZaif joylar: Disk\nXulosa: 1080p montaj uchun yetarli","nom":"faqat disk zaif"},{"in":"Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz\n12\n16\nHDD\n4","out":"Protsessor: Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz (12 oqim)\nBall: 1/4\nZaif joylar: RAM, Disk, GPU\nXulosa: yangilash kerak","nom":"1 ball"}]</script>
+    <script type="text/plain" class="yechim">
+nom = input()
+oqim = int(input())
+ram = int(input())
+disk = input()
+vram = int(input())
+zaif = []
+if oqim < 12:
+    zaif.append("Protsessor")
+if ram < 32:
+    zaif.append("RAM")
+if disk != "NVMe":
+    zaif.append("Disk")
+if vram < 8:
+    zaif.append("GPU")
+ball = 4 - len(zaif)
+print(f"Protsessor: {nom} ({oqim} oqim)")
+print(f"Ball: {ball}/4")
+print("Zaif joylar:", ", ".join(zaif) if zaif else "yo‘q")
+if ball == 4:
+    print("Xulosa: 4K montajga tayyor")
+elif ball >= 2:
+    print("Xulosa: 1080p montaj uchun yetarli")
+else:
+    print("Xulosa: yangilash kerak")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"RAM modullari qaysi uyalarga o‘rnatilganini qaysi buyruq ko‘rsatadi?","o":["Get-CimInstance Win32_PhysicalMemory (DeviceLocator)","Get-CimInstance Win32_Processor","Get-PhysicalDisk","dxdiag /t"],"a":0,"e":"DeviceLocator maydoni — modul joylashgan uya."},
+   {"q":"Windows 1 000 000 000 000 baytli diskni qancha deb ko‘rsatadi?","o":["≈ 931 GB","1000 GB","1024 GB","≈ 976 GB"],"a":0,"e":"10¹² / 2³⁰ ≈ 931,3."},
+   {"q":"msinfo32 hisobotini buyruq satridan faylga saqlash usuli?","o":["msinfo32 /report C:\\hisobot.txt","msinfo32 > hisobot.txt","msinfo32 -save","dxdiag /report"],"a":0,"e":"msinfo32 /report yo‘l — matnli hisobot yaratadi."},
+   {"q":"NVMe yoki SATA ekanini eng ishonchli qayerdan bilasiz?","o":["Get-PhysicalDisk → BusType","Win32_DiskDrive → InterfaceType","Disk hajmidan","Disk nomidagi «SSD» so‘zidan"],"a":0,"e":"InterfaceType NVMe uchun ko‘pincha «SCSI» deb chiqadi."},
+   {"q":"Device Manager’da sariq undov belgisi nimani bildiradi?","o":["Qurilma drayveri yo‘q yoki xato ishlayapti","Qurilma juda tez","Qurilma o‘chirilgan","Qurilma tashqi"],"a":0,"e":"Drayverni o‘rnatish yoki yangilash kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Kompyuter apparat konfiguratsiyasi deganda nima tushuniladi?</summary><p>Kompyuter tarkibidagi barcha qurilmalar va ularning asosiy parametrlari: protsessor, ona plata va BIOS, operativ xotira modullari, saqlash qurilmalari, video karta, tarmoq va boshqa adapterlar.</p></details>
+    <details class="qa"><summary>msinfo32 ning qaysi bo‘limlarini bilasiz?</summary><p>System Summary, Hardware Resources (IRQs, Memory, I/O), Components (Display, Storage, Network, USB…), Software Environment (drayverlar, xizmatlar, ishga tushuvchi dasturlar).</p></details>
+    <details class="qa"><summary>Get-CimInstance bilan qaysi WMI sinflarini so‘rash mumkin?</summary><p>Win32_Processor, Win32_PhysicalMemory, Win32_DiskDrive, Win32_VideoController, Win32_BaseBoard, Win32_BIOS, Win32_ComputerSystem, Win32_OperatingSystem va boshqalar.</p></details>
+    <details class="qa"><summary>«Installed Physical Memory» va «Total Physical Memory» nima uchun farq qiladi?</summary><p>O‘rnatilgan xotiraning bir qismi apparat (masalan, integratsiyalashgan grafika, firmware, qurilmalar adres maydoni) uchun band qilinadi; OT faqat qolganini ko‘radi.</p></details>
+    <details class="qa"><summary>Nega 1 TB disk 931 GB ko‘rinadi?</summary><p>Ishlab chiqaruvchi 1 TB = 10¹² bayt deb hisoblaydi, Windows esa 2³⁰ baytni «GB» deb ataydi: 10¹² / 2³⁰ ≈ 931.</p></details>
+    <details class="qa"><summary>Ikki kanal rejimi ishlayotganini qanday tekshirasiz?</summary><p>Win32_PhysicalMemory’dagi DeviceLocator (turli kontroller/kanal), Task Manager → Memory → Slots used, CPU-Z → Memory → Channel # (keyingi amaliyotda).</p></details>
+    <details class="qa"><summary>Videoxotira hajmini qayerdan to‘g‘ri bilish mumkin?</summary><p>dxdiag → Display → Display Memory yoki Task Manager → GPU → Dedicated GPU memory. msinfo32 dagi Adapter RAM 4 GB bilan cheklangan.</p></details>
+    <details class="qa"><summary>wmic o‘rniga nimadan foydalanish tavsiya etiladi va nima uchun?</summary><p>PowerShell’dagi Get-CimInstance — wmic eskirgan deb e’lon qilingan va yangi Windows versiyalarida bo‘lmasligi mumkin.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Zamonaviy kompyuter tizimlarining funksional tashkil etilishi»</b> (2 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi kompyuter (o‘z kompyuteringiz yoki ko‘rsatilgan qurilma) uchun texnik pasport tuzing: protsessor, ona plata, BIOS rejimi, RAM (modullar, kanallar), disklar (tur, shina, hajm GB/GiB), video karta (VRAM), tarmoq adapteri.</li>
+    <li>Pasportdagi har bir komponentni 1-ma’ruzadagi funksional bloklarga (qayta ishlash, saqlash, kiritish-chiqarish, o‘zaro bog‘lanish) ajrating va blok-sxema chizing.</li>
+    <li>Qurilmaning variantdagi vazifaga mosligini baholang va bitta yangilash taklifini asoslang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["O‘z kompyuteringiz yoki noutbukingiz — YouTube uchun 1080p montaj.","Kafedra kompyuter sinfidagi kompyuter — dasturlash va ofis ishlari.","Oila a’zosining noutbuki — onlayn darslar va video qo‘ng‘iroqlar.","O‘z kompyuteringiz — 4K video montaj (DaVinci Resolve).","Kutubxona kompyuteri — elektron katalog va skaner bilan ishlash.","O‘z noutbukingiz — Blender’da 3D modellashtirish.","Kafedra o‘qituvchisi kompyuteri — taqdimotlar va video darslar yozish.","Kompyuter klubidagi o‘yin kompyuteri — 1440p o‘yin va striming.","O‘z kompyuteringiz — Photoshop va Lightroom’da foto qayta ishlash.","Ofis kompyuteri — 1C buxgalteriya va hujjatlar bilan ishlash.","O‘z noutbukingiz — podkast va musiqa yozish (DAW).","Universitet serveri yoki ish stansiyasi (o‘qituvchi ruxsati bilan) — ko‘p foydalanuvchili hisob."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Texnik pasport to‘liq, ekran rasmlari va buyruqlar natijalari bilan</td><td>2</td></tr>
+    <tr><td>Ma’lumotlar kamida ikki manbadan solishtirilgan, farqlar izohlangan</td><td>1</td></tr>
+    <tr><td>Funksional blok-sxema to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Vazifaga moslik bahosi va yangilash taklifi asoslangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>msinfo32</b>Tizim xulosasi, komponentlar, resurslar; File → Export yoki /report.</div>
+    <div><b>Task Manager</b>Performance: yadrolar, kesh, RAM chastotasi va uyalar, disk turi, VRAM.</div>
+    <div><b>dxdiag</b>Video karta va displey; /t bilan matnli hisobot.</div>
+    <div><b>PowerShell</b>Get-CimInstance Win32_*: aniq raqamlar, avtomatlashtirish mumkin.</div>
+    <div><b>GB va GiB</b>10⁹ va 2³⁰: 1 TB ≈ 931 GiB — bu nosozlik emas.</div>
+    <div><b>Ikki kanal</b>Modullar turli kanallarda (A2 + B2) — o‘tkazish qobiliyati ikki baravar.</div>
+    <div><b>Ikki manba</b>AdapterRAM, InterfaceType kabi maydonlar chalg‘itadi — har doim solishtiring.</div>
+  </div>
+</section>

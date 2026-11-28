@@ -1,0 +1,624 @@
+<!--meta
+{
+  "lead": "Fleshkadan 4 GB film nusxalanayotganda ham kursor bemalol yuradi, Telegram’da musiqa uzilmaydi. Protsessor bu paytda baytlarni bittalab tashib o‘tirgani yo‘q — bu ishni <b>kontrollerlar</b>, <b>portlar</b> va <b>DMA</b> bajaradi. Bugun kompyuterning «bojxona va logistika bo‘limi» — kiritish-chiqarish tizimini qatlam-qatlam ochamiz va uchta uzatish usulini simulyatorda o‘lchab ko‘ramiz.",
+  "goals": [
+    "kiritish-chiqarish (I/O) tizimining vazifalarini va uning shina, chipset, kontroller va qurilma darajalaridagi tuzilishini tushuntira olasiz",
+    "kontroller registrlari (holat, buyruq, ma’lumot) va portlarning (I/O port, MMIO) ishlash prinsipini misollar bilan izohlay olasiz",
+    "dasturiy so‘rov (polling), uzilish orqali va DMA orqali ma’lumot uzatishni protsessor yuklamasi bo‘yicha taqqoslay olasiz",
+    "DMA uzatishning bosqichlarini (sozlash, shinani egallash, uzatish, yakuniy uzilish) tartib bilan ayta olasiz",
+    "multimedia qurilmalari (kamera, mikrofon, tasvir qabul qilish kartasi) uchun ma’lumot oqimi tezligini hisoblab, mos interfeysni tanlay olasiz",
+    "Python’da I/O uzatish vaqti va oqim tezligini hisoblovchi kichik dasturlar yoza olasiz"
+  ],
+  "z": "Protsessor tashimaydi — boshqaradi",
+  "pyto": "Kosmik kemada kapitan yuk tashimaydi: u buyruq beradi, yukni esa maxsus robotlar (kontrollerlar va DMA) tashiydi. Bu darsdagi barcha simulyatorlarda bitta savolni kuzating: <b>protsessor qancha vaqt band bo‘ldi?</b>"
+}
+-->
+<div class="hook"><b class="q">Nega 4 GB faylni nusxalayotganda kompyuter qotib qolmaydi?</b><p>Faraz qiling, protsessor fleshkadagi har bir baytni o‘zi o‘qib, o‘zi xotiraga yozsa. 4 GB — bu 4 milliard bayt. Fleshka sekundiga atigi bir necha o‘n megabayt bera oladi, demak protsessor daqiqalab faqat «keyingi bayt tayyormi?» deb so‘rab o‘tiradi. Aslida esa siz shu paytda YouTube ko‘ra olasiz. Sir oddiy: protsessor uzatishni <b>buyuradi</b>, uni esa <b>kontroller</b> va <b>DMA</b> bajaradi, ish tugagach protsessorga bitta <b>uzilish</b> bilan xabar beriladi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Kiritish-chiqarish (I/O, Input/Output)","d":"Protsessor va xotira bilan tashqi qurilmalar (klaviatura, disk, kamera, tarmoq) o‘rtasidagi ma’lumot almashinuvi va uni ta’minlovchi apparat-dasturiy vositalar majmui."},
+   {"t":"Kontroller (I/O moduli)","d":"Qurilmani shinaga ulovchi va uni boshqaruvchi elektron blok: USB xost-kontrolleri, SATA/AHCI, NVMe, audio (HDA), tarmoq kontrolleri. Ichida registrlar va bufer bor."},
+   {"t":"Port (I/O port)","d":"Kontroller registriga murojaat qilinadigan manzil. x86’da alohida 64 K port maydoni bor (<code>IN</code>/<code>OUT</code> buyruqlari). Kundalik tilda «port» — tashqi ulagich (USB, HDMI) ham."},
+   {"t":"Holat registri (status register)","d":"Qurilma holatini bildiruvchi bitlar: «band» (BUSY), «tayyor» (READY), «xato» (ERROR), «bufer to‘la» (OBF)."},
+   {"t":"MMIO (Memory-Mapped I/O)","d":"Qurilma registrlari oddiy xotira manzillariga «xaritalanadi»: protsessor ularni <code>MOV</code> bilan o‘qiydi/yozadi. PCIe qurilmalarining asosiy usuli."},
+   {"t":"Dasturiy so‘rov (polling)","d":"Protsessor sikl ichida holat registrini qayta-qayta o‘qib, qurilma tayyor bo‘lishini kutadi. Oddiy, lekin protsessor vaqtini behuda sarflaydi."},
+   {"t":"Uzilish (interrupt, IRQ)","d":"Qurilmaning protsessorga «menga e’tibor ber» degan apparat signali. Protsessor joriy ishini to‘xtatib, maxsus ishlov beruvchi dasturni bajaradi."},
+   {"t":"DMA (Direct Memory Access)","d":"To‘g‘ridan-to‘g‘ri xotiraga murojaat: ma’lumot blokini protsessor ishtirokisiz qurilma va operativ xotira o‘rtasida uzatish mexanizmi."},
+   {"t":"Shina egaligi (bus mastering)","d":"Qurilmaning shinani vaqtincha o‘zi boshqarib, xotiraga mustaqil murojaat qila olishi. PCIe qurilmalarida DMA aynan shunday amalga oshadi."},
+   {"t":"Drayver (driver)","d":"Operatsion tizim tarkibidagi dastur: kontroller registrlarini qanday sozlash, uzilish va DMA bilan qanday ishlashni «biladi»."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="I/O tizimi" data-sub="10.1-mavzu">
+  <h2>Kiritish-chiqarish tizimlarining vazifalari va tashkil etilishi</h2>
+  <p class="lead-p">Kompyuterning «miya»si — protsessor va xotira — juda tez, lekin «sezgi a’zolari» va «qo‘llari» — tashqi qurilmalar — juda turlicha: klaviatura sekundiga o‘nlab bayt, NVMe disk esa milliardlab bayt beradi. Kiritish-chiqarish tizimi shu ulkan farqni «silliqlaydigan» vositachi qatlamdir.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Kiritish-chiqarish tizimi</strong> — protsessor va operativ xotirani tashqi qurilmalar bilan bog‘lovchi, ular o‘rtasidagi ma’lumot almashinuvini boshqaruvchi apparat (shinalar, kontrollerlar, portlar) va dasturiy (drayverlar, OT xizmatlari) vositalar majmui.</p></div>
+
+  <h3>Nega protsessor qurilmalarga to‘g‘ridan-to‘g‘ri ulanmaydi?</h3>
+  <p>Agar har bir qurilma protsessor oyoqchalariga bevosita ulanganida edi, uchta muammo paydo bo‘lardi: qurilmalarning <b>tezligi</b> bir-biridan milliard marta farq qiladi; ularning <b>ma’lumot formati</b> va <b>signallari</b> turlicha (USB paketlar, SATA kadrlar, audio namunalar); har bir yangi qurilma uchun protsessorni qayta loyihalash kerak bo‘lardi. Shuning uchun orada <b>I/O moduli (kontroller)</b> turadi.</p>
+
+  <div class="table-wrap"><div class="cap">10.1-jadval. Qurilmalarning ma’lumot uzatish tezligi (taxminiy tartib)</div>
+  <table><thead><tr><th>Qurilma / interfeys</th><th>Tezlik</th><th>Izoh</th></tr></thead><tbody>
+    <tr><td>Klaviatura</td><td>~10 B/s</td><td>inson sekundiga 5–10 ta tugma bosadi</td></tr>
+    <tr><td>O‘yin sichqonchasi (1000 Hz)</td><td>~8 KB/s</td><td>sekundiga 1000 ta kichik hisobot</td></tr>
+    <tr><td>Mikrofon (48 kHz, 24 bit, stereo)</td><td>288 KB/s</td><td>48 000 × 3 bayt × 2 kanal</td></tr>
+    <tr><td>USB 2.0 (High Speed)</td><td>480 Mbit/s</td><td>amalda ~35–40 MB/s</td></tr>
+    <tr><td>Gigabit Ethernet</td><td>1 Gbit/s ≈ 125 MB/s</td><td>simli tarmoq kartasi</td></tr>
+    <tr><td>SATA III SSD</td><td>~550 MB/s</td><td>6 Gbit/s interfeys chegarasi</td></tr>
+    <tr><td>NVMe SSD (PCIe 4.0 x4)</td><td>~7 000 MB/s</td><td>9-ma’ruzada ko‘rgan interfeys</td></tr>
+    <tr><td>Videokarta (PCIe 4.0 x16)</td><td>~32 GB/s (bir yo‘nalishda)</td><td>eng tez «tashqi» qurilma</td></tr>
+  </tbody></table></div>
+  <p>Klaviatura bilan videokarta o‘rtasidagi farq — taxminan <b>3 milliard marta</b>. Bitta usul bilan ikkalasiga xizmat qilib bo‘lmaydi: sekin qurilma uchun «so‘rab turish» yetarli, tezi uchun esa protsessorni umuman chetlab o‘tish kerak.</p>
+
+  <h3>I/O modulining 5 ta asosiy vazifasi</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Boshqaruv va vaqt</h4><p>Ma’lumot oqimini muvofiqlashtiradi: kim, qachon va qancha uzatadi (control &amp; timing).</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Protsessor bilan aloqa</h4><p>Buyruqni qabul qiladi, holatni xabar qiladi, manzilni taniydi (o‘z portlari/registrlari).</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Qurilma bilan aloqa</h4><p>Qurilmaning «tilida» gapiradi: USB paket, SATA kadr, I²S audio signal.</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Buferlash</h4><p>Tezlik farqini tekislaydi: ma’lumot buferda yig‘ilib, keyin bir yo‘la uzatiladi.</p></div>
+    <div class="feature"><div class="ic">5</div><h4>Xatolarni aniqlash</h4><p>Nazorat yig‘indisi (CRC), paritet, qayta uzatish — buzilgan ma’lumotni ushlaydi.</p></div>
+    <div class="feature"><div class="ic">+</div><h4>Format o‘zgartirish</h4><p>Ketma-ket bitlarni baytlarga, analog signalni raqamliga (ADC) aylantiradi.</p></div>
+  </div>
+
+  <h3>Zamonaviy kompyuterda I/O qanday tashkil etilgan?</h3>
+  <p>Zamonaviy ish stoli kompyuterida eng tez qurilmalar (videokarta, bitta-ikkita NVMe disk) <b>bevosita protsessorga</b> PCIe liniyalari orqali ulanadi. Qolganlari — USB, SATA, audio, tarmoq, qo‘shimcha NVMe — <b>chipset</b> (Intel’da PCH — Platform Controller Hub, AMD’da Promontory) orqali ulanadi. Chipset protsessorga bitta tezkor kanal (Intel’da DMI, AMD’da PCIe x4) bilan bog‘langan.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 760 330" role="img" aria-label="Zamonaviy kompyuterda kiritish-chiqarish tizimining tuzilishi">
+      <defs><marker id="m10a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#22D3EE"/></marker></defs>
+      <g font-family="Share Tech Mono, monospace" font-size="13">
+        <rect x="290" y="16" width="180" height="70" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/>
+        <text x="380" y="44" text-anchor="middle" fill="#22D3EE" font-size="15">PROTSESSOR</text>
+        <text x="380" y="64" text-anchor="middle" fill="#9FC3D6" font-size="11">yadrolar + xotira kontrolleri</text>
+        <rect x="560" y="16" width="170" height="70" rx="10" fill="rgba(167,139,250,.12)" stroke="#A78BFA" stroke-width="2"/>
+        <text x="645" y="46" text-anchor="middle" fill="#A78BFA">OPERATIV XOTIRA</text><text x="645" y="66" text-anchor="middle" fill="#9FC3D6" font-size="11">DDR4 / DDR5</text>
+        <line x1="470" y1="51" x2="558" y2="51" stroke="#A78BFA" stroke-width="3" marker-end="url(#m10a1)" marker-start="url(#m10a1)"/>
+        <rect x="20" y="16" width="200" height="70" rx="10" fill="rgba(52,211,153,.1)" stroke="#34D399" stroke-width="2"/>
+        <text x="120" y="42" text-anchor="middle" fill="#34D399">VIDEOKARTA, NVMe</text><text x="120" y="62" text-anchor="middle" fill="#9FC3D6" font-size="11">PCIe x16 / x4 (to‘g‘ridan-to‘g‘ri)</text>
+        <line x1="222" y1="51" x2="288" y2="51" stroke="#34D399" stroke-width="3" marker-end="url(#m10a1)" marker-start="url(#m10a1)"/>
+        <line x1="380" y1="88" x2="380" y2="140" stroke="#FB923C" stroke-width="3" marker-end="url(#m10a1)" marker-start="url(#m10a1)"/>
+        <text x="390" y="120" fill="#FB923C" font-size="11">DMI / PCIe x4</text>
+        <rect x="250" y="142" width="260" height="56" rx="10" fill="rgba(251,146,60,.12)" stroke="#FB923C" stroke-width="2"/>
+        <text x="380" y="166" text-anchor="middle" fill="#FB923C" font-size="15">CHIPSET (PCH)</text>
+        <text x="380" y="186" text-anchor="middle" fill="#9FC3D6" font-size="11">kontrollerlar «uyasi»</text>
+        <g stroke="#FB923C" stroke-width="2">
+          <line x1="290" y1="200" x2="85" y2="240"/><line x1="340" y1="200" x2="245" y2="240"/><line x1="420" y1="200" x2="405" y2="240"/><line x1="460" y1="200" x2="565" y2="240"/><line x1="500" y1="200" x2="700" y2="240"/>
+        </g>
+        <g fill="rgba(255,255,255,.04)" stroke="#9FC3D6" stroke-width="1.5">
+          <rect x="20" y="240" width="130" height="40" rx="8"/><rect x="180" y="240" width="130" height="40" rx="8"/><rect x="340" y="240" width="130" height="40" rx="8"/><rect x="500" y="240" width="130" height="40" rx="8"/><rect x="650" y="240" width="100" height="40" rx="8"/>
+        </g>
+        <g fill="#E6F6FF" text-anchor="middle" font-size="12">
+          <text x="85" y="265">USB (xHCI)</text><text x="245" y="265">SATA (AHCI)</text><text x="405" y="265">Audio (HDA)</text><text x="565" y="265">Tarmoq (NIC)</text><text x="700" y="265">PCIe x1</text>
+        </g>
+        <g fill="#5F8196" text-anchor="middle" font-size="11">
+          <text x="85" y="305">kamera, fleshka</text><text x="245" y="305">HDD, SATA SSD</text><text x="405" y="305">mikrofon, karnay</text><text x="565" y="305">Ethernet, Wi-Fi</text><text x="700" y="305">TV-tyuner</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption><b>10.1-rasm.</b> Kiritish-chiqarish tizimi: tez qurilmalar protsessorga, qolganlari chipsetdagi kontrollerlar orqali ulanadi</figcaption>
+  </figure>
+
+  <h3>Ma’lumot uzatishning uchta usuli</h3>
+  <div class="table-wrap"><div class="cap">10.2-jadval. I/O usullari: kim ishlaydi, kim kutadi?</div>
+  <table><thead><tr><th>Usul</th><th>Qanday ishlaydi</th><th>Protsessor yuklamasi</th><th>Qayerda ishlatiladi</th></tr></thead><tbody>
+    <tr><td><b>Dasturiy (Programmed I/O, polling)</b></td><td>Protsessor holat registrini siklda o‘qib, «tayyor» bitini kutadi; har bir so‘zni o‘zi uzatadi</td><td>juda yuqori: kutish vaqti ham band</td><td>oddiy mikrokontrollerlar, BIOS bosqichi, juda qisqa amallar</td></tr>
+    <tr><td><b>Uzilish orqali (interrupt-driven)</b></td><td>Protsessor boshqa ish qiladi; qurilma tayyor bo‘lganda uzilish yuboradi, ISR bitta so‘zni uzatadi</td><td>o‘rtacha: kutmaydi, lekin har so‘z uchun uzilish narxi bor</td><td>klaviatura, sichqoncha, sekin qurilmalar</td></tr>
+    <tr><td><b>DMA</b></td><td>Protsessor DMA’ni sozlaydi (manzil, hajm), blok to‘liq uzatilgach bitta uzilish keladi</td><td>juda past: faqat sozlash + 1 uzilish</td><td>disklar, tarmoq, audio, video, GPU</td></tr>
+  </tbody></table></div>
+
+  <div class="card" id="m10-io">
+    <style>
+      #m10-io .m10-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+      #m10-io .m10-tl{display:grid;grid-template-columns:repeat(60,1fr);gap:2px;margin:10px 0 4px}
+      #m10-io .m10-tl i{display:block;height:26px;border-radius:3px;background:rgba(255,255,255,.07)}
+      #m10-io .m10-tl i.r{background:#FB7185}
+      #m10-io .m10-tl i.g{background:#34D399}
+      #m10-io .m10-tl i.y{background:#FBBF24}
+      #m10-io .m10-lg{font:600 .85rem var(--f-mono);color:var(--text-2)}
+      #m10-io .m10-lg b{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 10px}
+      #m10-io .m10-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+      @media (max-width:640px){#m10-io .m10-st{grid-template-columns:1fr}}
+      #m10-io .m10-st div{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:var(--f-mono)}
+      #m10-io .m10-st b{display:block;font-size:1.25rem;color:var(--accent)}
+      #m10-io .m10-msg{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);border-left:3px solid var(--accent)}
+      #m10-io .btn.on{outline:2px solid var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-kompyuter: Protsessor vaqt chizig‘i: polling, uzilish yoki DMA?</h4>
+    <p style="margin:.2rem 0">Vazifa: fleshkadan 60 ta ma’lumot bloki keladi. Har katak — vaqtning bir bo‘lagi. Usulni tanlang va «Uzatish»ni bosing: protsessor qancha vaqt <b>foydali ish</b> (masalan, video kadr hisoblash) qila oldi?</p>
+    <div class="m10-row">
+      <button class="btn sm m10-m on" type="button" data-m="poll">Polling</button>
+      <button class="btn sm m10-m" type="button" data-m="int">Uzilish (har blokda)</button>
+      <button class="btn sm m10-m" type="button" data-m="dma">DMA</button>
+      <button class="btn sm primary m10-go" type="button">:ik-ijro: Uzatish</button>
+    </div>
+    <div class="m10-row"><label>Qurilma tezligi: <select class="m10-sp"><option value="slow">sekin (klaviatura kabi)</option><option value="fast" selected>tez (fleshka kabi)</option></select></label></div>
+    <div class="m10-tl"></div>
+    <div class="m10-lg"><b style="background:#FB7185"></b>I/O bilan band (kutish/uzatish) <b style="background:#FBBF24"></b>uzilish/sozlash <b style="background:#34D399"></b>foydali ish</div>
+    <div class="m10-st"><div>I/O uchun sarflandi<b class="m10-s1">—</b></div><div>Foydali ish<b class="m10-s2">—</b></div><div>Uzatilgan bloklar<b class="m10-s3">0 / 60</b></div></div>
+    <div class="m10-msg">Usulni tanlab, «Uzatish»ni bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m10-io'); if(!w) return;
+    var tl=w.querySelector('.m10-tl'), msg=w.querySelector('.m10-msg'), m='poll', timer=null, cells=[];
+    for(var i=0;i<60;i++){ var c=document.createElement('i'); tl.appendChild(c); cells.push(c); }
+    w.querySelectorAll('.m10-m').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.m10-m').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); m=b.dataset.m; }); });
+    function plan(){
+      var sp=w.querySelector('.m10-sp').value, p=[];
+      for(var i=0;i<60;i++){
+        if(m==='poll') p.push('r');
+        else if(m==='int'){ if(sp==='fast') p.push(i%5===4?'g':'y'); else p.push(i%10===0?'y':'g'); }
+        else { p.push(i<2?'y':(i===59?'y':'g')); }
+      }
+      return p;
+    }
+    function texts(sp){
+      if(m==='poll') return ':ik-xato: Polling: protsessor butun vaqt davomida «tayyormisan?» deb so‘rab turdi. Qurilma qanchalik sekin bo‘lsa, shuncha ko‘p vaqt behuda ketadi.';
+      if(m==='int' && sp==='fast') return ':ik-ogoh: Tez qurilmada har blok uchun uzilish — juda qimmat: kontekstni saqlash va tiklash har safar takrorlanadi. Protsessor deyarli faqat uzilishlarga xizmat qildi. Shuning uchun tez qurilmalar DMA ishlatadi.';
+      if(m==='int') return ':ik-ok: Sekin qurilmada uzilish — ideal: bloklar orasidagi uzun pauzalarda protsessor foydali ish qiladi, faqat ma’lumot kelganda qisqa ISR bajariladi.';
+      return ':ik-tabrik: DMA: protsessor faqat boshida kontrollerni sozladi va oxirida bitta «tayyor» uzilishini oldi. Qolgan vaqt to‘liq foydali ishga ketdi.';
+    }
+    w.querySelector('.m10-go').addEventListener('click',function(){
+      clearInterval(timer); var p=plan(), k=0, sp=w.querySelector('.m10-sp').value, red=0, yel=0;
+      cells.forEach(function(c){c.className='';}); msg.textContent='Uzatilmoqda…';
+      timer=setInterval(function(){
+        if(k>=60){ clearInterval(timer); msg.innerHTML=texts(sp); return; }
+        cells[k].className=p[k]; if(p[k]!=='g'){ if(p[k]==='r') red++; else yel++; }
+        k++;
+        var io=Math.round((red+yel)/k*100);
+        w.querySelector('.m10-s1').textContent=io+' %';
+        w.querySelector('.m10-s2').textContent=(100-io)+' %';
+        w.querySelector('.m10-s3').textContent=k+' / 60';
+      },45);
+    });
+  })();
+  </script>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 10.1-mavzu"><script type="application/json">
+  [{"s":"Kontroller (I/O moduli) qurilma va protsessor o‘rtasidagi tezlik va format farqini tekislaydi.","a":true,"e":"Buferlash, format o‘zgartirish va boshqaruv — I/O modulining asosiy vazifalari."},
+   {"s":"Zamonaviy kompyuterda barcha qurilmalar faqat chipset orqali ulanadi.","a":false,"e":"Videokarta va ko‘pincha bitta-ikkita NVMe disk protsessorning o‘z PCIe liniyalariga bevosita ulanadi."},
+   {"s":"Polling usulida protsessor qurilmani kutayotgan vaqt ham band hisoblanadi.","a":true,"e":"Protsessor siklda holat registrini o‘qib o‘tiradi — bu vaqtda boshqa foydali ish qilmaydi."},
+   {"s":"Tez qurilma uchun har bir so‘zda uzilish yuborish eng samarali usul.","a":false,"e":"Uzilishning o‘z narxi bor (kontekstni saqlash/tiklash). Tez qurilmada bu narx juda ko‘p marta takrorlanadi — DMA afzal."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kontrollerlar va portlar" data-sub="10.2-mavzu">
+  <h2>Kontrollerlar va portlarning ishlash prinsiplari</h2>
+  <p class="lead-p">Kontroller — bu qurilmaning «tarjimoni va kotibi». Protsessor u bilan faqat bitta yo‘l bilan gaplashadi: kontroller <b>registrlariga</b> yozadi va ulardan o‘qiydi. Bu registrlarga qanday manzil orqali murojaat qilinishi esa <b>port</b> tushunchasi bilan bog‘liq.</p>
+
+  <h3>Kontroller ichida nima bor?</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 760 250" role="img" aria-label="Kontrollerning ichki tuzilishi">
+      <defs><marker id="m10a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FB923C"/></marker></defs>
+      <g font-family="Share Tech Mono, monospace" font-size="13">
+        <rect x="20" y="70" width="120" height="110" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/>
+        <text x="80" y="120" text-anchor="middle" fill="#22D3EE">SHINA</text><text x="80" y="140" text-anchor="middle" fill="#9FC3D6" font-size="11">(protsessor</text><text x="80" y="155" text-anchor="middle" fill="#9FC3D6" font-size="11">tomoni)</text>
+        <rect x="190" y="20" width="380" height="210" rx="12" fill="rgba(255,255,255,.03)" stroke="#FB923C" stroke-width="2"/>
+        <text x="380" y="42" text-anchor="middle" fill="#FB923C" font-size="14">KONTROLLER</text>
+        <g fill="rgba(251,191,36,.1)" stroke="#FBBF24"><rect x="210" y="60" width="160" height="34" rx="6"/><rect x="210" y="104" width="160" height="34" rx="6"/><rect x="210" y="148" width="160" height="34" rx="6"/></g>
+        <g fill="#FBBF24" font-size="12"><text x="290" y="82" text-anchor="middle">Ma’lumot registri</text><text x="290" y="126" text-anchor="middle">Holat registri</text><text x="290" y="170" text-anchor="middle">Buyruq registri</text></g>
+        <rect x="400" y="60" width="150" height="56" rx="6" fill="rgba(167,139,250,.12)" stroke="#A78BFA"/><text x="475" y="92" text-anchor="middle" fill="#A78BFA" font-size="12">Bufer (FIFO)</text>
+        <rect x="400" y="126" width="150" height="56" rx="6" fill="rgba(52,211,153,.1)" stroke="#34D399"/><text x="475" y="150" text-anchor="middle" fill="#34D399" font-size="12">Boshqaruv</text><text x="475" y="168" text-anchor="middle" fill="#34D399" font-size="12">mantig‘i</text>
+        <text x="380" y="214" text-anchor="middle" fill="#5F8196" font-size="11">manzil dekoderi: «bu murojaat menga tegishlimi?»</text>
+        <line x1="142" y1="125" x2="206" y2="125" stroke="#FB923C" stroke-width="3" marker-end="url(#m10a2)" marker-start="url(#m10a2)"/>
+        <line x1="572" y1="125" x2="628" y2="125" stroke="#FB923C" stroke-width="3" marker-end="url(#m10a2)" marker-start="url(#m10a2)"/>
+        <rect x="630" y="70" width="110" height="110" rx="10" fill="rgba(52,211,153,.1)" stroke="#34D399" stroke-width="2"/>
+        <text x="685" y="120" text-anchor="middle" fill="#34D399">QURILMA</text><text x="685" y="140" text-anchor="middle" fill="#9FC3D6" font-size="11">(kamera, disk)</text>
+      </g>
+    </svg>
+    <figcaption><b>10.2-rasm.</b> Kontrollerning tipik tuzilishi: uchta registr guruhi, bufer va boshqaruv mantig‘i</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">10.3-jadval. Kontroller registrlari</div>
+  <table><thead><tr><th>Registr</th><th>Yo‘nalish</th><th>Vazifasi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Ma’lumot (data)</td><td>ikki tomonlama</td><td>uzatilayotgan bayt yoki so‘z</td><td>klaviatura skan-kodi <code>0x1E</code> («A» bosildi)</td></tr>
+    <tr><td>Holat (status)</td><td>faqat o‘qish</td><td>BUSY, READY, ERROR, «bufer to‘la» bitlari</td><td>8042 kontrollerida 0-bit (OBF) = 1 → o‘qish mumkin</td></tr>
+    <tr><td>Buyruq / boshqaruv (command/control)</td><td>faqat yozish</td><td>qurilmaga «nima qil» deyish, rejimlarni yoqish</td><td>«sektorni o‘qi», «uzilishlarni yoq»</td></tr>
+  </tbody></table></div>
+
+  <h3>Port nima? Ikki ma’no</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-kod: Mantiqiy port (I/O port manzili)</h4><p>Kontroller registrining manzili. x86 protsessorlarida xotiradan alohida <b>64 K</b> (0x0000–0xFFFF) port maydoni bor va unga maxsus <code>IN</code> / <code>OUT</code> buyruqlari bilan murojaat qilinadi. Bu usul <b>port-mapped I/O</b> (yoki isolated I/O) deyiladi.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-vilka: Fizik port (ulagich)</h4><p>Korpusdagi tashqi ulagich: USB-A/USB-C, HDMI, DisplayPort, RJ-45, 3,5 mm audio. Har bir fizik port orqasida o‘z <b>kontrolleri</b> turadi (masalan, USB portlar ortida xHCI xost-kontrolleri).</p></div>
+  </div>
+  <div class="table-wrap"><div class="cap">10.4-jadval. Klassik (meros) x86 port manzillari — Qurilmalar dispetcherida hozir ham ko‘rinadi</div>
+  <table><thead><tr><th>Port diapazoni</th><th>Qurilma</th></tr></thead><tbody>
+    <tr><td><code>0x0020–0x0021</code></td><td>Uzilish kontrolleri (master PIC 8259)</td></tr>
+    <tr><td><code>0x0040–0x0043</code></td><td>Tizim taymeri (PIT 8253/8254)</td></tr>
+    <tr><td><code>0x0060</code>, <code>0x0064</code></td><td>Klaviatura kontrolleri (8042): ma’lumot va holat/buyruq</td></tr>
+    <tr><td><code>0x0070–0x0071</code></td><td>Real vaqt soati (RTC) va CMOS</td></tr>
+    <tr><td><code>0x01F0–0x01F7</code></td><td>Birlamchi ATA (IDE) disk kontrolleri</td></tr>
+    <tr><td><code>0x03F8–0x03FF</code></td><td>COM1 ketma-ket port (UART)</td></tr>
+  </tbody></table></div>
+
+  <h3>Port-mapped I/O va Memory-mapped I/O</h3>
+  <p>Ikkinchi usulda kontroller registrlari <b>oddiy xotira manzillari</b> qatoriga joylashtiriladi. Protsessor ularni xuddi RAM kabi <code>MOV</code> buyrug‘i bilan o‘qiydi/yozadi, lekin manzil dekoderi bu murojaatni RAM’ga emas, qurilmaga yo‘naltiradi. Zamonaviy PCIe qurilmalarida (videokarta, NVMe, tarmoq) aynan shu usul ishlaydi: har bir qurilma <b>BAR</b> (Base Address Register) orqali o‘ziga manzil oynasi so‘raydi. Masalan, videokartaning BAR’i orqali videoxotiraning bir qismi protsessorga ko‘rinadi (Resizable BAR texnologiyasi bu oynani butun videoxotiraga kengaytiradi).</p>
+  <div class="table-wrap"><div class="cap">10.5-jadval. Ikki adreslash usulining farqi</div>
+  <table><thead><tr><th>Mezon</th><th>Port-mapped I/O</th><th>Memory-mapped I/O (MMIO)</th></tr></thead><tbody>
+    <tr><td>Manzil maydoni</td><td>alohida (x86’da 64 K port)</td><td>umumiy xotira maydoni ichida</td></tr>
+    <tr><td>Buyruqlar</td><td>faqat <code>IN</code>, <code>OUT</code></td><td>istalgan xotira buyrug‘i (<code>MOV</code>, <code>AND</code>…)</td></tr>
+    <tr><td>Hajm</td><td>kichik registrlar uchun</td><td>katta oynalar (megabayt, gigabayt) mumkin</td></tr>
+    <tr><td>Arxitekturalar</td><td>x86 (meros qurilmalar)</td><td>ARM, RISC-V — faqat shu; x86’da PCIe qurilmalari</td></tr>
+    <tr><td>Ehtiyot jihati</td><td>—</td><td>bu manzillar keshlanmasligi kerak (aks holda eski holat o‘qiladi)</td></tr>
+  </tbody></table></div>
+
+  <h3>Simulyator: klaviatura kontrolleri bilan «suhbat»</h3>
+  <p>Klassik 8042 klaviatura kontrollerida <code>0x64</code> porti — holat registri, <code>0x60</code> — ma’lumot registri. Holat registrining 0-biti <b>OBF</b> (Output Buffer Full) 1 bo‘lsa, ma’lumot registrida yangi skan-kod bor. Tugmani bosing va protsessor rolida portlarni o‘qing. Polling’ni his qiling: OBF = 0 bo‘lsa, siz behuda o‘qiyapsiz.</p>
+  <div class="card" id="m10-kb">
+    <style>
+      #m10-kb .m10k-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:640px){#m10-kb .m10k-g{grid-template-columns:1fr}}
+      #m10-kb .m10k-reg{font:600 1rem var(--f-mono);background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;color:#E6F6FF}
+      #m10-kb .m10k-bits span{display:inline-block;width:26px;text-align:center;margin-right:2px;border-radius:4px;background:rgba(255,255,255,.08)}
+      #m10-kb .m10k-bits span.on{background:#34D399;color:#04131c}
+      #m10-kb .m10k-log{font:.88rem var(--f-mono);background:var(--code-bg);color:#9FC3D6;border-radius:10px;padding:8px 10px;height:150px;overflow:auto;white-space:pre-wrap}
+      #m10-kb .m10k-keys .btn{min-width:46px}
+      #m10-kb .m10k-cnt{font:700 .95rem var(--f-mono);color:var(--warn)}
+    </style>
+    <h4 style="margin-top:0">:ik-klaviatura: 8042 kontrolleri: 0x60 va 0x64 portlari</h4>
+    <div class="m10k-g">
+      <div>
+        <b>1. Qurilma (siz):</b> tugmani bosing
+        <div class="row m10k-keys" style="margin:6px 0"><button class="btn sm" type="button" data-k="A">A</button><button class="btn sm" type="button" data-k="W">W</button><button class="btn sm" type="button" data-k="Esc">Esc</button><button class="btn sm" type="button" data-k="Enter">Enter</button><button class="btn sm" type="button" data-k="Space">Space</button></div>
+        <div class="m10k-reg">0x64 holat: <span class="m10k-bits"><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span><span class="b0">0</span></span><br><small>0-bit = OBF</small></div>
+        <div class="m10k-reg">0x60 ma’lumot: <b class="m10k-d">--</b></div>
+      </div>
+      <div>
+        <b>2. Protsessor (siz):</b> portlarni o‘qing
+        <div class="row" style="margin:6px 0"><button class="btn sm m10k-st" type="button">IN AL, 0x64</button><button class="btn sm primary m10k-rd" type="button">IN AL, 0x60</button></div>
+        <div class="m10k-cnt">Behuda so‘rovlar: <span class="m10k-w">0</span></div>
+        <div class="m10k-log">; protsessor jurnali</div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m10-kb'); if(!w) return;
+    var SC={"A":"1E","W":"11","Esc":"01","Enter":"1C","Space":"39"}, q=[], obf=0, wasted=0;
+    var log=w.querySelector('.m10k-log');
+    function L(s){ log.textContent+='\n'+s; log.scrollTop=log.scrollHeight; }
+    function show(){ w.querySelector('.b0').className=obf?'b0 on':'b0'; w.querySelector('.m10k-d').textContent=obf?('0x'+q[0]):'--'; w.querySelector('.m10k-w').textContent=wasted; }
+    w.querySelectorAll('[data-k]').forEach(function(b){ b.addEventListener('click',function(){
+      if(q.length>=4){ L('! Kontroller buferi to‘ldi — yangi tugma yo‘qoldi'); return; }
+      q.push(SC[b.dataset.k]); obf=1; L('qurilma: «'+b.dataset.k+'» bosildi → skan-kod 0x'+SC[b.dataset.k]+' buferga'); show(); }); });
+    w.querySelector('.m10k-st').addEventListener('click',function(){
+      L('IN AL,0x64 → AL = '+(obf?'0x01 (OBF=1: ma’lumot tayyor)':'0x00 (OBF=0: hali hech narsa yo‘q)'));
+      if(!obf){ wasted++; } show(); });
+    w.querySelector('.m10k-rd').addEventListener('click',function(){
+      if(!obf){ wasted++; L('IN AL,0x60 → eski/yaroqsiz qiymat! Avval holatni tekshirish kerak edi.'); show(); return; }
+      var v=q.shift(); L('IN AL,0x60 → AL = 0x'+v+'  (skan-kod o‘qildi)'); obf=q.length?1:0; show();
+      if(wasted>=5) L('; Xulosa: '+wasted+' ta behuda so‘rov — polling narxi. Real tizimda bu ishni IRQ1 uzilishi qiladi.');
+    });
+    show();
+  })();
+  </script>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Bugungi USB klaviaturalar 8042 kontrolleriga emas, USB xost-kontrolleriga (xHCI) ulanadi. Lekin BIOS/UEFI ularni eski dasturlar uchun 0x60/0x64 portlari orqali «emulyatsiya» qila oladi (Legacy USB Support) — shuning uchun eski port manzillari hali ham ahamiyatli.</p></div>
+
+  <h3>Fizik portlar va ularning kontrollerlari</h3>
+  <div class="table-wrap"><div class="cap">10.6-jadval. Zamonaviy tashqi portlar (nominal tezliklar)</div>
+  <table><thead><tr><th>Port</th><th>Nominal tezlik</th><th>Kontroller / protokol</th><th>Tipik qurilmalar</th></tr></thead><tbody>
+    <tr><td>USB 2.0</td><td>480 Mbit/s</td><td>xHCI (eski: EHCI)</td><td>klaviatura, sichqoncha, oddiy fleshka</td></tr>
+    <tr><td>USB 3.2 Gen 1 (USB 3.0)</td><td>5 Gbit/s</td><td>xHCI</td><td>tashqi disk, veb-kamera</td></tr>
+    <tr><td>USB 3.2 Gen 2</td><td>10 Gbit/s</td><td>xHCI</td><td>tezkor tashqi SSD</td></tr>
+    <tr><td>Thunderbolt 4 / USB4</td><td>40 Gbit/s</td><td>USB4 kontrolleri (PCIe va DisplayPort tunnellash)</td><td>dok-stansiya, tashqi videokarta</td></tr>
+    <tr><td>HDMI 2.1</td><td>48 Gbit/s</td><td>videokartaning displey kontrolleri</td><td>monitor, televizor (4K 120 Hz)</td></tr>
+    <tr><td>DisplayPort 1.4</td><td>32,4 Gbit/s</td><td>videokartaning displey kontrolleri</td><td>o‘yin monitorlari</td></tr>
+    <tr><td>RJ-45 (Ethernet)</td><td>1–2,5 Gbit/s</td><td>tarmoq kontrolleri (NIC)</td><td>internet kabel</td></tr>
+    <tr><td>3,5 mm audio</td><td>analog</td><td>HDA kontrolleri + audio kodek (ADC/DAC)</td><td>quloqchin, mikrofon</td></tr>
+  </tbody></table></div>
+
+  <div class="w-match" data-title="Registr yoki port — nima vazifa bajaradi?"><script type="application/json">
+  [["Holat registri","«Tayyor», «band», «xato» bitlari"],["Buyruq registri","Qurilmaga «sektorni o‘qi» deyish"],["Ma’lumot registri","Uzatilayotgan bayt yoki so‘z"],["IN / OUT buyruqlari","Port-mapped I/O"],["BAR oynasi orqali MOV","Memory-mapped I/O"],["xHCI","USB xost-kontrolleri"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="DMA mexanizmi" data-sub="10.3-mavzu">
+  <h2>DMA mexanizmi va ma’lumotlarni to‘g‘ridan-to‘g‘ri xotiraga uzatish</h2>
+  <p class="lead-p">Uzum Market omborini tasavvur qiling. Direktor (protsessor) har bir qutini o‘zi ko‘tarib, yuk mashinasidan omborga tashisa — kompaniya hech qachon rivojlanmaydi. U faqat yuk ro‘yxatini (qayerdan, qayerga, nechta) ombor mudiriga beradi va boshqa ishga qaytadi. Ombor mudiri ish tugagach qisqa xabar yuboradi: «Hammasi joyida». <b>DMA kontrolleri</b> — aynan shu ombor mudiri.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>DMA (Direct Memory Access, to‘g‘ridan-to‘g‘ri xotiraga murojaat)</strong> — kiritish-chiqarish qurilmasi va operativ xotira o‘rtasida ma’lumot blokini protsessor ishtirokisiz uzatish usuli. Protsessor faqat uzatishni <b>sozlaydi</b> va oxirida <b>bitta uzilish</b> orqali natija haqida xabar oladi.</p></div>
+
+  <h3>DMA uzatishning bosqichlari</h3>
+  <ol class="steps">
+    <li><div class="st-title">Sozlash (protsessor)</div><p>Drayver DMA kontrolleri registrlariga yozadi: <b>manba manzili</b>, <b>qabul manzili</b> (RAM’dagi bufer), <b>baytlar soni</b> (hisoblagich) va <b>yo‘nalish</b> (qurilma → xotira yoki aksincha). So‘ng «boshla» buyrug‘ini beradi va o‘z ishiga qaytadi.</p></li>
+    <li><div class="st-title">Shinani so‘rash</div><p>Qurilma ma’lumot tayyor bo‘lgach DMA so‘rovini yuboradi (klassik tizimda <code>DREQ</code> → <code>HOLD</code> signallari). Protsessor shinani bo‘shatib, ruxsat beradi (<code>HLDA</code> → <code>DACK</code>).</p></li>
+    <li><div class="st-title">Uzatish</div><p>DMA kontrolleri manzilni shinaga qo‘yadi, ma’lumot qurilmadan to‘g‘ridan-to‘g‘ri RAM’ga yoziladi. Har bir so‘zdan so‘ng manzil oshiriladi, hisoblagich kamaytiriladi.</p></li>
+    <li><div class="st-title">Yakuniy uzilish</div><p>Hisoblagich nolga yetgach, DMA kontrolleri protsessorga <b>bitta uzilish</b> yuboradi: «blok tayyor». Drayver natijani tekshiradi va dasturga xabar beradi.</p></li>
+  </ol>
+
+  <h3>Simulyator: DMA qanday ishlaydi?</h3>
+  <p>Chapda — qurilma buferi (masalan, tarmoq kartasiga kelgan paket), o‘ngda — RAM. Pastda protsessor shu vaqt ichida bajarayotgan foydali ish hisoblagichi. Avval PIO rejimida (protsessor o‘zi tashiydi), keyin DMA rejimida uzating va hisoblagichlarni solishtiring. DMA rejimida <b>shina egasi</b> ham o‘zgarib turadi.</p>
+  <div class="card" id="m10-dma">
+    <style>
+      #m10-dma .m10d-g{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:10px;align-items:start}
+      @media (max-width:700px){#m10-dma .m10d-g{grid-template-columns:1fr}}
+      #m10-dma .m10d-box{border:1px solid var(--line-2);border-radius:12px;padding:8px;background:var(--surface)}
+      #m10-dma .m10d-box h5{margin:0 0 6px;font:700 .85rem var(--f-mono);color:var(--accent)}
+      #m10-dma .m10d-cells{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+      #m10-dma .m10d-cells i{height:30px;border-radius:5px;background:rgba(255,255,255,.07);font:600 .75rem var(--f-mono);display:flex;align-items:center;justify-content:center;font-style:normal}
+      #m10-dma .m10d-cells i.f{background:#A78BFA;color:#140a2a}
+      #m10-dma .m10d-cells i.n{background:#34D399;color:#04131c}
+      #m10-dma .m10d-reg{font:.85rem var(--f-mono);line-height:1.7}
+      #m10-dma .m10d-reg b{color:var(--warn)}
+      #m10-dma .m10d-bus{margin-top:6px;padding:6px;border-radius:8px;text-align:center;font:700 .85rem var(--f-mono);background:rgba(34,211,238,.12)}
+      #m10-dma .m10d-bus.d{background:rgba(251,146,60,.25)}
+      #m10-dma .m10d-cpu{margin-top:10px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-family:var(--f-mono)}
+      #m10-dma .m10d-cpu b{font-size:1.4rem;color:var(--ok)}
+      #m10-dma .m10d-msg{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+    </style>
+    <h4 style="margin-top:0">:ik-quti: DMA uzatish simulyatori</h4>
+    <div class="row"><button class="btn sm m10d-pio" type="button">PIO: protsessor o‘zi tashisin</button><button class="btn sm primary m10d-dm" type="button">DMA: kontrollerga topshirish</button><button class="btn sm m10d-rs" type="button">:ik-takror: Qaytadan</button></div>
+    <div class="m10d-g" style="margin-top:10px">
+      <div class="m10d-box"><h5>QURILMA BUFERI</h5><div class="m10d-cells m10d-src"></div></div>
+      <div class="m10d-box"><h5>DMA KONTROLLERI</h5><div class="m10d-reg">Manba: <b class="m10d-ra">—</b><br>Qabul (RAM): <b class="m10d-rb">—</b><br>Hisoblagich: <b class="m10d-rc">—</b><br>Holat: <b class="m10d-rs2">kutmoqda</b></div><div class="m10d-bus">Shina egasi: CPU</div></div>
+      <div class="m10d-box"><h5>RAM (bufer 0x8000)</h5><div class="m10d-cells m10d-dst"></div></div>
+    </div>
+    <div class="m10d-cpu">CPU foydali ishi (hisoblangan video kadrlar): <b class="m10d-fr">0</b> <span>| CPU I/O’ga sarfladi: <b class="m10d-io" style="color:var(--bad)">0</b> takt</span></div>
+    <div class="m10d-msg">Rejimni tanlang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m10-dma'); if(!w) return;
+    var src=w.querySelector('.m10d-src'), dst=w.querySelector('.m10d-dst'), N=12, t=null, S=[], D=[];
+    function build(){ src.innerHTML=''; dst.innerHTML=''; S=[]; D=[];
+      for(var i=0;i<N;i++){ var a=document.createElement('i'); a.className='f'; a.textContent='B'+i; src.appendChild(a); S.push(a);
+        var b=document.createElement('i'); b.textContent=''; dst.appendChild(b); D.push(b); } }
+    function set(sel,v){ w.querySelector(sel).textContent=v; }
+    function reset(){ clearInterval(t); build(); set('.m10d-fr','0'); set('.m10d-io','0'); set('.m10d-ra','—'); set('.m10d-rb','—'); set('.m10d-rc','—'); set('.m10d-rs2','kutmoqda'); var bus=w.querySelector('.m10d-bus'); bus.className='m10d-bus'; bus.textContent='Shina egasi: CPU'; w.querySelector('.m10d-msg').textContent='Rejimni tanlang.'; }
+    function move(i){ S[i].className=''; S[i].textContent=''; D[i].className='n'; D[i].textContent='B'+i; }
+    function run(mode){
+      reset(); var k=0, fr=0, io=0, tick=0, bus=w.querySelector('.m10d-bus'), msg=w.querySelector('.m10d-msg');
+      if(mode==='dma'){ io=40; set('.m10d-io',io); set('.m10d-ra','QURILMA'); set('.m10d-rb','0x8000'); set('.m10d-rc',N); set('.m10d-rs2','ishlamoqda'); msg.innerHTML='1) Protsessor registrlarni sozladi (40 takt) va o‘z ishiga qaytdi.'; }
+      else { msg.innerHTML='Protsessor har blokni o‘zi o‘qib, o‘zi yozmoqda: IN → MOV → holatni tekshirish…'; }
+      t=setInterval(function(){
+        tick++;
+        if(mode==='pio'){
+          if(tick%2===0 && k<N){ move(k); k++; } io+=50; set('.m10d-io',io);
+          if(k>=N){ clearInterval(t); msg.innerHTML=':ik-xato: PIO tugadi. Protsessor '+io+' takt faqat tashish bilan band bo‘ldi va <b>birorta ham</b> video kadr hisoblay olmadi.'; }
+        } else {
+          if(tick%2===0 && k<N){ bus.className='m10d-bus d'; bus.textContent='Shina egasi: DMA (sikl o‘g‘irlash)'; move(k); k++; set('.m10d-rc',N-k); set('.m10d-rb','0x'+(0x8000+k*512).toString(16).toUpperCase()); }
+          else { bus.className='m10d-bus'; bus.textContent='Shina egasi: CPU'; fr++; set('.m10d-fr',fr); }
+          if(k>=N){ clearInterval(t); io+=25; set('.m10d-io',io); set('.m10d-rs2','tugadi → IRQ'); bus.className='m10d-bus'; bus.textContent='Shina egasi: CPU';
+            msg.innerHTML=':ik-tabrik: DMA tugadi va bitta uzilish keldi (25 takt). Protsessor jami '+io+' takt sarfladi, qolgan vaqtda <b>'+fr+'</b> ta video kadr hisobladi.'; }
+        }
+      },220);
+    }
+    w.querySelector('.m10d-pio').addEventListener('click',function(){run('pio');});
+    w.querySelector('.m10d-dm').addEventListener('click',function(){run('dma');});
+    w.querySelector('.m10d-rs').addEventListener('click',reset);
+    reset();
+  })();
+  </script>
+
+  <h3>DMA rejimlari</h3>
+  <div class="table-wrap"><div class="cap">10.7-jadval. DMA kontrollerining shinani egallash rejimlari</div>
+  <table><thead><tr><th>Rejim</th><th>Mazmuni</th><th>Afzalligi / kamchiligi</th></tr></thead><tbody>
+    <tr><td><b>Paketli (burst, block)</b></td><td>DMA shinani egallab, butun blokni bir yo‘la uzatadi</td><td>eng tez; lekin shu vaqtda protsessor xotiraga murojaat qila olmaydi</td></tr>
+    <tr><td><b>Sikl o‘g‘irlash (cycle stealing)</b></td><td>DMA har safar bitta so‘z uzatib, shinani qaytaradi</td><td>protsessor deyarli to‘xtamaydi; uzatish sekinroq</td></tr>
+    <tr><td><b>Shaffof (transparent)</b></td><td>DMA faqat protsessor shinadan foydalanmayotgan taktlarda ishlaydi</td><td>protsessorga umuman xalaqit bermaydi; eng sekin va murakkab</td></tr>
+    <tr><td><b>Scatter-gather</b></td><td>bitta buyruq bilan xotiraning bir nechta tarqoq bo‘laklariga uzatish (deskriptorlar ro‘yxati)</td><td>tarmoq paketlari va sahifalangan xotira uchun juda qulay</td></tr>
+  </tbody></table></div>
+  <p>Zamonaviy kompyuterlarda alohida «markaziy» DMA mikrosxemasi (eski Intel 8237) deyarli ishlatilmaydi. Uning o‘rniga har bir PCIe qurilmasi o‘zi <b>shina egasi</b> (bus master) bo‘lib, xotiraga o‘zi murojaat qiladi: NVMe disk, tarmoq kartasi, videokarta — barchasining o‘z DMA dvigateli bor. Xavfsizlik uchun esa <b>IOMMU</b> (Intel VT-d, AMD-Vi) qurilmaga faqat ruxsat etilgan xotira sohalariga yozishga imkon beradi — aks holda «yovuz» Thunderbolt qurilmasi butun RAM’ni o‘qib olishi mumkin edi.</p>
+
+  <div class="w-order" data-title="DMA uzatish bosqichlarini tartiblang" data-desc="Sudrang yoki ↑ ↓ tugmalari bilan to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Drayver DMA registrlariga manba, qabul manzili va baytlar sonini yozadi","Protsessor «boshla» buyrug‘ini berib, boshqa ishga qaytadi","Qurilma DMA so‘rovi (DREQ) yuboradi","DMA kontrolleri shinani egallaydi (HOLD / HLDA)","Ma’lumot qurilmadan RAM’ga uzatiladi, hisoblagich kamayadi","Hisoblagich nolga teng bo‘lgach, protsessorga uzilish yuboriladi"]
+  </script></div>
+
+  <h3>Hisoblab ko‘ramiz: uchta usulning narxi</h3>
+  <p>Oddiy model: <b>N</b> bayt uzatiladi, qurilma tezligi <b>v</b> bayt/s, so‘z o‘lchami <b>w</b> bayt, bitta uzilishga xizmat qilish narxi <b>t<sub>int</sub></b>, DMA’ni sozlash narxi <b>t<sub>set</sub></b>. U holda protsessorning band vaqti:</p>
+  <div class="table-wrap"><table><thead><tr><th>Usul</th><th>Protsessor band vaqti</th></tr></thead><tbody>
+    <tr><td>Polling</td><td>T = N / v (butun uzatish davomida kutadi)</td></tr>
+    <tr><td>Uzilish (har so‘zda)</td><td>T = (N / w) × t<sub>int</sub></td></tr>
+    <tr><td>DMA</td><td>T = t<sub>set</sub> + t<sub>int</sub></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-title="Uch usulni solishtirish" data-desc="1 MB faylni 100 MB/s tezlikdagi qurilmadan uzatamiz. Parametrlarni o‘zgartirib ko‘ring: v = 10 bayt/s (klaviatura) bo‘lsa, qaysi usul yutadi?">
+  <script type="text/plain" class="kod">
+N = 1_000_000        # bayt
+v = 100_000_000      # qurilma tezligi, bayt/s
+w = 4                # so‘z o‘lchami, bayt
+t_int = 2e-6         # bitta uzilish narxi, s (2 mikrosekund)
+t_set = 5e-6         # DMA sozlash narxi, s
+
+polling = N / v
+uzilish = (N / w) * t_int
+dma = t_set + t_int
+
+for nom, t in [("Polling", polling), ("Uzilish", uzilish), ("DMA", dma)]:
+    print(f"{nom:8} : {t*1000:10.3f} ms")
+print("Eng yaxshi:", min([("Polling", polling), ("Uzilish", uzilish), ("DMA", dma)], key=lambda p: p[1])[0])
+  </script></div>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Natijaga e’tibor bering: tez qurilmada har so‘z uchun uzilish (500 ms) hatto polling’dan (10 ms) ham <b>yomonroq</b>! Uzilish — sekin va kam uchraydigan hodisalar uchun, DMA — katta bloklar uchun. Real tizimlarda ikkalasi birga ishlaydi: DMA blokni tashiydi, uzilish «tayyor» deb xabar beradi.</p></div>
+</section>
+
+<section class="sec" data-toc="Multimedia oqimlari" data-sub="10.4-mavzu">
+  <h2>Multimedia qurilmalaridan ma’lumotlarni qabul qilish va uzatish jarayonlari</h2>
+  <p class="lead-p">Zoom’da dars, OBS’da strim, Instagram uchun Reels montaji — bularning barchasida kompyuter bir vaqtning o‘zida kameradan tasvir, mikrofondan ovoz <b>qabul qiladi</b> va monitor hamda karnaylarga <b>uzatadi</b>. Multimedia oqimining o‘ziga xosligi: ma’lumot <b>uzluksiz</b> va <b>o‘z vaqtida</b> kelishi kerak — kechikkan kadr yoki ovoz namunasi foydasiz.</p>
+
+  <h3>Oqim tezligini qanday hisoblash mumkin?</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-video: Siqilmagan video</h4><p><b>Tezlik = kenglik × balandlik × bayt/piksel × kadr/s</b></p><p>1080p, 30 kadr/s, YUY2 (2 bayt/piksel): 1920 × 1080 × 2 × 30 ≈ <b>124,4 MB/s</b> — USB 2.0 (~40 MB/s) bunga yetmaydi! Shuning uchun USB 2.0 kameralar MJPEG yoki H.264 siqishdan foydalanadi.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-mikrofon: Raqamli audio (PCM)</h4><p><b>Tezlik = chastota × (bit / 8) × kanallar</b></p><p>48 kHz, 24 bit, stereo: 48 000 × 3 × 2 = <b>288 000 B/s</b> ≈ 0,29 MB/s. Hajmi kichik, lekin <b>kechikishga</b> juda sezgir: 10 ms uzilish ham «chirsillash» bo‘lib eshitiladi.</p></div>
+  </div>
+
+  <h3>Qabul qilish yo‘li: kameradan ekrangacha</h3>
+  <ol class="steps">
+    <li><div class="st-title">Datchik va qurilma kontrolleri</div><p>Kamera matritsasi kadrni oladi, kamera ichidagi kontroller uni siqadi (MJPEG/H.264) yoki xom formatda (YUY2/NV12) USB paketlariga bo‘ladi.</p></li>
+    <li><div class="st-title">Izoxron uzatish (isochronous)</div><p>USB audio va video uchun maxsus rejim: har bir mikrokadrda (125 µs) <b>kafolatlangan o‘tkazish qobiliyati</b> ajratiladi, lekin xato bo‘lsa qayta uzatilmaydi — kechikkan ma’lumotdan ko‘ra yo‘qolgani yaxshi.</p></li>
+    <li><div class="st-title">DMA va aylanma bufer</div><p>xHCI kontrolleri kelgan ma’lumotni DMA orqali RAM’dagi <b>aylanma (ring) buferga</b> yozadi. Bufer to‘lgan sari uzilish drayverni ogohlantiradi.</p></li>
+    <li><div class="st-title">Drayver va multimedia freymvorki</div><p>UVC drayveri kadrlarni Media Foundation / DirectShow (Windows) yoki V4L2 (Linux) orqali ilovaga (Zoom, OBS) beradi.</p></li>
+    <li><div class="st-title">Qayta ishlash va chiqarish</div><p>Ilova kadrni GPU’da qayta ishlaydi (fon xiralashtirish, kodlash) va videokartaning displey kontrolleri orqali monitorga (HDMI/DP) chiqaradi.</p></li>
+  </ol>
+
+  <figure class="fig">
+    <svg viewBox="0 0 760 190" role="img" aria-label="Ikki buferlash (ping-pong) sxemasi">
+      <g font-family="Share Tech Mono, monospace" font-size="13">
+        <rect x="20" y="60" width="140" height="70" rx="10" fill="rgba(52,211,153,.1)" stroke="#34D399" stroke-width="2"/><text x="90" y="92" text-anchor="middle" fill="#34D399">KAMERA</text><text x="90" y="112" text-anchor="middle" fill="#9FC3D6" font-size="11">+ DMA yozadi</text>
+        <rect x="260" y="20" width="200" height="60" rx="10" fill="rgba(251,146,60,.15)" stroke="#FB923C" stroke-width="2"/><text x="360" y="47" text-anchor="middle" fill="#FB923C">BUFER A</text><text x="360" y="66" text-anchor="middle" fill="#9FC3D6" font-size="11">hozir to‘ldirilmoqda</text>
+        <rect x="260" y="110" width="200" height="60" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="360" y="137" text-anchor="middle" fill="#22D3EE">BUFER B</text><text x="360" y="156" text-anchor="middle" fill="#9FC3D6" font-size="11">hozir o‘qilmoqda</text>
+        <rect x="580" y="60" width="160" height="70" rx="10" fill="rgba(167,139,250,.12)" stroke="#A78BFA" stroke-width="2"/><text x="660" y="92" text-anchor="middle" fill="#A78BFA">ILOVA (OBS)</text><text x="660" y="112" text-anchor="middle" fill="#9FC3D6" font-size="11">kadrni qayta ishlaydi</text>
+        <line x1="162" y1="85" x2="256" y2="52" stroke="#FB923C" stroke-width="3"/><line x1="462" y1="140" x2="576" y2="105" stroke="#22D3EE" stroke-width="3"/>
+        <text x="380" y="100" text-anchor="middle" fill="#FBBF24" font-size="11">↑↓ har kadrda almashadi (uzilish)</text>
+      </g>
+    </svg>
+    <figcaption><b>10.3-rasm.</b> Ikki buferlash (double buffering): biri to‘ldirilayotganda ikkinchisi o‘qiladi, shuning uchun kadr «yirtilmaydi»</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">10.8-jadval. Multimedia qurilmalari va ular ishlatadigan I/O mexanizmlari</div>
+  <table><thead><tr><th>Qurilma</th><th>Interfeys</th><th>Oqim (taxminan)</th><th>Asosiy mexanizm</th></tr></thead><tbody>
+    <tr><td>Veb-kamera 1080p30 (MJPEG)</td><td>USB 2.0 / 3.0 (UVC)</td><td>5–15 MB/s</td><td>izoxron USB + DMA + ring bufer</td></tr>
+    <tr><td>USB mikrofon / audio interfeys</td><td>USB (UAC)</td><td>0,1–1 MB/s</td><td>izoxron USB, kichik bufer (past kechikish)</td></tr>
+    <tr><td>Ichki audio (karnay, 3,5 mm)</td><td>HDA kontrolleri</td><td>~0,3 MB/s</td><td>DMA aylanma bufer + davriy uzilish</td></tr>
+    <tr><td>Tasvir qabul qilish kartasi (capture)</td><td>PCIe yoki USB 3.0</td><td>100–400 MB/s</td><td>PCIe bus mastering DMA</td></tr>
+    <tr><td>Monitor (4K 60 Hz)</td><td>HDMI 2.0 / DP 1.4</td><td>~1,5 GB/s (siqilmagan)</td><td>videokarta displey kontrolleri kadr buferini o‘qiydi</td></tr>
+  </tbody></table></div>
+
+  <div class="w-py" data-title="Mini-topshiriq: video oqimi tezligi" data-desc="Kenglik, balandlik, bayt/piksel va kadr/s (har biri alohida qatorda) kiritiladi. Oqim tezligini MB/s’da (1 MB = 1 000 000 bayt) 1 xona aniqlikda chiqaring: «124.4 MB/s». Keyingi qatorda USB 2.0 (40 MB/s) yetsa — «USB 2.0 yetadi», aks holda — «USB 2.0 yetmaydi»." data-stdin="1920\n1080\n2\n30">
+  <script type="text/plain" class="kod">
+w = int(input())
+h = int(input())
+bpp = int(input())
+fps = int(input())
+# shu yerdan davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1920\n1080\n2\n30","out":"124.4 MB/s\nUSB 2.0 yetmaydi","nom":"1080p30 YUY2"},{"in":"640\n480\n2\n30","out":"18.4 MB/s\nUSB 2.0 yetadi","nom":"VGA"},{"in":"1280\n720\n2\n10","out":"18.4 MB/s\nUSB 2.0 yetadi","nom":"720p10"},{"in":"3840\n2160\n3\n60","out":"1493.0 MB/s\nUSB 2.0 yetmaydi","nom":"4K60 RGB"}]</script>
+  <script type="text/plain" class="yechim">
+w = int(input())
+h = int(input())
+bpp = int(input())
+fps = int(input())
+mbs = w * h * bpp * fps / 1_000_000
+print(f"{mbs:.1f} MB/s")
+if mbs <= 40:
+    print("USB 2.0 yetadi")
+else:
+    print("USB 2.0 yetmaydi")
+  </script></div>
+
+  <div class="w-py" data-title="Mini-topshiriq: audio bufer kechikishi" data-desc="Audio chastotasi (Hz) va bufer hajmi (namunalar soni) kiritiladi. Bufer kechikishini millisekundda 2 xona aniqlikda chiqaring: «Kechikish: 5.33 ms». So‘ng 10 ms dan kam bo‘lsa «Jonli ijro uchun mos», aks holda «Faqat yozib olish uchun»." data-stdin="48000\n256">
+  <script type="text/plain" class="kod">
+f = int(input())
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"48000\n256","out":"Kechikish: 5.33 ms\nJonli ijro uchun mos"},{"in":"44100\n1024","out":"Kechikish: 23.22 ms\nFaqat yozib olish uchun"},{"in":"48000\n480","out":"Kechikish: 10.00 ms\nFaqat yozib olish uchun","nom":"aynan 10 ms (chegara)"},{"in":"96000\n128","out":"Kechikish: 1.33 ms\nJonli ijro uchun mos"}]</script>
+  <script type="text/plain" class="yechim">
+f = int(input())
+n = int(input())
+ms = n / f * 1000
+print(f"Kechikish: {ms:.2f} ms")
+if ms < 10:
+    print("Jonli ijro uchun mos")
+else:
+    print("Faqat yozib olish uchun")
+  </script></div>
+
+  <div class="callout tip"><span class="ct">Hayotdan</span><p>Gitarani kompyuterga ulab jonli chalayotgan musiqachi uchun 10–15 ms dan katta kechikish sezilarli bo‘ladi. Shuning uchun professional audio interfeyslar kichik bufer (64–256 namuna) va maxsus drayverlar (Windows’da ASIO) bilan ishlaydi. Bufer kichraygan sari uzilishlar tez-tez keladi va protsessor yuklamasi oshadi — bu keyingi ma’ruzaning mavzusi.</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri tasavvur</th><th>Aslida</th></tr></thead><tbody>
+    <tr><td>«DMA bo‘lsa, protsessor uzatishda umuman qatnashmaydi»</td><td>Protsessor (drayver) uzatishni <b>sozlaydi</b> va yakuniy uzilishga <b>ishlov beradi</b>. Faqat baytlarni tashish undan olinadi.</td></tr>
+    <tr><td>«Port — bu faqat USB ulagichi»</td><td>Arxitekturada port — kontroller registrining <b>manzili</b> (masalan, <code>0x60</code>). Ulagich — fizik port.</td></tr>
+    <tr><td>«Uzilish har doim polling’dan yaxshi»</td><td>Juda tez qurilmada har so‘z uchun uzilish polling’dan ham qimmat. Yuqori yuklamada tarmoq drayverlari hatto polling rejimiga o‘tadi (Linux NAPI).</td></tr>
+    <tr><td>«USB 2.0 — 480 MB/s»</td><td>480 <b>megabit</b>/s ≈ 60 MB/s nazariy, amalda ~35–40 MB/s. Bit va baytni adashtirmang (8 marta farq!).</td></tr>
+    <tr><td>«MMIO manzillari RAM’da joylashgan»</td><td>Ular xotira manzil maydonida, lekin murojaat RAM’ga emas, qurilma registrlariga boradi. Shuning uchun ular keshlanmaydi.</td></tr>
+    <tr><td>«Kamera ma’lumotini protsessor o‘zi o‘qiydi»</td><td>USB xost-kontrolleri izoxron paketlarni DMA orqali RAM’dagi buferga yozadi, protsessor tayyor kadr bilan ishlaydi.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>I/O tizimi = shinalar + kontrollerlar + portlar + drayverlar; vazifasi — tezlik va format farqini tekislash.</li>
+    <li>Kontroller registrlari: ma’lumot, holat, buyruq. Protsessor qurilma bilan faqat ular orqali gaplashadi.</li>
+    <li>Port-mapped I/O — <code>IN/OUT</code>, alohida 64 K maydon; MMIO — oddiy xotira manzillari (PCIe BAR).</li>
+    <li>Polling — kutish bilan band; uzilish — sekin qurilmalar uchun; DMA — katta bloklar uchun.</li>
+    <li>DMA: sozlash → so‘rov → shinani egallash → uzatish → yakuniy uzilish.</li>
+    <li>Multimedia: tezlik = w × h × bayt × fps; audio = chastota × bayt × kanal; izoxron uzatish + ring bufer.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-video:</span><b>Zoom darsi</b>Kamera → izoxron USB → DMA → ring bufer → GPU’da kodlash → tarmoq kartasi (yana DMA).</div>
+    <div><span class="e">:ik-oyin:</span><b>O‘yin</b>Sichqoncha — uzilish (har 1 ms), teksturalar — PCIe DMA orqali videoxotiraga.</div>
+    <div><span class="e">:ik-saqlash:</span><b>Fleshkaga nusxa</b>Fayl tizimi bloklarni DMA bilan uzatadi — shuning uchun kompyuter «qotmaydi».</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"x86’da <code>IN</code> va <code>OUT</code> buyruqlari port-mapped I/O uchun ishlatiladi.","a":true,"e":"Ular alohida 64 K port maydoniga murojaat qiladi."},
+   {"s":"DMA uzatish tugagach protsessorga hech qanday xabar berilmaydi.","a":false,"e":"Uzatish tugagach DMA kontrolleri uzilish yuboradi — protsessor shundan biladi."},
+   {"s":"Izoxron USB uzatishda xatoli paket qayta yuborilmaydi.","a":true,"e":"Audio/video uchun kechikkan ma’lumot foydasiz, shuning uchun kafolatlangan vaqt muhimroq."},
+   {"s":"Sikl o‘g‘irlash rejimida DMA butun blokni shinani qo‘yib yubormasdan uzatadi.","a":false,"e":"Bu paketli (burst) rejim. Sikl o‘g‘irlashda DMA har safar bitta so‘z uzatib, shinani qaytaradi."},
+   {"s":"IOMMU qurilmaning DMA orqali faqat ruxsat etilgan xotira sohalariga yozishini ta’minlaydi.","a":true,"e":"Bu DMA hujumlaridan (masalan, yovuz Thunderbolt qurilmasi) himoya qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="10-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"I/O modulining (kontrollerning) asosiy vazifalaridan biri qaysi?","o":["Qurilma va protsessor o‘rtasidagi tezlik farqini buferlash orqali tekislash","Dasturlarni kompilyatsiya qilish","Operativ xotirani kengaytirish","Protsessor chastotasini oshirish"],"a":0,"e":"Buferlash, boshqaruv, format o‘zgartirish va xatolarni aniqlash — I/O moduli vazifalari."},
+   {"q":"Holat registrining vazifasi nima?","o":["Qurilmaning tayyor, band yoki xato holatini bildirish","Uzatilayotgan baytni saqlash","Qurilmaga buyruq berish","Xotira manzilini saqlash"],"a":0,"e":"BUSY, READY, ERROR, OBF kabi bitlar holat registrida."},
+   {"q":"Memory-mapped I/O’ning port-mapped I/O’dan asosiy farqi?","o":["Qurilma registrlari umumiy xotira manzil maydonida joylashadi va oddiy MOV bilan murojaat qilinadi","Faqat IN/OUT buyruqlari ishlatiladi","Qurilmalar faqat chipsetga ulanadi","DMA ishlatib bo‘lmaydi"],"a":0,"e":"MMIO — xotira manzillari orqali; port-mapped — alohida port maydoni va IN/OUT."},
+   {"q":"Qaysi usulda protsessor eng ko‘p vaqtni behuda sarflaydi?","o":["Dasturiy so‘rov (polling)","DMA","Uzilish orqali (sekin qurilmada)","Scatter-gather DMA"],"a":0,"e":"Polling’da protsessor kutish davomida ham band."},
+   {"q":"DMA uzatish tugaganini protsessor qanday biladi?","o":["DMA kontrolleri uzilish yuboradi","Protsessor har nanosekundda RAM’ni tekshiradi","Foydalanuvchi tugmani bosadi","Shina avtomatik ravishda o‘chadi"],"a":0,"e":"Yakuniy uzilish — DMA siklining oxirgi bosqichi."},
+   {"q":"Qaysi DMA rejimida DMA har safar bitta so‘z uzatib, shinani protsessorga qaytaradi?","o":["Sikl o‘g‘irlash (cycle stealing)","Paketli (burst)","Shaffof","PIO"],"a":0,"e":"Sikl o‘g‘irlash — protsessordan bir taktni «o‘g‘irlaydi»."},
+   {"q":"1920×1080, 2 bayt/piksel, 30 kadr/s siqilmagan video oqimi taxminan qancha?","o":["≈124 MB/s","≈12 MB/s","≈1,2 GB/s","≈480 MB/s"],"a":0,"e":"1920×1080×2×30 = 124 416 000 B/s."},
+   {"q":"USB orqali audio va video uzatishda ishlatiladigan, kafolatlangan o‘tkazish qobiliyatli rejim?","o":["Izoxron (isochronous)","Ommaviy (bulk)","Boshqaruv (control)","Polling"],"a":0,"e":"Izoxron uzatish vaqtni kafolatlaydi, lekin xatoni qayta uzatmaydi."},
+   {"q":"Zamonaviy PCIe qurilmalari (NVMe, tarmoq kartasi) DMA’ni qanday amalga oshiradi?","o":["O‘zi shina egasi (bus master) bo‘lib, xotiraga mustaqil murojaat qiladi","Faqat Intel 8237 mikrosxemasi orqali","Protsessorning IN/OUT buyruqlari orqali","DMA ishlatmaydi"],"a":0,"e":"Bus mastering — zamonaviy DMA asosi."},
+   {"q":"48 kHz chastotada 480 namunalik audio bufer qancha kechikish beradi?","o":["10 ms","1 ms","48 ms","4,8 ms"],"a":0,"e":"480 / 48 000 = 0,01 s = 10 ms."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Kiritish-chiqarish tizimi nima uchun kerak? Protsessorni qurilmaga bevosita ulab bo‘lmaydimi?</summary><p>Qurilmalarning tezligi, signali va formati juda turlicha. Kontroller ular orasida vositachi bo‘lib, buferlash, format o‘zgartirish, boshqaruv va xatolarni aniqlashni bajaradi. Aks holda har bir qurilma uchun protsessorni qayta loyihalash kerak bo‘lardi.</p></details>
+    <details class="qa"><summary>I/O modulining beshta vazifasini sanab bering.</summary><p>Boshqaruv va vaqtni muvofiqlashtirish, protsessor bilan aloqa, qurilma bilan aloqa, ma’lumotlarni buferlash, xatolarni aniqlash.</p></details>
+    <details class="qa"><summary>Kontrollerda qanday registrlar bo‘ladi va ular nima qiladi?</summary><p>Ma’lumot registri — uzatilayotgan qiymat; holat registri — tayyor/band/xato bitlari; buyruq (boshqaruv) registri — qurilmaga topshiriq va rejim.</p></details>
+    <details class="qa"><summary>Port-mapped I/O va memory-mapped I/O farqini tushuntiring.</summary><p>Port-mapped — alohida port maydoni (x86’da 64 K) va maxsus IN/OUT buyruqlari. MMIO — registrlar umumiy xotira manzillarida, oddiy xotira buyruqlari bilan murojaat; PCIe qurilmalari BAR orqali shunday ishlaydi.</p></details>
+    <details class="qa"><summary>Polling, uzilish va DMA usullarini protsessor yuklamasi bo‘yicha taqqoslang.</summary><p>Polling — protsessor butun kutish vaqtida band; uzilish — faqat ma’lumot kelganda ISR bajariladi, lekin har safar uzilish narxi bor; DMA — faqat sozlash va bitta yakuniy uzilish.</p></details>
+    <details class="qa"><summary>DMA uzatishning bosqichlarini ayting.</summary><p>Drayver registrlarni sozlaydi (manzillar, hisoblagich, yo‘nalish) → qurilma so‘rov yuboradi → DMA shinani egallaydi → blok RAM’ga uzatiladi → hisoblagich nolga yetgach uzilish.</p></details>
+    <details class="qa"><summary>Burst va cycle stealing rejimlarining farqi nimada?</summary><p>Burst — butun blok bir yo‘la, tez, lekin protsessor shu vaqt xotiraga chiqa olmaydi; cycle stealing — har bir so‘zdan keyin shina qaytariladi, protsessor deyarli to‘xtamaydi.</p></details>
+    <details class="qa"><summary>IOMMU nima uchun kerak?</summary><p>U qurilmalarning DMA orqali faqat o‘zlariga ruxsat etilgan xotira sohalariga murojaat qilishini nazorat qiladi va DMA hujumlaridan himoya qiladi; virtualizatsiyada qurilmani virtual mashinaga berishda ham ishlatiladi.</p></details>
+    <details class="qa"><summary>Nega USB 2.0 veb-kameralar siqilgan (MJPEG) formatdan foydalanadi?</summary><p>1080p30 siqilmagan oqim ~124 MB/s, USB 2.0 esa amalda ~40 MB/s beradi. Siqish oqimni 5–15 MB/s gacha kamaytiradi.</p></details>
+    <details class="qa"><summary>Izoxron uzatish va ikki buferlash multimedia uchun nima beradi?</summary><p>Izoxron uzatish har mikrokadrda kafolatlangan o‘tkazish qobiliyatini beradi; ikki (yoki aylanma) buferlash qurilma yozayotgan va ilova o‘qiyotgan ma’lumotni ajratib, uzluksiz va «yirtilmagan» oqimni ta’minlaydi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Kiritish-chiqarish tizimlarini tashkil etish prinsiplari»</b> (2 soat).</p>
+  <ol class="num-list">
+    <li>O‘z kompyuteringizda Qurilmalar dispetcherini oching (Win + X → Device Manager) va «View → Resources by type» rejimida kamida 5 ta qurilmaning I/O port va xotira (MMIO) diapazonlarini yozib oling.</li>
+    <li>Variantingizdagi qurilma uchun: interfeysi, kontrolleri, ma’lumot oqimi tezligi (hisob bilan) va qaysi uzatish usuli (polling/uzilish/DMA) ishlatilishini asoslang.</li>
+    <li>Qurilmadan RAM’gacha bo‘lgan ma’lumot yo‘lini sxema (blok-diagramma) ko‘rinishida chizing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["USB veb-kamera 1080p30 (MJPEG va YUY2 rejimlarini solishtiring)","USB mikrofon 48 kHz / 24 bit (bufer kechikishini hisoblang)","Gigabit Ethernet tarmoq kartasi (paketlar oqimi va DMA ring bufer)","NVMe SSD (PCIe 4.0 x4, bus mastering DMA)","SATA SSD va AHCI kontrolleri","Tasvir qabul qilish kartasi (HDMI capture, 4K30)","USB audio interfeys (musiqa yozish, ASIO)","Wi-Fi 6 adapteri (PCIe yoki M.2)","Tashqi USB 3.2 Gen 2 SSD","Bluetooth quloqchin (USB/PCIe kontrolleri, audio kodek)","O‘yin sichqonchasi 1000 Hz (uzilish chastotasi)","Monitor 4K 60 Hz (HDMI 2.0 / DP 1.4 oqimi)"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Qurilmalar dispetcheridan olingan haqiqiy ma’lumotlar (port, MMIO) to‘g‘ri yozilgan</td><td>1</td></tr>
+    <tr><td>Oqim tezligi to‘g‘ri hisoblangan, birliklar (bit/bayt) adashtirilmagan</td><td>1</td></tr>
+    <tr><td>Uzatish usuli (polling / uzilish / DMA) to‘g‘ri tanlangan va asoslangan</td><td>1</td></tr>
+    <tr><td>Ma’lumot yo‘li sxemasi to‘liq va aniq (qurilma → kontroller → shina → RAM)</td><td>1</td></tr>
+    <tr><td>Xulosa va manbalar keltirilgan, ish tartibli rasmiylashtirilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>I/O tizimi</b>Protsessor va qurilmalar orasidagi vositachi: tezlik, format va signal farqini tekislaydi.</div>
+    <div><b>Kontroller</b>Ma’lumot, holat va buyruq registrlari + bufer + boshqaruv mantig‘i.</div>
+    <div><b>Port</b>Mantiqiy — registr manzili (0x60), fizik — ulagich (USB, HDMI).</div>
+    <div><b>PMIO va MMIO</b>IN/OUT va alohida maydon yoki oddiy xotira manzillari (PCIe BAR).</div>
+    <div><b>Uch usul</b>Polling — oddiy, lekin isrof; uzilish — sekin qurilmalar; DMA — katta bloklar.</div>
+    <div><b>DMA</b>Sozlash → shinani egallash → uzatish → yakuniy uzilish; bugun — PCIe bus mastering va IOMMU.</div>
+    <div><b>Multimedia</b>Oqim = w × h × bayt × fps; izoxron uzatish, ring bufer va ikki buferlash.</div>
+    <div><b>Keyingi qadam</b>Uzilishlar qanday qayta ishlanadi — 11-ma’ruzada.</div>
+  </div>
+</section>

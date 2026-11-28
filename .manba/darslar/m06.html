@@ -1,0 +1,374 @@
+<!--meta
+{
+  "lead": "Kurs ishini yozayotganingizni tasavvur qiling: kerakli konspekt — qo‘lingizda, darslik — stol ustida, qolgan kitoblar — sumkada, eng nodir manba esa Alisher Navoiy nomidagi Milliy kutubxonada. Qanchalik uzoq bo‘lsa, shunchalik ko‘p sig‘adi, lekin shunchalik sekin olinadi. Kompyuter xotirasi ham aynan shunday qurilgan: registrlar, kesh, operativ xotira, SSD va HDD — bu <b>xotira iyerarxiyasi</b>. Bu darsda xotira turlarini, iyerarxiya pog‘onalarini, tezlik–sig‘im–kechikish bog‘liqligini va 4K video bilan ishlaydigan multimedia tizimi xotiradan nimani talab qilishini o‘rganasiz.",
+  "goals": [
+    "xotira turlarini (SRAM, DRAM, ROM, flash, magnit xotira) va ularning vazifasini farqlay olasiz",
+    "xotira iyerarxiyasining pog‘onalarini tartib bilan sanab, har birining taxminiy sig‘imi va kechikishini ayta olasiz",
+    "lokallik prinsipi nima uchun iyerarxiyani samarali qilishini tushuntira olasiz",
+    "o‘rtacha murojaat vaqti (AMAT), o‘tkazish qobiliyati va CAS-kechikishni hisoblay olasiz",
+    "multimedia ma’lumotlari (video, audio, rasm) uchun xotira hajmi va tezligiga qo‘yiladigan talablarni hisoblay olasiz"
+  ],
+  "z": "Yaqin — tez, uzoq — katta",
+  "pyto": "Bugungi asosiy panel — <b>interaktiv xotira piramidasi</b>. Har bir pog‘onani bosing va «agar 1 ns 1 soniya bo‘lsa» rejimida kechikishlarni inson vaqtida his qiling. Spoyler: HDD’dan ma’lumot kutish — taxminan to‘rt oylik ta’til."
+}
+-->
+<div class="hook"><b class="q">Nega 32 GB RAM bor kompyuterda ham dastur «xotira yetmayapti» deb sekinlashadi?</b><p>Chunki «xotira» bitta narsa emas. Protsessor uchun eng muhimi — kerakli ma’lumot <b>qancha uzoqda</b> turgani. L1 keshdan ma’lumot bir nanosekundda keladi, RAM dan — yuz nanosekundda, SSD dan — o‘nlab mikrosekundda. Agar dastur kerakli narsani tez-tez «uzoqdan» olib kelsa, eng kuchli protsessor ham ko‘p vaqtini kutish bilan o‘tkazadi. Bugun ana shu «masofalar xaritasi»ni tuzamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Operativ xotira (RAM, ОЗУ)","d":"Ixtiyoriy murojaatli, energiyaga bog‘liq xotira: dastur va ma’lumotlar ishlash vaqtida shu yerda turadi. Elektr o‘chsa — tozalanadi."},
+   {"t":"Doimiy xotira (ROM, ПЗУ)","d":"Faqat o‘qish uchun mo‘ljallangan (yoki kam yoziladigan) energiyaga bog‘liq bo‘lmagan xotira: BIOS/UEFI mikrodasturi shu yerda."},
+   {"t":"SRAM (statik RAM)","d":"Har bir bit triggerda (odatda 6 tranzistor) saqlanadi; juda tez, qimmat, kam zich. Keshlar SRAM dan quriladi."},
+   {"t":"DRAM (dinamik RAM)","d":"Bit kondensatordagi zaryad sifatida (1 tranzistor + 1 kondensator) saqlanadi; zich va arzon, lekin muntazam yangilab turishni (refresh) talab qiladi."},
+   {"t":"Flash xotira","d":"Energiyaga bog‘liq bo‘lmagan, elektr bilan o‘chirib-yoziladigan xotira. NAND — SSD va fleshkalarda, NOR — mikrodasturlarda."},
+   {"t":"Kechikish (latency)","d":"So‘rov berilgandan ma’lumotning birinchi qismi kelguncha o‘tgan vaqt (ns, µs, ms)."},
+   {"t":"O‘tkazish qobiliyati (bandwidth)","d":"Vaqt birligida uzatiladigan ma’lumot hajmi (GB/s). Kechikish bilan adashtirmang!"},
+   {"t":"Xotira iyerarxiyasi","d":"Tez–kichik–qimmat xotiradan sekin–katta–arzon xotiragacha bo‘lgan pog‘onali tuzilma."},
+   {"t":"Lokallik prinsipi","d":"Dastur yaqinda murojaat qilgan ma’lumotga (vaqt bo‘yicha) va unga qo‘shni manzillarga (fazo bo‘yicha) yana murojaat qilishga moyil."},
+   {"t":"Energiyaga bog‘liqlik (volatility)","d":"Xotira elektr ta’minotisiz ma’lumotni saqlay oladimi: RAM — yo‘q (volatile), SSD/HDD/ROM — ha (non-volatile)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Xotira turlari" data-sub="6.1-mavzu">
+  <h2>Kompyuter xotirasining asosiy turlari va vazifalari</h2>
+  <p class="lead-p">Kompyuterda bir nechta xil xotira bor va har biri o‘z ishini bajaradi. Ularni uchta savol bilan farqlash qulay: <b>Qanchalik tez?</b> <b>Elektr o‘chsa ma’lumot qoladimi?</b> <b>Protsessor unga to‘g‘ridan-to‘g‘ri murojaat qila oladimi?</b></p>
+
+  <div class="table-wrap"><div class="cap">6.1-jadval. Xotira turlarining qiyosiy tavsifi</div>
+  <table><thead><tr><th>Tur</th><th>Texnologiya</th><th>Energiyaga bog‘liqmi</th><th>Qayerda ishlatiladi</th></tr></thead><tbody>
+    <tr><td>Registrlar</td><td>Triggerlar (protsessor ichida)</td><td>Ha</td><td>ALU ning operandlari va natijalari</td></tr>
+    <tr><td>Kesh (L1, L2, L3)</td><td>SRAM</td><td>Ha</td><td>Protsessor ichidagi tez bufer</td></tr>
+    <tr><td>Operativ xotira</td><td>DRAM (DDR4, DDR5, LPDDR5)</td><td>Ha</td><td>Ishlayotgan dasturlar va ma’lumotlar</td></tr>
+    <tr><td>Videoxotira</td><td>GDDR6/GDDR6X, HBM</td><td>Ha</td><td>GPU teksturalari, kadr buferlari</td></tr>
+    <tr><td>Doimiy xotira (mikrodastur)</td><td>NOR flash / EEPROM (tarixan mask ROM, PROM, EPROM)</td><td>Yo‘q</td><td>BIOS/UEFI, qurilmalar mikrodasturi</td></tr>
+    <tr><td>Tashqi xotira: SSD</td><td>NAND flash</td><td>Yo‘q</td><td>OT, dasturlar, loyihalar</td></tr>
+    <tr><td>Tashqi xotira: HDD</td><td>Magnit disklar</td><td>Yo‘q</td><td>Katta arxivlar, zaxira nusxalar</td></tr>
+  </tbody></table></div>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">SRAM — «trigger»</h4><p>Har bir bit 6 ta tranzistorli sxemada «qulflanadi» — yangilashni talab qilmaydi va juda tez. Lekin bir bit uchun ko‘p tranzistor kerak, shuning uchun protsessorda megabaytlab, xolos.</p></div>
+    <div class="card"><h4 style="margin-top:0">DRAM — «kondensator»</h4><p>Bit kichkina kondensatordagi zaryad. Zaryad asta-sekin oqib ketadi, shuning uchun kontroller har bir qatorni muntazam (odatda har 64 ms ichida) qayta yozib turadi. Zich va arzon — gigabaytlar shu yerda.</p></div>
+  </div>
+
+  <div class="callout info"><span class="ct">Birlamchi va ikkilamchi xotira</span><p>Protsessor to‘g‘ridan-to‘g‘ri manzil bo‘yicha murojaat qiladigan xotira (registrlar, kesh, RAM, ROM) <b>birlamchi</b> (asosiy) xotira deyiladi. SSD va HDD esa <b>ikkilamchi</b> (tashqi) xotira: ulardagi ma’lumot avval RAM ga yuklanishi kerak. Dasturni «ochish» aynan shu — fayllarni diskdan RAM ga ko‘chirish.</p></div>
+
+  <div class="w-match" data-title="Xotira va uning vazifasi"><script type="application/json">
+  [["SRAM","L1/L2/L3 kesh xotira"],["DRAM (DDR5)","Ishlayotgan dasturlar uchun operativ xotira"],["NOR flash","BIOS/UEFI mikrodasturi"],["NAND flash","SSD va fleshkalar"],["GDDR6","Videokartaning xotirasi"],["Magnit disk","Katta hajmli arxiv (HDD)"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Xotira iyerarxiyasi" data-sub="6.2-mavzu">
+  <h2>Xotira iyerarxiyasi va uning asosiy pog‘onalari</h2>
+  <p class="lead-p">Ideal xotira — cheksiz katta, cheksiz tez va tekin. Bunday xotira yo‘q: tezlik, sig‘im va narx doim bir-biriga qarshi. Yechim — bir nechta pog‘onani birlashtirish, shunda tizim <b>yuqori pog‘ona tezligida</b> va <b>quyi pog‘ona sig‘imida</b> ishlayotgandek ko‘rinadi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Xotira iyerarxiyasi</strong> — xotira qurilmalarining tezlik va sig‘im bo‘yicha pog‘onali tashkil etilishi: yuqorida kichik, tez va qimmat (registrlar, kesh), pastda katta, sekin va arzon (SSD, HDD). Har bir pog‘ona o‘zidan pastdagi pog‘ona uchun <b>kesh</b> vazifasini bajaradi: tez-tez ishlatiladigan ma’lumot nusxasi yuqoriroqda saqlanadi.</p></div>
+
+  <h3>Laboratoriya: interaktiv xotira piramidasi</h3>
+  <p>Pog‘onani bosing. «Inson masshtabi» rejimida 1 ns = 1 soniya deb olinadi — protsessor nuqtai nazaridan kutish qanchalik uzoq ekanini his qilasiz. Qiymatlar zamonaviy ish stoli kompyuteri uchun <b>taxminiy</b> tartiblar.</p>
+
+  <div class="card" id="m06-pyr">
+    <style>
+      #m06-pyr .m06p-g{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:start}
+      @media (max-width:720px){#m06-pyr .m06p-g{grid-template-columns:1fr}}
+      #m06-pyr .lv{display:block;margin:4px auto;padding:7px 6px;border-radius:8px;text-align:center;cursor:pointer;font-family:var(--f-mono);font-size:.85rem;border:1px solid var(--line-2);color:#050A14;font-weight:700;transition:transform .15s,box-shadow .15s}
+      #m06-pyr .lv:hover{transform:scale(1.02)}
+      #m06-pyr .lv.on{box-shadow:0 0 0 3px var(--text),0 0 18px rgba(var(--accent-rgb),.6)}
+      #m06-pyr .info{border:1px solid var(--line-2);border-radius:12px;padding:12px;min-height:220px}
+      #m06-pyr .info h5{margin:0 0 8px;font-family:var(--f-display);color:var(--accent)}
+      #m06-pyr .kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:.95rem}
+      #m06-pyr .kv b{color:var(--text-2);font-weight:600}
+      #m06-pyr .bar{height:10px;border-radius:6px;background:linear-gradient(90deg,#22D3EE,#FB923C,#FB7185);margin-top:10px}
+      #m06-pyr .human{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(251,146,60,.12);border:1px solid rgba(251,146,60,.4)}
+      #m06-pyr .arrows{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.78rem;color:var(--muted);margin-top:6px}
+    </style>
+    <h4 style="margin-top:0">:ik-baza: XOTIRA-XARITA · pog‘onalar bo‘ylab sayohat</h4>
+    <label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer;margin-bottom:8px"><input type="checkbox" class="m06p-h" checked> Inson masshtabi (1 ns = 1 s)</label>
+    <div class="m06p-g">
+      <div class="m06p-list"></div>
+      <div class="info"><h5 class="m06p-t">Pog‘onani tanlang</h5><div class="kv m06p-kv"></div><div class="bar m06p-bar" style="width:0"></div><div class="human m06p-hm" style="display:none"></div></div>
+    </div>
+    <div class="arrows"><span>↑ tezroq, kichikroq, qimmatroq (1 GB uchun)</span><span>↓ sekinroq, kattaroq, arzonroq</span></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m06-pyr'); if(!w) return;
+    var L=[
+      ['Registrlar','#22D3EE',22,'bir necha yuz bayt – bir necha KB','&lt; 0,3 ns (1 takt)',0.3,'Protsessor yadrosi ichida','Joriy amal operandlari: ADD R1,R2,R3'],
+      ['L1 kesh','#5EEAD4',34,'32–64 KB (har yadroda, buyruq + ma’lumot)','≈ 1 ns (4–5 takt)',1,'Har bir yadroda, SRAM','Sikl ichidagi o‘zgaruvchilar'],
+      ['L2 kesh','#60A5FA',46,'0,5–3 MB (har yadroda)','≈ 3–5 ns',4,'Har bir yadroda, SRAM','Joriy funksiya ma’lumotlari'],
+      ['L3 kesh','#A78BFA',58,'8–100 MB (umumiy)','≈ 10–20 ns',15,'Barcha yadrolar uchun umumiy, SRAM','Yadrolar almashadigan ma’lumot'],
+      ['Operativ xotira (DRAM)','#34D399',72,'8–128 GB','≈ 60–100 ns',90,'Anakartdagi DIMM/SO-DIMM modullar','Ochiq dasturlar, video kadrlar'],
+      ['NVMe SSD','#FBBF24',86,'0,5–4 TB','≈ 20–100 µs',60000,'M.2 slot, PCIe orqali','OT, dasturlar, loyihalar'],
+      ['HDD','#FB923C',100,'1–20 TB','≈ 5–10 ms',10000000,'SATA, magnit plastinalar','Video arxivi, zaxira']
+    ];
+    var hs=w.querySelector('.m06p-h'), sel=-1;
+    function human(ns){
+      var s=ns; if(s<60) return s.toFixed(s<1?1:0)+' soniya'; var m=s/60; if(m<60) return m.toFixed(1)+' daqiqa'; var h=m/60; if(h<24) return h.toFixed(1)+' soat'; var d=h/24; if(d<60) return d.toFixed(1)+' kun'; return (d/30).toFixed(1)+' oy';
+    }
+    var acts=['buyruq ichidagi bir ko‘z qirpish','qo‘l cho‘zib qalam olish','stol tortmasini ochish','xonadagi javonga borib kelish','qo‘shni xonaga borib choy quyib kelish','bir kunlik safar — Andijondan Toshkentga va qaytish','to‘rt oylik ta’til'];
+    function draw(){
+      var h=''; L.forEach(function(x,i){ h+='<div class="lv'+(i===sel?' on':'')+'" data-i="'+i+'" style="width:'+x[2]+'%;background:'+x[1]+'">'+x[0]+'</div>'; });
+      w.querySelector('.m06p-list').innerHTML=h;
+      Array.prototype.forEach.call(w.querySelectorAll('.lv'),function(d){ d.addEventListener('click',function(){ sel=+d.dataset.i; draw(); }); });
+      if(sel<0) return; var x=L[sel];
+      w.querySelector('.m06p-t').textContent=x[0];
+      w.querySelector('.m06p-kv').innerHTML='<b>Sig‘im</b><span>'+x[3]+'</span><b>Kechikish</b><span>'+x[4]+'</span><b>Joylashuvi</b><span>'+x[6]+'</span><b>Misol</b><span>'+x[7]+'</span>';
+      var lg=Math.log10(x[5]/0.3)/Math.log10(10000000/0.3); w.querySelector('.m06p-bar').style.width=Math.max(4,lg*100)+'%';
+      var hm=w.querySelector('.m06p-hm');
+      if(hs.checked){ hm.style.display='block'; hm.innerHTML='Inson masshtabida: <b>'+human(x[5])+'</b> — '+acts[sel]+'.'; } else hm.style.display='none';
+    }
+    hs.addEventListener('change',draw); sel=4; draw();
+  })();
+  </script>
+
+  <h3>Nega iyerarxiya ishlaydi? Lokallik prinsipi</h3>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">T</div><h4>Vaqt bo‘yicha lokallik</h4><p>Hozir ishlatilgan ma’lumot yaqin orada yana kerak bo‘ladi: sikl hisoblagichi, tez-tez chaqiriladigan funksiya, video filtrning koeffitsiyentlari.</p></div>
+    <div class="feature"><div class="ic">F</div><h4>Fazo bo‘yicha lokallik</h4><p>Bir manzil ishlatilsa, unga qo‘shni manzillar ham ishlatiladi: massiv elementlari, rasm satridagi piksellar, buyruqlar ketma-ketligi. Shuning uchun xotiradan bir bayt emas, butun blok (kesh qatori, odatda 64 bayt) olib kelinadi.</p></div>
+  </div>
+  <p>Lokallik tufayli dastur murojaatlarining juda katta qismi (ko‘pincha 90% dan ortig‘i) yuqori pog‘onalarda «topiladi» (hit). Pastga faqat qolgan ozgina qismi tushadi (miss). Keshning qanday qilib aynan qaysi ma’lumotni saqlashi va virtual xotira — 7-ma’ruza mavzusi.</p>
+
+  <div class="w-order" data-title="Pog‘onalarni eng tezidan eng sekiniga tartiblang"><script type="application/json">
+  ["Registrlar","L1 kesh","L2 kesh","L3 kesh","Operativ xotira (DRAM)","NVMe SSD","HDD"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tezlik, sig‘im, vaqt" data-sub="6.3-mavzu">
+  <h2>Xotira tezligi, sig‘imi va murojaat qilish vaqtining o‘zaro bog‘liqligi</h2>
+  <p class="lead-p">Xotirani uchta asosiy ko‘rsatkich tavsiflaydi: <b>sig‘im</b> (qancha sig‘adi), <b>kechikish</b> (birinchi baytni qancha kutamiz) va <b>o‘tkazish qobiliyati</b> (ketidan sekundiga qancha keladi). Hayotiy o‘xshatish: kechikish — kuryer manzilga yetib kelish vaqti, o‘tkazish qobiliyati — mashinasining sig‘imi.</p>
+
+  <h3>1. Operativ xotiraning o‘tkazish qobiliyati</h3>
+  <div class="callout def"><span class="ct">Formula</span><p><code>B = (MT/s) × (shina kengligi, bayt) × (kanallar soni)</code><br>DDR modulining shinasi 64 bit = 8 bayt. «DDR4-3200» — sekundiga 3200 million uzatish (MT/s). Bitta kanal: 3200 × 8 = <b>25 600 MB/s ≈ 25,6 GB/s</b>; ikki kanal (dual channel) — 51,2 GB/s.</p></div>
+  <div class="table-wrap"><div class="cap">6.2-jadval. Ba’zi xotira standartlarining nazariy cho‘qqi o‘tkazish qobiliyati</div>
+  <table><thead><tr><th>Xotira</th><th>MT/s</th><th>1 kanal</th><th>2 kanal</th></tr></thead><tbody>
+    <tr><td>DDR4-2666</td><td>2666</td><td>21,3 GB/s</td><td>42,7 GB/s</td></tr>
+    <tr><td>DDR4-3200</td><td>3200</td><td>25,6 GB/s</td><td>51,2 GB/s</td></tr>
+    <tr><td>DDR5-4800</td><td>4800</td><td>38,4 GB/s</td><td>76,8 GB/s</td></tr>
+    <tr><td>DDR5-6000</td><td>6000</td><td>48,0 GB/s</td><td>96,0 GB/s</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Amaliy maslahat</span><p>Bitta 16 GB modul o‘rniga ikkita 8 GB modulni ikki kanalga o‘rnatish nazariy o‘tkazish qobiliyatini ikki baravar oshiradi. Bu ayniqsa protsessor ichidagi grafika (iGPU) va video bilan ishlashda sezilarli. Buni 7-amaliy mashg‘ulotda AIDA64 replikasida o‘lchaymiz.</p></div>
+
+  <h3>2. Kechikish: «CL» raqamlari nima degani?</h3>
+  <p>Modul yorlig‘idagi <code>CL16</code> — CAS-kechikish takt hisobida. Uni nanosekundga o‘tkazish uchun: <code>t(ns) = CL × 2000 / (MT/s)</code> (DDR da takt chastotasi MT/s ning yarmi). DDR4-3200 CL16: 16 × 2000 / 3200 = <b>10 ns</b>. DDR5-6000 CL30: 30 × 2000 / 6000 = <b>10 ns</b>. Ko‘rib turganingizdek, yangi standartning CL raqami katta bo‘lsa ham, haqiqiy kechikish deyarli o‘zgarmagan — o‘tkazish qobiliyati esa ancha oshgan. To‘liq RAM murojaati (kontroller, qator ochish va h.k. bilan) odatda 60–100 ns.</p>
+
+  <h3>3. O‘rtacha murojaat vaqti (AMAT)</h3>
+  <div class="callout def"><span class="ct">Formula</span><p><code>AMAT = t(hit) + m × t(miss jarimasi)</code>, bu yerda <i>m</i> — miss ulushi. Ko‘p pog‘onada formula ichma-ich yoziladi: <code>AMAT = t₁ + m₁ × (t₂ + m₂ × (t₃ + m₃ × t(RAM)))</code>.</p></div>
+
+  <div class="card" id="m06-amat">
+    <style>
+      #m06-amat .r{display:grid;grid-template-columns:170px 1fr 80px;gap:10px;align-items:center;margin:5px 0}
+      #m06-amat input[type=range]{width:100%;accent-color:var(--accent)}
+      #m06-amat .v{font-family:var(--f-mono);text-align:right;color:var(--accent)}
+      #m06-amat .stack{display:flex;height:30px;border-radius:8px;overflow:hidden;margin-top:12px;border:1px solid var(--line-2)}
+      #m06-amat .stack div{display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:.75rem;color:#050A14;font-weight:700;overflow:hidden;white-space:nowrap}
+      #m06-amat .out{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+      #m06-amat .out div{padding:6px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono)}
+    </style>
+    <h4 style="margin-top:0">:ik-kalkulyator: AMAT-HISOBLAGICH · uch pog‘onali kesh + RAM</h4>
+    <div class="r"><span>L1 hit ulushi</span><input type="range" class="h1" min="50" max="99" value="95" aria-label="L1"><span class="v v1"></span></div>
+    <div class="r"><span>L2 hit ulushi</span><input type="range" class="h2" min="0" max="99" value="70" aria-label="L2"><span class="v v2"></span></div>
+    <div class="r"><span>L3 hit ulushi</span><input type="range" class="h3" min="0" max="99" value="60" aria-label="L3"><span class="v v3"></span></div>
+    <div class="r"><span>RAM kechikishi, ns</span><input type="range" class="tr" min="50" max="150" value="90" aria-label="RAM"><span class="v vr"></span></div>
+    <p style="margin:6px 0 0;color:var(--text-2);font-size:.92rem">Vaqtlar: L1 = 1 ns, L2 = 4 ns, L3 = 15 ns. Hit ulushi — shu pog‘onaga yetib kelgan murojaatlarning nechta foizi u yerda topiladi.</p>
+    <div class="stack"></div>
+    <div class="out"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m06-amat'); if(!w) return;
+    var q=function(c){return w.querySelector(c);};
+    function upd(){
+      var h1=q('.h1').value/100,h2=q('.h2').value/100,h3=q('.h3').value/100,tr=+q('.tr').value;
+      q('.v1').textContent=Math.round(h1*100)+'%'; q('.v2').textContent=Math.round(h2*100)+'%'; q('.v3').textContent=Math.round(h3*100)+'%'; q('.vr').textContent=tr;
+      var m1=1-h1,m2=1-h2,m3=1-h3;
+      var c1=1, c2=m1*4, c3=m1*m2*15, c4=m1*m2*m3*tr, amat=c1+c2+c3+c4;
+      var parts=[['L1',c1,'#5EEAD4'],['L2',c2,'#60A5FA'],['L3',c3,'#A78BFA'],['RAM',c4,'#34D399']];
+      q('.stack').innerHTML=parts.map(function(p){return '<div style="width:'+(p[1]/amat*100)+'%;background:'+p[2]+'">'+(p[1]/amat>0.08?p[0]+' '+p[1].toFixed(2):'')+'</div>';}).join('');
+      var ram=m1*m2*m3*100;
+      q('.out').innerHTML='<div>AMAT = '+amat.toFixed(2)+' ns</div><div>RAM gacha yetgan murojaatlar: '+ram.toFixed(2)+'%</div><div>Keshsiz bo‘lsa: '+tr+' ns → '+(tr/amat).toFixed(1)+'× sekinroq</div>';
+    }
+    Array.prototype.forEach.call(w.querySelectorAll('input'),function(i){i.addEventListener('input',upd);}); upd();
+  })();
+  </script>
+  <p>Hisoblagichda L1 hit ulushini 95% dan 85% ga tushiring: AMAT qanchaga oshdi? Endi L3 ni 0% ga tushiring — bu «L3 keshi yo‘q» protsessorga o‘xshaydi. Xulosa: bir necha foizlik miss ulushining o‘zgarishi ham o‘rtacha vaqtni sezilarli o‘zgartiradi, chunki RAM jarimasi juda katta.</p>
+
+  <div class="w-py" data-title="RAM o‘tkazish qobiliyati va CL kechikishi" data-stdin="3200\n16\n2">
+  <script type="text/plain" class="kod">
+# Kirish: MT/s, CL, kanallar soni
+# Chiqish:
+#   Bandwidth: X.X GB/s   (1 GB = 1000 MB, shina 8 bayt)
+#   CAS: X.XX ns
+mts = int(input())
+cl = int(input())
+kanal = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3200\n16\n2","out":"Bandwidth: 51.2 GB/s\nCAS: 10.00 ns","nom":"DDR4-3200 CL16, 2 kanal"},{"in":"6000\n30\n2","out":"Bandwidth: 96.0 GB/s\nCAS: 10.00 ns","nom":"DDR5-6000 CL30"},{"in":"2666\n19\n1","out":"Bandwidth: 21.3 GB/s\nCAS: 14.25 ns","nom":"DDR4-2666 CL19, 1 kanal"},{"in":"4800\n40\n4","out":"Bandwidth: 153.6 GB/s\nCAS: 16.67 ns","nom":"4 kanal"}]</script>
+  <script type="text/plain" class="yechim">
+mts = int(input())
+cl = int(input())
+kanal = int(input())
+bw = mts * 8 * kanal / 1000
+cas = cl * 2000 / mts
+print(f"Bandwidth: {bw:.1f} GB/s")
+print(f"CAS: {cas:.2f} ns")
+  </script></div>
+
+  <div class="w-trials" data-title="Bashorat qiling"><script type="application/json">
+  [{"t":"Ikki kanal yoki yuqori chastota?","task":"<p>A: DDR4-3200, 1 kanal. B: DDR4-2666, 2 kanal.</p>","predict":{"q":"Qaysi biri nazariy o‘tkazish qobiliyati bo‘yicha yuqori?","o":["A","B","Teng","Aniqlab bo‘lmaydi"],"a":1},"result":"A: 25,6 GB/s, B: 42,7 GB/s","why":"Kanal qo‘shish o‘tkazish qobiliyatini to‘g‘ridan-to‘g‘ri ko‘paytiradi; chastota farqi esa atigi 20%.","more":"Shuning uchun noutbuk sotib olishda «1×16 GB» va «2×8 GB» farqiga e’tibor bering."},
+   {"t":"Katta CL — sekin xotira?","task":"<p>DDR4-3600 CL18 va DDR4-3000 CL15 ni solishtiring.</p>","predict":{"q":"CAS kechikishi (ns) qanday?","o":["Birinchisiniki katta","Ikkinchisiniki katta","Ikkalasi 10 ns","Ikkalasi 5 ns"],"a":2},"result":"18 × 2000 / 3600 = 10 ns; 15 × 2000 / 3000 = 10 ns","why":"CL takt hisobida beriladi; chastota yuqori bo‘lsa, takt qisqa — haqiqiy vaqt bir xil chiqishi mumkin.","more":"Shu sababli xotirani faqat CL raqamiga qarab baholamang."},
+   {"t":"Kesh yo‘qolsa","task":"<p>AMAT hisoblagichida barcha hit ulushlarini 0% ga yaqinlashtiring (L1 — 50%).</p>","predict":{"q":"AMAT taxminan qayerga yaqinlashadi?","o":["1 ns","RAM kechikishining yarmiga","10 ns","0 ns"],"a":1},"result":"≈ 55 ns (RAM 90 ns bo‘lganda): 1 + 0,5·4 + 0,5·15 + 0,5·90","why":"Murojaatlarning yarmi L1 dan, qolgani L2/L3 dan o‘tib RAM ga tushadi va RAM jarimasini to‘laydi.","more":"Kesh — protsessor unumdorligining eng muhim «sirli» omillaridan biri."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Multimedia talablari" data-sub="6.4-mavzu">
+  <h2>Multimedia ma’lumotlarini saqlashda xotira tizimiga qo‘yiladigan talablar</h2>
+  <p class="lead-p">Multimedia — xotira tizimi uchun eng og‘ir yuklama: ma’lumot hajmi katta, u <b>uzluksiz oqim</b> bo‘lib keladi va <b>muddat</b> (deadline) bor — kadr 16,7 ms ichida (60 fps) tayyor bo‘lmasa, video «qotadi», audio bufer bo‘shab qolsa, «chirsillash» eshitiladi.</p>
+
+  <h3>Siqilmagan ma’lumot qancha joy oladi?</h3>
+  <div class="callout def"><span class="ct">Formulalar</span><p><b>Video (siqilmagan)</b>: <code>kenglik × balandlik × (bayt/piksel) × fps</code> bayt/s. 8 bitli 4:2:0 formatda bir piksel o‘rtacha 1,5 bayt, 8 bitli RGB da — 3 bayt.<br><b>Audio (PCM)</b>: <code>chastota × (bit/8) × kanallar</code> bayt/s. CD sifati: 44 100 × 2 × 2 = 176 400 B/s ≈ 1411 kbit/s.</p></div>
+  <div class="table-wrap"><div class="cap">6.3-jadval. Siqilmagan oqimlarning taxminiy hajmi</div>
+  <table><thead><tr><th>Ma’lumot</th><th>Hisob</th><th>Sekundiga</th><th>1 daqiqaga</th></tr></thead><tbody>
+    <tr><td>1080p, 30 fps, 4:2:0</td><td>1920·1080·1,5·30</td><td>≈ 93 MB</td><td>≈ 5,6 GB</td></tr>
+    <tr><td>4K (3840×2160), 60 fps, 4:2:0</td><td>3840·2160·1,5·60</td><td>≈ 746 MB</td><td>≈ 44,8 GB</td></tr>
+    <tr><td>4K, 60 fps, RGB 24 bit (montaj ichida)</td><td>3840·2160·3·60</td><td>≈ 1,49 GB</td><td>≈ 89,6 GB</td></tr>
+    <tr><td>Stereo audio 48 kHz / 24 bit</td><td>48 000·3·2</td><td>288 KB</td><td>≈ 17 MB</td></tr>
+  </tbody></table></div>
+  <p>Shuning uchun video doim <b>siqilgan</b> holda saqlanadi (H.264, H.265, AV1): striming uchun o‘nlab Mbit/s, montaj kodeklari (ProRes, DNxHR) uchun yuzlab Mbit/s. Lekin montaj vaqtida kadrlar <b>RAM da siqilmagan holda</b> qayta ishlanadi — demak RAM hajmi va o‘tkazish qobiliyati baribir muhim.</p>
+
+  <div class="table-wrap"><div class="cap">6.4-jadval. Multimedia ish stansiyasining xotira tizimiga talablar</div>
+  <table><thead><tr><th>Talab</th><th>Nima uchun</th><th>Amalda</th></tr></thead><tbody>
+    <tr><td>Yetarli RAM hajmi</td><td>Kadr keshlari, timeline’dagi kliplar, effektlar, bir vaqtda ochiq dasturlar</td><td>1080p montaj uchun odatda 16 GB, 4K uchun 32 GB va undan ko‘p tavsiya qilinadi</td></tr>
+    <tr><td>Yuqori o‘tkazish qobiliyati</td><td>Siqilmagan kadrlar soniyasiga gigabaytlab o‘qiladi/yoziladi</td><td>Ikki (yoki ko‘p) kanalli rejim, yuqori MT/s</td></tr>
+    <tr><td>Tez tashqi xotira</td><td>Media fayllarni oqim bilan o‘qish, kesh/proksi fayllar</td><td>Loyiha va kesh uchun NVMe SSD, arxiv uchun HDD</td></tr>
+    <tr><td>Barqaror kechikish</td><td>Audio va real vaqt ko‘rinishi uzilmasligi kerak</td><td>Yetarli bufer, fon jarayonlarini kamaytirish</td></tr>
+    <tr><td>Ishonchlilik</td><td>Soatlab ishlangan loyiha yo‘qolmasligi kerak</td><td>Zaxira nusxa, ish stansiyalarida ECC xotira</td></tr>
+    <tr><td>Videoxotira (VRAM)</td><td>GPU effektlari va 4K/8K timeline</td><td>4K montaj uchun ko‘pincha 8 GB va undan ko‘p VRAM</td></tr>
+  </tbody></table></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: siqilmagan video oqimi</h3>
+    <p>Kenglik, balandlik, fps (butun sonlar) va bir piksel uchun bayt (kasr, masalan 1.5 yoki 3) kiritiladi. Sekundiga hajmni MB da (1 MB = 10<sup>6</sup> bayt) va 1 daqiqalik hajmni GB da (10<sup>9</sup>) bir xona aniqlikda chiqaring:<br><code>Oqim: 746.5 MB/s</code><br><code>1 daqiqa: 44.8 GB</code> <span class="xp">+40 XP</span></p>
+    <div class="w-py" data-title="Video oqimi kalkulyatori" data-stdin="3840\n2160\n60\n1.5">
+    <script type="text/plain" class="kod">
+w = int(input())
+h = int(input())
+fps = int(input())
+bpp = float(input())
+# hisoblang va chiqaring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"3840\n2160\n60\n1.5","out":"Oqim: 746.5 MB/s\n1 daqiqa: 44.8 GB","nom":"4K60 4:2:0"},{"in":"1920\n1080\n30\n1.5","out":"Oqim: 93.3 MB/s\n1 daqiqa: 5.6 GB","nom":"1080p30"},{"in":"3840\n2160\n60\n3","out":"Oqim: 1493.0 MB/s\n1 daqiqa: 89.6 GB","nom":"4K60 RGB"},{"in":"1280\n720\n25\n3","out":"Oqim: 69.1 MB/s\n1 daqiqa: 4.1 GB","nom":"720p25 RGB"}]</script>
+    <script type="text/plain" class="yechim">
+w = int(input())
+h = int(input())
+fps = int(input())
+bpp = float(input())
+bps = w * h * bpp * fps
+print(f"Oqim: {bps / 1e6:.1f} MB/s")
+print(f"1 daqiqa: {bps * 60 / 1e9:.1f} GB")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri fikr</th><th>Aslida</th></tr></thead><tbody>
+    <tr><td>«SSD — bu ham operativ xotira»</td><td>SSD — ikkilamchi, energiyaga bog‘liq bo‘lmagan xotira; protsessor undan to‘g‘ridan-to‘g‘ri buyruq bajarmaydi, ma’lumot avval RAM ga yuklanadi.</td></tr>
+    <tr><td>«Kechikish va o‘tkazish qobiliyati — bir narsa»</td><td>Kechikish — birinchi bayt qachon keladi; o‘tkazish qobiliyati — keyin sekundiga qancha keladi.</td></tr>
+    <tr><td>«CL kichik — doim tezroq»</td><td>Haqiqiy kechikish CL ga ham, MT/s ga ham bog‘liq: <code>CL × 2000 / MT/s</code>.</td></tr>
+    <tr><td>«RAM qancha ko‘p, kompyuter shuncha tez»</td><td>Ishchi to‘plamdan ortiqcha RAM tezlik bermaydi; yetishmasa esa SSD ga almashish (swap) tufayli keskin sekinlashadi.</td></tr>
+    <tr><td>«ROM — faqat o‘qiladi, hech qachon yozilmaydi»</td><td>Zamonaviy mikrodastur flash/EEPROM da: BIOS/UEFI ni yangilash mumkin.</td></tr>
+    <tr><td>«GB va GiB bir xil»</td><td>1 GB = 10⁹ bayt, 1 GiB = 2³⁰ bayt ≈ 1,074 GB. Disk ishlab chiqaruvchilari GB, Windows esa amalda GiB da ko‘rsatadi — shuning uchun «1 TB» disk ≈ 931 «GB» bo‘lib ko‘rinadi.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>SRAM — tez, qimmat, kesh; DRAM — zich, refresh, RAM; flash — energiyaga bog‘liq emas.</li>
+    <li>Iyerarxiya: registrlar → L1 → L2 → L3 → RAM → SSD → HDD.</li>
+    <li>Lokallik (vaqt va fazo) iyerarxiyani samarali qiladi.</li>
+    <li><code>B = MT/s × 8 × kanallar</code>; <code>CAS = CL × 2000 / MT/s</code>; <code>AMAT = t + m × jarima</code>.</li>
+    <li>4K60 siqilmagan ≈ 0,75–1,5 GB/s — RAM hajmi, kanallar va NVMe muhim.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-telefon:</span><b>Smartfon</b>LPDDR5 operativ xotira va UFS flash — xuddi shu iyerarxiya, faqat tejamkor variantda.</div>
+    <div><span class="e">:ik-oyin:</span><b>O‘yin yuklanishi</b>HDD dan NVMe ga o‘tganda yuklanish ekrani bir necha barobar qisqaradi — pastki pog‘ona tezlashdi.</div>
+    <div><span class="e">:ik-video:</span><b>Montaj</b>Premiere yoki DaVinci’da 4K timeline qotsa — ko‘pincha RAM yoki VRAM yetishmaydi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"DRAM muntazam yangilashni (refresh) talab qiladi, SRAM esa yo‘q.","a":true,"e":"Kondensator zaryadi oqib ketadi; trigger esa holatini ta’minot bor ekan saqlaydi."},
+   {"s":"Iyerarxiyada pastga tushgan sari 1 GB narxi oshadi.","a":false,"e":"Aksincha — pastki pog‘onalar arzonroq, shuning uchun kattaroq."},
+   {"s":"DDR4-3200 ning bir kanali nazariy jihatdan 25,6 GB/s beradi.","a":true,"e":"3200 MT/s × 8 bayt = 25 600 MB/s."},
+   {"s":"Massiv elementlarini ketma-ket o‘qish fazo bo‘yicha lokallikka misol.","a":true,"e":"Qo‘shni manzillar bir kesh qatoriga tushadi."},
+   {"s":"Videoni montaj qilishda RAM ahamiyatsiz, chunki video SSD da siqilgan holda turadi.","a":false,"e":"Qayta ishlash vaqtida kadrlar RAM da siqilmagan holda bo‘ladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="6-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Kesh xotira qaysi texnologiyada quriladi?","o":["SRAM","DRAM","NAND flash","EEPROM"],"a":0,"e":"SRAM — tez va yangilashsiz."},
+   {"q":"Qaysi xotira energiyaga bog‘liq EMAS?","o":["NAND flash (SSD)","DRAM","SRAM","Registrlar"],"a":0,"e":"Flash elektr o‘chganda ham ma’lumotni saqlaydi."},
+   {"q":"Xotira iyerarxiyasida yuqoridan pastga to‘g‘ri tartib:","o":["Registr → kesh → RAM → SSD","Kesh → registr → RAM → SSD","RAM → kesh → registr → SSD","SSD → RAM → kesh → registr"],"a":0,"e":"Eng tez va kichigidan eng sekin va kattasigacha."},
+   {"q":"Iyerarxiyaning samarali ishlashiga asos bo‘lgan prinsip:","o":["Lokallik prinsipi","Fon Neyman prinsipi","Amdahl qonuni","Mur qonuni"],"a":0,"e":"Vaqt va fazo bo‘yicha lokallik."},
+   {"q":"DDR5-5600, 2 kanal. Nazariy o‘tkazish qobiliyati:","o":["89,6 GB/s","44,8 GB/s","5,6 GB/s","179,2 GB/s"],"a":0,"e":"5600 × 8 × 2 = 89 600 MB/s."},
+   {"q":"DDR4-3200 CL22 ning CAS-kechikishi:","o":["13,75 ns","22 ns","7 ns","10 ns"],"a":0,"e":"22 × 2000 / 3200 = 13,75 ns."},
+   {"q":"L1: 1 ns, hit 90%; miss bo‘lsa RAM: 100 ns. AMAT = ?","o":["11 ns","10 ns","100 ns","1,9 ns"],"a":0,"e":"1 + 0,1 × 100 = 11 ns."},
+   {"q":"1080p, 30 fps, 4:2:0 (1,5 bayt/piksel) siqilmagan oqim taxminan:","o":["93 MB/s","9,3 MB/s","930 MB/s","3 MB/s"],"a":0,"e":"1920·1080·1,5·30 ≈ 93,3 MB/s."},
+   {"q":"Nega xotiradan bitta bayt emas, butun blok (kesh qatori) olib kelinadi?","o":["Fazo bo‘yicha lokallik tufayli qo‘shni baytlar ham tez orada kerak bo‘ladi","Bitta baytni o‘qib bo‘lmaydi","Energiya tejash uchun","Xavfsizlik uchun"],"a":0,"e":"Blok bilan olib kelish keyingi murojaatlarni «hit» qiladi."},
+   {"q":"Multimedia ish stansiyasi uchun ikki kanalli RAM nima beradi?","o":["O‘tkazish qobiliyati ikki baravar oshadi","RAM hajmi ikki baravar oshadi","Kechikish ikki baravar kamayadi","SSD tezlashadi"],"a":0,"e":"Ikki 64 bitli kanal parallel ishlaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Operativ va doimiy xotiraning farqi nimada?</summary><p>Operativ xotira (RAM) — energiyaga bog‘liq, o‘qish-yozish tez, ishlayotgan dasturlar uchun. Doimiy xotira (ROM/flash) — elektr o‘chsa ham saqlaydi, mikrodastur va boshlang‘ich yuklash kodi uchun.</p></details>
+    <details class="qa"><summary>SRAM va DRAM ni tuzilishi, tezligi va qo‘llanilishi bo‘yicha solishtiring.</summary><p>SRAM: trigger (≈6 tranzistor/bit), tez, qimmat, refresh yo‘q — kesh. DRAM: 1 tranzistor + kondensator, zich, arzon, refresh kerak — operativ xotira.</p></details>
+    <details class="qa"><summary>Xotira iyerarxiyasi nima va u nima uchun kerak?</summary><p>Tez-kichik xotiradan sekin-katta xotiragacha bo‘lgan pog‘onali tuzilma; tizimga yuqori pog‘ona tezligi va quyi pog‘ona sig‘imini birga berish uchun.</p></details>
+    <details class="qa"><summary>Iyerarxiya pog‘onalarini sanab, har birining taxminiy kechikishini ayting.</summary><p>Registr (&lt;1 ns), L1 (~1 ns), L2 (~4 ns), L3 (~10–20 ns), RAM (~60–100 ns), NVMe SSD (o‘nlab µs), HDD (millisekundlar).</p></details>
+    <details class="qa"><summary>Vaqt va fazo bo‘yicha lokallikka misol keltiring.</summary><p>Vaqt: sikl hisoblagichiga takror murojaat. Fazo: massiv yoki rasm satridagi piksellarni ketma-ket o‘qish.</p></details>
+    <details class="qa"><summary>Kechikish va o‘tkazish qobiliyati farqini hayotiy misol bilan tushuntiring.</summary><p>Kechikish — yuk mashinasi yetib kelish vaqti; o‘tkazish qobiliyati — bir soatda qancha yuk tashiy olishi. Uzoqdan kelayotgan katta mashina — katta kechikish, katta o‘tkazish.</p></details>
+    <details class="qa"><summary>DDR xotiraning o‘tkazish qobiliyati qanday hisoblanadi?</summary><p>MT/s × 8 bayt × kanallar soni. Masalan, DDR4-3200, 2 kanal: 51,2 GB/s.</p></details>
+    <details class="qa"><summary>AMAT formulasini yozing va har bir hadni izohlang.</summary><p><code>AMAT = t(hit) + m × t(jarima)</code>: hit vaqti, miss ulushi, quyi pog‘onaga murojaat jarimasi; ko‘p pog‘onada ichma-ich yoziladi.</p></details>
+    <details class="qa"><summary>4K videoni montaj qilish xotira tizimiga qanday talablar qo‘yadi?</summary><p>Katta RAM hajmi (32 GB+), ko‘p kanalli yuqori o‘tkazish qobiliyati, loyiha va kesh uchun NVMe SSD, yetarli VRAM, barqaror kechikish va zaxira nusxa.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«Kompyuter xotirasi iyerarxiyasining tashkil etilishi»</b> (2 soat) va <b>«RAM, ROM va doimiy xotira texnologiyalarining qiyosiy tahlili»</b> (2 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi qurilma uchun (rasmiy spetsifikatsiya yoki CPU-Z/Task Manager ma’lumotlari asosida) xotira iyerarxiyasi jadvalini tuzing: L1, L2, L3 hajmi, RAM turi, hajmi, MT/s, kanallar soni, saqlash qurilmasi turi.</li>
+    <li>RAM ning nazariy o‘tkazish qobiliyati va CAS-kechikishini hisoblang.</li>
+    <li>Variantdagi multimedia vazifasi uchun 1 daqiqalik siqilmagan ma’lumot hajmini hisoblab, mavjud RAM yetarliligi haqida xulosa yozing.</li>
+    <li>RAM, ROM (EEPROM/NOR flash) va NAND flash texnologiyalarini 5 mezon bo‘yicha taqqoslovchi jadval tuzing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Ofis noutbuki: 8 GB DDR4-2666, 1 kanal · vazifa: 1080p30 videoni kesish","Talaba noutbuki: 16 GB DDR4-3200, 2 kanal · vazifa: 1080p60 striming yozuvi","O‘yin kompyuteri: 32 GB DDR5-6000, 2 kanal · vazifa: 4K60 o‘yin videosini yozish","Montaj stansiyasi: 64 GB DDR5-5600, 2 kanal · vazifa: 4K30 RGB montaj","MacBook Air M2: 16 GB LPDDR5 · vazifa: 4K30 telefon videosini montaj qilish","Mini-PC: 16 GB DDR4-3200, 1 kanal · vazifa: 720p25 onlayn dars yozuvi","Ish stansiyasi: 128 GB DDR5-4800, 4 kanal · vazifa: 8K30 (7680×4320) 4:2:0 kadrlar","Arzon PC: 8 GB DDR4-2400, 2 kanal · vazifa: 48 kHz/24 bit 8 trekli audio","Noutbuk: 16 GB DDR5-4800, 2 kanal · vazifa: 1440p60 o‘yin striming","Studiya PC: 32 GB DDR4-3600, 2 kanal · vazifa: 96 kHz/24 bit 16 trekli audio","Grafik dizayner PC: 32 GB DDR5-5200, 2 kanal · vazifa: 50 Mp RGB 16 bitli rasmlar (100 ta)","Server: 256 GB DDR4-3200, 8 kanal · vazifa: 10 ta 1080p30 kamera oqimini yozish"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Xotira iyerarxiyasi jadvali to‘liq va manbali</td><td>1</td></tr>
+    <tr><td>O‘tkazish qobiliyati, CAS va ma’lumot hajmi hisoblari to‘g‘ri</td><td>2</td></tr>
+    <tr><td>RAM / ROM / flash qiyosiy jadvali</td><td>1</td></tr>
+    <tr><td>Asoslangan xulosa va tavsiyalar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Xotira turlari</b>SRAM (kesh), DRAM (RAM), flash (SSD, mikrodastur), magnit (HDD).</div>
+    <div><b>Energiyaga bog‘liqlik</b>RAM va kesh — volatile; ROM, SSD, HDD — non-volatile.</div>
+    <div><b>Iyerarxiya</b>Registr → L1 → L2 → L3 → RAM → SSD → HDD: tezlik ↓, sig‘im ↑, narx/GB ↓.</div>
+    <div><b>Lokallik</b>Vaqt va fazo bo‘yicha lokallik tufayli murojaatlarning ko‘pi yuqori pog‘onada topiladi.</div>
+    <div><b>O‘tkazish qobiliyati</b>MT/s × 8 bayt × kanallar; ikki kanal — ikki baravar.</div>
+    <div><b>Kechikish</b>CAS = CL × 2000 / MT/s; to‘liq RAM murojaati ~60–100 ns.</div>
+    <div><b>AMAT</b>Bir necha foiz miss ham o‘rtacha vaqtni sezilarli oshiradi.</div>
+    <div><b>Multimedia</b>Siqilmagan 4K60 — soniyasiga gigabaytga yaqin: hajm, kanallar va NVMe hal qiluvchi.</div>
+  </div>
+</section>

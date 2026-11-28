@@ -1,0 +1,474 @@
+<!--meta
+{
+  "lead": "Siz Telegram’da «Yuborish»ni bosgan soniyada protsessoringiz milliardlab buyruqni bajaradi. Har bir buyruq bir xil «raqs»ni ijro etadi: <b>olish → dekodlash → bajarish → natijani yozish</b>. Bu darsda protsessor ichiga kirib, registrlar, ALU va boshqaruv qurilmasi qanday hamkorlik qilishini o‘z qo‘lingiz bilan, takt-baqadam kuzatasiz. Oxirida esa protsessor video va rasmni qanday qilib bir vaqtda o‘nlab pikselni qayta ishlab tezlashtirishini (SIMD) ko‘rasiz.",
+  "goals": [
+    "protsessor mikroarxitekturasining asosiy komponentlari (ALU, boshqaruv qurilmasi, registrlar, ichki shinalar, kesh) vazifalarini tushuntira olasiz",
+    "buyruqni olish (fetch) va dekodlash (decode) bosqichlarini registrlar darajasida (PC, MAR, MDR, IR) tavsiflay olasiz",
+    "buyruqni bajarish, xotiraga murojaat va natijani yozish bosqichlarini, holat bayroqlarini (Z, C, S, O) izohlay olasiz",
+    "o‘quv protsessor simulyatorida dasturni qadamma-qadam bajarib, har bir takt natijasini oldindan ayta olasiz",
+    "SIMD buyruqlari (SSE, AVX, NEON) multimedia ma’lumotlarini qanday tezlashtirishini hisob bilan ko‘rsata olasiz"
+  ],
+  "z": "Olish – dekodlash – bajarish",
+  "pyto": "Bugungi simulyatorda <b>«Faza» tugmasini</b> bosishdan oldin har safar o‘zingizga savol bering: «Hozir qaysi registr o‘zgaradi?». Javobingiz to‘g‘ri chiqsa — siz protsessor kabi fikrlayapsiz."
+}
+-->
+<div class="hook"><b class="q">Protsessor «bilmagan» narsani qanday bajaradi?</b><p>Protsessor «yorqinlikni oshir» yoki «xabar yubor» degan so‘zlarni tushunmaydi. U faqat juda oddiy buyruqlarni biladi: «xotiradan o‘qi», «qo‘sh», «xotiraga yoz», «agar nol bo‘lsa — sakra». Hayratlanarlisi shundaki, Instagram filtrlari ham, 4K video ham, sun’iy intellekt ham aynan shunday oddiy buyruqlarning milliardlab marta takrorlanishidan iborat. Sir — tezlikda va tashkil etishda.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Registrlarning qisqa nomlarini eslab qoling — ular butun dars davomida ishlatiladi.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"ALU (arifmetik-mantiqiy qurilma)","d":"Qo‘shish, ayirish, AND, OR, XOR, siljitish, solishtirish amallarini bajaruvchi blok. Natija bilan birga holat bayroqlarini ham hosil qiladi."},
+   {"t":"Boshqaruv qurilmasi (CU)","d":"Buyruqni dekodlab, boshqa bloklar uchun boshqaruv signallarini ishlab chiqaradi: qaysi registr o‘qilsin, ALU qaysi amalni bajarsin."},
+   {"t":"PC (dastur hisoblagichi)","d":"Program Counter — keyingi bajariladigan buyruqning xotiradagi adresi. x86 da RIP deb ataladi."},
+   {"t":"IR (buyruq registri)","d":"Instruction Register — hozir dekodlanayotgan buyruq kodi saqlanadi."},
+   {"t":"MAR (xotira adres registri)","d":"Memory Address Register — xotiraga yuboriladigan adres."},
+   {"t":"MDR (xotira ma’lumot registri)","d":"Memory Data Register — xotiradan o‘qilgan yoki xotiraga yoziladigan ma’lumot."},
+   {"t":"Akkumulyator (ACC)","d":"Oddiy protsessorlarda ALU natijasi yoziladigan asosiy registr. Zamonaviy protsessorlarda o‘rnini ko‘plab umumiy registrlar egallagan."},
+   {"t":"Holat bayroqlari (flags)","d":"Oxirgi amal natijasi haqida bitlar: Z — nol, C — ko‘chirish, S — ishora, O — to‘lib ketish. Shartli o‘tishlar ularga qaraydi."},
+   {"t":"Buyruq sikli (instruction cycle)","d":"Har bir buyruq uchun takrorlanuvchi bosqichlar: olish, dekodlash, operandlarni olish, bajarish, natijani yozish."},
+   {"t":"SIMD","d":"Single Instruction, Multiple Data — bitta buyruq bilan bir nechta ma’lumot ustida bir xil amal. SSE, AVX, NEON — SIMD kengaytmalari."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Asosiy komponentlar" data-sub="3.1-mavzu">
+  <h2>Protsessor mikroarxitekturasi va uning asosiy komponentlari</h2>
+  <p class="lead-p">Oldingi darsda mikroarxitekturani «yuqoridan» ko‘rdik. Endi uni ichkaridan — har bir blokning vazifasi va ular orasidagi ma’lumot yo‘llari (datapath) darajasida o‘rganamiz.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 700 300" role="img" aria-label="Protsessorning ma’lumot yo‘li sxemasi">
+      <defs><marker id="m03ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#22D3EE"/></marker></defs>
+      <g font-family="Share Tech Mono, monospace" font-size="13" fill="#E6F6FF">
+        <rect x="10" y="10" width="470" height="280" rx="14" fill="rgba(34,211,238,.04)" stroke="#22D3EE" stroke-dasharray="6 4"/>
+        <text x="20" y="30" fill="#22D3EE">PROTSESSOR</text>
+        <rect x="30" y="45" width="90" height="38" rx="7" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="75" y="69" text-anchor="middle">PC</text>
+        <rect x="30" y="95" width="90" height="38" rx="7" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="75" y="119" text-anchor="middle">IR</text>
+        <rect x="140" y="45" width="90" height="38" rx="7" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="185" y="69" text-anchor="middle">MAR</text>
+        <rect x="140" y="95" width="90" height="38" rx="7" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="185" y="119" text-anchor="middle">MDR</text>
+        <rect x="30" y="160" width="200" height="60" rx="9" fill="rgba(251,146,60,.12)" stroke="#FB923C"/><text x="130" y="185" text-anchor="middle">Boshqaruv qurilmasi</text><text x="130" y="205" text-anchor="middle" font-size="11" fill="#9FC3D6">dekoder + signallar</text>
+        <rect x="260" y="45" width="200" height="88" rx="9" fill="rgba(96,165,250,.1)" stroke="#60A5FA"/><text x="360" y="70" text-anchor="middle">Registrlar fayli</text><text x="360" y="92" text-anchor="middle" font-size="11" fill="#9FC3D6">R0…R15 / ACC</text><text x="360" y="112" text-anchor="middle" font-size="11" fill="#9FC3D6">FLAGS: Z C S O</text>
+        <path d="M290 160 L430 160 L405 220 L315 220 Z" fill="rgba(251,113,133,.12)" stroke="#FB7185"/><text x="360" y="195" text-anchor="middle">ALU</text>
+        <line x1="330" y1="133" x2="330" y2="158" stroke="#22D3EE" marker-end="url(#m03ar)"/><line x1="390" y1="133" x2="390" y2="158" stroke="#22D3EE" marker-end="url(#m03ar)"/>
+        <path d="M360 220 L360 250 L470 250 L470 90 L462 90" fill="none" stroke="#FB7185" marker-end="url(#m03ar)"/><text x="400" y="266" font-size="11" fill="#FB7185">natija → registr</text>
+        <line x1="75" y1="133" x2="75" y2="158" stroke="#FB923C" marker-end="url(#m03ar)"/>
+        <line x1="230" y1="190" x2="288" y2="190" stroke="#FB923C" stroke-dasharray="4 3" marker-end="url(#m03ar)"/><text x="232" y="240" font-size="11" fill="#FB923C">boshqaruv signallari</text>
+        <rect x="540" y="40" width="150" height="230" rx="12" fill="rgba(96,165,250,.08)" stroke="#60A5FA" stroke-width="2"/>
+        <text x="615" y="64" text-anchor="middle" fill="#60A5FA">XOTIRA</text>
+        <text x="555" y="95" font-size="12" fill="#9FC3D6">0x00: 1D</text><text x="555" y="115" font-size="12" fill="#9FC3D6">0x01: 2E</text><text x="555" y="135" font-size="12" fill="#9FC3D6">0x02: 4F</text><text x="555" y="155" font-size="12" fill="#9FC3D6">…</text>
+        <line x1="230" y1="64" x2="538" y2="64" stroke="#22D3EE" marker-end="url(#m03ar)"/><text x="330" y="40" font-size="11" fill="#22D3EE">adres shinasi</text>
+        <line x1="538" y1="114" x2="232" y2="114" stroke="#22D3EE" marker-end="url(#m03ar)"/><text x="300" y="150" font-size="11" fill="#22D3EE"></text>
+        <text x="490" y="132" font-size="11" fill="#22D3EE">ma’lumot</text>
+      </g>
+    </svg>
+    <figcaption><b>3.1-rasm.</b> O‘quv protsessorining ma’lumot yo‘li: maxsus registrlar (PC, IR, MAR, MDR), boshqaruv qurilmasi, registrlar fayli va ALU</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">3.1-jadval. Protsessorning asosiy komponentlari</div>
+  <table><thead><tr><th>Komponent</th><th>Vazifasi</th><th>Zamonaviy protsessorda</th></tr></thead><tbody>
+    <tr><td><b>ALU</b></td><td>Butun sonli arifmetika va mantiq, bayroqlarni hosil qilish</td><td>Har yadroda bir nechta ALU (4–6 ta) parallel ishlaydi</td></tr>
+    <tr><td><b>FPU / vektor bloklari</b></td><td>Haqiqiy sonlar (IEEE 754) va SIMD amallari</td><td>128/256/512 bitli vektor bloklari (SSE, AVX, AVX-512)</td></tr>
+    <tr><td><b>Boshqaruv qurilmasi</b></td><td>Buyruqni dekodlash, signallar ketma-ketligini yaratish</td><td>Dekoderlar, µop kesh, rejalovchi, mikrokod ROM</td></tr>
+    <tr><td><b>Registrlar</b></td><td>Eng tez xotira: operandlar va oraliq natijalar</td><td>Arxitektura registrlari (16 ta) + yuzlab fizik registrlar (qayta nomlash uchun)</td></tr>
+    <tr><td><b>AGU</b></td><td>Xotira adreslarini hisoblash (baza + indeks × masshtab + siljish)</td><td>Alohida adres hisoblash bloklari</td></tr>
+    <tr><td><b>Kesh va MMU</b></td><td>Tez-tez ishlatiladigan ma’lumotni yaqin saqlash; virtual adresni fizik adresga o‘girish</td><td>L1i, L1d, L2, umumiy L3; TLB</td></tr>
+    <tr><td><b>Ichki shinalar</b></td><td>Bloklar orasida ma’lumot uzatish</td><td>Keng ichki yo‘llar, yadrolar orasida halqa yoki to‘r (mesh)</td></tr>
+    <tr><td><b>Takt generatori</b></td><td>Barcha amallarni sinxronlashtirish</td><td>Dinamik o‘zgaruvchan chastota (boost, energiya tejash)</td></tr>
+  </tbody></table></div>
+
+  <h3>Boshqaruv qurilmasining ikki turi</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Qattiq mantiqli (hardwired)</h4><p style="margin:0">Signallar mantiqiy sxemalar bilan to‘g‘ridan-to‘g‘ri hosil qilinadi. <b>Tez</b>, lekin o‘zgartirish qiyin. RISC protsessorlarga xos.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Mikrodasturli (microprogrammed)</h4><p style="margin:0">Har bir buyruq uchun signallar ketma-ketligi maxsus xotirada (mikrokod ROM) saqlanadi. <b>Moslashuvchan</b>, murakkab buyruqlar uchun qulay. x86 da murakkab buyruqlar shunday bajariladi.</p></div>
+  </div>
+
+  <h3>Registrlar: protsessorning «cho‘ntaklari»</h3>
+  <div class="table-wrap"><div class="cap">3.2-jadval. Registrlar turlari (x86-64 misolida)</div>
+  <table><thead><tr><th>Tur</th><th>Misollar</th><th>Vazifasi</th></tr></thead><tbody>
+    <tr><td>Umumiy maqsadli</td><td>RAX, RBX, RCX, RDX, RSI, RDI, R8…R15</td><td>Operandlar, natijalar, adreslar</td></tr>
+    <tr><td>Buyruq ko‘rsatkichi</td><td>RIP</td><td>Keyingi buyruq adresi (PC)</td></tr>
+    <tr><td>Stek ko‘rsatkichi</td><td>RSP, RBP</td><td>Stek tepasi va kadr bazasi (funksiya chaqiruvlari)</td></tr>
+    <tr><td>Bayroqlar registri</td><td>RFLAGS</td><td>ZF, CF, SF, OF va boshqa holat bitlari</td></tr>
+    <tr><td>Vektor registrlari</td><td>XMM (128), YMM (256), ZMM (512)</td><td>SIMD amallari: piksellar, audio namunalar</td></tr>
+    <tr><td>Ichki (dasturchiga ko‘rinmaydi)</td><td>IR, MAR, MDR, fizik registrlar</td><td>Buyruq siklini amalga oshirish</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Olish va dekodlash" data-sub="3.2-mavzu">
+  <h2>Buyruqlarni olish va dekodlash jarayonlari</h2>
+  <p class="lead-p">Buyruq sikli doimo <b>olish</b> (fetch) bilan boshlanadi: protsessor PC ko‘rsatgan adresdan buyruqni o‘qiydi. So‘ng <b>dekodlash</b> (decode): buyruq bitlari «tarjima» qilinib, qaysi amal va qaysi operandlar ekani aniqlanadi.</p>
+
+  <h3>Olish bosqichi — registrlar o‘rtasidagi uzatishlar</h3>
+  <p>Muhandislar buyruq siklini <b>registrlar o‘rtasidagi uzatish</b> (RTL — register transfer level) yozuvi bilan ifodalaydi. Strelka «nusxa ko‘chirish»ni bildiradi:</p>
+  <pre class="code"><span class="code-cap">FETCH (olish)</span>MAR  ← PC            <span class="tc">; adresni xotiraga yuborish</span>
+MDR  ← M[MAR]        <span class="tc">; xotiradan buyruqni o‘qish (adres shinasi + ma’lumot shinasi)</span>
+IR   ← MDR           <span class="tc">; buyruqni IR ga joylash</span>
+PC   ← PC + 1        <span class="tc">; keyingi buyruqqa tayyorlanish (real CPUda + buyruq uzunligi)</span></pre>
+  <pre class="code"><span class="code-cap">DECODE (dekodlash)</span>opcode  ← IR[7:4]    <span class="tc">; yuqori 4 bit — amal kodi</span>
+adres   ← IR[3:0]    <span class="tc">; quyi 4 bit — operand adresi</span>
+CU: opcode → boshqaruv signallari to‘plami</pre>
+
+  <h3>Buyruq formati: o‘quv protsessori va real protsessorlar</h3>
+  <p>Simulyatordagi o‘quv protsessorimizda har bir buyruq bitta bayt: yuqori 4 bit — opcode, quyi 4 bit — adres. Masalan, <code>0x2E</code> = <code>0010 1110</code> → opcode 2 (ADD), adres 14 → «ACC ga 14-katakdagi sonni qo‘sh».</p>
+  <div class="table-wrap"><div class="cap">3.3-jadval. O‘quv protsessorining buyruqlar tizimi</div>
+  <table><thead><tr><th>Opcode</th><th>Mnemonika</th><th>Amal (RTL)</th></tr></thead><tbody>
+    <tr><td>0</td><td>HALT</td><td>To‘xtash</td></tr>
+    <tr><td>1</td><td>LOAD a</td><td>ACC ← M[a]</td></tr>
+    <tr><td>2</td><td>ADD a</td><td>ACC ← ACC + M[a]; Z, C yangilanadi</td></tr>
+    <tr><td>3</td><td>SUB a</td><td>ACC ← ACC − M[a]; Z, C yangilanadi</td></tr>
+    <tr><td>4</td><td>STORE a</td><td>M[a] ← ACC</td></tr>
+    <tr><td>5</td><td>JMP a</td><td>PC ← a</td></tr>
+    <tr><td>6</td><td>JZ a</td><td>agar Z = 1 bo‘lsa, PC ← a</td></tr>
+    <tr><td>7</td><td>OUT</td><td>Ekranga ACC ni chiqarish</td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">x86-64: o‘zgaruvchan format</h4><p style="margin:0">[prefikslar] [opcode 1–3 bayt] [ModR/M] [SIB] [siljish 0–4 bayt] [darhol qiymat 0–4 (8) bayt]. Jami 1–15 bayt. Dekoder avval buyruq <b>qayerda tugashini</b> aniqlashi kerak — bu murakkab ish, shuning uchun zamonaviy x86 yadrolarida tayyor µop’lar saqlanadigan <b>µop kesh</b> bor.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">ARM64 / RISC-V: qat’iy format</h4><p style="margin:0">ARM64 da har bir buyruq aniq 32 bit; RISC-V da asosiy buyruqlar 32 bit (siqilgan «C» kengaytmasida 16 bitlilari ham bor). Opcode va registr maydonlari doim bir joyda. Shu sababli bir taktda 8 tagacha buyruqni parallel dekodlash nisbatan oson.</p></div>
+  </div>
+
+  <h3>Simulyator: buyruq siklini takt-baqadam kuzating</h3>
+  <p>Quyida 16 baytli xotirali o‘quv protsessori. <b>«Faza»</b> tugmasi bitta bosqichni (olish, dekodlash yoki bajarish) bajaradi, <b>«Buyruq»</b> — bitta to‘liq buyruqni, <b>«Ishga tushirish»</b> — dastur oxirigacha. Xotira kataklarini o‘zingiz o‘zgartirishingiz mumkin (o‘n oltilik ko‘rinishda).</p>
+
+  <div class="card" id="m03-cpu">
+    <style>
+      #m03-cpu .m03-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+      #m03-cpu select{padding:7px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 .95rem var(--f-body)}
+      #m03-cpu .m03-g{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+      @media (max-width:760px){#m03-cpu .m03-g{grid-template-columns:1fr}}
+      #m03-cpu .m03-mem{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+      #m03-cpu .m03-cell{border:1px solid var(--line);border-radius:9px;padding:5px 6px;background:var(--surface);font-family:var(--f-mono);font-size:.8rem;transition:all .2s}
+      #m03-cpu .m03-cell input{width:100%;background:transparent;border:0;color:var(--text);font:700 1rem var(--f-mono);text-transform:uppercase;padding:0}
+      #m03-cpu .m03-cell small{color:var(--muted);display:flex;justify-content:space-between}
+      #m03-cpu .m03-cell.pc{border-color:#34D399;box-shadow:0 0 0 2px rgba(52,211,153,.35)}
+      #m03-cpu .m03-cell.rd{background:rgba(96,165,250,.18)}
+      #m03-cpu .m03-cell.wr{background:rgba(251,146,60,.25)}
+      #m03-cpu .m03-regs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+      #m03-cpu .m03-r{border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--surface);font-family:var(--f-mono)}
+      #m03-cpu .m03-r b{display:block;font-size:1.15rem;color:var(--text)}
+      #m03-cpu .m03-r span{font-size:.78rem;color:var(--muted)}
+      #m03-cpu .m03-r.ch{border-color:var(--accent-2);background:rgba(251,146,60,.15)}
+      #m03-cpu .m03-ph{display:flex;gap:6px;margin:10px 0 6px}
+      #m03-cpu .m03-ph span{flex:1;text-align:center;padding:5px;border-radius:8px;border:1px solid var(--line);font:600 .82rem var(--f-mono);color:var(--muted)}
+      #m03-cpu .m03-ph span.on{background:rgba(var(--accent-rgb),.2);border-color:var(--accent);color:var(--accent)}
+      #m03-cpu .m03-log{min-height:70px;padding:8px 10px;border-radius:10px;background:var(--code-bg);font:13px/1.5 var(--f-mono);color:#CFFFE3;white-space:pre-wrap}
+      #m03-cpu .m03-out{margin-top:8px;font-family:var(--f-mono)}
+    </style>
+    <h4 style="margin-top:0">:ik-kompyuter: O‘quv protsessori «KTE-8»</h4>
+    <div class="m03-top">
+      <select class="m03-prog" aria-label="Dastur">
+        <option value="0">1. Ikki son yig‘indisi (25 + 17)</option>
+        <option value="1">2. Teskari sanoq: 3, 2, 1, 0 (sikl)</option>
+        <option value="2">3. 6 × 4 ni qo‘shish orqali hisoblash</option>
+      </select>
+      <button class="btn sm m03-ph1" type="button">:ik-qadam: Faza</button>
+      <button class="btn sm m03-in1" type="button">:ik-oldinga: Buyruq</button>
+      <button class="btn sm primary m03-run" type="button">:ik-ijro: Ishga tushirish</button>
+      <button class="btn sm m03-rst" type="button">:ik-takror: Qayta</button>
+    </div>
+    <div class="m03-g">
+      <div><div class="m03-mem"></div></div>
+      <div>
+        <div class="m03-regs"></div>
+        <div class="m03-ph"><span>OLISH</span><span>DEKOD</span><span>BAJARISH</span></div>
+        <div class="m03-log" aria-live="polite"></div>
+        <div class="m03-out">Chiqish: <b class="m03-o"></b></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-cpu'); if(!w) return;
+    var MN=['HALT','LOAD','ADD','SUB','STORE','JMP','JZ','OUT'];
+    var PR=[
+      {m:[0x1D,0x2E,0x4F,0x70,0x00,0,0,0,0,0,0,0,0,25,17,0]},
+      {m:[0x1E,0x70,0x3F,0x65,0x51,0x70,0x00,0,0,0,0,0,0,0,3,1]},
+      {m:[0x1C,0x2D,0x4C,0x1E,0x3F,0x4E,0x68,0x50,0x1C,0x70,0x00,0,0,6,4,1]}
+    ];
+    var memEl=w.querySelector('.m03-mem'), regEl=w.querySelector('.m03-regs'), log=w.querySelector('.m03-log'), outEl=w.querySelector('.m03-o');
+    var phs=w.querySelectorAll('.m03-ph span');
+    var S, inputs=[];
+    function dis(v){var o=v>>4,a=v&15; if(o>7) return '?'; if(o===0||o===7) return MN[o]; return MN[o]+' '+a;}
+    function hx(v){return ('0'+v.toString(16).toUpperCase()).slice(-2);}
+    function reset(){
+      var p=PR[+w.querySelector('.m03-prog').value];
+      S={m:p.m.slice(),pc:0,ir:0,mar:0,mdr:0,acc:0,z:0,c:0,ph:0,halt:false,out:[],cyc:0,ch:{},rd:-1,wr:-1};
+      log.textContent='Tayyor. «Faza» tugmasini bosing: birinchi bosqich — OLISH.'; draw();
+    }
+    function buildMem(){
+      memEl.innerHTML=''; inputs=[];
+      for(var i=0;i<16;i++){
+        var c=document.createElement('div'); c.className='m03-cell';
+        c.innerHTML='<small><span>'+i+'</span><span class="m03-d"></span></small><input maxlength="2" aria-label="xotira '+i+'">';
+        (function(i,inp){inp.addEventListener('change',function(){var v=parseInt(inp.value,16); if(isNaN(v)||v<0||v>255){v=S.m[i];} S.m[i]=v; draw();});})(i,c.querySelector('input'));
+        memEl.appendChild(c); inputs.push(c);
+      }
+    }
+    function draw(){
+      inputs.forEach(function(c,i){
+        c.querySelector('input').value=hx(S.m[i]);
+        c.querySelector('.m03-d').textContent=dis(S.m[i]);
+        c.className='m03-cell'+(i===S.pc&&!S.halt?' pc':'')+(i===S.rd?' rd':'')+(i===S.wr?' wr':'');
+      });
+      var R=[['PC',S.pc,'pc'],['IR',hx(S.ir)+' '+dis(S.ir),'ir'],['ACC',S.acc,'acc'],['MAR',S.mar,'mar'],['MDR',hx(S.mdr),'mdr'],['Z C',S.z+' '+S.c,'f']];
+      regEl.innerHTML=R.map(function(r){return '<div class="m03-r'+(S.ch[r[2]]?' ch':'')+'"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>';}).join('')+'<div class="m03-r" style="grid-column:1/-1"><span>Taktlar (fazalar) soni</span><b>'+S.cyc+'</b></div>';
+      phs.forEach(function(s,i){s.className=(i===S.ph&&!S.halt?'on':'');});
+      outEl.textContent=S.out.join(', ');
+    }
+    function phase(){
+      if(S.halt) return false;
+      S.ch={}; S.rd=-1; S.wr=-1; S.cyc++;
+      var t='';
+      if(S.ph===0){
+        S.mar=S.pc; S.mdr=S.m[S.mar]; S.ir=S.mdr; S.rd=S.mar; S.pc=(S.pc+1)&15;
+        S.ch={mar:1,mdr:1,ir:1,pc:1};
+        t='OLISH:\nMAR ← PC ('+S.mar+')\nMDR ← M['+S.mar+'] = '+hx(S.mdr)+'\nIR ← MDR;  PC ← PC + 1 = '+S.pc;
+        S.ph=1;
+      } else if(S.ph===1){
+        var o=S.ir>>4,a=S.ir&15;
+        t='DEKODLASH:\nIR = '+hx(S.ir)+' = '+('0000000'+S.ir.toString(2)).slice(-8).replace(/(\d{4})/,'$1 ')+'\nopcode = '+o+' ('+(o<8?MN[o]:'noma’lum')+'), adres = '+a+'\nCU kerakli signallarni tayyorladi.';
+        S.ph=2;
+      } else {
+        var o=S.ir>>4,a=S.ir&15,v;
+        if(o===0){S.halt=true;t='BAJARISH: HALT — protsessor to‘xtadi.';}
+        else if(o===1){S.mar=a;S.mdr=S.m[a];S.acc=S.mdr;S.rd=a;S.ch={mar:1,mdr:1,acc:1};t='BAJARISH: LOAD '+a+'\nMAR ← '+a+';  MDR ← M['+a+'] = '+S.mdr+'\nACC ← MDR = '+S.acc;}
+        else if(o===2||o===3){S.mar=a;S.mdr=S.m[a];S.rd=a;v=o===2?S.acc+S.mdr:S.acc-S.mdr;S.c=(v>255||v<0)?1:0;var old=S.acc;S.acc=(v+256)&255;S.z=S.acc===0?1:0;S.ch={mar:1,mdr:1,acc:1,f:1};t='BAJARISH: '+MN[o]+' '+a+'\nMDR ← M['+a+'] = '+S.mdr+'\nALU: '+old+(o===2?' + ':' − ')+S.mdr+' = '+S.acc+'\nZ = '+S.z+', C = '+S.c;}
+        else if(o===4){S.mar=a;S.mdr=S.acc;S.m[a]=S.acc;S.wr=a;S.ch={mar:1,mdr:1};t='BAJARISH: STORE '+a+'\nMAR ← '+a+';  MDR ← ACC = '+S.acc+'\nM['+a+'] ← MDR (xotiraga yozildi)';}
+        else if(o===5){S.pc=a;S.ch={pc:1};t='BAJARISH: JMP '+a+'\nPC ← '+a+' (shartsiz o‘tish)';}
+        else if(o===6){if(S.z){S.pc=a;S.ch={pc:1};t='BAJARISH: JZ '+a+'\nZ = 1 → PC ← '+a+' (o‘tish bajarildi)';}else t='BAJARISH: JZ '+a+'\nZ = 0 → o‘tish yo‘q, PC o‘zgarmaydi ('+S.pc+')';}
+        else if(o===7){S.out.push(S.acc);t='BAJARISH: OUT\nChiqish qurilmasiga ACC = '+S.acc+' yuborildi';}
+        else {S.halt=true;t='XATO: noma’lum opcode '+o+' — protsessor istisno holatiga o‘tdi.';}
+        S.ph=0;
+      }
+      log.textContent=t; draw(); return !S.halt;
+    }
+    w.querySelector('.m03-ph1').addEventListener('click',phase);
+    w.querySelector('.m03-in1').addEventListener('click',function(){ if(S.halt) return; do{ phase(); }while(S.ph!==0 && !S.halt); });
+    w.querySelector('.m03-run').addEventListener('click',function(){ var n=0; while(!S.halt && n<600){ phase(); n++; } if(n>=600) log.textContent+='\n(600 fazadan keyin to‘xtatildi — cheksiz sikl bo‘lishi mumkin)'; draw(); });
+    w.querySelector('.m03-rst').addEventListener('click',reset);
+    w.querySelector('.m03-prog').addEventListener('change',reset);
+    buildMem(); reset();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Simulyator bilan topshiriqlar</span><p>1) 1-dasturda 13-katakni <code>FF</code> (255) ga o‘zgartiring va ishga tushiring: natija va C bayrog‘i qanday bo‘ldi? 2) 2-dasturda nechta faza (takt) sarflandi? Har bir buyruq 3 faza ekanini bilib, bajarilgan buyruqlar sonini hisoblang. 3) 3-dasturni 7 × 5 ni hisoblaydigan qilib o‘zgartiring (qaysi kataklarni?).</p></div>
+
+  <div class="w-order" data-title="Olish va dekodlash qadamlari" data-desc="Bitta buyruqni olish va dekodlash micro-amallarini to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["MAR ← PC","MDR ← M[MAR] (xotiradan o‘qish)","IR ← MDR","PC ← PC + 1","Opcode va operand maydonlarini ajratish","Boshqaruv signallarini hosil qilish"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Bajarish va natija" data-sub="3.3-mavzu">
+  <h2>Buyruqlarni bajarish va natijalarni qayta ishlash mexanizmi</h2>
+  <p class="lead-p">Dekodlangan buyruq endi <b>bajariladi</b>: operandlar olinadi, ALU hisoblaydi yoki xotiraga murojaat qilinadi, natija registrga yoki xotiraga <b>yoziladi</b> (write-back). Shu bilan birga holat bayroqlari yangilanadi va sikl oxirida uzilishlar tekshiriladi.</p>
+
+  <ol class="steps">
+    <li><div class="st-title">Operandlarni olish (operand fetch)</div><p>Registrdan, buyruqning o‘zidan (darhol qiymat) yoki xotiradan. Xotiradagi operand uchun avval AGU adresni hisoblaydi.</p></li>
+    <li><div class="st-title">Bajarish (execute)</div><p>ALU amalni bajaradi: qo‘shish, ayirish, mantiqiy amallar, siljitish, solishtirish. O‘tish buyrug‘ida — yangi PC hisoblanadi.</p></li>
+    <li><div class="st-title">Xotiraga murojaat (memory)</div><p>LOAD — xotiradan o‘qish, STORE — xotiraga yozish. Real protsessorlarda bu kesh orqali o‘tadi.</p></li>
+    <li><div class="st-title">Natijani yozish (write-back)</div><p>Natija belgilangan registrga yoziladi, bayroqlar (Z, C, S, O) yangilanadi.</p></li>
+    <li><div class="st-title">Uzilishlarni tekshirish</div><p>Sikl oxirida protsessor kutilayotgan uzilish bormi, tekshiradi (11-ma’ruza). Bo‘lsa — joriy holatni saqlab, ishlovchi dasturga o‘tadi.</p></li>
+  </ol>
+
+  <h3>Holat bayroqlari: natija «haqida natija»</h3>
+  <div class="table-wrap"><div class="cap">3.4-jadval. Asosiy bayroqlar (8 bitli qo‘shish misolida)</div>
+  <table><thead><tr><th>Bayroq</th><th>Qachon 1 bo‘ladi</th><th>Misol (8 bit)</th></tr></thead><tbody>
+    <tr><td><b>Z</b> (zero)</td><td>Natija 0 ga teng</td><td>255 + 1 = 0 → Z = 1</td></tr>
+    <tr><td><b>C</b> (carry)</td><td>Ishorasiz to‘lib ketish: 8-bitdan ko‘chirish chiqdi</td><td>200 + 100 = 300 → 44, C = 1</td></tr>
+    <tr><td><b>S</b> (sign)</td><td>Natijaning eng katta biti 1 (ishorali sonda — manfiy)</td><td>100 + 50 = 150 = 1001 0110₂ → S = 1</td></tr>
+    <tr><td><b>O</b> (overflow)</td><td>Ishorali to‘lib ketish: ikki musbatdan manfiy yoki ikki manfiydan musbat chiqdi</td><td>100 + 50: +100 + +50 = −106 (ishorali) → O = 1</td></tr>
+  </tbody></table></div>
+  <p>Bayroqlar shartli o‘tishlar uchun zarur: <code>if (a == b)</code> kompilyator tomonidan <code>cmp a, b</code> (ayirish, natija saqlanmaydi, faqat bayroqlar) va <code>je</code> (Z = 1 bo‘lsa o‘tish) ga aylantiriladi.</p>
+
+  <div class="w-py" data-title="Topshiriq: 8 bitli ALU" data-desc="Bir qatorda ikki son a va b (0…255) kiritiladi. 8 bitli qo‘shishni bajaring va ikki qator chiqaring: «Natija: r» va «Z=… C=… S=… O=…». O bayrog‘i: a va b ning eng katta biti bir xil, natijaniki esa boshqacha bo‘lsa — 1." data-stdin="100 50">
+  <script type="text/plain" class="kod">
+a, b = map(int, input().split())
+yig = a + b
+# r — 8 bitga qisqartirilgan natija (maslahat: & 0xFF)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"25 17","out":"Natija: 42\nZ=0 C=0 S=0 O=0","nom":"oddiy"},{"in":"200 100","out":"Natija: 44\nZ=0 C=1 S=0 O=0","nom":"ishorasiz to‘lish"},{"in":"100 50","out":"Natija: 150\nZ=0 C=0 S=1 O=1","nom":"ishorali to‘lish"},{"in":"128 128","out":"Natija: 0\nZ=1 C=1 S=0 O=1","nom":"ikkalasi"},{"in":"255 1","out":"Natija: 0\nZ=1 C=1 S=0 O=0","nom":"−1 + 1"}]</script>
+  <script type="text/plain" class="yechim">
+a, b = map(int, input().split())
+yig = a + b
+r = yig & 0xFF
+Z = 1 if r == 0 else 0
+C = 1 if yig > 255 else 0
+S = (r >> 7) & 1
+O = 1 if ((a ^ r) & (b ^ r) & 0x80) else 0
+print(f"Natija: {r}")
+print(f"Z={Z} C={C} S={S} O={O}")
+  </script></div>
+
+  <div class="w-trials" data-title="Bashorat qiling: simulyator va bayroqlar"><script type="application/json">
+  [{"t":"JZ qachon sakraydi?","task":"<p>Simulyatorda 2-dastur: ACC = 1, keyin <code>SUB 15</code> (M[15] = 1) bajarildi.</p>","predict":{"q":"Keyingi JZ 5 nima qiladi?","o":["PC ← 5 (sakraydi)","Sakramaydi","Protsessor to‘xtaydi","ACC ni chiqaradi"],"a":0},"result":"PC ← 5","why":"1 − 1 = 0 → Z = 1, shuning uchun JZ o‘tishni bajaradi."},
+   {"t":"Olish fazasida qaysi registr o‘zgarmaydi?","task":"<p>Simulyatorda «Faza» tugmasini bosib, OLISH bosqichini kuzating.</p>","predict":{"q":"Qaysi registr o‘zgarmaydi?","o":["ACC","PC","IR","MAR"],"a":0},"result":"ACC o‘zgarmaydi","why":"Olish bosqichi faqat MAR, MDR, IR va PC bilan ishlaydi. ACC faqat bajarish bosqichida o‘zgaradi."},
+   {"t":"Ayirishda ko‘chirish","task":"<p>8 bitli ishorasiz ayirish: 5 − 7.</p>","predict":{"q":"ACC va C qanday bo‘ladi?","o":["ACC = 254, C = 1","ACC = −2, C = 0","ACC = 2, C = 1","ACC = 0, Z = 1"],"a":0},"result":"ACC = 254, C = 1 (qarz)","why":"−2 + 256 = 254. Ishorasiz ayirishda «qarz olish» C = 1 bilan belgilanadi. Ishorali talqinda 254 = −2 (qo‘shimcha kod)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Multimedia imkoniyatlari" data-sub="3.4-mavzu">
+  <h2>Protsessorning multimedia ma’lumotlarini qayta ishlashdagi imkoniyatlari</h2>
+  <p class="lead-p">Full HD kadrida 1920 × 1080 = 2 073 600 piksel, har birida 3 bayt (R, G, B). Sekundiga 30 kadr — sekundiga 186 mln bayt. Agar har bir baytni alohida buyruq bilan qayta ishlasak, protsessor juda ko‘p buyruq bajarishi kerak. Yechim — <b>SIMD</b>: bitta buyruq bir vaqtda o‘nlab baytni qayta ishlaydi.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 210" role="img" aria-label="Skalyar va SIMD qo‘shish">
+      <g font-family="Share Tech Mono, monospace" font-size="13" fill="#E6F6FF">
+        <text x="20" y="24" fill="#9FC3D6">Skalyar: 8 ta buyruq</text>
+        <g>
+          <rect x="20" y="34" width="36" height="28" rx="5" fill="rgba(96,165,250,.15)" stroke="#60A5FA"/><text x="38" y="53" text-anchor="middle">120</text>
+          <text x="66" y="53">+40 →</text><rect x="116" y="34" width="36" height="28" rx="5" fill="rgba(52,211,153,.15)" stroke="#34D399"/><text x="134" y="53" text-anchor="middle">160</text>
+          <text x="166" y="53" fill="#9FC3D6">… va yana 7 marta alohida</text>
+        </g>
+        <text x="20" y="104" fill="#22D3EE">SIMD (128 bit = 16 bayt): 1 ta buyruq</text>
+        <g>
+          <rect x="20" y="114" width="300" height="30" rx="6" fill="rgba(96,165,250,.12)" stroke="#60A5FA"/>
+          <text x="170" y="134" text-anchor="middle">120 250 37 0 99 18 201 77 …</text>
+          <text x="330" y="134" fill="#FB923C">+</text>
+          <rect x="345" y="114" width="150" height="30" rx="6" fill="rgba(251,146,60,.12)" stroke="#FB923C"/><text x="420" y="134" text-anchor="middle">40 40 40 40 …</text>
+          <rect x="20" y="160" width="300" height="30" rx="6" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="170" y="180" text-anchor="middle">160 255 77 40 139 58 241 117 …</text>
+          <text x="335" y="180" fill="#34D399">PADDUSB: to‘yinish bilan, 255 dan oshmaydi</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption><b>3.2-rasm.</b> Yorqinlikni oshirish: skalyar usulda har bir bayt alohida, SIMD usulida — 16 bayt (AVX2 da 32 bayt) birdaniga</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">3.5-jadval. Multimedia uchun muhim protsessor kengaytmalari</div>
+  <table><thead><tr><th>Kengaytma</th><th>Yil (taxm.)</th><th>Registr kengligi</th><th>Multimediadagi o‘rni</th></tr></thead><tbody>
+    <tr><td>MMX (Intel)</td><td>1997</td><td>64 bit</td><td>Birinchi ommaviy x86 SIMD: butun sonli piksel amallari</td></tr>
+    <tr><td>SSE … SSE4.2</td><td>1999–2008</td><td>128 bit (XMM)</td><td>Haqiqiy sonli vektorlar: audio, 3D, video filtrlar</td></tr>
+    <tr><td>AVX / AVX2</td><td>2011 / 2013</td><td>256 bit (YMM)</td><td>Video kodeklar, rasm qayta ishlash, FMA (ko‘paytir-qo‘sh)</td></tr>
+    <tr><td>AVX-512</td><td>2016 dan</td><td>512 bit (ZMM)</td><td>Ilmiy hisob, neyron tarmoqlar, ayrim kodeklar</td></tr>
+    <tr><td>ARM NEON / SVE</td><td>2005 dan / 2016 dan</td><td>128 bit / o‘zgaruvchan</td><td>Smartfonda kamera, video, audio qayta ishlash</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">To‘yinish arifmetikasi (saturation)</span><p>Oddiy 8 bitli qo‘shishda 250 + 40 = 290 → 34 (to‘lib ketadi, yorqin piksel <b>qorayib</b> qoladi!). Multimedia SIMD buyruqlarida <b>to‘yinish bilan</b> qo‘shish bor: natija 255 dan oshsa, 255 qoladi; 0 dan kam bo‘lsa — 0. Rasm va audioda aynan shu kerak.</p></div>
+  <p>Bundan tashqari, zamonaviy protsessorlarning grafik qismida video kodlash/dekodlash uchun maxsus <b>apparat bloklari</b> (Intel Quick Sync Video kabi) bor — ular 13-ma’ruzada batafsil o‘rganiladi. Protsessor yadrosi esa SIMD orqali effektlar, filtrlar va audio qayta ishlashni tezlashtiradi.</p>
+
+  <div class="w-py" data-title="Topshiriq: yorqinlik filtri (to‘yinish bilan)" data-desc="Birinchi qatorda piksel qiymatlari (0…255) bo‘sh joy bilan, ikkinchi qatorda o‘zgarish d (manfiy bo‘lishi mumkin) kiritiladi. Har bir pikselga d ni to‘yinish bilan qo‘shing (0 dan kam — 0, 255 dan ko‘p — 255) va natijani bitta qatorda bo‘sh joy bilan chiqaring." data-stdin="120 250 0 37\n40">
+  <script type="text/plain" class="kod">
+px = list(map(int, input().split()))
+d = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"120 250 0 37\n40","out":"160 255 40 77","nom":"yorqinlashtirish"},{"in":"120 250 0 37\n-50","out":"70 200 0 0","nom":"qoraytirish"},{"in":"255 255 254\n1","out":"255 255 255"},{"in":"10 20 30\n0","out":"10 20 30","nom":"o‘zgarishsiz"}]</script>
+  <script type="text/plain" class="yechim">
+px = list(map(int, input().split()))
+d = int(input())
+natija = [min(255, max(0, p + d)) for p in px]
+print(*natija)
+  </script></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: SIMD necha marta tejaydi?</h3>
+    <p>Kadr kengligi W, balandligi H, piksel baytlari soni C va vektor registr kengligi V (bitda) bir qatorda kiritiladi. Har bir bayt uchun bitta skalyar buyruq yoki bitta vektor buyrug‘i V/8 baytni qayta ishlaydi deb hisoblang (oxirgi to‘liq bo‘lmagan vektor ham bitta buyruq). Chiqaring: <code>Skalyar: N</code>, <code>Vektor: M</code>, <code>Farq: K marta</code> (K — 2 xona aniqlikda). <span class="xp">+40 XP</span></p>
+    <div class="w-py" data-title="SIMD hisoblagich" data-stdin="1920 1080 3 256">
+    <script type="text/plain" class="kod">
+W, H, C, V = map(int, input().split())
+# davom ettiring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"1920 1080 3 256","out":"Skalyar: 6220800\nVektor: 194400\nFarq: 32.00 marta","nom":"Full HD, AVX2"},{"in":"1280 720 4 128","out":"Skalyar: 3686400\nVektor: 230400\nFarq: 16.00 marta","nom":"HD RGBA, SSE"},{"in":"100 7 3 512","out":"Skalyar: 2100\nVektor: 33\nFarq: 63.64 marta","nom":"to‘liq bo‘lmagan vektor"}]</script>
+    <script type="text/plain" class="yechim">
+W, H, C, V = map(int, input().split())
+n = W * H * C
+bayt = V // 8
+m = (n + bayt - 1) // bayt
+print(f"Skalyar: {n}")
+print(f"Vektor: {m}")
+print(f"Farq: {n / m:.2f} marta")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri fikr</th><th>Nima uchun xato</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«PC — joriy buyruq adresi»</td><td>Olish bosqichidan keyin PC allaqachon oshirilgan</td><td>PC — <b>keyingi</b> buyruq adresi</td></tr>
+    <tr><td>«IR va MDR — bir xil narsa»</td><td>MDR — xotira bilan almashinuv buferi, IR — dekodlanayotgan buyruq</td><td>MDR ma’lumotni ham, buyruqni ham tashiydi; IR faqat buyruqni saqlaydi</td></tr>
+    <tr><td>«C va O bayroqlari bir xil»</td><td>C — ishorasiz, O — ishorali to‘lib ketish</td><td>200 + 100: C = 1, O = 0; 100 + 50: C = 0, O = 1</td></tr>
+    <tr><td>«Dekodlash — xotiradan o‘qish»</td><td>Dekodlash protsessor ichida, IR dagi bitlarni tahlil qilish</td><td>Xotiradan o‘qish — olish (fetch) bosqichi</td></tr>
+    <tr><td>«SIMD = ko‘p yadrolilik»</td><td>SIMD — bitta yadro ichida bitta buyruq ko‘p ma’lumotga</td><td>Ko‘p yadro — bir nechta mustaqil buyruqlar oqimi (5-ma’ruza)</td></tr>
+    <tr><td>«Piksel yorqinligini oddiy qo‘shish bilan oshirish mumkin»</td><td>8 bitda 250 + 40 = 34 — to‘lib ketish</td><td>To‘yinish bilan qo‘shish: min(255, x + d)</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Komponentlar: ALU, CU, registrlar, AGU, FPU/SIMD, kesh, ichki shinalar, takt generatori.</li>
+    <li>Olish: MAR ← PC; MDR ← M[MAR]; IR ← MDR; PC ← PC + 1.</li>
+    <li>Dekodlash: opcode + operandlar → boshqaruv signallari. x86 — o‘zgaruvchan format, ARM — 32 bit qat’iy.</li>
+    <li>Bajarish → xotira → natijani yozish → uzilishlarni tekshirish. Bayroqlar: Z, C, S, O.</li>
+    <li>SIMD: bitta buyruq — ko‘p ma’lumot; multimediada to‘yinish arifmetikasi.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-kamera:</span><b>Smartfon kamerasi</b>Suratga olishda shovqinni kamaytirish va HDR birlashtirish NEON SIMD buyruqlari bilan tezlashtiriladi.</div>
+    <div><span class="e">:ik-musiqa:</span><b>Audio ilovalar</b>Ekvalayzer har bir namunani filtr koeffitsiyentlariga ko‘paytirib qo‘shadi — FMA buyruqlari bu uchun yaratilgan.</div>
+    <div><span class="e">:ik-pul:</span><b>Bank ilovalari</b>Click va Payme so‘rovlari shifrlanganda AES-NI kabi maxsus buyruqlar shifrlashni bir necha baravar tezlashtiradi.</div>
+  </div>
+  <div class="w-match" data-title="Registr va vazifasi"><script type="application/json">
+  [["PC","Keyingi buyruq adresi"],["IR","Dekodlanayotgan buyruq"],["MAR","Xotiraga yuboriladigan adres"],["MDR","Xotiradan o‘qilgan / yoziladigan ma’lumot"],["ACC","ALU natijasi (akkumulyator)"],["FLAGS","Z, C, S, O holat bitlari"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="3-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Olish bosqichida birinchi bo‘lib qaysi uzatish bajariladi?","o":["MAR ← PC","IR ← MDR","PC ← PC + 1","ACC ← MDR"],"a":0,"e":"Avval adres xotiraga yuborilishi kerak."},
+   {"q":"Buyruqni dekodlash nimani anglatadi?","o":["IR dagi bitlardan opcode va operandlarni ajratib, boshqaruv signallarini hosil qilish","Xotiradan buyruqni o‘qish","Natijani registrga yozish","Kesh xotirani tozalash"],"a":0,"e":"Dekodlash protsessor ichida bajariladi."},
+   {"q":"O‘quv protsessorida 0x4F buyrug‘i nima qiladi?","o":["STORE 15: M[15] ← ACC","LOAD 15","JMP 15","ADD 4"],"a":0,"e":"Yuqori 4 bit = 4 (STORE), quyi 4 bit = 15."},
+   {"q":"8 bitda 200 + 100 bajarildi. Qaysi bayroqlar 1 bo‘ladi?","o":["Faqat C","C va O","Z va C","Faqat S"],"a":0,"e":"300 → 44: ishorasiz to‘lish (C = 1); ishorali talqinda −56 + 100 = 44 to‘g‘ri, O = 0."},
+   {"q":"Mikrodasturli boshqaruv qurilmasining afzalligi nima?","o":["Murakkab buyruqlarni moslashuvchan amalga oshirish, mikrokodni yangilash mumkinligi","Har doim eng tez ishlashi","Registrlar sonini oshirishi","Kesh o‘rnini bosishi"],"a":0,"e":"Qattiq mantiqli boshqaruv tezroq, mikrodasturli — moslashuvchanroq."},
+   {"q":"Nima uchun x86 dekoderi ARM dekoderidan murakkab?","o":["Buyruqlar uzunligi o‘zgaruvchan (1–15 bayt)","x86 da registrlar yo‘q","ARM buyruqlari dekodlanmaydi","x86 faqat 8 bitli"],"a":0,"e":"Buyruq chegaralarini aniqlash qo‘shimcha ish talab qiladi."},
+   {"q":"<code>cmp eax, ebx</code> buyrug‘i nima qiladi?","o":["Ayirishni bajarib, faqat bayroqlarni yangilaydi","eax ni ebx ga ko‘chiradi","Ikkalasini qo‘shib eax ga yozadi","Dasturni to‘xtatadi"],"a":0,"e":"Natija saqlanmaydi; keyingi shartli o‘tish bayroqlarga qaraydi."},
+   {"q":"AVX2 vektor registri bitta buyruqda nechta 8 bitli pikselni qayta ishlay oladi?","o":["32","8","16","64"],"a":0,"e":"256 bit / 8 = 32 bayt."},
+   {"q":"To‘yinish bilan 8 bitli qo‘shish: 250 + 40 = ?","o":["255","290","34","0"],"a":0,"e":"Natija 255 dan oshmaydi."},
+   {"q":"Buyruq siklining oxirida protsessor nimani tekshiradi?","o":["Kutilayotgan uzilishlar bor-yo‘qligini","Disk bo‘sh joyini","Monitor ulanganini","Internet aloqasini"],"a":0,"e":"Uzilish bo‘lsa, holat saqlanib, ishlovchi dasturga o‘tiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Protsessor mikroarxitekturasining asosiy komponentlarini sanab, vazifalarini ayting.</summary><p>ALU (hisob-mantiq), CU (dekodlash va signallar), registrlar (tez xotira), AGU (adres hisobi), FPU/SIMD (haqiqiy son va vektor amallari), kesh va MMU, ichki shinalar, takt generatori.</p></details>
+    <details class="qa"><summary>PC, IR, MAR va MDR registrlarining vazifasi nima?</summary><p>PC — keyingi buyruq adresi; IR — joriy buyruq; MAR — xotiraga yuboriladigan adres; MDR — xotira bilan almashinadigan ma’lumot.</p></details>
+    <details class="qa"><summary>Olish (fetch) bosqichini RTL yozuvida ifodalang.</summary><p>MAR ← PC; MDR ← M[MAR]; IR ← MDR; PC ← PC + 1 (real protsessorda + buyruq uzunligi).</p></details>
+    <details class="qa"><summary>Qattiq mantiqli va mikrodasturli boshqaruv qurilmalarining farqi nimada?</summary><p>Birinchisida signallar mantiqiy sxemalardan bevosita hosil bo‘ladi — tez, lekin o‘zgarmas. Ikkinchisida signallar ketma-ketligi mikrokod xotirasida saqlanadi — moslashuvchan, yangilanishi mumkin.</p></details>
+    <details class="qa"><summary>x86 va ARM64 buyruq formatlarining farqi nima?</summary><p>x86: 1–15 baytli o‘zgaruvchan format (prefikslar, opcode, ModR/M, SIB, siljish, darhol qiymat). ARM64: qat’iy 32 bitli format.</p></details>
+    <details class="qa"><summary>Bajarish bosqichidan keyin qanday bosqichlar keladi?</summary><p>Xotiraga murojaat (LOAD/STORE), natijani registrga yozish (write-back), bayroqlarni yangilash, uzilishlarni tekshirish.</p></details>
+    <details class="qa"><summary>Z, C, S va O bayroqlari qachon o‘rnatiladi?</summary><p>Z — natija 0; C — ishorasiz ko‘chirish/qarz; S — natijaning katta biti 1; O — ishorali to‘lib ketish.</p></details>
+    <details class="qa"><summary>SIMD nima va u multimedia uchun nega muhim?</summary><p>Bitta buyruq bilan ko‘p ma’lumot ustida bir xil amal. Piksel, audio namunalar kabi bir xil turdagi katta massivlarni bir necha o‘n baravar tez qayta ishlash imkonini beradi.</p></details>
+    <details class="qa"><summary>To‘yinish arifmetikasi nima uchun kerak?</summary><p>Oddiy to‘lib ketish rasm va audioda artefakt (yorqin piksel qorayishi, ovozda chirsillash) beradi. To‘yinishda natija chegara qiymatda qoladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«Protsessor buyruqlar tizimi va mashina buyruqlarining tuzilishi»</b> (2 soat), <b>«Protsessor registrlari va ularning vazifalari»</b> (4 soat) va <b>«Arifmetik-mantiqiy qurilma va uning protsessordagi o‘rni»</b> (2 soat).</p>
+  <ol class="num-list">
+    <li>Simulyatordagi «KTE-8» protsessori uchun variantingizdagi dasturni yozing (xotira jadvali: adres, o‘n oltilik kod, mnemonika, izoh) va simulyatorda sinang. Ekran rasmini saqlang.</li>
+    <li>Dastur bajarilishining iz jadvalini tuzing: har bir buyruq uchun PC, IR, ACC, Z, C qiymatlari.</li>
+    <li>Variantdagi amal x86-64 da qaysi buyruq(lar) bilan bajarilishini va qaysi registrlar ishlatilishini yozing (Compiler Explorer — godbolt.org saytidan foydalanish mumkin).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Uch sonning yig‘indisini hisoblab, chiqaring (M[13] + M[14] + M[15]).","Ikki son ayirmasini hisoblang va natija 0 bo‘lsa 0, aks holda ayirmani chiqaring.","5 dan 1 gacha teskari sanoqni chiqaring.","7 × 3 ni qo‘shish orqali hisoblang.","Sonni 2 ga ko‘paytiring (o‘ziga qo‘shish) va natijani xotiraga yozing.","Ikki sonni almashtiring (M[14] va M[15] qiymatlarini o‘zaro almashtirish).","1 dan 4 gacha sonlar yig‘indisini sikl bilan hisoblang.","Son juft yoki toqligini aniqlashga urinib ko‘ring (ketma-ket 2 ni ayirib, 0 yoki to‘lib ketishni tekshirish).","10 dan boshlab har safar 3 ni ayirib, natijalarni chiqaring (to‘lib ketish bo‘lguncha).","Ikki sondan birinchisi ikkinchisiga tengligini tekshiring: teng bo‘lsa 1, aks holda 0 chiqarsin.","Sonning kvadratini (4 × 4) qo‘shish sikli bilan hisoblang.","Fibonachchi ketma-ketligining dastlabki 5 hadini chiqaring (1, 1, 2, 3, 5)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dastur simulyatorda to‘g‘ri ishlaydi, xotira jadvali to‘liq</td><td>2</td></tr>
+    <tr><td>Iz jadvali (PC, IR, ACC, bayroqlar) to‘g‘ri</td><td>1</td></tr>
+    <tr><td>x86-64 dagi mos buyruqlar va registrlar izohlangan</td><td>1</td></tr>
+    <tr><td>Registrlar va ALU vazifalari bo‘yicha qisqa referat (1–2 bet)</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Komponentlar</b>ALU, CU, registrlar, AGU, FPU/SIMD, kesh, ichki shinalar, takt generatori.</div>
+    <div><b>Olish</b>MAR ← PC; MDR ← M[MAR]; IR ← MDR; PC ← PC + 1.</div>
+    <div><b>Dekodlash</b>Opcode va operandlar → boshqaruv signallari; x86 o‘zgaruvchan, ARM qat’iy format.</div>
+    <div><b>Bajarish</b>ALU yoki xotira amali, natijani yozish, bayroqlar, uzilishlarni tekshirish.</div>
+    <div><b>Bayroqlar</b>Z — nol, C — ishorasiz to‘lish, S — ishora, O — ishorali to‘lish.</div>
+    <div><b>Boshqaruv</b>Qattiq mantiqli (tez) va mikrodasturli (moslashuvchan).</div>
+    <div><b>SIMD</b>Bitta buyruq — ko‘p piksel: SSE, AVX, NEON; AVX2 da 32 bayt birdaniga.</div>
+    <div><b>To‘yinish</b>Multimedia arifmetikasi: 250 + 40 = 255, 34 emas.</div>
+  </div>
+</section>
