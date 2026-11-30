@@ -66,8 +66,8 @@ h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
 p{margin:.7em 0}
 strong{color:var(--text);font-weight:650}
 kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
-code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
-.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px;overflow-wrap:anywhere}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:normal;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
 
 /* ===== Top bar ===== */
@@ -77,6 +77,7 @@ hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
 .brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
 .topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
 .topbar .actions{display:flex;gap:8px;margin-left:auto}
+.topbar .brand{min-width:0;flex:0 1 auto;overflow:hidden}.topbar .brand>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.topbar .brand .logo{flex:none}.topbar .actions{flex:none}
 .icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
 .icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
 .icon-btn svg{width:18px;height:18px}
@@ -395,13 +396,16 @@ input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-r
 .final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
 .final .stat b{display:block;font:750 1.7rem var(--f-display)}
 .final .stat span{font-size:.84rem;color:var(--muted)}
-.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
-.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:26px}
+.pager a{display:block;min-width:0;overflow-wrap:anywhere;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
 .pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
 .pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
 .pager a b{font-family:var(--f-display);font-weight:650}
 .pager a.next{text-align:right}
 .pager .ph{visibility:hidden}
+@media (max-width:480px){.pager{grid-template-columns:minmax(0,1fr)}.pager .ph{display:none}.pager a.next{text-align:left}}
+.checklist li{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}.checklist li>*{min-width:0}.checklist li .pts{min-width:0}.checklist li code{white-space:normal}.checklist li>.ct{flex:1 1 0;min-width:0}
+.pager a b{overflow-wrap:anywhere}
 footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
 
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
@@ -445,6 +449,14 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* telefon (375px) uchun himoya — vidjet ichidagi flex/grid bolalari toshmasin */
+.sec-head>div{min-width:0}.sec .card div,.sec .card label{min-width:0}.sec .card select,.sec .card input,.sec .card textarea{min-width:0;max-width:100%}.hook{overflow-wrap:anywhere}
+/* 390px: uzun variant/identifikatorlar katakni kengaytirmasin (tarjima-4 QA) */
+.ord-list{grid-template-columns:minmax(0,1fr)}
+.ord-list li>*{min-width:0}.ord-list li .t{min-width:0;overflow-wrap:anywhere}
+.q-opts{grid-template-columns:minmax(0,1fr)}
+.q-opt{min-width:0;overflow-wrap:anywhere}
 
 :root{--code-bg:#0B1020;--code-line:#1B2440}
 /* --- statik kod bloklari --- */
@@ -562,6 +574,22 @@ details.pe-t code{display:block;white-space:pre-wrap;padding:6px 10px;color:var(
 .web-tab{display:flex;gap:6px;margin-bottom:8px}
 .web-natija{display:block;width:100%;border:1px solid var(--line-2);border-radius:12px;background:#fff}
 .web-t{padding:6px 12px;border-radius:10px;margin:4px 0;font-size:.92rem}.web-t.ok{color:var(--ok);background:rgba(var(--accent-rgb),.06)}.web-t.no{color:var(--bad);background:rgba(255,92,122,.06)}
+/* 390px: uzun so'z/identifikatorlar chiqib ketmasin (tarjima-4 QA) */
+.minut li{overflow-wrap:anywhere}
+
+/* --- Moslashuvchanlik himoyasi (telefon 360px dan katta monitorgacha) --- */
+img,video,canvas,iframe{max-width:100%}
+img,video{height:auto}
+.sec{min-width:0;overflow-wrap:break-word}
+.sec .widget,.sec .card,.sec figure,.sec .tabs,.sec .grid>*{min-width:0;max-width:100%}
+.sec .widget,.sec figure{overflow-x:auto}
+.sec button,.sec .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.sec code,.sec kbd,.sec .menu{overflow-wrap:anywhere}
+.sec table{max-width:100%}
+.sec svg{max-width:100%}
+@media (max-width:820px){.sec [style*="width:"]{max-width:100%}.sec pre{max-width:100%}}
+@media (max-width:480px){.steps .st-check{flex:0 1 auto;white-space:normal;text-align:center}.steps>li{flex-wrap:wrap}.sec select{max-width:100%;min-width:0}}
+@media (max-width:480px){html,body{overflow-x:clip}}
 
 /* «Sci-fi HUD — kosmik kema muhandislik paneli» mavzusi */
 :root{--accent:#22D3EE;--accent-2:#FB923C;--accent-rgb:34,211,238;--bg:#050A14;--bg-2:#0A1324;--text:#E6F6FF;--text-2:#9FC3D6;--muted:#5F8196;--code-bg:#0B1020;--code-line:#1B2440;--surface:rgba(255,255,255,.05);--surface-2:rgba(255,255,255,.085);--line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.22);
@@ -579,7 +607,28 @@ code{color:var(--accent)}
 [data-theme="dark"] .pe-bar .btn.primary{color:var(--bg)}
 body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
+/* QA-mobil (2026-11): tor ekranda gorizontal toshishning oldini olish */
+@media (max-width:640px){
+  .sec select,.widget select{max-width:100%!important;min-width:0!important}
+  .sec :not(pre)>code{overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+  .sec pre{max-width:100%!important;overflow-x:auto}
+  .sec svg{max-width:100%;height:auto}
+  .q-opt,.btn{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+  .pager{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .pager a{min-width:0;overflow-wrap:anywhere}
+  .checklist li{flex-wrap:wrap}
+  .sec li,.sec p{overflow-wrap:break-word}
+  /* QA-mobil-2 */
+  /* QA-mobil-4 */ .sec div,.sec pre,.sec label,.sec section{min-width:0}
+  /* QA-mobil-3 */ .sec .card>*,.sec .card svg,.sec label,.sec h5,.sec li{max-width:100%;box-sizing:border-box}
+  .sec .card [style*="grid"],.sec .card [class$="-cov"],.sec .card [class$="-pat"]{grid-template-columns:minmax(0,1fr)!important}
+  .sec .card table:not(.table-wrap table){display:block;overflow-x:auto;max-width:100%}
+  .sec [class*="tab"]:not(table):not(tbody):not(tr):not(td){flex-wrap:wrap}
+  .sec .card,.sec .widget{max-width:100%;min-width:0}
+}
+
 </style>
+<link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/15_Multimedia_tizimlari_uchun_zamonaviy_apparat_platformalari_CP.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/15_Multimedia_tizimlari_uchun_zamonaviy_apparat_platformalari_CP.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/15_Multimedia_tizimlari_uchun_zamonaviy_apparat_platformalari_CP.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/15_Multimedia_tizimlari_uchun_zamonaviy_apparat_platformalari_CP.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/15_Multimedia_tizimlari_uchun_zamonaviy_apparat_platformalari_CP.html">
 </head>
 <body data-prog="kte">
 <script type="application/json" id="lesson-meta">{"id": "M15", "kind": "maruza", "num": 15, "prog": "kte", "title": "Multimedia tizimlari uchun zamonaviy apparat platformalari: CPU, GPU, NPU va AI akseleratorlari", "lead": "Telefoningiz qop-qorong‘i xonada ham tiniq surat oladi, videoqo‘ng‘iroqda orqangizdagi tartibsiz xonani xiralashtiradi, ovozingizdagi shovqinni o‘chiradi — va bularning hammasi batareyani deyarli sezdirmay bo‘ladi. Sababi — protsessor ichidagi yangi «mutaxassis»: <b>NPU</b>. Bu yakunlovchi ma’ruzada zamonaviy multimedia platformasining barcha ishchilarini — CPU, GPU, NPU va boshqa AI akseleratorlarni — bir jamoa sifatida ko‘rib chiqamiz.", "duration": "2 akademik soat (80 daqiqa)", "goals": ["zamonaviy multimedia platformalari (ish stoli, noutbuk SoC, smartfon, server, edge) tarkibini va CPU hamda GPU ning ulardagi o‘rnini tushuntira olasiz", "NPU va AI akseleratorlarining ishlash prinsipini (MAC amallari, sistolik massiv, past aniqlik, chip ichidagi xotira) izohlay olasiz", "TOPS ko‘rsatkichini hisoblab, uning cheklovlarini (aniqlik, xotira o‘tkazuvchanligi, yuklanish) baholay olasiz", "multimedia va SI vazifalarini CPU, GPU, NPU va media bloklar o‘rtasida kechikish va energiya mezonlari bo‘yicha taqsimlay olasiz", "maxsus apparat platformalaridan (ISP, Tensor yadrolar, NPU, video ASIC, Jetson) foydalanishga real misollar keltira olasiz", "vazifaga mos platformani vaznli mezonlar asosida tanlay olasiz"], "plan": ["Zamonaviy multimedia tizimlarida CPU va GPU platformalarining o‘rni", "NPU va AI akseleratorlarining asosiy vazifalari va ishlash prinsiplari", "CPU, GPU, NPU va AI akseleratorlari o‘rtasida hisoblash vazifalarini taqsimlash", "Multimedia ma’lumotlarini qayta ishlashda maxsus apparat platformalaridan foydalanish"], "file": "15_Multimedia_tizimlari_uchun_zamonaviy_apparat_platformalari_CP.html"}</script>
@@ -626,7 +675,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   .m15f .ttl{font-weight:700;fill:var(--accent)}
 </style>
 
-<div class="hook"><b class="q">Nega 2024-yildan noutbuk reklamalarida «GHz» o‘rniga «TOPS» yozila boshladi?</b><p>Microsoft «Copilot+ PC» belgisini faqat <b>sekundiga 40 trilliondan ortiq</b> amal (40+ TOPS) bajara oladigan NPU li kompyuterlarga beradi. Intel, AMD, Qualcomm va Apple protsessorlarida endi alohida neyron protsessor bor. Nega? Chunki videoqo‘ng‘iroqdagi fon xiralashtirish, jonli subtitr, rasmni kattalashtirish kabi SI vazifalari kun bo‘yi uzluksiz ishlaydi — ularni CPU yoki GPU da bajarish batareyani bir necha soatda tugatadi. Bugun bu yangi «ishchi»ning ichiga qaraymiz.</p></div>
+<div class="hook"><b class="q">Nega 2024-yildan noutbuk reklamalarida «GHz» o‘rniga «TOPS» yozila boshladi?</b><p>2026-yil holatiga ko‘ra Microsoft «Copilot+ PC» belgisini faqat <b>sekundiga 40 trilliondan ortiq</b> amal (40+ TOPS) bajara oladigan NPU li kompyuterlarga beradi. Intel, AMD, Qualcomm va Apple protsessorlarida endi alohida neyron protsessor bor. Nega? Chunki videoqo‘ng‘iroqdagi fon xiralashtirish, jonli subtitr, rasmni kattalashtirish kabi SI vazifalari kun bo‘yi uzluksiz ishlaydi — ularni CPU yoki GPU da bajarish batareyani bir necha soatda tugatadi. Bugun bu yangi «ishchi»ning ichiga qaraymiz.</p></div>
 
 <section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
   <h2>Tayanch iboralar</h2>
@@ -773,7 +822,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <h3>TOPS: hisoblash va to‘g‘ri tushunish</h3>
-  <p><code>TOPS = 2 × (MAC bloklar soni) × (chastota, GHz) / 1000</code>. Masalan, 4096 ta INT8 MAC blokli NPU 1,4 GHz da: 2 × 4096 × 1,4 / 1000 ≈ <b>11,5 TOPS</b>. Ishlab chiqaruvchilar e’lon qilgan raqamlar (2024-yil avlodlari): Snapdragon X Elite NPU — 45 TOPS, Intel Core Ultra 200V (Lunar Lake) NPU — 48 TOPS, AMD Ryzen AI 300 NPU — 50 TOPS, Apple M4 Neural Engine — 38 TOPS.</p>
+  <p><code>TOPS = 2 × (MAC bloklar soni) × (chastota, GHz) / 1000</code>. Masalan, 4096 ta INT8 MAC blokli NPU 1,4 GHz da: 2 × 4096 × 1,4 / 1000 ≈ <b>11,5 TOPS</b>. Ishlab chiqaruvchilar e’lon qilgan raqamlar (2024-yil avlodlari; 2025–2026-yillardagi yangi avlodlarda ko‘rsatkichlar yana oshgan, joriy qiymatni ishlab chiqaruvchi saytidan tekshiring): Snapdragon X Elite NPU — 45 TOPS, Intel Core Ultra 200V (Lunar Lake) NPU — 48 TOPS, AMD Ryzen AI 300 NPU — 50 TOPS, Apple M4 Neural Engine — 38 TOPS.</p>
   <div class="callout warn"><span class="ct">TOPS ga ko‘r-ko‘rona ishonmang</span><p>1) Raqam qaysi aniqlikda: INT8 mi, INT4 mi (INT4 da TOPS ikki barobar «chiroyli» ko‘rinadi)? 2) Siyrak (sparse) hisob bilanmi? 3) Model xotira o‘tkazuvchanligiga «tiqilib» qolmaydimi? Real modelda massiv odatda 30–70% yuklanadi. Shuning uchun haqiqiy vazifadagi kechikish (ms) va energiya (J) — eng ishonchli o‘lchov.</p></div>
   <div class="w-py" id="py-1" data-title="NPU necha TOPS?" data-desc="Kiriting: MAC bloklar soni, chastota (GHz), real yuklanish foizi va model hajmi (GOPS — bir kadr uchun mlrd amal). Chiqish: «Nazariy: X TOPS» (1 xona), «Real: Y TOPS» (1 xona), «Kadr vaqti: Z ms» (2 xona), «Maksimal: K kadr/s» (butun, pastga yaxlitlangan)." data-stdin="4096\n1.4\n50\n8">
   <script type="text/plain" class="kod">
@@ -823,7 +872,7 @@ print(f"Maksimal: {math.floor(1000 / vaqt_ms)} kadr/s")
   </ol>
 
   <h3>Dasturiy «dispetcherlar»</h3>
-  <p>Dasturchi har bir qurilma uchun alohida kod yozmaydi: oraliq freymvorklar modelni mavjud apparatga moslab beradi. <b>ONNX Runtime</b> «execution provider»lar orqali (CPU, CUDA, DirectML, OpenVINO, Qualcomm QNN), <b>Windows ML / DirectML</b> — Windows dagi GPU va NPU uchun, <b>OpenVINO</b> — Intel CPU/GPU/NPU uchun, <b>Core ML</b> — Apple qurilmalarida (CPU, GPU yoki Neural Engine ni o‘zi tanlaydi), Android’da esa <b>LiteRT</b> (avvalgi TensorFlow Lite) delegatlari.</p>
+  <p>Dasturchi har bir qurilma uchun alohida kod yozmaydi: oraliq freymvorklar modelni mavjud apparatga moslab beradi. <b>ONNX Runtime</b> «execution provider»lar orqali (CPU, CUDA, DirectML, OpenVINO, Qualcomm QNN), <b>Windows ML</b> (DirectML ustiga qurilgan, 2026-yil holatiga ko‘ra Microsoft tavsiya etadigan interfeys) — Windows dagi GPU va NPU uchun, <b>OpenVINO</b> — Intel CPU/GPU/NPU uchun, <b>Core ML</b> — Apple qurilmalarida (CPU, GPU yoki Neural Engine ni o‘zi tanlaydi), Android’da esa <b>LiteRT</b> (avvalgi TensorFlow Lite) delegatlari.</p>
 
   <h3>O‘yin: vazifa dispetcheri</h3>
   <p>Sakkizta vazifani to‘rtta qurilmaga taqsimlang. Har bir tanlovda simulyator taxminiy kechikish va quvvatni ko‘rsatadi. Maqsad: talab qilingan tezlikni bajargan holda <b>eng kam energiya</b>. Hammasini tanlab, «Tekshirish»ni bosing.</p>
@@ -1316,10 +1365,15 @@ $$('ul.checklist').forEach(function(ul,ci){
   var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
   var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
   function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' ball'):(n+' / '+items.length+' bajarildi'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
-  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
+  items.forEach(function(li,i){ /* li matnini bitta flex bandga o‘raymiz: ichidagi <code>/<b> alohida flex bo‘lib qolmasin (telefonda toshib ketadi) */
+    var ct=document.createElement('span'); ct.className='ct'; while(li.firstChild) ct.appendChild(li.firstChild); li.appendChild(ct);
+    li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
     li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
   upd();
 });
+
+/* ---- JADVALLAR: .table-wrap siz jadvalni o‘rash (telefonda gorizontal aylantiriladi, sahifa toshmaydi) ---- */
+$$('table').forEach(function(t){ if(t.closest('.table-wrap,.widget,.pyw,pre')) return; var w=el('div','table-wrap',''); t.parentNode.insertBefore(w,t); w.appendChild(t); });
 
 /* ---- TIMER ---- */
 $$('.timer').forEach(function(t){
@@ -1393,7 +1447,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Kuzating</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Avval bashorat qiling</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Natija</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Nima uchun shunday? — izoh</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Yana sinab koʻring</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Mening kuzatishim va xulosam</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">:ik-qalam: Mening kuzatishim va xulosam</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
     h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Natija va izohni koʻrsatish</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Bajarildi':'Bajardim')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };

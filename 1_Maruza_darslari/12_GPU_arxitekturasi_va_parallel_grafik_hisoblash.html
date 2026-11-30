@@ -66,8 +66,8 @@ h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
 p{margin:.7em 0}
 strong{color:var(--text);font-weight:650}
 kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
-code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
-.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px;overflow-wrap:anywhere}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:normal;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
 
 /* ===== Top bar ===== */
@@ -77,6 +77,7 @@ hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
 .brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
 .topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
 .topbar .actions{display:flex;gap:8px;margin-left:auto}
+.topbar .brand{min-width:0;flex:0 1 auto;overflow:hidden}.topbar .brand>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.topbar .brand .logo{flex:none}.topbar .actions{flex:none}
 .icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
 .icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
 .icon-btn svg{width:18px;height:18px}
@@ -395,13 +396,16 @@ input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-r
 .final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
 .final .stat b{display:block;font:750 1.7rem var(--f-display)}
 .final .stat span{font-size:.84rem;color:var(--muted)}
-.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
-.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:26px}
+.pager a{display:block;min-width:0;overflow-wrap:anywhere;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
 .pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
 .pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
 .pager a b{font-family:var(--f-display);font-weight:650}
 .pager a.next{text-align:right}
 .pager .ph{visibility:hidden}
+@media (max-width:480px){.pager{grid-template-columns:minmax(0,1fr)}.pager .ph{display:none}.pager a.next{text-align:left}}
+.checklist li{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}.checklist li>*{min-width:0}.checklist li .pts{min-width:0}.checklist li code{white-space:normal}.checklist li>.ct{flex:1 1 0;min-width:0}
+.pager a b{overflow-wrap:anywhere}
 footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
 
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
@@ -445,6 +449,14 @@ footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0
 .tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
 .tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* telefon (375px) uchun himoya — vidjet ichidagi flex/grid bolalari toshmasin */
+.sec-head>div{min-width:0}.sec .card div,.sec .card label{min-width:0}.sec .card select,.sec .card input,.sec .card textarea{min-width:0;max-width:100%}.hook{overflow-wrap:anywhere}
+/* 390px: uzun variant/identifikatorlar katakni kengaytirmasin (tarjima-4 QA) */
+.ord-list{grid-template-columns:minmax(0,1fr)}
+.ord-list li>*{min-width:0}.ord-list li .t{min-width:0;overflow-wrap:anywhere}
+.q-opts{grid-template-columns:minmax(0,1fr)}
+.q-opt{min-width:0;overflow-wrap:anywhere}
 
 :root{--code-bg:#0B1020;--code-line:#1B2440}
 /* --- statik kod bloklari --- */
@@ -562,6 +574,22 @@ details.pe-t code{display:block;white-space:pre-wrap;padding:6px 10px;color:var(
 .web-tab{display:flex;gap:6px;margin-bottom:8px}
 .web-natija{display:block;width:100%;border:1px solid var(--line-2);border-radius:12px;background:#fff}
 .web-t{padding:6px 12px;border-radius:10px;margin:4px 0;font-size:.92rem}.web-t.ok{color:var(--ok);background:rgba(var(--accent-rgb),.06)}.web-t.no{color:var(--bad);background:rgba(255,92,122,.06)}
+/* 390px: uzun so'z/identifikatorlar chiqib ketmasin (tarjima-4 QA) */
+.minut li{overflow-wrap:anywhere}
+
+/* --- Moslashuvchanlik himoyasi (telefon 360px dan katta monitorgacha) --- */
+img,video,canvas,iframe{max-width:100%}
+img,video{height:auto}
+.sec{min-width:0;overflow-wrap:break-word}
+.sec .widget,.sec .card,.sec figure,.sec .tabs,.sec .grid>*{min-width:0;max-width:100%}
+.sec .widget,.sec figure{overflow-x:auto}
+.sec button,.sec .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.sec code,.sec kbd,.sec .menu{overflow-wrap:anywhere}
+.sec table{max-width:100%}
+.sec svg{max-width:100%}
+@media (max-width:820px){.sec [style*="width:"]{max-width:100%}.sec pre{max-width:100%}}
+@media (max-width:480px){.steps .st-check{flex:0 1 auto;white-space:normal;text-align:center}.steps>li{flex-wrap:wrap}.sec select{max-width:100%;min-width:0}}
+@media (max-width:480px){html,body{overflow-x:clip}}
 
 /* «Sci-fi HUD — kosmik kema muhandislik paneli» mavzusi */
 :root{--accent:#22D3EE;--accent-2:#FB923C;--accent-rgb:34,211,238;--bg:#050A14;--bg-2:#0A1324;--text:#E6F6FF;--text-2:#9FC3D6;--muted:#5F8196;--code-bg:#0B1020;--code-line:#1B2440;--surface:rgba(255,255,255,.05);--surface-2:rgba(255,255,255,.085);--line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.22);
@@ -579,7 +607,28 @@ code{color:var(--accent)}
 [data-theme="dark"] .pe-bar .btn.primary{color:var(--bg)}
 body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
+/* QA-mobil (2026-11): tor ekranda gorizontal toshishning oldini olish */
+@media (max-width:640px){
+  .sec select,.widget select{max-width:100%!important;min-width:0!important}
+  .sec :not(pre)>code{overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+  .sec pre{max-width:100%!important;overflow-x:auto}
+  .sec svg{max-width:100%;height:auto}
+  .q-opt,.btn{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+  .pager{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .pager a{min-width:0;overflow-wrap:anywhere}
+  .checklist li{flex-wrap:wrap}
+  .sec li,.sec p{overflow-wrap:break-word}
+  /* QA-mobil-2 */
+  /* QA-mobil-4 */ .sec div,.sec pre,.sec label,.sec section{min-width:0}
+  /* QA-mobil-3 */ .sec .card>*,.sec .card svg,.sec label,.sec h5,.sec li{max-width:100%;box-sizing:border-box}
+  .sec .card [style*="grid"],.sec .card [class$="-cov"],.sec .card [class$="-pat"]{grid-template-columns:minmax(0,1fr)!important}
+  .sec .card table:not(.table-wrap table){display:block;overflow-x:auto;max-width:100%}
+  .sec [class*="tab"]:not(table):not(tbody):not(tr):not(td){flex-wrap:wrap}
+  .sec .card,.sec .widget{max-width:100%;min-width:0}
+}
+
 </style>
+<link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html">
 </head>
 <body data-prog="kte">
 <script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "kte", "title": "GPU arxitekturasi va parallel grafik hisoblash", "lead": "Protsessor — bir nechta «professor»: har biri juda aqlli va tez, lekin ular atigi 8–16 ta. Videokarta (GPU) esa minglab «talaba»: har biri oddiyroq, lekin hammasi bir vaqtda ishlaydi. 4K ekrandagi 8 milliondan ortiq pikselni har soniyada 60–144 marta chizish uchun aynan shunday «armiya» kerak. Bugun GPU ichini ochamiz: SM bloklari, minglab yadrolar, warp’lar va videoxotira — hamda qaysi ishni CPU’ga, qaysini GPU’ga berish kerakligini simulyatorda tekshiramiz.", "duration": "2 akademik soat (80 daqiqa)", "goals": ["GPU’ning asosiy komponentlarini (GPC, SM/CU, CUDA yadrolari, tensor va RT yadrolar, TMU, ROP, kesh, videoxotira, NVENC/NVDEC) va ularning vazifalarini tushuntira olasiz", "SIMT modeli, oqim–blok–grid ierarxiyasi va 32 oqimli warp tushunchalarini misol bilan izohlay olasiz", "GPU’ning nazariy FP32 unumdorligini (yadrolar × chastota × 2) va xotira o‘tkazish qobiliyatini hisoblay olasiz", "CPU va GPU arxitekturalarini taqqoslab, vazifani qaysi biriga berish foydali ekanini (uzatish narxi, Amdahl qonuni) asoslay olasiz", "grafik konveyer bosqichlarini va video ma’lumotlarni parallel qayta ishlash prinsiplarini tushuntira olasiz"], "plan": ["GPU arxitekturasi va uning asosiy komponentlari", "GPUda parallel hisoblashning tashkil etilishi", "CPU va GPU o‘rtasida hisoblash vazifalarini taqsimlash", "Grafik va video ma’lumotlarini parallel qayta ishlash"], "file": "12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"}</script>
@@ -677,7 +726,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </figure>
 
   <h3>SM ichida nima bor?</h3>
-  <p>NVIDIA’ning Ada Lovelace (RTX 40 seriyasi) arxitekturasida har bir SM 4 ta bo‘limga (partition) bo‘lingan. Har bo‘limda o‘z warp rejalashtiruvchisi, registrlar fayli va 32 ta FP32 yadro bor. Jami bitta SM’da:</p>
+  <p>NVIDIA’ning Ada Lovelace (RTX 40 seriyasi; o‘quv misoli — 2026-yil holatiga ko‘ra yangi avlod Blackwell, RTX 50) arxitekturasida har bir SM 4 ta bo‘limga (partition) bo‘lingan. Har bo‘limda o‘z warp rejalashtiruvchisi, registrlar fayli va 32 ta FP32 yadro bor. Jami bitta SM’da:</p>
   <div class="table-wrap"><div class="cap">12.1-jadval. Bitta SM tarkibi (Ada Lovelace, RTX 40)</div>
   <table><thead><tr><th>Blok</th><th>Soni</th><th>Vazifasi</th></tr></thead><tbody>
     <tr><td>FP32 (CUDA) yadrolari</td><td>128</td><td>suzuvchi nuqtali va butun sonli hisoblar</td></tr>
@@ -720,7 +769,7 @@ for nom, yadro, mhz, bit, gbps in kartalar:
     gbs = bit / 8 * gbps
     print(f"{nom}: {tflops:5.1f} TFLOPS, {gbs:6.0f} GB/s, 1 GB/s ga {tflops*1000/gbs:4.0f} GFLOPS")
   </script></div>
-  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Oxirgi ustun — «xotira ga nisbatan hisob»: GPU har bir baytga qancha amal bajarishga «qodir». Agar dastur har bir baytga bundan kam amal qilsa, u <b>xotiraga bog‘liq</b> (memory-bound) bo‘ladi va TFLOPS’ning to‘liq kuchidan foydalanilmaydi. Bu — Roofline modeli g‘oyasi.</p></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Oxirgi ustun — «xotira o‘tkazuvchanligiga nisbatan hisoblash quvvati»: GPU har bir baytga qancha amal bajarishga «qodir». Agar dastur har bir baytga bundan kam amal qilsa, u <b>xotiraga bog‘liq</b> (memory-bound) bo‘ladi va TFLOPS’ning to‘liq kuchidan foydalanilmaydi. Bu — Roofline modeli g‘oyasi.</p></div>
 
   <div class="w-match" data-title="Komponent va vazifasi"><script type="application/json">
   [["SM / CU","Yadrolar, rejalashtiruvchi va keshdan iborat asosiy blok"],["Tensor yadrolari","Matritsa amallari, AI tezlashtirish"],["RT yadrolari","Nur kuzatish (ray tracing)"],["TMU","Teksturadan namuna olish va filtrlash"],["ROP","Tayyor pikselni kadr buferiga yozish"],["NVENC / NVDEC","Videoni apparat kodlash va dekodlash"]]
@@ -790,7 +839,7 @@ print("Warp/blok:", (b + 31) // 32)
 
 <section class="sec" data-toc="CPU va GPU" data-sub="12.3-mavzu">
   <h2>CPU va GPU o‘rtasida hisoblash vazifalarini taqsimlash</h2>
-  <p class="lead-p">CPU va GPU raqib emas, sherik. CPU — <b>kechikish</b> uchun optimallashtirilgan (bitta vazifani imkon qadar tez bajarish), GPU — <b>o‘tkazish qobiliyati</b> uchun (ko‘p vazifani birga, har biri sekinroq bo‘lsa ham). Muhandisning vazifasi — ishni to‘g‘ri bo‘lish.</p>
+  <p class="lead-p">CPU va GPU raqib emas, sherik. CPU — <b>kechikish</b> uchun optimallashtirilgan (bitta vazifani imkon qadar tez bajarish), GPU — <b>o‘tkazish qobiliyati</b> uchun (ko‘p vazifani birga, har biri sekinroq bo‘lsa ham). Muhandisning vazifasi — ishni ikkalasi o‘rtasida to‘g‘ri taqsimlash.</p>
 
   <div class="table-wrap"><div class="cap">12.4-jadval. CPU va GPU arxitekturalarining taqqoslanishi</div>
   <table><thead><tr><th>Mezon</th><th>CPU</th><th>GPU</th></tr></thead><tbody>
@@ -885,7 +934,7 @@ else:
     print("CPU’da qoldiring")
   </script></div>
 
-  <div class="callout info"><span class="ct">Integratsiyalashgan GPU va umumiy xotira</span><p>Noutbuklardagi Intel Iris Xe, AMD Radeon 780M, Apple M-seriyasi GPU’lari CPU bilan <b>bitta xotirani</b> bo‘lishadi: PCIe orqali nusxalash shart emas (unified memory). Lekin ular umumiy xotira o‘tkazish qobiliyati (~100 GB/s) bilan cheklangan. GPU hisoblash uchun dasturiy platformalar: <b>CUDA</b> (faqat NVIDIA), <b>OpenCL</b> (ko‘p ishlab chiqaruvchi), <b>DirectCompute / Vulkan Compute</b>, <b>Metal</b> (Apple), <b>ROCm / HIP</b> (AMD).</p></div>
+  <div class="callout info"><span class="ct">Integratsiyalashgan GPU va umumiy xotira</span><p>Noutbuklardagi Intel Iris Xe / Arc, AMD Radeon 780M / 890M, Apple M-seriyasi GPU’lari CPU bilan <b>bitta xotirani</b> bo‘lishadi: PCIe orqali nusxalash shart emas (unified memory). Lekin ular umumiy xotira o‘tkazish qobiliyati (~100 GB/s) bilan cheklangan. GPU hisoblash uchun dasturiy platformalar: <b>CUDA</b> (faqat NVIDIA), <b>OpenCL</b> (ko‘p ishlab chiqaruvchi), <b>DirectCompute / Vulkan Compute</b>, <b>Metal</b> (Apple), <b>ROCm / HIP</b> (AMD).</p></div>
 </section>
 
 <section class="sec" data-toc="Grafik va video" data-sub="12.4-mavzu">
@@ -1300,10 +1349,15 @@ $$('ul.checklist').forEach(function(ul,ci){
   var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
   var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
   function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' ball'):(n+' / '+items.length+' bajarildi'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
-  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
+  items.forEach(function(li,i){ /* li matnini bitta flex bandga o‘raymiz: ichidagi <code>/<b> alohida flex bo‘lib qolmasin (telefonda toshib ketadi) */
+    var ct=document.createElement('span'); ct.className='ct'; while(li.firstChild) ct.appendChild(li.firstChild); li.appendChild(ct);
+    li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
     li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
   upd();
 });
+
+/* ---- JADVALLAR: .table-wrap siz jadvalni o‘rash (telefonda gorizontal aylantiriladi, sahifa toshmaydi) ---- */
+$$('table').forEach(function(t){ if(t.closest('.table-wrap,.widget,.pyw,pre')) return; var w=el('div','table-wrap',''); t.parentNode.insertBefore(w,t); w.appendChild(t); });
 
 /* ---- TIMER ---- */
 $$('.timer').forEach(function(t){
@@ -1377,7 +1431,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
     if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Kuzating</div><p>'+x.observe+'</p></div>';
     if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Avval bashorat qiling</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
     h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Natija</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Nima uchun shunday? — izoh</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Yana sinab koʻring</div><p>'+x.more+'</p></div>':'')+'</div>';
-    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Mening kuzatishim va xulosam</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">:ik-qalam: Mening kuzatishim va xulosam</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
     h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Natija va izohni koʻrsatish</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Bajarildi':'Bajardim')+'</button></div></div>';
     c.innerHTML=h; list.appendChild(c);
     c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
