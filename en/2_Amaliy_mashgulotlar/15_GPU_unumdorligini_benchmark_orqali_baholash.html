@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exercise 15 Benchmarking GPU performance Setting up a computer</title>
-<meta name="description" content="In the last lesson, you read a video card's &quot;passport&quot; and calculated its TFLOPS. But one question that is important for the player: how many frames are there in the game and is it smooth?">
+<title>Practical class 15. Evaluating GPU performance with benchmarks — Computer Organization</title>
+<meta name="description" content="In the last lesson you read the graphics card’s “passport” and calculated TFLOPS. But only one question matters to a gamer: how many frames will I get in a game, and is it smooth? Only a benchmark can answer that.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html">
 <meta name="theme-color" content="#050A14">
@@ -631,11 +631,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "amaliy", "num": 15, "prog": "kte", "title": "Benchmarking GPU performance", "lead": "In the last lesson, you read a video card's \"passport\" and calculated its TFLOPS. <b>How many frames does the game have, and is it smooth?</b> This includes only <b>the benchmark</b> Today, you'll learn how to do the benchmark correctly, read the average FPS, 1% low and frame time graph in a score window, then analyze the results with Python.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain the differences between synthetic and real (in-game) benchmarks, their advantages and limitations", "you can run the benchmark under repeatable conditions (driver, temperature, power mode, repeat measurement)", "You can calculate the correlation between FPS and frame time, average FPS and 1% low", "You can then use the result to determine what's causing this limitation (GPU, CPU, video memory, heat consumption).", "You can compare different GPUs in terms of performance, energy efficiency and price.", "You can write a Python program that analyzes time frame lists"], "plan": ["Benchmarking GPU performance"], "file": "15_GPU_unumdorligini_benchmark_orqali_baholash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "amaliy", "num": 15, "prog": "kte", "title": "Evaluating GPU performance with benchmarks", "lead": "In the last lesson you read the graphics card’s “passport” and calculated TFLOPS. But only one question matters to a gamer: <b>how many frames will I get in a game, and is it smooth?</b> Only a <b>benchmark</b> can answer that. Today we learn to run a benchmark properly, read the average FPS, 1% low and frame time graph in the results window, and then analyze the results with Python.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain the differences between synthetic and real (in-game) benchmarks, their advantages and limitations", "you can run the benchmark under repeatable conditions (driver, temperature, power mode, repeat measurement)", "You can calculate the correlation between FPS and frame time, average FPS and 1% low", "You can then use the result to determine what's causing this limitation (GPU, CPU, video memory, heat consumption).", "You can compare different GPUs in terms of performance, energy efficiency and price.", "You can write a Python program that analyzes time frame lists"], "plan": ["Evaluating GPU performance with benchmarks"], "file": "15_GPU_unumdorligini_benchmark_orqali_baholash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Setting up the computer</span></a>
-  <span class="crumb">/ Practical training / Practical training 15</span>
+  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
+  <span class="crumb">/ Practical class / Practical class 15</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -651,18 +651,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Practical training · Computer architecture</span>
-  <h1>Benchmarking GPU performance</h1>
-  <p class="lead">In the last lesson, you read a video card's "passport" and calculated its TFLOPS. <b>How many frames does the game have, and is it smooth?</b> This includes only <b>the benchmark</b> Today, you'll learn how to do the benchmark correctly, read the average FPS, 1% low and frame time graph in a score window, then analyze the results with Python.</p>
+  <span class="kicker">Practical class · Computer architecture</span>
+  <h1>Evaluating GPU performance with benchmarks</h1>
+  <p class="lead">In the last lesson you read the graphics card’s “passport” and calculated TFLOPS. But only one question matters to a gamer: <b>how many frames will I get in a game, and is it smooth?</b> Only a <b>benchmark</b> can answer that. Today we learn to run a benchmark properly, read the average FPS, 1% low and frame time graph in the results window, and then analyze the results with Python.</p>
   <div class="meta">
-    <span class="chip">- two books: <b>Practical training 15</b></span>
+    <span class="chip">:ik-kitob: <b>Practical class 15</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">🛰 <b>Simulators of devices</b></span>
-    <span class="chip">Smoothness , not number</span>
+    <span class="chip">🛰 <b>Hardware simulators</b></span>
+    <span class="chip">⚡ Not the number but the smoothness</span>
   </div>
   <div class="num">15</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can explain the differences between synthetic and real (in-game) benchmarks, their advantages and limitations</li><li>you can run the benchmark under repeatable conditions (driver, temperature, power mode, repeat measurement)</li><li>You can calculate the correlation between FPS and frame time, average FPS and 1% low</li><li>You can then use the result to determine what's causing this limitation (GPU, CPU, video memory, heat consumption).</li><li>You can compare different GPUs in terms of performance, energy efficiency and price.</li><li>You can write a Python program that analyzes time frame lists</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Benchmarking GPU performance</li></ol></div></div><div class="pyto"><p>One rule: <b>one size not a size</b>Do each benchmark at least three times, under the same conditions, and take the average.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can explain the differences between synthetic and real (in-game) benchmarks, their advantages and limitations</li><li>you can run the benchmark under repeatable conditions (driver, temperature, power mode, repeat measurement)</li><li>You can calculate the correlation between FPS and frame time, average FPS and 1% low</li><li>You can then use the result to determine what's causing this limitation (GPU, CPU, video memory, heat consumption).</li><li>You can compare different GPUs in terms of performance, energy efficiency and price.</li><li>You can write a Python program that analyzes time frame lists</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Evaluating GPU performance with benchmarks</li></ol></div></div><div class="pyto"><p>One rule: <b>one size not a size</b>Do each benchmark at least three times, under the same conditions, and take the average.</p></div></section>
 <div class="hook"><b class="q">Are 60 FPS and 60 FPS always the same?</b><p>Two of your friends are saying, "I have 60 fps in a month", and one is going smooth as ice, while the other is losing it every few seconds. <b>in the course of time</b>So modern benchmarks don't just measure the average FPS, they also take into account that some frames can be shot at 50 fps instead of 16 fps. <b>1% low</b> And it shows you the frame time graph.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -681,8 +681,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 15.1: Types of GPU benchmarks</div>
   <table><thead><tr><th>Type</th><th>Examples</th><th>What it measures</th><th>Note</th></tr></thead><tbody>
     <tr><td>Synthetic graphic</td><td>3DMark Time Spy / Steel Nomad, Unigine Superposition / Heaven is the first</td><td>DirectX/Vulkan scene drawing speed, point</td><td>compare the score with other scores from this test only</td></tr>
@@ -691,8 +691,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td>Stress test</td><td>FurMark and OCCT</td><td>stability, temperature and power</td><td>this is not a performance test to check cooling</td></tr>
   </tbody></table></div>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-calculator: Average FPS the correct method</h4><p><b>Average FPS = number of people / total time (s)</b>Calculate the FPS of each frame and take their average. <b>not valid</b>It's a very simple idea: fast recruitment artificially increases output.</p></div>
-    <div class="card"><h4 style="margin-top:0">decrease: 1% low</h4><p>Select the frame times in descending order, take the slowest 1% (at least one frame), and compute their FPS from average frame time.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-kalkulyator: Average FPS — the correct method</h4><p><b>Average FPS = number of people / total time (s)</b>Calculate the FPS of each frame and take their average. <b>not valid</b>It's a very simple idea: fast recruitment artificially increases output.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-pasayish: 1% low</h4><p>Select the frame times in descending order, take the slowest 1% (at least one frame), and compute their FPS from average frame time.</p></div>
   </div>
   <div class="table-wrap"><div class="cap">Table 15.2 Determination of the limiting factor by outcome</div>
   <table><thead><tr><th>The sign (monitoring)</th><th>Limiting potential</th></tr></thead><tbody>
@@ -704,7 +704,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </section>
 
 <section class="sec" data-toc="GPU benchmark" data-sub="Practical 15">
-  <h2>Benchmarking GPU performance</h2>
+  <h2>Evaluating GPU performance with benchmarks</h2>
   <p class="lead-p"><b>Purpose of the job:</b> measuring the performance of a video card using synthetic and real benchmarks, analyzing results (average FPS, 1% low, frame time, score) and identifying limiting factors. <b>Necessary tools:</b> Windows computer, free benchmark (such as the free version of Unique Superposition or 3DMark), monitoring (GPU-Z or MSI Afterburner), optional in-game benchmark; and a browser based simulator and Python.</p>
 
   <h3>Model assignment 1 . Preparation and conduct of benchmarking</h3>
@@ -735,10 +735,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #a15-bm .a15-ver{margin:0 14px 10px;padding:8px 10px;border-radius:10px;background:var(--surface-2)}
       #a15-bm textarea{width:100%;font:.78rem var(--f-mono);background:var(--code-bg);color:#9FC3D6;border:1px solid var(--line);border-radius:8px;padding:6px}
     </style>
-    <h4 style="margin-top:0">:frequency: HUD Mark GPU benchmark</h4>
+    <h4 style="margin-top:0">:ik-tez: HUD Mark — GPU benchmark</h4>
     <div class="a15-ctl">
       <select class="a15-c" aria-label="Card"><option value="0">RTX 3060 with 12 GB</option><option value="1" selected>RTX 4060 with 8 GB</option><option value="2">GTX 1650 4 GB by default</option></select>
-      <select class="a15-r" aria-label="Permission"><option value="0">1920×1080</option><option value="1">2560×1440</option><option value="2">3840×2160</option></select>
+      <select class="a15-r" aria-label="Resolution"><option value="0">1920×1080</option><option value="1">2560×1440</option><option value="2">3840×2160</option></select>
       <select class="a15-q" aria-label="Quality"><option value="0">The medium</option><option value="1">The Ultra</option></select>
       <select class="a15-k" aria-label="Replacing"><option value="0">Matching: good</option><option value="1">The match: bad</option></select>
       <button class="btn sm primary a15-go" type="button">:ik-ijro: Run</button>
@@ -823,7 +823,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Yomon sovitish","task":"<p>On any card, select Switch: bad.</p>","predict":{"q":"What does a frame-time graph look like?","o":["Increases frame time in the second half (FPS drops)","Butunlay tekis","Peak at the beginning only","Grafik chizilmaydi"],"a":0},"result":"After about the middle , the graph moves upwards zina","why":"When the GPU reaches its threshold , it throttles down .","more":"A short benchmark might not show this so 10×20-minute tests are also done."}]
   </script></div>
 
-  <h3>Independent assignments</h3>
+  <h3>Independent tasks</h3>
   <p class="lead-p">Eight tasks in easy → difficult order. <code>input()</code> Write it without the invitation text.</p>
 
   <div class="w-py" id="py-1" data-title="1.FPS and staff time" data-desc="Enter a unit and value in the row: ms 16.7 (frame time → FPS) or fps 144 (FPS → frame time). Extract the result with 1 room precision: 59.9 FPS or 6.9 ms." data-stdin="ms 16.7">
@@ -964,12 +964,12 @@ else:
     <h3>Boss level: time analyst of the staff</h3>
     <p>Frame times (ms) per row with space. Let the program output: <span class="xp">+ 60 XP</span></p>
     <ol class="num-list">
-      <li><code>Number of staff:</code></li>
-      <li><code>Average FPS: X.X</code> staff / total time</li>
+      <li><code>Kadrlar: N</code></li>
+      <li><code>O‘rtacha FPS: X.X</code> staff / total time</li>
       <li><code>1% low: X.X FPS</code> slowest max ((1, N // 100) by frame</li>
-      <li><code>The median is X.X ms</code> the middle of a sorted list (the average of two mean values in even N)</li>
-      <li><code>Additions: K</code> more than 2 times the median</li>
-      <li><code>Baho: Sillic</code> (K = 0), <code>Baha: Sensitive additions</code> (more than 2% of K personnel) or <code>Price: Individual additions</code> (remaining condition)</li>
+      <li><code>Mediana: X.X ms</code> the middle of a sorted list (the average of two mean values in even N)</li>
+      <li><code>Qotishlar: K</code> more than 2 times the median</li>
+      <li><code>Baho: Silliq</code> (K = 0), <code>Baho: Sezilarli qotishlar</code> (more than 2% of K personnel) or <code>Baho: Yakka qotishlar</code> (remaining condition)</li>
     </ol>
     <div class="w-py" id="py-7" data-title="Frame time analyzer" data-stdin="16.5 16.8 16.2 41.0 16.6 16.9 16.4" data-rows="16">
     <script type="text/plain" class="kod">
@@ -1065,8 +1065,8 @@ else:
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="14_GPU_texnik_parametrlarini_aniqlash_va_tahlil_qilish.html"><small>← Previous lesson</small><b>Exercise 14: Identifying and analyzing the technical parameters of a GPU (using NVIDIA Control Panel as an example for AIDA64 applications)</b></a><a class="next" href="16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"><small>Next class →</small><b>Exercise 16 Comparing the computational performance of a CPU and GPU</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the computer science program (KAT1506) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">: home: Home page · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="14_GPU_texnik_parametrlarini_aniqlash_va_tahlil_qilish.html"><small>← Previous lesson</small><b>Practical class 14. Determining and analyzing GPU technical parameters (using NVIDIA Control Panel and AIDA64 as examples)</b></a><a class="next" href="16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"><small>Next lesson →</small><b>Practical class 16. Comparing CPU and GPU computing performance</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Computer Organization” course syllabus (KAT1506) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

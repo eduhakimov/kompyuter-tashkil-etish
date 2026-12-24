@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Урок No 9 Анализ производительности системы памяти Организация компьютера</title>
-<meta name="description" content="В предыдущих уроках мы измеряли отдельно оперативную память и кэш. Теперь давайте проанализируем всю систему памяти кэш, оперативную память, TLB и файл pagination на диске как единую цепочку.">
+<title>Практическое занятие 9. Анализ производительности системы памяти — Организация компьютера</title>
+<meta name="description" content="На прошлых занятиях мы измеряли RAM и кэш по отдельности. Теперь проанализируем всю систему памяти — кэш, оперативную память, TLB и файл подкачки на диске — как одну цепочку.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html">
 <meta name="theme-color" content="#050A14">
@@ -631,11 +631,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "amaliy", "num": 9, "prog": "kte", "title": "Анализ производительности системы памяти", "lead": "В предыдущих упражнениях мы измеряли отдельно оперативную память и кэш. <b>система памяти</b>мы анализируем кэш, оперативную память, TLB и файл pagination на диске как одну цепочку. вы узнаете, как читать показатели Resource Monitor и Performance Monitor, как числом доказывать \"недостаток памяти\" и моделировать производительность виртуальной памяти в Python.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете комментировать показатели памяти (In use, Committed, Standby, Hard faults/sec) в Task Manager, Resource Monitor и Performance Monitor", "вы можете определить признаки дефицита памяти и траширования на основе результатов измерений", "Вы можете написать программу , которая преобразует виртуальный адрес в физический адрес по таблице страниц и смоделирует TLB", "Вы можете сравнить алгоритмы FIFO, LRU и OPT по количеству ошибок страниц", "Вы можете рассчитать эффективное время обращения (EAT) с учетом TLB и ошибок страницы", "Вы можете дать обоснованные рекомендации по улучшению памяти на основе измерений"], "plan": ["Анализ производительности системы памяти"], "file": "09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "amaliy", "num": 9, "prog": "kte", "title": "Анализ производительности системы памяти", "lead": "На прошлых занятиях мы измеряли RAM и кэш по отдельности. Теперь проанализируем всю <b>систему памяти</b> — кэш, оперативную память, TLB и файл подкачки на диске — как одну цепочку. Вы научитесь читать показатели Resource Monitor и Performance Monitor, доказывать цифрами, что «не хватает памяти», и моделировать производительность виртуальной памяти на Python.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете комментировать показатели памяти (In use, Committed, Standby, Hard faults/sec) в Task Manager, Resource Monitor и Performance Monitor", "вы можете определить признаки дефицита памяти и траширования на основе результатов измерений", "Вы можете написать программу , которая преобразует виртуальный адрес в физический адрес по таблице страниц и смоделирует TLB", "Вы можете сравнить алгоритмы FIFO, LRU и OPT по количеству ошибок страниц", "Вы можете рассчитать эффективное время обращения (EAT) с учетом TLB и ошибок страницы", "Вы можете дать обоснованные рекомендации по улучшению памяти на основе измерений"], "plan": ["Анализ производительности системы памяти"], "file": "09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Создание компьютера</span></a>
-  <span class="crumb">/ Практическое занятие / 9</span>
+  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Организация компьютера</span></a>
+  <span class="crumb">/ Практическое занятие / Практическое занятие 9</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить цветовую тему" title="Тёмный / светлый режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -651,18 +651,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Практическое занятие · Компьютерная архитектура</span>
+  <span class="kicker">Практическое занятие · Архитектура компьютера</span>
   <h1>Анализ производительности системы памяти</h1>
-  <p class="lead">В предыдущих упражнениях мы измеряли отдельно оперативную память и кэш. <b>система памяти</b>мы анализируем кэш, оперативную память, TLB и файл pagination на диске как одну цепочку. вы узнаете, как читать показатели Resource Monitor и Performance Monitor, как числом доказывать "недостаток памяти" и моделировать производительность виртуальной памяти в Python.</p>
+  <p class="lead">На прошлых занятиях мы измеряли RAM и кэш по отдельности. Теперь проанализируем всю <b>систему памяти</b> — кэш, оперативную память, TLB и файл подкачки на диске — как одну цепочку. Вы научитесь читать показатели Resource Monitor и Performance Monitor, доказывать цифрами, что «не хватает памяти», и моделировать производительность виртуальной памяти на Python.</p>
   <div class="meta">
-    <span class="chip">: двухкнига: <b>9 практическое занятие</b></span>
+    <span class="chip">:ik-kitob: <b>Практическое занятие 9</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
-    <span class="chip">🛰 <b>Симуляторы аппарата</b></span>
-    <span class="chip">Цепь ломается в самом слабом звене</span>
+    <span class="chip">🛰 <b>Симуляторы аппаратуры</b></span>
+    <span class="chip">⚡ Цепь рвётся на самом слабом звене</span>
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете комментировать показатели памяти (In use, Committed, Standby, Hard faults/sec) в Task Manager, Resource Monitor и Performance Monitor</li><li>вы можете определить признаки дефицита памяти и траширования на основе результатов измерений</li><li>Вы можете написать программу , которая преобразует виртуальный адрес в физический адрес по таблице страниц и смоделирует TLB</li><li>Вы можете сравнить алгоритмы FIFO, LRU и OPT по количеству ошибок страниц</li><li>Вы можете рассчитать эффективное время обращения (EAT) с учетом TLB и ошибок страницы</li><li>Вы можете дать обоснованные рекомендации по улучшению памяти на основе измерений</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Анализ производительности системы памяти</li></ol></div></div><div class="pyto"><p>Важнейший показатель в анализе памяти <b>Hard Faults/sec (по умолчанию)</b> (Страницы считанные с диска). Memory 85% Не страшно: Windows использует пустую оперативную память для кеширования. Если жесткие ошибки сотни и тысячи раз повторяются тогда вам действительно не хватает оперативной памяти .</p></div></section>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете комментировать показатели памяти (In use, Committed, Standby, Hard faults/sec) в Task Manager, Resource Monitor и Performance Monitor</li><li>вы можете определить признаки дефицита памяти и траширования на основе результатов измерений</li><li>Вы можете написать программу , которая преобразует виртуальный адрес в физический адрес по таблице страниц и смоделирует TLB</li><li>Вы можете сравнить алгоритмы FIFO, LRU и OPT по количеству ошибок страниц</li><li>Вы можете рассчитать эффективное время обращения (EAT) с учетом TLB и ошибок страницы</li><li>Вы можете дать обоснованные рекомендации по улучшению памяти на основе измерений</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Анализ производительности системы памяти</li></ol></div></div><div class="pyto"><p>Самый важный показатель при анализе памяти — <b>Hard Faults/sec</b> (страницы, прочитанные с диска). «Memory 85%» не страшно: свободную RAM Windows использует под кэш (Standby). Если же hard fault’ы постоянно идут сотнями и тысячами — вот тогда RAM действительно не хватает :ik-qidiruv:</p></div></section>
 <div class="hook"><b class="q">Task Manager говорит Memory: 92%.</b><p>Не торопитесь! Windows считает, что свободная память используется и заполняет ее кэшем с файлами, прочитанными с диска , а если потребуется - мгновенно освобождает. Другие признаки указывают на реальную проблему: непрерывная работа диска сотни раз в секунду <b>hard fault (недостатки)</b>Сегодня вы научитесь исследовать компьютеры, как врач и диагностировать их цифрами.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
@@ -688,21 +688,22 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <svg viewBox="0 0 720 150" role="img" aria-label="Цепь систем памяти">
       <defs><marker id="a09a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22D3EE"/></marker></defs>
       <g font-size="12" text-anchor="middle">
-        <rect x="5" y="30" width="95" height="56" rx="8" fill="rgba(34,211,238,.14)" stroke="#22D3EE"/><text x="52" y="54" class="svg-text" font-weight="700">VA</text><text x="52" y="72" class="svg-muted">адрес приложения</text>
+        <rect x="5" y="30" width="95" height="56" rx="8" fill="rgba(34,211,238,.14)" stroke="#22D3EE"/><text x="52" y="54" class="svg-text" font-weight="700">И</text><text x="52" y="72" class="svg-muted">адрес приложения</text>
         <rect x="125" y="30" width="95" height="56" rx="8" fill="rgba(167,139,250,.16)" stroke="#A78BFA"/><text x="172" y="54" class="svg-text" font-weight="700">TLB</text><text x="172" y="72" class="svg-muted">≈ 1 такт</text>
         <rect x="245" y="30" width="105" height="56" rx="8" fill="rgba(167,139,250,.16)" stroke="#A78BFA"/><text x="297" y="54" class="svg-text" font-weight="700">Прогулка страницы</text><text x="297" y="72" class="svg-muted">TLB miss: + десятки ns</text>
         <rect x="375" y="30" width="100" height="56" rx="8" fill="rgba(52,211,153,.16)" stroke="#34D399"/><text x="425" y="54" class="svg-text" font-weight="700">L1/L2/L3</text><text x="425" y="72" class="svg-muted">115 нс</text>
         <rect x="500" y="30" width="95" height="56" rx="8" fill="rgba(251,146,60,.16)" stroke="#FB923C"/><text x="547" y="54" class="svg-text" font-weight="700">RAM</text><text x="547" y="72" class="svg-muted">60110 нс</text>
-        <rect x="620" y="30" width="95" height="56" rx="8" fill="rgba(251,113,133,.16)" stroke="#FB7185"/><text x="667" y="54" class="svg-text" font-weight="700">Disk</text><text x="667" y="72" class="svg-muted">hard fault: мсмс</text>
+        <rect x="620" y="30" width="95" height="56" rx="8" fill="rgba(251,113,133,.16)" stroke="#FB7185"/><text x="667" y="54" class="svg-text" font-weight="700">Диск</text><text x="667" y="72" class="svg-muted">hard fault: мсмс</text>
         <g stroke="#22D3EE" stroke-width="2" marker-end="url(#a09a1)"><line x1="100" y1="58" x2="121" y2="58"/><line x1="220" y1="58" x2="241" y2="58"/><line x1="350" y1="58" x2="371" y2="58"/><line x1="475" y1="58" x2="496" y2="58"/><line x1="595" y1="58" x2="616" y2="58"/></g>
         <text x="360" y="120" class="svg-muted">Каждая ступень в 31000 раз быстрее последней; производительность системы зависит от того , где больше всего пропускается</text>
       </g>
     </svg>
     <figcaption><b>Рисунок 9.1.</b> Путь доступа к одной памяти: перевод (TLB, таблица страниц) и данные (кэш, RAM, диск)</figcaption>
   </figure>
-  <pre class="code"><span class="code-cap">основные формулы</span>AMAT = t_L1 + m1 * (t_L2 + m2 * (t_L3 + m3 * t_RAM)) EAT_TLB = h * (t_tlb + t_mem) + (1 - h) * (t_tlba + (k + 1) * t_mem)   <span class="tc"># k уровни таблицы</span>
-EAT_fault = (1 - p) * t_mem + p * t_fault                                <span class="tc"># p вероятность ошибки страницы</span>
-PA = PFN * страница + офсет; VPN = VA // страница; офсет = VA % страницы</pre>
+  <pre class="code"><span class="code-cap">основные формулы</span>AMAT = t_L1 + m1 * (t_L2 + m2 * (t_L3 + m3 * t_RAM))
+EAT_TLB   = h * (t_tlb + t_mem) + (1 - h) * (t_tlb + (k + 1) * t_mem)   <span class="tc"># k — jadval darajalari</span>
+EAT_fault = (1 - p) * t_mem + p * t_fault                                <span class="tc"># p — sahifa xatosi ehtimoli</span>
+PA        = PFN * sahifa + offset;  VPN = VA // sahifa;  offset = VA % sahifa</pre>
   <div class="table-wrap"><div class="cap">Таблица 9.1 . Показатели памяти Windows: где и для чего</div>
   <table><thead><tr><th>Показатель</th><th>Где</th><th>Что означает</th></tr></thead><tbody>
     <tr><td>В использовании (Сжато), Доступно</td><td>Task Manager → Performance → Memory</td><td>занятая и быстро выдаваемая RAM</td></tr>
@@ -710,7 +711,7 @@ PA = PFN * страница + офсет; VPN = VA // страница; офсе
     <tr><td>Speed, Slots used, Form factor (использованные слоты)</td><td>Task Manager</td><td>Частота оперативной памяти, занятые слоты для проверки каналов</td></tr>
     <tr><td>Hardware Reserved / In Use / Modified / Standby / Free (резервировано / в использовании / изменено / свободно)</td><td>Монитор ресурсов → Память</td><td>распределение физической памяти</td></tr>
     <tr><td>Hard Faults/sec (по процессу)</td><td>Монитор ресурсов → Память</td><td>какое приложение читает страницу с диска</td></tr>
-    <tr><td><code>\Memory\Available Мбайт</code>, <code>\Memory\Pages/sec</code></td><td>Монитор производительности (perfmon), PowerShell <code>Get-Counter (процессор)</code></td><td>мониторинг и журнал по времени</td></tr>
+    <tr><td><code>\Memory\Available MBytes</code>, <code>\Memory\Pages/sec</code></td><td>Монитор производительности (perfmon), PowerShell <code>Get-Counter</code></td><td>мониторинг и журнал по времени</td></tr>
   </tbody></table></div>
 </section>
 
@@ -718,13 +719,13 @@ PA = PFN * страница + офсет; VPN = VA // страница; офсе
   <h2>Цель работы , программы и порядок выполнения</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p>Измерение состояния системы компьютерной памяти (RAM, виртуальная память, pagination) под нагрузкой, выявление узких звеньев и обоснование результатов расчетами (EAT, ошибки pagination).</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">: инвентарь: Средства</h4><ul><li>Управление задачами (<code>Ctrl+Shift+Esc</code>)</li><li>Монитор ресурсов (<code>рисунок</code>)</li><li>Монитор производительности (<code>перфоман</code>)</li><li>PowerShell с помощью <code>systeminfo (по умолчанию)</code></li><li>В Linux: <code>free -h (по умолчанию)</code>, <code>вмстат 1</code>, <code>/proc/meminfo (по умолчанию)</code></li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Инструменты</h4><ul><li>Управление задачами (<code>Ctrl+Shift+Esc</code>)</li><li>Монитор ресурсов (<code>resmon</code>)</li><li>Монитор производительности (<code>perfmon</code>)</li><li>PowerShell с помощью <code>systeminfo</code></li><li>В Linux: <code>free -h</code>, <code>vmstat 1</code>, <code>/proc/meminfo</code></li></ul></div>
   </div>
   <h3>Порядок выполнения на вашем компьютере</h3>
   <ol class="steps">
-    <li><div class="st-title">Загрузить конфигурацию</div><p>Task Manager → Performance → Memory: объем, Speed, Slots used, Form factor, Hardware reserved. Модули в PowerShell: <code>Get-CimInstance Win32_PhysicalMemory Select-Object Определитель местоположения устройства, емкость, скорость, конфигурированная часовая частота</code>. Файл раскладки: <code>systeminfo (по умолчанию)</code> строки Virtual Memory и Page File Location(s) в выходе.</p></li>
+    <li><div class="st-title">Загрузить конфигурацию</div><p>Task Manager → Performance → Memory: объем, Speed, Slots used, Form factor, Hardware reserved. Модули в PowerShell: <code>Get-CimInstance Win32_PhysicalMemory | Select-Object DeviceLocator, Capacity, Speed, ConfiguredClockSpeed</code>. Файл раскладки: <code>systeminfo</code> строки Virtual Memory и Page File Location(s) в выходе.</p></li>
     <li><div class="st-title">Свободное состояние (базовая линия)</div><p>Через 5 минут после загрузки компьютера запишите цветную линию (In Use, Modified, Standby, Free) и значение Committed на ярлыке Resource Monitor → Memory.</p></li>
-    <li><div class="st-title">Включить мониторинг</div><p>PowerShell: <code>Get-Counter '\Memory\Available MBytes','\Memory\Pages/sec' -SampleInterval 2 -MaxSamples 60 Экспортировать счетчик -Path $HOME</code> 2-минутный лог. Альтернативно: в перфомансе добавьте эти счетчики к графику.</p></li>
+    <li><div class="st-title">Включить мониторинг</div><p>PowerShell: <code>Get-Counter '\Memory\Available MBytes','\Memory\Pages/sec' -SampleInterval 2 -MaxSamples 60 | Export-Counter -Path $HOME\xotira.blg</code> 2-минутный лог. Альтернативно: в перфомансе добавьте эти счетчики к графику.</p></li>
     <li><div class="st-title">Создайте нагрузку</div><p>Откройте поэтапно тяжелые приложения: 2030 вкладки браузера, видеоредактор, игра или виртуальная машина. На каждом этапе запишите Hard Faults/sec и Committed в Resource Monitor.</p></li>
     <li><div class="st-title">Анализ и вывод</div><p>Вычислите средние и максимальные значения из журнала (программа задания 7), вычислите EAT, ответьте цифрами на вопрос: "Достаточно ли RAM?"</p></li>
   </ol>
@@ -757,11 +758,11 @@ PA = PFN * страница + офсет; VPN = VA // страница; офсе
       #a09-resmon select{font:13px Segoe UI,Tahoma,sans-serif;background:#fff;color:#111;border:1px solid #999;border-radius:2px;padding:2px}
       #a09-resmon input[type=checkbox]{accent-color:#2b5797}
     </style>
-    <h4 style="margin-top:0">:ik-график: Resource Monitor → Memory (репликация обучения)</h4>
+    <h4 style="margin-top:0">:ik-grafik: Resource Monitor → Memory (учебная реплика)</h4>
     <div class="rm-win"><div class="rm-tb">Монитор ресурсов Память</div><div class="rm-body">
       <div style="margin-bottom:6px">Физическая ОЗУ: <select class="rm-ram"><option value="8">8 ГБ</option><option value="16" selected>16 ГБ</option><option value="32">32 ГБ</option></select> &nbsp; Файл раскладки: <b class="rm-pf"></b></div>
       <div class="rm-apps"></div>
-      <table><thead><tr><th>Изображение</th><th>Hard Faults/sec (по умолчанию)</th><th>Commit (Мб)</th><th>Рабочий набор (Мб)</th></tr></thead><tbody class="rm-t"></tbody></table>
+      <table><thead><tr><th>Изображение</th><th>Hard Faults/sec</th><th>Commit (Мб)</th><th>Рабочий набор (Мб)</th></tr></thead><tbody class="rm-t"></tbody></table>
       <div class="rm-bar"></div>
       <div class="rm-leg"><span><i style="background:#8a8a8a"></i>Резервированное оборудование</span><span><i style="background:#3cb043"></i>В использовании</span><span><i style="background:#f08c1a"></i>Модифицированный</span><span><i style="background:#2f6fd6"></i>Стойкость</span><span><i style="background:#9fd0ff"></i>Бесплатный</span></div>
       <div class="rm-sum"></div>
@@ -1080,7 +1081,7 @@ else:
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Симулятор виртуальной памяти Boss level</h3>
-    <p>Создайте полную модель. Вход: строка 1 Количество записей TLB, количество фрейм-памяти, размер страницы (байты); строка 2 Цены (ns): обращение в память, прохождение страницы в TLB miss, ошибка страницы; строка 3 гексадоменные адреса (0x вы). Правила: как TLB, так и фреймы <b>LRU</b>. Каждое обращение: если в TLB hit; иначе miss (+page walk); если страница не находится в RAM ошибка страницы (+цена ошибки), если фрейм заполнен, LRU выводится и она также удаляется из TLB. Каждое обращения +обращение памяти. Любое обращение на страницу (включая hit TLB) обновляет последовательность ФРУ. Вывод: <code>TLB hit: a, TLB miss: b (показать)</code>, <code>Ошибки страницы: c</code>, <code>Всего времени: X.X us</code>. <span class="xp">+ 50 очко</span></p>
+    <p>Создайте полную модель. Вход: строка 1 Количество записей TLB, количество фрейм-памяти, размер страницы (байты); строка 2 Цены (ns): обращение в память, прохождение страницы в TLB miss, ошибка страницы; строка 3 гексадоменные адреса (0x вы). Правила: как TLB, так и фреймы <b>LRU</b>. Каждое обращение: если в TLB hit; иначе miss (+page walk); если страница не находится в RAM ошибка страницы (+цена ошибки), если фрейм заполнен, LRU выводится и она также удаляется из TLB. Каждое обращения +обращение памяти. Любое обращение на страницу (включая hit TLB) обновляет последовательность ФРУ. Вывод: <code>TLB hit: a, TLB miss: b</code>, <code>Sahifa xatolari: c</code>, <code>Jami vaqt: X.X us</code>. <span class="xp">+ 50 очко</span></p>
     <div class="w-py" id="py-10" data-title="Симулятор виртуальной памяти" data-stdin="2 3 4096\n100 400 100000\n1000 2000 1004 3000 4000 1008 2000 5000 1000" data-rows="18">
     <script type="text/plain" class="kod">
 n_tlb, n_fr, sahifa = map(int, input().split())
@@ -1208,8 +1209,8 @@ print(f"Jami vaqt: {vaqt / 1000:.1f} us")
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
-<nav class="pager"><a class="prev" href="08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><small>← Предыдущий урок</small><b>Занятие 8 . Анализ работы кэша с помощью бенчмарка</b></a><a class="next" href="10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"><small>Следующий урок →</small><b>Практическое занятие No 10 . Определение технических параметров устройств PCI Express</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · На основе программы Организация компьютера (KAT1506) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">Дом: Главная страница eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><small>← Предыдущее занятие</small><b>Практическое занятие 8. Анализ работы кэш-памяти с помощью бенчмарков</b></a><a class="next" href="10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"><small>Следующее занятие →</small><b>Практическое занятие 10. Определение технических параметров устройств PCI Express</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Организация компьютера» (KAT1506) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

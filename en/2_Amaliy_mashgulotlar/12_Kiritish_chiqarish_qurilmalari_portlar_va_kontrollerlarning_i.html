@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Practice 12: Analyzing the operation of I/O devices, ports and controllers Setting up a computer</title>
-<meta name="description" content="In the lecture, you learned about controllers, ports and DMAs in theory. Today is Investigator day: Windows' Device Dispatcher uses msinfo32 and USB tree to find out which IRC, which port, and which memory location each device on your computer occupies, calculate the actual speed of the USB ports">
+<title>Practical class 12. Analyzing the operation of input/output devices, ports and controllers — Computer Organization</title>
+<meta name="description" content="In the lecture you saw the controller, port and DMA in theory. Today is “detective” day: using Windows’ Device Manager, msinfo32 and the USB tree, you’ll find which IRQ, which port and which memory address each device inside your computer occupies, calculate the real speed of the USB ports and…">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html">
 <meta name="theme-color" content="#050A14">
@@ -631,11 +631,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A12", "kind": "amaliy", "num": 12, "prog": "kte", "title": "Analyzing the operation of I/O devices, ports and controllers", "lead": "In the lecture, you learned about controllers, ports and DMA in theory. <b>Dispatcher of facilities</b>, <b>msinfo32 is</b> And with the USB tree, you can find out which IRC, which port and which memory location is occupied by each device inside your computer, calculate the actual speed of those USB ports, and then analyze that result in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["In the Device Manager, you can view and read devices by type and resources (IRC, I/O, Memory, DMA)", "You can distinguish between old ISA and MSI interrupts, I/O port ranges, and MMIO windows", "You can determine the speed mode, transmission type (interrupt, bulk, isochronous) and power consumption of a USB device", "You can calculate the effective throughput of USB and other interfaces by factoring in encoding costs", "You can use Python to analyze the list of resources and automatically find shared IRCs", "you can delete the I/O system report on your computer"], "plan": ["Analyzing the operation of I/O devices, ports and controllers"], "file": "12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A12", "kind": "amaliy", "num": 12, "prog": "kte", "title": "Analyzing the operation of input/output devices, ports and controllers", "lead": "In the lecture you saw the controller, port and DMA in theory. Today is “detective” day: using Windows’ <b>Device Manager</b>, <b>msinfo32</b> and the USB tree, you’ll find which IRQ, which port and which memory address each device inside your computer occupies, calculate the real speed of the USB ports and analyze the results with Python.", "duration": "2 academic hours (80 minutes)", "goals": ["In the Device Manager, you can view and read devices by type and resources (IRC, I/O, Memory, DMA)", "You can distinguish between old ISA and MSI interrupts, I/O port ranges, and MMIO windows", "You can determine the speed mode, transmission type (interrupt, bulk, isochronous) and power consumption of a USB device", "You can calculate the effective throughput of USB and other interfaces by factoring in encoding costs", "You can use Python to analyze the list of resources and automatically find shared IRCs", "you can delete the I/O system report on your computer"], "plan": ["Analyzing the operation of input/output devices, ports and controllers"], "file": "12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Setting up the computer</span></a>
-  <span class="crumb">/ Practical training / 12th practical training</span>
+  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
+  <span class="crumb">/ Practical class / Practical class 12</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -651,18 +651,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Practical training · Computer architecture</span>
-  <h1>Analyzing the operation of I/O devices, ports and controllers</h1>
-  <p class="lead">In the lecture, you learned about controllers, ports and DMA in theory. <b>Dispatcher of facilities</b>, <b>msinfo32 is</b> And with the USB tree, you can find out which IRC, which port and which memory location is occupied by each device inside your computer, calculate the actual speed of those USB ports, and then analyze that result in Python.</p>
+  <span class="kicker">Practical class · Computer architecture</span>
+  <h1>Analyzing the operation of input/output devices, ports and controllers</h1>
+  <p class="lead">In the lecture you saw the controller, port and DMA in theory. Today is “detective” day: using Windows’ <b>Device Manager</b>, <b>msinfo32</b> and the USB tree, you’ll find which IRQ, which port and which memory address each device inside your computer occupies, calculate the real speed of the USB ports and analyze the results with Python.</p>
   <div class="meta">
-    <span class="chip">- two books: <b>Practical training 12</b></span>
+    <span class="chip">:ik-kitob: <b>Practical class 12</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">🛰 <b>Simulators of devices</b></span>
-    <span class="chip">Each device has an address</span>
+    <span class="chip">🛰 <b>Hardware simulators</b></span>
+    <span class="chip">⚡ Every device has an address</span>
   </div>
   <div class="num">12</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>In the Device Manager, you can view and read devices by type and resources (IRC, I/O, Memory, DMA)</li><li>You can distinguish between old ISA and MSI interrupts, I/O port ranges, and MMIO windows</li><li>You can determine the speed mode, transmission type (interrupt, bulk, isochronous) and power consumption of a USB device</li><li>You can calculate the effective throughput of USB and other interfaces by factoring in encoding costs</li><li>You can use Python to analyze the list of resources and automatically find shared IRCs</li><li>you can delete the I/O system report on your computer</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analyzing the operation of I/O devices, ports and controllers</li></ol></div></div><div class="pyto"><p>Today's simulators are a training copy of Windows windows: the data is sample, but the structure is real. Practice here first, then repeat the same steps on your computer and write the actual values to the report.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>In the Device Manager, you can view and read devices by type and resources (IRC, I/O, Memory, DMA)</li><li>You can distinguish between old ISA and MSI interrupts, I/O port ranges, and MMIO windows</li><li>You can determine the speed mode, transmission type (interrupt, bulk, isochronous) and power consumption of a USB device</li><li>You can calculate the effective throughput of USB and other interfaces by factoring in encoding costs</li><li>You can use Python to analyze the list of resources and automatically find shared IRCs</li><li>you can delete the I/O system report on your computer</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analyzing the operation of input/output devices, ports and controllers</li></ol></div></div><div class="pyto"><p>Today's simulators are a training copy of Windows windows: the data is sample, but the structure is real. Practice here first, then repeat the same steps on your computer and write the actual values to the report.</p></div></section>
 <div class="hook"><b class="q">Do you know how many addresses are occupied on your computer?</b><p>In the memory address space of your video card <b>gigabyte by</b> A network card, an NVMe drive, a USB controller - each with its own disconnect vector and location. all of this can be viewed from within Windows without any additional software. today you will learn how to read this secret map.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -672,7 +672,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Device Manager","d":"Windows vositasi (<code>devmgmt.msc</code>): barcha qurilmalar, ularning drayverlari va resurslarini ko‘rsatadi."},
    {"t":"Resurs (resource)","d":"The system source allocated to the device is: disconnect (IRQ), I/O port range, memory (MMIO) range, DMA channel."},
    {"t":"msinfo32","d":"The System Information app. Device Resources section has a list of IRC, I/O, memory, DMA and conflicts/sharing."},
-   {"t":"MSI IRQ","d":"The message from the PCIe device is cancelled. It will be displayed as a negative number in the dispatcher: <code>(PCI) 0xFFFFFFDA (-38) This is the</code>."},
+   {"t":"MSI IRQ","d":"The message from the PCIe device is cancelled. It will be displayed as a negative number in the dispatcher: <code>(PCI) 0xFFFFFFDA (-38)</code>."},
    {"t":"xHCI","d":"eXtensible Host Controller Interface — USB 3.x xost-kontrolleri; barcha USB tezlik rejimlarini boshqaradi."},
    {"t":"USB speed modes","d":"This is the low-speed 1.5 Mbit/s, full-speed 12, high-speed 480, super-speed 5 Gbit/s, and super-speed+ 10/20 Gbit/s."},
    {"t":"USB transmission types","d":"Control (setting), Interrupt (keyboard, mouse hosts periodically requests), Bulk (flash), Isochronous (audio, video) and so on."},
@@ -681,11 +681,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 12.1: Four types of resources in the facility dispatcher</div>
   <table><thead><tr><th>Resource</th><th>Appearance</th><th>What it means</th></tr></thead><tbody>
-    <tr><td>Interrupt request (IRQ)</td><td><code>(ISA) 0x00000001 (01) is the</code> or <code>(PCI) 0xFFFFFFE6 (-26) is the</code></td><td>ISA is the classical IRQ line; PCI negative is the MSI message</td></tr>
+    <tr><td>Interrupt request (IRQ)</td><td><code>(ISA) 0x00000001 (01)</code> or <code>(PCI) 0xFFFFFFE6 (-26)</code></td><td>ISA is the classical IRQ line; PCI negative is the MSI message</td></tr>
     <tr><td>Input and output (IO)</td><td><code>[00000060 - 00000060]</code></td><td>port-mapped I/O address range</td></tr>
     <tr><td>Memory</td><td><code>[00000000A0000000 - 00000000A0FFFFFF]</code></td><td>MMIO window: device registers or video memory part</td></tr>
     <tr><td>Direct memory access (DMA)</td><td><code>4</code></td><td>classic 8237 DMA channel (not used in modern PCIe devices they do bus mastering)</td></tr>
@@ -701,14 +701,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </section>
 
 <section class="sec" data-toc="I/O analyzed" data-sub="Practical 12">
-  <h2>Analyzing the operation of I/O devices, ports and controllers</h2>
+  <h2>Analyzing the operation of input/output devices, ports and controllers</h2>
   <p class="lead-p"><b>Purpose of the job:</b> Identification of input/output devices, their controllers and the resources they occupy; analysis of speed modes and throughput capacity of USB ports. <b>Necessary tools:</b> Windows 10/11 computer, Device dispatcher, msinfo32, (optional) free USB device tree viewer, flash drive; in the browser simulators on this page and Python.</p>
 
   <h3>Example task 1 . Read resources in the facility dispatcher</h3>
   <ol class="steps">
-    <li><div class="st-title">Open the Dispatcher</div><p><code>Win + X</code> → Device Manager or <code>Win + R</code> → <code>It is not supported .</code>. Installations by volume <b>by type</b> (Devices by type)</p></li>
+    <li><div class="st-title">Open the Dispatcher</div><p><code>Win + X</code> → Device Manager or <code>Win + R</code> → <code>devmgmt.msc</code>. Installations by volume <b>by type</b> (Devices by type)</p></li>
     <li><div class="st-title">Switch to the Resources view</div><p>View → Resources by type. You will see four groups: DMA, Input/output (IO), Interrupt request (IRQ), Memory. Open each one.</p></li>
-    <li><div class="st-title">Locate classic devices</div><p>At the top of IRQ list <code>and (ISA)</code> Find the following entries: 0 System timer, 8 System CMOS/real time clock. <code>0060</code>, <code>0064</code> (keyboard), <code>03F803FF is</code> (COM1, if there is one).</p></li>
+    <li><div class="st-title">Locate classic devices</div><p>At the top of IRQ list <code>(ISA)</code> Find the following entries: 0 System timer, 8 System CMOS/real time clock. <code>0060</code>, <code>0064</code> (keyboard), <code>03F8–03FF</code> (COM1, if there is one).</p></li>
     <li><div class="st-title">Separate the MSI devices</div><p><code>(PCI) 0xFFFF…</code> And in parentheses, the negative number is an MSI -- a video card, NVMe, network adapter, USB controller usually sits there.</p></li>
     <li><div class="st-title">Detailed view of one device</div><p>Double-click on the device → The Resources tab: all of its IRQ, IO and Memory ranges. Locate the Hardware Ids (VEN/DEV or VID/PID) in the Details tab.</p></li>
   </ol>
@@ -738,7 +738,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #a12-dm .a12-pr td:first-child{color:var(--muted);white-space:nowrap}
       #a12-dm .a12-note{margin-top:8px;padding:6px 8px;border-radius:8px;background:rgba(251,191,36,.1);font-size:.86rem}
     </style>
-    <div class="a12-ttl"><span>This is the Device Manager for Desktop-ADU2026</span><span style="color:var(--muted)">study copy</span></div>
+    <div class="a12-ttl"><span>:ik-kompyuter: Device Manager — DESKTOP-ADU2026</span><span style="color:var(--muted)">learning copy</span></div>
     <div class="a12-bar"><button class="btn sm on" type="button" data-v="type">View: Devices by type</button><button class="btn sm" type="button" data-v="res">View: Resources by type</button><button class="btn sm" type="button" data-v="usb">USB device tree</button></div>
     <div class="a12-g"><div class="a12-tree"></div><div class="a12-pr"><h5>Properties</h5><p style="color:var(--muted)">Select a device on the left.</p></div></div>
   </div>
@@ -827,7 +827,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Umumiy IRQ","task":"<p>See Resources by type → IRQ.</p>","predict":{"q":"If the two devices are at the same IRQ (16), is this an error?","o":["No, PCI line breaks can be shared drivers check in turn","Yeah, neither of those works.","Yes, the computer won't load","This only works on USB"],"a":0},"result":"The legitimate mechanism for IRC sharing in PCI and PCIe","why":"Each ISR checks its own device to see if \"this disconnection is mine\".","more":"This is not a problem at all in MSI devices each has its own vector."}]
   </script></div>
 
-  <h3>Independent assignments</h3>
+  <h3>Independent tasks</h3>
   <p class="lead-p">7 tasks in easy → difficult order. Get the answers to the first one from a simulator; Python tasks <code>input()</code> write the invitation without text and <b>Checking out</b> and click the button.</p>
 
   <div class="w-quiz" data-title="1.Find the answer from the simulator"><script type="application/json">
@@ -951,11 +951,11 @@ else:
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: msinfo32 Export analyst of the IRQ</h3>
-    <p>msinfo32 → File → When exported , the IRQ partition looks like this: <code>IRQ number</code>MSI breaks where a large positive number (e.g., <code>4294967258</code> is 2<sup>32</sup> −38). The number of rows in the first row, followed by that many rows (number and name may be tabulated or spaced) <code>split()</code> separates both). Let the program output: <span class="xp">+ 50 of XP</span></p>
+    <p>msinfo32 → File → When exported , the IRQ partition looks like this: <code>IRQ raqam</code>MSI breaks where a large positive number (e.g., <code>4294967258</code> is 2<sup>32</sup> −38). The number of rows in the first row, followed by that many rows (number and name may be tabulated or spaced) <code>split()</code> separates both). Let the program output: <span class="xp">+ 50 of XP</span></p>
     <ol class="num-list">
-      <li><code>Number of devices: N</code> total number of rows;</li>
+      <li><code>Qurilmalar: N</code> total number of rows;</li>
       <li><code>MSI: M</code> number 2<sup>31</sup> and the number of rows that are larger;</li>
-      <li><code>Total IRQ: 16 (2 units), 17 (3 units) and the following</code> IRCs with multiple installations (non-MSI) in ascending order; without such an IRC <code>Total IRQ: not</code>.</li>
+      <li><code>Umumiy IRQ: 16 (2 ta), 17 (3 ta)</code> IRCs with multiple installations (non-MSI) in ascending order; without such an IRC <code>Umumiy IRQ: yo‘q</code>.</li>
     </ol>
     <div class="w-py" id="py-6" data-title="Analyst of the IRC" data-stdin="6\nIRQ 0 System timer\nIRQ 8 System CMOS/real time clock\nIRQ 16 Intel(R) SMBus\nIRQ 16 PCI Express Root Port\nIRQ 4294967258 NVIDIA GeForce RTX 3060\nIRQ 4294967270 Intel(R) USB 3.20 eXtensible Host Controller" data-rows="14">
     <script type="text/plain" class="kod">
@@ -1048,8 +1048,8 @@ else:
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="11_NVMe_va_SATA_SSD_tezligini_taqqoslash.html"><small>← Previous lesson</small><b>Exercise 11 Comparing the speed of an NVMe and SATA SSD (using CrystalDiskMark or HD Tune as examples)</b></a><a class="next" href="13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"><small>Next class →</small><b>Exercise 13 - Learning the principle of working with fractions</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the computer science program (KAT1506) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">: home: Home page · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="11_NVMe_va_SATA_SSD_tezligini_taqqoslash.html"><small>← Previous lesson</small><b>Practical class 11. Comparing NVMe and SATA SSD speeds (using CrystalDiskMark and HD Tune as examples)</b></a><a class="next" href="13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"><small>Next lesson →</small><b>Practical class 13. Studying the principle of working with interrupts</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Computer Organization” course syllabus (KAT1506) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

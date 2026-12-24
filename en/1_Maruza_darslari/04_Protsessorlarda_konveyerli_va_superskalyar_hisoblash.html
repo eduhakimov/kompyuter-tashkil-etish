@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lecture 4. Pipelined and Superscalar Computing in Processors — Computer Organization</title>
-<meta name="description" content="Think of the lavash queue at Evos: if one cook makes each lavash from start to finish alone, the queue drags on. If three people split the work into “dough – filling – wrapping”, each lavash still takes the same time to make, but every few seconds the next lavash comes out. A processor works exactly the same way:">
+<title>Lecture 4. Pipelined and superscalar computing in processors — Computer Organization</title>
+<meta name="description" content="Think of the lavash queue at Evos: if one cook makes each lavash from start to finish, the queue drags on. If three people work as “dough – filling – wrapping”, each lavash still takes the same time to make, but the next one comes out every few seconds.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html">
 <meta name="theme-color" content="#050A14">
@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "kte", "title": "Pipelined and Superscalar Computing in Processors", "lead": "Think of the lavash queue at Evos: if one cook makes each lavash from start to finish alone, the queue drags on. If three people split the work into “dough – filling – wrapping”, each lavash still takes the same time to make, but a new lavash comes out <b>every few seconds</b>. A processor works exactly the same way: it puts instructions into a <b>pipeline</b>, and a powerful one starts several instructions in parallel in a single clock cycle (<b>superscalar</b>). In this lesson you will “turn” a 5-stage pipeline with your own hands, see hazards and stalls, and calculate performance with formulas.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the principle of pipelined computing and how it differs from sequential execution using a timing diagram", "state the role of each stage of the classic 5-stage pipeline (IF, ID, EX, MEM, WB)", "distinguish structural, data and control hazards, and explain how forwarding and branch prediction reduce them", "explain how a superscalar processor issues several instructions per clock cycle and what limits ILP", "calculate pipelined execution time, speedup, CPI and IPC", "compare processors using the basic CPU time equation (instruction count × CPI × clock period)"], "plan": ["The concept of pipelined computing and how it works", "Main stages of the processor pipeline", "Superscalar architecture and parallel execution of several instructions", "The effect of pipelined and superscalar computing on processor performance"], "file": "04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "kte", "title": "Pipelined and superscalar computing in processors", "lead": "Think of the lavash queue at Evos: if one cook makes each lavash from start to finish, the queue drags on. If three people work as “dough – filling – wrapping”, each lavash still takes the same time to make, but the next one comes out <b>every few seconds</b>. A processor works exactly like this: it puts instructions into a <b>pipeline</b>, and a powerful one starts several instructions in parallel in one cycle (<b>superscalar</b>). In this lesson you’ll “turn” a 5-stage pipeline with your own hands, see hazards and stalls, and calculate performance with formulas.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the principle of pipelined computing and how it differs from sequential execution using a timing diagram", "state the role of each stage of the classic 5-stage pipeline (IF, ID, EX, MEM, WB)", "distinguish structural, data and control hazards, and explain how forwarding and branch prediction reduce them", "explain how a superscalar processor issues several instructions per clock cycle and what limits ILP", "calculate pipelined execution time, speedup, CPI and IPC", "compare processors using the basic CPU time equation (instruction count × CPI × clock period)"], "plan": ["The concept of pipelined computing and how it works", "Main stages of the processor pipeline", "Superscalar architecture and parallel execution of several instructions", "The effect of pipelined and superscalar computing on processor performance"], "file": "04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
@@ -651,14 +651,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Lecture · Computer Architecture</span>
-  <h1>Pipelined and Superscalar Computing in Processors</h1>
-  <p class="lead">Think of the lavash queue at Evos: if one cook makes each lavash from start to finish alone, the queue drags on. If three people split the work into “dough – filling – wrapping”, each lavash still takes the same time to make, but a new lavash comes out <b>every few seconds</b>. A processor works exactly the same way: it puts instructions into a <b>pipeline</b>, and a powerful one starts several instructions in parallel in a single clock cycle (<b>superscalar</b>). In this lesson you will “turn” a 5-stage pipeline with your own hands, see hazards and stalls, and calculate performance with formulas.</p>
+  <span class="kicker">Lecture · Computer architecture</span>
+  <h1>Pipelined and superscalar computing in processors</h1>
+  <p class="lead">Think of the lavash queue at Evos: if one cook makes each lavash from start to finish, the queue drags on. If three people work as “dough – filling – wrapping”, each lavash still takes the same time to make, but the next one comes out <b>every few seconds</b>. A processor works exactly like this: it puts instructions into a <b>pipeline</b>, and a powerful one starts several instructions in parallel in one cycle (<b>superscalar</b>). In this lesson you’ll “turn” a 5-stage pipeline with your own hands, see hazards and stalls, and calculate performance with formulas.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lecture 4</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">🛰 <b>Hardware simulators</b></span>
-    <span class="chip">⚡ One cycle — several jobs</span>
+    <span class="chip">⚡ Several jobs in one clock cycle</span>
   </div>
   <div class="num">04</div>
 </header>
@@ -723,7 +723,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td>Time without a pipeline</td><td><code>T₁ = n · k · τ</code></td><td>500 cycles</td></tr>
     <tr><td>Time with a pipeline</td><td><code>Tₖ = (k + n − 1) · τ</code></td><td>104 cycles</td></tr>
     <tr><td>Speedup</td><td><code>S = T₁ / Tₖ = n·k / (k + n − 1)</code></td><td>≈ 4,81</td></tr>
-    <tr><td>Limiting speedup</td><td><code>S → k as n → ∞</code></td><td>5</td></tr>
+    <tr><td>Limiting speedup</td><td><code>n → ∞ da S → k</code></td><td>5</td></tr>
     <tr><td>Efficiency</td><td><code>E = S / k</code></td><td>≈ 0,96 (96%)</td></tr>
   </tbody></table></div>
   <div class="callout info"><span class="ct">An important nuance</span><p>In a real pipeline, <b>pipeline registers</b> (latches) are placed between the stages, and they take time too. That is why the number of stages cannot be increased without limit: the shorter each stage gets, the larger the share of register delay. In addition, a pipeline runs at the speed of <b>the slowest stage</b> — the stages should be as equal as possible.</p></div>
@@ -767,7 +767,7 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
   <div class="grid c3">
     <div class="feature"><div class="ic">S</div><h4>Structural</h4><p>Two instructions access the same block in the same cycle. For example, if there is only one memory, IF and MEM collide. Solution: separate L1i and L1d caches (the Harvard idea).</p></div>
     <div class="feature"><div class="ic">D</div><h4>Data (RAW)</h4><p>An instruction wants to read the result of a previous instruction that has not been written yet: <code>ADD R1,…</code> → <code>SUB …,R1,…</code>. Solution: forwarding, and if needed — a stall.</p></div>
-    <div class="feature"><div class="ic">C</div><h4>Boshqaruv</h4><p>The outcome of a conditional branch (<code>BEQ</code>) becomes known in EX, but the following instructions are already being fetched. Solution: branch prediction.</p></div>
+    <div class="feature"><div class="ic">C</div><h4>Control</h4><p>The outcome of a conditional branch (<code>BEQ</code>) becomes known in EX, but the following instructions are already being fetched. Solution: branch prediction.</p></div>
   </div>
 
   <div class="callout tip"><span class="ct">How does forwarding work?</span><p>The result of <code>ADD R1,R2,R3</code> is ready at the end of the EX stage, but it is written to the register only in WB. The forwarding circuit opens a <b>short path</b> from the ALU output to the ALU input of the next instruction — the waiting disappears. There is only one case where 1 cycle of waiting remains anyway: <b>using the result of a LOAD immediately after it</b> (load-use), because the data arrives only at the end of MEM.</p></div>
@@ -1101,12 +1101,12 @@ print(f"Vaqt: {t * 1000:.3f} ms")
   </script></div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Review">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 4"><script type="application/json">
   [{"q":"In an ideal 6-stage pipeline, in how many cycles are 20 instructions executed?","o":["25","120","26","20"],"a":0,"e":"k + n − 1 = 6 + 20 − 1 = 25."},
    {"q":"Which metric does a pipeline mainly improve?","o":["Throughput","The latency of one instruction","Xotira hajmi","The number of instructions (IC)"],"a":0,"e":"Because several instructions are in different stages at the same time, more instructions are completed per unit of time."},
-   {"q":"If <code>ADD R1,R2,R3</code> is followed by <code>SUB R4,R1,R5</code>, what kind of hazard is this?","o":["Data hazard (RAW)","Strukturaviy","Boshqaruv","To‘qnashuv yo‘q"],"a":0,"e":"SUB reads R1, but ADD has not written it yet — “read after write”."},
+   {"q":"If <code>ADD R1,R2,R3</code> is followed by <code>SUB R4,R1,R5</code>, what kind of hazard is this?","o":["Data hazard (RAW)","Strukturaviy","Control","To‘qnashuv yo‘q"],"a":0,"e":"SUB reads R1, but ADD has not written it yet — “read after write”."},
    {"q":"In which case does a 1-cycle stall remain even with forwarding?","o":["When the result of a LOAD is used by the very next instruction","When two ADDs come one after another","After a STORE","Mustaqil buyruqlarda"],"a":0,"e":"Load-use: the data arrives at the end of MEM, while the EX of the next instruction should have started before that."},
    {"q":"In a classic pipeline, in which stage is the outcome of a conditional branch usually determined?","o":["EX (or ID in an optimized design)","WB","IF","After MEM"],"a":0,"e":"Shart va maqsad manzili ALU da hisoblanadi; ayrim loyihalarda taqqoslash ID ga ko‘chiriladi."},
    {"q":"The main feature of a superscalar processor:","o":["It issues several instructions for execution per cycle","It has several cores","It executes only VLIW instructions","Konveyeri yo‘q"],"a":0,"e":"Kenglik (issue width) > 1."},
@@ -1175,8 +1175,8 @@ print(f"Vaqt: {t * 1000:.3f} ms")
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html"><small>← Previous lesson</small><b>Lecture 3. Processor Microarchitecture and the Instruction Execution Mechanism</b></a><a class="next" href="05_Kop_yadroli_protsessorlar_va_oqimlarni_boshqarish.html"><small>Next lesson →</small><b>Lecture 5. Multi-Core Processors and Thread Management</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the “Computer Organization” course program (KAT1506) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html"><small>← Previous lesson</small><b>Lecture 3. Processor microarchitecture and the instruction execution mechanism</b></a><a class="next" href="05_Kop_yadroli_protsessorlar_va_oqimlarni_boshqarish.html"><small>Next lesson →</small><b>Lecture 5. Multi-core processors and thread management</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Computer Organization” course syllabus (KAT1506) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

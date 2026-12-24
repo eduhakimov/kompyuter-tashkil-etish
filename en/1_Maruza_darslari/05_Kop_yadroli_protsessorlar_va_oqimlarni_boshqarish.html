@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lecture 5. Multi-Core Processors and Thread Management — Computer Organization</title>
-<meta name="description" content="A wedding needs plov for 300 guests. One cook prepares it in 5 hours. If you call 8 cooks, will it be done in 40 minutes? No: there is one cauldron, chopping carrots can be done in parallel, but letting the rice steam cannot, and the cooks may get in each other's way. A multi-core processor is exactly the same: ">
+<title>Lecture 5. Multi-core processors and thread management — Computer Organization</title>
+<meta name="description" content="A wedding needs osh (pilaf) for 300 people. One cook makes it in 5 hours. If you invite 8 cooks, will it be done in 40 minutes? No: there is only one cauldron; chopping carrots can be done in parallel but steaming cannot, and the cooks may get in each other’s way.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/05_Kop_yadroli_protsessorlar_va_oqimlarni_boshqarish.html">
 <meta name="theme-color" content="#050A14">
@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/05_Kop_yadroli_protsessorlar_va_oqimlarni_boshqarish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/05_Kop_yadroli_protsessorlar_va_oqimlarni_boshqarish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/05_Kop_yadroli_protsessorlar_va_oqimlarni_boshqarish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/05_Kop_yadroli_protsessorlar_va_oqimlarni_boshqarish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/05_Kop_yadroli_protsessorlar_va_oqimlarni_boshqarish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "kte", "title": "Multi-Core Processors and Thread Management", "lead": "A wedding needs plov for 300 guests. One cook prepares it in 5 hours. If you call 8 cooks, will it be done in 40 minutes? No: there is one cauldron, chopping carrots can be done in parallel, but letting the rice steam cannot, and the cooks may get in each other's way. A multi-core processor is exactly the same: there are many cores, but there are shared resources, sequential parts and synchronization problems. In this lesson you will see how cores are organized, how tasks are distributed among them, how threads are synchronized, and how multimedia programs make use of all this.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the structure of a multi-core processor (private and shared caches, inter-core communication, SMT, hybrid cores)", "explain why the number of cores began to grow instead of the frequency", "evaluate ways of distributing tasks among cores and the load balance", "calculate speedup using Amdahl's and Gustafson's laws", "explain race conditions, mutexes, semaphores, barriers and deadlocks with examples", "analyze how video encoding, editing, audio and 3D rendering programs use multiple cores"], "plan": ["Organization and operating principle of multi-core processors", "Distributing computing tasks among processor cores", "Thread management and synchronization mechanisms", "Using multi-core processors in multimedia programs"], "file": "05_Kop_yadroli_protsessorlar_va_oqimlarni_boshqarish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "kte", "title": "Multi-core processors and thread management", "lead": "A wedding needs osh (pilaf) for 300 people. One cook makes it in 5 hours. If you invite 8 cooks, will it be done in 40 minutes? No: there is only one cauldron; chopping carrots can be done in parallel but steaming cannot, and the cooks may get in each other’s way. A multi-core processor is just the same: there are many cores, but there are shared resources, sequential parts and synchronization problems. In this lesson you’ll see how cores are organized, how tasks are distributed among them, how threads are synchronized and how multimedia programs use all of this.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the structure of a multi-core processor (private and shared caches, inter-core communication, SMT, hybrid cores)", "explain why the number of cores began to grow instead of the frequency", "evaluate ways of distributing tasks among cores and the load balance", "calculate speedup using Amdahl's and Gustafson's laws", "explain race conditions, mutexes, semaphores, barriers and deadlocks with examples", "analyze how video encoding, editing, audio and 3D rendering programs use multiple cores"], "plan": ["Organization and operating principle of multi-core processors", "Distributing computing tasks among processor cores", "Thread management and synchronization mechanisms", "Using multi-core processors in multimedia programs"], "file": "05_Kop_yadroli_protsessorlar_va_oqimlarni_boshqarish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
@@ -651,14 +651,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Lecture · Computer Architecture</span>
-  <h1>Multi-Core Processors and Thread Management</h1>
-  <p class="lead">A wedding needs plov for 300 guests. One cook prepares it in 5 hours. If you call 8 cooks, will it be done in 40 minutes? No: there is one cauldron, chopping carrots can be done in parallel, but letting the rice steam cannot, and the cooks may get in each other's way. A multi-core processor is exactly the same: there are many cores, but there are shared resources, sequential parts and synchronization problems. In this lesson you will see how cores are organized, how tasks are distributed among them, how threads are synchronized, and how multimedia programs make use of all this.</p>
+  <span class="kicker">Lecture · Computer architecture</span>
+  <h1>Multi-core processors and thread management</h1>
+  <p class="lead">A wedding needs osh (pilaf) for 300 people. One cook makes it in 5 hours. If you invite 8 cooks, will it be done in 40 minutes? No: there is only one cauldron; chopping carrots can be done in parallel but steaming cannot, and the cooks may get in each other’s way. A multi-core processor is just the same: there are many cores, but there are shared resources, sequential parts and synchronization problems. In this lesson you’ll see how cores are organized, how tasks are distributed among them, how threads are synchronized and how multimedia programs use all of this.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lecture 5</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">🛰 <b>Hardware simulators</b></span>
-    <span class="chip">⚡ Many hands — one job</span>
+    <span class="chip">⚡ Many hands, one job</span>
   </div>
   <div class="num">05</div>
 </header>
@@ -672,7 +672,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   [
    {"t":"Core (ядро)","d":"A complete computing unit that independently executes a stream of instructions: it has its own pipeline, registers, ALUs and L1 cache."},
    {"t":"Thread (поток)","d":"An independently executing sequence of instructions inside a process. The threads of one process share memory."},
-   {"t":"Jarayon (process)","d":"A running program: it has its own address space, resources and at least one thread."},
+   {"t":"Process","d":"A running program: it has its own address space, resources and at least one thread."},
    {"t":"SMT / Hyper-Threading","d":"One physical core executing two (or more) hardware threads at the same time. The OS sees them as separate logical processors."},
    {"t":"Hybrid architecture (P-core / E-core)","d":"Bir kristallda unumdor (Performance) va tejamkor (Efficient) yadrolarning birga ishlashi. ARM’da big.LITTLE deb ataladi."},
    {"t":"Amdahl qonuni","d":"Dasturning ketma-ket qismi tezlanishni cheklaydi: S = 1 / ((1 − p) + p / N)."},
@@ -738,7 +738,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h3>Why does SMT not give a 2× gain?</h3>
   <p>SMT does <b>not multiply</b> the execution units of a core — it only fills the cycles when they are idle (for example, while the first thread waits for memory) with a second thread. That is why SMT usually gives from a few percent up to 20–30% extra performance depending on the workload, and for some tasks it gives nothing at all or even slows things down because of competition for the cache.</p>
 
-  <div class="w-tf" data-title="Quick check: Topic 5.1"><script type="application/json">
+  <div class="w-tf" data-title="Quick check: topic 5.1"><script type="application/json">
   [{"s":"The main reason for the move to multi-core is the power and heat limits of raising the frequency.","a":true,"e":"The “power wall” stopped frequency growth, while transistors kept increasing in number."},
    {"s":"Windows shows a 4-core SMT processor as 8 logical processors.","a":true,"e":"Each physical core provides 2 hardware threads."},
    {"s":"SMT doubles the number of ALUs in a core.","a":false,"e":"Bajaruvchi bloklar o‘sha-o‘sha; faqat ularni ikki oqim bo‘lishib ishlatadi."},
@@ -759,7 +759,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Amdahl's law: the sequential part makes everyone wait</h3>
   <p>A fraction <i>p</i> of the program's time can be parallelized, while the remaining (1 − <i>p</i>) runs only sequentially. On <i>N</i> cores:</p>
-  <div class="callout def"><span class="ct">Formulas</span><p><b>Amdahl</b> (problem size fixed): <code>S(N) = 1 / ((1 − p) + p / N)</code>, limit <code>S → 1 / (1 − p) as N → ∞</code>.<br><b>Gustafson</b> (the problem grows as the cores grow): <code>S(N) = (1 − p) + p · N</code>.<br><b>Efficiency</b>: <code>E = S / N</code>.</p></div>
+  <div class="callout def"><span class="ct">Formulas</span><p><b>Amdahl</b> (problem size fixed): <code>S(N) = 1 / ((1 − p) + p / N)</code>, limit <code>N → ∞ da S → 1 / (1 − p)</code>.<br><b>Gustafson</b> (the problem grows as the cores grow): <code>S(N) = (1 − p) + p · N</code>.<br><b>Efficiency</b>: <code>E = S / N</code>.</p></div>
   <p>For example, if p = 0.9, even 1000 cores give no more than a 10× speedup! Gustafson answers a different question: “With more cores, how much bigger a job can I do <b>in the same time</b>?” — for example, exporting 4K video instead of 1080p in the same time.</p>
 
   <div class="card" id="m05-amd">
@@ -824,7 +824,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <div class="m05s-ctl">
       <span>Cores:</span><select class="m05s-n" aria-label="Number of cores"><option>1</option><option>2</option><option selected>4</option><option>8</option></select>
       <span>Strategy:</span><select class="m05s-p" aria-label="Strategy"><option value="fifo">In queue order</option><option value="lpt">Longest first (LPT)</option></select>
-      <span>Sequential part:</span><select class="m05s-s" aria-label="Sequential part"><option value="0">yo‘q</option><option value="4" selected>4 units (opening the file)</option></select>
+      <span>Sequential part:</span><select class="m05s-s" aria-label="Sequential part"><option value="0">no</option><option value="4" selected>4 units (opening the file)</option></select>
     </div>
     <div class="tasks"></div>
     <div class="m05s-gantt"></div>
@@ -890,7 +890,7 @@ print(f"Samaradorlik: {sa / n * 100:.1f}%")
   <p class="lead-p">Threads share the memory of one process — this is convenient (data is exchanged quickly) but dangerous: if two threads modify one variable at the same time, the result may become “random”.</p>
 
   <div class="table-wrap"><div class="cap">Table 5.2. Process and thread</div>
-  <table><thead><tr><th>Symptom</th><th>Jarayon (process)</th><th>Thread</th></tr></thead><tbody>
+  <table><thead><tr><th>Symptom</th><th>Process</th><th>Thread</th></tr></thead><tbody>
     <tr><td>Memory</td><td>Its own address space</td><td>Shares the process memory with other threads</td></tr>
     <tr><td>Creation cost</td><td>Higher</td><td>Lower</td></tr>
     <tr><td>Data exchange</td><td>Special mechanisms (IPC: pipe, socket, shared memory)</td><td>Through ordinary variables (but synchronization is mandatory)</td></tr>
@@ -1030,9 +1030,9 @@ for c in sorted(natijalar):
     <tr><td>Video encoding (H.264/H.265, x264/x265)</td><td>Frames, frame pieces (slice, tile), wavefront parallelism (WPP)</td><td>High</td><td>Dependence between frames (B/P frames)</td></tr>
     <tr><td>3D rendering (Blender Cycles, CPU)</td><td>Image pieces (tiles) or samples</td><td>Very high</td><td>Memory bandwidth</td></tr>
     <tr><td>Batch photo processing</td><td>Each picture is a separate task</td><td>Very high</td><td>Disk speed</td></tr>
-    <tr><td>Audio (DAW, multitrack)</td><td>Tracks and effect chains</td><td>Average</td><td>Low-latency requirement, a single chain runs sequentially</td></tr>
+    <tr><td>Audio (DAW, multitrack)</td><td>Tracks and effect chains</td><td>Mean</td><td>Low-latency requirement, a single chain runs sequentially</td></tr>
     <tr><td>Video editing timeline (real-time preview)</td><td>Decoding, effects, compositing threads</td><td>Medium – high</td><td>The effect chain, exchange with the GPU</td></tr>
-    <tr><td>Games</td><td>Render preparation, physics, audio, AI threads</td><td>Average</td><td>The main thread and frame synchronization</td></tr>
+    <tr><td>Games</td><td>Render preparation, physics, audio, AI threads</td><td>Mean</td><td>The main thread and frame synchronization</td></tr>
   </tbody></table></div>
 
   <div class="hayot">
@@ -1097,9 +1097,9 @@ print(f"Nomutanosiblik: eng band oqim o'rtachadan {makespan / (jami / oqimlar):.
   </script></div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Review">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
-  <div class="w-quiz" data-title="Final test for Lecture 5"><script type="application/json">
+  <div class="w-quiz" data-title="Final test on Lecture 5"><script type="application/json">
   [{"q":"The main reason processor makers moved to multi-core:","o":["The power consumption and heat limit when raising the frequency","Transistors ran out","The OS demanded it","Cache memory became cheaper"],"a":0,"e":"The power wall: high frequency → sharply more power and heat."},
    {"q":"How many logical processors does a 6-core processor with SMT have?","o":["12","6","3","24"],"a":0,"e":"2 hardware threads per core."},
    {"q":"With 8 P-cores (with SMT) and 4 E-cores (without SMT), the number of threads is:","o":["20","24","12","16"],"a":0,"e":"8×2 + 4×1 = 20."},
@@ -1171,8 +1171,8 @@ print(f"Nomutanosiblik: eng band oqim o'rtachadan {makespan / (jami / oqimlar):.
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"><small>← Previous lesson</small><b>Lecture 4. Pipelined and Superscalar Computing in Processors</b></a><a class="next" href="06_Kompyuter_xotirasi_va_xotira_iyerarxiyasini_tashkil_etish.html"><small>Next lesson →</small><b>Lecture 6. Computer Memory and Organizing the Memory Hierarchy</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the “Computer Organization” course program (KAT1506) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"><small>← Previous lesson</small><b>Lecture 4. Pipelined and superscalar computing in processors</b></a><a class="next" href="06_Kompyuter_xotirasi_va_xotira_iyerarxiyasini_tashkil_etish.html"><small>Next lesson →</small><b>Lecture 6. Computer memory and organizing the memory hierarchy</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Computer Organization” course syllabus (KAT1506) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

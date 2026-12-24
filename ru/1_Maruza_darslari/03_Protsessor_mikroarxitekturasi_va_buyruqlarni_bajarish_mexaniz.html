@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Лекция 3. Микроархитектура процессора и механизм выполнения команд — Организация компьютера</title>
-<meta name="description" content="В ту секунду, когда вы нажимаете в Telegram «Отправить», ваш процессор выполняет миллиарды команд. Каждая команда исполняет один и тот же «танец»: выборка → декодирование → выполнение → запись результата. На этом уроке вы заглянете внутрь процессора и своими руками, такт за тактом, проследите, как взаимодействуют регистры, ALU и устройство управления">
+<meta name="description" content="В ту секунду, когда вы нажимаете «Отправить» в Telegram, ваш процессор выполняет миллиарды команд. Каждая команда исполняет один и тот же «танец»: выборка → декодирование → выполнение → запись результата.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html">
 <meta name="theme-color" content="#050A14">
@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "kte", "title": "Микроархитектура процессора и механизм выполнения команд", "lead": "В ту секунду, когда вы нажимаете в Telegram «Отправить», ваш процессор выполняет миллиарды команд. Каждая команда исполняет один и тот же «танец»: <b>выборка → декодирование → выполнение → запись результата</b>. На этом уроке вы заглянете внутрь процессора и своими руками, такт за тактом, проследите, как взаимодействуют регистры, ALU и устройство управления. В конце вы увидите, как процессор ускоряет видео и изображения, обрабатывая сразу десятки пикселей (SIMD).", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете объяснить назначение основных компонентов микроархитектуры процессора (ALU, устройство управления, регистры, внутренние шины, кэш)", "вы сможете описать этапы выборки (fetch) и декодирования (decode) команды на уровне регистров (PC, MAR, MDR, IR)", "вы сможете объяснить этапы выполнения команды, обращения к памяти и записи результата, а также флаги состояния (Z, C, S, O)", "вы сможете, выполняя программу по шагам в учебном симуляторе процессора, заранее предсказывать результат каждого такта", "вы сможете расчётами показать, как SIMD-команды (SSE, AVX, NEON) ускоряют мультимедийные данные"], "plan": ["Микроархитектура процессора и её основные компоненты", "Процессы выборки и декодирования команд", "Механизм выполнения команд и обработки результатов", "Возможности процессора при обработке мультимедийных данных"], "file": "03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "kte", "title": "Микроархитектура процессора и механизм выполнения команд", "lead": "В ту секунду, когда вы нажимаете «Отправить» в Telegram, ваш процессор выполняет миллиарды команд. Каждая команда исполняет один и тот же «танец»: <b>выборка → декодирование → выполнение → запись результата</b>. На этом занятии вы заглянете внутрь процессора и своими руками, такт за тактом, проследите, как взаимодействуют регистры, ALU и устройство управления. А в конце увидите, как процессор ускоряет обработку видео и картинок, обрабатывая десятки пикселей одновременно (SIMD).", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете объяснить назначение основных компонентов микроархитектуры процессора (ALU, устройство управления, регистры, внутренние шины, кэш)", "вы сможете описать этапы выборки (fetch) и декодирования (decode) команды на уровне регистров (PC, MAR, MDR, IR)", "вы сможете объяснить этапы выполнения команды, обращения к памяти и записи результата, а также флаги состояния (Z, C, S, O)", "вы сможете, выполняя программу по шагам в учебном симуляторе процессора, заранее предсказывать результат каждого такта", "вы сможете расчётами показать, как SIMD-команды (SSE, AVX, NEON) ускоряют мультимедийные данные"], "plan": ["Микроархитектура процессора и её основные компоненты", "Процессы выборки и декодирования команд", "Механизм выполнения команд и обработки результатов", "Возможности процессора при обработке мультимедийных данных"], "file": "03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Организация компьютера</span></a>
@@ -653,11 +653,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <header class="hero">
   <span class="kicker">Лекция · Архитектура компьютера</span>
   <h1>Микроархитектура процессора и механизм выполнения команд</h1>
-  <p class="lead">В ту секунду, когда вы нажимаете в Telegram «Отправить», ваш процессор выполняет миллиарды команд. Каждая команда исполняет один и тот же «танец»: <b>выборка → декодирование → выполнение → запись результата</b>. На этом уроке вы заглянете внутрь процессора и своими руками, такт за тактом, проследите, как взаимодействуют регистры, ALU и устройство управления. В конце вы увидите, как процессор ускоряет видео и изображения, обрабатывая сразу десятки пикселей (SIMD).</p>
+  <p class="lead">В ту секунду, когда вы нажимаете «Отправить» в Telegram, ваш процессор выполняет миллиарды команд. Каждая команда исполняет один и тот же «танец»: <b>выборка → декодирование → выполнение → запись результата</b>. На этом занятии вы заглянете внутрь процессора и своими руками, такт за тактом, проследите, как взаимодействуют регистры, ALU и устройство управления. А в конце увидите, как процессор ускоряет обработку видео и картинок, обрабатывая десятки пикселей одновременно (SIMD).</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Лекция 3</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
-    <span class="chip">🛰 <b>Аппаратные симуляторы</b></span>
+    <span class="chip">🛰 <b>Симуляторы аппаратуры</b></span>
     <span class="chip">⚡ Выборка – декодирование – выполнение</span>
   </div>
   <div class="num">03</div>
@@ -710,7 +710,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         <text x="555" y="95" font-size="12" fill="#9FC3D6">0x00: 1D</text><text x="555" y="115" font-size="12" fill="#9FC3D6">0x01: 2E</text><text x="555" y="135" font-size="12" fill="#9FC3D6">0x02: 4F</text><text x="555" y="155" font-size="12" fill="#9FC3D6">…</text>
         <line x1="230" y1="64" x2="538" y2="64" stroke="#22D3EE" marker-end="url(#m03ar)"/><text x="330" y="40" font-size="11" fill="#22D3EE">шина адреса</text>
         <line x1="538" y1="114" x2="232" y2="114" stroke="#22D3EE" marker-end="url(#m03ar)"/><text x="300" y="150" font-size="11" fill="#22D3EE"></text>
-        <text x="490" y="132" font-size="11" fill="#22D3EE">ma’lumot</text>
+        <text x="490" y="132" font-size="11" fill="#22D3EE">данные</text>
       </g>
     </svg>
     <figcaption><b>Рис. 3.1.</b> Тракт данных учебного процессора: специальные регистры (PC, IR, MAR, MDR), устройство управления, регистровый файл и ALU</figcaption>
@@ -1132,8 +1132,8 @@ print(f"Farq: {n / m:.2f} marta")
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
-<nav class="pager"><a class="prev" href="02_Kompyuter_arxitekturasi_va_mikroarxitektura.html"><small>← Предыдущий урок</small><b>Лекция 2. Архитектура компьютера и микроархитектура</b></a><a class="next" href="04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"><small>Следующий урок →</small><b>Лекция 4. Конвейерные и суперскалярные вычисления в процессорах</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · по программе курса «Организация компьютера» (KAT1506) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="02_Kompyuter_arxitekturasi_va_mikroarxitektura.html"><small>← Предыдущее занятие</small><b>Лекция 2. Компьютерная архитектура и микроархитектура</b></a><a class="next" href="04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"><small>Следующее занятие →</small><b>Лекция 4. Конвейерные и суперскалярные вычисления в процессорах</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Организация компьютера» (KAT1506) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

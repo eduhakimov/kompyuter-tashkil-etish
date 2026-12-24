@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exercise 9 - Analyzing the performance of memory systems Building a computer</title>
-<meta name="description" content="In the previous tutorial, we measured RAM and cache separately. Now let's analyze the entire memory system cache, RAM, TLB, and disk paging file as a single chain readings from Resource Monitor and Performance Monitor, using numbers to determine if there is a &quot;memory shortfall&quot;">
+<title>Practical class 9. Analyzing memory system performance — Computer Organization</title>
+<meta name="description" content="In earlier classes we measured RAM and cache separately. Now we analyze the whole memory system — cache, RAM, TLB and the page file on disk — as a single chain.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html">
 <meta name="theme-color" content="#050A14">
@@ -631,11 +631,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "amaliy", "num": 9, "prog": "kte", "title": "Analyzing the performance of memory systems", "lead": "In the previous tutorial, we measured RAM and cache separately. <b>memory system</b>You'll learn how to read the Resource Monitor and Performance Monitor metrics, how to numerically prove a \"memory loss\" situation, and how to model virtual memory performance in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["You can comment on the memory metrics (In use, Committed, Standby, Hard faults/sec) in Task Manager, Resource Monitor and Performance Monitor", "You can detect the signs of memory loss and thrashing based on measurement results", "You can write a program that converts the virtual address to a physical address on a page table and models TLB", "You can compare FIFO, LRU and OPT page switching algorithms by the number of page errors", "You can calculate the effective access time (EAT) with TLB and page errors", "Based on measurements , you can make a reasoned recommendation to improve memory ."], "plan": ["Analyzing the performance of memory systems"], "file": "09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "amaliy", "num": 9, "prog": "kte", "title": "Analyzing memory system performance", "lead": "In earlier classes we measured RAM and cache separately. Now we analyze the whole <b>memory system</b> — cache, RAM, TLB and the page file on disk — as a single chain. You’ll learn to read Resource Monitor and Performance Monitor metrics, prove “not enough memory” with numbers and model virtual memory performance in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["You can comment on the memory metrics (In use, Committed, Standby, Hard faults/sec) in Task Manager, Resource Monitor and Performance Monitor", "You can detect the signs of memory loss and thrashing based on measurement results", "You can write a program that converts the virtual address to a physical address on a page table and models TLB", "You can compare FIFO, LRU and OPT page switching algorithms by the number of page errors", "You can calculate the effective access time (EAT) with TLB and page errors", "Based on measurements , you can make a reasoned recommendation to improve memory ."], "plan": ["Analyzing memory system performance"], "file": "09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Setting up the computer</span></a>
-  <span class="crumb">/ Practical training / Practice 9</span>
+  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
+  <span class="crumb">/ Practical class / Practical class 9</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -651,18 +651,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Practical training · Computer architecture</span>
-  <h1>Analyzing the performance of memory systems</h1>
-  <p class="lead">In the previous tutorial, we measured RAM and cache separately. <b>memory system</b>You'll learn how to read the Resource Monitor and Performance Monitor metrics, how to numerically prove a "memory loss" situation, and how to model virtual memory performance in Python.</p>
+  <span class="kicker">Practical class · Computer architecture</span>
+  <h1>Analyzing memory system performance</h1>
+  <p class="lead">In earlier classes we measured RAM and cache separately. Now we analyze the whole <b>memory system</b> — cache, RAM, TLB and the page file on disk — as a single chain. You’ll learn to read Resource Monitor and Performance Monitor metrics, prove “not enough memory” with numbers and model virtual memory performance in Python.</p>
   <div class="meta">
-    <span class="chip">- two books: <b>Practical training 9</b></span>
+    <span class="chip">:ik-kitob: <b>Practical class 9</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">🛰 <b>Simulators of devices</b></span>
-    <span class="chip">Chain breaks at the weakest link</span>
+    <span class="chip">🛰 <b>Hardware simulators</b></span>
+    <span class="chip">⚡ A chain breaks at its weakest link</span>
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can comment on the memory metrics (In use, Committed, Standby, Hard faults/sec) in Task Manager, Resource Monitor and Performance Monitor</li><li>You can detect the signs of memory loss and thrashing based on measurement results</li><li>You can write a program that converts the virtual address to a physical address on a page table and models TLB</li><li>You can compare FIFO, LRU and OPT page switching algorithms by the number of page errors</li><li>You can calculate the effective access time (EAT) with TLB and page errors</li><li>Based on measurements , you can make a reasoned recommendation to improve memory .</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analyzing the performance of memory systems</li></ol></div></div><div class="pyto"><p>The most important indicator in memory analysis <b>Hard Faults / sec</b> (pages read from disk). Memory 85% Not terrible: Windows uses free RAM for caching. If there are hundreds or thousands of hard failures per se then you really don't have enough RAM:search:</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can comment on the memory metrics (In use, Committed, Standby, Hard faults/sec) in Task Manager, Resource Monitor and Performance Monitor</li><li>You can detect the signs of memory loss and thrashing based on measurement results</li><li>You can write a program that converts the virtual address to a physical address on a page table and models TLB</li><li>You can compare FIFO, LRU and OPT page switching algorithms by the number of page errors</li><li>You can calculate the effective access time (EAT) with TLB and page errors</li><li>Based on measurements , you can make a reasoned recommendation to improve memory .</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analyzing memory system performance</li></ol></div></div><div class="pyto"><p>The most important metric in memory analysis is <b>Hard Faults/sec</b> (pages read from disk). “Memory 85%” is nothing to fear: Windows uses free RAM as cache (Standby). If hard faults are constantly in the hundreds or thousands — that’s when RAM is really running short :ik-qidiruv:</p></div></section>
 <div class="hook"><b class="q">Task Manager says Memory: 92% Do I need to buy new RAM?</b><p>Don't rush! Windows recognizes the free memory as waste and fills it with read-from-disk files cache to be released instantly if needed. Other signs indicate a real problem: disk crashes, hundreds of times per second <b>hard fault</b>Today, you're going to learn how to examine a computer like a doctor and diagnose it with numbers.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -681,14 +681,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <p>When a processor executes the read from memory command, the query goes through the following chain. Each node has its own mission and the total time is the sum of those nodes:</p>
   <figure class="fig">
     <svg viewBox="0 0 720 150" role="img" aria-label="Memory system chain">
       <defs><marker id="a09a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22D3EE"/></marker></defs>
       <g font-size="12" text-anchor="middle">
-        <rect x="5" y="30" width="95" height="56" rx="8" fill="rgba(34,211,238,.14)" stroke="#22D3EE"/><text x="52" y="54" class="svg-text" font-weight="700">VA</text><text x="52" y="72" class="svg-muted">location of the application</text>
+        <rect x="5" y="30" width="95" height="56" rx="8" fill="rgba(34,211,238,.14)" stroke="#22D3EE"/><text x="52" y="54" class="svg-text" font-weight="700">AND</text><text x="52" y="72" class="svg-muted">location of the application</text>
         <rect x="125" y="30" width="95" height="56" rx="8" fill="rgba(167,139,250,.16)" stroke="#A78BFA"/><text x="172" y="54" class="svg-text" font-weight="700">TLB</text><text x="172" y="72" class="svg-muted">≈ 1 clock</text>
         <rect x="245" y="30" width="105" height="56" rx="8" fill="rgba(167,139,250,.16)" stroke="#A78BFA"/><text x="297" y="54" class="svg-text" font-weight="700">Page walk</text><text x="297" y="72" class="svg-muted">TLB miss: + tens of ns</text>
         <rect x="375" y="30" width="100" height="56" rx="8" fill="rgba(52,211,153,.16)" stroke="#34D399"/><text x="425" y="54" class="svg-text" font-weight="700">L1/L2/L3</text><text x="425" y="72" class="svg-muted">115 ns</text>
@@ -700,9 +700,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     </svg>
     <figcaption><b>Figure 9.1 is shown below.</b> The path of a single memory access: translation (TLB, page table) and data (cache, RAM, disk)</figcaption>
   </figure>
-  <pre class="code"><span class="code-cap">basic formulas</span>AMAT = t_L1 + m1 * (t_L2 + m2 * (t_L3 + m3 * t_RAM)) EAT_TLB = h * (t_tlb + t_mem) + (1 - h) * (t_tlba + (k + 1) * t_mem) This is the amount of RAM that can be stored in a computer .   <span class="tc"># k table levels</span>
-EAT_fault = (1 - p) * t_mem + p * t_fault                                <span class="tc"># p probability of page error</span>
-PA = PFN * page + offset; VPN = VA // page; offset = VA % of the page</pre>
+  <pre class="code"><span class="code-cap">main formulas</span>AMAT = t_L1 + m1 * (t_L2 + m2 * (t_L3 + m3 * t_RAM))
+EAT_TLB   = h * (t_tlb + t_mem) + (1 - h) * (t_tlb + (k + 1) * t_mem)   <span class="tc"># k — jadval darajalari</span>
+EAT_fault = (1 - p) * t_mem + p * t_fault                                <span class="tc"># p — sahifa xatosi ehtimoli</span>
+PA        = PFN * sahifa + offset;  VPN = VA // sahifa;  offset = VA % sahifa</pre>
   <div class="table-wrap"><div class="cap">Table 9.1 Windows memory parameters: where and why</div>
   <table><thead><tr><th>Indicator</th><th>Where</th><th>What it means</th></tr></thead><tbody>
     <tr><td>Compressed , Available</td><td>Task Manager → Performance → Memory</td><td>RAM that is busy and can be given out immediately</td></tr>
@@ -710,21 +711,21 @@ PA = PFN * page + offset; VPN = VA // page; offset = VA % of the page</pre>
     <tr><td>Speed, Slots used, Form factor</td><td>Task Manager</td><td>RAM frequency, busy slots for checking channels</td></tr>
     <tr><td>Hardware Reserved / In Use / Modified</td><td>The resource is monitored by</td><td>distribution of physical memory</td></tr>
     <tr><td>Hard Faults/sec (by area)</td><td>The resource is monitored by</td><td>which program is reading the page from disk</td></tr>
-    <tr><td><code>The number of MBytes</code>, <code>\Memory\Pages/sec</code></td><td>Performance Monitor , with PowerShell <code>Get-Counter is</code></td><td>time monitoring and log</td></tr>
+    <tr><td><code>\Memory\Available MBytes</code>, <code>\Memory\Pages/sec</code></td><td>Performance Monitor , with PowerShell <code>Get-Counter</code></td><td>time monitoring and log</td></tr>
   </tbody></table></div>
 </section>
 
-<section class="sec" data-toc="Procedure" data-sub="Preparation">
+<section class="sec" data-toc="Work procedure" data-sub="Preparation">
   <h2>Purpose of work, programs and procedure</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p>Measure the state of a computer memory system (RAM, virtual memory, paging) under load, identify bottlenecks and base results on calculations (EAT, page errors).</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">: tools: tools</h4><ul><li>The Task Manager (<code>Ctrl + Shift + Esc</code>)</li><li>This is the Resource Monitor (<code>painting</code>)</li><li>Performance Monitor (including<code>perfone</code>)</li><li>PowerShell is <code>and systeminfo</code></li><li>On Linux , you can use: <code>free -h</code>, <code>state of affairs 1</code>, <code>/proc/meminfo is used</code></li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Tools</h4><ul><li>The Task Manager (<code>Ctrl+Shift+Esc</code>)</li><li>This is the Resource Monitor (<code>resmon</code>)</li><li>Performance Monitor (including<code>perfmon</code>)</li><li>PowerShell is <code>systeminfo</code></li><li>On Linux , you can use: <code>free -h</code>, <code>vmstat 1</code>, <code>/proc/meminfo</code></li></ul></div>
   </div>
   <h3>How to play on your computer</h3>
   <ol class="steps">
-    <li><div class="st-title">Download the configuration</div><p>Task Manager → Performance → Memory: size, Speed, Slots used, Form factor, Hardware reserved. Modules in PowerShell are as follows: <code>Get-CimInstance Win32_PhysicalMemory | Select-Object DeviceLocator, Capacity, Speed, ConfiguredClockSpeed</code>. Paging file: <code>and systeminfo</code> the rows Virtual Memory and Page File Location (s) in output.</p></li>
+    <li><div class="st-title">Download the configuration</div><p>Task Manager → Performance → Memory: size, Speed, Slots used, Form factor, Hardware reserved. Modules in PowerShell are as follows: <code>Get-CimInstance Win32_PhysicalMemory | Select-Object DeviceLocator, Capacity, Speed, ConfiguredClockSpeed</code>. Paging file: <code>systeminfo</code> the rows Virtual Memory and Page File Location (s) in output.</p></li>
     <li><div class="st-title">Free state (based)</div><p>After the computer has been loaded for 5 minutes, write a colored line (In Use, Modified, Standby, Free) and Committed on the Resource Monitor → Memory tab.</p></li>
-    <li><div class="st-title">Turn on the Monitoring</div><p>PowerShell is used to <code>This is a list of all the files that can be exported from the Get-Counter '\Memory\Available MBytes','\Memory\Pages/sec' -SampleInterval 2 -MaxSamples 60 Export-Counter -Path $HOME\memory.blg</code> Alternatively, add these counters to the graph in Performance.</p></li>
+    <li><div class="st-title">Turn on the Monitoring</div><p>PowerShell is used to <code>Get-Counter '\Memory\Available MBytes','\Memory\Pages/sec' -SampleInterval 2 -MaxSamples 60 | Export-Counter -Path $HOME\xotira.blg</code> Alternatively, add these counters to the graph in Performance.</p></li>
     <li><div class="st-title">Apply a load</div><p>Open heavy applications step by step: 20 to 30 tabs in the browser, video editor, game or virtual machine. Write Hard Faults/sec and Committed on Resource Monitor at each stage.</p></li>
     <li><div class="st-title">Analysis and conclusions</div><p>Extract the mean and maximum values from the log, calculate EAT, and answer with numbers to the question "Is there enough RAM?"</p></li>
   </ol>
@@ -732,7 +733,7 @@ PA = PFN * page + offset; VPN = VA // page; offset = VA % of the page</pre>
 </section>
 
 <section class="sec" data-toc="Analysis of the memory system" data-sub="Practical 9">
-  <h2>Analyzing the performance of memory systems</h2>
+  <h2>Analyzing memory system performance</h2>
   <p class="lead-p">There are three sample tasks: (1) reading the Resource Monitor metrics under load, (2) calculating the effective access time across a complete chain, (3) comparing page switching algorithms.</p>
 
   <h3>Sample task 1 The memory under the load (Resource Monitor replica)</h3>
@@ -757,7 +758,7 @@ PA = PFN * page + offset; VPN = VA // page; offset = VA % of the page</pre>
       #a09-resmon select{font:13px Segoe UI,Tahoma,sans-serif;background:#fff;color:#111;border:1px solid #999;border-radius:2px;padding:2px}
       #a09-resmon input[type=checkbox]{accent-color:#2b5797}
     </style>
-    <h4 style="margin-top:0">:ik-graph: Resource Monitor → Memory (reproduction of what is being read)</h4>
+    <h4 style="margin-top:0">:ik-grafik: Resource Monitor → Memory (learning replica)</h4>
     <div class="rm-win"><div class="rm-tb">This is the memory</div><div class="rm-body">
       <div style="margin-bottom:6px">Physical RAM: <select class="rm-ram"><option value="8">8 GB or more</option><option value="16" selected>16 GB or more</option><option value="32">32 GB or more</option></select> &nbsp; Paging file: <b class="rm-pf"></b></div>
       <div class="rm-apps"></div>
@@ -881,8 +882,8 @@ for n in (freym, freym + 1):
   </script></div>
 </section>
 
-<section class="sec" data-toc="Independent assignments" data-sub="Practice">
-  <h2>Independent assignments</h2>
+<section class="sec" data-toc="Independent tasks" data-sub="Practice">
+  <h2>Independent tasks</h2>
   <p class="lead-p">7 tasks in easy → difficult order. <code>input()</code> Write it without the invitation text.</p>
 
   <div class="w-py" id="py-3" data-title="1 . Translate by page table" data-desc="Enter: page size (in bytes), virtual address (with hex, 0x), n, then in the n-th row VPN PFN (hex, 0x you). Line 1: VPN=0x.., offset=0x..; line 2: PA=0x.. or Page fault (the hex is a lowercase letter, like Python's hex ((())." data-stdin="4096\n0x3a7c\n3\n3 1f\n5 2\n9 0">
@@ -1080,7 +1081,7 @@ else:
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: virtual memory system simulator</h3>
-    <p>Build a complete model. Input: row 1 number of TLB records, number of RAM frames, page size (bytes); row 2 prices (ns): memory request, page walk in the TLB miss, page error; row 3 hex addresses (0x you). Rules: both TLB and frames <b>LRU</b>. Every reference: if in TLB TLB hit; otherwise TLB miss (+page walk); if the page is not in RAM page error (+value of error), when a frame is full, LRU page will be removed and it will also be deleted from TLB. Every reference +memory reference. Any references to the page (even TLB hits) updates the order of frames LRU. Extraction: <code>TLB hit: a , and TLB miss: b</code>, <code>Page errors: c</code>, <code>Total time: X.X us</code>. <span class="xp">+ 50 of XP</span></p>
+    <p>Build a complete model. Input: row 1 number of TLB records, number of RAM frames, page size (bytes); row 2 prices (ns): memory request, page walk in the TLB miss, page error; row 3 hex addresses (0x you). Rules: both TLB and frames <b>LRU</b>. Every reference: if in TLB TLB hit; otherwise TLB miss (+page walk); if the page is not in RAM page error (+value of error), when a frame is full, LRU page will be removed and it will also be deleted from TLB. Every reference +memory reference. Any references to the page (even TLB hits) updates the order of frames LRU. Extraction: <code>TLB hit: a, TLB miss: b</code>, <code>Sahifa xatolari: c</code>, <code>Jami vaqt: X.X us</code>. <span class="xp">+ 50 of XP</span></p>
     <div class="w-py" id="py-10" data-title="The virtual memory simulator" data-stdin="2 3 4096\n100 400 100000\n1000 2000 1004 3000 4000 1008 2000 5000 1000" data-rows="18">
     <script type="text/plain" class="kod">
 n_tlb, n_fr, sahifa = map(int, input().split())
@@ -1208,8 +1209,8 @@ print(f"Jami vaqt: {vaqt / 1000:.1f} us")
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><small>← Previous lesson</small><b>Exercise 8 Benchmarking the performance of cache memory</b></a><a class="next" href="10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"><small>Next class →</small><b>Practice 10 - Determining the technical parameters of PCI Express devices</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the computer science program (KAT1506) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">: home: Home page · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><small>← Previous lesson</small><b>Practical class 8. Analyzing cache memory performance with benchmarks</b></a><a class="next" href="10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"><small>Next lesson →</small><b>Practical class 10. Determining the technical parameters of PCI Express devices</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Computer Organization” course syllabus (KAT1506) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

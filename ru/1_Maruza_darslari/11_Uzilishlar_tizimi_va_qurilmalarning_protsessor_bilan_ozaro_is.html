@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Доклад No 11 . Система отключений и взаимодействие устройств с процессором Организация компьютера</title>
-<meta name="description" content="Ваш телефон не будет спрашивать у сервера &quot;Есть ли новое сообщение?&quot; каждую минуту, а высылать уведомление при поступлении. Внутри компьютера работает аналогичный механизм - прерывание работы. Сегодня с момента нажатия клавиатуры до появления буквы на экране происходит то же самое внутри процессора.">
+<title>Лекция 11. Система прерываний и взаимодействие устройств с процессором — Организация компьютера</title>
+<meta name="description" content="Ваш телефон не спрашивает у сервера каждую минуту, «нет ли нового сообщения» в Telegram: когда сообщение приходит, появляется уведомление. Внутри компьютера есть точно такой же механизм: прерывание (interrupt).">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html">
 <meta name="theme-color" content="#050A14">
@@ -631,11 +631,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M11", "kind": "maruza", "num": 11, "prog": "kte", "title": "Система отключений и взаимодействие устройств с процессором", "lead": "Ваш телефон не будет просматривать сообщения Telegram каждую минуту, спрашивая у сервера: \"Есть ли новое сообщение?\" <b>уведомление</b> Внутри компьютера есть механизм, который говорит: <b>отключение</b> Сегодня вы будете следить за тем, что происходит внутри процессора от нажатия клавиатуры до появления буквы на экране, изучать приоритетность разрывов и синхронизацию программного обеспечения.", "duration": "2 академических часа (80 минут)", "goals": ["uzilish tushunchasini, uning vazifalarini va turlarini (apparat, dasturiy, istisno; maskalanadigan va NMI) tushuntira olasiz", "Вы можете последовательно перечислить этапы обработки отключения (запрос, подтверждение, сохранение контекста, векторная таблица, ISR, EOI, IRET)", "Вы можете объяснить разницу между PIC, APIC и MSI/MSI-X отключающими контроллерами", "Вы можете рассчитать нагрузку процессора из частоты отключений и времени обработки", "Вы можете объяснить, как аудио и видео синхронизируются в мультимедийных устройствах с помощью буфера, отключения и знаков времени."], "plan": ["Понятие отключений и их функции в компьютерной системе", "Механизм обработки отключений", "Взаимодействие входно-выходных устройств с процессором", "Обработка и синхронизация данных на мультимедийных устройствах"], "file": "11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M11", "kind": "maruza", "num": 11, "prog": "kte", "title": "Система прерываний и взаимодействие устройств с процессором", "lead": "Ваш телефон не спрашивает у сервера каждую минуту, «нет ли нового сообщения» в Telegram: когда сообщение приходит, появляется <b>уведомление</b>. Внутри компьютера есть точно такой же механизм: <b>прерывание</b> (interrupt). Сегодня вы шаг за шагом проследите, что происходит внутри процессора от нажатия клавиши до появления буквы на экране, изучите приоритеты прерываний, программы-обработчики и синхронизацию аудио и видео.", "duration": "2 академических часа (80 минут)", "goals": ["сможете объяснить понятие прерывания, его задачи и виды (аппаратное, программное, исключение; маскируемое и NMI)", "Вы можете последовательно перечислить этапы обработки отключения (запрос, подтверждение, сохранение контекста, векторная таблица, ISR, EOI, IRET)", "Вы можете объяснить разницу между PIC, APIC и MSI/MSI-X отключающими контроллерами", "Вы можете рассчитать нагрузку процессора из частоты отключений и времени обработки", "Вы можете объяснить, как аудио и видео синхронизируются в мультимедийных устройствах с помощью буфера, отключения и знаков времени."], "plan": ["Понятие отключений и их функции в компьютерной системе", "Механизм обработки отключений", "Взаимодействие входно-выходных устройств с процессором", "Обработка и синхронизация данных на мультимедийных устройствах"], "file": "11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Создание компьютера</span></a>
-  <span class="crumb">/ Урок лекции / Лекция No 11</span>
+  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Организация компьютера</span></a>
+  <span class="crumb">/ Лекция / Лекция 11</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить цветовую тему" title="Тёмный / светлый режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -651,18 +651,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Лекционный урок · Компьютерная архитектура</span>
-  <h1>Система отключений и взаимодействие устройств с процессором</h1>
-  <p class="lead">Ваш телефон не будет просматривать сообщения Telegram каждую минуту, спрашивая у сервера: "Есть ли новое сообщение?" <b>уведомление</b> Внутри компьютера есть механизм, который говорит: <b>отключение</b> Сегодня вы будете следить за тем, что происходит внутри процессора от нажатия клавиатуры до появления буквы на экране, изучать приоритетность разрывов и синхронизацию программного обеспечения.</p>
+  <span class="kicker">Лекция · Архитектура компьютера</span>
+  <h1>Система прерываний и взаимодействие устройств с процессором</h1>
+  <p class="lead">Ваш телефон не спрашивает у сервера каждую минуту, «нет ли нового сообщения» в Telegram: когда сообщение приходит, появляется <b>уведомление</b>. Внутри компьютера есть точно такой же механизм: <b>прерывание</b> (interrupt). Сегодня вы шаг за шагом проследите, что происходит внутри процессора от нажатия клавиши до появления буквы на экране, изучите приоритеты прерываний, программы-обработчики и синхронизацию аудио и видео.</p>
   <div class="meta">
-    <span class="chip">: двухкнига: <b>Доклад No 11</b></span>
+    <span class="chip">:ik-kitob: <b>Лекция 11</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
-    <span class="chip">🛰 <b>Симуляторы аппарата</b></span>
-    <span class="chip">Ожидание получение сообщения</span>
+    <span class="chip">🛰 <b>Симуляторы аппаратуры</b></span>
+    <span class="chip">⚡ Не жди — пусть придёт сигнал</span>
   </div>
   <div class="num">11</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>uzilish tushunchasini, uning vazifalarini va turlarini (apparat, dasturiy, istisno; maskalanadigan va NMI) tushuntira olasiz</li><li>Вы можете последовательно перечислить этапы обработки отключения (запрос, подтверждение, сохранение контекста, векторная таблица, ISR, EOI, IRET)</li><li>Вы можете объяснить разницу между PIC, APIC и MSI/MSI-X отключающими контроллерами</li><li>Вы можете рассчитать нагрузку процессора из частоты отключений и времени обработки</li><li>Вы можете объяснить, как аудио и видео синхронизируются в мультимедийных устройствах с помощью буфера, отключения и знаков времени.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Понятие отключений и их функции в компьютерной системе</li><li>Механизм обработки отключений</li><li>Взаимодействие входно-выходных устройств с процессором</li><li>Обработка и синхронизация данных на мультимедийных устройствах</li></ol></div></div><div class="pyto"><p>В сегодняшнем симуляторе вы будете в процессоре . <b>Что мне нужно помнить, чтобы вернуться?</b> Весь секрет разрыва в правильном хранении и правильном восстановлении.</p></div></section>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>сможете объяснить понятие прерывания, его задачи и виды (аппаратное, программное, исключение; маскируемое и NMI)</li><li>Вы можете последовательно перечислить этапы обработки отключения (запрос, подтверждение, сохранение контекста, векторная таблица, ISR, EOI, IRET)</li><li>Вы можете объяснить разницу между PIC, APIC и MSI/MSI-X отключающими контроллерами</li><li>Вы можете рассчитать нагрузку процессора из частоты отключений и времени обработки</li><li>Вы можете объяснить, как аудио и видео синхронизируются в мультимедийных устройствах с помощью буфера, отключения и знаков времени.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Понятие отключений и их функции в компьютерной системе</li><li>Механизм обработки отключений</li><li>Взаимодействие входно-выходных устройств с процессором</li><li>Обработка и синхронизация данных на мультимедийных устройствах</li></ol></div></div><div class="pyto"><p>В сегодняшнем симуляторе вы будете в процессоре . <b>Что мне нужно помнить, чтобы вернуться?</b> Весь секрет разрыва в правильном хранении и правильном восстановлении.</p></div></section>
 <div class="hook"><b class="q">Вы нажали кнопку A. Откуда процессор это знает?</b><p>Процессор рисовал браузер, расшифровывал музыку и запускал антивирус. Он не смотрел на клавиатуру, но буква появилась на экране через несколько миллисекунд. Для этого контроллер клавиатуры отключил процессор <b>запрос об отключении</b> Процессор остановился на мгновение, прочитал кнопку и вернулся к работе как будто ничего не произошло.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
@@ -692,7 +692,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Зачем нам разрывы?</h3>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>Эффективная работа с устройствами</h4><p>Процессор не ждет установки: получает уведомление , когда информация готова (доклад 10).</p></div>
+    <div class="feature"><div class="ic">1</div><h4>Эффективная работа с устройствами</h4><p>Процессор не ждёт устройство: он получает уведомление, когда данные готовы (лекция 10).</p></div>
     <div class="feature"><div class="ic">2</div><h4>Многофункциональность</h4><p>Сбой таймера (каждые 115 мс) пробуждает планировщик ОТ: приложения работают поочередно.</p></div>
     <div class="feature"><div class="ic">3</div><h4>Ответ на ошибки</h4><p>Разделение на 0, несанкционированный доступ к памяти исключение останавливает программу ОТ, а компьютер продолжает работать.</p></div>
     <div class="feature"><div class="ic">4</div><h4>Призывы системы</h4><p>Программное отключение к ядру ОТ для открытия файла или вывода программы на экран (или <code>syscall</code>), обращаются с заявлением .</p></div>
@@ -706,7 +706,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td><b>Аппарат (внешний), маскируемый</b></td><td>внешние устройства</td><td>клавиатура, сетевая карта, диск, таймер</td><td>асинхронный; ожидает , если IF = 0</td></tr>
     <tr><td><b>Не маскируемая (NMI)</b></td><td>критические аппаратные события</td><td>ошибка памяти, аппаратный ватчдог</td><td>всегда принимается</td></tr>
     <tr><td><b>Исключения (exceptions)</b></td><td>сам процессор</td><td>деление на ноль (#DE, вектор 0), ошибка страницы (#PF, 14), ошибка защиты (#GP, 13)</td><td>synchronous: вызвать конкретную команду</td></tr>
-    <tr><td><b>Программное обеспечение</b></td><td>команда программы</td><td><code>ИНТ 21 ч</code> (MS-DOS), <code>ИНТ 80 ч</code> (бывший Linux), <code>ИНТ 3</code> (точка остановки отладчика)</td><td>синхронный, вызывается автоматически</td></tr>
+    <tr><td><b>Программное обеспечение</b></td><td>команда программы</td><td><code>INT 21h</code> (MS-DOS), <code>INT 80h</code> (бывший Linux), <code>INT 3</code> (точка остановки отладчика)</td><td>синхронный, вызывается автоматически</td></tr>
   </tbody></table></div>
   <p>Исключения , в свою очередь , делятся на три: <b>ошибка</b> (исправить ошибку и вывести команду <i>вновь</i> ошибка страницы), <b>траппа</b> (согласно <i>после</i> точка остановки) и <b>прервать</b> (невосстанавливаемая серьезная ошибка двойная ошибка, double fault).</p>
 
@@ -739,10 +739,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <li><div class="st-title">Окончить текущую команду</div><p>Процессор выполняет команду до конца без перерыва в середине.</p></li>
     <li><div class="st-title">Проверка разрешения</div><p>В регистре флагов <b>IF = 1</b> при IF = 0 запрос ожидает (за исключением NMI).</p></li>
     <li><div class="st-title">Вектор и проверка</div><p>Процессор говорит контроллеру "принято" (INTA), а контроллер отвечает: <b>векторный номер</b> (например, IRQ1 → 09h в реальном режиме).</p></li>
-    <li><div class="st-title">Сохранение контекста</div><p>Процессор будет автоматически подключен к диске <b>FLAGS</b>, <b>CS</b> и ~ ~ ~ статьями <b>IP</b> (адрес возвращения) и делает IF = 0 (временное блокирование внутренних отключений).</p></li>
+    <li><div class="st-title">Сохранение контекста</div><p>Процессор будет автоматически подключен к диске <b>FLAGS</b>, <b>CS</b> и <b>IP</b> (адрес возвращения) и делает IF = 0 (временное блокирование внутренних отключений).</p></li>
     <li><div class="st-title">Поиск местоположения ISR</div><p>Получить адрес из векторной таблицы: ИВТ в реальном режиме[n] <code>n × 4</code> 4 байта в адресе (segment:сдвиг); дескриптор IDT в защищенном режиме.</p></li>
-    <li><div class="st-title">ИСР выполняется</div><p>Драйвер хранит необходимые регистры, работает с устройством (например, <code>ИН АЛ, 60 ч</code> И записывает результат в буфер.</p></li>
-    <li><div class="st-title">EOI</div><p>Отправляет сообщение завершено контроллеру (для 8259 <code>OUT 20ч, 20ч</code>Теперь контроллер может вновь задать отключения того же и более низкого приоритета.</p></li>
+    <li><div class="st-title">ИСР выполняется</div><p>Драйвер хранит необходимые регистры, работает с устройством (например, <code>IN AL, 60h</code> И записывает результат в буфер.</p></li>
+    <li><div class="st-title">EOI</div><p>Отправляет сообщение завершено контроллеру (для 8259 <code>OUT 20h, 20h</code>Теперь контроллер может вновь задать отключения того же и более низкого приоритета.</p></li>
     <li><div class="st-title">Возврат (IRET)</div><p><code>IRET</code> команда восстанавливает IP, CS и FLAGS из стека программа продолжает работу с места после остановки команды.</p></li>
   </ol>
 
@@ -766,12 +766,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #m11-isr .m11-line.on{background:#FB7185;color:#1a0508}
       #m11-isr .m11-log{margin-top:8px;font:.86rem var(--f-mono);background:var(--code-bg);color:#9FC3D6;border-radius:10px;padding:8px 10px;height:130px;overflow:auto;white-space:pre-wrap}
     </style>
-    <h4 style="margin-top:0">:ик-стрелка: Симулятор обработки разрыва</h4>
-    <div class="row"><button class="btn sm primary m11-step" type="button">:ik-oldinga: Шаг</button><button class="btn sm m11-irq" type="button">:ik-клавиатура: IRQ1: кнопка нажата</button><button class="btn sm m11-cli" type="button">CLI / STI</button><button class="btn sm m11-auto" type="button">:ik-ijro: Авто</button><button class="btn sm m11-rst" type="button">:ik-takror: Заново</button></div>
+    <h4 style="margin-top:0">:ik-strelka: Симулятор обработки прерываний</h4>
+    <div class="row"><button class="btn sm primary m11-step" type="button">:ik-oldinga: Шаг</button><button class="btn sm m11-irq" type="button">:ik-klaviatura: IRQ1: клавиша нажата</button><button class="btn sm m11-cli" type="button">CLI / STI</button><button class="btn sm m11-auto" type="button">:ik-ijro: Авто</button><button class="btn sm m11-rst" type="button">:ik-takror: Заново</button></div>
     <div class="m11-g" style="margin-top:10px">
       <div class="m11-box"><h5>МОТИРА (код)</h5><div class="m11-code"></div></div>
       <div class="m11-box"><h5>ПТЭК (СС: СП)</h5><div class="m11-stack"></div><div class="hd" style="font:.75rem var(--f-mono);color:var(--muted)">над новой записью</div></div>
-      <div class="m11-box"><h5>REGISTRLAR</h5><div class="m11-reg">CS: IP = <b class="m11-ip">—</b><br>ИФ = <b class="m11-if">1</b><br>АЛ = <b class="m11-al">00</b><br>Кадр = <b class="m11-fr">0</b><br>Буфер = <b class="m11-buf">[]</b><br>Линия IRQ1: <span class="m11-line">0</span></div></div>
+      <div class="m11-box"><h5>РЕГИСТРЫ</h5><div class="m11-reg">CS: IP = <b class="m11-ip">—</b><br>ИФ = <b class="m11-if">1</b><br>АЛ = <b class="m11-al">00</b><br>Кадр = <b class="m11-fr">0</b><br>Буфер = <b class="m11-buf">[]</b><br>Линия IRQ1: <span class="m11-line">0</span></div></div>
     </div>
     <div class="m11-log">; журнал</div>
   </div>
@@ -848,7 +848,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td><b>APIC</b> (местный APIC + I/O APIC)</td><td>Local APIC на каждом ядре, I/O APIC на чипсете (обычно 24 входа)</td><td>многоядерные системы, перенаправление отключения на любое ядро, межъядерные разрывы (IPI)</td></tr>
     <tr><td><b>МСИ / MSI-X</b> (PCI Express)</td><td>отключение это устройство <b>сообщение на специальный адрес памяти</b>, без отдельной проволоки</td><td>MSI до 32, MSI-X до 2048 вектор; каждая очередь (например, NVMe или сетевая очередь) имеет собственное ядро</td></tr>
   </tbody></table></div>
-  <div class="callout info"><span class="ct">Знаете ли вы?</span><p>В диспетчере устройств в графе IRQ указывается отрицательное число (например, <code>(ПКИ) -4294967286</code>Windows показывает отключения MSI таким образом: устройство отправляет отключение по сообщению, а не по проводу.</p></div>
+  <div class="callout info"><span class="ct">Знаете ли вы?</span><p>В диспетчере устройств в графе IRQ указывается отрицательное число (например, <code>(PCI) -4294967286</code>Windows показывает отключения MSI таким образом: устройство отправляет отключение по сообщению, а не по проводу.</p></div>
 
   <div class="w-py" id="py-1" data-title="Мини-задание: Адрес ИВТ" data-desc="В реальном режиме таблица векторов разрыва начинается с 0-го адреса, и каждая запись состоит из 4 байтов (IP и CS). Введите векторный номер (0255, десятичный). Выберите адрес записи в виде 4-х шестнадцатеричного числа: 0x0024." data-stdin="9">
   <script type="text/plain" class="kod">
@@ -879,7 +879,7 @@ print(f"0x{n * 4:04X}")
   <h3>Количество отключений увеличивается: Шторм отключения</h3>
   <p>В сети 10 Гбит/с может поступать более ~800 000 полноразмерных пакетов в секунду. Если на каждый из них отправляется разрыв, процессор будет обслуживать только эти перебои и не сможет выполнять полезную работу (<b>прервать шторм</b>, livelock). Решения:</p>
   <div class="table-wrap"><div class="cap">Таблица 11.4 . Способы снижения нагрузки разрывов</div>
-  <table><thead><tr><th>Способ</th><th>Идея</th></tr></thead><tbody>
+  <table><thead><tr><th>Метод</th><th>Идея</th></tr></thead><tbody>
     <tr><td><b>Объединить отключения</b> (interrupt coalescing / moderation)</td><td>устройство собирает несколько событий и отправляет одно отключение (например, каждые 50 мкс или каждые 32 пакета)</td></tr>
     <tr><td><b>Гибридный опрос</b> (Linux NAPI)</td><td>при увеличении нагрузки отключаются перебои и драйвер освобождает очередь с помощью опроса; после снижения нагрузки возвращается к прерыванию</td></tr>
     <tr><td><b>Распределение по ядрам</b> (MSI-X + RSS)</td><td>каждая очередная разрыв уходит в отдельное ядро нагрузка распределяется между ядрами</td></tr>
@@ -946,7 +946,7 @@ else:
       #m11-av .m11a-res{font:700 1.05rem var(--f-mono);padding:8px 10px;border-radius:10px;background:var(--surface-2)}
       #m11-av input[type=range]{width:100%;accent-color:#22D3EE}
     </style>
-    <h4 style="margin-top:0">: ik-video: проверка лаб. синхронизации</h4>
+    <h4 style="margin-top:0">:ik-video: Проверка синхронности губ и звука (lip-sync)</h4>
     <p style="margin:.2rem 0">Вверху видеокадры (30 кадров в секунду, каждый 33,3 мс), внизу аудиочастицы. Изменение задержки звука: большинство зрителей начинают замечать большую разницу примерно от 40 до 50 мс <b>перед этим</b> А если она придет, то будет еще сильнее.</p>
     <div class="row"><span>Перемещение звука:</span> <b class="m11a-o" style="font-family:var(--f-mono);color:var(--accent)">0 мс</b></div>
     <input type="range" min="-200" max="300" step="10" value="0" aria-label="перемещение аудио">
@@ -999,9 +999,9 @@ else:
     <li>Мультимедиа: периодические отключения, VBlank, PTS и синхронизация по часам звука.</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">Музыка:</span><b>Spotify (показывает)</b>Аудиокарта отключается каждые ~10 мс, чтобы музыка была непрерывной.</div>
-    <div><span class="e">: двукратный:</span><b>CS2 / Dota 2</b>Выключения мыши на частоте 1000 Гц и VBlank монитора определяют чувство в игре.</div>
-    <div><span class="e">: ик- видео:</span><b>Увеличить</b>Камера, микрофон и сеть - это три независимых часа.</div>
+    <div><span class="e">:ik-musiqa:</span><b>Spotify</b>Звуковая карта каждые ~10 мс посылает прерывание «буфер опустел» — поэтому музыка не прерывается.</div>
+    <div><span class="e">:ik-oyin:</span><b>CS2 / Dota 2</b>Прерывания мыши с частотой 1000 Гц и VBlank монитора определяют «ощущение» от игры.</div>
+    <div><span class="e">:ik-video:</span><b>Zoom</b>Камера, микрофон и сеть — три независимых часовых генератора. Приложение приводит их к единому ритму с помощью PTS.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
   [{"s":"Вы можете запретить NMI с помощью команды CLI.","a":false,"e":"NMI — maskalanmaydigan uzilish; IF bayrog‘iga bog‘liq emas."},
@@ -1087,8 +1087,8 @@ else:
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
-<nav class="pager"><a class="prev" href="10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"><small>← Предыдущий урок</small><b>Доклад No 10: Входно-выходные системы, контроллеры, порты и DMA</b></a><a class="next" href="12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><small>Следующий урок →</small><b>Доклад 12 . Архитектура GPU и параллельные графические вычисления</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · На основе программы Организация компьютера (KAT1506) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">Дом: Главная страница eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"><small>← Предыдущее занятие</small><b>Лекция 10. Системы ввода-вывода, контроллеры, порты и DMA</b></a><a class="next" href="12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><small>Следующее занятие →</small><b>Лекция 12. Архитектура GPU и параллельные графические вычисления</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Организация компьютера» (KAT1506) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

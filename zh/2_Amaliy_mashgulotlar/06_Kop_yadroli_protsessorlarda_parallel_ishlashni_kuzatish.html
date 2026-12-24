@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实习6 . 在多核处理器上观察并行运行</title>
-<meta name="description" content="在第五讲中，我们用Amdahl定律作为公式. 今天我们将测量它. 通过1，2，4，6，8和12的流程做同样的事情，记录时间，在任务管理器中观察核如何燃烧，并从测量结果计算程序平行部分 （p） 的反向.">
+<title>实践课 6. 观察多核处理器上的并行运行 — 计算机组成原理</title>
+<meta name="description" content="在第5讲中，我们把阿姆达尔定律当作公式来认识。今天我们来测量它。用1、2、4、6、8和12个线程执行同一项工作并记录时间，在Task Manager中观察各核心如何亮起，再由测量结果反推程序的可并行部分（p）。">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html">
 <meta name="theme-color" content="#050A14">
@@ -631,11 +631,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "amaliy", "num": 6, "prog": "kte", "title": "在多核处理器上监控并行运行", "lead": "在第五篇中，我们用阿姆达尔定律作为公式. <b>我们测量</b>我们可以用 1，2，4，6，8，12 个流来做同样的事情，记录时间，在任务管理器中观察核心的燃烧情况，并通过测量计算与程序平行部分 （p） 的反向. 你会在浏览器中的\"平行运行观测站\"模拟器上进行练习，然后用7Zip和Python脚本在你的PC上重复实验.", "duration": "2 个学时（80 分钟）", "goals": ["您可以通过任务管理器的逻辑处理器图表来观察并解释并行执行", "你可以在不同的流量数目中测量时间，并绘制加速和效率的图表.", "从测量结果中 ，你可以根据阿姆达尔模型计算平行部分和卡普弗拉特指数", "能解释计算和内存负载的分级差异", "通过对比静态和动态的劳动分配，您可以评估负载不平衡.", "您可以在自己的电脑上进行并行实验，然后创建一个报告."], "plan": ["在多核处理器上监控并行运行"], "file": "06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "amaliy", "num": 6, "prog": "kte", "title": "观察多核处理器上的并行运行", "lead": "在第5讲中，我们把阿姆达尔定律当作公式来认识。今天我们来<b>测量</b>它。用1、2、4、6、8和12个线程执行同一项工作并记录时间，在Task Manager中观察各核心如何亮起，再由测量结果反推程序的可并行部分（p）。你先在浏览器的“并行启动观测台”模拟器中练习，然后用7-Zip和Python脚本在自己的电脑上重复同样的实验。", "duration": "2 个学时（80 分钟）", "goals": ["您可以通过任务管理器的逻辑处理器图表来观察并解释并行执行", "你可以在不同的流量数目中测量时间，并绘制加速和效率的图表.", "从测量结果中 ，你可以根据阿姆达尔模型计算平行部分和卡普弗拉特指数", "能解释计算和内存负载的分级差异", "通过对比静态和动态的劳动分配，您可以评估负载不平衡.", "您可以在自己的电脑上进行并行实验，然后创建一个报告."], "plan": ["观察多核处理器上的并行运行"], "file": "06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>建立一个计算机</span></a>
-  <span class="crumb">/ 实践练习 / 第6次</span>
+  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
+  <span class="crumb">/ 实践课 / 实践课 6</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -651,23 +651,23 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">实习 · 计算机架构</span>
-  <h1>在多核处理器上监控并行运行</h1>
-  <p class="lead">在第五篇中，我们用阿姆达尔定律作为公式. <b>我们测量</b>我们可以用 1，2，4，6，8，12 个流来做同样的事情，记录时间，在任务管理器中观察核心的燃烧情况，并通过测量计算与程序平行部分 （p） 的反向. 你会在浏览器中的"平行运行观测站"模拟器上进行练习，然后用7Zip和Python脚本在你的PC上重复实验.</p>
+  <span class="kicker">实践课 · 计算机体系结构</span>
+  <h1>观察多核处理器上的并行运行</h1>
+  <p class="lead">在第5讲中，我们把阿姆达尔定律当作公式来认识。今天我们来<b>测量</b>它。用1、2、4、6、8和12个线程执行同一项工作并记录时间，在Task Manager中观察各核心如何亮起，再由测量结果反推程序的可并行部分（p）。你先在浏览器的“并行启动观测台”模拟器中练习，然后用7-Zip和Python脚本在自己的电脑上重复同样的实验。</p>
   <div class="meta">
-    <span class="chip">：双册： <b>实践活动</b></span>
-    <span class="chip">⏱ <b>2个学术小时 （80分钟）</b></span>
-    <span class="chip">🛰 <b>设备模拟器</b></span>
-    <span class="chip">增加流量  测量  总结</span>
+    <span class="chip">:ik-kitob: <b>实践课 6</b></span>
+    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">🛰 <b>硬件模拟器</b></span>
+    <span class="chip">⚡ 加线程——测量——下结论</span>
   </div>
   <div class="num">06</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以通过任务管理器的逻辑处理器图表来观察并解释并行执行</li><li>你可以在不同的流量数目中测量时间，并绘制加速和效率的图表.</li><li>从测量结果中 ，你可以根据阿姆达尔模型计算平行部分和卡普弗拉特指数</li><li>能解释计算和内存负载的分级差异</li><li>通过对比静态和动态的劳动分配，您可以评估负载不平衡.</li><li>您可以在自己的电脑上进行并行实验，然后创建一个报告.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>在多核处理器上监控并行运行</li></ol></div></div><div class="pyto"><p>实践规则：每次只 <b>一个</b> 设置变量是流的数量. 所有其他的东西 （文件，设置，电源模式） 都保持不变. 不然你永远不会知道它会影响到什么.</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以通过任务管理器的逻辑处理器图表来观察并解释并行执行</li><li>你可以在不同的流量数目中测量时间，并绘制加速和效率的图表.</li><li>从测量结果中 ，你可以根据阿姆达尔模型计算平行部分和卡普弗拉特指数</li><li>能解释计算和内存负载的分级差异</li><li>通过对比静态和动态的劳动分配，您可以评估负载不平衡.</li><li>您可以在自己的电脑上进行并行实验，然后创建一个报告.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>观察多核处理器上的并行运行</li></ol></div></div><div class="pyto"><p>实践规则：每次只 <b>一个</b> 设置变量是流的数量. 所有其他的东西 （文件，设置，电源模式） 都保持不变. 不然你永远不会知道它会影响到什么.</p></div></section>
 <div class="hook"><b class="q">为什么12个流在一个6核的处理器中只比6个流快一点？</b><p>为什么有些程序在四个流之后根本没有加速呢？答案就在于负载的性质：计算工作与核心相处得很好，而记忆的工作则与存储能力相关.今天我们将测量两者并显示图表中.</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8 个术语"><script type="application/json">
+  <div class="w-flip" data-title="8个术语"><script type="application/json">
   [
    {"t":"Tezlanish (speedup)","d":"S(n) = T(1) / T(n): bir oqimdagi vaqtning n oqimdagi vaqtga nisbati."},
    {"t":"Samaradorlik (efficiency)","d":"E(n) = S(n) / n. 100% — ideal; 50% — har bir oqim vaqtining yarmini kutish yoki ortiqcha ishga sarflaydi."},
@@ -686,12 +686,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="table-wrap"><div class="cap">表6.1. 在并行实验中使用的公式</div>
   <table><thead><tr><th>指标</th><th>公式</th><th>例如 （T1 = 60 秒，T6 = 12 秒）</th></tr></thead><tbody>
     <tr><td>加速时间</td><td><code>S = T(1) / T(n)</code></td><td>5,0</td></tr>
-    <tr><td>效率</td><td><code>E = S / n 在</code></td><td>0,83 (83%)</td></tr>
-    <tr><td>操作 （模型）</td><td><code>S = 1 / （（1 - p） + p/n） 在</code></td><td>—</td></tr>
+    <tr><td>效率</td><td><code>E = S / n</code></td><td>0,83 (83%)</td></tr>
+    <tr><td>操作 （模型）</td><td><code>S = 1 / ((1 − p) + p/n)</code></td><td>—</td></tr>
     <tr><td>平行部分 （一个尺寸）</td><td><code>p = (1 − 1/S) / (1 − 1/n)</code></td><td>0,96</td></tr>
     <tr><td>KarpFlatt （连续的分数）</td><td><code>e = (1/S − 1/n) / (1 − 1/n)</code></td><td>0,04</td></tr>
   </tbody></table></div>
-  <p>注意： KarpFlatt 指数 <code>e = 1 - p</code> 的利是 <b>不同的</b> 计算的结果是： <i>这里</i> 随着n的增长，加速不是一个连续的过程. <b>平行成本</b> 时间同步，记忆和SMT都会受到限制.</p>
+  <p>注意： KarpFlatt 指数 <code>e = 1 − p</code> 的利是 <b>不同的</b> 计算的结果是： <i>这里</i> 随着n的增长，加速不是一个连续的过程. <b>平行成本</b> 时间同步，记忆和SMT都会受到限制.</p>
   <div class="w-tf" data-title="热身"><script type="application/json">
   [{"s":"T(1) = 40 s, T(4) = 10 s bo‘lsa, samaradorlik 100%.","a":true,"e":"S = 4, E = 4/4 = 1."},
    {"s":"在微弱的梯度中，随着流量增加，物质的大小不会变化.","a":false,"e":"这是一种强度的缩放.在弱度上，物质随着流动而变大."},
@@ -701,7 +701,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </section>
 
 <section class="sec" data-toc="监控并行运行" data-sub="实践课 6">
-  <h2>在多核处理器上监控并行运行</h2>
+  <h2>观察多核处理器上的并行运行</h2>
   <div class="grid c3">
     <div class="feature"><div class="ic">1</div><h4>工作目的</h4><p>随着流量数量的增加，观察并模拟执行时间，核负荷和加速的变化.</p></div>
     <div class="feature"><div class="ic">2</div><h4>设备</h4><p>至少有一台四核计算机，一台连接到插座的笔记本电脑和最佳性能模式.</p></div>
@@ -728,7 +728,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #a06-obs th:first-child,#a06-obs td:first-child{text-align:left}
       #a06-obs svg{width:100%;height:auto;margin-top:8px}
     </style>
-    <h4 style="margin-top:0">：双眼： OBSERVATORIYA · 6 个核心 / 12 个流</h4>
+    <h4 style="margin-top:0">:ik-koz: 观测台 · 6核 / 12线程</h4>
     <div class="ctl">
       <span>上传时间：</span><select class="a06-w" aria-label="负载">
         <option value="0">3D染 （计算，p = 0.97）</option>
@@ -799,28 +799,35 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <li><div class="st-title">准备</div><p>关闭所有应用程序，将笔记本电脑连接到插座上，使用功率模式 Best performance. Task Manager → Performance → CPU → 图表 <b>逻辑处理器</b> 转换到一个新的</p></li>
     <li><div class="st-title">7Zip 基准值</div><p>文件管理器 → <b>工具 → 基准</b>在窗口中的 CPU 线程数列表中，选择 1，等待结果稳定 （10-15秒），然后输入"总评分 （MIPS） ".</p></li>
     <li><div class="st-title">增加流量</div><p>2，4，... 对于相同数量的逻辑处理器，重复. 在任务管理器的图表上每次记录多少逻辑处理器被点燃.</p></li>
-    <li><div class="st-title">表格和分析</div><p>MIPS 评级是速度 （大好），因此 <code>S（n） = R（n） / R（1） 在</code>请在下面的 13 任务代码中输入您的数字.</p></li>
+    <li><div class="st-title">表格和分析</div><p>MIPS 评级是速度 （大好），因此 <code>S(n) = R(n) / R(1)</code>请在下面的 13 任务代码中输入您的数字.</p></li>
   </ol>
 
   <h3>在您的计算机上：实验二 （Python，真实的并行进程）</h3>
-  <p>在浏览器中，Python不能运行并行进程，但在您的计算机上它可以. <code>parallel_test.py</code> 在命令行中保存 <code>python 进行平行_测试</code> 您可以同时使用任务管理器.</p>
-  <pre class="code"><span class="code-cap">在您的计算机上运行 parallel_test.py</span><span class="tk">导入的</span> 时间， os
-<span class="tk">导入的</span> 多处理 <span class="tk">这样</span> mp 的文件
+  <p>在浏览器中，Python不能运行并行进程，但在您的计算机上它可以. <code>parallel_test.py</code> 在命令行中保存 <code>python parallel_test.py</code> 您可以同时使用任务管理器.</p>
+  <pre class="code"><span class="code-cap">parallel_test.py — 请在自己的电脑上运行</span><span class="tk">import</span> time, os
+<span class="tk">import</span> multiprocessing <span class="tk">as</span> mp
 
-<span class="tk">时间：</span> <span class="tb">工作时间</span>（n） 在                      <span class="tc"># 需要计算的任务</span>
-    s = 时间 <span class="tn">0</span>
-    <span class="tk">对于</span> 在 <span class="tk">在</span> <span class="tb">时间范围</span>(n): s += i * i % <span class="tn">7</span>
-    <span class="tk">return</span> 在
+<span class="tk">def</span> <span class="tb">ish</span>(n):                      <span class="tc"># hisoblashga bog'liq vazifa</span>
+    s = <span class="tn">0</span>
+    <span class="tk">for</span> i <span class="tk">in</span> <span class="tb">range</span>(n):
+        s += i * i % <span class="tn">7</span>
+    <span class="tk">return</span> s
 
-<span class="tk">如果</span> 自己的名字： <span class="ts">"__main__"</span>： 职位，总量 = <span class="tn">24</span>, <span class="tn">3_000_000</span>
-    <span class="tb">打印</span>(<span class="ts">"逻辑处理器："</span>, os.cpu_count()) t1 = <span class="tk">没有了</span>
-    <span class="tk">对于</span> 时间 <span class="tk">在</span> (<span class="tn">1</span>, <span class="tn">2</span>, <span class="tn">4</span>, <span class="tn">6</span>, <span class="tn">8</span>， os.cpu_count（））： t = time.perf_counter （（） 在一个时间段内
-        <span class="tk">在</span> mp.Pool (p) <span class="tk">这样</span> pool：pool.map（工作，[资产] * 职位） dt = time.perf_counter （（） - t1 = t1 <span class="tk">没有</span> dt 的值
-        <span class="tb">打印</span>(<span class="ts">f"{p：2d} 过程： {dt：6.2f} s S = {t1 / dt：4.2f} E = {t1 / tt / p：4.0%} "</span>)</pre>
-  <div class="callout tip"><span class="ct">为什么不是流动，而是过程？</span><p>在CPython中，由于GIL的存在，Python代码不能并行运行. <code>多处理</code> 每个工作者都需要一个独立的进程，它们在不同的核心上实际上是并行运行的. 启动这个过程也需要时间 - - 这是一个很小的"并行成本"，可以从卡普·弗拉特指数中看到.</p></div>
+<span class="tk">if</span> __name__ == <span class="ts">"__main__"</span>:
+    VAZIFA, HAJM = <span class="tn">24</span>, <span class="tn">3_000_000</span>
+    <span class="tb">print</span>(<span class="ts">"Mantiqiy protsessorlar:"</span>, os.cpu_count())
+    t1 = <span class="tk">None</span>
+    <span class="tk">for</span> p <span class="tk">in</span> (<span class="tn">1</span>, <span class="tn">2</span>, <span class="tn">4</span>, <span class="tn">6</span>, <span class="tn">8</span>, os.cpu_count()):
+        t = time.perf_counter()
+        <span class="tk">with</span> mp.Pool(p) <span class="tk">as</span> pool:
+            pool.map(ish, [HAJM] * VAZIFA)
+        dt = time.perf_counter() - t
+        t1 = t1 <span class="tk">or</span> dt
+        <span class="tb">print</span>(<span class="ts">f"{p:2d} jarayon: {dt:6.2f} s  S = {t1 / dt:4.2f}  E = {t1 / dt / p:4.0%}"</span>)</pre>
+  <div class="callout tip"><span class="ct">为什么不是流动，而是过程？</span><p>在CPython中，由于GIL的存在，Python代码不能并行运行. <code>multiprocessing</code> 每个工作者都需要一个独立的进程，它们在不同的核心上实际上是并行运行的. 启动这个过程也需要时间 - - 这是一个很小的"并行成本"，可以从卡普·弗拉特指数中看到.</p></div>
 
   <div class="w-trials" data-title="请预测"><script type="application/json">
-  [{"t":"Pool(1) va oddiy sikl","task":"<p>在脚本中使用单进程池和简单 <code>对于</code> 现在我们可以比较</p>","predict":{"q":"哪个更快？","o":["简单循环稍快一些","Pool(1) 2 marta tez","一样精确","Pool(1) ishlamaydi"],"a":0},"result":"简单循环稍快一些","why":"波尔花费了更多的时间来启动这个过程，传输数据并收集结果.","more":"因此，平行处理非常微小的任务通常是没有效果的."},
+  [{"t":"Pool(1) va oddiy sikl","task":"<p>在脚本中使用单进程池和简单 <code>for</code> 现在我们可以比较</p>","predict":{"q":"哪个更快？","o":["简单循环稍快一些","Pool(1) 2 marta tez","一样精确","Pool(1) ishlamaydi"],"a":0},"result":"简单循环稍快一些","why":"波尔花费了更多的时间来启动这个过程，传输数据并收集结果.","more":"因此，平行处理非常微小的任务通常是没有效果的."},
    {"t":"如果任务数不分为核心","task":"<p>VAZIFA = 24 va 6 jarayon, keyin VAZIFA = 7 va 6 jarayon.</p>","predict":{"q":"那么第二种情况的效率是什么？","o":["非常低：最后一个dum任务只能在单个进程中完成","Bir xil","Yuqoriroq","100%"],"a":0},"result":"7个任务，其中6个过程 2 波，另一个有5个空白","why":"负载不平衡：如果工作分配不均，有人会等待.","more":"在第6课中，你将计算出动态分布是如何缓解的."}]
   </script></div>
 </section>
@@ -982,8 +989,8 @@ print("Tekshiruv:", "to‘g‘ri" if jami == sum(x * x for x in sonlar) else "xa
     <tr><td>将MIPS/球 （频率） 和时间放在相同的公式中</td><td>加速可以反转</td><td>时间的 S = T1/Tn，速度的 S = Rn/R1</td></tr>
     <tr><td>在不测量T（1） 时开始</td><td>无法计算加速</td><td>始终从n = 1开始</td></tr>
     <tr><td>同时调整流数和文件大小</td><td>不知道是什么影响</td><td>仅更改一个设置</td></tr>
-    <tr><td>在Python中 <code>在线链接</code> 测量计算速度</td><td>没有GIL加速度</td><td><code>多处理</code> 或 C 库</td></tr>
-    <tr><td>在Windows中 <code>if __name__ == "__main__"： 设置一个字符</code> 没有写</td><td>multiprocessing 返回错误或启动无限进程</td><td>仅在此块内创建池</td></tr>
+    <tr><td>在Python中 <code>threading</code> 测量计算速度</td><td>没有GIL加速度</td><td><code>multiprocessing</code> 或 C 库</td></tr>
+    <tr><td>在Windows中 <code>if __name__ == "__main__":</code> 没有写</td><td>multiprocessing 返回错误或启动无限进程</td><td>仅在此块内创建池</td></tr>
     <tr><td>结果在12个流中比6更差 电脑故障</td><td>错误结论</td><td>分析 SMT 的竞争，内存充或压缩</td></tr>
   </tbody></table></div>
 </section>
@@ -992,7 +999,7 @@ print("Tekshiruv:", "to‘g‘ri" if jami == sum(x * x for x in sonlar) else "xa
   <h2>Boss level</h2>
   <div class="boss">
     <h3>管理层： 将操作模型调整为尺寸</h3>
-    <p>在一个尺寸中找到p是有误差的.在多个尺寸中找出最合适的p：尝试从0.000到1.000进行0.001步，然后选择测量和模型加速度的分数平方之和最小 （等于小 p）.输入：第一个行k，接下来是k行n S. 输出： <code>p = 0.930 在</code>, <code>错误 = 0.0177</code> （四个房间） <code>预测S（32） = 10.09</code> （2 房） <span class="xp">+ 60 XP 的时间</span></p>
+    <p>在一个尺寸中找到p是有误差的.在多个尺寸中找出最合适的p：尝试从0.000到1.000进行0.001步，然后选择测量和模型加速度的分数平方之和最小 （等于小 p）.输入：第一个行k，接下来是k行n S. 输出： <code>p = 0.930</code>, <code>Xato = 0.0177</code> （四个房间） <code>Bashorat S(32) = 10.09</code> （2 房） <span class="xp">+ 60 XP 的时间</span></p>
     <div class="w-py" id="py-8" data-title="操作设置" data-stdin="4\n2 1.9\n4 3.4\n6 4.5\n8 5.3" data-rows="14">
     <script type="text/plain" class="kod">
 k = int(input())
@@ -1028,7 +1035,7 @@ print(f"Bashorat S(32) = {model(eng_p, 32):.2f}")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5个问题"><script type="application/json">
   [{"q":"T(1) = 80 s, T(8) = 16 s. Samaradorlik:","o":["62,5%","50%","80%","20%"],"a":0,"e":"S = 5; E = 5/8 = 0,625."},
    {"q":"7-Zip reytingi: R(1) = 5000 MIPS, R(6) = 27000 MIPS. Tezlanish:","o":["5,4","0,19","6","27"],"a":0,"e":"Reyting — tezlik: S = 27000 / 5000 = 5,4."},
    {"q":"n = 4, S = 3,2. Parallel qism p = ?","o":["≈ 0,917","0,8","0,75","0,96"],"a":0,"e":"(1 − 1/3,2) / (1 − 1/4) = 0,6875 / 0,75 ≈ 0,917."},
@@ -1095,8 +1102,8 @@ print(f"Bashorat S(32) = {model(eng_p, 32):.2f}")
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
-<nav class="pager"><a class="prev" href="05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><small>← 上一个课</small><b>实习5 . 分析处理器核心和流的运行</b></a><a class="next" href="07_Operativ_xotira_unumdorligini_olchash.html"><small>下一个课 →</small><b>练习7：测量工作记忆的效率</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 基于"计算机组织"科学计划 （KAT1506） · 安迪жан州立大学 <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">： 首页 · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><small>← 上一课</small><b>实践课 5. 分析处理器核心与线程的运行</b></a><a class="next" href="07_Operativ_xotira_unumdorligini_olchash.html"><small>下一课 →</small><b>实践课 7. 测量内存性能</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《计算机组成原理》课程大纲（KAT1506） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

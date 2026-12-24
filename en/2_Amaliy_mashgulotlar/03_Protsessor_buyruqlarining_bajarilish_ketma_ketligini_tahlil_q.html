@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exercise 3 - Analyzing the sequence of execution of processor commands Setting up a computer</title>
-<meta name="description" content="In a single line of code for cycle, sum += a[i] is converted into dozens of commands for the processor to execute in a specific sequence. Today you'll be the processor &quot;watcher&quot;: running an assembler program step-by-step, learning about each command's steps from fetching, decoding, executing, memory and writing">
+<title>Practical class 3. Analyzing the execution sequence of processor instructions — Computer Organization</title>
+<meta name="description" content="A single line of code — sum += a[i] inside a for loop — turns into dozens of instructions for the processor, and they are executed in a strict order.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html">
 <meta name="theme-color" content="#050A14">
@@ -631,11 +631,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "amaliy", "num": 3, "prog": "kte", "title": "Analyzing the sequence of execution of processor commands", "lead": "Bitta satr kod — <code>for</code> sikli ichida <code>sum += a[i]</code> — protsessor uchun o‘nlab buyruqqa aylanadi va ular aniq bir ketma-ketlikda bajariladi. Bugun siz protsessor «kuzatuvchisi» bo‘lasiz: assembler dasturini qadamma-qadam bajarasiz, har bir buyruqning olish, dekodlash, bajarish, xotira va yozish bosqichlarini ko‘rasiz, bajarilgan buyruqlar sonini, taktlarni va CPI ni hisoblaysiz, buyruqlar orasidagi bog‘liqliklarni topasiz. Oxirida esa Python’da o‘zingizning protsessor emulyatoringizni yozasiz.", "duration": "2 academic hours (80 minutes)", "goals": ["You can specify the execution steps (IF, ID, EX, MEM, WB) for each type of command", "You can trace the execution of an assembler program to determine the number of static and dynamic commands", "You can calculate the average CPI for clock and command classes", "You can determine the data relationship (RAW) between sequential commands", "you can decode the binary format of a machine command and make it look like an assembler", "you can emulate a simple CPU command cycle in Python"], "plan": ["Analyzing the sequence of execution of processor commands"], "file": "03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "amaliy", "num": 3, "prog": "kte", "title": "Analyzing the execution sequence of processor instructions", "lead": "A single line of code — <code>sum += a[i]</code> inside a <code>for</code> loop — turns into dozens of instructions for the processor, and they are executed in a strict order. Today you’ll be the processor’s “observer”: you’ll execute an assembly program step by step, see the fetch, decode, execute, memory and write-back stages of every instruction, count executed instructions, clock cycles and CPI, and find dependencies between instructions. At the end you’ll write your own processor emulator in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["You can specify the execution steps (IF, ID, EX, MEM, WB) for each type of command", "You can trace the execution of an assembler program to determine the number of static and dynamic commands", "You can calculate the average CPI for clock and command classes", "You can determine the data relationship (RAW) between sequential commands", "you can decode the binary format of a machine command and make it look like an assembler", "you can emulate a simple CPU command cycle in Python"], "plan": ["Analyzing the execution sequence of processor instructions"], "file": "03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Setting up the computer</span></a>
-  <span class="crumb">/ Practical training / Practical training 3</span>
+  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
+  <span class="crumb">/ Practical class / Practical class 3</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -651,18 +651,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Practical training · Computer architecture</span>
-  <h1>Analyzing the sequence of execution of processor commands</h1>
-  <p class="lead">Bitta satr kod — <code>for</code> sikli ichida <code>sum += a[i]</code> — protsessor uchun o‘nlab buyruqqa aylanadi va ular aniq bir ketma-ketlikda bajariladi. Bugun siz protsessor «kuzatuvchisi» bo‘lasiz: assembler dasturini qadamma-qadam bajarasiz, har bir buyruqning olish, dekodlash, bajarish, xotira va yozish bosqichlarini ko‘rasiz, bajarilgan buyruqlar sonini, taktlarni va CPI ni hisoblaysiz, buyruqlar orasidagi bog‘liqliklarni topasiz. Oxirida esa Python’da o‘zingizning protsessor emulyatoringizni yozasiz.</p>
+  <span class="kicker">Practical class · Computer architecture</span>
+  <h1>Analyzing the execution sequence of processor instructions</h1>
+  <p class="lead">A single line of code — <code>sum += a[i]</code> inside a <code>for</code> loop — turns into dozens of instructions for the processor, and they are executed in a strict order. Today you’ll be the processor’s “observer”: you’ll execute an assembly program step by step, see the fetch, decode, execute, memory and write-back stages of every instruction, count executed instructions, clock cycles and CPI, and find dependencies between instructions. At the end you’ll write your own processor emulator in Python.</p>
   <div class="meta">
-    <span class="chip">- two books: <b>Practical training 3</b></span>
+    <span class="chip">:ik-kitob: <b>Practical class 3</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">🛰 <b>Simulators of devices</b></span>
-    <span class="chip">Monitoring the processor</span>
+    <span class="chip">🛰 <b>Hardware simulators</b></span>
+    <span class="chip">⚡ Watching the processor</span>
   </div>
   <div class="num">03</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can specify the execution steps (IF, ID, EX, MEM, WB) for each type of command</li><li>You can trace the execution of an assembler program to determine the number of static and dynamic commands</li><li>You can calculate the average CPI for clock and command classes</li><li>You can determine the data relationship (RAW) between sequential commands</li><li>you can decode the binary format of a machine command and make it look like an assembler</li><li>you can emulate a simple CPU command cycle in Python</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analyzing the sequence of execution of processor commands</li></ol></div></div><div class="pyto"><p>Before clicking the Step button in the simulator <b>say the next line aloud</b>: lw reads from memory, the MEM stage is running, r4 changes. This practice saves a lot of time later on in conveyor (4th lecture) and error detection.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can specify the execution steps (IF, ID, EX, MEM, WB) for each type of command</li><li>You can trace the execution of an assembler program to determine the number of static and dynamic commands</li><li>You can calculate the average CPI for clock and command classes</li><li>You can determine the data relationship (RAW) between sequential commands</li><li>you can decode the binary format of a machine command and make it look like an assembler</li><li>you can emulate a simple CPU command cycle in Python</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analyzing the execution sequence of processor instructions</li></ol></div></div><div class="pyto"><p>Before clicking the Step button in the simulator <b>say the next line aloud</b>: lw reads from memory, the MEM stage is running, r4 changes. This practice saves a lot of time later on in conveyor (4th lecture) and error detection.</p></div></section>
 <div class="hook"><b class="q">How many commands does the processor take to add 5 numbers?</b><p>You're going to say, "Five plus five", because in reality there are 25 commands and 48 bars (which you can check on the simulator today), so each number has to be read from memory, indexed, looped, and a video editing program runs millions of such loops per frame. A programmer who knows which commands take the most time can speed up his program many times over.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -675,23 +675,25 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Number of dynamic commands (IC)","d":"The number of commands that are actually executed when the program is running."},
    {"t":"Buyruq sinfi","d":"Commands are grouped by the nature of their execution: ALU, multiply, LOAD, STORE, branch."},
    {"t":"O‘rtacha CPI","d":"Jami taktlar / dinamik buyruqlar soni. Sinflar bo‘yicha: CPI = Σ (ulush × sinf CPI)."},
-   {"t":"RAW bog‘liqlik","d":"The Read After Write command reads the register that was written by the previous command: <code>lw r4 , ...</code> → <code>add r3, r3, r4</code>. Causes a delay in the conveyor."},
+   {"t":"RAW bog‘liqlik","d":"The Read After Write command reads the register that was written by the previous command: <code>lw r4, …</code> → <code>add r3, r3, r4</code>. Causes a delay in the conveyor."},
    {"t":"Disassembler","d":"A program that converts machine code to assembly language (x64dbg, objdump, the Disassembly window in Visual Studio)."}
   ]
   </script></div>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <p>In lesson 3 we saw the steps of a command cycle. In RISC processors, they are typically divided into five stages and each type of command uses different steps:</p>
   <div class="table-wrap"><div class="cap">Table 3.1 Types and stages of commands</div>
   <table><thead><tr><th>Command</th><th>IF (acquisition)</th><th>ID (decoding, read the registers)</th><th>EX (performance)</th><th>MEM (memory) is</th><th>WB (writing)</th></tr></thead><tbody>
     <tr><td><code>add r3, r1, r2</code></td><td>✓</td><td>read r1, r2</td><td>r1 + r2</td><td>—</td><td>r3 ← result</td></tr>
-    <tr><td><code>lw r4 , 8(r1)</code></td><td>✓</td><td>r1 is read</td><td>address = 8 + r1</td><td>M[address] is read</td><td>r4 ← value</td></tr>
-    <tr><td><code>where r4 , 8(r1)</code></td><td>✓</td><td>r4, r1 is read</td><td>address = 8 + r1</td><td>M[address] is ← r4</td><td>—</td></tr>
+    <tr><td><code>lw r4, 8(r1)</code></td><td>✓</td><td>r1 is read</td><td>address = 8 + r1</td><td>M[address] is read</td><td>r4 ← value</td></tr>
+    <tr><td><code>sw r4, 8(r1)</code></td><td>✓</td><td>r4, r1 is read</td><td>address = 8 + r1</td><td>M[address] is ← r4</td><td>—</td></tr>
     <tr><td><code>bne r1, r2, loop</code></td><td>✓</td><td>read r1, r2</td><td>for comparison, new PC</td><td>—</td><td>—</td></tr>
   </tbody></table></div>
-  <pre class="code"><span class="code-cap">basic formulas</span>Courses = Σ (number of commands in a class × CPI of the class) CPI = Courses / IC IPC = 1 / CPI Time = Courses / f</pre>
+  <pre class="code"><span class="code-cap">main formulas</span>Taktlar = Σ (sinfdagi buyruqlar soni × sinf CPI)
+CPI     = Taktlar / IC                IPC = 1 / CPI
+Vaqt    = Taktlar / f</pre>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"<code>sw</code> writes the command to the registry in the WB stage.","a":false,"e":"sw writes to memory (MEM phase), nothing is written to the register."},
    {"s":"In a cyclic program, the number of dynamic commands is greater than the number of static ones.","a":true,"e":"The body of the cycle is repeated at each iteration."},
@@ -701,7 +703,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </section>
 
 <section class="sec" data-toc="Sequence of commands" data-sub="Practical 3">
-  <h2>Analyzing the sequence of execution of processor commands</h2>
+  <h2>Analyzing the execution sequence of processor instructions</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p style="margin:0">Tracking the execution sequence of assembler programs at a step-by-step level, tracing execution, statistics on commands, calculating clock and CPI, identifying dependencies.</p></div>
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">Browser: the KTE-R simulator and Python tasks on this page; <b>The Compiler Explorer is</b> (godbolt.org) To see how C code is assembled; optional: Visual Studio (Debug → Windows → Disassembly) or x64dbg</p></div>
@@ -709,16 +711,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Model assignment: C code to assembler</h3>
   <ol class="steps">
-    <li><div class="st-title">Open the compiler explorer</div><p>godbolt.org saytida til — C, kompilyator — «x86-64 gcc» ni tanlang. Chap oynaga yozing:<br><code>int sum(int *a, int n){ int s = 0; for (int i = 0; i &lt; n; i++) s += a[i]; return s; }</code></p></li>
-    <li><div class="st-title">Without and with optimization</div><p>Prior to compiler settings <code>-O0 is</code>, then <code>-O2 is</code> How has the number of commands changed? <code>-O0 is</code> variables are read from the stack each time (most <code>mov is</code>), <code>-O2 is</code> It's all in the registries.</p></li>
+    <li><div class="st-title">Open the compiler explorer</div><p>On godbolt.org choose C as the language and “x86-64 gcc” as the compiler. Type in the left pane:<br><code>int sum(int *a, int n){ int s = 0; for (int i = 0; i &lt; n; i++) s += a[i]; return s; }</code></p></li>
+    <li><div class="st-title">Without and with optimization</div><p>Prior to compiler settings <code>-O0</code>, then <code>-O2</code> How has the number of commands changed? <code>-O0</code> variables are read from the stack each time (most <code>mov</code>), <code>-O2</code> It's all in the registries.</p></li>
     <li><div class="st-title">Customize the rows</div><p>If you move the mouse over row C, all of its corresponding assembler commands will be highlighted in the same color. Find the loop body (read, add, increase index, compare, skip).</p></li>
     <li><div class="st-title">Repeat in the KTE-R simulator</div><p>In the simulator below, select a Massive Summation program that is a simplified RISC version of the same cycle.</p></li>
     <li><div class="st-title">Trace and statistics</div><p>From the trace table, write down the number of dynamic commands, their class distribution, clock rates and CPI.</p></li>
-    <li><div class="st-title">Experiment</div><p>Add 5 more numbers to the array (<code>.data</code> column and <code>li r2 , 10</code>Explain the linear relationship.</p></li>
+    <li><div class="st-title">Experiment</div><p>Add 5 more numbers to the array (<code>.data</code> column and <code>li r2, 10</code>Explain the linear relationship.</p></li>
   </ol>
 
   <h3>Simulator: KTE-R RISC processor is used</h3>
-  <p>There are 8 registers (<code>r0 is</code> always 0), a 16-word data memory. <code>li, mov, add, sub, mul, addi, lw, sw, beq, bne, blt, j, out, halt</code>. Taktes: ALU 1 , <code>and property</code> — 3, <code>and lw</code> — 4, <code>sw</code> 3, if the transition is made 3 (if not made 1), <code>and j</code> — 2, <code>out / halt</code> 1. You can change the code Close button will reload it.</p>
+  <p>There are 8 registers (<code>r0</code> always 0), a 16-word data memory. <code>li, mov, add, sub, mul, addi, lw, sw, beq, bne, blt, j, out, halt</code>. Taktes: ALU 1 , <code>mul</code> — 3, <code>lw</code> — 4, <code>sw</code> 3, if the transition is made 3 (if not made 1), <code>j</code> — 2, <code>out/halt</code> 1. You can change the code Close button will reload it.</p>
 
   <div class="card" id="a03-rv">
     <style>
@@ -745,10 +747,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #a03-rv .r-tr th{position:sticky;top:0;background:var(--bg-2)}
       #a03-rv .raw{color:#FB923C;font-weight:700}
     </style>
-    <h4 style="margin-top:0">: two-computer: KTE-R: sequence of execution analyzer</h4>
+    <h4 style="margin-top:0">:ik-kompyuter: KTE-R: execution sequence analyzer</h4>
     <div class="r-top">
       <select class="r-pr" aria-label="Program"></select>
-      <button class="btn sm r-as" type="button">: sub-configuration: Gathered</button>
+      <button class="btn sm r-as" type="button">:ik-sozlama: Assemble</button>
       <button class="btn sm r-st1" type="button">:ik-qadam: Step</button>
       <button class="btn sm primary r-run" type="button">:ik-ijro: To the end</button>
     </div>
@@ -857,9 +859,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Test cases: predict first, then check in the simulator</h3>
   <div class="w-trials" data-title="Sequence of execution"><script type="application/json">
-  [{"t":"Massive sum of: IC","task":"<p>Program 1: three <code>and the</code>, cycle body 4 commands, 5 iterations, then <code>out of</code> and <code>and halt</code>.</p>","predict":{"q":"What is the number of dynamic commands (IC)?","o":["25","9","20","30"],"a":0},"result":"IC = 25","why":"3 + 5 × 4 + 2 = 25. Statik buyruqlar esa atigi 9 ta.","more":"Click Till end to check the statistics."},
+  [{"t":"Massive sum of: IC","task":"<p>Program 1: three <code>li</code>, cycle body 4 commands, 5 iterations, then <code>out</code> and <code>halt</code>.</p>","predict":{"q":"What is the number of dynamic commands (IC)?","o":["25","9","20","30"],"a":0},"result":"IC = 25","why":"3 + 5 × 4 + 2 = 25. Statik buyruqlar esa atigi 9 ta.","more":"Click Till end to check the statistics."},
    {"t":"Massive sum: the tacks","task":"<p>Takt: li 1, lw 4, add and addi 1, bne if done 3, not done 1, out and halt 1.</p>","predict":{"q":"Total bars and CPI?","o":["48 takt, CPI = 1,92","25 takt, CPI = 1","60 takt, CPI = 2,4","43 takt, CPI = 1,72"],"a":0},"result":"48 takt, CPI = 1,92","why":"3 + 5 × (4 + 1 + 1) + 4 × 3 + 1 + 2 = 48. Eng katta ulush — lw (20 takt): xotiraga murojaat eng qimmat amal.","more":"So the kesh (6×7 speeches) are important for productivity."},
-   {"t":"RAW bog‘liqliklar","task":"<p>Cycle body of the program 1: <code>lw r4</code> → <code>add r3, r3, r4</code> → <code>addition r1, r1, 1</code> → <code>bne r1 , r2</code>.</p>","predict":{"q":"How many adjacent RAW pairs are there in one iteration?","o":["2","1","3","0"],"a":0},"result":"2 of them (lw→add r4, addi→bne r1)","why":"In 5 iterations, there are 10 of them. On a conveyor belt, each one can cause stalling Report 4.","more":"Compilers rearrange the commands to move related pairs further apart."},
+   {"t":"RAW bog‘liqliklar","task":"<p>Cycle body of the program 1: <code>lw r4</code> → <code>add r3, r3, r4</code> → <code>addi r1, r1, 1</code> → <code>bne r1, r2</code>.</p>","predict":{"q":"How many adjacent RAW pairs are there in one iteration?","o":["2","1","3","0"],"a":0},"result":"2 of them (lw→add r4, addi→bne r1)","why":"10 in total over 5 iterations. In a simple pipeline each of them can cause a stall — Lecture 4.","more":"Compilers rearrange the commands to move related pairs further apart."},
    {"t":"Faktorial","task":"<p>3-dastur: r1 = 5 dan 1 gacha kamayadi, har safar <code>mul</code>.</p>","predict":{"q":"Chiqish qiymati?","o":["120","24","720","5"],"a":0},"result":"120","why":"5 × 4 × 3 × 2 × 1 = 120. mul 5 marta bajariladi (har biri 3 takt)."}]
   </script></div>
 
@@ -873,8 +875,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </ul>
 </section>
 
-<section class="sec" data-toc="Independent assignments" data-sub="Practice">
-  <h2>Independent assignments</h2>
+<section class="sec" data-toc="Independent tasks" data-sub="Practice">
+  <h2>Independent tasks</h2>
   <p class="lead-p">Eight tasks: from sorting and reading to writing your own analyzers in Python. <code>input()</code> without the invitation text.</p>
 
   <div class="w-order" data-title="Sequence of execution for lw command 1" data-desc="Arrange the operations for lw r4, 8(r1)."><script type="application/json">
@@ -1010,7 +1012,7 @@ else:
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: KTE-8 processor emulator is not supported</h3>
-    <p>Write the KTE-8 training processor in Python from lesson 3. Enter 16 bytes (sixteenths, with space) of memory in one line initial state. Command: top 4 bits opcode, bottom 4 bits address. 0 HALT, 1 LOAD (ACC ← M[a]), 2 ADD, 3 SUB (8 bit, result <code>&amp; 255</code>, Z = 0 if the result is 1), 4 STORE, 5 JMP, 6 JZ, 7 OUT. PC starts from 0, after extraction PC = (PC + 1) &amp; 15. subtract each OUT value in a separate row, at the end <code>Commands: N</code> (HALT is also calculated). <span class="xp">+ 60 XP</span></p>
+    <p>Write the KTE-8 training processor in Python from lesson 3. Enter 16 bytes (sixteenths, with space) of memory in one line initial state. Command: top 4 bits opcode, bottom 4 bits address. 0 HALT, 1 LOAD (ACC ← M[a]), 2 ADD, 3 SUB (8 bit, result <code>&amp; 255</code>, Z = 0 if the result is 1), 4 STORE, 5 JMP, 6 JZ, 7 OUT. PC starts from 0, after extraction PC = (PC + 1) &amp; 15. subtract each OUT value in a separate row, at the end <code>Buyruqlar: N</code> (HALT is also calculated). <span class="xp">+ 60 XP</span></p>
     <div class="w-py" id="py-6" data-title="KTE-8 emulator is" data-stdin="1D 2E 4F 70 00 00 00 00 00 00 00 00 00 19 11 00" data-rows="20">
     <script type="text/plain" class="kod">
 mem = [int(x, 16) for x in input().split()]
@@ -1121,8 +1123,8 @@ print(f"Buyruqlar: {n}")
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="02_CPU_mikroarxitekturasi_va_texnik_parametrlarini_tahlil_qilish.html"><small>← Previous lesson</small><b>Exercise 2: Analyze the microarchitecture and technical parameters of a CPU (using examples from CPU-Z, HWiNFO)</b></a><a class="next" href="04_CPU_unumdorligini_benchmark_orqali_baholash.html"><small>Next class →</small><b>Exercise 4: Benchmark the performance of your CPU (using AIDA64 and Task Manager)</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the computer science program (KAT1506) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">: home: Home page · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="02_CPU_mikroarxitekturasi_va_texnik_parametrlarini_tahlil_qilish.html"><small>← Previous lesson</small><b>Practical class 2. Analyzing CPU microarchitecture and technical parameters (using CPU-Z and HWiNFO as examples)</b></a><a class="next" href="04_CPU_unumdorligini_benchmark_orqali_baholash.html"><small>Next lesson →</small><b>Practical class 4. Evaluating CPU performance with benchmarks (using AIDA64 and Task Manager as examples)</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Computer Organization” course syllabus (KAT1506) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

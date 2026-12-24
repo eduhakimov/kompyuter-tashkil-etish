@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exercise 16 Comparing the computational performance of a CPU and GPU Setting up a computer</title>
-<meta name="description" content="The same Blender scene is rendered in 9 minutes on the processor and 48 seconds on the graphics card, but 7-Zip does not accelerate the GPU at all, and even slows down a small array. Today we're going to test this phrase GPU faster with numbers: calculate theoretical FLOPS, measure it on the benchmark stand">
+<title>Practical class 16. Comparing CPU and GPU computing performance — Computer Organization</title>
+<meta name="description" content="The same Blender scene renders in 9 minutes on the processor and in 48 seconds on the graphics card. Yet a GPU doesn’t speed up a 7-Zip archive at all, and even slows down a small array.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html">
 <meta name="theme-color" content="#050A14">
@@ -631,11 +631,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "amaliy", "num": 16, "prog": "kte", "title": "Comparing the computational performance of CPU and GPU", "lead": "The same Blender scene is rendered in 9 minutes on the processor and 48 seconds on the graphics card, but 7-Zip doesn't speed up the GPU at all, or even slows down a small array. We calculate theoretical FLOPS, we measure it on a benchmark, and then analyze it using acceleration, Amdal's law, and roofline modeling.", "duration": "2 academic hours (80 minutes)", "goals": ["You can calculate the theoretical computational performance of a CPU and GPU (GFLOPS/TFLOPS) from technical parameters", "You can calculate acceleration, efficiency and the geometric mean from your benchmark results.", "You can explain why real acceleration is less than theoretical by using Amdal ' s law and data transfer cost", "you can use the roofline model to determine if a task is account or memory limited", "You can compare the CPU and GPU performance of your PC directly with Blender Benchmark and Geekbench to generate reports"], "plan": ["Comparing the computational performance of CPU and GPU"], "file": "16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "amaliy", "num": 16, "prog": "kte", "title": "Comparing CPU and GPU computing performance", "lead": "The same Blender scene renders in 9 minutes on the processor and in 48 seconds on the graphics card. Yet a GPU doesn’t speed up a 7-Zip archive at all, and even slows down a small array. Today we test the claim “the GPU is faster” with numbers: we calculate theoretical FLOPS, measure on a benchmark bench and analyze the result with speedup, Amdahl’s law and the roofline model.", "duration": "2 academic hours (80 minutes)", "goals": ["You can calculate the theoretical computational performance of a CPU and GPU (GFLOPS/TFLOPS) from technical parameters", "You can calculate acceleration, efficiency and the geometric mean from your benchmark results.", "You can explain why real acceleration is less than theoretical by using Amdal ' s law and data transfer cost", "you can use the roofline model to determine if a task is account or memory limited", "You can compare the CPU and GPU performance of your PC directly with Blender Benchmark and Geekbench to generate reports"], "plan": ["Comparing CPU and GPU computing performance"], "file": "16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Setting up the computer</span></a>
-  <span class="crumb">/ Practical training / Practice 16</span>
+  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
+  <span class="crumb">/ Practical class / Practical class 16</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -651,18 +651,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Practical training · Computer architecture</span>
-  <h1>Comparing the computational performance of CPU and GPU</h1>
-  <p class="lead">The same Blender scene is rendered in 9 minutes on the processor and 48 seconds on the graphics card, but 7-Zip doesn't speed up the GPU at all, or even slows down a small array. We calculate theoretical FLOPS, we measure it on a benchmark, and then analyze it using acceleration, Amdal's law, and roofline modeling.</p>
+  <span class="kicker">Practical class · Computer architecture</span>
+  <h1>Comparing CPU and GPU computing performance</h1>
+  <p class="lead">The same Blender scene renders in 9 minutes on the processor and in 48 seconds on the graphics card. Yet a GPU doesn’t speed up a 7-Zip archive at all, and even slows down a small array. Today we test the claim “the GPU is faster” with numbers: we calculate theoretical FLOPS, measure on a benchmark bench and analyze the result with speedup, Amdahl’s law and the roofline model.</p>
   <div class="meta">
-    <span class="chip">- two books: <b>Practical training 16</b></span>
+    <span class="chip">:ik-kitob: <b>Practical class 16</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">🛰 <b>Simulators of devices</b></span>
-    <span class="chip">Proof by number</span>
+    <span class="chip">🛰 <b>Hardware simulators</b></span>
+    <span class="chip">⚡ Prove it with numbers</span>
   </div>
   <div class="num">16</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can calculate the theoretical computational performance of a CPU and GPU (GFLOPS/TFLOPS) from technical parameters</li><li>You can calculate acceleration, efficiency and the geometric mean from your benchmark results.</li><li>You can explain why real acceleration is less than theoretical by using Amdal ' s law and data transfer cost</li><li>you can use the roofline model to determine if a task is account or memory limited</li><li>You can compare the CPU and GPU performance of your PC directly with Blender Benchmark and Geekbench to generate reports</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Comparing the computational performance of CPU and GPU</li></ol></div></div><div class="pyto"><p>Rule of thumb: for each dimension <b>three questions</b> Give which task, what precision (FP32/FP16) the data transfer is taken into account? We'll use the results from the stand in the Python tasks below so save them: we-save:</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can calculate the theoretical computational performance of a CPU and GPU (GFLOPS/TFLOPS) from technical parameters</li><li>You can calculate acceleration, efficiency and the geometric mean from your benchmark results.</li><li>You can explain why real acceleration is less than theoretical by using Amdal ' s law and data transfer cost</li><li>you can use the roofline model to determine if a task is account or memory limited</li><li>You can compare the CPU and GPU performance of your PC directly with Blender Benchmark and Geekbench to generate reports</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Comparing CPU and GPU computing performance</li></ol></div></div><div class="pyto"><p>Practice rule: for every measurement ask <b>three questions</b> — which task, which precision (FP32/FP16), and is data transfer included? We’ll use the results from the test bench in the Python tasks below, so save them :ik-saqlash:</p></div></section>
 <div class="hook"><b class="q">So if a GPU has 3,072 cores and a CPU has eight, does that make the GPU 384 times faster?</b><p>In fact, the GPU core is much simpler and slower than the CPU core because they're only going to run on a single chip. <b>all doing the same job</b> And it also takes time to transfer the data to a video card, so today we're going to put these two devices in a fair ring and measure who wins, where they win, how many times.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -681,8 +681,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 16.1: Formulas needed in practice</div>
   <table><thead><tr><th>Quantity</th><th>Formula</th><th>Example</th></tr></thead><tbody>
     <tr><td>Theoretical performance of the CPU</td><td>is the number of cores × GHz × FLOP/clock</td><td>8 × 4.5 × 32 = 1152 GFLOPS (FP32, AVX2: 2 FMAs by 8 numbered by 2)</td></tr>
@@ -702,7 +702,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </section>
 
 <section class="sec" data-toc="Comparison of CPU and GPU" data-sub="Practical 16">
-  <h2>Comparing the computational performance of CPU and GPU</h2>
+  <h2>Comparing CPU and GPU computing performance</h2>
   <p class="lead-p">The work consists of three parts: (1) calculating theoretical performance from technical parameters, (2) measuring various tasks on a benchmark stand, (3) analyzing results. And then you go home and do the same thing on your computer.</p>
 
   <h3>Example task 1 . Calculate theoretical efficiency</h3>
@@ -715,7 +715,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </ol>
 
   <h3>Model assignment 2 . Benchmark stand</h3>
-  <p>There are two types of computers on the stand: <b>The</b> a desktop (8 core CPU + discrete GPU, connected via PCIe) and <b>B. Other</b> Laptop (4-core CPU + built-in iGPU, shared memory). Select the task and click on Start. The results will be written to a table; you'll use the text view below in Task 6. Try at least 5 tasks on both stands.</p>
+  <p>There are two types of computers on the stand: <b>A</b> a desktop (8 core CPU + discrete GPU, connected via PCIe) and <b>B</b> Laptop (4-core CPU + built-in iGPU, shared memory). Select the task and click on Start. The results will be written to a table; you'll use the text view below in Task 6. Try at least 5 tasks on both stands.</p>
   <div class="card" id="a16-bench">
     <style>
       #a16-bench .a16-top{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -732,7 +732,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #a16-bench textarea{width:100%;min-height:90px;font-family:var(--f-mono);font-size:.85rem;background:var(--code-bg);color:#E6F6FF;border-radius:10px;border:1px solid var(--line-2);padding:8px}
       @media (max-width:640px){#a16-bench .a16-top{grid-template-columns:1fr}}
     </style>
-    <h4 style="margin-top:0">:ik-graph: Calculation stand (data approximate, in the order of actual systems)</h4>
+    <h4 style="margin-top:0">:ik-grafik: Computing test bench (data are approximate, of the order of real systems)</h4>
     <div class="a16-top">
       <div><label>The Stand</label><select class="a16-sys"><option value="A">A: 8 core CPU with a clock speed of 4.5 GHz + discrete GPU with 3072 cores (PCIe 4.0)</option><option value="B">B: 4 cores with a CPU of 4.2 GHz + iGPU 768 cores (total memory)</option></select></div>
       <div><label>Task</label><select class="a16-task"></select></div>
@@ -848,7 +848,7 @@ print("Natijalar bir xilmi?", np.allclose(np.array(C), D))
     <li><div class="st-title">Observation</div><p>Task manager during testing → Performance: CPU load, GPU 3D/Compute graphics, temperature (HWiNFO) screenshots are provided.</p></li>
     <li><div class="st-title">Replication and analysis</div><p>Perform each test three times and get the median. calculate acceleration (GPU/CPU), power/watt, and compare to the theoretical ratio.</p></li>
   </ol>
-  <div class="callout warn"><span class="ct">A fair comparison</span><p>Don't compare scores in different units: samples/min on the blender (big is good), and seconds on the time scale (small is good). <code>S = points ((GPU) / points ((CPU))</code> or <code>S = T of the CPU / T of the GPU</code>.</p></div>
+  <div class="callout warn"><span class="ct">A fair comparison</span><p>Don't compare scores in different units: samples/min on the blender (big is good), and seconds on the time scale (small is good). <code>S = ball(GPU) / ball(CPU)</code> or <code>S = T(CPU) / T(GPU)</code>.</p></div>
 
   <h3>Content of the report</h3>
   <ul class="checklist">
@@ -862,9 +862,9 @@ print("Natijalar bir xilmi?", np.allclose(np.array(C), D))
   </ul>
 </section>
 
-<section class="sec" data-toc="Independent assignments" data-sub="Practice">
-  <h2>Independent assignments</h2>
-  <p class="lead-p">7 tasks in easy → difficult order. <code>input()</code> In each case, type the text of your invitation without the invite text; the output format should be as specified.</p>
+<section class="sec" data-toc="Independent tasks" data-sub="Practice">
+  <h2>Independent tasks</h2>
+  <p class="lead-p">7 tasks from easy → hard. Write <code>input()</code> without a prompt text; the output format must match the statement. In each one press the :ik-tekshir: Check button.</p>
 
   <div class="w-py" id="py-2" data-title="1. theoretical performance of CPU" data-desc="Enter the number of cores, frequency (GHz), and FLOP/clock value per core. CPU: X GFLOPS (1-room accuracy)" data-stdin="8\n4.5\n32">
   <script type="text/plain" class="kod">
@@ -1015,7 +1015,7 @@ print("Hisob bilan cheklangan" if xotira >= peak else "Xotira bilan cheklangan")
   <div class="boss">
     <h3>Boss level: benchmark reporting tool</h3>
     <p>There are 3 measurements in the CPU and GPU for each task (after heating). <b>and energy</b>calculate (E = P × t) and choose a device for energy. <span class="xp">+ 50 of XP</span></p>
-    <p><b>Entry by:</b> Line 1 <code>P_cpu and P_gpu</code> (W, integer); row 2 n; then row n: <code>name c1 c2 c3 g1 g2 g3</code> (seconds) <b>Exit the system</b> for each task:<br><code>name: CPU X s, GPU Y s, acceleration Z.ZZx, energy A J / B J -&gt; GPU</code><br>where X, Y median (2 cells), A, B energy (1 cell); option: low-energy device (equal to CPU). <code>Total energy consumed: T J</code> (1 block) The sum of the unit's energy divided by the CPU's energy in each task.</p>
+    <p><b>Entry by:</b> Line 1 <code>P_cpu P_gpu</code> (W, integer); row 2 n; then row n: <code>nom c1 c2 c3 g1 g2 g3</code> (seconds) <b>Exit the system</b> for each task:<br><code>nom: CPU X s, GPU Y s, tezlanish Z.ZZx, energiya A J / B J -&gt; GPU</code><br>where X, Y median (2 cells), A, B energy (1 cell); option: low-energy device (equal to CPU). <code>Total energy consumed: T J</code> (1 block) The sum of the unit's energy divided by the CPU's energy in each task.</p>
     <div class="w-py" id="py-9" data-title="Generator of reports" data-stdin="95 160\n3\nRender 560 562 558 48 47 49\nSort 1.10 1.12 1.08 0.09 0.10 0.09\nKichik 0.00040 0.00041 0.00040 0.0050 0.0052 0.0051" data-rows="16">
     <script type="text/plain" class="kod">
 p_cpu, p_gpu = map(int, input().split())
@@ -1061,7 +1061,7 @@ print(f"Jami energiya tejaldi: {tejaldi:.1f} J")
     <details class="qa"><summary>How do you define acceleration and efficiency?</summary><p>S = T (old) /T (new), E = S/N. For example, 6 times the acceleration in 8 cores is 75% efficiency.</p></details>
     <details class="qa"><summary>What does the law of chastity show?</summary><p>The sequential part of the program limits acceleration: S ≤ 1/(1 − p) for any number of processors.</p></details>
     <details class="qa"><summary>Why are subtasks slow on a discrete GPU?</summary><p>The cost of porting over PCIe and running the kernel is going to be much higher than that.</p></details>
-    <details class="qa"><summary>How does the roofline model work?</summary><p>Erishiladigan unumdorlik = min(peak, AI × BW). AI past bo‘lsa — xotira bilan, yuqori bo‘lsa — hisob bilan cheklangan.</p></details>
+    <details class="qa"><summary>How does the roofline model work?</summary><p>Attainable performance = min(peak, AI × BW). If AI is low, it is memory-bound; if high, compute-bound.</p></details>
     <details class="qa"><summary>What is the unit of Blender Benchmark score and how does it compare?</summary><p>The number of samples per minute (samples per minute); greater is better.</p></details>
     <details class="qa"><summary>Count the number of ways to get a benchmark right.</summary><p>Charge and performance modes, closing background programs, heating transition, recording 3+ gauge and median, temperature and driver version.</p></details>
     <details class="qa"><summary>Why is wattage important?</summary><p>Doing the same thing with less energy is crucial for laptop batteries, electricity billing and heat.</p></details>
@@ -1115,8 +1115,8 @@ print(f"Jami energiya tejaldi: {tejaldi:.1f} J")
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="15_GPU_unumdorligini_benchmark_orqali_baholash.html"><small>← Previous lesson</small><b>Exercise 15 Benchmarking the performance of GPUs</b></a><a class="next" href="17_GPU_yordamida_multimedia_malumotlarini_qayta_ishlashni_organi.html"><small>Next class →</small><b>Exercise 17 Learning how to process multimedia data with a GPU</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the computer science program (KAT1506) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">: home: Home page · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="15_GPU_unumdorligini_benchmark_orqali_baholash.html"><small>← Previous lesson</small><b>Practical class 15. Evaluating GPU performance with benchmarks</b></a><a class="next" href="17_GPU_yordamida_multimedia_malumotlarini_qayta_ishlashni_organi.html"><small>Next lesson →</small><b>Practical class 17. Studying multimedia data processing with the GPU</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Computer Organization” course syllabus (KAT1506) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

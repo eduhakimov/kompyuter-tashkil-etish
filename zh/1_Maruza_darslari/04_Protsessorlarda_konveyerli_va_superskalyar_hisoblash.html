@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>讲座 4. 处理器中的流水线与超标量计算 — 计算机组成原理</title>
-<meta name="description" content="回想一下 Evos 的卷饼（lavash）队伍：如果一位厨师从头到尾独自做每一个卷饼，队伍就会越排越长。如果三个人把工作分成“面团 – 填馅 – 包裹”，每个卷饼的制作时间仍然一样，但每隔几秒就会出一个新的卷饼。处理器的工作方式完全相同：">
+<meta name="description" content="想想Evos里排队买lavash的场景：如果一个厨师从头到尾做完每一个卷饼，队伍就会排得很长。如果三个人分工“和面团 – 放馅 – 卷起来”，每个卷饼花的时间不变，但每隔几秒就能出下一个。处理器正是这样工作的：把指令送上流水线，强大的处理器还能在一个时钟周期内并行启动多条指令（超标量）。">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html">
 <meta name="theme-color" content="#050A14">
@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "kte", "title": "处理器中的流水线与超标量计算", "lead": "回想一下 Evos 的卷饼（lavash）队伍：如果一位厨师从头到尾独自做每一个卷饼，队伍就会越排越长。如果三个人把工作分成“面团 – 填馅 – 包裹”，每个卷饼的制作时间仍然一样，但<b>每隔几秒</b>就会出一个新的卷饼。处理器的工作方式完全相同：它把指令放进<b>流水线</b>，性能强的处理器还能在一个时钟周期内并行启动多条指令（<b>超标量</b>）。本课中你将亲手“转动”一条 5 级流水线，观察冒险（hazard）与停顿（stall），并用公式计算性能。", "duration": "2 个学时（80 分钟）", "goals": ["借助时序图解释流水线计算的原理及其与顺序执行的区别", "说出经典 5 级流水线（IF、ID、EX、MEM、WB）各级的作用", "区分结构冒险、数据冒险和控制冒险，并解释转发（forwarding）和分支预测如何减少它们", "解释超标量处理器如何在一个时钟周期内发射多条指令，以及 ILP 的限制", "计算流水线执行时间、加速比、CPI 和 IPC", "用 CPU 时间基本方程（指令数 × CPI × 时钟周期）比较处理器"], "plan": ["流水线计算的概念及其工作原理", "处理器流水线的主要级", "超标量体系结构与多条指令的并行执行", "流水线与超标量计算对处理器性能的影响"], "file": "04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "kte", "title": "处理器中的流水线与超标量计算", "lead": "想想Evos里排队买lavash的场景：如果一个厨师从头到尾做完每一个卷饼，队伍就会排得很长。如果三个人分工“和面团 – 放馅 – 卷起来”，每个卷饼花的时间不变，但<b>每隔几秒</b>就能出下一个。处理器正是这样工作的：把指令送上<b>流水线</b>，强大的处理器还能在一个时钟周期内并行启动多条指令（<b>超标量</b>）。本课你将亲手“转动”一条5级流水线，观察冒险（hazard）和停顿（stall），并用公式计算性能。", "duration": "2 个学时（80 分钟）", "goals": ["借助时序图解释流水线计算的原理及其与顺序执行的区别", "说出经典 5 级流水线（IF、ID、EX、MEM、WB）各级的作用", "区分结构冒险、数据冒险和控制冒险，并解释转发（forwarding）和分支预测如何减少它们", "解释超标量处理器如何在一个时钟周期内发射多条指令，以及 ILP 的限制", "计算流水线执行时间、加速比、CPI 和 IPC", "用 CPU 时间基本方程（指令数 × CPI × 时钟周期）比较处理器"], "plan": ["流水线计算的概念及其工作原理", "处理器流水线的主要级", "超标量体系结构与多条指令的并行执行", "流水线与超标量计算对处理器性能的影响"], "file": "04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -653,12 +653,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <header class="hero">
   <span class="kicker">讲座 · 计算机体系结构</span>
   <h1>处理器中的流水线与超标量计算</h1>
-  <p class="lead">回想一下 Evos 的卷饼（lavash）队伍：如果一位厨师从头到尾独自做每一个卷饼，队伍就会越排越长。如果三个人把工作分成“面团 – 填馅 – 包裹”，每个卷饼的制作时间仍然一样，但<b>每隔几秒</b>就会出一个新的卷饼。处理器的工作方式完全相同：它把指令放进<b>流水线</b>，性能强的处理器还能在一个时钟周期内并行启动多条指令（<b>超标量</b>）。本课中你将亲手“转动”一条 5 级流水线，观察冒险（hazard）与停顿（stall），并用公式计算性能。</p>
+  <p class="lead">想想Evos里排队买lavash的场景：如果一个厨师从头到尾做完每一个卷饼，队伍就会排得很长。如果三个人分工“和面团 – 放馅 – 卷起来”，每个卷饼花的时间不变，但<b>每隔几秒</b>就能出下一个。处理器正是这样工作的：把指令送上<b>流水线</b>，强大的处理器还能在一个时钟周期内并行启动多条指令（<b>超标量</b>）。本课你将亲手“转动”一条5级流水线，观察冒险（hazard）和停顿（stall），并用公式计算性能。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>讲座 4</b></span>
     <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
     <span class="chip">🛰 <b>硬件模拟器</b></span>
-    <span class="chip">⚡ 一个周期，多项工作</span>
+    <span class="chip">⚡ 一个时钟周期，做多件事</span>
   </div>
   <div class="num">04</div>
 </header>
@@ -668,7 +668,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
   <p class="lead-p">先自己回想术语的含义，再点击卡片核对。</p>
-  <div class="w-flip" data-title="10 个核心术语"><script type="application/json">
+  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
   [
    {"t":"流水线（pipeline）","d":"把指令的执行拆分为连续的若干级，使每一级同时处理不同指令的方法。"},
    {"t":"Bosqich (stage)","d":"流水线的一个组成部分：例如 IF 为取指，EX 为执行。每一级通常占用 1 个周期。"},
@@ -723,7 +723,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td>无流水线的时间</td><td><code>T₁ = n · k · τ</code></td><td>500 个周期</td></tr>
     <tr><td>有流水线的时间</td><td><code>Tₖ = (k + n − 1) · τ</code></td><td>104 个周期</td></tr>
     <tr><td>加速比（speedup）</td><td><code>S = T₁ / Tₖ = n·k / (k + n − 1)</code></td><td>≈ 4,81</td></tr>
-    <tr><td>极限加速比</td><td><code>n → ∞ 时 S → k</code></td><td>5</td></tr>
+    <tr><td>极限加速比</td><td><code>n → ∞ da S → k</code></td><td>5</td></tr>
     <tr><td>效率（efficiency）</td><td><code>E = S / k</code></td><td>≈ 0,96 (96%)</td></tr>
   </tbody></table></div>
   <div class="callout info"><span class="ct">一个重要的细节</span><p>在实际流水线中，各级之间要加入<b>流水线寄存器</b>（latch），它们同样要占用时间。因此流水线的级数不能无限增加：每一级越短，寄存器延迟所占的比例就越大。此外，流水线以<b>最慢一级</b>的速度运行，所以各级应尽量均衡。</p></div>
@@ -767,7 +767,7 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
   <div class="grid c3">
     <div class="feature"><div class="ic">S</div><h4>结构冒险</h4><p>两条指令在同一个周期访问同一个部件。例如只有一块存储器时，IF 与 MEM 就会冲突。解决办法：分开的 L1i 与 L1d 缓存（哈佛结构的思想）。</p></div>
     <div class="feature"><div class="ic">D</div><h4>数据冒险（RAW）</h4><p>一条指令要读取前一条指令尚未写入的结果：<code>ADD R1,…</code> → <code>SUB …,R1,…</code>。解决办法：转发（forwarding），必要时插入停顿。</p></div>
-    <div class="feature"><div class="ic">C</div><h4>Boshqaruv</h4><p>条件分支（<code>BEQ</code>）的结果要到 EX 级才能知道，而后面的指令已经在取指了。解决办法：分支预测。</p></div>
+    <div class="feature"><div class="ic">C</div><h4>控制</h4><p>条件分支（<code>BEQ</code>）的结果要到 EX 级才能知道，而后面的指令已经在取指了。解决办法：分支预测。</p></div>
   </div>
 
   <div class="callout tip"><span class="ct">转发是如何工作的？</span><p><code>ADD R1,R2,R3</code> 的结果在 EX 级末尾就已就绪，但要到 WB 级才写入寄存器。转发电路从 ALU 输出到下一条指令的 ALU 输入开辟了一条<b>捷径</b>，等待就消失了。只有一种情况仍然要等 1 个周期：<b>紧接着使用 LOAD 的结果</b>（load-use），因为数据要到 MEM 级末尾才到达。</p></div>
@@ -1101,12 +1101,12 @@ print(f"Vaqt: {t * 1000:.3f} ms")
   </script></div>
 </section>
 
-<section class="sec" data-toc="结业测试" data-sub="检测">
-  <h2>结业测试</h2>
+<section class="sec" data-toc="总测验" data-sub="考核">
+  <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 4 结业测试"><script type="application/json">
   [{"q":"在理想的 6 级流水线中，20 条指令需要多少个周期？","o":["25","120","26","20"],"a":0,"e":"k + n − 1 = 6 + 20 − 1 = 25."},
    {"q":"流水线主要改善哪个指标？","o":["吞吐量（throughput）","单条指令的延迟","Xotira hajmi","指令数（IC）"],"a":0,"e":"由于多条指令同时处于不同的级，单位时间内完成的指令更多。"},
-   {"q":"如果 <code>ADD R1,R2,R3</code> 之后是 <code>SUB R4,R1,R5</code>，这是哪种冒险？","o":["数据冒险（RAW）","Strukturaviy","Boshqaruv","To‘qnashuv yo‘q"],"a":0,"e":"SUB 要读 R1，而 ADD 还没有把它写入，即“写后读”（read after write）。"},
+   {"q":"如果 <code>ADD R1,R2,R3</code> 之后是 <code>SUB R4,R1,R5</code>，这是哪种冒险？","o":["数据冒险（RAW）","Strukturaviy","控制","To‘qnashuv yo‘q"],"a":0,"e":"SUB 要读 R1，而 ADD 还没有把它写入，即“写后读”（read after write）。"},
    {"q":"即使有转发，在哪种情况下仍会剩下 1 个周期的停顿？","o":["紧接着的下一条指令就使用 LOAD 的结果时","两条 ADD 连续出现时","STORE 之后","Mustaqil buyruqlarda"],"a":0,"e":"Load-use：数据在 MEM 级末尾才到达，而下一条指令的 EX 本应在此之前开始。"},
    {"q":"在经典流水线中，条件分支的结果通常在哪一级确定？","o":["EX（优化设计中为 ID）","WB","IF","MEM 之后"],"a":0,"e":"Shart va maqsad manzili ALU da hisoblanadi; ayrim loyihalarda taqqoslash ID ga ko‘chiriladi."},
    {"q":"超标量处理器的主要特征：","o":["每个周期发射多条指令去执行","拥有多个核心","只执行 VLIW 指令","Konveyeri yo‘q"],"a":0,"e":"Kenglik (issue width) > 1."},
@@ -1175,8 +1175,8 @@ print(f"Vaqt: {t * 1000:.3f} ms")
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
-<nav class="pager"><a class="prev" href="03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html"><small>← 上一课</small><b>讲座 3. 处理器微体系结构与指令执行机制</b></a><a class="next" href="05_Kop_yadroli_protsessorlar_va_oqimlarni_boshqarish.html"><small>下一课 →</small><b>讲座 5. 多核处理器与线程管理</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《计算机组成原理》课程大纲（KAT1506）· 安集延国立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html"><small>← 上一课</small><b>讲座 3. 处理器微架构与指令执行机制</b></a><a class="next" href="05_Kop_yadroli_protsessorlar_va_oqimlarni_boshqarish.html"><small>下一课 →</small><b>讲座 5. 多核处理器与线程管理</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《计算机组成原理》课程大纲（KAT1506） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

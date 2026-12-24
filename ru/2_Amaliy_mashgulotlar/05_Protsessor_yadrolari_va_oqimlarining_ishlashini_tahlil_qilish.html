@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Практическое занятие No 5: Анализ работы процессорных ядер и потоков Организация компьютера</title>
-<meta name="description" content="Task Manager говорит 6 ядер, 12 логических процессоров. Какое из этих 12 процессоров на самом деле является одним ядром? На какие ядра можно привязать потоки программного обеспечения и как это влияет на скорость?">
+<title>Практическое занятие 5. Анализ работы ядер и потоков процессора — Организация компьютера</title>
+<meta name="description" content="Task Manager пишет: «6 cores, 12 logical processors». Какие два из этих 12 «процессоров» на самом деле одно ядро? К каким ядрам можно «привязать» потоки программы и как это влияет на скорость?">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html">
 <meta name="theme-color" content="#050A14">
@@ -631,11 +631,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A05", "kind": "amaliy", "num": 5, "prog": "kte", "title": "Анализ работы процессорных ядер и потоков", "lead": "Task Manager говорит 6 ядер, 12 логических процессоров. Какое из этих 12 процессоров на самом деле является одним ядром? На какие ядра можно привязать потоки программного обеспечения и как это влияет на скорость? Мы получаем паспорта с помощью системных команд, подсчитываем потоки в панели \"Детали\" менеджера задач. <b>аффинити</b> Мы делаем эксперимент с этим и вычисляем результаты в Python.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете различать физическое ядро, логический процессор и потоки программного обеспечения.", "Вы можете определить количество ядра и потоков с помощью Task Manager, Resource Monitor, PowerShell и Python", "Вы можете отслеживать количество потоков в процессе и связывать их с графиками загрузки.", "Вы можете создать и прочитать битмаску affinity, чтобы связать процесс с конкретными логическими процессорами.", "Вы можете рассчитать выгоду SMT (Hyper-Threading) по результатам измерений", "Вы можете анализировать количество потоков и типы ядра в гибридных процессорах"], "plan": ["Анализ работы процессорных ядер и потоков"], "file": "05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A05", "kind": "amaliy", "num": 5, "prog": "kte", "title": "Анализ работы ядер и потоков процессора", "lead": "Task Manager пишет: «6 cores, 12 logical processors». Какие два из этих 12 «процессоров» на самом деле одно ядро? К каким ядрам можно «привязать» потоки программы и как это влияет на скорость? Сегодня мы на практике проанализируем ядра и потоки: получим паспорт системными командами, посчитаем потоки на вкладке Details в Task Manager, поэкспериментируем с <b>affinity</b> (привязкой к ядрам) и обсчитаем результаты на Python.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете различать физическое ядро, логический процессор и потоки программного обеспечения.", "Вы можете определить количество ядра и потоков с помощью Task Manager, Resource Monitor, PowerShell и Python", "Вы можете отслеживать количество потоков в процессе и связывать их с графиками загрузки.", "Вы можете создать и прочитать битмаску affinity, чтобы связать процесс с конкретными логическими процессорами.", "Вы можете рассчитать выгоду SMT (Hyper-Threading) по результатам измерений", "Вы можете анализировать количество потоков и типы ядра в гибридных процессорах"], "plan": ["Анализ работы ядер и потоков процессора"], "file": "05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Создание компьютера</span></a>
-  <span class="crumb">/ Практическое занятие / 5</span>
+  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Организация компьютера</span></a>
+  <span class="crumb">/ Практическое занятие / Практическое занятие 5</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить цветовую тему" title="Тёмный / светлый режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -651,18 +651,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Практическое занятие · Компьютерная архитектура</span>
-  <h1>Анализ работы процессорных ядер и потоков</h1>
-  <p class="lead">Task Manager говорит 6 ядер, 12 логических процессоров. Какое из этих 12 процессоров на самом деле является одним ядром? На какие ядра можно привязать потоки программного обеспечения и как это влияет на скорость? Мы получаем паспорта с помощью системных команд, подсчитываем потоки в панели "Детали" менеджера задач. <b>аффинити</b> Мы делаем эксперимент с этим и вычисляем результаты в Python.</p>
+  <span class="kicker">Практическое занятие · Архитектура компьютера</span>
+  <h1>Анализ работы ядер и потоков процессора</h1>
+  <p class="lead">Task Manager пишет: «6 cores, 12 logical processors». Какие два из этих 12 «процессоров» на самом деле одно ядро? К каким ядрам можно «привязать» потоки программы и как это влияет на скорость? Сегодня мы на практике проанализируем ядра и потоки: получим паспорт системными командами, посчитаем потоки на вкладке Details в Task Manager, поэкспериментируем с <b>affinity</b> (привязкой к ядрам) и обсчитаем результаты на Python.</p>
   <div class="meta">
-    <span class="chip">: двухкнига: <b>Практическое занятие No 5</b></span>
+    <span class="chip">:ik-kitob: <b>Практическое занятие 5</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
-    <span class="chip">🛰 <b>Симуляторы аппарата</b></span>
-    <span class="chip">Ядро Железо, ток Работа</span>
+    <span class="chip">🛰 <b>Симуляторы аппаратуры</b></span>
+    <span class="chip">⚡ Ядро — железо, поток — работа</span>
   </div>
   <div class="num">05</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете различать физическое ядро, логический процессор и потоки программного обеспечения.</li><li>Вы можете определить количество ядра и потоков с помощью Task Manager, Resource Monitor, PowerShell и Python</li><li>Вы можете отслеживать количество потоков в процессе и связывать их с графиками загрузки.</li><li>Вы можете создать и прочитать битмаску affinity, чтобы связать процесс с конкретными логическими процессорами.</li><li>Вы можете рассчитать выгоду SMT (Hyper-Threading) по результатам измерений</li><li>Вы можете анализировать количество потоков и типы ядра в гибридных процессорах</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Анализ работы процессорных ядер и потоков</li></ol></div></div><div class="pyto"><p>Основная панель сегодняшнего дня <b>Показать ... Details</b> маркировка и <b>Установка аффинитета</b> Попробуйте выбрать два логических процессора с одинаковым количеством ядра: "один на каждое ядро" и "все два ядра".</p></div></section>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете различать физическое ядро, логический процессор и потоки программного обеспечения.</li><li>Вы можете определить количество ядра и потоков с помощью Task Manager, Resource Monitor, PowerShell и Python</li><li>Вы можете отслеживать количество потоков в процессе и связывать их с графиками загрузки.</li><li>Вы можете создать и прочитать битмаску affinity, чтобы связать процесс с конкретными логическими процессорами.</li><li>Вы можете рассчитать выгоду SMT (Hyper-Threading) по результатам измерений</li><li>Вы можете анализировать количество потоков и типы ядра в гибридных процессорах</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Анализ работы ядер и потоков процессора</li></ol></div></div><div class="pyto"><p>Основная панель сегодняшнего дня <b>Показать ... Details</b> маркировка и <b>Установка аффинитета</b> Попробуйте выбрать два логических процессора с одинаковым количеством ядра: "один на каждое ядро" и "все два ядра".</p></div></section>
 <div class="hook"><b class="q">Четыре логических процессора = четыре ядерных?</b><p>Если вы выбрали их правильно, то почти да. Если не так - всего два ядерных и небольшой бонус SMT. Разница заключается в том, что логические процессоры <b>физическое ядро</b> И сегодня вы сами это измеряете.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
@@ -684,7 +684,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
   <div class="table-wrap"><div class="cap">Таблица 5.1 Три уровня: железо, ОТ и программное обеспечение</div>
-  <table><thead><tr><th>Уровень</th><th>Что</th><th>Где показать</th><th>Пример</th></tr></thead><tbody>
+  <table><thead><tr><th>Степень</th><th>Что</th><th>Где показать</th><th>Пример</th></tr></thead><tbody>
     <tr><td>Физические ядра</td><td>Фактические вычислительные блоки</td><td>Менеджер задач: <b>Cores (протоколы)</b></td><td>6</td></tr>
     <tr><td>Логические процессоры</td><td>Ядра × потоки СМТ (сводные в гибриде)</td><td>Менеджер задач: <b>Логические процессоры</b></td><td>12</td></tr>
     <tr><td>Потоки приложений</td><td>Все процессы потоков</td><td>Менеджер задач: <b>Темы ...</b>Столбцы Details → Threads</td><td>1800+</td></tr>
@@ -700,7 +700,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </section>
 
 <section class="sec" data-toc="Анализ ядра и потоков" data-sub="Практическое занятие 5">
-  <h2>Анализ работы процессорных ядер и потоков</h2>
+  <h2>Анализ работы ядер и потоков процессора</h2>
   <div class="grid c3">
     <div class="feature"><div class="ic">1</div><h4>Цель работы</h4><p>Определение количества ядер, логических процессоров и потоков; наблюдение за аффинитетом и влиянием SMT на производительность.</p></div>
     <div class="feature"><div class="ic">2</div><h4>Приборы</h4><p>Компьютер с Windows 10/11; многопоточное программное обеспечение (например, 7-Zip или видео конвертер) и Python.</p></div>
@@ -709,10 +709,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Шаг 1: получение системного паспорта с помощью команд</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">PowerShell</h4><pre class="code">Get-CimInstance Win32_Processor. Select-Object Name, NumberOfCores, NumberOfLogicalProcessors (Название объекта, количество ядра и число логических процессоров)</pre></div>
-    <div class="card"><h4 style="margin-top:0">Командная строка (cmd) и Python</h4><pre class="code">echo %NUMBER_OF_PROCESSORS% python -c "import os; print(os.cpu_count()) " (недоступная ссылка)</pre><p style="margin:0">И то и другое <b>логическое</b> Это число процессоров.</p></div>
+    <div class="card"><h4 style="margin-top:0">PowerShell</h4><pre class="code">Get-CimInstance Win32_Processor |
+  Select-Object Name, NumberOfCores,
+                NumberOfLogicalProcessors</pre></div>
+    <div class="card"><h4 style="margin-top:0">Командная строка (cmd) и Python</h4><pre class="code">echo %NUMBER_OF_PROCESSORS%
+
+python -c "import os; print(os.cpu_count())"</pre><p style="margin:0">И то и другое <b>логическое</b> Это число процессоров.</p></div>
   </div>
-  <div class="term"><pre>PS C:\Users\ученик&gt; Get-CimInstance Win32_Processor Select-Object Name, NumberOfCores, NumberOfLogicalProcessors Name NumberOfCores NumberOfLogicalprocessors ---- ------------- ------------------------- AMD Ryzen 5 5600X 6-ядерный процессор 6 12 Процессоры с множеством ядрами</pre></div>
+  <div class="term"><pre>PS C:\Users\talaba&gt; Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors
+
+Name                                  NumberOfCores NumberOfLogicalProcessors
+----                                  ------------- -------------------------
+AMD Ryzen 5 5600X 6-Core Processor                6                        12</pre></div>
 
   <h3>Шаг 2: реплика Табличка Details и Set affinity</h3>
   <p>В Real Task Manager: <b>Показать ... Details</b> кнопка правой мыши в заголовке столбца → <b>Выбрать столбцы</b> → <b>Темы ...</b> Щелкните &amp; amp; Процесс , нажав правой кнопкой <b>Установка аффинитета</b> Выберите "Обращаем" и вы увидите список логических процессоров. <code>render.exe</code> Он показывает видео с 12 потоками, изменяя аффинитет и наблюдая за графикой и скоростью рендеринга.</p>
@@ -961,7 +969,7 @@ print("Kontekst almashtirishlar:", almash)
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Уровень босса: умный селектор аффинити</h3>
-    <p>Количество ячеек <code>с)</code> (по 2 потока в каждом с SMT, логические 2k и 2k+1 k-ядро) и количество потоков, необходимых программе <code>т ~ ~ ~ и</code> Выберите самый быстрый вариант: сначала <b>по одному из каждого ядра</b> (0, 2, 4, ...), а когда они заканчиваются , второй поток (1, 3, 5, ...). Вывод:<br><code>Процессор: 0, 2, 4, 6</code> (в порядке возрастания)<br><code>Маска: 0x55</code><br><code>Работа: 4.00 ед .</code> однопоточное ядро 1,0, двойное - 1,25. <span class="xp">+ 60 ОК</span></p>
+    <p>Количество ячеек <code>c</code> (по 2 потока в каждом с SMT, логические 2k и 2k+1 k-ядро) и количество потоков, необходимых программе <code>t</code> Выберите самый быстрый вариант: сначала <b>по одному из каждого ядра</b> (0, 2, 4, ...), а когда они заканчиваются , второй поток (1, 3, 5, ...). Вывод:<br><code>CPU: 0, 2, 4, 6</code> (в порядке возрастания)<br><code>Niqob: 0x55</code><br><code>Ish: 4.00 birlik</code> однопоточное ядро 1,0, двойное - 1,25. <span class="xp">+ 60 ОК</span></p>
     <div class="w-py" id="py-8" data-title="Выборка аффинитета" data-stdin="6\n4" data-rows="14">
     <script type="text/plain" class="kod">
 c = int(input())
@@ -998,7 +1006,7 @@ print(f"Ish: {ish:.2f} birlik")
    {"q":"Маска аффинности для логических процессоров 1, 3, 5:","o":["0x2A","0x15","0x7","0x35"],"a":0,"e":"2 + 8 + 32 = 42 = 0x2A."},
    {"q":"При полной загрузке одного потокового приложения на компьютере с 16 логическими процессорами общая утилизация ЦП составляет около:","o":["6%","100%","50%","16%"],"a":0,"e":"100 / 16 ≈ 6%."},
    {"q":"Выбор наиболее быстрого аффинитета для 4 логических процессоров (6 ядра, SMT):","o":["0, 2, 4, 6","0, 1, 2, 3","8, 9, 10, 11","0, 1, 10, 11"],"a":0,"e":"Четыре физических ядра."},
-   {"q":"Где вы можете увидеть количество потоков процесса в диспетчере задач?","o":["Details → Select columns → Threads (по умолчанию)","Performance → Memory","Startup apps","Services"],"a":0,"e":"Включить столбец Threads в теге Details"}]
+   {"q":"Где вы можете увидеть количество потоков процесса в диспетчере задач?","o":["Details → Select columns → Threads","Performance → Memory","Startup apps","Services"],"a":0,"e":"Включить столбец Threads в теге Details"}]
   </script></div>
 </section>
 
@@ -1006,7 +1014,7 @@ print(f"Ish: {ish:.2f} birlik")
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
     <details class="qa"><summary>В чем разница между физическим ядром, логическим процессором и потоком программ?</summary><p>Физическое ядро аппаратный блок; логический процессор место исполнения, которое видит ОТ (2 на ядро в SMT); поток программы выполняемая последовательность в программе, которую ОТ помещает в логический процессор.</p></details>
-    <details class="qa"><summary>Каким образом можно определить количество ядра и логических процессоров?</summary><p>Менеджер задач → Производительность → Процессор; PowerShell <code>Get-CimInstance Win32_Processor (по умолчанию)</code>; <code>% NUMBER_OF_PROCESSORS% (по умолчанию)</code>; Python <code>os.cpu_count()</code>; CPU-Z/HWiNFO.</p></details>
+    <details class="qa"><summary>Каким образом можно определить количество ядра и логических процессоров?</summary><p>Менеджер задач → Производительность → Процессор; PowerShell <code>Get-CimInstance Win32_Processor</code>; <code>%NUMBER_OF_PROCESSORS%</code>; Python <code>os.cpu_count()</code>; CPU-Z/HWiNFO.</p></details>
     <details class="qa"><summary>Что такое аффинность и когда она полезна?</summary><p>Совокупность логических процессоров, которые могут выполнять процесс для экспериментов, совместимости со старыми приложениями, ограничения фоновой функции или выделения ядра в важное приложение.</p></details>
     <details class="qa"><summary>Как создается маска аффинитета?</summary><p>Каждый номер процессора соответствует биту: 20 + 24 + 25 = 1 + 16 + 32 = 49 = 0x31.</p></details>
     <details class="qa"><summary>Почему выбор 0,2,4,6 работает быстрее, чем 0,1,2,3?</summary><p>Первый занят 4 физическими ядрами, второй использует 2 ядерные потоки СМТ СМТ только частично обеспечивает дополнительную производительность.</p></details>
@@ -1060,8 +1068,8 @@ print(f"Ish: {ish:.2f} birlik")
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
-<nav class="pager"><a class="prev" href="04_CPU_unumdorligini_benchmark_orqali_baholash.html"><small>← Предыдущий урок</small><b>Занятие 4: Оценка производительности процессора с помощью бенчмарков (на примере AIDA64, Task Manager)</b></a><a class="next" href="06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"><small>Следующий урок →</small><b>Практическое занятие No 6 Наблюдение за параллельной работой в многоядерных процессорах</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · На основе программы Организация компьютера (KAT1506) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">Дом: Главная страница eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="04_CPU_unumdorligini_benchmark_orqali_baholash.html"><small>← Предыдущее занятие</small><b>Практическое занятие 4. Оценка производительности CPU с помощью бенчмарков (на примере программ AIDA64, Task Manager)</b></a><a class="next" href="06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"><small>Следующее занятие →</small><b>Практическое занятие 6. Наблюдение за параллельной работой в многоядерных процессорах</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Организация компьютера» (KAT1506) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

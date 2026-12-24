@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>练习4：通过基准测试CPU性能 （以AIDA64和任务管理器为例）</title>
-<meta name="description" content="你的朋友说：&quot;我的处理器比你的要快&quot;.你怎么证明呢？我们在第4讲中看到，仅仅是比较GHz还不够. 今天我们将像真正的工程师一样做：用基准测试处理器，通过任务管理器图表来观察结果，然后使用Python分析数据.">
+<title>实践课 4. 通过 benchmark 评估 CPU 性能。（以 AIDA64、Task Manager 程序为例） — 计算机组成原理</title>
+<meta name="description" content="你的朋友说“我的处理器比你的快”。你怎么证明？我们在第4讲中看到，只比较GHz是不够的。今天像真正的工程师那样做事：用基准测试检验处理器，用Task Manager的曲线图观察结果，再用Python分析数据。">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html">
 <meta name="theme-color" content="#050A14">
@@ -631,11 +631,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "amaliy", "num": 4, "prog": "kte", "title": "通过基准来评估CPU性能. （例如AIDA64和任务管理器）", "lead": "你的朋友说\"我的处理器比你的要快\".你怎么证明呢？我们在第4讲中看到，仅仅比较GHz是不够的.今天让我们像一个真正的工程师一样做：把处理器改成 <b>基准值</b> 我们用Python来测试，然后使用任务管理器的图表来追踪结果，然后在Python中对数据进行分析. <b>复制品</b> 然后你在你的电脑上做同样的事情，然后给我一份报告.", "duration": "2 个学时（80 分钟）", "goals": ["您可以区分各种基准 （合成和真实应用，单流和多流）", "您可以在任务管理器的性能 → CPU 窗口中阅读和解释每个指标", "解释 AIDA64 的 CPU 和 FPU 基准测量，并与参考处理器进行比较.", "您可以正确地进行测量：重复，平均值，差异化和外部因素控制.", "你可以在Python中分析基准结果：比率，几何平均值，每瓦功率，压力.", "您可以根据测量结果创建一个报告"], "plan": ["通过基准来评估CPU性能. （例如AIDA64和任务管理器）"], "file": "04_CPU_unumdorligini_benchmark_orqali_baholash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "amaliy", "num": 4, "prog": "kte", "title": "通过 benchmark 评估 CPU 性能。（以 AIDA64、Task Manager 程序为例）", "lead": "你的朋友说“我的处理器比你的快”。你怎么证明？我们在第4讲中看到，只比较GHz是不够的。今天像真正的工程师那样做事：用<b>基准测试</b>检验处理器，用Task Manager的曲线图观察结果，再用Python分析数据。你先在浏览器中用AIDA64和Task Manager窗口的精确<b>复刻版</b>练习，然后在自己的电脑上按同样步骤操作并提交报告。", "duration": "2 个学时（80 分钟）", "goals": ["您可以区分各种基准 （合成和真实应用，单流和多流）", "您可以在任务管理器的性能 → CPU 窗口中阅读和解释每个指标", "解释 AIDA64 的 CPU 和 FPU 基准测量，并与参考处理器进行比较.", "您可以正确地进行测量：重复，平均值，差异化和外部因素控制.", "你可以在Python中分析基准结果：比率，几何平均值，每瓦功率，压力.", "您可以根据测量结果创建一个报告"], "plan": ["通过 benchmark 评估 CPU 性能。（以 AIDA64、Task Manager 程序为例）"], "file": "04_CPU_unumdorligini_benchmark_orqali_baholash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>建立一个计算机</span></a>
-  <span class="crumb">/ 实践练习 / 第4个实践练习</span>
+  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
+  <span class="crumb">/ 实践课 / 实践课 4</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -651,23 +651,23 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">实习 · 计算机架构</span>
-  <h1>通过基准来评估CPU性能. （例如AIDA64和任务管理器）</h1>
-  <p class="lead">你的朋友说"我的处理器比你的要快".你怎么证明呢？我们在第4讲中看到，仅仅比较GHz是不够的.今天让我们像一个真正的工程师一样做：把处理器改成 <b>基准值</b> 我们用Python来测试，然后使用任务管理器的图表来追踪结果，然后在Python中对数据进行分析. <b>复制品</b> 然后你在你的电脑上做同样的事情，然后给我一份报告.</p>
+  <span class="kicker">实践课 · 计算机体系结构</span>
+  <h1>通过 benchmark 评估 CPU 性能。（以 AIDA64、Task Manager 程序为例）</h1>
+  <p class="lead">你的朋友说“我的处理器比你的快”。你怎么证明？我们在第4讲中看到，只比较GHz是不够的。今天像真正的工程师那样做事：用<b>基准测试</b>检验处理器，用Task Manager的曲线图观察结果，再用Python分析数据。你先在浏览器中用AIDA64和Task Manager窗口的精确<b>复刻版</b>练习，然后在自己的电脑上按同样步骤操作并提交报告。</p>
   <div class="meta">
-    <span class="chip">：双册： <b>第4次实习</b></span>
-    <span class="chip">⏱ <b>2个学术小时 （80分钟）</b></span>
-    <span class="chip">🛰 <b>设备模拟器</b></span>
-    <span class="chip">未测量物体  预期</span>
+    <span class="chip">:ik-kitob: <b>实践课 4</b></span>
+    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">🛰 <b>硬件模拟器</b></span>
+    <span class="chip">⚡ 没测量过的就是猜测</span>
   </div>
   <div class="num">04</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以区分各种基准 （合成和真实应用，单流和多流）</li><li>您可以在任务管理器的性能 → CPU 窗口中阅读和解释每个指标</li><li>解释 AIDA64 的 CPU 和 FPU 基准测量，并与参考处理器进行比较.</li><li>您可以正确地进行测量：重复，平均值，差异化和外部因素控制.</li><li>你可以在Python中分析基准结果：比率，几何平均值，每瓦功率，压力.</li><li>您可以根据测量结果创建一个报告</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>通过基准来评估CPU性能. （例如AIDA64和任务管理器）</li></ol></div></div><div class="pyto"><p>重要规则：一个测量还不是结果！每一个基准值至少3次，然后得到平均值.今天的复制品中的数字是你在报告中与计算机上的真实数据进行比较的估计.</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以区分各种基准 （合成和真实应用，单流和多流）</li><li>您可以在任务管理器的性能 → CPU 窗口中阅读和解释每个指标</li><li>解释 AIDA64 的 CPU 和 FPU 基准测量，并与参考处理器进行比较.</li><li>您可以正确地进行测量：重复，平均值，差异化和外部因素控制.</li><li>你可以在Python中分析基准结果：比率，几何平均值，每瓦功率，压力.</li><li>您可以根据测量结果创建一个报告</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>通过 benchmark 评估 CPU 性能。（以 AIDA64、Task Manager 程序为例）</li></ol></div></div><div class="pyto"><p>重要规则：一个测量还不是结果！每一个基准值至少3次，然后得到平均值.今天的复制品中的数字是你在报告中与计算机上的真实数据进行比较的估计.</p></div></section>
 <div class="hook"><b class="q">为什么两个相同处理器的笔记本电脑在基准测试中的差异只有30%？</b><p>一个是电源插座上，在"最高效率"模式下，另一个是电池上，Telegram正在背景更新，冰箱里充满了灰尘. <b>监督实验</b>今天我们将学习如何正确地进行这种实验，并正确地解释结果.</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8 个术语"><script type="application/json">
+  <div class="w-flip" data-title="8个术语"><script type="application/json">
   [
    {"t":"Benchmark (test-sinov)","d":"一个程序或方法可以通过标准任务来测量系统的性能，并与其他系统进行比较."},
    {"t":"Sintetik benchmark","d":"负载了处理器的特定部分 （整数ALU，FPU，SIMD，缓存） 的人工问题： AIDA64 CPU Queen，FPU Julia."},
@@ -683,7 +683,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <p>第四报告： <code>时间 = IC × CPI / f</code>. 基准测量了这个等式的结果，即实时或每秒的工作量.从第5报告中：多流结果不会比单流结果大一倍于核数 （运算，总缓存和内存，频率下降）.</p>
+  <p>来自第4讲：<code>时间 = IC × CPI / f</code>。基准测试测量的正是这个公式的结果——实际时间或“每秒工作量”。来自第5讲：多线程成绩并不会恰好是单线程成绩的核心数倍（阿姆达尔定律、共享缓存和内存、降频）。</p>
   <div class="table-wrap"><div class="cap">表4.1. AIDA64的主要CPU/FPU基准和它们的负载</div>
   <table><thead><tr><th>基准值</th><th>习题</th><th>主要测试的是什么</th><th>单位</th></tr></thead><tbody>
     <tr><td>CPU 女王</td><td>八个假设问题</td><td>整数动作，预测传递</td><td>ball</td></tr>
@@ -695,7 +695,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td>曼德尔的FPU</td><td>曼德尔布罗特分数</td><td>双精度 （FP64） SIMD浮点</td><td>ball</td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">测量文化</span><p>1） 关闭所有不需要的程序. 2） 将笔记本电脑连接到插座，将功率模式设置为"最大效能". 3） 让计算机停顿23分钟. 4） 每次测试至少进行三次. 5） 在报告中记录室温，功率模式和驱动器版本.</p></div>
-  <div class="w-tf" data-title="热身：4 个想法"><script type="application/json">
+  <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"在 AIDA64 CPU 中，AES 的效果取决于处理器是否有 AES-NI 命令.","a":true,"e":"机器命令可以加快密码的速度."},
    {"s":"一次测量的基准结果就足够了，计算机总是给出相同的结果.","a":false,"e":"Fon jarayonlari, harorat, Turbo chastota sababli natija o‘zgaradi; takrorlash va o‘rtacha zarur."},
    {"s":"在任务管理器中，速度可能会在下载时高于基础速度.","a":true,"e":"轮增速/精密提升将频率提高到基准."},
@@ -704,7 +704,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </section>
 
 <section class="sec" data-toc="基准： AIDA64 ，任务管理器" data-sub="实践课 4">
-  <h2>通过基准来评估CPU性能. （例如AIDA64和任务管理器）</h2>
+  <h2>通过 benchmark 评估 CPU 性能。（以 AIDA64、Task Manager 程序为例）</h2>
   <p class="lead-p">这是一个双阶段的过程：你首先在浏览器中学习模拟的顺序 （结果可以在这页上查看），然后在你自己的计算机上执行相同的步骤.</p>
 
   <div class="grid c3">
@@ -1096,7 +1096,7 @@ print(f"Umumiy ball: {kop ** (1 / n) * 100:.1f}")
   <h2>Boss level</h2>
   <div class="boss">
     <h3>管理层级别：基准评分</h3>
-    <p>输入：第一行测试数 <code>这</code> 和处理器数量 <code>在</code> （含空格），然后 n 行： <code>nom;natija1;natija2;…;natija_t</code>. <b>第一个</b> 处理器标 （100分）. 每个处理器的比率的几何平均值 = （output_i / etalon_i） × 100 . 将处理器按积分递减顺序排列 （如果等于 ，则按输入顺序排列） <code>1.名称  118.7</code> 查看详情 . <span class="xp">+ 60 XP 的时间</span></p>
+    <p>输入：第一行测试数 <code>t</code> 和处理器数量 <code>n</code> （含空格），然后 n 行： <code>nom;natija1;natija2;…;natija_t</code>. <b>第一个</b> 处理器标 （100分）. 每个处理器的比率的几何平均值 = （output_i / etalon_i） × 100 . 将处理器按积分递减顺序排列 （如果等于 ，则按输入顺序排列） <code>1. nom — 118.7</code> 查看详情 . <span class="xp">+ 60 XP 的时间</span></p>
     <div class="w-py" id="py-8" data-title="排名表" data-stdin="3 3\nCore i5-12400;72000;68000;43000\nRyzen 5 5600X;80000;88000;50000\nRyzen 5 3600;62000;58000;34000" data-rows="14">
     <script type="text/plain" class="kod">
 t, n = map(int, input().split())
@@ -1125,7 +1125,7 @@ for k, (_, _, nom, b) in enumerate(ballar, 1):
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5个问题"><script type="application/json">
   [{"q":"如何在任务管理器中查看每个逻辑处理器的进程图？","o":["按右键查看图表Changing graph to → Logical processors","打开详细标签","Ctrl + Alt + Del 在线","进入BIOS"],"a":0,"e":"在上下文菜单中，选择\"更改图表\"."},
    {"q":"在 AIDA64 中，重启测试需要使用哪个按？","o":["Refresh (F5)","Start","Report","Compare"],"a":0,"e":"在基准页面上，Refresh 将重新执行测试."},
    {"q":"哪个AIDA64测试最依赖于硬件加密命令？","o":["CPU AES","FPU Mandel","CPU Queen","CPU PhotoWorxx"],"a":0,"e":"有了 AES-NI 命令，结果会大大提高."},
@@ -1193,8 +1193,8 @@ for k, (_, _, nom, b) in enumerate(ballar, 1):
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
-<nav class="pager"><a class="prev" href="03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"><small>← 上一个课</small><b>实践练习3：分析处理器命令的执行顺序</b></a><a class="next" href="05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><small>下一个课 →</small><b>实习5 . 分析处理器核心和流的运行</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 基于"计算机组织"科学计划 （KAT1506） · 安迪жан州立大学 <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">： 首页 · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"><small>← 上一课</small><b>实践课 3. 分析处理器指令的执行顺序</b></a><a class="next" href="05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><small>下一课 →</small><b>实践课 5. 分析处理器核心与线程的运行</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《计算机组成原理》课程大纲（KAT1506） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

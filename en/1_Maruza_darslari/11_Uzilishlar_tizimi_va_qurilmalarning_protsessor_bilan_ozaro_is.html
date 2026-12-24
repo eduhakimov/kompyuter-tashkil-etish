@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Report No. 11 - Interaction between the system of connections and devices with the processor Computer organization</title>
-<meta name="description" content="Your phone isn't going to ask the server every minute for a Telegram message -- &quot;Is there a new message?&quot; -- but it will send out an alert when one arrives.">
+<title>Lecture 11. The interrupt system and how devices interact with the processor — Computer Organization</title>
+<meta name="description" content="Your phone doesn’t keep asking the server every minute “any new message?” for Telegram — when a message arrives, a notification appears. Inside the computer there is exactly such a mechanism: the interrupt.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html">
 <meta name="theme-color" content="#050A14">
@@ -631,11 +631,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M11", "kind": "maruza", "num": 11, "prog": "kte", "title": "Interaction of the disconnection system and devices with the processor", "lead": "Your phone doesn't ask the server for a Telegram message every minute if there is a new message?when it receives a message <b>the notification</b> And then you have the same mechanism inside a computer that says, <b>disconnect</b> (Interrupt) So today, you're going to be tracking what happens in the CPU from when you press a key on your keyboard to when a letter appears on your screen, and learning about interrupt prioritization, software processing, audio-video synchronization.", "duration": "2 academic hours (80 minutes)", "goals": ["uzilish tushunchasini, uning vazifalarini va turlarini (apparat, dasturiy, istisno; maskalanadigan va NMI) tushuntira olasiz", "you can tell the sequence of processing steps (request, confirmation, context saving, vector table, ISR, EOI, IRET) for a disconnection", "You can explain the difference between PIC, APIC and MSI/MSI-X disconnect controllers", "You can calculate the processor load from the frequency of outages and processing time", "You can explain how audio and video are synchronized using buffers, timeouts, and timestamps in multimedia devices."], "plan": ["The concept of disconnections and their functions in a computer system", "Mechanism for recycling breaks", "Interaction of input-output devices with the processor", "Processing and synchronizing data on multimedia devices"], "file": "11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M11", "kind": "maruza", "num": 11, "prog": "kte", "title": "The interrupt system and how devices interact with the processor", "lead": "Your phone doesn’t keep asking the server every minute “any new message?” for Telegram — when a message arrives, a <b>notification</b> appears. Inside the computer there is exactly such a mechanism: the <b>interrupt</b>. Today you’ll follow step by step what happens inside the processor from the moment you press a key until the letter appears on the screen, and study interrupt priorities, handler programs and audio-video synchronization.", "duration": "2 academic hours (80 minutes)", "goals": ["you will be able to explain the concept of an interrupt, its purposes and types (hardware, software, exception; maskable and NMI)", "you can tell the sequence of processing steps (request, confirmation, context saving, vector table, ISR, EOI, IRET) for a disconnection", "You can explain the difference between PIC, APIC and MSI/MSI-X disconnect controllers", "You can calculate the processor load from the frequency of outages and processing time", "You can explain how audio and video are synchronized using buffers, timeouts, and timestamps in multimedia devices."], "plan": ["The concept of disconnections and their functions in a computer system", "Mechanism for recycling breaks", "Interaction of input-output devices with the processor", "Processing and synchronizing data on multimedia devices"], "file": "11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Setting up the computer</span></a>
-  <span class="crumb">/ Lesson of the lecture / Lecture 11</span>
+  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
+  <span class="crumb">/ Lecture / Lecture 11</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -651,18 +651,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Lecture lesson · Computer architecture</span>
-  <h1>Interaction of the disconnection system and devices with the processor</h1>
-  <p class="lead">Your phone doesn't ask the server for a Telegram message every minute if there is a new message?when it receives a message <b>the notification</b> And then you have the same mechanism inside a computer that says, <b>disconnect</b> (Interrupt) So today, you're going to be tracking what happens in the CPU from when you press a key on your keyboard to when a letter appears on your screen, and learning about interrupt prioritization, software processing, audio-video synchronization.</p>
+  <span class="kicker">Lecture · Computer architecture</span>
+  <h1>The interrupt system and how devices interact with the processor</h1>
+  <p class="lead">Your phone doesn’t keep asking the server every minute “any new message?” for Telegram — when a message arrives, a <b>notification</b> appears. Inside the computer there is exactly such a mechanism: the <b>interrupt</b>. Today you’ll follow step by step what happens inside the processor from the moment you press a key until the letter appears on the screen, and study interrupt priorities, handler programs and audio-video synchronization.</p>
   <div class="meta">
-    <span class="chip">- two books: <b>Report No. 11 was published in</b></span>
+    <span class="chip">:ik-kitob: <b>Lecture 11</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">🛰 <b>Simulators of devices</b></span>
-    <span class="chip">Waiting to receive a message</span>
+    <span class="chip">🛰 <b>Hardware simulators</b></span>
+    <span class="chip">⚡ Don’t wait — let the message come</span>
   </div>
   <div class="num">11</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>uzilish tushunchasini, uning vazifalarini va turlarini (apparat, dasturiy, istisno; maskalanadigan va NMI) tushuntira olasiz</li><li>you can tell the sequence of processing steps (request, confirmation, context saving, vector table, ISR, EOI, IRET) for a disconnection</li><li>You can explain the difference between PIC, APIC and MSI/MSI-X disconnect controllers</li><li>You can calculate the processor load from the frequency of outages and processing time</li><li>You can explain how audio and video are synchronized using buffers, timeouts, and timestamps in multimedia devices.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>The concept of disconnections and their functions in a computer system</li><li>Mechanism for recycling breaks</li><li>Interaction of input-output devices with the processor</li><li>Processing and synchronizing data on multimedia devices</li></ol></div></div><div class="pyto"><p>In today's simulator, you are entering the processor ter. <b>What do I need to remember in order to return?</b> The whole secret of breaking up is the right storage and the right restoration.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you will be able to explain the concept of an interrupt, its purposes and types (hardware, software, exception; maskable and NMI)</li><li>you can tell the sequence of processing steps (request, confirmation, context saving, vector table, ISR, EOI, IRET) for a disconnection</li><li>You can explain the difference between PIC, APIC and MSI/MSI-X disconnect controllers</li><li>You can calculate the processor load from the frequency of outages and processing time</li><li>You can explain how audio and video are synchronized using buffers, timeouts, and timestamps in multimedia devices.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>The concept of disconnections and their functions in a computer system</li><li>Mechanism for recycling breaks</li><li>Interaction of input-output devices with the processor</li><li>Processing and synchronizing data on multimedia devices</li></ol></div></div><div class="pyto"><p>In today's simulator, you are entering the processor ter. <b>What do I need to remember in order to return?</b> The whole secret of breaking up is the right storage and the right restoration.</p></div></section>
 <div class="hook"><b class="q">You hit the A button.</b><p>The processor was drawing the browser, decoding music and running an antivirus at that moment, not looking at the keyboard at all, but a letter appeared on the screen in just a few milliseconds. <b>disconnect request</b> The processor pauses for a moment, reads the button and then resumes as if nothing had happened.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -692,7 +692,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Why do we need breaks?</h3>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>Efficient operation of equipment</h4><p>The processor does not wait for the device to arrive: it receives a notification when data is ready (Report 10).</p></div>
+    <div class="feature"><div class="ic">1</div><h4>Efficient operation of equipment</h4><p>The processor doesn’t sit waiting for the device: it is notified when the data is ready (lecture 10).</p></div>
     <div class="feature"><div class="ic">2</div><h4>Multi-tasking is</h4><p>A timer interrupt (every 115 ms) triggers the OT scheduler: applications are running in a queue.</p></div>
     <div class="feature"><div class="ic">3</div><h4>Response to errors</h4><p>Dividing by zero, unauthorized access to memory The exception stops the OT program and the computer continues running.</p></div>
     <div class="feature"><div class="ic">4</div><h4>System calls</h4><p>A program must be disconnected from the OT kernel to open a file or display an application (or <code>syscall</code>) is used for this purpose.</p></div>
@@ -706,7 +706,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td><b>Apparatus (outside), masked</b></td><td>external devices</td><td>keyboard, network card, disc, timer</td><td>asynchronous; waits if IF = 0</td></tr>
     <tr><td><b>Not masked (NMI)</b></td><td>critical hardware events</td><td>memory error, hardware watchdog</td><td>always accepted</td></tr>
     <tr><td><b>Exceptions are</b></td><td>the processor itself</td><td>division by zero (#DE, vector 0), page error (#PF, 14), and protection error (#GP, 13)</td><td>synchronous: causes a specific command</td></tr>
-    <tr><td><b>The software</b></td><td>program command</td><td><code>21 hours</code> (MS-DOS) and <code>INT 80 hours</code> (formerly Linux), <code>INT 3 is</code> (debugger stopping point)</td><td>synchronous, called by default</td></tr>
+    <tr><td><b>The software</b></td><td>program command</td><td><code>INT 21h</code> (MS-DOS) and <code>INT 80h</code> (formerly Linux), <code>INT 3</code> (debugger stopping point)</td><td>synchronous, called by default</td></tr>
   </tbody></table></div>
   <p>Exceptions are also divided into three categories: <b>fault is</b> (correct the error and run command <i>recycled</i> page error), <b>trapped</b> (from the order <i>then</i> Stop point) and <b>to abort</b> This is a double fault.</p>
 
@@ -741,7 +741,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <li><div class="st-title">Authentication and vectoring</div><p>The processor says "OK" to the controller, and the controller says <b>vector number</b> gives (e.g., IRQ1 → 09h in real time).</p></li>
     <li><div class="st-title">Context saving</div><p>The processor is automatically set to <b>FLAGS</b>, <b>CS</b> and <b>IP</b> (return address) and makes IF = 0 (temporarily block internal outages).</p></li>
     <li><div class="st-title">Locating the ISR</div><p>Retrieves the address from a vector table: real-time IVT[n] <code>n × 4</code> 4 bytes in the address (segment:shift); IDT descriptor in protected mode.</p></li>
-    <li><div class="st-title">ISR is executed</div><p>The driver stores the necessary registers, works with the device (e.g., <code>60 hours from IN AL</code> And it writes the result to a buffer.</p></li>
+    <li><div class="st-title">ISR is executed</div><p>The driver stores the necessary registers, works with the device (e.g., <code>IN AL, 60h</code> And it writes the result to a buffer.</p></li>
     <li><div class="st-title">EOI</div><p>The ISR sends a finished message to the controller (for 8259 <code>OUT 20h, 20h</code>Now the controller can give that and lower priority disconnections again.</p></li>
     <li><div class="st-title">The return (IRET)</div><p><code>IRET</code> command restores IP, CS and FLAGS from the stack continues where it left off.</p></li>
   </ol>
@@ -767,11 +767,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #m11-isr .m11-log{margin-top:8px;font:.86rem var(--f-mono);background:var(--code-bg);color:#9FC3D6;border-radius:10px;padding:8px 10px;height:130px;overflow:auto;white-space:pre-wrap}
     </style>
     <h4 style="margin-top:0">:ik-strelka: Simulator for the processing of breaks</h4>
-    <div class="row"><button class="btn sm primary m11-step" type="button">:ik-oldinga: Step</button><button class="btn sm m11-irq" type="button">:ik-keyboard: IRQ1: button is pressed</button><button class="btn sm m11-cli" type="button">CLI / STI</button><button class="btn sm m11-auto" type="button">:ik-ijro: Auto</button><button class="btn sm m11-rst" type="button">:ik-takror: Again</button></div>
+    <div class="row"><button class="btn sm primary m11-step" type="button">:ik-oldinga: Step</button><button class="btn sm m11-irq" type="button">:ik-klaviatura: IRQ1: key pressed</button><button class="btn sm m11-cli" type="button">CLI / STI</button><button class="btn sm m11-auto" type="button">:ik-ijro: Auto</button><button class="btn sm m11-rst" type="button">:ik-takror: Again</button></div>
     <div class="m11-g" style="margin-top:10px">
       <div class="m11-box"><h5>The code is:</h5><div class="m11-code"></div></div>
       <div class="m11-box"><h5>(SS: SP)</h5><div class="m11-stack"></div><div class="hd" style="font:.75rem var(--f-mono);color:var(--muted)">above the new entry</div></div>
-      <div class="m11-box"><h5>REGISTRLAR</h5><div class="m11-reg">CS: IP = <b class="m11-ip">—</b><br>IF is <b class="m11-if">1</b><br>AL is <b class="m11-al">00</b><br>Frame by frame = <b class="m11-fr">0</b><br>Buffer = <b class="m11-buf">[]</b><br>IRQ1 line is: <span class="m11-line">0</span></div></div>
+      <div class="m11-box"><h5>REGISTERS</h5><div class="m11-reg">CS: IP = <b class="m11-ip">—</b><br>IF is <b class="m11-if">1</b><br>AL is <b class="m11-al">00</b><br>Frame by frame = <b class="m11-fr">0</b><br>Buffer = <b class="m11-buf">[]</b><br>IRQ1 line is: <span class="m11-line">0</span></div></div>
     </div>
     <div class="m11-log">the journal;</div>
   </div>
@@ -848,7 +848,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td><b>APIC</b> (Local APIC + I/O APIC) This is the</td><td>Local APIC on each core, I/O APIC on the chipset (usually 24 inputs)</td><td>multicore systems, directing the disconnect to any desired core, inter-core interrupts (IPI)</td></tr>
     <tr><td><b>MSI / MSI-X is</b> (PCI Express) is</td><td>disconnect this device <b>message to a memory address</b>, no separate wire</td><td>MSI up to 32, MSI-X up to 2048 vector; each queue (e.g., NVMe or network queue) is mapped into its kernel</td></tr>
   </tbody></table></div>
-  <div class="callout info"><span class="ct">Did you know?</span><p>A negative number in the IRQ column of an equipment dispatcher (e.g., <code>(PCI) -4294967286 for the period of</code>Windows displays MSI interrupts in this way: the device sends an interrupt via a message, not a wire.</p></div>
+  <div class="callout info"><span class="ct">Did you know?</span><p>A negative number in the IRQ column of an equipment dispatcher (e.g., <code>(PCI) -4294967286</code>Windows displays MSI interrupts in this way: the device sends an interrupt via a message, not a wire.</p></div>
 
   <div class="w-py" id="py-1" data-title="Mini-task: The address of the IVT" data-desc="The table of real-time disconnect vectors starts at the 0th address, and each entry is 4 bytes (IP and CS). Enter a vector number (0255, decimal). Extract the entry address in 4-digit hexadecimal form: 0x0024." data-stdin="9">
   <script type="text/plain" class="kod">
@@ -999,9 +999,9 @@ else:
     <li>Multimedia: periodic audio outages, VBlank, PTS and synchronization by the hour of audio.</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">The music:</span><b>Spotify</b>The audio card sends a buffer release disconnect every ~10 ms so the music is continuous.</div>
-    <div><span class="e">: two-three:</span><b>CS2 / Dota 2 is</b>The 1000 Hz mouse interrupts and the monitor VBlank determine the in-game hiss.</div>
-    <div><span class="e">: two-video:</span><b>Zoom in and out</b>The camera, microphone and network are three independent clocks that the app synchronizes with PTS.</div>
+    <div><span class="e">:ik-musiqa:</span><b>Spotify</b>The sound card sends a “buffer empty” interrupt every ~10 ms — that’s why the music never breaks.</div>
+    <div><span class="e">:ik-oyin:</span><b>CS2 / Dota 2</b>1000 Hz mouse interrupts and the monitor’s VBlank determine the “feel” of the game.</div>
+    <div><span class="e">:ik-video:</span><b>Zoom</b>Camera, microphone and network are three independent clocks. The app brings them into one rhythm using PTS.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"The NMI can be disabled with a CLI command.","a":false,"e":"NMI — maskalanmaydigan uzilish; IF bayrog‘iga bog‘liq emas."},
@@ -1012,7 +1012,7 @@ else:
   </script></div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Review">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 11"><script type="application/json">
   [{"q":"When is a breakup acceptable?","o":["Joriy buyruq tugagach, IF = 1 bo‘lsa","At any point in the command","Only when the program is finished","Only after the CLI has been executed"],"a":0,"e":"Between commands and when interrupts are allowed."},
@@ -1087,8 +1087,8 @@ else:
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"><small>← Previous lesson</small><b>Report 10: I/O systems, controllers, ports and DMA</b></a><a class="next" href="12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><small>Next class →</small><b>Paper 12: GPU architecture and parallel graphics</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the computer science program (KAT1506) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">: home: Home page · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"><small>← Previous lesson</small><b>Lecture 10. Input/output systems, controllers, ports and DMA</b></a><a class="next" href="12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><small>Next lesson →</small><b>Lecture 12. GPU architecture and parallel graphics computing</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Computer Organization” course syllabus (KAT1506) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

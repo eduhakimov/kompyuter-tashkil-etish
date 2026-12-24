@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>练习18 . 在视频编码中测试硬件加速度</title>
-<meta name="description" content="在HandBrake处理器 （x264） 中，一个10分钟的婚礼视频在2分钟以上的时间内被编码出来，而Videocard上的NVENC则只需要不到一分钟. 文件大小和质量会有什么变化？ 为什么 x264 会丢失游戏？ 今天我们将在手持和OBS 的学习版本中使用软件和硬件编码器来编码 ">
+<title>实践课 18. 测试视频编码中的硬件加速 — 计算机组成原理</title>
+<meta name="description" content="一段10分钟的婚礼视频，HandBrake用处理器（x264）编码要2分多钟，用显卡上的NVENC则不到1分钟。文件大小和画质有什么变化？为什么直播时x264会让游戏“卡住”？">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/18_Video_kodlashda_apparat_tezlashtirishni_sinash.html">
 <meta name="theme-color" content="#050A14">
@@ -631,11 +631,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/18_Video_kodlashda_apparat_tezlashtirishni_sinash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/18_Video_kodlashda_apparat_tezlashtirishni_sinash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/18_Video_kodlashda_apparat_tezlashtirishni_sinash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/18_Video_kodlashda_apparat_tezlashtirishni_sinash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/18_Video_kodlashda_apparat_tezlashtirishni_sinash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "amaliy", "num": 18, "prog": "kte", "title": "在视频编码中测试硬件加速度", "lead": "在HandBrake处理器 （x264） 中，编码10分钟的婚礼视频需要超过2分钟，而在VGA卡上的NVENC则只需不到一分钟. 文件大小和质量会如何变化？ 为什么 x264 会丢失游戏？ 今天，我们将在HandBrake和OBS的实验版中测试软件和硬件编码器，分析比特率，时间，VMAF和能量，然后在您自己的计算机上重复这个过程.", "duration": "2 个学时（80 分钟）", "goals": ["你可以计算比特率，文件大小，bpp，编码速度和×实时", "在HandBrake中，您可以选择编码器 （x264， x265， NVENC， QSV， VCN/AMF），预设和质量模式 （RF或平均比特率）.", "可以比较软件和硬件编码的速度，容量，质量 （VMAF） 和能量.", "在 OBS 上，您可以选择编码器，比特率和预设来进行流媒体，并分析因\"编码延迟\"和网络而导致的镜头.", "使用FFmpeg命令，您可以运行硬件编码器并生成报告"], "plan": ["在视频编码中测试硬件加速度"], "file": "18_Video_kodlashda_apparat_tezlashtirishni_sinash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "amaliy", "num": 18, "prog": "kte", "title": "测试视频编码中的硬件加速", "lead": "一段10分钟的婚礼视频，HandBrake用处理器（x264）编码要2分多钟，用显卡上的NVENC则不到1分钟。文件大小和画质有什么变化？为什么直播时x264会让游戏“卡住”？今天我们在HandBrake和OBS的教学副本中试验软件与硬件编码器，按码率、时间、VMAF和能耗分析结果，然后在你自己的电脑上重复同样的实验。", "duration": "2 个学时（80 分钟）", "goals": ["你可以计算比特率，文件大小，bpp，编码速度和×实时", "在HandBrake中，您可以选择编码器 （x264， x265， NVENC， QSV， VCN/AMF），预设和质量模式 （RF或平均比特率）.", "可以比较软件和硬件编码的速度，容量，质量 （VMAF） 和能量.", "在 OBS 上，您可以选择编码器，比特率和预设来进行流媒体，并分析因\"编码延迟\"和网络而导致的镜头.", "使用FFmpeg命令，您可以运行硬件编码器并生成报告"], "plan": ["测试视频编码中的硬件加速"], "file": "18_Video_kodlashda_apparat_tezlashtirishni_sinash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>建立一个计算机</span></a>
-  <span class="crumb">/ 实践课程 / 18</span>
+  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
+  <span class="crumb">/ 实践课 / 实践课 18</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -651,23 +651,23 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">实习 · 计算机架构</span>
-  <h1>在视频编码中测试硬件加速度</h1>
-  <p class="lead">在HandBrake处理器 （x264） 中，编码10分钟的婚礼视频需要超过2分钟，而在VGA卡上的NVENC则只需不到一分钟. 文件大小和质量会如何变化？ 为什么 x264 会丢失游戏？ 今天，我们将在HandBrake和OBS的实验版中测试软件和硬件编码器，分析比特率，时间，VMAF和能量，然后在您自己的计算机上重复这个过程.</p>
+  <span class="kicker">实践课 · 计算机体系结构</span>
+  <h1>测试视频编码中的硬件加速</h1>
+  <p class="lead">一段10分钟的婚礼视频，HandBrake用处理器（x264）编码要2分多钟，用显卡上的NVENC则不到1分钟。文件大小和画质有什么变化？为什么直播时x264会让游戏“卡住”？今天我们在HandBrake和OBS的教学副本中试验软件与硬件编码器，按码率、时间、VMAF和能耗分析结果，然后在你自己的电脑上重复同样的实验。</p>
   <div class="meta">
-    <span class="chip">：双册： <b>第十八次实践</b></span>
-    <span class="chip">⏱ <b>2个学术小时 （80分钟）</b></span>
-    <span class="chip">🛰 <b>设备模拟器</b></span>
-    <span class="chip">测量速度，体积和质量</span>
+    <span class="chip">:ik-kitob: <b>实践课 18</b></span>
+    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">🛰 <b>硬件模拟器</b></span>
+    <span class="chip">⚡ 速度、容量、质量——三样都要测</span>
   </div>
   <div class="num">18</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你可以计算比特率，文件大小，bpp，编码速度和×实时</li><li>在HandBrake中，您可以选择编码器 （x264， x265， NVENC， QSV， VCN/AMF），预设和质量模式 （RF或平均比特率）.</li><li>可以比较软件和硬件编码的速度，容量，质量 （VMAF） 和能量.</li><li>在 OBS 上，您可以选择编码器，比特率和预设来进行流媒体，并分析因"编码延迟"和网络而导致的镜头.</li><li>使用FFmpeg命令，您可以运行硬件编码器并生成报告</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>在视频编码中测试硬件加速度</li></ol></div></div><div class="pyto"><p>在实践中， <b>两个学习台</b> 每次编码后，你会得到一个结果表. 尝试至少4个不同的编码器，然后在Python任务中分析这些数字：ik-video：</p></div></section>
-<div class="hook"><b class="q">哪一个更好：快速，小或漂亮？</b><p>视频编码的金三角： <b>速度</b>, <b>文件大小</b> 和第 <b>质量</b>一个变得更好，另一个变得更糟：x264的 <code>没有</code> 预设可以提供一个小的高质量的文件，但它会运行几个小时;NVENC是几倍快，但是使用更多比特来达到相同的质量.工程师的工作就像任务一样 <b>没有任何问题</b> 今天我们用数字来做.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你可以计算比特率，文件大小，bpp，编码速度和×实时</li><li>在HandBrake中，您可以选择编码器 （x264， x265， NVENC， QSV， VCN/AMF），预设和质量模式 （RF或平均比特率）.</li><li>可以比较软件和硬件编码的速度，容量，质量 （VMAF） 和能量.</li><li>在 OBS 上，您可以选择编码器，比特率和预设来进行流媒体，并分析因"编码延迟"和网络而导致的镜头.</li><li>使用FFmpeg命令，您可以运行硬件编码器并生成报告</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>测试视频编码中的硬件加速</li></ol></div></div><div class="pyto"><p>本次实践有<b>两个教学测试台</b>：HandBrake和OBS。每次编码后结果会记入表格——至少测试4种不同的编码器，然后在Python任务中分析这些数字 :ik-video:</p></div></section>
+<div class="hook"><b class="q">哪一个更好：快速，小或漂亮？</b><p>视频编码的金三角： <b>速度</b>, <b>文件大小</b> 和第 <b>质量</b>一个变得更好，另一个变得更糟：x264的 <code>veryslow</code> 预设可以提供一个小的高质量的文件，但它会运行几个小时;NVENC是几倍快，但是使用更多比特来达到相同的质量.工程师的工作就像任务一样 <b>没有任何问题</b> 今天我们用数字来做.</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8 个术语"><script type="application/json">
+  <div class="w-flip" data-title="8个术语"><script type="application/json">
   [
    {"t":"Bitreyt (bitrate)","d":"Sekundiga video uchun ajratilgan bitlar: kbit/s yoki Mbit/s. Fayl hajmi = bitreyt × davomiylik / 8."},
    {"t":"没有 RF / CRF / CQ","d":"持续质量模式：编码器自行选择比特率. 在x264中，CRF为051 （小质量），在NVENC中是CC. +6单位大约是体积的两倍."},
@@ -694,11 +694,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </tbody></table></div>
   <div class="table-wrap"><div class="cap">表18.2 . FFmpeg 中编码者的名称</div>
   <table><thead><tr><th>编解码器</th><th>软件 （CPU）</th><th>NVIDIA</th><th>Intel</th><th>AMD</th><th>Apple</th></tr></thead><tbody>
-    <tr><td>时间：</td><td><code>在libx264</code></td><td><code>h264_nvenc</code></td><td><code>h264_qsv</code></td><td><code>h264_amf</code></td><td><code>h264_videotoolbox</code></td></tr>
-    <tr><td>在H.265/HEVC</td><td><code>在libx265</code></td><td><code>hevc_nvenc</code></td><td><code>hevc_qsv</code></td><td><code>hevc_amf</code></td><td><code>hevc_videotoolbox</code></td></tr>
-    <tr><td>AV1</td><td><code>在libsvtav1</code>, <code>这样做不好</code></td><td><code>av1_nvenc</code> (RTX 40+)</td><td><code>av1_qsv</code> （Arc， 核心超级）</td><td><code>av1_amf</code> （RX 7000+） 没有</td><td>—</td></tr>
+    <tr><td>时间：</td><td><code>libx264</code></td><td><code>h264_nvenc</code></td><td><code>h264_qsv</code></td><td><code>h264_amf</code></td><td><code>h264_videotoolbox</code></td></tr>
+    <tr><td>在H.265/HEVC</td><td><code>libx265</code></td><td><code>hevc_nvenc</code></td><td><code>hevc_qsv</code></td><td><code>hevc_amf</code></td><td><code>hevc_videotoolbox</code></td></tr>
+    <tr><td>AV1</td><td><code>libsvtav1</code>, <code>libaom-av1</code></td><td><code>av1_nvenc</code> (RTX 40+)</td><td><code>av1_qsv</code> （Arc， 核心超级）</td><td><code>av1_amf</code> （RX 7000+） 没有</td><td>—</td></tr>
   </tbody></table></div>
-  <div class="w-tf" data-title="热身：4 个想法"><script type="application/json">
+  <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"如果从CRF 22转到CRF 28，文件大小将减少约一倍.","a":true,"e":"概率： + 6 CRF ≈ 大小的一半 （质量也下降）."},
    {"s":"一分钟的视频大约是60MB，比特率为8000kbit/s.","a":true,"e":"8000 × 60 / 8000 = 60 MB."},
    {"s":"流的最佳模式是CRF.","a":false,"e":"为了保持网络稳定，CBR被用于流中."},
@@ -707,7 +707,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </section>
 
 <section class="sec" data-toc="测试设备编码" data-sub="实践课 18">
-  <h2>在视频编码中测试硬件加速度</h2>
+  <h2>测试视频编码中的硬件加速</h2>
   <p class="lead-p">源文件： <b>视频的时间.mp4</b> 1920 × 1080， 30 /s， 10：00 分钟 （18，000 ）， H.264 ≈ 20 Mbit/s 在手机上录制的目标：找到最好的设置来上传到YouTube和存档. 台上的数字是真实系统配置中的近似模型 （8 内核 CPU + 中等级 GPU + Intel iGPU）; 你的电脑上是不同的，所以你可以在家里测量.</p>
 
   <h3>示例任务 1. 手：比较编码器</h3>
@@ -737,7 +737,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #a18-hb table{width:100%;font-size:.84rem}
       @media (max-width:700px){#a18-hb .a18-body{grid-template-columns:1fr}}
     </style>
-    <h4 style="margin-top:0">：小设置：手车 教程</h4>
+    <h4 style="margin-top:0">:ik-sozlama: HandBrake——教学副本</h4>
     <div class="a18-win">
       <div class="a18-tb"><span>总结</span><span>维度：</span><span>过器</span><span class="on">视频：</span><span>音频 的</span><span>标题：</span><span>章节：</span></div>
       <div class="a18-src">源： 视频_ 片段.mp4 · 1920x1080 · 30 FPS · 00：10：00 · 前置： 高速 1080p30 · 音频： AAC 160 kbps</div>
@@ -853,7 +853,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #a18-obs .a18-stats .bad{color:#FB7185}#a18-obs .a18-stats .ok{color:#34D399}#a18-obs .a18-stats .wr{color:#FBBF24}
       @media (max-width:640px){#a18-obs .a18-g{grid-template-columns:1fr}}
     </style>
-    <h4 style="margin-top:0">： 二元机： OBS Studio  Settings → Output （学习版）</h4>
+    <h4 style="margin-top:0">:ik-karnay: OBS Studio — Settings → Output（教学副本）</h4>
     <div class="a18-g">
       <div>
         <label>编码器</label><select class="o-enc"><option value="x264">x264</option><option value="nv">NVIDIA NVENC H.264 的一个版本</option><option value="qsv">快速同步 H. 264</option><option value="amd">AMD HW H.264 （AVC） 提供</option></select>
@@ -905,14 +905,20 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h3>模范任务 3. 在您的计算机上执行</h3>
   <ol class="steps">
     <li><div class="st-title">确定您的设备编码器</div><p>在任务管理器 → 生产力 → GPU （型号名称）; 手车 → 工具 → 偏好 → 视频部分，检查硬件编码器的启动符号 （名字可能因版本而异）. 视频编码器列表中应该出现NVEnc/QSV/VCN.</p></li>
-    <li><div class="st-title">来源</div><p>使用手机录制12分钟的1080p视频 （动画场景：街头，足球）. 您可以使用MediaInfo或 <code>这里是 ffprobe</code> 写一个字母.</p></li>
+    <li><div class="st-title">来源</div><p>使用手机录制12分钟的1080p视频 （动画场景：街头，足球）. 您可以使用MediaInfo或 <code>ffprobe</code> 写一个字母.</p></li>
     <li><div class="st-title">编码序列</div><p>只有在Fast 1080p30预设下 <b>视频编码器</b> 编码至少3次 （x264，x265和一个硬件编码器）. 每次从活动日志中记录时间和平均fps，并从文件属性中输入容量.</p></li>
     <li><div class="st-title">监视下载</div><p>在编码过程中，任务管理器中的 CPU 百分比和 GPU 的 <b>视频编码</b> 现在，请截图下来. 请注意这款设备在编码时几乎用掉了 CPU 的时间.</p></li>
-    <li><div class="st-title">质量</div><p>查看文件并排 （动态区域是否有框）. 附加： 如果FFmpeg <code>这里是 libvmaf</code> 如果它与人相聚， <code>ffmpeg 的结果.mp4 的来源.mp4 -lavfi libvmaf -f null -</code> 命令会发出VMAF （第一个是检查的，第二个是原始文件）.</p></li>
+    <li><div class="st-title">质量</div><p>查看文件并排 （动态区域是否有框）. 附加： 如果FFmpeg <code>libvmaf</code> 如果它与人相聚， <code>ffmpeg -i natija.mp4 -i manba.mp4 -lavfi libvmaf -f null -</code> 命令会发出VMAF （第一个是检查的，第二个是原始文件）.</p></li>
     <li><div class="st-title">使用 FFmpeg 进行重复</div><p>在终端中运行FFmpeg等效的命令. <code>speed=</code> 值为×实时.</p></li>
   </ol>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>cmd.exe  ffmpeg 在线</span></div><pre>&gt; ffmpeg -hide_banner -encoders 查找 "nvenc qsv amf" V....D av1_nvenc NVIDIA NVENC av1 encoder （编码器av1） V....D h264_nvenc Nvidia NVENC H.264编码器 （编码器h264） V....D hevc_nvenc NVDIA NVENC hevc编码器 （编程） h264_qsv H. 264 / AVC / MPEG-4 AVC / MPEG- 4 第 10 部分 （英特尔快速同步视频加速） （编解码为h264） ...
-&gt; ffmpeg -i toy.mp4 -c：v h264_nvenc -preset p4 -rc vbr -cq 22 -b：v 0 -c：a aac -b：a 160k nv.mp4 frame=18000 fps=612 q=22.0 Lsize= 512345kB time=00：10：00.00 比特速=6995.2千位比分/秒速度=20.4x 这是一个非常简单的方法，因为它是最好的选择</pre></div>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>cmd.exe  ffmpeg 在线</span></div><pre>&gt; ffmpeg -hide_banner -encoders | findstr /i "nvenc qsv amf"
+ V....D av1_nvenc            NVIDIA NVENC av1 encoder (codec av1)
+ V....D h264_nvenc           NVIDIA NVENC H.264 encoder (codec h264)
+ V....D hevc_nvenc           NVIDIA NVENC hevc encoder (codec hevc)
+ V..... h264_qsv             H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 (Intel Quick Sync Video acceleration) (codec h264)
+ ...
+&gt; ffmpeg -i toy.mp4 -c:v h264_nvenc -preset p4 -rc vbr -cq 22 -b:v 0 -c:a aac -b:a 160k nv.mp4
+frame=18000 fps=612 q=22.0 Lsize=  512345kB time=00:10:00.00 bitrate=6995.2kbits/s speed=20.4x</pre></div>
   <p style="font-size:.9rem;color:var(--text-2)">上面的视频： 列表取决于您的 FFmpeg 版本和设备，而数字则取决于您的计算机.</p>
 
   <h3>报告内容</h3>
@@ -1090,7 +1096,7 @@ print(f"Tejash: {round((e1 - e2) / e1 * 100)}%")
   <div class="boss">
     <h3>管理层：编码器选择</h3>
     <p>工作室需要编码10分钟 （18，000） 的视频.要求：时间限制，文件大小限制和VMAF的最小值. <b>最低能耗</b> 选择使用哪些. <span class="xp">+ 50 XP 的时间</span></p>
-    <p><b>输入：</b> 1 行 <code>图像时间： max_time_s 长度： max_size_mb 宽度： min_vmaf</code>; 2 行  n; 然后 n 行： <code>名称 fps 大小_mb 和功率_W</code>时间=/fps，能量=功率×时间/3600 （W·小时）. <b>退出</b> 每一个： <code>名称：时间Xs，能量Y W·小时，OK</code> 或根据 <code>...， RAD （原因）</code> X 1号房，Y 2号房;按原因顺序，用圆柱形表示： <code>时间</code>, <code>标题：</code>, <code>质量</code>. 最后 <code>选择：名称</code> （能量等于第一位） 或 <code>选项：没有合适的编码器</code>.</p>
+    <p><b>输入：</b> 1 行 <code>kadrlar max_vaqt_s max_hajm_mb min_vmaf</code>; 2 行  n; 然后 n 行： <code>nom fps hajm_mb vmaf quvvat_W</code>时间=/fps，能量=功率×时间/3600 （W·小时）. <b>退出</b> 每一个： <code>名称：时间Xs，能量Y W·小时，OK</code> 或根据 <code>…, RAD (sabab)</code> X 1号房，Y 2号房;按原因顺序，用圆柱形表示： <code>vaqt</code>, <code>hajm</code>, <code>sifat</code>. 最后 <code>Tanlov: nom</code> （能量等于第一位） 或 <code>选项：没有合适的编码器</code>.</p>
     <div class="w-py" id="py-8" data-title="编码器选择器" data-stdin="18000 300 500 92\n5\nx264_medium 135 462 94.5 150\nx265_medium 36 320 95.2 155\nnvenc_p4 620 520 93.0 75\nhevc_nvenc_p4 560 355 93.5 75\nqsv_h264 480 540 92.1 55" data-rows="16">
     <script type="text/plain" class="kod">
 kadr, max_t, max_h, min_v = input().split()
@@ -1127,7 +1133,7 @@ print("Tanlov:", tanlov if tanlov else "mos kodlovchi yo‘q")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5个问题"><script type="application/json">
   [{"q":"8 Mbps的视频加上192 kbit/s的音频，大约5分钟.","o":["≈ 307 MB","≈ 40 MB","≈ 3 GB","≈ 150 MB"],"a":0,"e":"8192 × 300 / 8000 ≈ 307 MB."},
    {"q":"由于编码延迟， OBS Stats 的Skipped frames增加了. 最好的解决方案是？","o":["加速 x264 预设或切换到硬件编码器","Bitreytni oshirish","修改互联网服务","调低显示器的亮度"],"a":0,"e":"这意味着代码器没有被扩展，而不是网络."},
    {"q":"Bir xil RF da NVENC H.264 va x264 medium ni taqqoslaganda odatda nima kuzatiladi?","o":["NVENC 速度更快，文件稍大一些","NVENC 慢一些 ， 小一些","结果是相同的","x264 tezroq"],"a":0,"e":"机器耗费了大量的速度和能量，但在压缩效率上有所下降."},
@@ -1146,7 +1152,7 @@ print("Tanlov:", tanlov if tanlov else "mos kodlovchi yo‘q")
     <details class="qa"><summary>什么是VMAF？</summary><p>这是一个客观的质量指标 （0100），由Netflix开发，它比较了原始视频和编码的视频，并给出了一个接近人类评价的分数.</p></details>
     <details class="qa"><summary>美国统计局的三种相符图表是什么意思？</summary><p>GPU无法绘制场景;编码器无法完成编码;网络无法连接.</p></details>
     <details class="qa"><summary>如果HandBrake没有显示硬件编码器，该怎么办？</summary><p>首选项 → 在视频中启用硬件编码器，更新驱动程序，检查iGPU （QSV） 是否开放，以及是否支持 GPU 代码.</p></details>
-    <details class="qa"><summary>如何在FFmpeg中使用NVIDIA硬件编码器提供常规质量模式？</summary><p><code>-c：v h264_nvenc -preset p4 -rc vbr -cq 22 -b：v 0 没有任何一个</code>.</p></details>
+    <details class="qa"><summary>如何在FFmpeg中使用NVIDIA硬件编码器提供常规质量模式？</summary><p><code>-c:v h264_nvenc -preset p4 -rc vbr -cq 22 -b:v 0</code>.</p></details>
   </div>
 </section>
 
@@ -1197,8 +1203,8 @@ print("Tanlov:", tanlov if tanlov else "mos kodlovchi yo‘q")
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
-<nav class="pager"><a class="prev" href="17_GPU_yordamida_multimedia_malumotlarini_qayta_ishlashni_organi.html"><small>← 上一个课</small><b>练习17：学习使用GPU处理多媒体数据</b></a><a class="next" href="19_Tizim_resurslarini_multimedia_vazifalari_davomida_monitoring.html"><small>下一个课 →</small><b>实习 19 . 在多媒体任务中监控系统资源</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 基于"计算机组织"科学计划 （KAT1506） · 安迪жан州立大学 <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">： 首页 · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="17_GPU_yordamida_multimedia_malumotlarini_qayta_ishlashni_organi.html"><small>← 上一课</small><b>实践课 17. 学习使用 GPU 处理多媒体数据</b></a><a class="next" href="19_Tizim_resurslarini_multimedia_vazifalari_davomida_monitoring.html"><small>下一课 →</small><b>实践课 19. 在多媒体任务运行期间监控系统资源</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《计算机组成原理》课程大纲（KAT1506） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

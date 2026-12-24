@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Доклад No 10 - Вход-выходные системы, контроллеры, порты и DMA Создание компьютера</title>
-<meta name="description" content="Курсор будет работать без перебоев даже при копировании 4 ГБ фильма с флешки, а в Telegram музыка не прервется. Процессор в это время не перевозит байты по одному это делают контроллеры, порты и DMA. Сегодня компьютерный таможенный и логистический отдел пластомерно управляет системой ввода-выхода">
+<title>Лекция 10. Системы ввода-вывода, контроллеры, порты и DMA — Организация компьютера</title>
+<meta name="description" content="Даже когда с флешки копируется фильм на 4 ГБ, курсор двигается свободно, а музыка в Telegram не прерывается. Процессор в это время не таскает байты по одному — этим занимаются контроллеры, порты и DMA.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html">
 <meta name="theme-color" content="#050A14">
@@ -631,11 +631,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "kte", "title": "Системы ввода-вывода, контроллеры, порты и DMA", "lead": "Если вы копируете 4 ГБ видео с флешки, курсор будет работать без перебоев, а в Telegram музыка не прервется. <b>контролеры</b>, <b>порты</b> и ~ ~ ~ статьями <b>DMA</b> Сегодня мы раскроем входно-выходную систему \"Таможенный и логистический отдел\" компьютера по слоям, чтобы измерить три способа передачи на симуляторе.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете объяснить функции системы ввода-вывода (I/O) и ее структуру на уровне шины, чипсета, контроллера и устройства.", "На примерах объясните принцип работы контроллеров (регистров состояния, команд, данных) и портов (порт I/O, MMIO).", "Вы можете сравнить передачу данных через программный запрос (polling), разрыв и DMA по нагрузке процессора", "Вы можете описать последовательность этапов передачи DMA (настройка, захват линии, передача, окончательный отключение)", "Вы можете вычислить скорость потока данных для мультимедийных устройств (камера, микрофон, карты восприятия изображения) и выбрать подходящий интерфейс", "Вы можете писать небольшие программы в Python , которые рассчитывают время и скорость передачи В/О"], "plan": ["Задачи и организация входно-выходных систем", "Принципы работы контроллеров и портов", "Механизм DMA и передача данных непосредственно в память", "Процессы приема и передачи данных с мультимедийных устройств"], "file": "10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "kte", "title": "Системы ввода-вывода, контроллеры, порты и DMA", "lead": "Даже когда с флешки копируется фильм на 4 ГБ, курсор двигается свободно, а музыка в Telegram не прерывается. Процессор в это время не таскает байты по одному — этим занимаются <b>контроллеры</b>, <b>порты</b> и <b>DMA</b>. Сегодня мы слой за слоем раскроем «таможню и отдел логистики» компьютера — систему ввода-вывода — и измерим в симуляторе три способа передачи.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете объяснить функции системы ввода-вывода (I/O) и ее структуру на уровне шины, чипсета, контроллера и устройства.", "На примерах объясните принцип работы контроллеров (регистров состояния, команд, данных) и портов (порт I/O, MMIO).", "Вы можете сравнить передачу данных через программный запрос (polling), разрыв и DMA по нагрузке процессора", "Вы можете описать последовательность этапов передачи DMA (настройка, захват линии, передача, окончательный отключение)", "Вы можете вычислить скорость потока данных для мультимедийных устройств (камера, микрофон, карты восприятия изображения) и выбрать подходящий интерфейс", "Вы можете писать небольшие программы в Python , которые рассчитывают время и скорость передачи В/О"], "plan": ["Задачи и организация входно-выходных систем", "Принципы работы контроллеров и портов", "Механизм DMA и передача данных непосредственно в память", "Процессы приема и передачи данных с мультимедийных устройств"], "file": "10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Создание компьютера</span></a>
-  <span class="crumb">/ Урок лекции / Лекция No 10</span>
+  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Организация компьютера</span></a>
+  <span class="crumb">/ Лекция / Лекция 10</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить цветовую тему" title="Тёмный / светлый режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -651,19 +651,19 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Лекционный урок · Компьютерная архитектура</span>
+  <span class="kicker">Лекция · Архитектура компьютера</span>
   <h1>Системы ввода-вывода, контроллеры, порты и DMA</h1>
-  <p class="lead">Если вы копируете 4 ГБ видео с флешки, курсор будет работать без перебоев, а в Telegram музыка не прервется. <b>контролеры</b>, <b>порты</b> и ~ ~ ~ статьями <b>DMA</b> Сегодня мы раскроем входно-выходную систему "Таможенный и логистический отдел" компьютера по слоям, чтобы измерить три способа передачи на симуляторе.</p>
+  <p class="lead">Даже когда с флешки копируется фильм на 4 ГБ, курсор двигается свободно, а музыка в Telegram не прерывается. Процессор в это время не таскает байты по одному — этим занимаются <b>контроллеры</b>, <b>порты</b> и <b>DMA</b>. Сегодня мы слой за слоем раскроем «таможню и отдел логистики» компьютера — систему ввода-вывода — и измерим в симуляторе три способа передачи.</p>
   <div class="meta">
-    <span class="chip">: двухкнига: <b>Доклад No 10</b></span>
+    <span class="chip">:ik-kitob: <b>Лекция 10</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
-    <span class="chip">🛰 <b>Симуляторы аппарата</b></span>
-    <span class="chip">Процессор не подключен Управляет</span>
+    <span class="chip">🛰 <b>Симуляторы аппаратуры</b></span>
+    <span class="chip">⚡ Процессор не таскает — он управляет</span>
   </div>
   <div class="num">10</div>
 </header>
 <section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете объяснить функции системы ввода-вывода (I/O) и ее структуру на уровне шины, чипсета, контроллера и устройства.</li><li>На примерах объясните принцип работы контроллеров (регистров состояния, команд, данных) и портов (порт I/O, MMIO).</li><li>Вы можете сравнить передачу данных через программный запрос (polling), разрыв и DMA по нагрузке процессора</li><li>Вы можете описать последовательность этапов передачи DMA (настройка, захват линии, передача, окончательный отключение)</li><li>Вы можете вычислить скорость потока данных для мультимедийных устройств (камера, микрофон, карты восприятия изображения) и выбрать подходящий интерфейс</li><li>Вы можете писать небольшие программы в Python , которые рассчитывают время и скорость передачи В/О</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Задачи и организация входно-выходных систем</li><li>Принципы работы контроллеров и портов</li><li>Механизм DMA и передача данных непосредственно в память</li><li>Процессы приема и передачи данных с мультимедийных устройств</li></ol></div></div><div class="pyto"><p>В космическом корабле капитан не перевозит груз: он отдает команды, а груз перевозят специальные роботы (контроллеры и DMA). <b>Сколько времени был занят процессор?</b></p></div></section>
-<div class="hook"><b class="q">Почему компьютер не застывает при копировании 4 ГБ файла?</b><p>Представьте, что процессор читает и записывает каждый байт флеш-карты. 4 ГБ - это 4 миллиарда байтов. Флэш-карта может передавать всего несколько десятков мегабайт в секунду, а значит, он просто сидит и спрашивает: "Готовен ли следующий байт?" А на самом деле вы можете смотреть YouTube прямо сейчас. <b>приказывает:</b>, а его - <b>контроллеры</b> и ~ ~ ~ статьями <b>DMA</b> И когда он закончится, вы получите один <b>отключение</b> bilan xabar beriladi.</p></div>
+<div class="hook"><b class="q">Почему компьютер не застывает при копировании 4 ГБ файла?</b><p>Представьте, что процессор сам читает каждый байт с флешки и сам записывает его в память. 4 ГБ — это 4 миллиарда байт. Флешка отдаёт всего несколько десятков мегабайт в секунду, значит процессор минутами только спрашивал бы «готов ли следующий байт?». На самом же деле вы в это время можете смотреть YouTube. Секрет прост: процессор <b>приказывает</b> передать данные, а выполняют это <b>контроллер</b> и <b>DMA</b>; по окончании работы процессор получает одно <b>прерывание</b>.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -691,7 +691,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="callout def"><span class="ct">Определение</span><p><strong>Система ввода-вывода</strong> Комплекс аппаратных (схем, контроллеров, портов) и программных средств (драйверов, служб ОТ), связывающих процессор и оперативную память с внешними устройствами, управляющих обменом информацией между ними.</p></div>
 
   <h3>Почему процессор не подключается непосредственно к устройствам?</h3>
-  <p>Если бы каждое устройство было подключено непосредственно к ножкам процессора, возникли бы три проблемы: <b>скорость</b> отличаются друг от друга в миллиард раз; их <b>формат данных</b> и ~ ~ ~ статьями <b>сигналы</b> Для того, чтобы создать устройство с таким большим объемом процессоров (USB-пакеты, SATA фреймворки, звуковые образцы), необходимо было перепроектировать его для каждого нового устройства. <b>Модуль ввода-вывода (контроллер)</b> В этом смысле</p>
+  <p>Если бы каждое устройство было подключено непосредственно к ножкам процессора, возникли бы три проблемы: <b>скорость</b> отличаются друг от друга в миллиард раз; их <b>формат данных</b> и <b>сигналы</b> Для того, чтобы создать устройство с таким большим объемом процессоров (USB-пакеты, SATA фреймворки, звуковые образцы), необходимо было перепроектировать его для каждого нового устройства. <b>Модуль ввода-вывода (контроллер)</b> В этом смысле</p>
 
   <div class="table-wrap"><div class="cap">Таблица 10.1 . Скорость передачи данных устройств (приблизительный порядок)</div>
   <table><thead><tr><th>Устройство / интерфейс</th><th>Скорость</th><th>Примечание</th></tr></thead><tbody>
@@ -701,7 +701,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td>USB 2.0 (высокая скорость)</td><td>480 Mbit/s</td><td>фактически ~ 3540 МБ / с</td></tr>
     <tr><td>Gigabit Ethernet</td><td>1 Gbit/s ≈ 125 MB/s</td><td>проводная сетевая карта</td></tr>
     <tr><td>SATA III SSD</td><td>~ 550 МБ / с</td><td>Пределы интерфейса 6 Гбит/с</td></tr>
-    <tr><td>NVMe SSD (PCIe 4.0 x4)</td><td>~ 7000 МБ/с</td><td>Интерфейс , представленный в докладе No 9</td></tr>
+    <tr><td>NVMe SSD (PCIe 4.0 x4)</td><td>~ 7000 МБ/с</td><td>интерфейс из лекции 9</td></tr>
     <tr><td>Видеокарта (PCIe 4.0 x16)</td><td>~ 32 ГБ / с (в одном направлении)</td><td>самый быстрый выпускной прибор</td></tr>
   </tbody></table></div>
   <p>Разница между клавиатурой и видеокартой приблизительно <b>3 миллиарда раз</b>Нельзя одновременно обслуживать и то, и другое: для медленного устройства достаточно просто "просить", а для быстрого нужно полностью обойти процессор.</p>
@@ -724,7 +724,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       <defs><marker id="m10a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#22D3EE"/></marker></defs>
       <g font-family="Share Tech Mono, monospace" font-size="13">
         <rect x="290" y="16" width="180" height="70" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/>
-        <text x="380" y="44" text-anchor="middle" fill="#22D3EE" font-size="15">PROTSESSOR</text>
+        <text x="380" y="44" text-anchor="middle" fill="#22D3EE" font-size="15">ПРОЦЕССОР</text>
         <text x="380" y="64" text-anchor="middle" fill="#9FC3D6" font-size="11">ядра + контроллер памяти</text>
         <rect x="560" y="16" width="170" height="70" rx="10" fill="rgba(167,139,250,.12)" stroke="#A78BFA" stroke-width="2"/>
         <text x="645" y="46" text-anchor="middle" fill="#A78BFA">ОПЕРАТИВНАЯ КОМПАНИЯ</text><text x="645" y="66" text-anchor="middle" fill="#9FC3D6" font-size="11">DDR4 / DDR5</text>
@@ -735,7 +735,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         <line x1="380" y1="88" x2="380" y2="140" stroke="#FB923C" stroke-width="3" marker-end="url(#m10a1)" marker-start="url(#m10a1)"/>
         <text x="390" y="120" fill="#FB923C" font-size="11">DMI / PCIe x4</text>
         <rect x="250" y="142" width="260" height="56" rx="10" fill="rgba(251,146,60,.12)" stroke="#FB923C" stroke-width="2"/>
-        <text x="380" y="166" text-anchor="middle" fill="#FB923C" font-size="15">CHIPSET (PCH)</text>
+        <text x="380" y="166" text-anchor="middle" fill="#FB923C" font-size="15">ЧИПСЕТ (PCH)</text>
         <text x="380" y="186" text-anchor="middle" fill="#9FC3D6" font-size="11">Дом контроллеров</text>
         <g stroke="#FB923C" stroke-width="2">
           <line x1="290" y1="200" x2="85" y2="240"/><line x1="340" y1="200" x2="245" y2="240"/><line x1="420" y1="200" x2="405" y2="240"/><line x1="460" y1="200" x2="565" y2="240"/><line x1="500" y1="200" x2="700" y2="240"/>
@@ -756,7 +756,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Три способа передачи данных</h3>
   <div class="table-wrap"><div class="cap">Таблица 10.2: Вход/выход: кто работает, а кто ждет?</div>
-  <table><thead><tr><th>Способ</th><th>Как это работает</th><th>Нагрузка на процессор</th><th>Где используется</th></tr></thead><tbody>
+  <table><thead><tr><th>Метод</th><th>Как это работает</th><th>Нагрузка на процессор</th><th>Где используется</th></tr></thead><tbody>
     <tr><td><b>Программированный вход/выход, опрос</b></td><td>Процессор читает регистр состояния в цикле, ожидая бит ожидание; передаёт каждое слово автоматически</td><td>слишком высокий: время ожидания также занято</td><td>простые микроконтроллеры, BIOS-шаг, очень короткие действия</td></tr>
     <tr><td><b>По отключению (interrupt-driven)</b></td><td>Процессор делает что-то другое; отправляет отключение, когда устройство готово, ISR передает одно слово</td><td>средний: не ждёт, но получает убытки за каждое слово</td><td>клавиатура, мышь, медленные устройства</td></tr>
     <tr><td><b>DMA</b></td><td>Процессор настраивает DMA (местоположение , объем), один разбой после полного перехода блока</td><td>слишком низкий: только настройка + 1 отключение</td><td>диски, сеть, аудио, видео, GPU</td></tr>
@@ -779,13 +779,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #m10-io .m10-msg{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);border-left:3px solid var(--accent)}
       #m10-io .btn.on{outline:2px solid var(--accent)}
     </style>
-    <h4 style="margin-top:0">Процессорная временная линия: опрос, отключение или DMA?</h4>
+    <h4 style="margin-top:0">:ik-kompyuter: Временная шкала процессора: опрос, прерывание или DMA?</h4>
     <p style="margin:.2rem 0">Задача: 60 блоков данных из флешки, каждая ячейка часть времени. <b>полезная работа</b> (например, видео-счет кадров)?</p>
     <div class="m10-row">
       <button class="btn sm m10-m on" type="button" data-m="poll">Polling</button>
       <button class="btn sm m10-m" type="button" data-m="int">Отключение (в каждом блоке)</button>
       <button class="btn sm m10-m" type="button" data-m="dma">DMA</button>
-      <button class="btn sm primary m10-go" type="button">: ик-ижро: Продолжение</button>
+      <button class="btn sm primary m10-go" type="button">:ik-ijro: Передать</button>
     </div>
     <div class="m10-row"><label>Скорость установки: <select class="m10-sp"><option value="slow">медленно (как клавиатура)</option><option value="fast" selected>быстро (как флешку)</option></select></label></div>
     <div class="m10-tl"></div>
@@ -852,14 +852,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         <rect x="190" y="20" width="380" height="210" rx="12" fill="rgba(255,255,255,.03)" stroke="#FB923C" stroke-width="2"/>
         <text x="380" y="42" text-anchor="middle" fill="#FB923C" font-size="14">KONTROLLER</text>
         <g fill="rgba(251,191,36,.1)" stroke="#FBBF24"><rect x="210" y="60" width="160" height="34" rx="6"/><rect x="210" y="104" width="160" height="34" rx="6"/><rect x="210" y="148" width="160" height="34" rx="6"/></g>
-        <g fill="#FBBF24" font-size="12"><text x="290" y="82" text-anchor="middle">Ma’lumot registri</text><text x="290" y="126" text-anchor="middle">Holat registri</text><text x="290" y="170" text-anchor="middle">Buyruq registri</text></g>
+        <g fill="#FBBF24" font-size="12"><text x="290" y="82" text-anchor="middle">Регистр данных</text><text x="290" y="126" text-anchor="middle">Регистр состояния</text><text x="290" y="170" text-anchor="middle">Регистр команд</text></g>
         <rect x="400" y="60" width="150" height="56" rx="6" fill="rgba(167,139,250,.12)" stroke="#A78BFA"/><text x="475" y="92" text-anchor="middle" fill="#A78BFA" font-size="12">Буфер (FIFO)</text>
-        <rect x="400" y="126" width="150" height="56" rx="6" fill="rgba(52,211,153,.1)" stroke="#34D399"/><text x="475" y="150" text-anchor="middle" fill="#34D399" font-size="12">Управление</text><text x="475" y="168" text-anchor="middle" fill="#34D399" font-size="12">mantig‘i</text>
+        <rect x="400" y="126" width="150" height="56" rx="6" fill="rgba(52,211,153,.1)" stroke="#34D399"/><text x="475" y="150" text-anchor="middle" fill="#34D399" font-size="12">Управление</text><text x="475" y="168" text-anchor="middle" fill="#34D399" font-size="12">логика</text>
         <text x="380" y="214" text-anchor="middle" fill="#5F8196" font-size="11">Адресный декодер: Этот адрес относится ко мне?</text>
         <line x1="142" y1="125" x2="206" y2="125" stroke="#FB923C" stroke-width="3" marker-end="url(#m10a2)" marker-start="url(#m10a2)"/>
         <line x1="572" y1="125" x2="628" y2="125" stroke="#FB923C" stroke-width="3" marker-end="url(#m10a2)" marker-start="url(#m10a2)"/>
         <rect x="630" y="70" width="110" height="110" rx="10" fill="rgba(52,211,153,.1)" stroke="#34D399" stroke-width="2"/>
-        <text x="685" y="120" text-anchor="middle" fill="#34D399">QURILMA</text><text x="685" y="140" text-anchor="middle" fill="#9FC3D6" font-size="11">(камера, диск)</text>
+        <text x="685" y="120" text-anchor="middle" fill="#34D399">УСТРОЙСТВО</text><text x="685" y="140" text-anchor="middle" fill="#9FC3D6" font-size="11">(камера, диск)</text>
       </g>
     </svg>
     <figcaption><b>Рисунок 10.2.</b> Типичная структура контроллера: три группы регистров, буфер и логика управления</figcaption>
@@ -873,17 +873,17 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Что такое порт?</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ик-код: Логический порт (адрес ввода / вывода)</h4><p>Адрес реестра контроллера . В процессорах x86 отдельно от памяти <b>64 К</b> (0x00000xFFFF) имеет портовую площадь и специально <code>IN</code> / <code>OUT</code> В данном случае мы будем использовать команды, которые будут перенаправлены в систему. <b>port-mapped вводы и выводы</b> Это называется изолированный вход/выход.</p></div>
-    <div class="card"><h4 style="margin-top:0">: вик-вилка: Физический порт (разъемник)</h4><p>Внешний разъем в корпусе: USB-A/USB-C, HDMI, DisplayPort, RJ-45, 3,5-мм аудио. <b>контроллеры</b> (например, xHCI хост-контроллер за USB портами).</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-kod: Логический порт (адрес порта ввода-вывода)</h4><p>Адрес реестра контроллера . В процессорах x86 отдельно от памяти <b>64 К</b> (0x00000xFFFF) имеет портовую площадь и специально <code>IN</code> / <code>OUT</code> В данном случае мы будем использовать команды, которые будут перенаправлены в систему. <b>port-mapped вводы и выводы</b> Это называется изолированный вход/выход.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-vilka: Физический порт (разъём)</h4><p>Внешний разъем в корпусе: USB-A/USB-C, HDMI, DisplayPort, RJ-45, 3,5-мм аудио. <b>контроллеры</b> (например, xHCI хост-контроллер за USB портами).</p></div>
   </div>
   <div class="table-wrap"><div class="cap">Таблица 10.4 . Адреса портов классических (умерших) x86 показываются в Диспетчере устройств</div>
   <table><thead><tr><th>Диапазон портов</th><th>Устройство</th></tr></thead><tbody>
-    <tr><td><code>0x00200x0021</code></td><td>Контроллер отключения (master PIC 8259)</td></tr>
-    <tr><td><code>0x00400x0043</code></td><td>Таймер системы (PIT 8253/8254)</td></tr>
-    <tr><td><code>0x0060 (показать)</code>, <code>0x0064 (по умолчанию)</code></td><td>Контроллер клавиатуры (8042): информация и состояние / команда</td></tr>
-    <tr><td><code>0x00700x0071</code></td><td>Часы в реальном времени (RTC) и CMOS</td></tr>
-    <tr><td><code>0x01F00x01F7</code></td><td>Контроллер диска первичного АТА (IDE)</td></tr>
-    <tr><td><code>0x03F80x03FF</code></td><td>Порт COM1 последовательный (UART)</td></tr>
+    <tr><td><code>0x0020–0x0021</code></td><td>Контроллер отключения (master PIC 8259)</td></tr>
+    <tr><td><code>0x0040–0x0043</code></td><td>Таймер системы (PIT 8253/8254)</td></tr>
+    <tr><td><code>0x0060</code>, <code>0x0064</code></td><td>Контроллер клавиатуры (8042): информация и состояние / команда</td></tr>
+    <tr><td><code>0x0070–0x0071</code></td><td>Часы в реальном времени (RTC) и CMOS</td></tr>
+    <tr><td><code>0x01F0–0x01F7</code></td><td>Контроллер диска первичного АТА (IDE)</td></tr>
+    <tr><td><code>0x03F8–0x03FF</code></td><td>Порт COM1 последовательный (UART)</td></tr>
   </tbody></table></div>
 
   <h3>Port-mapped I/O и Memory-mapped I / O</h3>
@@ -898,7 +898,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </tbody></table></div>
 
   <h3>Симулятор: разговор с контроллером клавиатуры</h3>
-  <p>Классический контроллер клавиатуры 8042 <code>0x64 (по умолчанию)</code> порт регистр состояния, <code>0х60</code> регистр данных . Бит 0 реестра состояния <b>OBF</b> (Output Buffer Full) 1 означает, что в реестре данных есть новый сканированный код. Нажмите кнопку и прочитайте порты как процессор. Почувствуйте опрос: если OBF = 0, вы читаете напрасно.</p>
+  <p>Классический контроллер клавиатуры 8042 <code>0x64</code> порт регистр состояния, <code>0x60</code> регистр данных . Бит 0 реестра состояния <b>OBF</b> (Output Buffer Full) 1 означает, что в реестре данных есть новый сканированный код. Нажмите кнопку и прочитайте порты как процессор. Почувствуйте опрос: если OBF = 0, вы читаете напрасно.</p>
   <div class="card" id="m10-kb">
     <style>
       #m10-kb .m10k-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -910,11 +910,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #m10-kb .m10k-keys .btn{min-width:46px}
       #m10-kb .m10k-cnt{font:700 .95rem var(--f-mono);color:var(--warn)}
     </style>
-    <h4 style="margin-top:0">: ик-клавиатура: контроллеры 8042: порты 0x60 и 0x64</h4>
+    <h4 style="margin-top:0">:ik-klaviatura: Контроллер 8042: порты 0x60 и 0x64</h4>
     <div class="m10k-g">
       <div>
         <b>1 . Устройство (вы):</b> нажать кнопку
-        <div class="row m10k-keys" style="margin:6px 0"><button class="btn sm" type="button" data-k="A">А . ~ ~ ~ В</button><button class="btn sm" type="button" data-k="W">W (показать)</button><button class="btn sm" type="button" data-k="Esc">Esc</button><button class="btn sm" type="button" data-k="Enter">Enter</button><button class="btn sm" type="button" data-k="Space">Space</button></div>
+        <div class="row m10k-keys" style="margin:6px 0"><button class="btn sm" type="button" data-k="A">А . В</button><button class="btn sm" type="button" data-k="W">W (показать)</button><button class="btn sm" type="button" data-k="Esc">Esc</button><button class="btn sm" type="button" data-k="Enter">Enter</button><button class="btn sm" type="button" data-k="Space">Space</button></div>
         <div class="m10k-reg">Состояние 0x64: <span class="m10k-bits"><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span><span class="b0">0</span></span><br><small>0-бит = OBF</small></div>
         <div class="m10k-reg">Сведения 0x60: <b class="m10k-d">--</b></div>
       </div>
@@ -956,15 +956,15 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td>USB 2.0</td><td>480 Mbit/s</td><td>xHCI (бывший: EHCI)</td><td>клавиатура, мышь, обычная флешка</td></tr>
     <tr><td>USB 3.2 Gen 1 (USB 3.0)</td><td>5 Gbit/s</td><td>xHCI</td><td>внешний диск, веб-камера</td></tr>
     <tr><td>USB 3.2 Gen 2</td><td>10 Gbit/s</td><td>xHCI</td><td>быстрый внешний SSD</td></tr>
-    <tr><td>Thunderbolt 4 / USB4 (по умолчанию)</td><td>40 Gbit/s</td><td>Контроллер USB4 (тюнелирование PCIe и DisplayPort)</td><td>док-станция, внешняя видеокарта</td></tr>
+    <tr><td>Thunderbolt 4 / USB4</td><td>40 Gbit/s</td><td>Контроллер USB4 (тюнелирование PCIe и DisplayPort)</td><td>док-станция, внешняя видеокарта</td></tr>
     <tr><td>HDMI 2.1</td><td>48 Гбит / с</td><td>контроллер дисплея видеокарты</td><td>монитор, телевизор (4К 120 Гц)</td></tr>
     <tr><td>DisplayPort 1.4</td><td>32,4 Гбит/с</td><td>контроллер дисплея видеокарты</td><td>игровые мониторы</td></tr>
     <tr><td>RJ-45 (эфирное соединение)</td><td>12,5 Гбит/с</td><td>сетевой контроллер (NIC)</td><td>Интернет кабель</td></tr>
-    <tr><td>3,5 мм аудио</td><td>analog</td><td>Контроллер HDA + аудиокодекс (ADC / DAC)</td><td>наушники, микрофон</td></tr>
+    <tr><td>3,5 мм аудио</td><td>аналоговый</td><td>Контроллер HDA + аудиокодекс (ADC / DAC)</td><td>наушники, микрофон</td></tr>
   </tbody></table></div>
 
   <div class="w-match" data-title="Какую функцию выполняет регистр или порт?"><script type="application/json">
-  [["Holat registri","Подготовленный, заключенный, ошибочный биты"],["Buyruq registri","Указать устройству \" Читать сектор \""],["Ma’lumot registri","Удлиняющий байт или слово"],["Команды IN / OUT","Port-mapped I/O"],["MOV через окно BAR","Memory-mapped I/O"],["xHCI","USB xost-kontrolleri"]]
+  [["Регистр состояния","Подготовленный, заключенный, ошибочный биты"],["Регистр команд","Указать устройству \" Читать сектор \""],["Регистр данных","Удлиняющий байт или слово"],["Команды IN / OUT","Port-mapped I/O"],["MOV через окно BAR","Memory-mapped I/O"],["xHCI","USB xost-kontrolleri"]]
   </script></div>
 </section>
 
@@ -1002,7 +1002,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #m10-dma .m10d-cpu b{font-size:1.4rem;color:var(--ok)}
       #m10-dma .m10d-msg{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2)}
     </style>
-    <h4 style="margin-top:0">:ик-кути: симулятор передачи DMA</h4>
+    <h4 style="margin-top:0">:ik-quti: Симулятор передачи DMA</h4>
     <div class="row"><button class="btn sm m10d-pio" type="button">PIO: выключить сам процессор</button><button class="btn sm primary m10d-dm" type="button">DMA: передача контроллеру</button><button class="btn sm m10d-rs" type="button">:ik-takror: Заново</button></div>
     <div class="m10d-g" style="margin-top:10px">
       <div class="m10d-box"><h5>Буфер строительства</h5><div class="m10d-cells m10d-src"></div></div>
@@ -1010,7 +1010,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       <div class="m10d-box"><h5>ОЗУ (буфер 0x8000)</h5><div class="m10d-cells m10d-dst"></div></div>
     </div>
     <div class="m10d-cpu">Полезная работа процессора (считанные видео кадры): <b class="m10d-fr">0</b> <span>Потребление CPU в I/O: <b class="m10d-io" style="color:var(--bad)">0</b> такт</span></div>
-    <div class="m10d-msg">Rejimni tanlang.</div>
+    <div class="m10d-msg">Выберите режим.</div>
   </div>
   <script>
   (function(){
@@ -1020,11 +1020,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       for(var i=0;i<N;i++){ var a=document.createElement('i'); a.className='f'; a.textContent='B'+i; src.appendChild(a); S.push(a);
         var b=document.createElement('i'); b.textContent=''; dst.appendChild(b); D.push(b); } }
     function set(sel,v){ w.querySelector(sel).textContent=v; }
-    function reset(){ clearInterval(t); build(); set('.m10d-fr','0'); set('.m10d-io','0'); set('.m10d-ra','—'); set('.m10d-rb','—'); set('.m10d-rc','—'); set('.m10d-rs2','kutmoqda'); var bus=w.querySelector('.m10d-bus'); bus.className='m10d-bus'; bus.textContent='Владелец шины: CPU'; w.querySelector('.m10d-msg').textContent='Rejimni tanlang.'; }
+    function reset(){ clearInterval(t); build(); set('.m10d-fr','0'); set('.m10d-io','0'); set('.m10d-ra','—'); set('.m10d-rb','—'); set('.m10d-rc','—'); set('.m10d-rs2','kutmoqda'); var bus=w.querySelector('.m10d-bus'); bus.className='m10d-bus'; bus.textContent='Владелец шины: CPU'; w.querySelector('.m10d-msg').textContent='Выберите режим.'; }
     function move(i){ S[i].className=''; S[i].textContent=''; D[i].className='n'; D[i].textContent='B'+i; }
     function run(mode){
       reset(); var k=0, fr=0, io=0, tick=0, bus=w.querySelector('.m10d-bus'), msg=w.querySelector('.m10d-msg');
-      if(mode==='dma'){ io=40; set('.m10d-io',io); set('.m10d-ra','QURILMA'); set('.m10d-rb','0x8000'); set('.m10d-rc',N); set('.m10d-rs2','ishlamoqda'); msg.innerHTML='1) Процессор отрегулировал регистры (40 тактов) и вернулся к работе.'; }
+      if(mode==='dma'){ io=40; set('.m10d-io',io); set('.m10d-ra','УСТРОЙСТВО'); set('.m10d-rb','0x8000'); set('.m10d-rc',N); set('.m10d-rs2','ishlamoqda'); msg.innerHTML='1) Процессор отрегулировал регистры (40 тактов) и вернулся к работе.'; }
       else { msg.innerHTML='Процессор автоматически читает и записывает каждый блок: IN → MOV → проверка состояния...'; }
       t=setInterval(function(){
         tick++;
@@ -1061,8 +1061,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 
   <h3>Рассмотрим: стоимость всех трех методов</h3>
-  <p>Простая модель: <b>N (полное)</b> байт передается, скорость установки <b>в ~ ~ ~ декабрь</b> байт/с, размер слова <b>с</b> байт, стоимость обслуживания одного разрыва <b>т ~ ~ ~ и<sub>ИНТ</sub></b>, стоимость настройки DMA <b>т ~ ~ ~ и<sub>набор</sub></b>. В этом случае занятость процессора может быть ограничена:</p>
-  <div class="table-wrap"><table><thead><tr><th>Способ</th><th>Время ожидания процессора</th></tr></thead><tbody>
+  <p>Простая модель: <b>N</b> байт передается, скорость установки <b>в декабрь</b> байт/с, размер слова <b>с</b> байт, стоимость обслуживания одного разрыва <b>т и<sub>ИНТ</sub></b>, стоимость настройки DMA <b>т и<sub>набор</sub></b>. В этом случае занятость процессора может быть ограничена:</p>
+  <div class="table-wrap"><table><thead><tr><th>Метод</th><th>Время ожидания процессора</th></tr></thead><tbody>
     <tr><td>Polling</td><td>T = N / v (ожидает в течение всей передачи)</td></tr>
     <tr><td>Отключение (на слово)</td><td>T = (N / w) × t<sub>ИНТ</sub></td></tr>
     <tr><td>DMA</td><td>T = t<sub>набор</sub> + т<sub>ИНТ</sub></td></tr>
@@ -1088,12 +1088,12 @@ print("Eng yaxshi:", min([("Polling", polling), ("Uzilish", uzilish), ("DMA", dm
 
 <section class="sec" data-toc="Мультимедийные потоки" data-sub="Тема 10.4">
   <h2>Процессы приема и передачи данных с мультимедийных устройств</h2>
-  <p class="lead-p">Урок на Zoom, стриминг в OBS, монтаж Reels для Instagram - всё это одновременно компьютер, изображение с камеры и звук с микрофона. <b>принимает</b> и мониторами и колонками <b>передает</b>. Характеристика мультимедийного потока: информация <b>непрерывно</b> и ~ ~ ~ статьями <b>своевременно</b> Задержка кадров или звуковой образец бесполезны.</p>
+  <p class="lead-p">Урок на Zoom, стриминг в OBS, монтаж Reels для Instagram - всё это одновременно компьютер, изображение с камеры и звук с микрофона. <b>принимает</b> и мониторами и колонками <b>передает</b>. Характеристика мультимедийного потока: информация <b>непрерывно</b> и <b>своевременно</b> Задержка кадров или звуковой образец бесполезны.</p>
 
   <h3>Как вычислить скорость потока?</h3>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0">:ik-video: Неизрезанное видео</h4><p><b>Скорость = ширина × высота × байт/пиксель × кадр/с</b></p><p>1080p, 30 кадров в секунду, YUY2 (2 байт/пиксель): 1920 × 1080 × 2 × 30 ≈ <b>124,4 МБ / с</b> USB 2.0 (~40 МБ/с) этого не позволяет! Поэтому камеры USB 2.0 используют сжатие MJPEG или H.264.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ик-микрофон: Цифровой аудио (PCM)</h4><p><b>Скорость = частота × (бит / 8) × каналы</b></p><p>48 кГц, 24 бит, стерео: 48 000 × 3 × 2 = <b>288 000 Б / с</b> ≈ 0,29 МБ/с. Маленький, но <b>задержки</b> Очень чувствительны: 10 мс отключения звучит как "кричать".</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-mikrofon: Цифровой звук (PCM)</h4><p><b>Скорость = частота × (бит / 8) × каналы</b></p><p>48 кГц, 24 бит, стерео: 48 000 × 3 × 2 = <b>288 000 Б / с</b> ≈ 0,29 МБ/с. Маленький, но <b>задержки</b> Очень чувствительны: 10 мс отключения звучит как "кричать".</p></div>
   </div>
 
   <h3>Путь приема: от камеры к экрану</h3>
@@ -1108,7 +1108,7 @@ print("Eng yaxshi:", min([("Polling", polling), ("Uzilish", uzilish), ("DMA", dm
   <figure class="fig">
     <svg viewBox="0 0 760 190" role="img" aria-label="Схема двух буферов (пинг-понг)">
       <g font-family="Share Tech Mono, monospace" font-size="13">
-        <rect x="20" y="60" width="140" height="70" rx="10" fill="rgba(52,211,153,.1)" stroke="#34D399" stroke-width="2"/><text x="90" y="92" text-anchor="middle" fill="#34D399">KAMERA</text><text x="90" y="112" text-anchor="middle" fill="#9FC3D6" font-size="11">+ Запись в DMA</text>
+        <rect x="20" y="60" width="140" height="70" rx="10" fill="rgba(52,211,153,.1)" stroke="#34D399" stroke-width="2"/><text x="90" y="92" text-anchor="middle" fill="#34D399">КАМЕРА</text><text x="90" y="112" text-anchor="middle" fill="#9FC3D6" font-size="11">+ Запись в DMA</text>
         <rect x="260" y="20" width="200" height="60" rx="10" fill="rgba(251,146,60,.15)" stroke="#FB923C" stroke-width="2"/><text x="360" y="47" text-anchor="middle" fill="#FB923C">БУФЕР А</text><text x="360" y="66" text-anchor="middle" fill="#9FC3D6" font-size="11">заполняется сейчас</text>
         <rect x="260" y="110" width="200" height="60" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="360" y="137" text-anchor="middle" fill="#22D3EE">Буфер B</text><text x="360" y="156" text-anchor="middle" fill="#9FC3D6" font-size="11">сейчас читается</text>
         <rect x="580" y="60" width="160" height="70" rx="10" fill="rgba(167,139,250,.12)" stroke="#A78BFA" stroke-width="2"/><text x="660" y="92" text-anchor="middle" fill="#A78BFA">ИНВЕСТ (ОБС)</text><text x="660" y="112" text-anchor="middle" fill="#9FC3D6" font-size="11">перерабатывает кадр</text>
@@ -1174,7 +1174,7 @@ else:
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Неверное представление</th><th>На самом деле</th></tr></thead><tbody>
     <tr><td>Если DMA, то процессор не участвует в передаче</td><td>Передача процессора (драйвера) <b>настраивает</b> и окончательного прекращения <b>обрабатывает</b>. Вычитается только перемещение байтов.</td></tr>
-    <tr><td>Порт Это только USB-подключатель</td><td>Регистр контроллеров портов в архитектуре <b>адрес</b> (например, <code>0х60</code>Подключатель физический порт.</td></tr>
+    <tr><td>Порт Это только USB-подключатель</td><td>Регистр контроллеров портов в архитектуре <b>адрес</b> (например, <code>0x60</code>Подключатель физический порт.</td></tr>
     <tr><td>Отключение всегда лучше опроса</td><td>На очень быстрой установке отключение стоит дороже, чем опрос на каждое слово. При высокой загрузке сетевые драйверы даже переходят в режим опроса (Linux NAPI).</td></tr>
     <tr><td>USB 2.0 480 МБ/с</td><td>480 <b>мегабит</b>/s ≈ 60 МБ/с теоретически, на практике ~3540 МБ/с. Не путайте бит и байт (разница в 8 раз!).</td></tr>
     <tr><td>Адреса MMIO находятся в RAM</td><td>Они находятся в адресном поле памяти, но обращение идет не в оперативную память, а в регистры устройства.</td></tr>
@@ -1187,18 +1187,18 @@ else:
   <div class="minut"><h4>// ЗАПОМНИТЕ ЗА 1 МИНУТУ</h4><ol>
     <li>Система I/O = шины + контроллеры + порты + драйверы; задача выравнивать разницу в скорости и формате.</li>
     <li>Контрольные регистры: данные, состояние, команды. Процессор общается с устройством только через них.</li>
-    <li>Port-mapped I/O <code>В / ИЗ</code>, отдельное 64 К пространство; MMIO простые адреса памяти (PCIe BAR).</li>
+    <li>Port-mapped I/O <code>IN/OUT</code>, отдельное 64 К пространство; MMIO простые адреса памяти (PCIe BAR).</li>
     <li>Polling занят в ожидании; отключение для медленных устройств; DMA для больших блоков.</li>
     <li>DMA: настройка → запрос → захват трассы → передача → окончательное отключение.</li>
     <li>Мультимедиа: скорость = w × h × байт × fps; аудио = частота × байт × канал; изокронная передача + ринг-буфер.</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">: ик- видео:</span><b>Урок Zoom</b>Камера → изохронный USB → DMA → буфер кольца → кодирование на GPU → сетевая карта (опять же DMA).</div>
-    <div><span class="e">: двукратный:</span><b>Играть</b>Мышь отключение (каждый 1 мс), текстуры в видеопамять через PCIe DMA.</div>
-    <div><span class="e">Сохранить:</span><b>Копировать на флешку</b>Файловая система передает блоки через DMA так что компьютер не теряется.</div>
+    <div><span class="e">:ik-video:</span><b>Занятие в Zoom</b>Камера → изохронный USB → DMA → кольцевой буфер → кодирование на GPU → сетевая карта (снова DMA).</div>
+    <div><span class="e">:ik-oyin:</span><b>Игра</b>Мышь — прерывание (каждую 1 мс), текстуры — в видеопамять через PCIe DMA.</div>
+    <div><span class="e">:ik-saqlash:</span><b>Копирование на флешку</b>Файловая система передаёт блоки через DMA — поэтому компьютер не «зависает».</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"в x86 <code>IN</code> и ~ ~ ~ статьями <code>OUT</code> Используется для порт-маппированных вводов/выводов.","a":true,"e":"Они обращаются к отдельному 64 К порту."},
+  [{"s":"в x86 <code>IN</code> и <code>OUT</code> Используется для порт-маппированных вводов/выводов.","a":true,"e":"Они обращаются к отдельному 64 К порту."},
    {"s":"После завершения передачи DMA процессору не сообщается.","a":false,"e":"После завершения подключения контроллер DMA посылает отключение, и процессор знает об этом."},
    {"s":"Пакет с ошибкой не будет перенаправлен при синхронной передаче USB.","a":true,"e":"Для аудио/видео задержка данных бесполезна, поэтому гарантированное время более важно."},
    {"s":"В режиме кражи цикла DMA передает весь блок, не отпуская шину.","a":false,"e":"Это пакетное (бурст) режиме, в котором DMA возвращает шину каждый раз при краже цикла."},
@@ -1269,7 +1269,7 @@ else:
     <div><b>Три способа</b>Polling простой, но расточительный; отключение медленные устройства; DMA большие блоки.</div>
     <div><b>DMA</b>Настройка → захват шины → передача → окончательное отключение; сегодня PCIe bus mastering и IOMMU.</div>
     <div><b>Мультимедиа</b>Поток = w × h × байт × fps; изокронная передача, кольцевой буфер и двойной буфер.</div>
-    <div><b>Следующий шаг</b>Как перерабатываются разрывы В докладе 11.</div>
+    <div><b>Следующий шаг</b>Как обрабатываются прерывания — в лекции 11.</div>
   </div>
 </section>
 <section class="final" id="natija">
@@ -1281,8 +1281,8 @@ else:
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
-<nav class="pager"><a class="prev" href="09_PCI_Express_NVMe_va_zamonaviy_interfeys_texnologiyalari.html"><small>← Предыдущий урок</small><b>Доклад No 9: PCI Express, NVMe и современные технологии интерфейсов</b></a><a class="next" href="11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><small>Следующий урок →</small><b>Доклад No 11 . Взаимодействие систем отключений и устройств с процессором</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · На основе программы Организация компьютера (KAT1506) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">Дом: Главная страница eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="09_PCI_Express_NVMe_va_zamonaviy_interfeys_texnologiyalari.html"><small>← Предыдущее занятие</small><b>Лекция 9. PCI Express, NVMe и современные интерфейсные технологии</b></a><a class="next" href="11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><small>Следующее занятие →</small><b>Лекция 11. Система прерываний и взаимодействие устройств с процессором</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Организация компьютера» (KAT1506) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

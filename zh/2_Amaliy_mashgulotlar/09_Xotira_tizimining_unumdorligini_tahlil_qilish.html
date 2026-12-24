@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实习9 . 分析内存系统的性能</title>
-<meta name="description" content="在之前的练习中，我们分别测量了RAM和缓存.现在让我们将整个内存系统 （Cache，Operative Memory，TLB 和磁盘页面文件） 分析为一个单一的链接.在读取资源监视器和性能监视器上的数据时，我们可以用数字来表示&quot;缺少内存&quot;.">
+<title>实践课 9. 分析存储系统的性能 — 计算机组成原理</title>
+<meta name="description" content="此前的课上我们分别测量了RAM和缓存。现在我们把整个存储系统——缓存、内存、TLB和磁盘上的页面文件——当作一条链来分析。你将学会阅读Resource Monitor和Performance Monitor的指标，用数字证明“内存不足”，并用Python为虚拟内存性能建模。">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html">
 <meta name="theme-color" content="#050A14">
@@ -631,11 +631,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "amaliy", "num": 9, "prog": "kte", "title": "分析内存系统的性能", "lead": "在之前的教程中，我们分别测量了RAM和缓存. <b>存储系统</b>我们将分析存，操作内存，TLB和磁盘页面文件作为一个链. 您将学习如何读取资源监视器和性能监测器的指标，用数字证明\"缺少内存\"情况以及在Python中模拟虚拟内存效率.", "duration": "2 个学时（80 分钟）", "goals": ["您可以在任务管理器，资源监控器和性能监控器中解释内存指标 （使用中，承诺，待机，硬错误/秒）", "根据测量结果 ，您可以识别内存缺陷和压缩的迹象", "您可以编写一个程序 ，通过页表将虚拟地址转换为物理地址并模拟TLD", "您可以根据页面错误数量对比FIFO，LRU和OPT的翻页算法", "您可以计算有效访问时间 （EAT），包括 TLB 和页面错误", "根据测量 ，可以提供有道理的建议来改善记忆系统"], "plan": ["分析内存系统的性能"], "file": "09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "amaliy", "num": 9, "prog": "kte", "title": "分析存储系统的性能", "lead": "此前的课上我们分别测量了RAM和缓存。现在我们把整个<b>存储系统</b>——缓存、内存、TLB和磁盘上的页面文件——当作一条链来分析。你将学会阅读Resource Monitor和Performance Monitor的指标，用数字证明“内存不足”，并用Python为虚拟内存性能建模。", "duration": "2 个学时（80 分钟）", "goals": ["您可以在任务管理器，资源监控器和性能监控器中解释内存指标 （使用中，承诺，待机，硬错误/秒）", "根据测量结果 ，您可以识别内存缺陷和压缩的迹象", "您可以编写一个程序 ，通过页表将虚拟地址转换为物理地址并模拟TLD", "您可以根据页面错误数量对比FIFO，LRU和OPT的翻页算法", "您可以计算有效访问时间 （EAT），包括 TLB 和页面错误", "根据测量 ，可以提供有道理的建议来改善记忆系统"], "plan": ["分析存储系统的性能"], "file": "09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>建立一个计算机</span></a>
-  <span class="crumb">/ 实践训练 / 9次实践训练</span>
+  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
+  <span class="crumb">/ 实践课 / 实践课 9</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -651,23 +651,23 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">实习 · 计算机架构</span>
-  <h1>分析内存系统的性能</h1>
-  <p class="lead">在之前的教程中，我们分别测量了RAM和缓存. <b>存储系统</b>我们将分析存，操作内存，TLB和磁盘页面文件作为一个链. 您将学习如何读取资源监视器和性能监测器的指标，用数字证明"缺少内存"情况以及在Python中模拟虚拟内存效率.</p>
+  <span class="kicker">实践课 · 计算机体系结构</span>
+  <h1>分析存储系统的性能</h1>
+  <p class="lead">此前的课上我们分别测量了RAM和缓存。现在我们把整个<b>存储系统</b>——缓存、内存、TLB和磁盘上的页面文件——当作一条链来分析。你将学会阅读Resource Monitor和Performance Monitor的指标，用数字证明“内存不足”，并用Python为虚拟内存性能建模。</p>
   <div class="meta">
-    <span class="chip">：双册： <b>第九次实习</b></span>
-    <span class="chip">⏱ <b>2个学术小时 （80分钟）</b></span>
-    <span class="chip">🛰 <b>设备模拟器</b></span>
-    <span class="chip">在最脆弱的关节中断链</span>
+    <span class="chip">:ik-kitob: <b>实践课 9</b></span>
+    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">🛰 <b>硬件模拟器</b></span>
+    <span class="chip">⚡ 链条总在最薄弱的一环断开</span>
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以在任务管理器，资源监控器和性能监控器中解释内存指标 （使用中，承诺，待机，硬错误/秒）</li><li>根据测量结果 ，您可以识别内存缺陷和压缩的迹象</li><li>您可以编写一个程序 ，通过页表将虚拟地址转换为物理地址并模拟TLD</li><li>您可以根据页面错误数量对比FIFO，LRU和OPT的翻页算法</li><li>您可以计算有效访问时间 （EAT），包括 TLB 和页面错误</li><li>根据测量 ，可以提供有道理的建议来改善记忆系统</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>分析内存系统的性能</li></ol></div></div><div class="pyto"><p>记忆分析中的最重要的指标 <b>硬错误/秒</b> （磁盘读取的页面）. 内存85%不太糟糕：Windows将使用空白的RAM进行缓存. 如果硬件故障持续数以百计或成千上万，那么你真的没有足够的RAM：二查找：</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以在任务管理器，资源监控器和性能监控器中解释内存指标 （使用中，承诺，待机，硬错误/秒）</li><li>根据测量结果 ，您可以识别内存缺陷和压缩的迹象</li><li>您可以编写一个程序 ，通过页表将虚拟地址转换为物理地址并模拟TLD</li><li>您可以根据页面错误数量对比FIFO，LRU和OPT的翻页算法</li><li>您可以计算有效访问时间 （EAT），包括 TLB 和页面错误</li><li>根据测量 ，可以提供有道理的建议来改善记忆系统</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>分析存储系统的性能</li></ol></div></div><div class="pyto"><p>内存分析中最重要的指标是<b>Hard Faults/sec</b>（从磁盘读取的页面数）。“Memory 85%”并不可怕：Windows会把空闲RAM用作缓存（Standby）。如果硬错误持续达到数百上千，那才说明RAM真的不够 :ik-qidiruv:</p></div></section>
 <div class="hook"><b class="q">任务管理器表示"内存：92%".我是否需要购买新的RAM？</b><p>不要急！ Windows 认为空白的内存是"浪费"，并将其填充磁盘读取文件缓存，如果需要的话会立即释放. 但其他迹象表明真正的问题：磁盘连续运行，每秒数以百计 <b>硬失误</b>今天，我们将学习如何像医生一样检查计算机并用数字进行诊断.</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8 个术语"><script type="application/json">
+  <div class="w-flip" data-title="8个术语"><script type="application/json">
   [
    {"t":"在使用中","d":"进程，驱动程序和OT内核当前使用的物理存储.任务管理器也会显示括号中压缩部分."},
    {"t":"Committed (ajratilgan)","d":"Jarayonlarga va’da qilingan virtual xotira miqdori. Chegarasi (commit limit) = fizik RAM + sahifalash fayli."},
@@ -688,7 +688,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <svg viewBox="0 0 720 150" role="img" aria-label="存储系统链">
       <defs><marker id="a09a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22D3EE"/></marker></defs>
       <g font-size="12" text-anchor="middle">
-        <rect x="5" y="30" width="95" height="56" rx="8" fill="rgba(34,211,238,.14)" stroke="#22D3EE"/><text x="52" y="54" class="svg-text" font-weight="700">VA</text><text x="52" y="72" class="svg-muted">应用程序地址</text>
+        <rect x="5" y="30" width="95" height="56" rx="8" fill="rgba(34,211,238,.14)" stroke="#22D3EE"/><text x="52" y="54" class="svg-text" font-weight="700">与</text><text x="52" y="72" class="svg-muted">应用程序地址</text>
         <rect x="125" y="30" width="95" height="56" rx="8" fill="rgba(167,139,250,.16)" stroke="#A78BFA"/><text x="172" y="54" class="svg-text" font-weight="700">TLB</text><text x="172" y="72" class="svg-muted">≈ 1个拍</text>
         <rect x="245" y="30" width="105" height="56" rx="8" fill="rgba(167,139,250,.16)" stroke="#A78BFA"/><text x="297" y="54" class="svg-text" font-weight="700">页面漫步</text><text x="297" y="72" class="svg-muted">TLB miss： + 几十个ns</text>
         <rect x="375" y="30" width="100" height="56" rx="8" fill="rgba(52,211,153,.16)" stroke="#34D399"/><text x="425" y="54" class="svg-text" font-weight="700">在L1/L2/L3</text><text x="425" y="72" class="svg-muted">115 秒</text>
@@ -700,9 +700,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     </svg>
     <figcaption><b>9.1 图</b> 一个内存访问路径：转换 （TLB，页表） 和数据 （缓存，RAM，磁盘）</figcaption>
   </figure>
-  <pre class="code"><span class="code-cap">基本公式</span>AMAT = t_L1 + m1 * （t_L2 + m2 * （t_L3 + m3 * t_RAM）） EAT_TLB = h * （t_tlb + t_mem） + （1 - h） * （t_tlba + （k + 1） * t_mem） 在此过程中 ，我们将使用一个字符串 .   <span class="tc"># k  表格级别</span>
-EAT_fault = （1 - p） * t_mem + p * t_fault 在此过程中                                <span class="tc"># p 可能的页面错误</span>
-PA = PFN * 页面 + 偏移; VPN = VA // 页面; 偏移 = VA % 页面</pre>
+  <pre class="code"><span class="code-cap">基本公式</span>AMAT = t_L1 + m1 * (t_L2 + m2 * (t_L3 + m3 * t_RAM))
+EAT_TLB   = h * (t_tlb + t_mem) + (1 - h) * (t_tlb + (k + 1) * t_mem)   <span class="tc"># k — jadval darajalari</span>
+EAT_fault = (1 - p) * t_mem + p * t_fault                                <span class="tc"># p — sahifa xatosi ehtimoli</span>
+PA        = PFN * sahifa + offset;  VPN = VA // sahifa;  offset = VA % sahifa</pre>
   <div class="table-wrap"><div class="cap">表 9.1 . Windows 存储指标：在哪里以及为什么</div>
   <table><thead><tr><th>指标</th><th>在哪里</th><th>表示什么</th></tr></thead><tbody>
     <tr><td>在使用中 （压缩）， 可用</td><td>Task Manager → Performance → Memory</td><td>忙碌且可以立即分配的RAM</td></tr>
@@ -710,21 +711,21 @@ PA = PFN * 页面 + 偏移; VPN = VA // 页面; 偏移 = VA % 页面</pre>
     <tr><td>速度，使用的老虎机</td><td>Task Manager</td><td>检查频道的RAM频率，忙碌的插槽</td></tr>
     <tr><td>硬件保留 / 使用中 / 修改 / 备用 / 免费</td><td>资源监控 → 内存</td><td>物理记忆的分布</td></tr>
     <tr><td>硬失误/秒 （按进程）</td><td>资源监控 → 内存</td><td>哪个程序正在读取磁盘上的页面</td></tr>
-    <tr><td><code>存储空间可用</code>, <code>\Memory\Pages/sec</code></td><td>性能监测 （perfmon）， 使用PowerShell <code>在Get-Counter中</code></td><td>时间监控和日志</td></tr>
+    <tr><td><code>\Memory\Available MBytes</code>, <code>\Memory\Pages/sec</code></td><td>性能监测 （perfmon）， 使用PowerShell <code>Get-Counter</code></td><td>时间监控和日志</td></tr>
   </tbody></table></div>
 </section>
 
-<section class="sec" data-toc="工作流程" data-sub="准备">
+<section class="sec" data-toc="操作步骤" data-sub="准备">
   <h2>工作目的，计划和执行程序</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p>测量计算机内存系统 （RAM，虚拟内存，页面） 的负载状态，识别窄节点并将结果与计算 （EAT，页面错误） 相结合.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">： 工具： 工具</h4><ul><li>任务管理器 （<code>Ctrl+Shift+Esc 组合</code>)</li><li>资源监控 （<code>标签：</code>)</li><li>性能监控器 （<code>一个子</code>)</li><li>使用PowerShell <code>系统信息</code></li><li>在 Linux 上： <code>free -h 没有</code>, <code>这里是vmstat 1</code>, <code>/proc/meminfo 在线存储</code></li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 工具</h4><ul><li>任务管理器 （<code>Ctrl+Shift+Esc</code>)</li><li>资源监控 （<code>resmon</code>)</li><li>性能监控器 （<code>perfmon</code>)</li><li>使用PowerShell <code>systeminfo</code></li><li>在 Linux 上： <code>free -h</code>, <code>vmstat 1</code>, <code>/proc/meminfo</code></li></ul></div>
   </div>
   <h3>在您的计算机上执行</h3>
   <ol class="steps">
-    <li><div class="st-title">下载配置文件</div><p>任务管理器 → 性能 → 内存：容量，速度，使用的插槽，形式因子，保留的硬件. 在PowerShell中模块是 <code>Get-CimInstance Win32_PhysicalMemory Select-Object 设备定位器，容量，速度，配置的时钟速率</code>页面文件： <code>系统信息</code> 在 虚拟内存 和 页文件位置 （s）  的 output 中.</p></li>
+    <li><div class="st-title">下载配置文件</div><p>任务管理器 → 性能 → 内存：容量，速度，使用的插槽，形式因子，保留的硬件. 在PowerShell中模块是 <code>Get-CimInstance Win32_PhysicalMemory | Select-Object DeviceLocator, Capacity, Speed, ConfiguredClockSpeed</code>页面文件： <code>systeminfo</code> 在 虚拟内存 和 页文件位置 （s）  的 output 中.</p></li>
     <li><div class="st-title">基本状态</div><p>计算机启动5分钟后，在资源监视器 → 内存标签上输入彩色线 （使用中，修改过，待机，免费） 和 Committed.</p></li>
-    <li><div class="st-title">启动监控</div><p>在 PowerShell 中： <code>Get-Counter '\Memory\Available MBytes'，'\Memory\Pages/sec' -SampleInterval 2 -MaxSamples 60 导出计数器的路径是 $HOME</code> 2分钟的日志.另一个选择：在perfmon上，将这些计数器添加到图表中.</p></li>
+    <li><div class="st-title">启动监控</div><p>在 PowerShell 中： <code>Get-Counter '\Memory\Available MBytes','\Memory\Pages/sec' -SampleInterval 2 -MaxSamples 60 | Export-Counter -Path $HOME\xotira.blg</code> 2分钟的日志.另一个选择：在perfmon上，将这些计数器添加到图表中.</p></li>
     <li><div class="st-title">请施加负载</div><p>逐步打开重型应用程序：浏览器中的2030个标签，视频编辑器，游戏或虚拟机. 在每一步的过程中，在资源监控器上输入Hard Faults/sec和Committed.</p></li>
     <li><div class="st-title">分析和结论</div><p>从日志中提取平均值和最大值，计算 EAT，用数字回答"有足够的RAM吗？"</p></li>
   </ol>
@@ -732,7 +733,7 @@ PA = PFN * 页面 + 偏移; VPN = VA // 页面; 偏移 = VA % 页面</pre>
 </section>
 
 <section class="sec" data-toc="存储系统分析" data-sub="实践课 9">
-  <h2>分析内存系统的性能</h2>
+  <h2>分析存储系统的性能</h2>
   <p class="lead-p">三个示例任务： （1） 在负载下读取资源监控指标， （2） 计算完整链路的有效访问时间， （3） 比较页面交换算法.</p>
 
   <h3>模拟任务 1 ， 下载内存 （Resource Monitor复制）</h3>
@@ -757,7 +758,7 @@ PA = PFN * 页面 + 偏移; VPN = VA // 页面; 偏移 = VA % 页面</pre>
       #a09-resmon select{font:13px Segoe UI,Tahoma,sans-serif;background:#fff;color:#111;border:1px solid #999;border-radius:2px;padding:2px}
       #a09-resmon input[type=checkbox]{accent-color:#2b5797}
     </style>
-    <h4 style="margin-top:0">：ik-图： 资源监控 → 内存 （复制学习）</h4>
+    <h4 style="margin-top:0">:ik-grafik: Resource Monitor → Memory（教学复刻版）</h4>
     <div class="rm-win"><div class="rm-tb">资源监控器  内存</div><div class="rm-body">
       <div style="margin-bottom:6px">物理RAM： <select class="rm-ram"><option value="8">8 GB 的</option><option value="16" selected>16 GB 的</option><option value="32">32 GB 的</option></select> &nbsp; 页面文件： <b class="rm-pf"></b></div>
       <div class="rm-apps"></div>
@@ -885,7 +886,7 @@ for n in (freym, freym + 1):
   <h2>自主任务</h2>
   <p class="lead-p">七个任务，按顺序轻易→难. <code>input()</code> 没有邀请文本.</p>
 
-  <div class="w-py" id="py-3" data-title="1. 按页表翻译" data-desc="输入：页面大小 （字节），虚拟地址 （hex， 0x），n行以后的 n行是VPN PFN （hex， 0X you）.第 1 行： VPN=0x..， offset=0x..;第 2 行： PA=0x.. 或 Page fault （hex  小写，如 Python hex（）" data-stdin="4096\n0x3a7c\n3\n3 1f\n5 2\n9 0">
+  <div class="w-py" id="py-3" data-title="1. 按页表翻译" data-desc="输入：页面大小 （字节），虚拟地址 （hex， 0x），n行以后的 n行是VPN PFN （hex， 0X you）.第 1 行： VPN=0x..， offset=0x..;第 2 行： PA=0x.. 或 Page fault （hex  小写，如 Python hex()" data-stdin="4096\n0x3a7c\n3\n3 1f\n5 2\n9 0">
   <script type="text/plain" class="kod">
 sahifa = int(input())
 va = int(input(), 16)
@@ -1080,7 +1081,7 @@ else:
   <h2>Boss level</h2>
   <div class="boss">
     <h3>管理层：虚拟内存模拟器</h3>
-    <p>构建一个完整的模型.输入：第1行 TLB记录数，RAM框架数，页面大小 （字节）;第2行价格 （ns）：内存请求，TLB miss中的page walk，页面错误;第3行六边形地址 （0x you）.规则：TLB和 <b>LRU</b>. 每次访问：如果在TLB，则是TLB hit;否则是 TLB miss （+page walk）;如果页面不在RAM中，则是 页面错误 （+错误值），如果框架满了，则会删除LRU页面并从TLB中删除.每一次访问都是+内存请求.每次访问 （即使是TLB hits） 会更新框架LRU的顺序. <code>TLB hit： a，TLB miss： b 这是一个很大的问题.</code>, <code>页面错误： c</code>, <code>总时间： X.X us</code>. <span class="xp">+ 50 XP 的时间</span></p>
+    <p>构建一个完整的模型.输入：第1行 TLB记录数，RAM框架数，页面大小 （字节）;第2行价格 （ns）：内存请求，TLB miss中的page walk，页面错误;第3行六边形地址 （0x you）.规则：TLB和 <b>LRU</b>. 每次访问：如果在TLB，则是TLB hit;否则是 TLB miss （+page walk）;如果页面不在RAM中，则是 页面错误 （+错误值），如果框架满了，则会删除LRU页面并从TLB中删除.每一次访问都是+内存请求.每次访问 （即使是TLB hits） 会更新框架LRU的顺序. <code>TLB hit: a, TLB miss: b</code>, <code>Sahifa xatolari: c</code>, <code>Jami vaqt: X.X us</code>. <span class="xp">+ 50 XP 的时间</span></p>
     <div class="w-py" id="py-10" data-title="虚拟内存模拟器" data-stdin="2 3 4096\n100 400 100000\n1000 2000 1004 3000 4000 1008 2000 5000 1000" data-rows="18">
     <script type="text/plain" class="kod">
 n_tlb, n_fr, sahifa = map(int, input().split())
@@ -1126,7 +1127,7 @@ print(f"Jami vaqt: {vaqt / 1000:.1f} us")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5个问题"><script type="application/json">
   [{"q":"记忆力缺陷的最明显迹象是什么？","o":["始终高 硬 缺陷/秒和低 可用","在任务管理器内存80%","Standby katta","Committed 30%"],"a":0,"e":"读取磁盘页面是一个直接的RAM不足迹象."},
    {"q":"Sahifa 4096 B, VA = 0x5ABC, VPN 5 → PFN 0x12. PA = ?","o":["0x12abc","0x5abc","0x12005","0xabc"],"a":0,"e":"0x12 × 0x1000 + 0xABC = 0x12ABC."},
    {"q":"TLB hit 99%, t_tlb 1 ns, t_mem 100 ns, 1 darajali jadval. EAT = ?","o":["102 ns","101 ns","200 ns","99 ns"],"a":0,"e":"0,99 × 101 + 0,01 × 201 = 102."},
@@ -1208,8 +1209,8 @@ print(f"Jami vaqt: {vaqt / 1000:.1f} us")
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
-<nav class="pager"><a class="prev" href="08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><small>← 上一个课</small><b>练习8 . 通过基准分析缓存的性能</b></a><a class="next" href="10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"><small>下一个课 →</small><b>实习10 . 确定PCI Express设备的技术参数</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 基于"计算机组织"科学计划 （KAT1506） · 安迪жан州立大学 <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">： 首页 · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><small>← 上一课</small><b>实践课 8. 通过 benchmark 分析缓存的运行</b></a><a class="next" href="10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"><small>下一课 →</small><b>实践课 10. 确定 PCI Express 设备的技术参数</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《计算机组成原理》课程大纲（KAT1506） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

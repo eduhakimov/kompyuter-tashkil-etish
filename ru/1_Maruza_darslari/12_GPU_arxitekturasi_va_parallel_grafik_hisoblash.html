@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Доклад No 12 . Архитектура GPU и параллельные графические вычисления Организация компьютера</title>
-<meta name="description" content="Процессор несколько профессоров: каждый из них очень умный и быстрый, но их всего 816. А видеокарта (GPU) - тысячи студентов: каждый более простой, но все работают одновременно. Для того чтобы рисовать свыше 8 миллионов пикселей на экране 4K 60144 раза в секунду именно такой армии сегодня требуется.">
+<title>Лекция 12. Архитектура GPU и параллельные графические вычисления — Организация компьютера</title>
+<meta name="description" content="Процессор — это несколько «профессоров»: каждый очень умный и быстрый, но их всего 8–16. Видеокарта (GPU) — это тысячи «студентов»: каждый попроще, но все работают одновременно. Чтобы 60–144 раза в секунду рисовать более 8 миллионов пикселей 4K-экрана, нужна именно такая «армия».">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html">
 <meta name="theme-color" content="#050A14">
@@ -631,11 +631,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "kte", "title": "Архитектура GPU и параллельные графические вычисления", "lead": "Процессор несколько профессоров: каждый из них очень умный и быстрый, но их всего 816. Видеокарта (GPU) - тысячи студентов: каждый более простой, но все работают одновременно. Мы проверим в симуляторе, какие задачи передавать на CPU и какие - на GPU.", "duration": "2 академических часа (80 минут)", "goals": ["Объясните основные компоненты графического процессора (GPC, SM/CU, CUDA ядра, тензорные и RT ядра, TMU, ROP, кэш, видеопамять, NVENC/NVDEC) и их функции.", "Вы можете привести примеры модели SIMT, иерархии потока-блока-сети и 32-поточного варпа.", "Вы можете рассчитать теоретическую производительность FP32 (ядра × частота × 2) и емкость памяти GPU", "Сравнивая архитектуру процессоров и графических процессоров, вы можете обосновать, кому из них лучше отдать задачу (цена продления, закон Амдаля).", "объяснять графические конвейерные этапы и принципы параллельной обработки видео данных"], "plan": ["Архитектура графического процессора и его основные компоненты", "Организация параллельных вычислений в GPU", "Распределение вычислительных задач между CPU и GPU", "Параллельная обработка графических и видео данных"], "file": "12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "kte", "title": "Архитектура GPU и параллельные графические вычисления", "lead": "Процессор — это несколько «профессоров»: каждый очень умный и быстрый, но их всего 8–16. Видеокарта (GPU) — это тысячи «студентов»: каждый попроще, но все работают одновременно. Чтобы 60–144 раза в секунду рисовать более 8 миллионов пикселей 4K-экрана, нужна именно такая «армия». Сегодня мы откроем GPU изнутри: блоки SM, тысячи ядер, варпы и видеопамять — и проверим в симуляторе, какую работу отдавать CPU, а какую GPU.", "duration": "2 академических часа (80 минут)", "goals": ["Объясните основные компоненты графического процессора (GPC, SM/CU, CUDA ядра, тензорные и RT ядра, TMU, ROP, кэш, видеопамять, NVENC/NVDEC) и их функции.", "Вы можете привести примеры модели SIMT, иерархии потока-блока-сети и 32-поточного варпа.", "Вы можете рассчитать теоретическую производительность FP32 (ядра × частота × 2) и емкость памяти GPU", "Сравнивая архитектуру процессоров и графических процессоров, вы можете обосновать, кому из них лучше отдать задачу (цена продления, закон Амдаля).", "объяснять графические конвейерные этапы и принципы параллельной обработки видео данных"], "plan": ["Архитектура графического процессора и его основные компоненты", "Организация параллельных вычислений в GPU", "Распределение вычислительных задач между CPU и GPU", "Параллельная обработка графических и видео данных"], "file": "12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Создание компьютера</span></a>
-  <span class="crumb">/ Урок лекции / Лекция No 12</span>
+  <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Организация компьютера</span></a>
+  <span class="crumb">/ Лекция / Лекция 12</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить цветовую тему" title="Тёмный / светлый режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -651,14 +651,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Лекционный урок · Компьютерная архитектура</span>
+  <span class="kicker">Лекция · Архитектура компьютера</span>
   <h1>Архитектура GPU и параллельные графические вычисления</h1>
-  <p class="lead">Процессор несколько профессоров: каждый из них очень умный и быстрый, но их всего 816. Видеокарта (GPU) - тысячи студентов: каждый более простой, но все работают одновременно. Мы проверим в симуляторе, какие задачи передавать на CPU и какие - на GPU.</p>
+  <p class="lead">Процессор — это несколько «профессоров»: каждый очень умный и быстрый, но их всего 8–16. Видеокарта (GPU) — это тысячи «студентов»: каждый попроще, но все работают одновременно. Чтобы 60–144 раза в секунду рисовать более 8 миллионов пикселей 4K-экрана, нужна именно такая «армия». Сегодня мы откроем GPU изнутри: блоки SM, тысячи ядер, варпы и видеопамять — и проверим в симуляторе, какую работу отдавать CPU, а какую GPU.</p>
   <div class="meta">
-    <span class="chip">: двухкнига: <b>Доклад No 12</b></span>
+    <span class="chip">:ik-kitob: <b>Лекция 12</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
-    <span class="chip">🛰 <b>Симуляторы аппарата</b></span>
-    <span class="chip">Тысячи ядра Одна команда</span>
+    <span class="chip">🛰 <b>Симуляторы аппаратуры</b></span>
+    <span class="chip">⚡ Тысячи ядер — одна команда</span>
   </div>
   <div class="num">12</div>
 </header>
@@ -686,7 +686,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Структура графического процессора" data-sub="Тема 12.1">
   <h2>Архитектура графического процессора и его основные компоненты</h2>
-  <p class="lead-p">Если CPU несколько универсальных цехов, GPU конвейерный завод: сотни одинаковых цехов, выполняющих одну и ту же операцию. <b>SM</b>, которые <b>GPC</b> (Graphics Processing Clusters), которые объединены в единые <b>Кэш L2</b> и ~ ~ ~ статьями <b>контроллеры памяти</b> В этом случае, мы будем использовать видеокарту.</p>
+  <p class="lead-p">Если CPU несколько универсальных цехов, GPU конвейерный завод: сотни одинаковых цехов, выполняющих одну и ту же операцию. <b>SM</b>, которые <b>GPC</b> (Graphics Processing Clusters), которые объединены в единые <b>Кэш L2</b> и <b>контроллеры памяти</b> В этом случае, мы будем использовать видеокарту.</p>
 
   <figure class="fig">
     <svg viewBox="0 0 760 360" role="img" aria-label="Блок-схема GPU">
@@ -740,7 +740,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Реальные видеокарты: в цифрах</h3>
   <div class="table-wrap"><div class="cap">Таблица 12.2 Технические параметры двух GPU (по данным производителя, приблизительные)</div>
-  <table><thead><tr><th>Параметр</th><th>GeForce RTX 4060 (по умолчанию)</th><th>GeForce RTX 4090 (по умолчанию)</th></tr></thead><tbody>
+  <table><thead><tr><th>Параметр</th><th>GeForce RTX 4060</th><th>GeForce RTX 4090</th></tr></thead><tbody>
     <tr><td>Графический процессор</td><td>AD107</td><td>AD102</td></tr>
     <tr><td>Количество СМ</td><td>24</td><td>128</td></tr>
     <tr><td>Ядра CUDA</td><td>3 072</td><td>16 384</td></tr>
@@ -754,8 +754,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Две основные формулы</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ик-калькулятор: Теоретическая производительность FP32</h4><p><b>FLOPS = ядра × частота × 2</b></p><p>× 2 , потому что каждое ядро имеет по одной на каждый такт . <b>FMA</b> RTX 4060: 3072 × 2,46 ГГц × 2 ≈ <b>15,1 СВОЛОВА</b>. RTX 4090: 16 384 × 2,52 × 2 ≈ <b>82,6 ТФЛОПС</b>.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ик-частота: Способность к переносу памяти</h4><p><b>B = (ширина ширины / 8) × эффективная скорость</b></p><p>RTX 4060: 128 / 8 = 16 байт × 17 Гбит/с = <b>272 ГБ / с</b>. РТХ 4090: 384 / 8 = 48 × 21 = <b>1008 ГБ / с</b>. Сравните: DDR5-6000 двухканальный ≈ 96 ГБ/с.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-kalkulyator: Теоретическая производительность FP32</h4><p><b>FLOPS = ядра × частота × 2</b></p><p>× 2 , потому что каждое ядро имеет по одной на каждый такт . <b>FMA</b> RTX 4060: 3072 × 2,46 ГГц × 2 ≈ <b>15,1 СВОЛОВА</b>. RTX 4090: 16 384 × 2,52 × 2 ≈ <b>82,6 ТФЛОПС</b>.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-tez: Пропускная способность памяти</h4><p><b>B = (ширина ширины / 8) × эффективная скорость</b></p><p>RTX 4060: 128 / 8 = 16 байт × 17 Гбит/с = <b>272 ГБ / с</b>. РТХ 4090: 384 / 8 = 48 × 21 = <b>1008 ГБ / с</b>. Сравните: DDR5-6000 двухканальный ≈ 96 ГБ/с.</p></div>
   </div>
   <div class="w-py" id="py-1" data-title="Вычислите: TFLOPS и GB/s" data-desc="Измените данные и подсчитайте другие видеокарты (например, RTX 3060: 3584 ядра, 1777 МГц, 192 бит, 15 Гбит/с).">
   <script type="text/plain" class="kod">
@@ -786,7 +786,7 @@ for nom, yadro, mhz, bit, gbps in kartalar:
     <div class="feature"><div class="ic">2</div><h4>Блок (блок потока)</h4><p>Обычно это 128 на 1024 потоков, выполняемых в одном SM, которые могут обмениваться и синхронизироваться через общее хранилище.</p></div>
     <div class="feature"><div class="ic">3</div><h4>Grid</h4><p>Все блоки, созданные при запуске одного ядра. Блоки выполняются независимо друг от друга в любом порядке на любой SM.</p></div>
   </div>
-  <pre class="code"><span class="code-cap">CUDA C: har bir piksel yorqinligini oshiruvchi kernel</span><span class="tk">__global__</span> <span class="tk">void</span> <span class="tb">yorqinlik</span>(<span class="tk">unsigned char</span>* img, <span class="tk">int</span> n, <span class="tk">int</span> delta) {
+  <pre class="code"><span class="code-cap">CUDA C: ядро, повышающее яркость каждого пикселя</span><span class="tk">__global__</span> <span class="tk">void</span> <span class="tb">yorqinlik</span>(<span class="tk">unsigned char</span>* img, <span class="tk">int</span> n, <span class="tk">int</span> delta) {
     <span class="tk">int</span> i = blockIdx.x * blockDim.x + threadIdx.x;   <span class="tc">// global oqim raqami</span>
     <span class="tk">if</span> (i &lt; n) {                                    <span class="tc">// ortiqcha oqimlar hech narsa qilmaydi</span>
         <span class="tk">int</span> v = img[i] + delta;
@@ -795,18 +795,18 @@ for nom, yadro, mhz, bit, gbps in kartalar:
 }
 <span class="tc">// ishga tushirish: 256 oqimli bloklar, n ta element uchun yetarli bloklar</span>
 yorqinlik&lt;&lt;&lt;(n + <span class="tn">255</span>) / <span class="tn">256</span>, <span class="tn">256</span>&gt;&gt;&gt;(d_img, n, <span class="tn">40</span>);</pre>
-  <p>Примечание: в ядре <b>без цикла</b>Вместо цикла, миллионы потоков, каждый из которых имеет свой собственный <code>и (</code> Формула глобального числа: <b>i = blockIdx × blockDim + threadIdx</b>.</p>
+  <p>Примечание: в ядре <b>без цикла</b>Вместо цикла, миллионы потоков, каждый из которых имеет свой собственный <code>i</code> Формула глобального числа: <b>i = blockIdx × blockDim + threadIdx</b>.</p>
 
   <h3>Warp: 32 потока одна команда</h3>
   <p>по 32 единицы потоков в блоке SM <b>warp (поворотно)</b>Все 32 потока поворачиваются одновременно. <b>одну и ту же команду</b> Это приводит к двум важным последствиям:</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">Примечание: Дивергенция сетевой связи</h4><p>Если в окне <code>если</code> если условие истинно для половины потоков и ложно для половины, то варп <b>обеих ветвей последовательно</b> Одна группа работает, другая ждёт и наоборот.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-time: скрыть задержку</h4><p>Прочитать видео из памяти требуется сотни тактов. CPU делает это с большим кэшем, а GPU - <b>переходит на другую варп</b>В СМ есть десятки варпов, их регистры всегда находятся в постоянном режиме, а обменная стоимость в СМ равна нулю.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-ogoh: Дивергенция ветвлений</h4><p>Если в окне <code>if</code> если условие истинно для половины потоков и ложно для половины, то варп <b>обеих ветвей последовательно</b> Одна группа работает, другая ждёт и наоборот.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-vaqt: Сокрытие задержки</h4><p>Прочитать видео из памяти требуется сотни тактов. CPU делает это с большим кэшем, а GPU - <b>переходит на другую варп</b>В СМ есть десятки варпов, их регистры всегда находятся в постоянном режиме, а обменная стоимость в СМ равна нулю.</p></div>
   </div>
 
   <h3>Иерархия памяти и объединенное обращение</h3>
   <div class="table-wrap"><div class="cap">Таблица 12.3 Иерархия памяти GPU (сверху вниз медленнее, больше)</div>
-  <table><thead><tr><th>Уровень</th><th>Кто видит</th><th>Объем (порядок)</th></tr></thead><tbody>
+  <table><thead><tr><th>Степень</th><th>Кто видит</th><th>Объем (порядок)</th></tr></thead><tbody>
     <tr><td>Регистры</td><td>один поток</td><td>256 КБ в ОС</td></tr>
     <tr><td>Общая память / L1</td><td>внутриблоковые потоки</td><td>В МК ~ 100228 КБ</td></tr>
     <tr><td>Кэш L2</td><td>весь графический процессор</td><td>несколько до 100 МБ</td></tr>
@@ -864,7 +864,7 @@ print("Warp/blok:", (b + 31) // 32)
       #m12-par .m12-res{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--surface-2)}
       #m12-par .btn.on{outline:2px solid var(--accent)}
     </style>
-    <h4 style="margin-top:0">:ik-рисунок: CPU и GPU: параллельный рисунок</h4>
+    <h4 style="margin-top:0">:ik-rasm: CPU и GPU: параллельное рисование изображения</h4>
     <div class="row">
       <button class="btn sm m12-w on" type="button" data-w="par">Независимые пиксели (фильтр)</button>
       <button class="btn sm m12-w" type="button" data-w="seq">Цепь счетов (каждая зависит от предыдущей)</button>
@@ -909,8 +909,8 @@ print("Warp/blok:", (b + 31) // 32)
   <h3>Когда стоит отдать GPU? 3 вопроса</h3>
   <ol class="steps">
     <li><div class="st-title">Есть ли параллель?</div><p>Разделяется ли работа на тысячи независимых элементов? Пиксели, элементы матрицы, нейроны - да.</p></li>
-    <li><div class="st-title">Оправдается ли стоимость обновления?</div><p>Данные на дискретный GPU передаются через PCIe (PCIe 4.0 x16 ≈ 32 GB/s, намного медленнее VRAM). <b>т ~ ~ ~ и<sub>CPU</sub> &gt; т ~ ~ ~ и<sub>передача</sub> + т<sub>GPU</sub></b>. Для небольшого массива передача может быть далека от расчета CPU.</p></li>
-    <li><div class="st-title">Сколько последовательных частей?</div><p>Если программа не <b>п . ~ ~ ~ г</b> при ускорении в доле (с-кратном), общее ускорение: <b>S = 1 / ((1 − п) + п / с)</b>. p = 0,9 и даже если GPU будет в 100 раз быстрее, S ≈ 9,2 ограничит всё на 10%.</p></li>
+    <li><div class="st-title">Оправдается ли стоимость обновления?</div><p>Данные на дискретный GPU передаются через PCIe (PCIe 4.0 x16 ≈ 32 GB/s, намного медленнее VRAM). <b>т и<sub>CPU</sub> &gt; т и<sub>передача</sub> + т<sub>GPU</sub></b>. Для небольшого массива передача может быть далека от расчета CPU.</p></li>
+    <li><div class="st-title">Сколько последовательных частей?</div><p>Если программа не <b>п . г</b> при ускорении в доле (с-кратном), общее ускорение: <b>S = 1 / ((1 − п) + п / с)</b>. p = 0,9 и даже если GPU будет в 100 раз быстрее, S ≈ 9,2 ограничит всё на 10%.</p></li>
   </ol>
   <div class="w-py" id="py-3" data-title="Мини-задание: передать графическому процессору?" data-desc="Введите объем данных (МБ), время вычислений в CPU (мс), время вычислений на GPU (мс) и скорость PCIe (Гб/с). Данные отправляются на GPU, а результат возвращается с таким же объемом (2 передачи; 1 Гб = 1000 Мб). Выделите общее время GPU в 2-х комнатах как GPU сумма: X мс, затем отдайте GPU полезно или оставьте его на CPU (если равен CPU)." data-stdin="400\n120\n6\n25">
   <script type="text/plain" class="kod">
@@ -934,7 +934,7 @@ else:
     print("CPU’da qoldiring")
   </script></div>
 
-  <div class="callout info"><span class="ct">Интегрированный графический процессор и общая память</span><p>Процессоры Intel Iris Xe / Arc, AMD Radeon 780M / 890M, Apple M-series на ноутбуках <b>одну память</b> не требует копирования через PCIe (unified memory). Однако они ограничены общей пропускной способностью памяти (~100 ГБ/с). Программные платформы для GPU-вычислений: <b>CUDA</b> (только NVIDIA), <b>OpenCL (по умолчанию)</b> (большего производителя), <b>DirectCompute / Vulkan Compute (по умолчанию)</b>, <b>Металл</b> (Apple), <b>ROCm / HIP</b> (АМД).</p></div>
+  <div class="callout info"><span class="ct">Интегрированный графический процессор и общая память</span><p>Процессоры Intel Iris Xe / Arc, AMD Radeon 780M / 890M, Apple M-series на ноутбуках <b>одну память</b> не требует копирования через PCIe (unified memory). Однако они ограничены общей пропускной способностью памяти (~100 ГБ/с). Программные платформы для GPU-вычислений: <b>CUDA</b> (только NVIDIA), <b>OpenCL</b> (большего производителя), <b>DirectCompute / Vulkan Compute</b>, <b>Металл</b> (Apple), <b>ROCm / HIP</b> (АМД).</p></div>
 </section>
 
 <section class="sec" data-toc="График и видео" data-sub="Тема 12.4">
@@ -1010,13 +1010,13 @@ print(f"Byudjet: {int(tflops * 1e12 / ps)} FLOP/piksel")
     <li>FLOPS = ядра × частота × 2; пропускная способность = шина/8 × Gbit/s.</li>
     <li>Поток → блок → grid; global index = blockIdx × blockDim + threadIdx; warp = 32 поток, SIMT.</li>
     <li>Дивергенция замедляет варп; задержка скрывается обменом варпа; обращения должны быть объединены.</li>
-    <li>Условие передачи GPU: параллельность + t<sub>CPU</sub> &gt; т ~ ~ ~ и<sub>передача</sub> + т<sub>GPU</sub>; Удельный вес: S = 1/((1−p) + p/s).</li>
+    <li>Условие передачи GPU: параллельность + t<sub>CPU</sub> &gt; т и<sub>передача</sub> + т<sub>GPU</sub>; Удельный вес: S = 1/((1−p) + p/s).</li>
     <li>Графический конвейер: вертикали → примитивы → растрирование → пиксельный шейдер → ROP.</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">: двукратный:</span><b>Игры</b>В каждом кадре миллионы пикселей шейдерных копий параллельны с варпами.</div>
-    <div><span class="e">: ик- видео:</span><b>CapCut / Premiere</b>Фильтры и эффекты находятся в CUDA ядрах, экспорт - в NVENC.</div>
-    <div><span class="e">: ик- мия:</span><b>Искусственный интеллект</b>Обучение моделей, таких как ChatGPT в тензорных ядрах тысяч GPU.</div>
+    <div><span class="e">:ik-oyin:</span><b>Игры</b>В каждом кадре — миллионы копий пиксельного шейдера, выполняемых параллельно варпами.</div>
+    <div><span class="e">:ik-video:</span><b>CapCut / Premiere</b>Фильтры и эффекты — на ядрах CUDA, экспорт — на NVENC.</div>
+    <div><span class="e">:ik-miya:</span><b>Искусственный интеллект</b>Обучение моделей вроде ChatGPT идёт на тензорных ядрах тысяч GPU.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
   [{"s":"На графическом процессоре NVIDIA варп состоит из 32 потоков.","a":true,"e":"Warp является основной единицей выполнения SIMT."},
@@ -1035,7 +1035,7 @@ print(f"Byudjet: {int(tflops * 1e12 / ps)} FLOP/piksel")
    {"q":"Теоретическая производительность FP32 GPU с ядром 3072 и частотой 2,46 ГГц?","o":["≈ 15,1 TFLOPS","≈ 7,6 TFLOPS","≈ 30,2 TFLOPS","≈ 1,5 TFLOPS"],"a":0,"e":"3072 × 2,46 × 2 ≈ 15 114 GFLOPS."},
    {"q":"Какую пропускную способность обеспечивает GDDR6 с 192-битным кодом и 15 Гбит/с?","o":["360 GB/s","2880 GB/s","180 GB/s","15 GB/s"],"a":0,"e":"192 / 8 = 24 bayt × 15 = 360 GB/s."},
    {"q":"Что будет, если условие выражения ворпа истинно для половины потоков?","o":["Обе сети выполняются последовательно, производительность падает.","Варп разделен на две части и выполняется параллельно","ГПУ сообщает об ошибке","Не учитывать условия"],"a":0,"e":"Это дивергенция ."},
-   {"q":"Как рассчитывается индекс глобального потока?","o":["blockIdx × blockDim + threadIdx (по умолчанию)","threadIdx × gridDim","blockIdx + threadIdx","blockDim × gridDim"],"a":0,"e":"Течения перед блоками + число внутри блока."},
+   {"q":"Как рассчитывается индекс глобального потока?","o":["blockIdx × blockDim + threadIdx","threadIdx × gridDim","blockIdx + threadIdx","blockDim × gridDim"],"a":0,"e":"Течения перед блоками + число внутри блока."},
    {"q":"Как GPU скрывает задержку чтения из памяти?","o":["С помощью быстрого переключения между множеством варпов","С помощью сетевого прогноза","Увеличивая частоту","Запись на диске"],"a":0,"e":"В СМ готовы десятки варпов."},
    {"q":"Какая задача наименее подходит для графического процессора?","o":["Последовательное подсчет каждого шага в зависимости от результата предыдущего","Цветовой фильтр для видео 4K","Обучение нейронной сети","Изменить размер изображения"],"a":0,"e":"Нет параллельности Утрата преимущества GPU."},
    {"q":"Если 90% программы ускоряется на графическом процессоре в 100 раз, то общее ускорение по Amdahl приблизительно?","o":["≈ 9,2 marta","100 marta","90 marta","≈ 50 marta"],"a":0,"e":"1 / (0,1 + 0,9/100) ≈ 9,17."},
@@ -1053,7 +1053,7 @@ print(f"Byudjet: {int(tflops * 1e12 / ps)} FLOP/piksel")
     <details class="qa"><summary>Что такое ОСМИ и почему дивергенция сетей вредна?</summary><p>Один заказ выполняется в нескольких потоках. Если внутри ворпа течения идут в разные ветви, то ветви выполняются последовательно, часть путей остаётся без движения.</p></details>
     <details class="qa"><summary>Как GPU скрывает задержку памяти?</summary><p>В СМ одновременно сохраняется множество варпов; когда один ожидает памяти, планировщик сразу переходит к другому. Обмен практически бесплатный, так как регистры хранятся в СМ.</p></details>
     <details class="qa"><summary>Чем отличаются архитектуры процессоров и графических процессоров?</summary><p>CPU - это небольшое количество сложных, высокочастотных ядер с большим кешем и задержкой; GPU - тысячи простых ядер, много транзисторов, ориентированных на арифметику, скорость передачи данных, очень быстрая VRAM.</p></details>
-    <details class="qa"><summary>Как бы вы оценили полезность передачи задач графическому процессору?</summary><p>Наличие параллели, t<sub>CPU</sub> &gt; т ~ ~ ~ и<sub>передача</sub> + т<sub>GPU</sub> и Amdahl's law в последовательном порядке.</p></details>
+    <details class="qa"><summary>Как бы вы оценили полезность передачи задач графическому процессору?</summary><p>Наличие параллели, t<sub>CPU</sub> &gt; т и<sub>передача</sub> + т<sub>GPU</sub> и Amdahl's law в последовательном порядке.</p></details>
     <details class="qa"><summary>Назовите график этапов конвейера.</summary><p>Vertex shader → сборка примитивных элементов → растровка → пиксельный (фрагментный) шейдер → ROP → буфер кадров → дисплей.</p></details>
     <details class="qa"><summary>Какие блоки GPU используются для обработки видео?</summary><p>Фильтры и цветовая коррекция CUDA ядра; масштабирование TMU; эффекты AI тензорные ядра; кодирование/декодирование NVENC/NVDEC.</p></details>
   </div>
@@ -1090,7 +1090,7 @@ print(f"Byudjet: {int(tflops * 1e12 / ps)} FLOP/piksel")
     <div><b>Задержка</b>Не с помощью кеша, а в обмен между тысячами ворфов.</div>
     <div><b>Распределение</b>Параллельная и большая работа GPU; последовательная и маленькая CPU; расчет стоимости PCIe и Amdahl.</div>
     <div><b>Графика и видео</b>Конвейер: контуры → растрирование → пиксельный шейдер → ROP; фильтры в ядрах, кодек NVENC/NVDEC.</div>
-    <div><b>Следующий шаг</b>CPU, GPU и аппаратное ускорение вместе Доклад 13.</div>
+    <div><b>Следующий шаг</b>CPU, GPU и аппаратное ускорение вместе — лекция 13.</div>
   </div>
 </section>
 <section class="final" id="natija">
@@ -1102,8 +1102,8 @@ print(f"Byudjet: {int(tflops * 1e12 / ps)} FLOP/piksel")
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
-<nav class="pager"><a class="prev" href="11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><small>← Предыдущий урок</small><b>Доклад No 11 . Взаимодействие систем отключений и устройств с процессором</b></a><a class="next" href="13_CPU_GPU_va_apparat_tezlashtirish_asosida_multimedia_malumotla.html"><small>Следующий урок →</small><b>Доклад No 13: Обработка мультимедийных данных на основе ускорения CPU, GPU и аппаратного</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · На основе программы Организация компьютера (KAT1506) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">Дом: Главная страница eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><small>← Предыдущее занятие</small><b>Лекция 11. Система прерываний и взаимодействие устройств с процессором</b></a><a class="next" href="13_CPU_GPU_va_apparat_tezlashtirish_asosida_multimedia_malumotla.html"><small>Следующее занятие →</small><b>Лекция 13. Обработка мультимедийных данных на основе CPU, GPU и аппаратного ускорения</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Организация компьютера» (KAT1506) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>
