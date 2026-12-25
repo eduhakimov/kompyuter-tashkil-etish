@@ -1,6 +1,6 @@
 # Kompyuterni tashkil etish
 
-Kompyuterni tashkil etish – interaktiv darslik | GPL-3.0 + CC BY 4.0
+Kompyuterni tashkil etish – interaktiv darslik
 
 **Ochish:** https://eduhakimov.github.io/kompyuter-tashkil-etish/
 
@@ -8,7 +8,7 @@ O'rnatish talab qilinmaydi: brauzerda ishlaydi.
 
 ## Litsenziya / License
 
-- Kod / Code: [GPL-3.0-or-later](LICENSE)
-- O'quv mazmuni / Content: [CC BY 4.0](LICENSE-CONTENT.md)
+- Barcha huquqlar himoyalangan, tijoriy foydalanish taqiqlanadi / All rights reserved, no commercial use: [LICENSE](LICENSE)
+- Qisqacha / Summary: [LICENSE-CONTENT.md](LICENSE-CONTENT.md)
 
 © 2026 Hakimov Bahtiyorjon Muzaffar o'g'li. Hissa qo'shish: [CONTRIBUTING.md](CONTRIBUTING.md)
