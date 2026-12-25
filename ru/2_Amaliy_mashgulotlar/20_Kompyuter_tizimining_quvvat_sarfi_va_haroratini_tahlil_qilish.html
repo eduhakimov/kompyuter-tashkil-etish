@@ -674,11 +674,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"PPT (AMD)","d":"Package Power Tracking — предел мощности корпуса процессора AMD. На AM4/AM5 обычно TDP × 1.35: 65 W → 88 W, 105 W → 142 W, 170 W → 230 W."},
    {"t":"TGP / TBP (GPU)","d":"Total Graphics/Board Power — полная мощность видеокарты (W). Например, RTX 4070 — 200 W. Кратковременные всплески (transient) могут быть ещё выше."},
    {"t":"TjMax","d":"Максимально допустимая температура кристалла. Intel Core 13/14-го поколений — 100 °C, AMD Ryzen 7000/9000 — 95 °C. По достижении начинается throttling."},
-   {"t":"Throttling (троттлинг)","d":"Автоматическое снижение частоты из-за перегрева (thermal) или предела мощности (power limit). Система работает, но медленнее."},
+   {"t":"Троттлинг (Throttling)","d":"Автоматическое снижение частоты из-за перегрева (thermal) или предела мощности (power limit). Система работает, но медленнее."},
    {"t":"Тепловой запас (thermal headroom)","d":"Разница между TjMax и наблюдаемой максимальной температурой: запас = TjMax − Tmax. Малый запас — гарантия проблем в летнюю жару."},
    {"t":"Тепловое сопротивление (Rθ)","d":"Эффективность охладителя: на сколько °C поднимает температуру 1 W тепла (°C/W). Приближённая модель: T ≈ T<sub>возд</sub> + P × Rθ."},
    {"t":"80 PLUS","d":"Сертификат эффективности блока питания: Bronze, Silver, Gold, Platinum, Titanium. Блок Gold при нагрузке 50% имеет КПД около 90% — ~10% мощности из розетки уходит в тепло."},
-   {"t":"кВт·ч (kWh)","d":"Elektr energiyasi birligi: 1 kW quvvat 1 soat davomida. 250 W × 4 soat = 1 kVt·soat. Elektr hisoblagich aynan shuni sanaydi."}
+   {"t":"кВт·ч (kWh)","d":"Единица электроэнергии: мощность 1 кВт в течение 1 часа. 250 Вт × 4 часа = 1 кВт·ч. Именно это считает электросчётчик."}
   ]
   </script></div>
 </section>
@@ -765,7 +765,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       <div><label>Нагрузка</label><select class="a20-wl"></select></div>
       <div><label>Кулер CPU</label><select class="a20-cl"></select></div>
       <div><label>Воздушный поток в корпусе</label><select class="a20-air"><option value="4">Хороший (3 вентилятора на вдув, 2 на выдув)</option><option value="11">Плохой (забитый пылью фильтр, 1 вентилятор)</option></select></div>
-      <div><label>Температура в комнате: <b class="a20-rv">25</b> °C</label><input type="range" class="a20-room" min="18" max="40" value="25" aria-label="Комнатная температура"></div>
+      <div><label>Температура в комнате: <b class="a20-rv">25</b> °C</label><input type="range" class="a20-room" min="18" max="40" value="25" aria-label="Температура в комнате"></div>
       <div><label>Тариф (пример), сум/кВт·ч</label><input type="number" class="a20-tar" value="1000" min="0" step="50"></div>
     </div>
     <div class="a20-row">
@@ -823,7 +823,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function cls(r,v){ if(r[2]==='yn') return v?'a20-r':''; return v>=r[5]?'a20-r':v>=r[4]?'a20-w':''; }
     function draw(){ var h='';
       ROWS.forEach(function(r){ if(r[0]==='g'){ h+='<tr class="a20-g"><td colspan="5">'+r[1]+'</td></tr>'; return; } var s=st.S[r[0]]; if(!s) return;
-        if(r[2]==='yn'){ var yn=function(v){ return v>=0.5?'Yes':'No'; }; h+='<tr><td>'+r[1]+'</td><td class="'+cls(r,s.cur)+'">'+yn(s.cur)+'</td><td>'+yn(s.min)+'</td><td class="'+cls(r,s.max)+'">'+yn(s.max)+'</td><td>'+(s.sum/s.n>=0.005?(s.sum/s.n*100).toFixed(0)+'% vaqt':'No')+'</td></tr>'; return; }
+        if(r[2]==='yn'){ var yn=function(v){ return v>=0.5?'Yes':'No'; }; h+='<tr><td>'+r[1]+'</td><td class="'+cls(r,s.cur)+'">'+yn(s.cur)+'</td><td>'+yn(s.min)+'</td><td class="'+cls(r,s.max)+'">'+yn(s.max)+'</td><td>'+(s.sum/s.n>=0.005?(s.sum/s.n*100).toFixed(0)+'% времени':'No')+'</td></tr>'; return; }
         h+='<tr><td>'+r[1]+'</td><td class="'+cls(r,s.cur)+'">'+f(s.cur,r[3])+' '+r[2]+'</td><td>'+f(s.min,r[3])+'</td><td class="'+cls(r,s.max)+'">'+f(s.max,r[3])+'</td><td>'+f(s.sum/s.n,r[3])+'</td></tr>'; });
       w.querySelector('.a20-tb').innerHTML=h;
       var tar=+w.querySelector('.a20-tar').value||0, S=st.S, avgW=S.wall.sum/S.wall.n;
@@ -837,7 +837,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       else if(S.gThr.cur) m=':ik-ogoh: GPU достиг предела температуры — видеокарта снижает boost-частоту.';
       else m=':ik-ok: Система стабильна: запас CPU '+f(hv,0)+' °C, из розетки ~'+f(S.wall.cur,0)+' W.';
       w.querySelector('.a20-msg').innerHTML=m;
-      var mm=Math.floor(st.t/60), ss=st.t%60; w.querySelector('.a20-time').textContent='Vaqt: '+mm+' daq '+(ss<10?'0':'')+ss+' s'; }
+      var mm=Math.floor(st.t/60), ss=st.t%60; w.querySelector('.a20-time').textContent='Время: '+mm+' daq '+(ss<10?'0':'')+ss+' s'; }
     function tick(){ if(paused) return; var k=fast?10:1; for(var i=0;i<k;i++) step(); draw(); }
     w.querySelector('.a20-room').addEventListener('input',function(){ w.querySelector('.a20-rv').textContent=this.value; });
     w.querySelector('.a20-pause').addEventListener('click',function(){ paused=!paused; this.innerHTML=paused?':ik-ijro: Продолжить':':ik-pauza: Пауза'; });
@@ -929,10 +929,10 @@ sudo turbostat --quiet --show PkgWatt,PkgTmp,Bzy_MHz --interval 1</pre></div>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Сколько из розетки?","task":"<p>Компоненты потребляют в сумме 450 W. Блок — 80 PLUS Gold, КПД при этой нагрузке 90%.</p>","predict":{"q":"Мощность, потребляемая из розетки?","o":["500 W","450 W","405 W","540 W"],"a":0},"result":"<b>500 W</b>","why":"P = 450 / 0.90 = 500 W. 50 W превращаются в тепло внутри блока.","more":"Поэтому в мощных системах эффективный блок выгоден и по электричеству, и по теплу."},
-   {"t":"Xona isidi","task":"<p>Процессор стабильно работает при 82 °C в комнате 25 °C. Летом в комнате стало 37 °C, нагрузка и кулер не изменились.</p>","predict":{"q":"Примерная новая температура?","o":["~94 °C","~82 °C","~85 °C","~120 °C"],"a":0},"result":"<b>~94 °C</b>","why":"T ≈ T<sub>возд</sub> + P × Rθ. P × Rθ не изменилось (57 °C), воздух потеплел на 12 °C: 37 + 57 = 94 °C.","more":"При TjMax 100 °C запас падает с 18 °C до 6 °C — в следующий жаркий день будет throttling."},
-   {"t":"Быстрее — значит экономнее?","task":"<p>Рендер: ноутбук при 60 W заканчивает за 50 минут, рабочая станция при 300 W — за 8 минут.</p>","predict":{"q":"Что расходует меньше энергии?","o":["Ish stansiyasi","Noutbuk","Равны","Определить невозможно"],"a":0},"result":"<b>Рабочая станция</b>: 40 Wh, ноутбук: 50 Wh","why":"E = P × t: 300 × 8/60 = 40 Wh; 60 × 50/60 = 50 Wh. Более мощная система быстрее заканчивает работу и переходит в простой.","more":"Этот принцип по-английски называется «race to idle». Но нужно учитывать и потребление в простое."},
-   {"t":"Throttling — кто виноват?","task":"<p>HWiNFO: CPU Package 78 °C, «Core Thermal Throttling — No», но «Package/Ring Power Limit Exceeded — Yes», частота ниже ожидаемой.</p>","predict":{"q":"Что ограничивает частоту?","o":["Предел мощности (PL1/PL2)","Harorat","Диск","RAM"],"a":0},"result":"<b>Лимит мощности</b>","why":"Температура низкая, теплового throttling нет. Частоту держит заданный в BIOS предел PL1/PL2.","more":"В ноутбуках и компактных ПК это обычное дело: производитель снижает предел ради шума и температуры."}]
+  [{"t":"Сколько из розетки?","task":"<p>Компоненты потребляют в сумме 450 W. Блок — 80 PLUS Gold, КПД при этой нагрузке 90%.</p>","predict":{"q":"Мощность, потребляемая из розетки?","o":["500 W","450 Вт","405 W","540 W"],"a":0},"result":"<b>500 W</b>","why":"P = 450 / 0.90 = 500 W. 50 W превращаются в тепло внутри блока.","more":"Поэтому в мощных системах эффективный блок выгоден и по электричеству, и по теплу."},
+   {"t":"В комнате стало теплее","task":"<p>Процессор стабильно работает при 82 °C в комнате 25 °C. Летом в комнате стало 37 °C, нагрузка и кулер не изменились.</p>","predict":{"q":"Примерная новая температура?","o":["~94 °C","~82 °C","~85 °C","~120 °C"],"a":0},"result":"<b>~94 °C</b>","why":"T ≈ T<sub>возд</sub> + P × Rθ. P × Rθ не изменилось (57 °C), воздух потеплел на 12 °C: 37 + 57 = 94 °C.","more":"При TjMax 100 °C запас падает с 18 °C до 6 °C — в следующий жаркий день будет throttling."},
+   {"t":"Быстрее — значит экономнее?","task":"<p>Рендер: ноутбук при 60 W заканчивает за 50 минут, рабочая станция при 300 W — за 8 минут.</p>","predict":{"q":"Что расходует меньше энергии?","o":["Рабочая станция","Ноутбук","Равны","Определить невозможно"],"a":0},"result":"<b>Рабочая станция</b>: 40 Wh, ноутбук: 50 Wh","why":"E = P × t: 300 × 8/60 = 40 Wh; 60 × 50/60 = 50 Wh. Более мощная система быстрее заканчивает работу и переходит в простой.","more":"Этот принцип по-английски называется «race to idle». Но нужно учитывать и потребление в простое."},
+   {"t":"Throttling — кто виноват?","task":"<p>HWiNFO: CPU Package 78 °C, «Core Thermal Throttling — No», но «Package/Ring Power Limit Exceeded — Yes», частота ниже ожидаемой.</p>","predict":{"q":"Что ограничивает частоту?","o":["Предел мощности (PL1/PL2)","Температура","Диск","RAM"],"a":0},"result":"<b>Лимит мощности</b>","why":"Температура низкая, теплового throttling нет. Частоту держит заданный в BIOS предел PL1/PL2.","more":"В ноутбуках и компактных ПК это обычное дело: производитель снижает предел ради шума и температуры."}]
   </script></div>
 
   <div class="hayot">
@@ -973,7 +973,7 @@ soat = float(input())
 kun = int(input())
 tarif = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"350\n6\n30\n1000","out":"Energiya: 63.00 kVt·soat\nXarajat: 63000 so‘m"},{"in":"120\n2.5\n22\n800","out":"Energiya: 6.60 kVt·soat\nXarajat: 5280 so‘m","nom":"kasr soat"},{"in":"65\n24\n30\n1000","out":"Energiya: 46.80 kVt·soat\nXarajat: 46800 so‘m","nom":"24/7 ishlaydigan mini-server"}]</script>
+  <script type="application/json" class="testlar">[{"in":"350\n6\n30\n1000","out":"Energiya: 63.00 kVt·soat\nXarajat: 63000 so‘m"},{"in":"120\n2.5\n22\n800","out":"Energiya: 6.60 kVt·soat\nXarajat: 5280 so‘m","nom":"дробные часы"},{"in":"65\n24\n30\n1000","out":"Energiya: 46.80 kVt·soat\nXarajat: 46800 so‘m","nom":"мини-сервер, работающий 24/7"}]</script>
   <script type="text/plain" class="yechim">
 p = int(input())
 soat = float(input())
@@ -989,7 +989,7 @@ print(f"Xarajat: {round(kwh * tarif)} so‘m")
 p = int(input())
 eta = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"400\n90","out":"Rozetkadan: 444.4 W\nIssiqlikka yo‘qotish: 44.4 W","nom":"Gold"},{"in":"250\n85","out":"Rozetkadan: 294.1 W\nIssiqlikka yo‘qotish: 44.1 W","nom":"Bronze"},{"in":"100\n80","out":"Rozetkadan: 125.0 W\nIssiqlikka yo‘qotish: 25.0 W","nom":"oddiy 80 PLUS"}]</script>
+  <script type="application/json" class="testlar">[{"in":"400\n90","out":"Rozetkadan: 444.4 W\nIssiqlikka yo‘qotish: 44.4 W","nom":"Gold"},{"in":"250\n85","out":"Rozetkadan: 294.1 W\nIssiqlikka yo‘qotish: 44.1 W","nom":"Bronze"},{"in":"100\n80","out":"Rozetkadan: 125.0 W\nIssiqlikka yo‘qotish: 25.0 W","nom":"обычный 80 PLUS"}]</script>
   <script type="text/plain" class="yechim">
 p = int(input())
 eta = int(input())
@@ -1004,7 +1004,7 @@ tj = int(input())
 n = int(input())
 q = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"100\n5\n72 85 91 88 90","out":"Maks: 91 °C\nZaxira: 9 °C\nHolat: chegarada"},{"in":"95\n4\n60 66 70 74","out":"Maks: 74 °C\nZaxira: 21 °C\nHolat: xavfsiz","nom":"AMD, TjMax 95"},{"in":"100\n3\n100 99 100","out":"Maks: 100 °C\nZaxira: 0 °C\nHolat: throttling"},{"in":"90\n3\n70 78 80","out":"Maks: 80 °C\nZaxira: 10 °C\nHolat: me’yorida","nom":"chegara: aynan 10"}]</script>
+  <script type="application/json" class="testlar">[{"in":"100\n5\n72 85 91 88 90","out":"Maks: 91 °C\nZaxira: 9 °C\nHolat: chegarada"},{"in":"95\n4\n60 66 70 74","out":"Maks: 74 °C\nZaxira: 21 °C\nHolat: xavfsiz","nom":"AMD, TjMax 95"},{"in":"100\n3\n100 99 100","out":"Maks: 100 °C\nZaxira: 0 °C\nHolat: throttling"},{"in":"90\n3\n70 78 80","out":"Maks: 80 °C\nZaxira: 10 °C\nHolat: me’yorida","nom":"граница: ровно 10"}]</script>
   <script type="text/plain" class="yechim">
 tj = int(input())
 n = int(input())
@@ -1029,7 +1029,7 @@ dt = int(input())
 n = int(input())
 q = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"60\n6\n100 250 260 255 240 110","out":"O‘rtacha quvvat: 202.5 W\nCho‘qqi: 260 W\nEnergiya: 20.25 Wh","nom":"har daqiqada"},{"in":"1\n4\n360 360 360 360","out":"O‘rtacha quvvat: 360.0 W\nCho‘qqi: 360 W\nEnergiya: 0.40 Wh","nom":"har soniyada"},{"in":"10\n3\n90 180 270","out":"O‘rtacha quvvat: 180.0 W\nCho‘qqi: 270 W\nEnergiya: 1.50 Wh"}]</script>
+  <script type="application/json" class="testlar">[{"in":"60\n6\n100 250 260 255 240 110","out":"O‘rtacha quvvat: 202.5 W\nCho‘qqi: 260 W\nEnergiya: 20.25 Wh","nom":"каждую минуту"},{"in":"1\n4\n360 360 360 360","out":"O‘rtacha quvvat: 360.0 W\nCho‘qqi: 360 W\nEnergiya: 0.40 Wh","nom":"каждую секунду"},{"in":"10\n3\n90 180 270","out":"O‘rtacha quvvat: 180.0 W\nCho‘qqi: 270 W\nEnergiya: 1.50 Wh"}]</script>
   <script type="text/plain" class="yechim">
 dt = int(input())
 n = int(input())
@@ -1044,7 +1044,7 @@ print(f"Energiya: {sum(q) * dt / 3600:.2f} Wh")
 QATOR = [450, 550, 650, 750, 850, 1000, 1200, 1600]
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nCPU 253\nGPU 200\nPlata_RAM 35\nSSD_fanlar 15","out":"Jami yuklama: 503 W\nZaxira bilan (×1.3): 654 W\nTavsiya: 750 W blok\nCho‘qqi yuklama ulushi: 67%"},{"in":"3\nCPU 88\nGPU 145\nBoshqa 40","out":"Jami yuklama: 273 W\nZaxira bilan (×1.3): 355 W\nTavsiya: 450 W blok\nCho‘qqi yuklama ulushi: 60%"},{"in":"3\nCPU 253\nGPU 575\nBoshqa 60","out":"Jami yuklama: 888 W\nZaxira bilan (×1.3): 1155 W\nTavsiya: 1200 W blok\nCho‘qqi yuklama ulushi: 74%","nom":"flagman GPU"},{"in":"1\nHammasi 500","out":"Jami yuklama: 500 W\nZaxira bilan (×1.3): 650 W\nTavsiya: 650 W blok\nCho‘qqi yuklama ulushi: 76%","nom":"aynan 650"},{"in":"3\nGPU1 575\nGPU2 575\nCPU 150","out":"Jami yuklama: 1300 W\nZaxira bilan (×1.3): 1690 W\nTavsiya: 1600 W dan katta — ikki blok yoki server PSU","nom":"ikki GPU"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nCPU 253\nGPU 200\nPlata_RAM 35\nSSD_fanlar 15","out":"Jami yuklama: 503 W\nZaxira bilan (×1.3): 654 W\nTavsiya: 750 W blok\nCho‘qqi yuklama ulushi: 67%"},{"in":"3\nCPU 88\nGPU 145\nBoshqa 40","out":"Jami yuklama: 273 W\nZaxira bilan (×1.3): 355 W\nTavsiya: 450 W blok\nCho‘qqi yuklama ulushi: 60%"},{"in":"3\nCPU 253\nGPU 575\nBoshqa 60","out":"Jami yuklama: 888 W\nZaxira bilan (×1.3): 1155 W\nTavsiya: 1200 W blok\nCho‘qqi yuklama ulushi: 74%","nom":"флагманский GPU"},{"in":"1\nHammasi 500","out":"Jami yuklama: 500 W\nZaxira bilan (×1.3): 650 W\nTavsiya: 650 W blok\nCho‘qqi yuklama ulushi: 76%","nom":"ровно 650"},{"in":"3\nGPU1 575\nGPU2 575\nCPU 150","out":"Jami yuklama: 1300 W\nZaxira bilan (×1.3): 1690 W\nTavsiya: 1600 W dan katta — ikki blok yoki server PSU","nom":"два GPU"}]</script>
   <script type="text/plain" class="yechim">
 QATOR = [450, 550, 650, 750, 850, 1000, 1200, 1600]
 n = int(input())
@@ -1071,7 +1071,7 @@ n = int(input())
 for i in range(1, n + 1):
     t, f = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"100\n6\n85 5300\n95 5300\n100 4800\n100 4600\n99 4900\n100 4500","out":"Throttling: 3 ta o‘lchov\nBirinchisi: 3-soniya\nO‘rtacha chastota: 4900 MHz\nThrottling paytida: 4633 MHz"},{"in":"95\n3\n70 5000\n80 5100\n90 5050","out":"Throttling: yo‘q\nO‘rtacha chastota: 5050 MHz","nom":"sovuq tizim"},{"in":"95\n4\n95 4000\n96 3900\n95 4100\n97 3800","out":"Throttling: 4 ta o‘lchov\nBirinchisi: 1-soniya\nO‘rtacha chastota: 3950 MHz\nThrottling paytida: 3950 MHz","nom":"doimiy throttling"}]</script>
+  <script type="application/json" class="testlar">[{"in":"100\n6\n85 5300\n95 5300\n100 4800\n100 4600\n99 4900\n100 4500","out":"Throttling: 3 ta o‘lchov\nBirinchisi: 3-soniya\nO‘rtacha chastota: 4900 MHz\nThrottling paytida: 4633 MHz"},{"in":"95\n3\n70 5000\n80 5100\n90 5050","out":"Throttling: yo‘q\nO‘rtacha chastota: 5050 MHz","nom":"холодная система"},{"in":"95\n4\n95 4000\n96 3900\n95 4100\n97 3800","out":"Throttling: 4 ta o‘lchov\nBirinchisi: 1-soniya\nO‘rtacha chastota: 3950 MHz\nThrottling paytida: 3950 MHz","nom":"постоянный троттлинг"}]</script>
   <script type="text/plain" class="yechim">
 tj = int(input())
 n = int(input())
@@ -1100,7 +1100,7 @@ else:
 nom1, w1, s1 = input().split()
 nom2, w2, s2 = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Noutbuk 65 1800\nStansiya 320 300","out":"Noutbuk: 32.5 Wh\nStansiya: 26.7 Wh\nSamaraliroq: Stansiya (18% kam energiya)"},{"in":"CPU 200 900\nGPU 280 240","out":"CPU: 50.0 Wh\nGPU: 18.7 Wh\nSamaraliroq: GPU (63% kam energiya)","nom":"GPU render"},{"in":"A 100 360\nB 200 180","out":"A: 10.0 Wh\nB: 10.0 Wh\nSamaraliroq: teng","nom":"teng"},{"in":"Eski 450 600\nYangi 180 1200","out":"Eski: 75.0 Wh\nYangi: 60.0 Wh\nSamaraliroq: Yangi (20% kam energiya)","nom":"sekinroq, lekin tejamkor"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Noutbuk 65 1800\nStansiya 320 300","out":"Noutbuk: 32.5 Wh\nStansiya: 26.7 Wh\nSamaraliroq: Stansiya (18% kam energiya)"},{"in":"CPU 200 900\nGPU 280 240","out":"CPU: 50.0 Wh\nGPU: 18.7 Wh\nSamaraliroq: GPU (63% kam energiya)","nom":"GPU render"},{"in":"A 100 360\nB 200 180","out":"A: 10.0 Wh\nB: 10.0 Wh\nSamaraliroq: teng","nom":"teng"},{"in":"Eski 450 600\nYangi 180 1200","out":"Eski: 75.0 Wh\nYangi: 60.0 Wh\nSamaraliroq: Yangi (20% kam energiya)","nom":"медленнее, но экономнее"}]</script>
   <script type="text/plain" class="yechim">
 nom1, w1, s1 = input().split()
 nom2, w2, s2 = input().split()
@@ -1138,7 +1138,7 @@ narx = int(kwh) * tarif
 print(f"Energiya: {kwh} kVt·soat")
 print(f"Xarajat: {narx} so‘m")
   </script>
-  <script type="application/json" class="testlar">[{"in":"350\n6\n30\n1000","out":"Energiya: 63.00 kVt·soat\nXarajat: 63000 so‘m"},{"in":"75\n3\n20\n1000","out":"Energiya: 4.50 kVt·soat\nXarajat: 4500 so‘m","nom":"kasr kVt·soat (int() xatosi)"},{"in":"200\n1.5\n10\n900","out":"Energiya: 3.00 kVt·soat\nXarajat: 2700 so‘m"}]</script>
+  <script type="application/json" class="testlar">[{"in":"350\n6\n30\n1000","out":"Energiya: 63.00 kVt·soat\nXarajat: 63000 so‘m"},{"in":"75\n3\n20\n1000","out":"Energiya: 4.50 kVt·soat\nXarajat: 4500 so‘m","nom":"дробные кВт·ч (ошибка int())"},{"in":"200\n1.5\n10\n900","out":"Energiya: 3.00 kVt·soat\nXarajat: 2700 so‘m"}]</script>
   <script type="text/plain" class="yechim">
 p = int(input())
 soat = float(input())
@@ -1176,7 +1176,7 @@ soat = float(input())
 n = int(input())
 # n ta o‘lchovni o‘qing va auditni chiqaring
     </script>
-    <script type="application/json" class="testlar">[{"in":"100\n750\n90\n1000\n8\n4\n180 150 45 88\n220 190 45 92\n225 195 45 94\n200 170 45 91","out":"O‘rtacha DC quvvat: 427.5 W\nCho‘qqi DC quvvat: 465 W\nPSU yuklamasi (cho‘qqi): 62%\nRozetkadan (o‘rtacha): 475.0 W\nOylik energiya: 114.0 kVt·soat\nOylik xarajat: 114000 so‘m\nIssiqlik zaxirasi: 6 °C\nOgohlantirish: sovitish yetarli emas","nom":"issiq protsessor"},{"in":"95\n650\n85\n800\n6\n3\n80 110 40 70\n90 120 40 72\n85 115 40 71","out":"O‘rtacha DC quvvat: 240.0 W\nCho‘qqi DC quvvat: 250 W\nPSU yuklamasi (cho‘qqi): 38%\nRozetkadan (o‘rtacha): 282.4 W\nOylik energiya: 50.8 kVt·soat\nOylik xarajat: 40659 so‘m\nIssiqlik zaxirasi: 23 °C\nHolat: tizim me’yorida","nom":"muvozanatli tizim"},{"in":"100\n550\n88\n1000\n10\n4\n240 200 50 99\n245 200 50 100\n230 195 50 100\n120 100 50 92","out":"O‘rtacha DC quvvat: 432.5 W\nCho‘qqi DC quvvat: 495 W\nPSU yuklamasi (cho‘qqi): 90%\nRozetkadan (o‘rtacha): 491.5 W\nOylik energiya: 147.4 kVt·soat\nOylik xarajat: 147443 so‘m\nIssiqlik zaxirasi: 0 °C\nOgohlantirish: PSU zaxirasi kam\nOgohlantirish: sovitish yetarli emas","nom":"ikkala muammo"},{"in":"100\n850\n92\n1200\n4\n2\n30 20 40 45\n34 22 40 47","out":"O‘rtacha DC quvvat: 93.0 W\nCho‘qqi DC quvvat: 96 W\nPSU yuklamasi (cho‘qqi): 11%\nRozetkadan (o‘rtacha): 101.1 W\nOylik energiya: 12.1 kVt·soat\nOylik xarajat: 14557 so‘m\nIssiqlik zaxirasi: 53 °C\nHolat: tizim me’yorida","nom":"bo‘sh turish"}]</script>
+    <script type="application/json" class="testlar">[{"in":"100\n750\n90\n1000\n8\n4\n180 150 45 88\n220 190 45 92\n225 195 45 94\n200 170 45 91","out":"O‘rtacha DC quvvat: 427.5 W\nCho‘qqi DC quvvat: 465 W\nPSU yuklamasi (cho‘qqi): 62%\nRozetkadan (o‘rtacha): 475.0 W\nOylik energiya: 114.0 kVt·soat\nOylik xarajat: 114000 so‘m\nIssiqlik zaxirasi: 6 °C\nOgohlantirish: sovitish yetarli emas","nom":"горячий процессор"},{"in":"95\n650\n85\n800\n6\n3\n80 110 40 70\n90 120 40 72\n85 115 40 71","out":"O‘rtacha DC quvvat: 240.0 W\nCho‘qqi DC quvvat: 250 W\nPSU yuklamasi (cho‘qqi): 38%\nRozetkadan (o‘rtacha): 282.4 W\nOylik energiya: 50.8 kVt·soat\nOylik xarajat: 40659 so‘m\nIssiqlik zaxirasi: 23 °C\nHolat: tizim me’yorida","nom":"сбалансированная система"},{"in":"100\n550\n88\n1000\n10\n4\n240 200 50 99\n245 200 50 100\n230 195 50 100\n120 100 50 92","out":"O‘rtacha DC quvvat: 432.5 W\nCho‘qqi DC quvvat: 495 W\nPSU yuklamasi (cho‘qqi): 90%\nRozetkadan (o‘rtacha): 491.5 W\nOylik energiya: 147.4 kVt·soat\nOylik xarajat: 147443 so‘m\nIssiqlik zaxirasi: 0 °C\nOgohlantirish: PSU zaxirasi kam\nOgohlantirish: sovitish yetarli emas","nom":"обе проблемы"},{"in":"100\n850\n92\n1200\n4\n2\n30 20 40 45\n34 22 40 47","out":"O‘rtacha DC quvvat: 93.0 W\nCho‘qqi DC quvvat: 96 W\nPSU yuklamasi (cho‘qqi): 11%\nRozetkadan (o‘rtacha): 101.1 W\nOylik energiya: 12.1 kVt·soat\nOylik xarajat: 14557 so‘m\nIssiqlik zaxirasi: 53 °C\nHolat: tizim me’yorida","nom":"простой"}]</script>
     <script type="text/plain" class="yechim">
 tj = int(input())
 psu = int(input())
@@ -1220,9 +1220,9 @@ if yaxshi:
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"Компоненты потребляют 300 W, КПД блока 85%. Сколько берётся из розетки?","o":["~353 W","300 W","~255 W","~385 W"],"a":0,"e":"300 / 0.85 ≈ 352.9 W."},
-   {"q":"Компьютер потребляет 400 W по 5 часов в день. Сколько энергии за 30 дней?","o":["60 kVt·soat","60 000 kVt·soat","6 kVt·soat","2 kVt·soat"],"a":0,"e":"400 × 5 × 30 / 1000 = 60 kVt·soat."},
-   {"q":"HWiNFO: температура 72 °C, «Power Limit Exceeded: Yes», частота низкая. Причина?","o":["Предел мощности (PL1/PL2)","Thermal throttling","Перегрелся SSD","RAM yetmayapti"],"a":0,"e":"Температура низкая — дело не в нагреве. Частоту ограничивает заданный предел мощности."},
-   {"q":"Пиковая нагрузка 520 W. Какой блок из стандартного ряда подойдёт с запасом ×1.3?","o":["750 W","550 W","650 W","1000 W"],"a":0,"e":"520 × 1.3 = 676 W → 650 yetmaydi, 750 W mos."},
+   {"q":"Компьютер потребляет 400 W по 5 часов в день. Сколько энергии за 30 дней?","o":["60 кВт·ч","60 000 кВт·ч","6 кВт·ч","2 кВт·ч"],"a":0,"e":"400 × 5 × 30 / 1000 = 60 кВт·ч."},
+   {"q":"HWiNFO: температура 72 °C, «Power Limit Exceeded: Yes», частота низкая. Причина?","o":["Предел мощности (PL1/PL2)","Тепловой троттлинг (Thermal throttling)","Перегрелся SSD","Не хватает ОЗУ"],"a":0,"e":"Температура низкая — дело не в нагреве. Частоту ограничивает заданный предел мощности."},
+   {"q":"Пиковая нагрузка 520 W. Какой блок из стандартного ряда подойдёт с запасом ×1.3?","o":["750 W","550 W","650 W","1000 W"],"a":0,"e":"520 × 1,3 = 676 Вт → 650 не хватает, подходит 750 Вт."},
    {"q":"Процессор AMD Ryzen с TDP 105 W. Каков примерно его стандартный предел PPT?","o":["142 W","105 W","88 W","230 W"],"a":0,"e":"Для AM4/AM5 PPT ≈ TDP × 1.35: 105 × 1.35 ≈ 142 W."}]
   </script></div>
 </section>
@@ -1477,7 +1477,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

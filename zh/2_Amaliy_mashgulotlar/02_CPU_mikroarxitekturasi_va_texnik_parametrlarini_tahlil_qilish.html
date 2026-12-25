@@ -676,7 +676,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"TDP","d":"Thermal Design Power——散热系统设计所针对的发热功率（W）。实际功耗可在短时间内超过 TDP。"},
    {"t":"SPD / XMP / EXPO","d":"SPD 是内存条上存储参数的芯片。XMP（Intel）和 EXPO（AMD）是加速模式的配置文件。"},
    {"t":"时序（CL-tRCD-tRP-tRAS）","d":"以时钟周期表示的内存延迟。CL 是从发出请求到输出数据的周期数。"},
-   {"t":"Throttling","d":"处理器过热或达到功耗上限时自动降低频率。"}
+   {"t":"降频（Throttling）","d":"处理器过热或达到功耗上限时自动降低频率。"}
   ]
   </script></div>
 </section>
@@ -686,7 +686,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p>第2讲中我们区分了体系结构（ISA）和微架构，第3讲中了解了处理器部件和 SIMD 扩展。CPU-Z 窗口显示的正是这些：</p>
   <div class="table-wrap"><div class="cap">表 2.1 CPU-Z 字段与讲座中的概念</div>
   <table><thead><tr><th>CPU-Z 字段</th><th>含义</th><th>相关概念</th></tr></thead><tbody>
-    <tr><td>Code Name</td><td>处理器系列 / 芯片代号</td><td>Mikroarxitektura avlodi</td></tr>
+    <tr><td>Code Name</td><td>处理器系列 / 芯片代号</td><td>微体系结构代际</td></tr>
     <tr><td>Instructions</td><td>支持的指令集扩展</td><td>ISA：SSE、AVX2、AES、SHA……</td></tr>
     <tr><td>Technology</td><td>制造工艺（nm）</td><td>晶体管层面</td></tr>
     <tr><td>Core Speed、Multiplier、Bus Speed</td><td>当前频率及其构成</td><td>时钟周期，时间 = IC × CPI / f</td></tr>
@@ -765,7 +765,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       "Cores":"物理核心数。","Threads":"逻辑线程：借助 Hyper-Threading，每个核心 2 个。","Selection":"在多处理器服务器中选择插槽。",
       "Manufacturer":"制造商。","Model ":"主板型号。","Bus Specs":"处理器支持的最高 PCIe 代次。","Chipset":"处理器内部的系统代理（System Agent）。","Southbridge":"主板上的芯片组（PCH）：B660。","BIOS Brand":"UEFI 固件厂商。","Version":"BIOS 版本。","Date":"BIOS 日期。",
       "Link Width":"PCIe 通道数：当前 / 最大。","Link Speed":"当前 PCIe 速率。空闲时为节能降到 2.5 GT/s——这是正常的。",
-      "Type":"内存类型。","Size":"Jami hajm.","Channel #":"通道数量与位宽：2 x 64-bit 即双通道模式。","DRAM Frequency":"Haqiqiy takt chastotasi. DDR — ikki marta: 1600 × 2 = 3200 MT/s.","FSB:DRAM":"BCLK 与内存频率的比值。","CAS# Latency (CL)":"CL 是从发出读请求到得到数据的周期数。","RAS# to CAS# Delay (tRCD)":"从打开行到发出列请求的周期数。","RAS# Precharge (tRP)":"关闭行所需的周期数。","Cycle Time (tRAS)":"行必须保持打开的最少周期数。","Command Rate (CR)":"命令速率：1T 或 2T。",
+      "Type":"内存类型。","Size":"总容量。","Channel #":"通道数量与位宽：2 x 64-bit 即双通道模式。","DRAM Frequency":"实际时钟频率。DDR 加倍：1600 × 2 = 3200 MT/s。","FSB:DRAM":"BCLK 与内存频率的比值。","CAS# Latency (CL)":"CL 是从发出读请求到得到数据的周期数。","RAS# to CAS# Delay (tRCD)":"从打开行到发出列请求的周期数。","RAS# Precharge (tRP)":"关闭行所需的周期数。","Cycle Time (tRAS)":"行必须保持打开的最少周期数。","Command Rate (CR)":"命令速率：1T 或 2T。",
       "Slot":"正在读取其 SPD 数据的插槽。","Module Size":"单条容量。","Max Bandwidth":"内存条的标准最高模式。","Module Manuf.":"内存条制造商。","Part Number":"型号：KF4 32 C16 BB/8——Kingston FURY，DDR4-3200，CL16，Beast，8 GB。","Ranks":"内存条的面数/Rank。","XMP-3200":"XMP 配置文件：在 BIOS 中启用后为 3200 MT/s、16-18-18-36、1.35 V。","JEDEC #":"标准模式（未启用 XMP 时）。",
       "GPU":"显卡名称。","GPU Code":"图形芯片：GA106（Ampere）。","GPU Tech":"制造工艺。","Memory":"显存容量与类型。","Bus Width":"显存位宽。",
       "This Processor (Single)":"单线程成绩（分数），反映单个核心的速度。","This Processor (Multi)":"全部线程的成绩。","Threads ":"测试所使用的线程数。","Multi Thread Ratio":"多线程与单线程之比——即并行加速比（阿姆达尔！）。"
@@ -877,7 +877,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         tr.innerHTML='<td>'+s[0]+'</td><td class="'+cls+'">'+f(v)+'</td><td>'+f(st[i].mn)+'</td><td>'+f(st[i].mx)+'</td><td>'+f(st[i].sum/st[i].c)+'</td>';
         tb.appendChild(tr);
       });
-      out.textContent='Rejim: '+({idle:'空闲',load:'Cinebench, 12 oqim',hot:'sovutgich nosoz'}[mode])+' · 测量次数： '+n+' · Core Max（最大值）： '+Math.round(maxT)+' °C'+(thr?' · 注意：thermal throttling——频率已下降！':'');
+      out.textContent='模式： '+({idle:'空闲',load:'Cinebench，12 线程',hot:'sovutgich nosoz'}[mode])+' · 测量次数： '+n+' · Core Max（最大值）： '+Math.round(maxT)+' °C'+(thr?' · 注意：thermal throttling——频率已下降！':'');
     }
     w.querySelectorAll('.h-ctl button[data-m]').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.m;w.querySelectorAll('.h-ctl button[data-m]').forEach(function(x){x.className=(x===b?'on':'');});tick();});});
     w.querySelector('.h-rst').addEventListener('click',function(){rst();tick();});
@@ -891,7 +891,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-trials" data-title="读懂 CPU-Z"><script type="application/json">
   [{"t":"倍频与频率","task":"<p>CPU-Z da Multiplier «x 40.0», Bus Speed «99.75 MHz».</p>","predict":{"q":"Core Speed 等于多少？","o":["3990 MHz","4000 MHz","4400 MHz","2500 MHz"],"a":0},"result":"40 × 99,75 = 3990 MHz","why":"总线频率并非正好 100 MHz，而是 99.75 MHz——所以是 3990.15。"},
    {"t":"内存频率","task":"<p>Memory 选项卡中 DRAM Frequency 显示“1596.0 MHz”。</p>","predict":{"q":"这是哪种内存模式？","o":["DDR4-3200（已启用 XMP）","DDR4-1600","DDR4-2666 (JEDEC)","DDR5-6400"],"a":0},"result":"≈ 3200 MT/s","why":"DDR 每个时钟传输两次：1596 × 2 ≈ 3200 MT/s。这与 XMP-3200 配置文件相符。"},
-   {"t":"空闲状态下的 PCIe","task":"<p>Mainboard → Graphic Interface: Link Speed «2.5 GT/s / max. 16.0 GT/s».</p>","predict":{"q":"显卡是不是插错插槽了？","o":["不是，空闲时为节能降低了速率","Ha, PCIe 1.0 uyasida","Ha, x1 uyada","线缆故障"],"a":0},"result":"正常情况","why":"在负载下 GPU 会提升到 16 GT/s。要验证这一点，请在打开 CPU-Z 的同时运行游戏或 GPU 测试。"}]
+   {"t":"空闲状态下的 PCIe","task":"<p>Mainboard → Graphic Interface: Link Speed «2.5 GT/s / max. 16.0 GT/s».</p>","predict":{"q":"显卡是不是插错插槽了？","o":["不是，空闲时为节能降低了速率","可以，在 PCIe 1.0 插槽中","可以，插在 x1 插槽","线缆故障"],"a":0},"result":"正常情况","why":"在负载下 GPU 会提升到 16 GT/s。要验证这一点，请在打开 CPU-Z 的同时运行游戏或 GPU 测试。"}]
   </script></div>
 
   <h3>报告格式</h3>
@@ -914,9 +914,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 
   <div class="w-quiz" data-title="2. 在 CPU-Z 模拟器中找答案"><script type="application/json">
-  [{"q":"处理器的最高睿频是多少（根据 Multiplier 括号内的值）？","o":["≈ 4.4 GHz","4,0 GHz","2,5 GHz","3,99 GHz"],"a":0,"e":"(4 - 44) → maksimal 44 × 100 MHz."},
+  [{"q":"处理器的最高睿频是多少（根据 Multiplier 括号内的值）？","o":["≈ 4.4 GHz","4,0 GHz","2,5 GHz","3,99 GHz"],"a":0,"e":"(4 - 44) → 最高 44 × 100 MHz。"},
    {"q":"单个核心的 L1 缓存总量（数据 + 指令）是多少？","o":["80 KB","48 KB","32 KB","1,25 MB"],"a":0,"e":"48 + 32 = 80 KB."},
-   {"q":"根据 SPD，内存条的标准（不启用 XMP）工作模式是什么？","o":["DDR4-2666, 19-19-19-43","DDR4-3200, 16-18-18-36","DDR4-1600","DDR5-4800"],"a":0,"e":"JEDEC profili; XMP yoqilsa 3200."},
+   {"q":"根据 SPD，内存条的标准（不启用 XMP）工作模式是什么？","o":["DDR4-2666, 19-19-19-43","DDR4-3200, 16-18-18-36","DDR4-1600","DDR5-4800"],"a":0,"e":"JEDEC 配置文件；开启 XMP 后为 3200。"},
    {"q":"显存位宽是多少？","o":["192 bit","128位","64 位","256 bit"],"a":0,"e":"Graphics 选项卡：Bus Width 192 bits。"}]
   </script></div>
 
@@ -924,7 +924,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <script type="text/plain" class="kod">
 k, bus = map(float, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"40 99.75","out":"Chastota: 3990.00 MHz\nChastota: 3.99 GHz"},{"in":"44 100","out":"Chastota: 4400.00 MHz\nChastota: 4.40 GHz","nom":"turbo"},{"in":"8 99.8","out":"Chastota: 798.40 MHz\nChastota: 0.80 GHz","nom":"energiya tejash"},{"in":"51 100.02","out":"Chastota: 5101.02 MHz\nChastota: 5.10 GHz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"40 99.75","out":"Chastota: 3990.00 MHz\nChastota: 3.99 GHz"},{"in":"44 100","out":"Chastota: 4400.00 MHz\nChastota: 4.40 GHz","nom":"turbo"},{"in":"8 99.8","out":"Chastota: 798.40 MHz\nChastota: 0.80 GHz","nom":"节能"},{"in":"51 100.02","out":"Chastota: 5101.02 MHz\nChastota: 5.10 GHz"}]</script>
   <script type="text/plain" class="yechim">
 k, bus = map(float, input().split())
 f = k * bus
@@ -974,7 +974,7 @@ print(f"Stepping: {stepping}")
 f = int(input())
 kanal = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"1600\n2 x 64-bit","out":"Effektiv: 3200 MT/s\nO‘tkazish qobiliyati: 51.20 GB/s","nom":"DDR4-3200 ikki kanal"},{"in":"2400\n4 x 32-bit","out":"Effektiv: 4800 MT/s\nO‘tkazish qobiliyati: 76.80 GB/s","nom":"DDR5-4800"},{"in":"1333\n1 x 64-bit","out":"Effektiv: 2666 MT/s\nO‘tkazish qobiliyati: 21.33 GB/s","nom":"bir kanal"},{"in":"3000\n4 x 32-bit","out":"Effektiv: 6000 MT/s\nO‘tkazish qobiliyati: 96.00 GB/s","nom":"DDR5-6000"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1600\n2 x 64-bit","out":"Effektiv: 3200 MT/s\nO‘tkazish qobiliyati: 51.20 GB/s","nom":"DDR4-3200 双通道"},{"in":"2400\n4 x 32-bit","out":"Effektiv: 4800 MT/s\nO‘tkazish qobiliyati: 76.80 GB/s","nom":"DDR5-4800"},{"in":"1333\n1 x 64-bit","out":"Effektiv: 2666 MT/s\nO‘tkazish qobiliyati: 21.33 GB/s","nom":"单通道"},{"in":"3000\n4 x 32-bit","out":"Effektiv: 6000 MT/s\nO‘tkazish qobiliyati: 96.00 GB/s","nom":"DDR5-6000"}]</script>
   <script type="text/plain" class="yechim">
 f = int(input())
 kanal = input()
@@ -1000,7 +1000,7 @@ print(f"Kechikish: {cl * 2000 / mts:.2f} ns")
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n12:00:01,71,77.8,3990\n12:00:02,73,78.4,3990\n12:00:03,74,77.6,3989\n12:00:04,72,77.9,3990","out":"Maks harorat: 74 C\nO‘rtacha quvvat: 77.9 W\nMin chastota: 3989 MHz\nThrottling: yo‘q","nom":"normal yuklama"},{"in":"5\n14:10:00,92,75.0,3990\n14:10:01,98,70.2,3600\n14:10:02,100,55.4,2800\n14:10:03,100,49.9,2400\n14:10:04,99,51.0,2600","out":"Maks harorat: 100 C\nO‘rtacha quvvat: 60.3 W\nMin chastota: 2400 MHz\nThrottling: ha","nom":"qizib ketish"},{"in":"1\n09:00:00,35,8.5,800","out":"Maks harorat: 35 C\nO‘rtacha quvvat: 8.5 W\nMin chastota: 800 MHz\nThrottling: yo‘q","nom":"bo‘sh holat"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n12:00:01,71,77.8,3990\n12:00:02,73,78.4,3990\n12:00:03,74,77.6,3989\n12:00:04,72,77.9,3990","out":"Maks harorat: 74 C\nO‘rtacha quvvat: 77.9 W\nMin chastota: 3989 MHz\nThrottling: yo‘q","nom":"正常负载"},{"in":"5\n14:10:00,92,75.0,3990\n14:10:01,98,70.2,3600\n14:10:02,100,55.4,2800\n14:10:03,100,49.9,2400\n14:10:04,99,51.0,2600","out":"Maks harorat: 100 C\nO‘rtacha quvvat: 60.3 W\nMin chastota: 2400 MHz\nThrottling: ha","nom":"过热"},{"in":"1\n09:00:00,35,8.5,800","out":"Maks harorat: 35 C\nO‘rtacha quvvat: 8.5 W\nMin chastota: 800 MHz\nThrottling: yo‘q","nom":"空闲状态"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 harorat, quvvat, chastota = [], [], []
@@ -1066,10 +1066,10 @@ print(f"Parallel samaradorlik: {a['nom']} {pa}%, {b['nom']} {pb}%")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"CPU-Z 中的“Code Name”字段最接近哪个概念？","o":["Mikroarxitektura avlodi","指令系统","插槽类型","BIOS 版本"],"a":0,"e":"Alder Lake、Raptor Lake、Raphael 是产品/芯片系列，各自基于特定的微架构。"},
+  [{"q":"CPU-Z 中的“Code Name”字段最接近哪个概念？","o":["微体系结构代际","指令系统","插槽类型","BIOS 版本"],"a":0,"e":"Alder Lake、Raptor Lake、Raphael 是产品/芯片系列，各自基于特定的微架构。"},
    {"q":"Multiplier 45，Bus Speed 100 MHz。Core Speed 是多少？","o":["4500 MHz","145 MHz","450 MHz","4,5 MHz"],"a":0,"e":"45 × 100 = 4500 MHz."},
    {"q":"DDR4-3200 CL16 的实际延迟是多少？","o":["10 ns","16 ns","5 ns","20 ns"],"a":0,"e":"16 × 2000 / 3200 = 10 ns."},
-   {"q":"HWiNFO 中“Core Thermal Throttling: Yes”表示什么？","o":["核心因过热而降低了频率","处理器被超频了","Datchik nosoz","风扇转得很快"],"a":0,"e":"需要检查散热。"},
+   {"q":"HWiNFO 中“Core Thermal Throttling: Yes”表示什么？","o":["核心因过热而降低了频率","处理器被超频了","传感器故障","风扇转得很快"],"a":0,"e":"需要检查散热。"},
    {"q":"在 CPUID 签名 0x90675 中，stepping 位于哪些位？","o":["第 3–0 位（5）","第 7–4 位（7）","第 11–8 位（6）","第 19–16 位（9）"],"a":0,"e":"最低 4 位是 stepping。"}]
   </script></div>
 </section>
@@ -1317,7 +1317,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

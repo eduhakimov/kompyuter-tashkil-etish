@@ -887,7 +887,7 @@ CU: opcode → boshqaruv signallari to‘plami</pre>
         else if(o===4){S.mar=a;S.mdr=S.acc;S.m[a]=S.acc;S.wr=a;S.ch={mar:1,mdr:1};t='EXECUTE: STORE '+a+'\nMAR ← '+a+';  MDR ← ACC = '+S.acc+'\nM['+a+'] ← MDR (written to memory)';}
         else if(o===5){S.pc=a;S.ch={pc:1};t='EXECUTE: JMP '+a+'\nPC ← '+a+' (unconditional jump)';}
         else if(o===6){if(S.z){S.pc=a;S.ch={pc:1};t='EXECUTE: JZ '+a+'\nZ = 1 → PC ← '+a+' (jump taken)';}else t='EXECUTE: JZ '+a+'\nZ = 0 → no jump, PC is unchanged ('+S.pc+')';}
-        else if(o===7){S.out.push(S.acc);t='EXECUTE: OUT\nTo the output device: ACC = '+S.acc+' yuborildi';}
+        else if(o===7){S.out.push(S.acc);t='EXECUTE: OUT\nTo the output device: ACC = '+S.acc+' sent';}
         else {S.halt=true;t='ERROR: unknown opcode'+o+' — the processor entered an exception state.';}
         S.ph=0;
       }
@@ -936,7 +936,7 @@ a, b = map(int, input().split())
 yig = a + b
 # r — 8 bitga qisqartirilgan natija (maslahat: & 0xFF)
   </script>
-  <script type="application/json" class="testlar">[{"in":"25 17","out":"Natija: 42\nZ=0 C=0 S=0 O=0","nom":"oddiy"},{"in":"200 100","out":"Natija: 44\nZ=0 C=1 S=0 O=0","nom":"ishorasiz to‘lish"},{"in":"100 50","out":"Natija: 150\nZ=0 C=0 S=1 O=1","nom":"ishorali to‘lish"},{"in":"128 128","out":"Natija: 0\nZ=1 C=1 S=0 O=1","nom":"ikkalasi"},{"in":"255 1","out":"Natija: 0\nZ=1 C=1 S=0 O=0","nom":"−1 + 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"25 17","out":"Natija: 42\nZ=0 C=0 S=0 O=0","nom":"ordinary"},{"in":"200 100","out":"Natija: 44\nZ=0 C=1 S=0 O=0","nom":"unsigned overflow"},{"in":"100 50","out":"Natija: 150\nZ=0 C=0 S=1 O=1","nom":"signed overflow"},{"in":"128 128","out":"Natija: 0\nZ=1 C=1 S=0 O=1","nom":"both"},{"in":"255 1","out":"Natija: 0\nZ=1 C=1 S=0 O=0","nom":"−1 + 1"}]</script>
   <script type="text/plain" class="yechim">
 a, b = map(int, input().split())
 yig = a + b
@@ -950,9 +950,9 @@ print(f"Z={Z} C={C} S={S} O={O}")
   </script></div>
 
   <div class="w-trials" data-title="Predict: simulator and flags"><script type="application/json">
-  [{"t":"When does JZ jump?","task":"<p>Simulyatorda 2-dastur: ACC = 1, keyin <code>SUB 15</code> (M[15] = 1) bajarildi.</p>","predict":{"q":"What will the next JZ 5 do?","o":["PC ← 5 (jumps)","Sakramaydi","The processor halts","Outputs ACC"],"a":0},"result":"PC ← 5","why":"1 − 1 = 0 → Z = 1, so JZ takes the jump."},
+  [{"t":"When does JZ jump?","task":"<p>Program 2 in the simulator: ACC = 1, then <code>SUB 15</code> (M[15] = 1) was executed.</p>","predict":{"q":"What will the next JZ 5 do?","o":["PC ← 5 (jumps)","Does not jump","The processor halts","Outputs ACC"],"a":0},"result":"PC ← 5","why":"1 − 1 = 0 → Z = 1, so JZ takes the jump."},
    {"t":"Which register does not change in the fetch phase?","task":"<p>Press the \"Phase\" button in the simulator and watch the FETCH stage.</p>","predict":{"q":"Which register does not change?","o":["ACC","PC","IR","MAR"],"a":0},"result":"ACC is unchanged","why":"The fetch stage works only with MAR, MDR, IR and PC. ACC changes only in the execute stage."},
-   {"t":"Borrow in subtraction","task":"<p>8-bit unsigned subtraction: 5 − 7.</p>","predict":{"q":"What will ACC and C be?","o":["ACC = 254, C = 1","ACC = −2, C = 0","ACC = 2, C = 1","ACC = 0, Z = 1"],"a":0},"result":"ACC = 254, C = 1 (qarz)","why":"−2 + 256 = 254. In unsigned subtraction a “borrow” is indicated by C = 1. In signed interpretation 254 = −2 (two’s complement)."}]
+   {"t":"Borrow in subtraction","task":"<p>8-bit unsigned subtraction: 5 − 7.</p>","predict":{"q":"What will ACC and C be?","o":["ACC = 254, C = 1","ACC = −2, C = 0","ACC = 2, C = 1","ACC = 0, Z = 1"],"a":0},"result":"ACC = 254, C = 1 (borrow)","why":"−2 + 256 = 254. In unsigned subtraction a “borrow” is indicated by C = 1. In signed interpretation 254 = −2 (two’s complement)."}]
   </script></div>
 </section>
 
@@ -999,7 +999,7 @@ print(f"Z={Z} C={C} S={S} O={O}")
 px = list(map(int, input().split()))
 d = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"120 250 0 37\n40","out":"160 255 40 77","nom":"yorqinlashtirish"},{"in":"120 250 0 37\n-50","out":"70 200 0 0","nom":"qoraytirish"},{"in":"255 255 254\n1","out":"255 255 255"},{"in":"10 20 30\n0","out":"10 20 30","nom":"o‘zgarishsiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"120 250 0 37\n40","out":"160 255 40 77","nom":"yorqinlashtirish"},{"in":"120 250 0 37\n-50","out":"70 200 0 0","nom":"darkening"},{"in":"255 255 254\n1","out":"255 255 255"},{"in":"10 20 30\n0","out":"10 20 30","nom":"unchanged"}]</script>
   <script type="text/plain" class="yechim">
 px = list(map(int, input().split()))
 d = int(input())
@@ -1015,7 +1015,7 @@ print(*natija)
 W, H, C, V = map(int, input().split())
 # davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"1920 1080 3 256","out":"Skalyar: 6220800\nVektor: 194400\nFarq: 32.00 marta","nom":"Full HD, AVX2"},{"in":"1280 720 4 128","out":"Skalyar: 3686400\nVektor: 230400\nFarq: 16.00 marta","nom":"HD RGBA, SSE"},{"in":"100 7 3 512","out":"Skalyar: 2100\nVektor: 33\nFarq: 63.64 marta","nom":"to‘liq bo‘lmagan vektor"}]</script>
+    <script type="application/json" class="testlar">[{"in":"1920 1080 3 256","out":"Skalyar: 6220800\nVektor: 194400\nFarq: 32.00 marta","nom":"Full HD, AVX2"},{"in":"1280 720 4 128","out":"Skalyar: 3686400\nVektor: 230400\nFarq: 16.00 marta","nom":"HD RGBA, SSE"},{"in":"100 7 3 512","out":"Skalyar: 2100\nVektor: 33\nFarq: 63.64 marta","nom":"incomplete vector"}]</script>
     <script type="text/plain" class="yechim">
 W, H, C, V = map(int, input().split())
 n = W * H * C
@@ -1055,7 +1055,7 @@ print(f"Farq: {n / m:.2f} marta")
     <div><span class="e">:ik-pul:</span><b>Bank apps</b>When Click and Payme requests are encrypted, special instructions such as AES-NI speed up encryption several times over.</div>
   </div>
   <div class="w-match" data-title="Register and function"><script type="application/json">
-  [["PC","Address of the next instruction"],["IR","The instruction being decoded"],["MAR","Address sent to memory"],["MDR","Data read from / written to memory"],["ACC","ALU result (accumulator)"],["FLAGS","Z, C, S, O holat bitlari"]]
+  [["PC","Address of the next instruction"],["IR","The instruction being decoded"],["MAR","Address sent to memory"],["MDR","Data read from / written to memory"],["ACC","ALU result (accumulator)"],["FLAGS","Z, C, S, O status bits"]]
   </script></div>
 </section>
 
@@ -1064,14 +1064,14 @@ print(f"Farq: {n / m:.2f} marta")
   <div class="w-quiz" data-title="Final test for Lecture 3"><script type="application/json">
   [{"q":"Which transfer is performed first in the fetch stage?","o":["MAR ← PC","IR ← MDR","PC ← PC + 1","ACC ← MDR"],"a":0,"e":"The address must first be sent to memory."},
    {"q":"What does decoding an instruction mean?","o":["Separating the opcode and operands from the bits in IR and generating the control signals","Reading the instruction from memory","Writing the result to a register","Clearing the cache"],"a":0,"e":"Decoding takes place inside the processor."},
-   {"q":"What does the instruction 0x4F do in the educational processor?","o":["STORE 15: M[15] ← ACC","LOAD 15","JMP 15","ADD 4"],"a":0,"e":"Yuqori 4 bit = 4 (STORE), quyi 4 bit = 15."},
+   {"q":"What does the instruction 0x4F do in the educational processor?","o":["STORE 15: M[15] ← ACC","LOAD 15","JMP 15","ADD 4"],"a":0,"e":"Upper 4 bits = 4 (STORE), lower 4 bits = 15."},
    {"q":"200 + 100 was performed in 8 bits. Which flags become 1?","o":["C only","C and O","Z and C","S only"],"a":0,"e":"300 → 44: unsigned overflow (C = 1); in signed interpretation −56 + 100 = 44 is correct, O = 0."},
    {"q":"What is the advantage of a microprogrammed control unit?","o":["Flexible implementation of complex instructions, and the ability to update microcode","It is always the fastest","It increases the number of registers","It replaces the cache"],"a":0,"e":"Hardwired control is faster, microprogrammed is more flexible."},
    {"q":"Why is an x86 decoder more complex than an ARM decoder?","o":["Instruction length is variable (1–15 bytes)","x86 has no registers","ARM instructions are not decoded","x86 is 8-bit only"],"a":0,"e":"Finding instruction boundaries requires extra work."},
    {"q":"<code>cmp eax, ebx</code> — what does this instruction do?","o":["Performs subtraction and updates only the flags","Copies eax to ebx","Adds the two and writes the result to eax","It stops the program"],"a":0,"e":"The result is not saved; the next conditional jump checks the flags."},
-   {"q":"How many 8-bit pixels can an AVX2 vector register process in one instruction?","o":["32","8","16","64"],"a":0,"e":"256 bit / 8 = 32 bayt."},
+   {"q":"How many 8-bit pixels can an AVX2 vector register process in one instruction?","o":["32","8","16","64"],"a":0,"e":"256 bits / 8 = 32 bytes."},
    {"q":"8-bit addition with saturation: 250 + 40 = ?","o":["255","290","34","0"],"a":0,"e":"The result does not exceed 255."},
-   {"q":"What does the processor check at the end of the instruction cycle?","o":["Whether there are pending interrupts","The free space on the disk","Monitor ulanganini","Internet aloqasini"],"a":0,"e":"If there is an interrupt, the state is saved and control moves to the handler."}]
+   {"q":"What does the processor check at the end of the instruction cycle?","o":["Whether there are pending interrupts","The free space on the disk","That a monitor is connected","The Internet connection"],"a":0,"e":"If there is an interrupt, the state is saved and control moves to the handler."}]
   </script></div>
 </section>
 
@@ -1320,7 +1320,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

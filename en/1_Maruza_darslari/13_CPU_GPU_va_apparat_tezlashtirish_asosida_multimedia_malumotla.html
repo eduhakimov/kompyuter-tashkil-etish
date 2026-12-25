@@ -816,7 +816,7 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
     S.forEach(function(s,i){
       var d=document.createElement('div'); d.className='m13-st';
       var h='<b>'+(i+1)+'. '+s.n+'</b>';
-      ['CPU','GPU','Blok'].forEach(function(lb,k){
+      ['CPU','GPU','Block'].forEach(function(lb,k){
         var v=s.o[k]; h+='<button type="button" data-i="'+i+'" data-k="'+k+'"'+(v===null?' disabled':'')+'>'+(k===2&&s.an?s.an:lb)+'<small>'+(v===null?'no':v.toFixed(1)+' ms')+'</small></button>';
       });
       d.innerHTML=h; rows.appendChild(d);
@@ -852,7 +852,7 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
       var nm={CPU:'CPU',GPU:'GPU yadrolari',DEC:'decoder block',ENC:'encoder block',PCIe:'PCIe transfer'}[bn];
       if(r.fps>=60){
         m.innerHTML=':ik-ok: <b>'+r.fps.toFixed(0)+' fps</b> — real time achieved. The bottleneck is '+nm+'. Number of transfers: '+r.nt+'. '+(r.J<1.0?'Energy use is also very economical (all heavy stages are on the GPU and special units, with no transfers) — this is exactly the scheme professional software chooses.':'Try to lower the energy per frame further: which stage is causing unnecessary data movement?');
-        if(!done && window.KG && window.KG.setScore){ done=true; window.KG.setScore('m13-pipe',1,1,'Konveyer dispetcheri'); }
+        if(!done && window.KG && window.KG.setScore){ done=true; window.KG.setScore('m13-pipe',1,1,'Pipeline scheduler'); }
       } else {
         m.innerHTML=':ik-ogoh: '+r.fps.toFixed(0)+' fps — short of real time. Busiest device: <b>'+nm+'</b> ('+r.per.toFixed(1)+' ms/frame). '+(r.nt>1?'Kadr '+r.nt+' moves between CPU ↔ GPU — that takes time too.':'Give the heavy stage on this device to another worker.');
       }
@@ -865,8 +865,8 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
   </script>
   <div class="w-trials" data-title="Experiments with the dispatcher"><script type="application/json">
   [{"t":"Everything on the CPU","task":"<p>Press the “Everything on the CPU” button.</p>","predict":{"q":"Roughly how many fps will you get?","o":["Close to 13","More than 60","Close to 30","More than 200"],"a":0},"result":"≈ 13 fps, ≈ 76 ms per frame","why":"All stages run one after another on one device: 5 + 4 + 7 + 38 + 22 = 76 ms. Noise removal and encoding are the heaviest jobs for the CPU.","more":"Move only noise removal to the GPU — how many transfers will appear?"},
-   {"t":"Giving decoding to the GPU cores","task":"<p>At stage 1 choose “GPU” (12 ms).</p>","predict":{"q":"Why is decoding on GPU cores even slower than on the CPU?","o":["Entropy decoding is sequential — thousands of cores sit idle","Because the GPU clock frequency is low","GPU H.264 ni bilmaydi","This is a simulator error"],"a":0},"result":"12 ms — slower than on the CPU (5 ms)","why":"The first part of unpacking a compressed stream (CABAC/CAVLC) runs sequentially, bit by bit: each bit depends on the previous one. Such work cannot be split across thousands of threads. That is why a separate NVDEC unit is built into the GPU.","more":"Now choose NVDEC: 1 ms."},
-   {"t":"“Jumbled” assignment","task":"<p>Press the “Jumbled distribution” button and watch the PCIe line.</p>","predict":{"q":"In this scheme, how many times does a frame cross the CPU ↔ GPU boundary?","o":["4 times","1 marta","0 times","2 marta"],"a":0},"result":"4 transfers, PCIe ≈ 3.3 ms; the CPU is still busy for 42 ms","why":"Every boundary crossing means copying an uncompressed frame over PCIe. In a heterogeneous system what matters is not only dividing the work but also <b>keeping the data in one place</b>.","more":"Arrange the stages so that the number of transfers is 0."}]
+   {"t":"Giving decoding to the GPU cores","task":"<p>At stage 1 choose “GPU” (12 ms).</p>","predict":{"q":"Why is decoding on GPU cores even slower than on the CPU?","o":["Entropy decoding is sequential — thousands of cores sit idle","Because the GPU clock frequency is low","The GPU does not know H.264","This is a simulator error"],"a":0},"result":"12 ms — slower than on the CPU (5 ms)","why":"The first part of unpacking a compressed stream (CABAC/CAVLC) runs sequentially, bit by bit: each bit depends on the previous one. Such work cannot be split across thousands of threads. That is why a separate NVDEC unit is built into the GPU.","more":"Now choose NVDEC: 1 ms."},
+   {"t":"“Jumbled” assignment","task":"<p>Press the “Jumbled distribution” button and watch the PCIe line.</p>","predict":{"q":"In this scheme, how many times does a frame cross the CPU ↔ GPU boundary?","o":["4 times","1 time","0 times","2 times"],"a":0},"result":"4 transfers, PCIe ≈ 3.3 ms; the CPU is still busy for 42 ms","why":"Every boundary crossing means copying an uncompressed frame over PCIe. In a heterogeneous system what matters is not only dividing the work but also <b>keeping the data in one place</b>.","more":"Arrange the stages so that the number of transfers is 0."}]
   </script></div>
 </section>
 
@@ -1158,7 +1158,7 @@ print(f"Nazariy tezlanish: {ketma / wpp:.1f}x")
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 13"><script type="application/json">
-  [{"q":"About how much space does one 1080p (1920×1080), YUV 4:2:0, 8-bit frame take?","o":["3,1 MB","6,2 MB","1,0 MB","12,4 MB"],"a":0,"e":"1920 × 1080 × 1,5 = 3 110 400 bayt."},
+  [{"q":"About how much space does one 1080p (1920×1080), YUV 4:2:0, 8-bit frame take?","o":["3,1 MB","6,2 MB","1,0 MB","12,4 MB"],"a":0,"e":"1920 × 1080 × 1.5 = 3 110 400 bytes."},
    {"q":"Which stage of the video pipeline runs most efficiently on GPU cores?","o":["Colour correction and scaling","Entropy decoding","Reading from a file","Packing into a container (mux)"],"a":0,"e":"The same operation for every pixel — massively parallel work."},
    {"q":"What is meant by heterogeneous computing?","o":["Using devices of different architectures together in one system","Adding more identical cores","Computing only in the cloud","Computing only on the GPU"],"a":0,"e":"CPU + GPU + NPU + DSP + ASIC — each at its own job."},
    {"q":"In the host–device model, what is a “kernel”?","o":["A function executed on the device in thousands of threads","The operating system kernel","A physical core of the CPU","A type of video memory"],"a":0,"e":"In CUDA/OpenCL a function that runs on the GPU is called a kernel."},
@@ -1167,7 +1167,7 @@ print(f"Nazariy tezlanish: {ketma / wpp:.1f}x")
    {"q":"What is the main drawback of a fixed-function video unit?","o":["It knows only the codecs and modes built in at design time","It consumes a great deal of power","It is slower than a CPU","It is very easy to program"],"a":0,"e":"Flexibility is the price paid for economy."},
    {"q":"Which encoder stage needs the most computation and parallelises well?","o":["Motion estimation","Entropy encoding","Mux","Writing the file header"],"a":0,"e":"For every block many candidate positions are checked independently."},
    {"q":"In how many steps is a 10×6 CTU frame encoded with WPP (enough threads)?","o":["20","60","16","10"],"a":0,"e":"W + 2(H − 1) = 10 + 10 = 20."},
-   {"q":"Which encoder should be chosen so that game FPS does not drop while streaming?","o":["The hardware encoder on the video card (NVENC/AMF/QSV)","x264 «veryslow» preseti","Raw video without encoding","x265 on the CPU"],"a":0,"e":"A hardware unit hardly occupies the cores the game needs."}]
+   {"q":"Which encoder should be chosen so that game FPS does not drop while streaming?","o":["The hardware encoder on the video card (NVENC/AMF/QSV)","x264 “veryslow” preset","Raw video without encoding","x265 on the CPU"],"a":0,"e":"A hardware unit hardly occupies the cores the game needs."}]
   </script></div>
 </section>
 
@@ -1428,7 +1428,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

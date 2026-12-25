@@ -669,10 +669,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Bitreyt (bitrate)","d":"每秒视频分配的比特数：kbit/s 或 Mbit/s。文件大小 = 码率 × 时长 / 8。"},
+   {"t":"比特率（bitrate）","d":"每秒视频分配的比特数：kbit/s 或 Mbit/s。文件大小 = 码率 × 时长 / 8。"},
    {"t":"RF / CRF / CQ","d":"“恒定质量”模式：编码器自行选择码率。x264 中 CRF 为 0–51（越小质量越高），NVENC 中为 CQ。+6——体积大约减半。"},
    {"t":"CBR / VBR / CQP","d":"CBR——恒定码率（直播），VBR——可变码率（文件），CQP——恒定量化参数（硬件编码器中常见）。"},
-   {"t":"Preset","d":"编码器的速度/效率平衡：x264 中为 ultrafast … veryslow，NVENC 中为 P1（最快）… P7（质量最好）。"},
+   {"t":"预设","d":"编码器的速度/效率平衡：x264 中为 ultrafast … veryslow，NVENC 中为 P1（最快）… P7（质量最好）。"},
    {"t":"关键帧间隔（GOP）","d":"I 帧之间的间距。直播通常为 2 秒——这是平台的要求。"},
    {"t":"VMAF","d":"Netflix 开发的客观质量指标（0–100），接近人的评分。≈ 93+——难以察觉差异；低于 80——失真明显。"},
    {"t":"编码速度","d":"每秒编码的帧数（fps）。以 300 fps 编码 30 帧/秒的视频即 10 倍实时。"},
@@ -811,7 +811,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     }
     function ui(){ w.querySelector('.a18-pv').textContent=E().p[+sp.value]; w.querySelector('.a18-rfv').textContent=rf.value; w.querySelector('.a18-ff').textContent=ff(); }
     function tbl(){
-      w.querySelector('.a18-res').innerHTML=rows.map(function(r){ return '<tr><td>'+r.n+'</td><td>'+r.p+'</td><td>'+r.q+'</td><td>'+hms(r.t)+'</td><td>'+r.fps.toFixed(0)+'</td><td>'+r.mb.toFixed(0)+'</td><td>'+(r.kb/1000).toFixed(2)+' Mbit/s</td><td>'+r.vm.toFixed(1)+'</td><td>'+r.cpu+'</td><td>'+r.wh.toFixed(1)+' W·soat</td></tr>'; }).join('');
+      w.querySelector('.a18-res').innerHTML=rows.map(function(r){ return '<tr><td>'+r.n+'</td><td>'+r.p+'</td><td>'+r.q+'</td><td>'+hms(r.t)+'</td><td>'+r.fps.toFixed(0)+'</td><td>'+r.mb.toFixed(0)+'</td><td>'+(r.kb/1000).toFixed(2)+' Mbit/s</td><td>'+r.vm.toFixed(1)+'</td><td>'+r.cpu+'</td><td>'+r.wh.toFixed(1)+' 瓦时</td></tr>'; }).join('');
     }
     se.addEventListener('change',setEnc); sp.addEventListener('input',ui); rf.addEventListener('input',ui); br.addEventListener('input',ui);
     w.querySelectorAll('input[name=a18q]').forEach(function(r){ r.addEventListener('change',ui); });
@@ -825,7 +825,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
           st.textContent='Queue Finished · '+hms(r.t)+' · '+r.mb.toFixed(0)+' MB';
           rows.push({n:r.e.n,p:r.e.p[r.i],q:mode()==='rf'?'RF '+rf.value:br.value+' kbps',t:r.t,fps:r.fps,mb:r.mb,kb:r.kb,vm:r.vm,cpu:r.e.hw?'≈ 12% / ≈ 70%':'≈ 98% / 0%',wh:r.wh});
           if(rows.length>8) rows.shift(); tbl();
-          used[se.value]=1; if(Object.keys(used).length>=4 && window.KG && window.KG.setScore) window.KG.setScore('a18-hb',1,1,'HandBrake stendi');
+          used[se.value]=1; if(Object.keys(used).length>=4 && window.KG && window.KG.setScore) window.KG.setScore('a18-hb',1,1,'HandBrake 实验台');
         }
       },70);
     });
@@ -835,7 +835,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <div class="w-trials" data-title="HandBrake 实验台上的预测"><script type="application/json">
-  [{"t":"x264 与 NVEnc，相同 RF","task":"<p>在 RF 22 下先用“H.264 (x264)”medium 编码，再用“H.264 (NVEnc)”P4 编码。</p>","predict":{"q":"NVEnc 的结果会怎样？","o":["快几倍，文件稍大","更慢，但更小","速度和体积相同","质量差 2 倍"],"a":0},"result":"x264: ≈ 2 daq 13 s, ≈ 462 MB; NVEnc: ≈ 29 s, ≈ 500+ MB","why":"硬件单元简化了块搜索：同等质量需要略多的比特，但在速度和能耗上优势很大。","more":"比较能耗一列：瓦时（W·h）减少了多少？"},
+  [{"t":"x264 与 NVEnc，相同 RF","task":"<p>在 RF 22 下先用“H.264 (x264)”medium 编码，再用“H.264 (NVEnc)”P4 编码。</p>","predict":{"q":"NVEnc 的结果会怎样？","o":["快几倍，文件稍大","更慢，但更小","速度和体积相同","质量差 2 倍"],"a":0},"result":"x264：≈ 2 分 13 秒，≈ 462 MB；NVEnc：≈ 29 秒，≈ 500+ MB","why":"硬件单元简化了块搜索：同等质量需要略多的比特，但在速度和能耗上优势很大。","more":"比较能耗一列：瓦时（W·h）减少了多少？"},
    {"t":"更换编解码器","task":"<p>在 RF 22 下试用“H.265 (NVEnc)”和“AV1 (NVEnc)”。</p>","predict":{"q":"与 H.264 (NVEnc) 相比，文件大小如何变化？","o":["明显减小（≈ 30–45%）","反而增加","保持不变","减小到十分之一"],"a":0},"result":"HEVC 小 ≈ 32%，AV1 小 ≈ 43%（模型中）","why":"新编解码器用更少比特提供相同质量。借助硬件单元，速度几乎不变——只需支持该编解码器（AV1 编码需 RTX 40+）。","more":"但旧手机或电视可能无法播放 AV1——也要考虑兼容性。"},
    {"t":"x265 veryslow","task":"<p>«H.265 (x265)», preset «veryslow».</p>","predict":{"q":"需要多长时间？","o":["几个小时（≈ 1 小时 40 分）","1 分钟","10分钟","立即"],"a":0},"result":"≈ 3 fps → 18 000 帧 ≈ 6000 s","why":"最慢的预设用于归档质量；日常工作中最后几个百分点的效率不值得花上几小时。","more":"正因如此，需要快速上传到 YouTube 时会选择硬件编码。"},
    {"t":"Avg Bitrate 模式","task":"<p>选择“Avg Bitrate”，以 3000 kbps 分别用 x264 和 NVEnc H.264 编码。</p>","predict":{"q":"大小和 VMAF 会怎样？","o":["大小相同，x264 的 VMAF 略高","大小不同，VMAF 相同","两者相同","NVEnc 的体积是 2 倍"],"a":0},"result":"两者都 ≈ 237 MB；VMAF 相差几分","why":"指定码率后体积相同——差别体现在质量上。效率更高的编码器用同样的比特得到更高的 VMAF。","more":"这是公平比较编码器的第二种方法。"}]
@@ -894,7 +894,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       h+='Dropped frames (Network): <span class="'+(dr?(drop>0.02?'bad':'wr'):'ok')+'">'+dr+' / '+tot+' ('+(drop*100).toFixed(1)+'%)</span>'+note+'<br>';
       h+='游戏 FPS（约）： '+gfps.toFixed(0)+'<br>';
       var good=!sk&&!dr&&kb>=4500&&sc===1;
-      h+=good?'<span class="ok">:ik-ok: 1080p60 直播稳定，码率质量好。</span>':(sk?'<span class="bad">:ik-ogoh: 编码器跟不上：请改用更快的预设或切换到硬件编码器。</span>':(dr?'<span class="bad">:ik-ogoh: Internet yetmayapti: bitreytni kamaytiring.</span>':'<span class="wr">运行稳定，但针对 1080p60 还可以提高质量/码率。</span>'));
+      h+=good?'<span class="ok">:ik-ok: 1080p60 直播稳定，码率质量好。</span>':(sk?'<span class="bad">:ik-ogoh: 编码器跟不上：请改用更快的预设或切换到硬件编码器。</span>':(dr?'<span class="bad">:ik-ogoh: 网速不够：请降低比特率。</span>':'<span class="wr">运行稳定，但针对 1080p60 还可以提高质量/码率。</span>'));
       w.querySelector('.a18-stats').innerHTML=h;
       if(good&&!done&&window.KG&&window.KG.setScore){ done=true; window.KG.setScore('a18-obs',1,1,'OBS 直播设置'); }
     });
@@ -943,7 +943,7 @@ video = int(input())
 audio = int(input())
 vaqt = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"6000\n160\n10:00","out":"Hajm: 462.0 MB"},{"in":"2500\n128\n3:30","out":"Hajm: 69.0 MB"},{"in":"45000\n320\n1:05","out":"Hajm: 368.2 MB","nom":"4K telefon video"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6000\n160\n10:00","out":"Hajm: 462.0 MB"},{"in":"2500\n128\n3:30","out":"Hajm: 69.0 MB"},{"in":"45000\n320\n1:05","out":"Hajm: 368.2 MB","nom":"手机 4K 视频"}]</script>
   <script type="text/plain" class="yechim">
 video = int(input())
 audio = int(input())
@@ -959,7 +959,7 @@ hajm = float(input())
 t = float(input())
 audio = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"200\n300\n128","out":"Video bitreyti: 5205 kbit/s"},{"in":"2000\n3600\n160","out":"Video bitreyti: 4284 kbit/s","nom":"1 soatlik dars, 2 GB"},{"in":"1\n600\n128","out":"Imkonsiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"200\n300\n128","out":"Video bitreyti: 5205 kbit/s"},{"in":"2000\n3600\n160","out":"Video bitreyti: 4284 kbit/s","nom":"1 小时课程，2 GB"},{"in":"1\n600\n128","out":"Imkonsiz"}]</script>
   <script type="text/plain" class="yechim">
 import math
 hajm = float(input())
@@ -1001,7 +1001,7 @@ dur = float(input())
 fps = float(input())
 enc = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"600\n30\n135","out":"Kadrlar: 18000\nVaqt: 02:14\nTezlik: 4.5x real vaqt"},{"in":"600\n30\n620","out":"Kadrlar: 18000\nVaqt: 00:30\nTezlik: 20.7x real vaqt","nom":"NVENC"},{"in":"120\n60\n36","out":"Kadrlar: 7200\nVaqt: 03:20\nTezlik: 0.6x real vaqt","nom":"x265 sekin"}]</script>
+  <script type="application/json" class="testlar">[{"in":"600\n30\n135","out":"Kadrlar: 18000\nVaqt: 02:14\nTezlik: 4.5x real vaqt"},{"in":"600\n30\n620","out":"Kadrlar: 18000\nVaqt: 00:30\nTezlik: 20.7x real vaqt","nom":"NVENC"},{"in":"120\n60\n36","out":"Kadrlar: 7200\nVaqt: 03:20\nTezlik: 0.6x real vaqt","nom":"x265 慢速"}]</script>
   <script type="text/plain" class="yechim">
 import math
 dur = float(input())
@@ -1019,7 +1019,7 @@ print(f"Tezlik: {enc / fps:.1f}x real vaqt")
 min_vmaf = float(input())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"90\n4\nx264 133 462 94.5\nnvenc 29 520 93.0\nhevc_nvenc 43 355 93.5\nx265 500 320 95.2","out":"x264: tezlik 1.00x, hajm +0%, VMAF +0.0\nnvenc: tezlik 4.59x, hajm +13%, VMAF -1.5\nhevc_nvenc: tezlik 3.09x, hajm -23%, VMAF -1.0\nx265: tezlik 0.27x, hajm -31%, VMAF +0.7\nTanlov: nvenc"},{"in":"94\n3\nx264 133 462 94.5\nnvenc 29 520 93.0\nx265 500 320 95.2","out":"x264: tezlik 1.00x, hajm +0%, VMAF +0.0\nnvenc: tezlik 4.59x, hajm +13%, VMAF -1.5\nx265: tezlik 0.27x, hajm -31%, VMAF +0.7\nTanlov: x264","nom":"qat’iy sifat"},{"in":"99\n2\na 10 100 90\nb 5 120 91","out":"a: tezlik 1.00x, hajm +0%, VMAF +0.0\nb: tezlik 2.00x, hajm +20%, VMAF +1.0\nTanlov: yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"90\n4\nx264 133 462 94.5\nnvenc 29 520 93.0\nhevc_nvenc 43 355 93.5\nx265 500 320 95.2","out":"x264: tezlik 1.00x, hajm +0%, VMAF +0.0\nnvenc: tezlik 4.59x, hajm +13%, VMAF -1.5\nhevc_nvenc: tezlik 3.09x, hajm -23%, VMAF -1.0\nx265: tezlik 0.27x, hajm -31%, VMAF +0.7\nTanlov: nvenc"},{"in":"94\n3\nx264 133 462 94.5\nnvenc 29 520 93.0\nx265 500 320 95.2","out":"x264: tezlik 1.00x, hajm +0%, VMAF +0.0\nnvenc: tezlik 4.59x, hajm +13%, VMAF -1.5\nx265: tezlik 0.27x, hajm -31%, VMAF +0.7\nTanlov: x264","nom":"严格保证画质"},{"in":"99\n2\na 10 100 90\nb 5 120 91","out":"a: tezlik 1.00x, hajm +0%, VMAF +0.0\nb: tezlik 2.00x, hajm +20%, VMAF +1.0\nTanlov: yo‘q"}]</script>
   <script type="text/plain" class="yechim">
 min_vmaf = float(input())
 n = int(input())
@@ -1102,7 +1102,7 @@ print(f"Tejash: {round((e1 - e2) / e1 * 100)}%")
 kadr, max_t, max_h, min_v = input().split()
 n = int(input())
     </script>
-    <script type="application/json" class="testlar">[{"in":"18000 300 500 92\n5\nx264_medium 135 462 94.5 150\nx265_medium 36 320 95.2 155\nnvenc_p4 620 520 93.0 75\nhevc_nvenc_p4 560 355 93.5 75\nqsv_h264 480 540 92.1 55","out":"x264_medium: vaqt 133.3 s, energiya 5.56 W·soat, OK\nx265_medium: vaqt 500.0 s, energiya 21.53 W·soat, RAD (vaqt)\nnvenc_p4: vaqt 29.0 s, energiya 0.60 W·soat, RAD (hajm)\nhevc_nvenc_p4: vaqt 32.1 s, energiya 0.67 W·soat, OK\nqsv_h264: vaqt 37.5 s, energiya 0.57 W·soat, RAD (hajm)\nTanlov: hevc_nvenc_p4"},{"in":"18000 60 300 95\n2\nx264_slow 80 420 95.3 150\nnvenc_p7 240 480 94.0 80","out":"x264_slow: vaqt 225.0 s, energiya 9.38 W·soat, RAD (vaqt, hajm)\nnvenc_p7: vaqt 75.0 s, energiya 1.67 W·soat, RAD (vaqt, hajm, sifat)\nTanlov: mos kodlovchi yo‘q","nom":"hech biri mos emas"}]</script>
+    <script type="application/json" class="testlar">[{"in":"18000 300 500 92\n5\nx264_medium 135 462 94.5 150\nx265_medium 36 320 95.2 155\nnvenc_p4 620 520 93.0 75\nhevc_nvenc_p4 560 355 93.5 75\nqsv_h264 480 540 92.1 55","out":"x264_medium: vaqt 133.3 s, energiya 5.56 W·soat, OK\nx265_medium: vaqt 500.0 s, energiya 21.53 W·soat, RAD (vaqt)\nnvenc_p4: vaqt 29.0 s, energiya 0.60 W·soat, RAD (hajm)\nhevc_nvenc_p4: vaqt 32.1 s, energiya 0.67 W·soat, OK\nqsv_h264: vaqt 37.5 s, energiya 0.57 W·soat, RAD (hajm)\nTanlov: hevc_nvenc_p4"},{"in":"18000 60 300 95\n2\nx264_slow 80 420 95.3 150\nnvenc_p7 240 480 94.0 80","out":"x264_slow: vaqt 225.0 s, energiya 9.38 W·soat, RAD (vaqt, hajm)\nnvenc_p7: vaqt 75.0 s, energiya 1.67 W·soat, RAD (vaqt, hajm, sifat)\nTanlov: mos kodlovchi yo‘q","nom":"均不适用"}]</script>
     <script type="text/plain" class="yechim">
 kadr, max_t, max_h, min_v = input().split()
 kadr, max_t, max_h, min_v = int(kadr), float(max_t), float(max_h), float(min_v)
@@ -1138,7 +1138,7 @@ print("Tanlov:", tanlov if tanlov else "mos kodlovchi yo‘q")
    {"q":"OBS Stats 中“Skipped frames due to encoding lag”增多。最正确的措施是什么？","o":["改用更快的 x264 预设或切换到硬件编码器","提高码率","更换网络套餐","降低显示器亮度"],"a":0,"e":"这说明是编码器跟不上，而不是网络问题。"},
    {"q":"在相同 RF 下比较 NVENC H.264 和 x264 medium，通常会看到什么？","o":["NVENC 快得多，文件稍大","NVENC 更慢且更小","结果相同","x264 更快预设"],"a":0,"e":"硬件单元在速度和能耗上占优，压缩效率上略逊。"},
    {"q":"Intel 处理器的硬件编码器在 FFmpeg 中叫什么（H.264）？","o":["h264_qsv","h264_nvenc","h264_amf","libx264"],"a":0,"e":"QSV——Quick Sync Video。"},
-   {"q":"直播的正确设置是什么？","o":["CBR，关键帧间隔 2 s，码率 ≈ 上传速度的 75%","CRF 18，关键帧间隔 10 s","VBR, bitreyt = yuklash tezligi","CQP 0"],"a":0,"e":"稳定的码流和平台要求。"}]
+   {"q":"直播的正确设置是什么？","o":["CBR，关键帧间隔 2 s，码率 ≈ 上传速度的 75%","CRF 18，关键帧间隔 10 s","VBR，比特率 = 上传速度","CQP 0"],"a":0,"e":"稳定的码流和平台要求。"}]
   </script></div>
 </section>
 
@@ -1391,7 +1391,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

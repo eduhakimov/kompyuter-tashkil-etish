@@ -670,7 +670,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
    {"t":"Device Manager","d":"A Windows tool (<code>devmgmt.msc</code>): shows all devices, their drivers and resources."},
-   {"t":"Resurs (resource)","d":"A system resource assigned to a device: interrupt (IRQ), I/O port range, memory (MMIO) range, DMA channel."},
+   {"t":"Resource","d":"A system resource assigned to a device: interrupt (IRQ), I/O port range, memory (MMIO) range, DMA channel."},
    {"t":"msinfo32","d":"The “System Information” program. The “Hardware Resources” section lists IRQ, I/O, memory, DMA and conflicts/sharing."},
    {"t":"MSI IRQ","d":"A message-signalled interrupt of a PCIe device. In Device Manager it appears as a negative number: <code>(PCI) 0xFFFFFFDA (-38)</code>."},
    {"t":"xHCI","d":"eXtensible Host Controller Interface — the USB 3.x host controller; it manages all USB speed modes."},
@@ -750,7 +750,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       rtc:{n:"System CMOS/real time clock",c:"System devices",r:{IRQ:["(ISA) 0x00000008 (08)"],IO:["[00000070 - 00000071]"]}},
       pic:{n:"Programmable interrupt controller",c:"System devices",r:{IO:["[00000020 - 00000021]","[000000A0 - 000000A1]"]},note:"The ports of the two 8259 PICs: master (0x20) and slave (0xA0)."},
       hpet:{n:"High precision event timer",c:"System devices",r:{Memory:["[00000000FED00000 - 00000000FED003FF]"]},note:"HPET registers are accessed only through memory (MMIO)."},
-      dmac:{n:"Direct memory access controller",c:"System devices",r:{DMA:["4"],IO:["[00000000 - 0000000F]","[00000081 - 0000008F]","[000000C0 - 000000DF]"]},note:"Meros 8237 DMA kontrolleri; 4-kanal — ikkinchi kontrollerni ulash (kaskad)."},
+      dmac:{n:"Direct memory access controller",c:"System devices",r:{DMA:["4"],IO:["[00000000 - 0000000F]","[00000081 - 0000008F]","[000000C0 - 000000DF]"]},note:"Legacy 8237 DMA controller; channel 4 connects the second controller (cascade)."},
       smb:{n:"Intel(R) SMBus - 7AA3",c:"System devices",r:{IRQ:["(PCI) 0x00000010 (16)"],IO:["[0000EFA0 - 0000EFBF]"],Memory:["[00000000A1238000 - 00000000A12380FF]"]}},
       rp:{n:"PCI Express Root Port",c:"System devices",r:{IRQ:["(PCI) 0x00000010 (16)"],Memory:["[00000000A1100000 - 00000000A11FFFFF]"]},note:"Shares IRQ 16 with SMBus (shared IRQ) — this is usual for PCI line interrupts."},
       hda:{n:"High Definition Audio Controller",c:"System devices",r:{IRQ:["(PCI) 0xFFFFFFDD (-35)"],Memory:["[00000000A1230000 - 00000000A1233FFF]","[00000000A1000000 - 00000000A10FFFFF]"]}},
@@ -773,7 +773,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     var USB=[
       {n:"Port 1: HID Keyboard Device",d:{"Tezlik":"Full-Speed (12 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x1A2C / 0x2124","Max power":"100 mA","Endpoint":"EP1 IN — Interrupt, 8 bytes, interval 10 ms"},note:"A USB “interrupt” transfer is really periodic polling by the host: the controller polls the keyboard every 10 ms."},
       {n:"Port 2: Gaming Mouse",d:{"Tezlik":"Full-Speed (12 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x046D / 0xC08B","Max power":"300 mA","Endpoint":"EP1 IN — Interrupt, 8 bytes, interval 1 ms (1000 Hz)"}},
-      {n:"Port 3: HD USB Camera",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x0C45 / 0x636B","Max power":"500 mA","Endpoint":"EP1 IN — Isochronous, 3 × 1024 bayt / mikrokadr (video); EP3 IN — Isochronous (mikrofon)"},note:"Isochronous transfer: a guaranteed window every 125 µs. 3 × 1024 bytes × 8000 = 24.6 MB/s — the maximum allocated to the camera."},
+      {n:"Port 3: HD USB Camera",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x0C45 / 0x636B","Max power":"500 mA","Endpoint":"EP1 IN — Isochronous, 3 × 1024 bytes / microframe (video); EP3 IN — Isochronous (microphone)"},note:"Isochronous transfer: a guaranteed window every 125 µs. 3 × 1024 bytes × 8000 = 24.6 MB/s — the maximum allocated to the camera."},
       {n:"Port 4: USB Flash Drive (SuperSpeed)",d:{"Tezlik":"SuperSpeed (5 Gbit/s)","bcdUSB":"3.20","VID / PID":"0x0781 / 0x5581","Max power":"896 mA","Endpoint":"EP1 IN, EP2 OUT — Bulk, 1024 bytes"},note:"Bulk — no guaranteed timing, but error-free (with retransmission). Ideal for files."},
       {n:"Port 5: Generic USB Hub (USB 2.0)",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"2.00","Portlar":"4","Ulangan":"Bluetooth Adapter (Full-Speed 12 Mbit/s)"},note:"All devices on a hub share its 480 Mbit/s channel."},
       {n:"Port 6: USB 3.0 flash drive plugged into a USB 2.0 port",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"3.20","Max power":"500 mA","Endpoint":"Bulk"},note:"The device supports USB 3.2 (bcdUSB 3.20), but the port is USB 2.0 — the speed dropped to 480 Mbit/s."}
@@ -823,8 +823,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"A USB 3 flash drive in a USB 2 port","task":"<p>In the simulator, open “Port 6”.</p>","predict":{"q":"Approximately what will the file copy speed be?","o":["35–40 MB/s","400 MB/s","5 GB/s","12 MB/s"],"a":0},"result":"High-Speed (480 Mbit/s) → ~35–40 MB/s in practice","why":"The slowest side determines the connection speed. Although the device supports USB 3.2, the port is only USB 2.0.","more":"USB 3 ports can usually be recognised by blue plastic or the “SS” mark."},
    {"t":"The keyboard's “interrupt” endpoint","task":"<p>Read the properties of “Port 1: HID Keyboard Device”.</p>","predict":{"q":"How does a USB keyboard send an interrupt to the processor?","o":["The host controller polls it periodically, and if there is new data, the controller sends an interrupt to the processor","The keyboard itself signals on the IRQ1 wire","The processor polls the keyboard every 1 ns","The keyboard writes directly to the screen via DMA"],"a":0},"result":"On USB a device cannot “speak” on its own: the host asks (interval 10 ms)","why":"USB is a host-controlled bus. An “interrupt transfer” is a guaranteed periodic poll; the processor receives the MSI interrupt of the xHCI controller.","more":"That is why the USB keyboard itself has no IRQ resource (click “HID Keyboard Device” in the simulator)."},
-   {"t":"The graphics card's 12 GB address window","task":"<p>Find the largest range under “Resources by type → Memory”.</p>","predict":{"q":"What does this window mean?","o":["The processor sees all video memory through MMIO (Resizable BAR)","The graphics card took 12 GB from system memory","It is an error, the device must be disabled","It is the disk cache"],"a":0},"result":"[6000000000 – 62FFFFFFFF] = 0x300000000 bayt = 12 GiB","why":"An MMIO window does not occupy RAM — it is a “hole” in the address space. With Resizable BAR enabled, it equals the whole VRAM size.","more":"With Resizable BAR disabled, this window is usually 256 MB."},
-   {"t":"Umumiy IRQ","task":"<p>Look at “Resources by type → IRQ”.</p>","predict":{"q":"If two devices are on the same IRQ (16), is that an error?","o":["No, PCI line interrupts can be shared — the drivers check in turn","Yes, both of them will not work","Yes, the computer will not boot","This happens only with USB"],"a":0},"result":"IRQ sharing is a legitimate mechanism in PCI and PCIe","why":"Each ISR checks its own device, asking “is this interrupt mine?”. Only on old ISA devices did sharing lead to conflicts.","more":"MSI devices do not have this problem at all — each has its own vector."}]
+   {"t":"The graphics card's 12 GB address window","task":"<p>Find the largest range under “Resources by type → Memory”.</p>","predict":{"q":"What does this window mean?","o":["The processor sees all video memory through MMIO (Resizable BAR)","The graphics card took 12 GB from system memory","It is an error, the device must be disabled","It is the disk cache"],"a":0},"result":"[6000000000 – 62FFFFFFFF] = 0x300000000 bytes = 12 GiB","why":"An MMIO window does not occupy RAM — it is a “hole” in the address space. With Resizable BAR enabled, it equals the whole VRAM size.","more":"With Resizable BAR disabled, this window is usually 256 MB."},
+   {"t":"Shared IRQ","task":"<p>Look at “Resources by type → IRQ”.</p>","predict":{"q":"If two devices are on the same IRQ (16), is that an error?","o":["No, PCI line interrupts can be shared — the drivers check in turn","Yes, both of them will not work","Yes, the computer will not boot","This happens only with USB"],"a":0},"result":"IRQ sharing is a legitimate mechanism in PCI and PCIe","why":"Each ISR checks its own device, asking “is this interrupt mine?”. Only on old ISA devices did sharing lead to conflicts.","more":"MSI devices do not have this problem at all — each has its own vector."}]
   </script></div>
 
   <h3>Independent tasks</h3>
@@ -844,7 +844,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 s = input()
 # maslahat: int(s, 16) va 2**32
   </script>
-  <script type="application/json" class="testlar">[{"in":"0xFFFFFFDA","out":"-38\nMSI","nom":"videokarta"},{"in":"0xFFFFFFE6","out":"-26\nMSI","nom":"xHCI"},{"in":"0x00000010","out":"16\nLiniya IRQ","nom":"SMBus"},{"in":"0xFFFFFFFF","out":"-1\nMSI"},{"in":"0x00000000","out":"0\nLiniya IRQ","nom":"taymer"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0xFFFFFFDA","out":"-38\nMSI","nom":"graphics card"},{"in":"0xFFFFFFE6","out":"-26\nMSI","nom":"xHCI"},{"in":"0x00000010","out":"16\nLiniya IRQ","nom":"SMBus"},{"in":"0xFFFFFFFF","out":"-1\nMSI"},{"in":"0x00000000","out":"0\nLiniya IRQ","nom":"timer"}]</script>
   <script type="text/plain" class="yechim">
 s = input()
 n = int(s, 16)
@@ -861,7 +861,7 @@ else:
   <script type="text/plain" class="kod">
 s = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"03F8-03FF","out":"Boshi: 1016, oxiri: 1023, portlar: 8","nom":"COM1"},{"in":"0060-0060","out":"Boshi: 96, oxiri: 96, portlar: 1","nom":"klaviatura"},{"in":"0020-0021","out":"Boshi: 32, oxiri: 33, portlar: 2","nom":"PIC"},{"in":"4060-407F","out":"Boshi: 16480, oxiri: 16511, portlar: 32","nom":"AHCI"}]</script>
+  <script type="application/json" class="testlar">[{"in":"03F8-03FF","out":"Boshi: 1016, oxiri: 1023, portlar: 8","nom":"COM1"},{"in":"0060-0060","out":"Boshi: 96, oxiri: 96, portlar: 1","nom":"keyboard"},{"in":"0020-0021","out":"Boshi: 32, oxiri: 33, portlar: 2","nom":"PIC"},{"in":"4060-407F","out":"Boshi: 16480, oxiri: 16511, portlar: 32","nom":"AHCI"}]</script>
   <script type="text/plain" class="yechim">
 s = input()
 a, b = s.split("-")
@@ -892,7 +892,7 @@ print(f"Samarali: {mbs:.1f} MB/s")
 gb = float(input())
 v = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n40","out":"Vaqt: 1 daqiqa 40 soniya","nom":"USB 2.0"},{"in":"4\n400","out":"Vaqt: 0 daqiqa 10 soniya","nom":"USB 3.2 Gen 1"},{"in":"25\n35","out":"Vaqt: 11 daqiqa 54 soniya","nom":"film USB 2.0 da"},{"in":"50\n1000","out":"Vaqt: 0 daqiqa 50 soniya","nom":"tez SSD"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n40","out":"Vaqt: 1 daqiqa 40 soniya","nom":"USB 2.0"},{"in":"4\n400","out":"Vaqt: 0 daqiqa 10 soniya","nom":"USB 3.2 Gen 1"},{"in":"25\n35","out":"Vaqt: 11 daqiqa 54 soniya","nom":"film USB 2.0 da"},{"in":"50\n1000","out":"Vaqt: 0 daqiqa 50 soniya","nom":"fast SSD"}]</script>
   <script type="text/plain" class="yechim">
 gb = float(input())
 v = float(input())
@@ -904,7 +904,7 @@ print(f"Vaqt: {s // 60} daqiqa {s % 60} soniya")
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n24.6\n0.3\n2.5","out":"Jami: 27.4 MB/s\nYetadi","nom":"kamera+mikrofon+bluetooth"},{"in":"2\n24.6\n24.6","out":"Jami: 49.2 MB/s\nYetmaydi: 14.2 MB/s ortiqcha","nom":"ikki kamera"},{"in":"1\n35","out":"Jami: 35.0 MB/s\nYetadi","nom":"aynan chegara"},{"in":"4\n10\n10\n10\n5.5","out":"Jami: 35.5 MB/s\nYetmaydi: 0.5 MB/s ortiqcha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n24.6\n0.3\n2.5","out":"Jami: 27.4 MB/s\nYetadi","nom":"camera+microphone+bluetooth"},{"in":"2\n24.6\n24.6","out":"Jami: 49.2 MB/s\nYetmaydi: 14.2 MB/s ortiqcha","nom":"two cameras"},{"in":"1\n35","out":"Jami: 35.0 MB/s\nYetadi","nom":"exactly the boundary"},{"in":"4\n10\n10\n10\n5.5","out":"Jami: 35.5 MB/s\nYetmaydi: 0.5 MB/s ortiqcha"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 jami = 0
@@ -963,7 +963,7 @@ n = int(input())
 qatorlar = [input() for _ in range(n)]
 # tahlilni yozing
     </script>
-    <script type="application/json" class="testlar">[{"in": "6\nIRQ 0\tSystem timer\nIRQ 8\tSystem CMOS/real time clock\nIRQ 16\tIntel(R) SMBus\nIRQ 16\tPCI Express Root Port\nIRQ 4294967258\tNVIDIA GeForce RTX 3060\nIRQ 4294967270\tIntel(R) USB 3.20 eXtensible Host Controller", "out": "Qurilmalar: 6\nMSI: 2\nUmumiy IRQ: 16 (2 ta)", "nom": "namunaviy eksport"}, {"in": "6\nIRQ 17\tA\nIRQ 1\tKeyboard\nIRQ 17\tB\nIRQ 16\tC\nIRQ 17\tD\nIRQ 16\tE", "out": "Qurilmalar: 6\nMSI: 0\nUmumiy IRQ: 16 (2 ta), 17 (3 ta)", "nom": "ikki umumiy IRQ, tartib"}, {"in": "3\nIRQ 0\tSystem timer\nIRQ 4294967259\tNVMe\nIRQ 4294967259\tNVMe queue 2", "out": "Qurilmalar: 3\nMSI: 2\nUmumiy IRQ: yo‘q", "nom": "MSI umumiy hisoblanmaydi"}, {"in": "1\nIRQ 1\tStandard PS/2 Keyboard", "out": "Qurilmalar: 1\nMSI: 0\nUmumiy IRQ: yo‘q"}]</script>
+    <script type="application/json" class="testlar">[{"in": "6\nIRQ 0\tSystem timer\nIRQ 8\tSystem CMOS/real time clock\nIRQ 16\tIntel(R) SMBus\nIRQ 16\tPCI Express Root Port\nIRQ 4294967258\tNVIDIA GeForce RTX 3060\nIRQ 4294967270\tIntel(R) USB 3.20 eXtensible Host Controller", "out": "Qurilmalar: 6\nMSI: 2\nUmumiy IRQ: 16 (2 ta)", "nom": "sample export"}, {"in": "6\nIRQ 17\tA\nIRQ 1\tKeyboard\nIRQ 17\tB\nIRQ 16\tC\nIRQ 17\tD\nIRQ 16\tE", "out": "Qurilmalar: 6\nMSI: 0\nUmumiy IRQ: 16 (2 ta), 17 (3 ta)", "nom": "two shared IRQs, order"}, {"in": "3\nIRQ 0\tSystem timer\nIRQ 4294967259\tNVMe\nIRQ 4294967259\tNVMe queue 2", "out": "Qurilmalar: 3\nMSI: 2\nUmumiy IRQ: yo‘q", "nom": "MSI is not counted as shared"}, {"in": "1\nIRQ 1\tStandard PS/2 Keyboard", "out": "Qurilmalar: 1\nMSI: 0\nUmumiy IRQ: yo‘q"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 qatorlar = [input() for _ in range(n)]
@@ -1236,7 +1236,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

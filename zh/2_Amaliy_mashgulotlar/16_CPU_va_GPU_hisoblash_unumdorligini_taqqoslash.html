@@ -671,9 +671,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   [
    {"t":"加速比（speedup）","d":"S = T(旧) / T(新)。例如 CPU 用 560 s、GPU 用 48 s，则 S = 11.7 倍。"},
    {"t":"效率（efficiency）","d":"E = S / N——N 个核心或设备被“实打实”利用的程度。理想值为 100%。"},
-   {"t":"Nazariy FLOPS","d":"核心数 × 频率 × 每周期浮点运算数。实际程序永远达不到这个值。"},
+   {"t":"理论 FLOPS","d":"核心数 × 频率 × 每周期浮点运算数。实际程序永远达不到这个值。"},
    {"t":"FMA (fused multiply–add)","d":"用一条指令完成 a × b + c——计为 2 次运算。因此 GPU 的 FLOPS 公式里有“× 2”。"},
-   {"t":"Amdal qonuni","d":"S = 1 / ((1 − p) + p / N)：程序中不可并行的部分（1 − p）决定了加速比的上限。"},
+   {"t":"阿姆达尔定律","d":"S = 1 / ((1 − p) + p / N)：程序中不可并行的部分（1 − p）决定了加速比的上限。"},
    {"t":"算术强度","d":"每字节数据对应的运算次数（FLOP/字节）。该值低时，任务受限于内存速度。"},
    {"t":"Roofline 模型","d":"可达性能 = min(Peak FLOPS, AI × 内存带宽)。它表明任务处于“屋顶”下还是“斜坡”上。"},
    {"t":"预热运行（warm-up）","d":"基准测试中不计入结果的第一次运行：让驱动、缓存和频率稳定下来。"}
@@ -688,7 +688,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td>CPU 理论性能</td><td>核心数 × GHz × 每周期 FLOP</td><td>8 × 4.5 × 32 = 1152 GFLOPS（FP32，AVX2：2 个 FMA × 8 个数 × 2）</td></tr>
     <tr><td>GPU 理论性能</td><td>着色器核心数 × GHz × 2</td><td>3072 × 2.46 × 2 ≈ 15 100 GFLOPS ≈ 15.1 TFLOPS</td></tr>
     <tr><td>加速比</td><td>S = T<sub>CPU</sub> / T<sub>GPU</sub></td><td>560 / 48 ≈ 11,7</td></tr>
-    <tr><td>Amdal qonuni</td><td>S = 1 / ((1 − p) + p / N)</td><td>p = 0.95，N = 1000 → S ≈ 19.6（上限 20）</td></tr>
+    <tr><td>阿姆达尔定律</td><td>S = 1 / ((1 − p) + p / N)</td><td>p = 0.95，N = 1000 → S ≈ 19.6（上限 20）</td></tr>
     <tr><td>交给 GPU 执行的时间</td><td>T = T<sub>H→D</sub> + T<sub>内核</sub> + T<sub>D→H</sub></td><td>192 MB / 25 GB/s ≈ 7.7 ms 传输时间</td></tr>
     <tr><td>屋顶线模型（Roofline）</td><td>P = min(P<sub>peak</sub>, AI × BW)</td><td>AI = 0.25，BW = 272 GB/s → 68 GFLOPS（内存上限）</td></tr>
     <tr><td>每瓦性能</td><td>得分 / W 或 FLOPS / W</td><td>用更少能量完成同样工作的设备更“绿色”</td></tr>
@@ -696,7 +696,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"如果 GPU 的理论 FLOPS 是 CPU 的 10 倍，任何程序在 GPU 上都会快 10 倍。","a":false,"e":"只有易于并行且受计算限制的任务才接近这一点。"},
    {"s":"一条 FMA 指令计为两次浮点运算。","a":true,"e":"乘法 + 加法。"},
-   {"s":"根据阿姆达尔定律，若程序有 10% 是串行的，加速比不超过 10。","a":true,"e":"Chegara 1 / (1 − p) = 1 / 0,1 = 10."},
+   {"s":"根据阿姆达尔定律，若程序有 10% 是串行的，加速比不超过 10。","a":true,"e":"上限为 1 / (1 − p) = 1 / 0.1 = 10。"},
    {"s":"基准测试做一次就够了。","a":false,"e":"至少 3 次（预热运行之后），并取中位数。"}]
   </script></div>
 </section>
@@ -789,7 +789,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
           else { var S=tc/tg; m.innerHTML=(S>=1?':ik-ok: GPU <b>'+S.toFixed(1)+' 倍</b>的速度。 ':':ik-ogoh: CPU <b>'+(1/S).toFixed(1)+' 倍</b>的速度！ ')+k.e+(d[2]>0?' 数据传输占比： '+(d[2]/tg*100).toFixed(0)+'%.':' 共享内存——无需传输。'); }
           var c=+tc.toPrecision(3), g=tg===null?null:+tg.toPrecision(3);
           rows=rows.filter(function(r){ return !(r.s===s&&r.id===k.id); }); rows.push({s:s,id:k.id,n:k.n,c:c,g:g}); tbl();
-          seen[s+k.id]=1; if(Object.keys(seen).length>=5 && window.KG && window.KG.setScore) window.KG.setScore('a16-bench',1,1,'Benchmark stendi');
+          seen[s+k.id]=1; if(Object.keys(seen).length>=5 && window.KG && window.KG.setScore) window.KG.setScore('a16-bench',1,1,'基准测试台');
         },D+150);
       },30);
     });
@@ -848,7 +848,7 @@ print("Natijalar bir xilmi?", np.allclose(np.array(C), D))
     <li><div class="st-title">观察</div><p>测试期间查看任务管理器 → 性能：CPU 占用率、GPU 的“3D”/“Compute”曲线图和温度（HWiNFO），并截图。</p></li>
     <li><div class="st-title">重复测量与分析</div><p>每项测试运行 3 次，取中位数。计算加速比（GPU / CPU）和每瓦性能，并与理论比值对比。</p></li>
   </ol>
-  <div class="callout warn"><span class="ct">公平比较</span><p>不要比较单位不同的分数：Blender 用“samples/min”（越大越好），时间测量用秒（越小越好）。加速比：<code>S = ball(GPU) / ball(CPU)</code> 或 <code>S = T(CPU) / T(GPU)</code>。</p></div>
+  <div class="callout warn"><span class="ct">公平比较</span><p>不要比较单位不同的分数：Blender 用“samples/min”（越大越好），时间测量用秒（越小越好）。加速比：<code>S = 得分(GPU) / 得分(CPU)</code> 或 <code>S = T(CPU) / T(GPU)</code>。</p></div>
 
   <h3>报告内容</h3>
   <ul class="checklist">
@@ -901,7 +901,7 @@ print(f"Nazariy ustunlik: {gpu_gflops / cpu_gflops:.1f} marta")
 t_cpu = float(input())
 t_gpu = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"560\n48","out":"Tezlanish: 11.67\nGPU tezroq"},{"in":"0.004\n0.052","out":"Tezlanish: 0.08\nCPU tezroq","nom":"kichik vazifa"},{"in":"12\n12","out":"Tezlanish: 1.00\nTeng"}]</script>
+  <script type="application/json" class="testlar">[{"in":"560\n48","out":"Tezlanish: 11.67\nGPU tezroq"},{"in":"0.004\n0.052","out":"Tezlanish: 0.08\nCPU tezroq","nom":"小任务"},{"in":"12\n12","out":"Tezlanish: 1.00\nTeng"}]</script>
   <script type="text/plain" class="yechim">
 t_cpu = float(input())
 t_gpu = float(input())
@@ -920,7 +920,7 @@ else:
 p = float(input()) / 100
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"95\n1000","out":"Tezlanish: 19.63\nChegara: 20.00"},{"in":"50\n8","out":"Tezlanish: 1.78\nChegara: 2.00"},{"in":"99\n3072","out":"Tezlanish: 96.88\nChegara: 100.00"},{"in":"100\n16","out":"Tezlanish: 16.00\nChegara: cheksiz","nom":"to‘liq parallel"}]</script>
+  <script type="application/json" class="testlar">[{"in":"95\n1000","out":"Tezlanish: 19.63\nChegara: 20.00"},{"in":"50\n8","out":"Tezlanish: 1.78\nChegara: 2.00"},{"in":"99\n3072","out":"Tezlanish: 96.88\nChegara: 100.00"},{"in":"100\n16","out":"Tezlanish: 16.00\nChegara: cheksiz","nom":"完全并行"}]</script>
   <script type="text/plain" class="yechim">
 p = float(input()) / 100
 n = int(input())
@@ -939,7 +939,7 @@ pcie = float(input())
 t_cpu = float(input())
 t_yadro = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"12.4\n25\n45\n1.2","out":"Ko‘chirish: 0.99 ms\nGPU jami: 2.19 ms\nQaror: GPU"},{"in":"400\n12\n80\n10","out":"Ko‘chirish: 66.67 ms\nGPU jami: 76.67 ms\nQaror: GPU","nom":"PCIe 3.0, chegarada"},{"in":"400\n12\n70\n10","out":"Ko‘chirish: 66.67 ms\nGPU jami: 76.67 ms\nQaror: CPU","nom":"ko‘chirish qimmat"},{"in":"0.04\n25\n0.004\n0.01","out":"Ko‘chirish: 0.00 ms\nGPU jami: 0.01 ms\nQaror: CPU","nom":"juda kichik"}]</script>
+  <script type="application/json" class="testlar">[{"in":"12.4\n25\n45\n1.2","out":"Ko‘chirish: 0.99 ms\nGPU jami: 2.19 ms\nQaror: GPU"},{"in":"400\n12\n80\n10","out":"Ko‘chirish: 66.67 ms\nGPU jami: 76.67 ms\nQaror: GPU","nom":"PCIe 3.0，处于临界值"},{"in":"400\n12\n70\n10","out":"Ko‘chirish: 66.67 ms\nGPU jami: 76.67 ms\nQaror: CPU","nom":"复制开销大"},{"in":"0.04\n25\n0.004\n0.01","out":"Ko‘chirish: 0.00 ms\nGPU jami: 0.01 ms\nQaror: CPU","nom":"非常小"}]</script>
   <script type="text/plain" class="yechim">
 hajm = float(input())
 pcie = float(input())
@@ -986,7 +986,7 @@ peak = float(input())
 bw = float(input())
 ai = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"15100\n272\n0.25","out":"Erishiladigan: 68.0 GFLOPS\nXotira bilan cheklangan","nom":"vektor qo‘shish (GPU)"},{"in":"15100\n272\n80","out":"Erishiladigan: 15100.0 GFLOPS\nHisob bilan cheklangan","nom":"katta SGEMM (GPU)"},{"in":"1152\n80\n2","out":"Erishiladigan: 160.0 GFLOPS\nXotira bilan cheklangan","nom":"filtr (CPU)"},{"in":"1152\n80\n14.4","out":"Erishiladigan: 1152.0 GFLOPS\nHisob bilan cheklangan","nom":"aynan burchak nuqtasi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"15100\n272\n0.25","out":"Erishiladigan: 68.0 GFLOPS\nXotira bilan cheklangan","nom":"向量加法（GPU）"},{"in":"15100\n272\n80","out":"Erishiladigan: 15100.0 GFLOPS\nHisob bilan cheklangan","nom":"大型 SGEMM（GPU）"},{"in":"1152\n80\n2","out":"Erishiladigan: 160.0 GFLOPS\nXotira bilan cheklangan","nom":"筛选（CPU）"},{"in":"1152\n80\n14.4","out":"Erishiladigan: 1152.0 GFLOPS\nHisob bilan cheklangan","nom":"恰好在拐点上"}]</script>
   <script type="text/plain" class="yechim">
 peak = float(input())
 bw = float(input())
@@ -1022,7 +1022,7 @@ p_cpu, p_gpu = map(int, input().split())
 n = int(input())
 # mediana: saralangan 3 ta qiymatning o‘rtasi
     </script>
-    <script type="application/json" class="testlar">[{"in":"95 160\n3\nRender 560 562 558 48 47 49\nSort 1.10 1.12 1.08 0.09 0.10 0.09\nKichik 0.00040 0.00041 0.00040 0.0050 0.0052 0.0051","out":"Render: CPU 560.00 s, GPU 48.00 s, tezlanish 11.67x, energiya 53200.0 J / 7680.0 J -> GPU\nSort: CPU 1.10 s, GPU 0.09 s, tezlanish 12.22x, energiya 104.5 J / 14.4 J -> GPU\nKichik: CPU 0.00 s, GPU 0.01 s, tezlanish 0.08x, energiya 0.0 J / 0.8 J -> CPU\nJami energiya tejaldi: 45610.1 J"},{"in":"100 200\n1\nFiltr 10 12 11 6 5 7","out":"Filtr: CPU 11.00 s, GPU 6.00 s, tezlanish 1.83x, energiya 1100.0 J / 1200.0 J -> CPU\nJami energiya tejaldi: 0.0 J","nom":"GPU tez, lekin ko‘p energiya"}]</script>
+    <script type="application/json" class="testlar">[{"in":"95 160\n3\nRender 560 562 558 48 47 49\nSort 1.10 1.12 1.08 0.09 0.10 0.09\nKichik 0.00040 0.00041 0.00040 0.0050 0.0052 0.0051","out":"Render: CPU 560.00 s, GPU 48.00 s, tezlanish 11.67x, energiya 53200.0 J / 7680.0 J -> GPU\nSort: CPU 1.10 s, GPU 0.09 s, tezlanish 12.22x, energiya 104.5 J / 14.4 J -> GPU\nKichik: CPU 0.00 s, GPU 0.01 s, tezlanish 0.08x, energiya 0.0 J / 0.8 J -> CPU\nJami energiya tejaldi: 45610.1 J"},{"in":"100 200\n1\nFiltr 10 12 11 6 5 7","out":"Filtr: CPU 11.00 s, GPU 6.00 s, tezlanish 1.83x, energiya 1100.0 J / 1200.0 J -> CPU\nJami energiya tejaldi: 0.0 J","nom":"GPU 更快，但能耗高"}]</script>
     <script type="text/plain" class="yechim">
 p_cpu, p_gpu = map(int, input().split())
 n = int(input())
@@ -1048,9 +1048,9 @@ print(f"Jami energiya tejaldi: {tejaldi:.1f} J")
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"12 核 CPU，4.0 GHz，每周期 32 FLOP。理论性能是多少？","o":["1536 GFLOPS","384 GFLOPS","48 GFLOPS","15,36 TFLOPS"],"a":0,"e":"12 × 4 × 32 = 1536."},
    {"q":"程序 80% 可并行。16 个核心时加速比大约是多少？","o":["4","16","12,8","5"],"a":0,"e":"1 / (0,2 + 0,8/16) = 1 / 0,25 = 4."},
-   {"q":"哪个任务从 GPU 中获益最小？","o":["将文件压缩为 ZIP","矩阵乘法","Gauss filtri","光线追踪渲染"],"a":0,"e":"压缩是串行依赖的算法。"},
-   {"q":"在 roofline 模型中，任务位于“斜坡”部分说明什么？","o":["受内存带宽限制","受计算能力限制","没有数据传输","任务是串行的"],"a":0,"e":"P = AI × BW — xotira chegarasi."},
-   {"q":"汇总基准测试加速比时应使用哪种平均值？","o":["几何平均数","算术平均数","Maksimum","第一个结果"],"a":0,"e":"比值应使用几何平均。"}]
+   {"q":"哪个任务从 GPU 中获益最小？","o":["将文件压缩为 ZIP","矩阵乘法","高斯滤波","光线追踪渲染"],"a":0,"e":"压缩是串行依赖的算法。"},
+   {"q":"在 roofline 模型中，任务位于“斜坡”部分说明什么？","o":["受内存带宽限制","受计算能力限制","没有数据传输","任务是串行的"],"a":0,"e":"P = AI × BW——内存上限。"},
+   {"q":"汇总基准测试加速比时应使用哪种平均值？","o":["几何平均数","算术平均数","最大值","第一个结果"],"a":0,"e":"比值应使用几何平均。"}]
   </script></div>
 </section>
 
@@ -1303,7 +1303,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

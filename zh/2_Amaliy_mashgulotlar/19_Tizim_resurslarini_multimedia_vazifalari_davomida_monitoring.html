@@ -669,7 +669,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="10 个术语"><script type="application/json">
   [
-   {"t":"Monitoring","d":"定期测量并跟踪系统资源（CPU、RAM、磁盘、GPU、网络）随时间的状态。不是一次性“截图”，而是<b>时间序列</b>。"},
+   {"t":"监控","d":"定期测量并跟踪系统资源（CPU、RAM、磁盘、GPU、网络）随时间的状态。不是一次性“截图”，而是<b>时间序列</b>。"},
    {"t":"利用率（utilization）","d":"资源处于忙碌状态的时间占比（百分数）。CPU 70%——测量区间内 70% 的时间处理器在执行指令。"},
    {"t":"Task Manager（任务管理器）","d":"Windows 的主要监控工具：<code>Ctrl+Shift+Esc</code>。“进程”（Processes）和“性能”（Performance）选项卡中有 CPU、内存、磁盘、网络和 GPU 曲线。"},
    {"t":"Resource Monitor（resmon）","d":"比任务管理器更深入：哪个进程在读哪个文件、磁盘队列、响应时间（ms）、网络连接。<code>Win+R → resmon</code>。"},
@@ -678,7 +678,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"GPU 引擎（engines）","d":"GPU 内部的独立单元：<b>3D</b>（图形）、<b>Compute</b>（CUDA/OpenCL）、<b>Copy</b>（复制）、<b>Video Encode</b>（NVENC/Quick Sync/AMF）、<b>Video Decode</b>（NVDEC）。各自单独承担负载。"},
    {"t":"页面文件（pagefile）","d":"当 RAM 不足时，Windows 把内存页换出到磁盘（pagefile.sys）。表现：RAM ~95–100%，磁盘活动剧增，程序“卡住”。"},
    {"t":"响应时间（response time）","d":"磁盘请求的完成时间，单位 ms。NVMe SSD 上通常不到几 ms，负载高的 HDD 上为几十到几百 ms。可在 Resource Monitor 中查看。"},
-   {"t":"p95 (95-protsentil)","d":"95% 的测量值不超过该值。与平均值不同，它不会掩盖短暂的“尖峰”；与最大值不同，它不会被某个偶然的峰值误导。"}
+   {"t":"p95（第 95 百分位数）","d":"95% 的测量值不超过该值。与平均值不同，它不会掩盖短暂的“尖峰”；与最大值不同，它不会被某个偶然的峰值误导。"}
   ]
   </script></div>
 </section>
@@ -887,7 +887,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       w.querySelector('.a19-bs').textContent= cur==='gpu'? '% 最忙引擎 · 60 s' : '% · 60 s';
       plot(w.querySelector('.a19-bc'),a,COL[cur],true);
       var mx=Math.max.apply(null,a), st=w.querySelector('.a19-stats'), ex=w.querySelector('.a19-extra'), h='';
-      h+='<div>Joriy<b>'+Math.round(a[a.length-1])+'%</b></div><div>平均值（60 s）<b>'+f1(avg(a))+'%</b></div><div>峰值<b>'+Math.round(mx)+'%</b></div>';
+      h+='<div>当前<b>'+Math.round(a[a.length-1])+'%</b></div><div>平均值（60 s）<b>'+f1(avg(a))+'%</b></div><div>峰值<b>'+Math.round(mx)+'%</b></div>';
       if(cur==='cpu') h+='<div>进程<b>'+(212+Math.round(Math.random()*6))+'</b></div><div>逻辑处理器<b>20</b></div>';
       if(cur==='ram') h+='<div>使用中<b>'+f1(last.ramGB)+' GB</b></div><div>可用<b>'+f1(32-last.ramGB)+' GB</b></div><div>Committed<b>'+f1(last.ramGB*1.18)+'/37.5 GB</b></div>';
       if(cur==='disk') h+='<div>读取<b>'+f1(last.rd)+' MB/s</b></div><div>写入<b>'+f1(last.wr)+' MB/s</b></div><div>平均响应时间<b>'+f1(last.resp)+' ms</b></div>';
@@ -1018,13 +1018,13 @@ print("\nDiqqat: 'Available MBytes' — BO‘SH xotira. Uning eng kichik qiymati
       {t:'Premiere Pro：同时播放 6 个 4K HEVC 10-bit 片段',m:[58,100,62,21],x:'GPU 引擎：Video Decode 100%、3D 22%、Video Encode 0%。预览窗口中在丢帧。',a:'gpu',e:'任务管理器中的 GPU 100% 指的是解码引擎。解决办法：生成代理文件（轻量编解码器）或把播放质量降到 1/2。'}
     ];
     var i=0, ball=0, javob=false;
-    function show(){ var d=D[i]; javob=false; w.querySelector('.a19d-t').textContent=(i+1)+'/'+D.length+'. '+d.t; w.querySelector('.a19d-s').textContent='Ball: '+ball;
+    function show(){ var d=D[i]; javob=false; w.querySelector('.a19d-t').textContent=(i+1)+'/'+D.length+'. '+d.t; w.querySelector('.a19d-s').textContent='得分： '+ball;
       var nm=['CPU','GPU','RAM','磁盘'], cl=['#22D3EE','#FB923C','#A78BFA','#34D399'];
       w.querySelector('.a19d-m').innerHTML=d.m.map(function(v,k){ return '<div><small>'+nm[k]+'</small><b>'+v+'%</b><div class="a19d-bar"><i style="width:'+v+'%;background:'+cl[k]+'"></i></div></div>'; }).join('');
-      w.querySelector('.a19d-x').textContent='Tafsilot: '+d.x;
+      w.querySelector('.a19d-x').textContent='详情： '+d.x;
       var fb=w.querySelector('.a19d-fb'); fb.className='a19d-fb'; fb.innerHTML='';
       var bx=w.querySelector('.a19d-btns'); bx.innerHTML='';
-      O.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=o[1]; b.addEventListener('click',function(){ if(javob) return; javob=true; var ok=o[0]===d.a; if(ok) ball++; fb.className='a19d-fb '+(ok?'ok':'bad'); var t=''; O.forEach(function(p){ if(p[0]===d.a) t=p[1]; }); fb.innerHTML=(ok?':ik-ok: 正确！ ':':ik-xato: 答案：<b>'+t+'</b>. ')+d.e; w.querySelector('.a19d-s').textContent='Ball: '+ball; }); bx.appendChild(b); }); }
+      O.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=o[1]; b.addEventListener('click',function(){ if(javob) return; javob=true; var ok=o[0]===d.a; if(ok) ball++; fb.className='a19d-fb '+(ok?'ok':'bad'); var t=''; O.forEach(function(p){ if(p[0]===d.a) t=p[1]; }); fb.innerHTML=(ok?':ik-ok: 正确！ ':':ik-xato: 答案：<b>'+t+'</b>. ')+d.e; w.querySelector('.a19d-s').textContent='得分： '+ball; }); bx.appendChild(b); }); }
     w.querySelector('.a19d-next').addEventListener('click',function(){ if(i===D.length-1){ w.querySelector('.a19d-fb').className='a19d-fb ok'; w.querySelector('.a19d-fb').innerHTML=':ik-kubok: 结果： '+ball+'/'+D.length+'. '+(ball>=6?'你是真正的“系统医生”！':'再试一次——注意细节。'); i=0; ball=0; javob=true; return; } i++; show(); });
     show();
   })();
@@ -1044,7 +1044,7 @@ print("\nDiqqat: 'Available MBytes' — BO‘SH xotira. Uning eng kichik qiymati
   [{"t":"单线程——总曲线上是多少？","task":"<p>处理器有 20 个逻辑处理器。某程序单线程运行，让一个逻辑处理器占用 100%，其余空闲。</p>","predict":{"q":"任务管理器中的 CPU 总占用会显示多少？","o":["~5%","~50%","100%","~20%"],"a":0},"result":"<b>~5%</b> (100% / 20)","why":"CPU 总占用是所有逻辑处理器的平均值：100 / 20 = 5%。因此总曲线会“掩盖”单线程问题。","more":"诊断规则：CPU 占用低而程序却慢时，立即切换到“Logical processors”视图。"},
    {"t":"10 秒采样间隔","task":"<p>typeperf <code>-si 10</code>（每 10 s 一次）正在运行。10 秒区间中有 3 秒 CPU 为 100%，其余 7 秒为 10%。</p>","predict":{"q":"日志中会记录什么值？","o":["~37%","100%","10%","55%"],"a":0},"result":"<b>~37%</b>","why":"<code>% Processor Time</code> 是区间平均值：(3·100 + 7·10) / 10 = 37。短暂的峰值在日志中看不到。","more":"对多媒体任务，1 s 间隔是很好的平衡：足够精确，文件又小。"},
    {"t":"已启用 NVENC——GPU 的 3D 曲线","task":"<p>导出已切换为硬件编码（NVENC）。学生在任务管理器中查看了 GPU 窗口默认的“3D”曲线。</p>","predict":{"q":"3D 曲线会显示什么？","o":["低负载（5–20%）","100%","曲线完全消失","与 CPU 相同"],"a":0},"result":"<b>负载很低</b>——编码不在 3D 中","why":"NVENC 是 GPU 内部独立的专用单元。其负载显示在“Video Encode”曲线上。","more":"在曲线标题的下拉列表中选择“Video Encode”，或查看 <code>nvidia-smi dmon -s u</code> 输出中的 <code>enc</code> 列。"},
-   {"t":"RAM 满了——该怪谁？","task":"<p>16 GB RAM 笔记本上 Resolve 变慢了。任务管理器：RAM 96%，Disk (C:) 98%，CPU 35%。</p>","predict":{"q":"首先应改善什么？","o":["增加 RAM 容量","换更快的 SSD","Kuchliroq CPU","更换显卡"],"a":0},"result":"<b>增加 RAM 容量</b>","why":"磁盘忙碌是因为 pagefile.sys。内存充足时，磁盘活动会自行下降。","more":"要区分症状与原因：Resource Monitor → Memory 选项卡中的“Hard Faults/sec”也能证实这一点。"}]
+   {"t":"RAM 满了——该怪谁？","task":"<p>16 GB RAM 笔记本上 Resolve 变慢了。任务管理器：RAM 96%，Disk (C:) 98%，CPU 35%。</p>","predict":{"q":"首先应改善什么？","o":["增加 RAM 容量","换更快的 SSD","更强的 CPU","更换显卡"],"a":0},"result":"<b>增加 RAM 容量</b>","why":"磁盘忙碌是因为 pagefile.sys。内存充足时，磁盘活动会自行下降。","more":"要区分症状与原因：Resource Monitor → Memory 选项卡中的“Hard Faults/sec”也能证实这一点。"}]
   </script></div>
 
   <div class="hayot">
@@ -1085,7 +1085,7 @@ print("\nDiqqat: 'Available MBytes' — BO‘SH xotira. Uning eng kichik qiymati
 n = int(input())
 q = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"10\n12 35 60 88 98 97 71 55 40 78","out":"O‘rtacha: 63.4%\nCho‘qqi: 98% (5-soniya)\nMinimum: 12%"},{"in":"5\n100 100 100 99 100","out":"O‘rtacha: 99.8%\nCho‘qqi: 100% (1-soniya)\nMinimum: 99%","nom":"bir nechta cho‘qqi"},{"in":"4\n3 7 2 6","out":"O‘rtacha: 4.5%\nCho‘qqi: 7% (2-soniya)\nMinimum: 2%","nom":"bo‘sh tizim"}]</script>
+  <script type="application/json" class="testlar">[{"in":"10\n12 35 60 88 98 97 71 55 40 78","out":"O‘rtacha: 63.4%\nCho‘qqi: 98% (5-soniya)\nMinimum: 12%"},{"in":"5\n100 100 100 99 100","out":"O‘rtacha: 99.8%\nCho‘qqi: 100% (1-soniya)\nMinimum: 99%","nom":"多个峰值"},{"in":"4\n3 7 2 6","out":"O‘rtacha: 4.5%\nCho‘qqi: 7% (2-soniya)\nMinimum: 2%","nom":"空闲系统"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 q = list(map(int, input().split()))
@@ -1101,7 +1101,7 @@ t = int(input())
 n = int(input())
 q = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"90\n10\n50 92 95 91 60 97 98 99 93 40","out":"Chegaradan yuqori: 7 ta o‘lchov (70%)\nEng uzun ketma-ket: 4 s"},{"in":"80\n5\n80 80 79 81 10","out":"Chegaradan yuqori: 1 ta o‘lchov (20%)\nEng uzun ketma-ket: 1 s","nom":"80 — chegara, kirmaydi"},{"in":"50\n3\n10 20 30","out":"Chegaradan yuqori: 0 ta o‘lchov (0%)\nEng uzun ketma-ket: 0 s","nom":"yuqori yuklama yo‘q"},{"in":"70\n6\n71 72 73 74 75 76","out":"Chegaradan yuqori: 6 ta o‘lchov (100%)\nEng uzun ketma-ket: 6 s","nom":"butunlay yuqori"}]</script>
+  <script type="application/json" class="testlar">[{"in":"90\n10\n50 92 95 91 60 97 98 99 93 40","out":"Chegaradan yuqori: 7 ta o‘lchov (70%)\nEng uzun ketma-ket: 4 s"},{"in":"80\n5\n80 80 79 81 10","out":"Chegaradan yuqori: 1 ta o‘lchov (20%)\nEng uzun ketma-ket: 1 s","nom":"80 是临界值，不计入"},{"in":"50\n3\n10 20 30","out":"Chegaradan yuqori: 0 ta o‘lchov (0%)\nEng uzun ketma-ket: 0 s","nom":"无高负载"},{"in":"70\n6\n71 72 73 74 75 76","out":"Chegaradan yuqori: 6 ta o‘lchov (100%)\nEng uzun ketma-ket: 6 s","nom":"全程偏高"}]</script>
   <script type="text/plain" class="yechim">
 t = int(input())
 n = int(input())
@@ -1126,7 +1126,7 @@ jami = float(input())
 n = int(input())
 q = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"32\n6\n14.2 18.5 22.1 25.9 24.0 19.3","out":"Cho‘qqi: 25.9 GB (80.9%)\nHolat: chegarada"},{"in":"16\n4\n15.1 15.6 15.4 14.9","out":"Cho‘qqi: 15.6 GB (97.5%)\nHolat: tanqis (sahifa fayli ishlatiladi)"},{"in":"64\n3\n20 31.5 28","out":"Cho‘qqi: 31.5 GB (49.2%)\nHolat: yetarli"},{"in":"10\n2\n8 9","out":"Cho‘qqi: 9.0 GB (90.0%)\nHolat: tanqis (sahifa fayli ishlatiladi)","nom":"aynan 90%"}]</script>
+  <script type="application/json" class="testlar">[{"in":"32\n6\n14.2 18.5 22.1 25.9 24.0 19.3","out":"Cho‘qqi: 25.9 GB (80.9%)\nHolat: chegarada"},{"in":"16\n4\n15.1 15.6 15.4 14.9","out":"Cho‘qqi: 15.6 GB (97.5%)\nHolat: tanqis (sahifa fayli ishlatiladi)"},{"in":"64\n3\n20 31.5 28","out":"Cho‘qqi: 31.5 GB (49.2%)\nHolat: yetarli"},{"in":"10\n2\n8 9","out":"Cho‘qqi: 9.0 GB (90.0%)\nHolat: tanqis (sahifa fayli ishlatiladi)","nom":"恰好 90%"}]</script>
   <script type="text/plain" class="yechim">
 jami = float(input())
 n = int(input())
@@ -1148,7 +1148,7 @@ dav = int(input())
 fps = int(input())
 tez = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"600\n30\n72","out":"Kadrlar: 18000\nKodlash vaqti: 4 daq 10 s\nTezlik: 2.40x real vaqt"},{"in":"120\n60\n45","out":"Kadrlar: 7200\nKodlash vaqti: 2 daq 40 s\nTezlik: 0.75x real vaqt","nom":"real vaqtdan sekin"},{"in":"3600\n25\n250","out":"Kadrlar: 90000\nKodlash vaqti: 6 daq 0 s\nTezlik: 10.00x real vaqt","nom":"NVENC"},{"in":"90\n24\n17.5","out":"Kadrlar: 2160\nKodlash vaqti: 2 daq 3 s\nTezlik: 0.73x real vaqt","nom":"kasr tezlik"}]</script>
+  <script type="application/json" class="testlar">[{"in":"600\n30\n72","out":"Kadrlar: 18000\nKodlash vaqti: 4 daq 10 s\nTezlik: 2.40x real vaqt"},{"in":"120\n60\n45","out":"Kadrlar: 7200\nKodlash vaqti: 2 daq 40 s\nTezlik: 0.75x real vaqt","nom":"慢于实时"},{"in":"3600\n25\n250","out":"Kadrlar: 90000\nKodlash vaqti: 6 daq 0 s\nTezlik: 10.00x real vaqt","nom":"NVENC"},{"in":"90\n24\n17.5","out":"Kadrlar: 2160\nKodlash vaqti: 2 daq 3 s\nTezlik: 0.73x real vaqt","nom":"小数速度"}]</script>
   <script type="text/plain" class="yechim">
 dav = int(input())
 fps = int(input())
@@ -1166,7 +1166,7 @@ n = int(input())
 for _ in range(n):
     cpu, gpu, ram, disk = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\n97 40 55 10\n99 35 60 12\n60 98 70 20\n50 50 92 40\n30 20 40 95","out":"GPU: 1\nCPU: 2\nRAM: 1\nDisk: 1\nMuvozanat: 0\nAsosiy tor bo‘g‘iz: CPU"},{"in":"3\n95 96 50 10\n92 99 50 10\n20 97 40 5","out":"GPU: 3\nCPU: 0\nRAM: 0\nDisk: 0\nMuvozanat: 0\nAsosiy tor bo‘g‘iz: GPU","nom":"GPU ustuvor"},{"in":"2\n10 10 10 10\n50 60 70 80","out":"GPU: 0\nCPU: 0\nRAM: 0\nDisk: 0\nMuvozanat: 2\nAsosiy tor bo‘g‘iz: yo‘q","nom":"muvozanat"},{"in":"2\n95 10 10 10\n10 99 10 10","out":"GPU: 1\nCPU: 1\nRAM: 0\nDisk: 0\nMuvozanat: 0\nAsosiy tor bo‘g‘iz: GPU","nom":"tenglik"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\n97 40 55 10\n99 35 60 12\n60 98 70 20\n50 50 92 40\n30 20 40 95","out":"GPU: 1\nCPU: 2\nRAM: 1\nDisk: 1\nMuvozanat: 0\nAsosiy tor bo‘g‘iz: CPU"},{"in":"3\n95 96 50 10\n92 99 50 10\n20 97 40 5","out":"GPU: 3\nCPU: 0\nRAM: 0\nDisk: 0\nMuvozanat: 0\nAsosiy tor bo‘g‘iz: GPU","nom":"GPU 优先"},{"in":"2\n10 10 10 10\n50 60 70 80","out":"GPU: 0\nCPU: 0\nRAM: 0\nDisk: 0\nMuvozanat: 2\nAsosiy tor bo‘g‘iz: yo‘q","nom":"均衡"},{"in":"2\n95 10 10 10\n10 99 10 10","out":"GPU: 1\nCPU: 1\nRAM: 0\nDisk: 0\nMuvozanat: 0\nAsosiy tor bo‘g‘iz: GPU","nom":"相等"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 sanoq = {"GPU": 0, "CPU": 0, "RAM": 0, "Disk": 0, "Muvozanat": 0}
@@ -1220,7 +1220,7 @@ for _ in range(n):
     q = [x.strip() for x in input().split(",")]
     # q[1] = "87 %", q[2] = "5321 MiB", q[3] = "71", q[4] = "182.35 W"
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n2026/11/28 10:00:01.120, 87 %, 5321 MiB, 71, 182.35 W\n2026/11/28 10:00:02.121, 92 %, 5410 MiB, 73, 190.10 W\n2026/11/28 10:00:03.122, 95 %, 5502 MiB, 74, 195.75 W\n2026/11/28 10:00:04.124, 90 %, 5498 MiB, 74, 188.20 W","out":"GPU yuklama (o‘rtacha): 91.0%\nVRAM cho‘qqisi: 5502 MiB\nHarorat cho‘qqisi: 74 °C\nQuvvat (o‘rtacha): 189.1 W"},{"in":"2\n2026/11/28 09:00:00.000, 10 %, 800 MiB, 45, 30.00 W\n2026/11/28 09:00:01.000, 0 %, 790 MiB, 44, 25.60 W","out":"GPU yuklama (o‘rtacha): 5.0%\nVRAM cho‘qqisi: 800 MiB\nHarorat cho‘qqisi: 45 °C\nQuvvat (o‘rtacha): 27.8 W","nom":"bo‘sh GPU"},{"in":"3\na, 99 %, 11800 MiB, 81, 168.4 W\nb, 99 %, 11950 MiB, 83, 171.0 W\nc, 98 %, 11990 MiB, 84, 170.2 W","out":"GPU yuklama (o‘rtacha): 98.7%\nVRAM cho‘qqisi: 11990 MiB\nHarorat cho‘qqisi: 84 °C\nQuvvat (o‘rtacha): 169.9 W","nom":"render, VRAM to‘la"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n2026/11/28 10:00:01.120, 87 %, 5321 MiB, 71, 182.35 W\n2026/11/28 10:00:02.121, 92 %, 5410 MiB, 73, 190.10 W\n2026/11/28 10:00:03.122, 95 %, 5502 MiB, 74, 195.75 W\n2026/11/28 10:00:04.124, 90 %, 5498 MiB, 74, 188.20 W","out":"GPU yuklama (o‘rtacha): 91.0%\nVRAM cho‘qqisi: 5502 MiB\nHarorat cho‘qqisi: 74 °C\nQuvvat (o‘rtacha): 189.1 W"},{"in":"2\n2026/11/28 09:00:00.000, 10 %, 800 MiB, 45, 30.00 W\n2026/11/28 09:00:01.000, 0 %, 790 MiB, 44, 25.60 W","out":"GPU yuklama (o‘rtacha): 5.0%\nVRAM cho‘qqisi: 800 MiB\nHarorat cho‘qqisi: 45 °C\nQuvvat (o‘rtacha): 27.8 W","nom":"空闲 GPU"},{"in":"3\na, 99 %, 11800 MiB, 81, 168.4 W\nb, 99 %, 11950 MiB, 83, 171.0 W\nc, 98 %, 11990 MiB, 84, 170.2 W","out":"GPU yuklama (o‘rtacha): 98.7%\nVRAM cho‘qqisi: 11990 MiB\nHarorat cho‘qqisi: 84 °C\nQuvvat (o‘rtacha): 169.9 W","nom":"渲染中，VRAM 已满"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 yuk, xot, har, quv = [], [], [], []
@@ -1257,7 +1257,7 @@ for i in range(1, n):
 print(f"O‘rtacha: {jami / n}%")
 print(f"Cho‘qqi: {max(q)}%")
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n50 100 98 72","out":"O‘rtacha: 80.0%\nCho‘qqi: 100%","nom":"«100» satr sifatida «98» dan kichik!"},{"in":"3\n10 20 30","out":"O‘rtacha: 20.0%\nCho‘qqi: 30%"},{"in":"1\n7","out":"O‘rtacha: 7.0%\nCho‘qqi: 7%","nom":"bitta o‘lchov"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n50 100 98 72","out":"O‘rtacha: 80.0%\nCho‘qqi: 100%","nom":"作为字符串，“100”小于“98”！"},{"in":"3\n10 20 30","out":"O‘rtacha: 20.0%\nCho‘qqi: 30%"},{"in":"1\n7","out":"O‘rtacha: 7.0%\nCho‘qqi: 7%","nom":"单次测量"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 q = list(map(int, input().split()))
@@ -1277,11 +1277,11 @@ print(f"Cho‘qqi: {max(q)}%")
     <p><b>输入：</b>第一行为测量次数 n，第二行为表头 <code>t,cpu,gpu,ram,disk</code>，随后 n 行 CSV 数据（整数）。模拟器 1 中的“复制为 Boss 格式”按钮生成的正是这种格式。</p>
     <p><b>输出：</b>对每一列（cpu、gpu、ram、disk，按此顺序）输出 <code>nom: o‘rtacha X.X, p95 P, maks M</code>。p95 为升序排序后的第 k 个元素（从 1 开始计数），其中 <code>k = (95·n + 99) // 100</code>。然后按第 5 题的规则输出：<code>Tor bo‘g‘iz: X (k/n o‘lchov)</code> 或 <code>Tor bo‘g‘iz: yo‘q</code>。最后给出建议：</p>
     <div class="table-wrap"><table><thead><tr><th>瓶颈</th><th>建议语句（须完全一致）</th></tr></thead><tbody>
-      <tr><td>GPU</td><td><code>Tavsiya: kuchliroq GPU yoki yengilroq eksport sozlamalari</code></td></tr>
-      <tr><td>CPU</td><td><code>Tavsiya: apparat kodlashni yoqing yoki ko‘proq yadroli CPU tanlang</code></td></tr>
-      <tr><td>RAM</td><td><code>Tavsiya: RAM hajmini oshiring</code></td></tr>
-      <tr><td>磁盘</td><td><code>Tavsiya: media fayllarni NVMe SSD ga ko‘chiring</code></td></tr>
-      <tr><td>否</td><td><code>Tavsiya: tizim muvozanatli</code></td></tr>
+      <tr><td>GPU</td><td><code>建议：使用更强的 GPU 或更轻的导出设置</code></td></tr>
+      <tr><td>CPU</td><td><code>建议：启用硬件编码，或选择核心更多的 CPU</code></td></tr>
+      <tr><td>RAM</td><td><code>建议：增加内存容量</code></td></tr>
+      <tr><td>磁盘</td><td><code>建议：把媒体文件移到 NVMe SSD</code></td></tr>
+      <tr><td>否</td><td><code>建议：系统配置均衡</code></td></tr>
     </tbody></table></div>
     <div class="w-py" id="py-10" data-title="监控报告" data-stdin="6\nt,cpu,gpu,ram,disk\n1,96,12,55,20\n2,99,10,56,22\n3,98,15,57,18\n4,97,11,57,25\n5,60,40,58,30\n6,30,8,50,10" data-rows="18">
     <script type="text/plain" class="kod">
@@ -1289,7 +1289,7 @@ n = int(input())
 sarlavha = input().split(",")
 # n ta qatorni o‘qing va hisobotni chiqaring
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\nt,cpu,gpu,ram,disk\n1,96,12,55,20\n2,99,10,56,22\n3,98,15,57,18\n4,97,11,57,25\n5,60,40,58,30\n6,30,8,50,10","out":"cpu: o‘rtacha 80.0, p95 99, maks 99\ngpu: o‘rtacha 16.0, p95 40, maks 40\nram: o‘rtacha 55.5, p95 58, maks 58\ndisk: o‘rtacha 20.8, p95 30, maks 30\nTor bo‘g‘iz: CPU (4/6 o‘lchov)\nTavsiya: apparat kodlashni yoqing yoki ko‘proq yadroli CPU tanlang","nom":"dasturiy kodlash"},{"in":"4\nt,cpu,gpu,ram,disk\n1,40,99,60,10\n2,42,98,61,12\n3,38,97,60,11\n4,20,30,55,5","out":"cpu: o‘rtacha 35.0, p95 42, maks 42\ngpu: o‘rtacha 81.0, p95 99, maks 99\nram: o‘rtacha 59.0, p95 61, maks 61\ndisk: o‘rtacha 9.5, p95 12, maks 12\nTor bo‘g‘iz: GPU (3/4 o‘lchov)\nTavsiya: kuchliroq GPU yoki yengilroq eksport sozlamalari","nom":"GPU render"},{"in":"3\nt,cpu,gpu,ram,disk\n1,20,20,20,20\n2,30,30,30,30\n3,40,40,40,40","out":"cpu: o‘rtacha 30.0, p95 40, maks 40\ngpu: o‘rtacha 30.0, p95 40, maks 40\nram: o‘rtacha 30.0, p95 40, maks 40\ndisk: o‘rtacha 30.0, p95 40, maks 40\nTor bo‘g‘iz: yo‘q\nTavsiya: tizim muvozanatli","nom":"muvozanat"},{"in":"4\nt,cpu,gpu,ram,disk\n1,50,40,95,95\n2,50,40,92,60\n3,30,20,70,99\n4,30,20,61,96","out":"cpu: o‘rtacha 40.0, p95 50, maks 50\ngpu: o‘rtacha 30.0, p95 40, maks 40\nram: o‘rtacha 79.5, p95 95, maks 95\ndisk: o‘rtacha 87.5, p95 99, maks 99\nTor bo‘g‘iz: RAM (2/4 o‘lchov)\nTavsiya: RAM hajmini oshiring","nom":"RAM va Disk teng — RAM birinchi"},{"in":"20\nt,cpu,gpu,ram,disk\n1,10,20,30,95\n2,10,20,30,96\n3,10,20,30,97\n4,10,20,30,98\n5,10,20,30,99\n6,10,20,30,100\n7,10,20,30,91\n8,10,20,30,92\n9,10,20,30,93\n10,10,20,30,94\n11,10,20,30,50\n12,10,20,30,51\n13,10,20,30,52\n14,10,20,30,53\n15,10,20,30,54\n16,10,20,30,55\n17,10,20,30,56\n18,10,20,30,57\n19,10,20,30,58\n20,10,20,30,59","out":"cpu: o‘rtacha 10.0, p95 10, maks 10\ngpu: o‘rtacha 20.0, p95 20, maks 20\nram: o‘rtacha 30.0, p95 30, maks 30\ndisk: o‘rtacha 75.0, p95 99, maks 100\nTor bo‘g‘iz: Disk (10/20 o‘lchov)\nTavsiya: media fayllarni NVMe SSD ga ko‘chiring","nom":"n = 20: p95 maksimumdan farq qiladi"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\nt,cpu,gpu,ram,disk\n1,96,12,55,20\n2,99,10,56,22\n3,98,15,57,18\n4,97,11,57,25\n5,60,40,58,30\n6,30,8,50,10","out":"cpu: o‘rtacha 80.0, p95 99, maks 99\ngpu: o‘rtacha 16.0, p95 40, maks 40\nram: o‘rtacha 55.5, p95 58, maks 58\ndisk: o‘rtacha 20.8, p95 30, maks 30\nTor bo‘g‘iz: CPU (4/6 o‘lchov)\nTavsiya: apparat kodlashni yoqing yoki ko‘proq yadroli CPU tanlang","nom":"软件编码"},{"in":"4\nt,cpu,gpu,ram,disk\n1,40,99,60,10\n2,42,98,61,12\n3,38,97,60,11\n4,20,30,55,5","out":"cpu: o‘rtacha 35.0, p95 42, maks 42\ngpu: o‘rtacha 81.0, p95 99, maks 99\nram: o‘rtacha 59.0, p95 61, maks 61\ndisk: o‘rtacha 9.5, p95 12, maks 12\nTor bo‘g‘iz: GPU (3/4 o‘lchov)\nTavsiya: kuchliroq GPU yoki yengilroq eksport sozlamalari","nom":"GPU render"},{"in":"3\nt,cpu,gpu,ram,disk\n1,20,20,20,20\n2,30,30,30,30\n3,40,40,40,40","out":"cpu: o‘rtacha 30.0, p95 40, maks 40\ngpu: o‘rtacha 30.0, p95 40, maks 40\nram: o‘rtacha 30.0, p95 40, maks 40\ndisk: o‘rtacha 30.0, p95 40, maks 40\nTor bo‘g‘iz: yo‘q\nTavsiya: tizim muvozanatli","nom":"均衡"},{"in":"4\nt,cpu,gpu,ram,disk\n1,50,40,95,95\n2,50,40,92,60\n3,30,20,70,99\n4,30,20,61,96","out":"cpu: o‘rtacha 40.0, p95 50, maks 50\ngpu: o‘rtacha 30.0, p95 40, maks 40\nram: o‘rtacha 79.5, p95 95, maks 95\ndisk: o‘rtacha 87.5, p95 99, maks 99\nTor bo‘g‘iz: RAM (2/4 o‘lchov)\nTavsiya: RAM hajmini oshiring","nom":"RAM 与 Disk 相等 — RAM 优先"},{"in":"20\nt,cpu,gpu,ram,disk\n1,10,20,30,95\n2,10,20,30,96\n3,10,20,30,97\n4,10,20,30,98\n5,10,20,30,99\n6,10,20,30,100\n7,10,20,30,91\n8,10,20,30,92\n9,10,20,30,93\n10,10,20,30,94\n11,10,20,30,50\n12,10,20,30,51\n13,10,20,30,52\n14,10,20,30,53\n15,10,20,30,54\n16,10,20,30,55\n17,10,20,30,56\n18,10,20,30,57\n19,10,20,30,58\n20,10,20,30,59","out":"cpu: o‘rtacha 10.0, p95 10, maks 10\ngpu: o‘rtacha 20.0, p95 20, maks 20\nram: o‘rtacha 30.0, p95 30, maks 30\ndisk: o‘rtacha 75.0, p95 99, maks 100\nTor bo‘g‘iz: Disk (10/20 o‘lchov)\nTavsiya: media fayllarni NVMe SSD ga ko‘chiring","nom":"n = 20：p95 与最大值不同"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 sarlavha = input().split(",")
@@ -1341,7 +1341,7 @@ else:
   [{"q":"视频导出时 CPU 99%，所有核心忙碌，GPU Video Encode 0%。最正确的第一步是什么？","o":["在导出中启用硬件编码（NVENC/Quick Sync/AMF）","增加 RAM","磁盘碎片整理","更换显示器"],"a":0,"e":"编码在处理器上进行，而 GPU 的专用编码单元空闲。硬件编码把负载转移到该单元。"},
    {"q":"任务管理器“进程”选项卡中的 GPU 列显示什么？","o":["该进程所用最忙 GPU 引擎的占用百分比","所有引擎占用之和","仅 3D 引擎","显存容量"],"a":0,"e":"GPU 列是该进程负载最高的引擎（3D、Video Encode、Cuda…）的百分比；旁边一列显示是哪个引擎。"},
    {"q":"哪条命令能在 NVIDIA GPU 上分列显示 NVENC（enc）和 NVDEC（dec）的负载？","o":["<code>nvidia-smi dmon -s u</code>","<code>typeperf -q</code>","<code>resmon</code>","<code>ipconfig /all</code>"],"a":0,"e":"<code>dmon -s u</code>——utilization 组：sm、mem、enc、dec 列。"},
-   {"q":"在 20 次测量的日志中，p95 等于哪个元素（k = (95·n + 99) // 100）？","o":["排序后列表的第 19 个元素","20-elementi (maksimum)","10-elementi","平均值"],"a":0,"e":"k = (1900 + 99) // 100 = 19。最大的那一个值被“舍去”。"},
+   {"q":"在 20 次测量的日志中，p95 等于哪个元素（k = (95·n + 99) // 100）？","o":["排序后列表的第 19 个元素","第 20 个元素（最大值）","第 10 个元素","平均值"],"a":0,"e":"k = (1900 + 99) // 100 = 19。最大的那一个值被“舍去”。"},
    {"q":"16 GB RAM 笔记本：RAM 97%，磁盘忙碌 95%，CPU 30%。瓶颈是什么？","o":["RAM——磁盘活动来自页面文件","磁盘——SSD 太慢","CPU","GPU"],"a":0,"e":"磁盘只是症状：由于内存不足，Windows 正把页面换出到 pagefile.sys。"}]
   </script></div>
 </section>
@@ -1596,7 +1596,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -674,9 +674,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"软件线程（software thread）","d":"进程内部的一条执行序列。系统中有成千上万个线程，操作系统轮流把它们放到逻辑处理器上。"},
    {"t":"Affinity（亲和性）","d":"进程或线程允许运行的逻辑处理器集合，用位掩码（mask）表示。"},
    {"t":"Affinity 掩码（mask）","d":"每一位代表一个逻辑处理器：0、2、4 → 2⁰ + 2² + 2⁴ = 21 = 0x15。"},
-   {"t":"Prioritet (priority)","d":"调度器对线程的优先照顾程度：Low、Below normal、Normal、Above normal、High、Realtime。"},
+   {"t":"优先级（priority）","d":"调度器对线程的优先照顾程度：Low、Below normal、Normal、Above normal、High、Realtime。"},
    {"t":"上下文切换（context switch）","d":"核心从一个线程切换到另一个：保存寄存器状态，装入另一个线程的状态。"},
-   {"t":"Resource Monitor","d":"Windows 中的增强型监视工具（resmon）：进程、线程数、每个处理器的图表。"}
+   {"t":"资源监视器（Resource Monitor）","d":"Windows 中的增强型监视工具（resmon）：进程、线程数、每个处理器的图表。"}
   ]
   </script></div>
 </section>
@@ -800,7 +800,7 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
       w.querySelector('.a05-pl').innerHTML=pl;
       Array.prototype.forEach.call(w.querySelectorAll('.a05-pl tr'),function(r){ r.addEventListener('click',function(){ sel=+r.dataset.i; if(P[sel][3]!==null && sel!==0 && sel!==5) sel=0; w.querySelector('.a05-pn').textContent=P[sel][0]; draw(); }); });
       Array.prototype.forEach.call(g.querySelectorAll('.lp'),function(d){ var i=+d.dataset.i, on=m.act.indexOf(i)>=0, allowed=!!(mask>>i&1); d.classList.toggle('off',!allowed); var load=on?96:(3+((i*7)%5)); d.querySelector('i').style.height=load+'%'; });
-      w.querySelector('.a05-mask').textContent='Niqob: 0x'+mask.toString(16).toUpperCase()+' ('+bits(mask).length+' 个逻辑处理器）';
+      w.querySelector('.a05-mask').textContent='掩码：0x'+mask.toString(16).toUpperCase()+' ('+bits(mask).length+' 个逻辑处理器）';
       w.querySelector('.a05-cores').textContent='忙碌的物理核心： '+m.cores;
       var fps=m.work*6; w.querySelector('.a05-fps').textContent='Ish: '+m.work.toFixed(2)+' 个单位 · '+fps.toFixed(1)+' 帧/秒';
       w.querySelector('.a05-time').textContent=fps?('1800 帧： '+(1800/fps).toFixed(0)+' s'):'—';
@@ -813,7 +813,7 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
 
   <div class="w-trials" data-title="在仿真界面上试一试：先预测"><script type="application/json">
   [{"t":"数量相同，性能不同","task":"<p>请先点击“0,2,4,6（4 个核心）”，再点击“0,1,2,3（2 个核心）”按钮。</p>","predict":{"q":"哪种方案下渲染更快？","o":["0,2,4,6","0,1,2,3","一样——两者都是 4 个逻辑处理器","差距不是 2 倍而是 10 倍"],"a":0},"result":"0,2,4,6：4.0 个单位（24 帧/秒）；0,1,2,3：2.5 个单位（15 帧/秒）","why":"第一种情况下有 4 个独立的物理核心在工作。第二种是 2 个核心、各带 2 个 SMT 线程——只多出 25% 的收益。","more":"出于同样的原因，操作系统调度器也会尽量先把线程分散到不同的物理核心上。"},
-   {"t":"SMT 能增加多少性能？","task":"<p>比较“偶数号 0,2,…,10（6 个核心）”和“全部（12）”。</p>","predict":{"q":"12 个逻辑处理器比 6 个快多少倍？","o":["2 marta","1.25 倍","1 marta","6 marta"],"a":1},"result":"6.0 个单位 → 7.5 个单位：1.25 倍","why":"新增的 6 个逻辑处理器并不是新核心，而是现有核心的第二个线程。","more":"在实际测量中，这项收益随任务不同约为 0–30%——在任务 7 中您将根据自己的结果计算。"},
+   {"t":"SMT 能增加多少性能？","task":"<p>比较“偶数号 0,2,…,10（6 个核心）”和“全部（12）”。</p>","predict":{"q":"12 个逻辑处理器比 6 个快多少倍？","o":["2 次","1.25 倍","1 次","6 次"],"a":1},"result":"6.0 个单位 → 7.5 个单位：1.25 倍","why":"新增的 6 个逻辑处理器并不是新核心，而是现有核心的第二个线程。","more":"在实际测量中，这项收益随任务不同约为 0–30%——在任务 7 中您将根据自己的结果计算。"},
    {"t":"单线程程序","task":"<p>点击表格中的 <code>python.exe</code> 一行（Threads = 1），并选择“全部（12）”。</p>","predict":{"q":"会有几个逻辑处理器处于忙碌状态？","o":["12","6","1","0"],"a":2},"result":"只有一个逻辑处理器占用 96%，总 CPU ≈ 8%","why":"如果程序是单线程的，无论 affinity 允许多少处理器，都只有一个在工作。","more":"因此 Python 中的一个简单循环在 Task Manager 里只显示 8%（100/12）的占用率。"}]
   </script></div>
 
@@ -823,7 +823,7 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
     <li><div class="st-title">统计线程数</div><p>在 Details 选项卡中启用 Threads 列，记下线程最多的 5 个进程。打开 Resource Monitor（<b>Win + R → resmon</b>），在 CPU 选项卡中对比这些进程的 Threads 值。</p></li>
     <li><div class="st-title">多线程负载</div><p>打开 7-Zip：<b>Tools → Benchmark</b>。它会让所有逻辑处理器满负荷运行。在 Task Manager 中观察 Logical processors 图表，并记录结果（MIPS）。</p></li>
     <li><div class="st-title">Affinity 实验</div><p>在 7-Zip 基准测试运行时，进入 Details → <code>7zFM.exe</code> → <b>Set affinity</b>，依次选择：(a) 全部；(b) 每个核心各取一个（偶数编号）；(c) 两个核心的四个线程。记录每种情况的结果。</p></li>
-    <li><div class="st-title">计算</div><p>通过下面的 Python 练习计算 SMT 增益、affinity 掩码和可扩展性。</p></li>
+    <li><div class="st-title">结算</div><p>通过下面的 Python 练习计算 SMT 增益、affinity 掩码和可扩展性。</p></li>
     <li><div class="st-title">恢复</div><p>实验结束后，把 affinity 恢复为“All processors”（重新打开程序时它也会自动复原）。</p></li>
   </ol>
   <div class="w-match" data-title="工具及其显示的信息"><script type="application/json">
@@ -858,7 +858,7 @@ p = int(input())
 e = int(input())
 smt = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"8\n4\n1","out":"Yadrolar: 12, oqimlar: 20","nom":"i7-12700"},{"in":"6\n8\n1","out":"Yadrolar: 14, oqimlar: 20","nom":"i5-13600K"},{"in":"8\n16\n1","out":"Yadrolar: 24, oqimlar: 32","nom":"i9-13900K"},{"in":"4\n4\n0","out":"Yadrolar: 8, oqimlar: 8","nom":"SMT siz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"8\n4\n1","out":"Yadrolar: 12, oqimlar: 20","nom":"i7-12700"},{"in":"6\n8\n1","out":"Yadrolar: 14, oqimlar: 20","nom":"i5-13600K"},{"in":"8\n16\n1","out":"Yadrolar: 24, oqimlar: 32","nom":"i9-13900K"},{"in":"4\n4\n0","out":"Yadrolar: 8, oqimlar: 8","nom":"无 SMT"}]</script>
   <script type="text/plain" class="yechim">
 p = int(input())
 e = int(input())
@@ -871,7 +871,7 @@ print(f"Yadrolar: {p + e}, oqimlar: {p * (2 if smt else 1) + e}")
 raqamlar = list(map(int, input().split()))
 # har bir raqam uchun 1 << raqam bitini yoqing
   </script>
-  <script type="application/json" class="testlar">[{"in":"0 2 4 6","out":"Niqob: 0x55"},{"in":"0 1 2 3","out":"Niqob: 0xF"},{"in":"11 10 9 8 7 6 5 4 3 2 1 0","out":"Niqob: 0xFFF","nom":"hammasi"},{"in":"5","out":"Niqob: 0x20"},{"in":"2 2 3","out":"Niqob: 0xC","nom":"takror raqam"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0 2 4 6","out":"Niqob: 0x55"},{"in":"0 1 2 3","out":"Niqob: 0xF"},{"in":"11 10 9 8 7 6 5 4 3 2 1 0","out":"Niqob: 0xFFF","nom":"全部"},{"in":"5","out":"Niqob: 0x20"},{"in":"2 2 3","out":"Niqob: 0xC","nom":"重复编号"}]</script>
   <script type="text/plain" class="yechim">
 raqamlar = list(map(int, input().split()))
 m = 0
@@ -899,7 +899,7 @@ print("Soni:", len(r))
 n = int(input())
 yuk = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"12\n97 4 3 2 5 6 99 98 3 2 4 1","out":"Band yadrolar: 0, 3\nSoni: 2"},{"in":"8\n1 2 3 4 5 6 7 8","out":"Band yadrolar: yo‘q\nSoni: 0"},{"in":"4\n51 0 0 50","out":"Band yadrolar: 0\nSoni: 1","nom":"50 ning o‘zi band emas"},{"in":"6\n100 100 100 100 100 100","out":"Band yadrolar: 0, 1, 2\nSoni: 3"}]</script>
+  <script type="application/json" class="testlar">[{"in":"12\n97 4 3 2 5 6 99 98 3 2 4 1","out":"Band yadrolar: 0, 3\nSoni: 2"},{"in":"8\n1 2 3 4 5 6 7 8","out":"Band yadrolar: yo‘q\nSoni: 0"},{"in":"4\n51 0 0 50","out":"Band yadrolar: 0\nSoni: 1","nom":"恰好 50 不算繁忙"},{"in":"6\n100 100 100 100 100 100","out":"Band yadrolar: 0, 1, 2\nSoni: 3"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 yuk = list(map(int, input().split()))
@@ -913,7 +913,7 @@ print("Soni:", len(band))
 bir = int(input())
 ikki = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"52000\n63500","out":"SMT bonusi: 22.1%"},{"in":"40000\n41200","out":"SMT bonusi: 3.0%\nBu vazifada SMT deyarli foyda bermaydi"},{"in":"30000\n29100","out":"SMT bonusi: -3.0%\nBu vazifada SMT deyarli foyda bermaydi","nom":"hatto sekinlashdi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"52000\n63500","out":"SMT bonusi: 22.1%"},{"in":"40000\n41200","out":"SMT bonusi: 3.0%\nBu vazifada SMT deyarli foyda bermaydi"},{"in":"30000\n29100","out":"SMT bonusi: -3.0%\nBu vazifada SMT deyarli foyda bermaydi","nom":"甚至变慢了"}]</script>
   <script type="text/plain" class="yechim">
 bir = int(input())
 ikki = int(input())
@@ -929,7 +929,7 @@ q = int(input())
 vaqtlar = list(map(int, input().split()))
 # navbat: [(nom, qolgan_vaqt), ...]
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n7 2 4","out":"T2 tugadi: 5 ms\nT3 tugadi: 12 ms\nT1 tugadi: 13 ms\nKontekst almashtirishlar: 5"},{"in":"5\n5","out":"T1 tugadi: 5 ms\nKontekst almashtirishlar: 0","nom":"bitta oqim"},{"in":"2\n4 4","out":"T1 tugadi: 6 ms\nT2 tugadi: 8 ms\nKontekst almashtirishlar: 3"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n7 2 4","out":"T2 tugadi: 5 ms\nT3 tugadi: 12 ms\nT1 tugadi: 13 ms\nKontekst almashtirishlar: 5"},{"in":"5\n5","out":"T1 tugadi: 5 ms\nKontekst almashtirishlar: 0","nom":"单个线程"},{"in":"2\n4 4","out":"T1 tugadi: 6 ms\nT2 tugadi: 8 ms\nKontekst almashtirishlar: 3"}]</script>
   <script type="text/plain" class="yechim">
 q = int(input())
 vaqtlar = list(map(int, input().split()))
@@ -1256,7 +1256,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -706,7 +706,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h3>原始视频有多“重”？</h3>
   <p>手机摄像头输出的常见格式是 <b>YUV 4:2:0，8 位</b>：每个像素平均 1.5 字节（亮度 Y 每个像素都有，两个色度分量则每四个像素各一个）。因此一帧的大小 = <code>宽 × 高 × 1.5</code> 字节。</p>
   <div class="table-wrap"><div class="cap">表 13.1 未压缩视频流（YUV 4:2:0，8 位）</div>
-  <table><thead><tr><th>格式</th><th>一个</th><th>30 帧/秒</th><th>60 个</th><th>1 分钟（30 帧/秒）</th></tr></thead><tbody>
+  <table><thead><tr><th>格式</th><th>一帧</th><th>30 帧/秒</th><th>60 个</th><th>1 分钟（30 帧/秒）</th></tr></thead><tbody>
     <tr><td>720p（1280×720）</td><td>1.38 MB</td><td>41.5 MB/s</td><td>82.9 MB/s</td><td>≈ 2.5 GB</td></tr>
     <tr><td>1080p（1920×1080）</td><td>3.11 MB</td><td>93.3 MB/s</td><td>186.6 MB/s</td><td>≈ 5.6 GB</td></tr>
     <tr><td>4K UHD（3840×2160）</td><td>12.44 MB</td><td>373.2 MB/s</td><td>746.5 MB/s</td><td>≈ 22.4 GB</td></tr>
@@ -816,7 +816,7 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
     S.forEach(function(s,i){
       var d=document.createElement('div'); d.className='m13-st';
       var h='<b>'+(i+1)+'. '+s.n+'</b>';
-      ['CPU','GPU','Blok'].forEach(function(lb,k){
+      ['CPU','GPU','语句块'].forEach(function(lb,k){
         var v=s.o[k]; h+='<button type="button" data-i="'+i+'" data-k="'+k+'"'+(v===null?' disabled':'')+'>'+(k===2&&s.an?s.an:lb)+'<small>'+(v===null?'否':v.toFixed(1)+' ms')+'</small></button>';
       });
       d.innerHTML=h; rows.appendChild(d);
@@ -852,7 +852,7 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
       var nm={CPU:'CPU',GPU:'GPU yadrolari',DEC:'解码器单元',ENC:'编码器单元',PCIe:'PCIe 传输'}[bn];
       if(r.fps>=60){
         m.innerHTML=':ik-ok: <b>'+r.fps.toFixed(0)+' 帧/秒</b>——达到了实时处理。“瓶颈”是 '+nm+'。传输次数： '+r.nt+'. '+(r.J<1.0?'能耗也非常低（所有繁重阶段都在 GPU 和专用单元上，没有传输）——专业软件采用的正是这种方案。':'试着进一步降低每帧能耗：是哪个阶段造成了不必要的数据搬运？');
-        if(!done && window.KG && window.KG.setScore){ done=true; window.KG.setScore('m13-pipe',1,1,'Konveyer dispetcheri'); }
+        if(!done && window.KG && window.KG.setScore){ done=true; window.KG.setScore('m13-pipe',1,1,'流水线调度器'); }
       } else {
         m.innerHTML=':ik-ogoh: '+r.fps.toFixed(0)+' 帧/秒——未达到实时要求。最繁忙的设备：<b>'+nm+'</b> ('+r.per.toFixed(1)+' 毫秒/帧）。 '+(r.nt>1?'Kadr '+r.nt+' 次在 CPU ↔ GPU 之间搬运——这也要花时间。':'请把该设备上的繁重阶段交给另一个执行者。');
       }
@@ -865,8 +865,8 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
   </script>
   <div class="w-trials" data-title="用调度员做实验"><script type="application/json">
   [{"t":"全部交给 CPU","task":"<p>请点击“全部用 CPU”按钮。</p>","predict":{"q":"大约能达到多少帧/秒？","o":["接近 13","超过 60","接近 30","超过 200"],"a":0},"result":"≈ 13 帧/秒，每帧 ≈ 76 ms","why":"所有阶段在同一设备上依次执行：5 + 4 + 7 + 38 + 22 = 76 ms。降噪和编码是对 CPU 最繁重的工作。","more":"只把降噪交给 GPU——会出现几次传输？"},
-   {"t":"把解码交给 GPU 核心","task":"<p>在第 1 阶段选择“GPU”（12 ms）。</p>","predict":{"q":"为什么在 GPU 核心上解码反而比 CPU 更慢？","o":["熵解码是串行的——数千个核心只能闲着","因为 GPU 频率低","GPU H.264 ni bilmaydi","这是模拟器的错误"],"a":0},"result":"12 ms——比在 CPU 上（5 ms）还慢","why":"解开压缩流的第一步（CABAC/CAVLC）是逐位串行执行的：每一位都依赖前一位。这种工作无法分给数千个线程。正因如此，GPU 中设置了独立的 NVDEC 单元。","more":"现在选择 NVDEC：1 ms。"},
-   {"t":"“混乱”的分配","task":"<p>请点击“混乱分配”按钮，并观察 PCIe 线。</p>","predict":{"q":"在这个方案中，一帧要跨越 CPU ↔ GPU 边界几次？","o":["4 倍","1 marta","0 倍","2 marta"],"a":0},"result":"4 次传输，PCIe ≈ 3.3 ms；CPU 仍要忙 42 ms","why":"每跨越一次边界，就要经 PCIe 复制一帧未压缩图像。在异构系统中，重要的不只是分配工作，还要<b>让数据待在一个地方</b>。","more":"请合理安排各阶段，使传输次数为 0。"}]
+   {"t":"把解码交给 GPU 核心","task":"<p>在第 1 阶段选择“GPU”（12 ms）。</p>","predict":{"q":"为什么在 GPU 核心上解码反而比 CPU 更慢？","o":["熵解码是串行的——数千个核心只能闲着","因为 GPU 频率低","GPU 不支持 H.264","这是模拟器的错误"],"a":0},"result":"12 ms——比在 CPU 上（5 ms）还慢","why":"解开压缩流的第一步（CABAC/CAVLC）是逐位串行执行的：每一位都依赖前一位。这种工作无法分给数千个线程。正因如此，GPU 中设置了独立的 NVDEC 单元。","more":"现在选择 NVDEC：1 ms。"},
+   {"t":"“混乱”的分配","task":"<p>请点击“混乱分配”按钮，并观察 PCIe 线。</p>","predict":{"q":"在这个方案中，一帧要跨越 CPU ↔ GPU 边界几次？","o":["4 倍","1 次","0 倍","2 次"],"a":0},"result":"4 次传输，PCIe ≈ 3.3 ms；CPU 仍要忙 42 ms","why":"每跨越一次边界，就要经 PCIe 复制一帧未压缩图像。在异构系统中，重要的不只是分配工作，还要<b>让数据待在一个地方</b>。","more":"请合理安排各阶段，使传输次数为 0。"}]
   </script></div>
 </section>
 
@@ -909,15 +909,15 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
   <div class="table-wrap"><div class="cap">表 13.3 异构计算的编程工具</div>
   <table><thead><tr><th>平台</th><th>归谁所有</th><th>运行位置</th><th>多媒体示例</th></tr></thead><tbody>
     <tr><td>CUDA</td><td>NVIDIA</td><td>仅限 NVIDIA GPU</td><td>DaVinci Resolve、Premiere Pro 特效，FFmpeg CUDA 滤镜</td></tr>
-    <tr><td>在 OpenCL</td><td>Khronos Group（开放标准）</td><td>CPU、GPU（NVIDIA、AMD、Intel）、FPGA</td><td>旧版 Adobe 和 Resolve 模式、科学计算软件</td></tr>
+    <tr><td>OpenCL</td><td>Khronos Group（开放标准）</td><td>CPU、GPU（NVIDIA、AMD、Intel）、FPGA</td><td>旧版 Adobe 和 Resolve 模式、科学计算软件</td></tr>
     <tr><td>HIP / ROCm</td><td>AMD</td><td>AMD GPU（HIP 代码也可在 NVIDIA 上运行）</td><td>Blender HIP 渲染</td></tr>
     <tr><td>oneAPI / SYCL</td><td>Intel（SYCL 是 Khronos 标准）</td><td>Intel CPU、GPU 及其他</td><td>Intel Arc 上的媒体处理与 AI</td></tr>
-    <tr><td>金属的</td><td>Apple</td><td>Apple GPU</td><td>Final Cut Pro、macOS 上的 Resolve</td></tr>
+    <tr><td>Metal</td><td>Apple</td><td>Apple GPU</td><td>Final Cut Pro、macOS 上的 Resolve</td></tr>
     <tr><td>Vulkan compute、DirectX 12 / DirectML</td><td>Khronos / Microsoft</td><td>几乎所有现代 GPU</td><td>游戏、Windows AI 特效</td></tr>
   </tbody></table></div>
 
   <h3>搬运划算吗？算一算</h3>
-  <p>把任务交给 GPU 的总时间为 <code>T = T(H→D) + T(yadro) + T(D→H)</code>。如果它小于 CPU 上的时间，就划算。对小任务来说，复制代价可能超过收益。</p>
+  <p>把任务交给 GPU 的总时间为 <code>T = T(H→D) + T(内核) + T(D→H)</code>。如果它小于 CPU 上的时间，就划算。对小任务来说，复制代价可能超过收益。</p>
   <div class="w-py" id="py-2" data-title="交给 GPU：有收益吗？" data-desc="试着改变数据大小（MB）和 CPU 时间。小图片会发生什么？">
   <script type="text/plain" class="kod">
 hajm_mb = 12.4        # 4K kadr (YUV 4:2:0)
@@ -1016,7 +1016,7 @@ else:
 
   <h3>编码器的主要阶段</h3>
   <div class="table-wrap"><div class="cap">表 13.5 H.264/HEVC 编码器的阶段与并行性</div>
-  <table><thead><tr><th>阶段</th><th>作用</th><th>一致性</th></tr></thead><tbody>
+  <table><thead><tr><th>阶段</th><th>作用</th><th>并行性</th></tr></thead><tbody>
     <tr><td>分块</td><td>帧被划分为宏块（H.264：16×16）或 CTU（HEVC：最大 64×64）</td><td>—</td></tr>
     <tr><td>运动估计（motion estimation）</td><td>为每个块在前一帧中寻找最相似的位置——计算量最大</td><td><b>很高</b>：块与候选位置相互独立（GPU、SIMD）</td></tr>
     <tr><td>帧内预测（intra）</td><td>根据相邻的（左侧和上方）块预测当前块</td><td>有限：依赖相邻块</td></tr>
@@ -1158,7 +1158,7 @@ print(f"Nazariy tezlanish: {ketma / wpp:.1f}x")
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 13 结业测试"><script type="application/json">
-  [{"q":"一帧 1080p（1920×1080）、YUV 4:2:0、8 位格式的图像大约占多少空间？","o":["3,1 MB","6,2 MB","1,0 MB","12,4 MB"],"a":0,"e":"1920 × 1080 × 1,5 = 3 110 400 bayt."},
+  [{"q":"一帧 1080p（1920×1080）、YUV 4:2:0、8 位格式的图像大约占多少空间？","o":["3,1 MB","6,2 MB","1,0 MB","12,4 MB"],"a":0,"e":"1920 × 1080 × 1.5 = 3 110 400 字节。"},
    {"q":"视频流水线的哪个阶段在 GPU 核心上执行效率最高？","o":["色彩校正与缩放","熵解码","从文件读取","封装到容器（mux）"],"a":0,"e":"每个像素做同样的运算——这是大规模并行工作。"},
    {"q":"什么是异构计算？","o":["在一个系统中协同使用不同架构的设备","增加相同核心的数量","只在云端计算","只在 GPU 上计算"],"a":0,"e":"CPU + GPU + NPU + DSP + ASIC——各司其职。"},
    {"q":"在主机–设备模型中，“内核”（kernel）是什么？","o":["在设备上以数千个线程执行的函数","操作系统内核","CPU 的物理核心","一种显存类型"],"a":0,"e":"在 CUDA/OpenCL 中，运行在 GPU 上的函数称为 kernel。"},
@@ -1167,7 +1167,7 @@ print(f"Nazariy tezlanish: {ketma / wpp:.1f}x")
    {"q":"固定功能视频单元的主要缺点是什么？","o":["只支持设计时内置的编解码器和模式","耗电量非常大","比 CPU 慢","编程非常容易"],"a":0,"e":"灵活性是换取高能效所付出的代价。"},
    {"q":"编码器中哪个阶段计算量最大且易于并行化？","o":["运动估计（motion estimation）","熵编码","Mux","写入文件头"],"a":0,"e":"每个块都要独立检查大量候选位置。"},
    {"q":"10×6 个 CTU 的帧用 WPP 编码（线程充足）需要多少步？","o":["20","60","16","10"],"a":0,"e":"W + 2(H − 1) = 10 + 10 = 20."},
-   {"q":"直播时为了不让游戏帧率下降，应选哪种编码器？","o":["显卡上的硬件编码器（NVENC/AMF/QSV）","x264 «veryslow» preseti","不编码的原始视频","CPU 上的 x265"],"a":0,"e":"硬件单元几乎不占用游戏所需的核心。"}]
+   {"q":"直播时为了不让游戏帧率下降，应选哪种编码器？","o":["显卡上的硬件编码器（NVENC/AMF/QSV）","x264 的“veryslow”预设","不编码的原始视频","CPU 上的 x265"],"a":0,"e":"硬件单元几乎不占用游戏所需的核心。"}]
   </script></div>
 </section>
 
@@ -1428,7 +1428,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

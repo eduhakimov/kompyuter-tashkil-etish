@@ -674,9 +674,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Q (Queue depth)","d":"Глубина очереди — число запросов, отправленных диску одновременно. Q1 — без очереди, по одному; Q32 — 32 параллельно."},
    {"t":"T (Threads)","d":"Число потоков, выполняющих тест. Q8T1 — один поток держит в очереди 8 запросов."},
    {"t":"IOPS","d":"Операции ввода-вывода в секунду: IOPS = MB/s × 10⁶ / размер_блока_в_байтах."},
-   {"t":"Access time","d":"Время доступа в HD Tune — среднее ожидание одного случайного чтения. HDD: 10–15 мс, SSD: 0,05–0,1 мс."},
-   {"t":"SLC kesh","d":"Часть SSD TLC/QLC записывается в быстром режиме SLC. Когда кэш заполняется, скорость записи резко падает."},
-   {"t":"Thermal throttling","d":"Снижение скорости контроллером для самозащиты при перегреве."}
+   {"t":"Время доступа (Access time)","d":"Время доступа в HD Tune — среднее ожидание одного случайного чтения. HDD: 10–15 мс, SSD: 0,05–0,1 мс."},
+   {"t":"SLC-кэш","d":"Часть SSD TLC/QLC записывается в быстром режиме SLC. Когда кэш заполняется, скорость записи резко падает."},
+   {"t":"Тепловой троттлинг (Thermal throttling)","d":"Снижение скорости контроллером для самозащиты при перегреве."}
   ]
   </script></div>
 </section>
@@ -694,7 +694,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 задержка = Q * T / IOPS * 1_000_000      <span class="tc"># микросекунда (закон Литтла)</span>
 интерфейс = SATA III ≈ 600 MB/s · PCIe 3.0 x4 ≈ 3940 · PCIe 4.0 x4 ≈ 7880 · PCIe 5.0 x4 ≈ 15750</pre>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"SATA SSD в SEQ1M Q8T1 не превышает 600 МБ/с.","a":true,"e":"SATA III interfeysi shifti ≈ 600 MB/s; amalda ≈ 550–560."},
+  [{"s":"SATA SSD в SEQ1M Q8T1 не превышает 600 МБ/с.","a":true,"e":"Потолок интерфейса SATA III ≈ 600 MB/s; на практике ≈ 550–560."},
    {"s":"В RND4K Q1T1 NVMe в 10 раз быстрее SATA SSD.","a":false,"e":"Обычно в 1,5–2 раза — главное ограничение это задержка NAND."},
    {"s":"Для HDD случайное чтение 4K около 1 МБ/с — это нормально.","a":true,"e":"При каждом обращении нужно переместить головку и дождаться поворота диска — ≈ 10 мс."},
    {"s":"Тест чтения CrystalDiskMark стирает данные на диске.","a":false,"e":"CDM создаёт временный тестовый файл и потом удаляет его — ваши данные не затрагиваются. А тест записи HD Tune Pro требует диск без разделов!"}]
@@ -750,10 +750,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       <div class="cd-tb"><span>CrystalDiskMark 8 [реплика]</span><span>–&nbsp;&nbsp;✕</span></div>
       <div class="cd-menu">File &nbsp; Settings &nbsp; Profile &nbsp; Theme &nbsp; Help &nbsp; Language</div>
       <div class="cd-body">
-        <div class="cd-top"><button class="cd-btn cd-all" type="button">Все ...</button>
+        <div class="cd-top"><button class="cd-btn cd-all" type="button">All</button>
           <div class="cd-sels"><select aria-label="Повторы"><option>5</option><option>3</option><option>1</option></select><select aria-label="Объём"><option>1GiB</option><option>512MiB</option><option>4GiB</option></select>
             <select class="cd-drv" aria-label="Диск"><option value="0">D: HDD 7200 rpm 1 TB (SATA)</option><option value="1">E: SATA SSD 500 GB</option><option value="2">C: NVMe Gen 3 x4 1 TB</option><option value="3" selected>F: NVMe Gen 4 x4 1 TB</option><option value="4">G: NVMe Gen 4 x4 → в слоте Gen 3</option></select>
-            <select class="cd-unit" aria-label="Единица"><option value="mb">MB/s</option><option value="iops">IOPS</option><option value="us">мс</option></select></div></div>
+            <select class="cd-unit" aria-label="Единица"><option value="mb">MB/s</option><option value="iops">IOPS</option><option value="us">μs</option></select></div></div>
         <div class="cd-head"><span></span><span>Read (<span class="cd-u">MB/s</span>)</span><span>Write (<span class="cd-u">MB/s</span>)</span></div>
         <div class="cd-rows"></div>
         <div class="cd-cm">Примечание: учебная реплика — демонстрационные данные</div>
@@ -801,7 +801,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-quiz" data-title="Прочитайте результаты CrystalDiskMark"><script type="application/json">
   [{"q":"Примерно во сколько раз чтение SEQ1M Q8T1 у Gen 4 NVMe быстрее, чем у SATA SSD?","o":["≈ 12,6","≈ 2","≈ 50","≈ 1,2"],"a":0,"e":"7052,8 / 561,2 ≈ 12,6."},
    {"q":"Соотношение Gen 4 NVMe и SATA SSD при чтении RND4K Q1T1?","o":["≈ 1,9","≈ 12,6","≈ 100","≈ 0,5"],"a":0,"e":"86,3 / 44,8 ≈ 1,9 — разница намного меньше."},
-   {"q":"Какой тест теряет больше всего, если поставить диск Gen 4 в слот Gen 3?","o":["SEQ1M Q8T1","RND4K Q1T1","RND4K Q32T1 yozish","Hech biri"],"a":0,"e":"Ограничивается только последовательный тест, «упирающийся» в интерфейс."},
+   {"q":"Какой тест теряет больше всего, если поставить диск Gen 4 в слот Gen 3?","o":["SEQ1M Q8T1","RND4K Q1T1","Запись RND4K Q32T1","Ни один из них"],"a":0,"e":"Ограничивается только последовательный тест, «упирающийся» в интерфейс."},
    {"q":"Сколько будет чтение RND4K Q1T1 у SATA SSD, если переключить единицу на IOPS?","o":["≈ 10 900 IOPS","≈ 44,8 IOPS","≈ 560 IOPS","≈ 1 000 000 IOPS"],"a":0,"e":"44,8 × 10⁶ / 4096 ≈ 10 938."}]
   </script></div>
 
@@ -894,10 +894,10 @@ print(f"RND4K Q1T1 kechikish: SATA {1e6/q1[0]:.0f} us, NVMe {1e6/q1[1]:.0f} us")
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"M.2, но медленный","task":"<p>M.2-диск студента показал в CrystalDiskMark SEQ1M Q8T1 = 558 МБ/с.</p>","predict":{"q":"Наиболее вероятная причина?","o":["Bu M.2 SATA SSD","Диск NVMe Gen 5","Диск неисправен","CrystalDiskMark eski"],"a":0},"result":"M.2 SATA SSD","why":"≈ 560 МБ/с — это ровно потолок SATA III. В CrystalDiskInfo будет Interface: Serial ATA, Transfer Mode: SATA/600."},
-   {"t":"Заполненный диск","task":"<p>Один и тот же SSD: запись RND4K Q32T1 — 350 МБ/с на пустом и 120 МБ/с при заполнении на 95%.</p>","predict":{"q":"Sabab?","o":["Мало свободных блоков — контроллеру сначала нужна сборка мусора (garbage collection)","Интерфейс изменился","Кабель","Antivirus"],"a":0},"result":"Нехватка свободного места","why":"SSD может стирать флеш-память только блоками; когда свободных блоков мало, перед записью нужно перемещать и стирать данные (write amplification). Рекомендуется оставлять 10–20% свободного места."},
+  [{"t":"M.2, но медленный","task":"<p>M.2-диск студента показал в CrystalDiskMark SEQ1M Q8T1 = 558 МБ/с.</p>","predict":{"q":"Наиболее вероятная причина?","o":["Bu M.2 SATA SSD","Диск NVMe Gen 5","Диск неисправен","CrystalDiskMark устарел"],"a":0},"result":"M.2 SATA SSD","why":"≈ 560 МБ/с — это ровно потолок SATA III. В CrystalDiskInfo будет Interface: Serial ATA, Transfer Mode: SATA/600."},
+   {"t":"Заполненный диск","task":"<p>Один и тот же SSD: запись RND4K Q32T1 — 350 МБ/с на пустом и 120 МБ/с при заполнении на 95%.</p>","predict":{"q":"Причина?","o":["Мало свободных блоков — контроллеру сначала нужна сборка мусора (garbage collection)","Интерфейс изменился","Кабель","Antivirus"],"a":0},"result":"Нехватка свободного места","why":"SSD может стирать флеш-память только блоками; когда свободных блоков мало, перед записью нужно перемещать и стирать данные (write amplification). Рекомендуется оставлять 10–20% свободного места."},
    {"t":"Долгая запись","task":"<p>На NVMe копируется папка 200 ГБ. В первую минуту 4 ГБ/с, затем 1,2 ГБ/с.</p>","predict":{"q":"Что произошло?","o":["Заполнился SLC-кэш","Интерфейс упал до Gen 1","Файлы стали меньше","Заполнилась RAM"],"a":0},"result":"Закончился SLC-кэш","why":"Объём кэша может составлять от нескольких десятков до сотен ГБ (зависит от свободного места). После этого видна настоящая скорость записи TLC/QLC."},
-   {"t":"Issiq disk","task":"<p>В долгом тесте NVMe без радиатора нагрелся до 82 °C, скорость упала с 7 ГБ/с до 2 ГБ/с и восстановилась после остывания.</p>","predict":{"q":"Что это?","o":["Thermal throttling","SLC kesh","Ошибка интерфейса","Fragmentatsiya"],"a":0},"result":"Thermal throttling","why":"Контроллер снизил частоту, чтобы защитить себя. Решение — радиатор (heatsink) и вентиляция корпуса."}]
+   {"t":"Перегретый диск","task":"<p>В долгом тесте NVMe без радиатора нагрелся до 82 °C, скорость упала с 7 ГБ/с до 2 ГБ/с и восстановилась после остывания.</p>","predict":{"q":"Что это?","o":["Тепловой троттлинг (Thermal throttling)","SLC-кэш","Ошибка интерфейса","Фрагментация"],"a":0},"result":"Тепловой троттлинг (Thermal throttling)","why":"Контроллер снизил частоту, чтобы защитить себя. Решение — радиатор (heatsink) и вентиляция корпуса."}]
   </script></div>
 </section>
 
@@ -945,7 +945,7 @@ mb = float(input())
 ifs = input()
 SHIFT = {"SATA3": 600, "PCIe3x4": 3938, "PCIe4x4": 7877, "PCIe5x4": 15754}
   </script>
-  <script type="application/json" class="testlar">[{"in":"561.2\nSATA3","out":"Bandlik: 93.5%\nInterfeys cheklaydi"},{"in":"3548.6\nPCIe3x4","out":"Bandlik: 90.1%\nInterfeys cheklaydi","nom":"Gen 4 disk Gen 3 slotda"},{"in":"3551.4\nPCIe4x4","out":"Bandlik: 45.1%\nDisk o‘zi cheklaydi","nom":"Gen 3 disk Gen 4 slotda"},{"in":"10200\nPCIe5x4","out":"Bandlik: 64.7%\nDisk o‘zi cheklaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"561.2\nSATA3","out":"Bandlik: 93.5%\nInterfeys cheklaydi"},{"in":"3548.6\nPCIe3x4","out":"Bandlik: 90.1%\nInterfeys cheklaydi","nom":"диск Gen 4 в слоте Gen 3"},{"in":"3551.4\nPCIe4x4","out":"Bandlik: 45.1%\nDisk o‘zi cheklaydi","nom":"диск Gen 3 в слоте Gen 4"},{"in":"10200\nPCIe5x4","out":"Bandlik: 64.7%\nDisk o‘zi cheklaydi"}]</script>
   <script type="text/plain" class="yechim">
 mb = float(input())
 ifs = input()
@@ -977,7 +977,7 @@ for _ in range(n):
     gb.append(float(a))
     sp.append(float(b))
   </script>
-  <script type="application/json" class="testlar">[{"in":"8\n10 5200\n50 5150\n100 5230\n200 5180\n280 5100\n300 1600\n400 1520\n500 1580","out":"SLC kesh ≈ 300 GB\nKeshdan keyin: 1567 MB/s"},{"in":"5\n5 520\n10 515\n20 510\n40 505\n60 500","out":"Tushish yo‘q","nom":"SATA, keshsiz farq"},{"in":"6\n2 1900\n4 1950\n6 1880\n8 1850\n10 480\n12 450","out":"SLC kesh ≈ 10 GB\nKeshdan keyin: 465 MB/s","nom":"arzon QLC"}]</script>
+  <script type="application/json" class="testlar">[{"in":"8\n10 5200\n50 5150\n100 5230\n200 5180\n280 5100\n300 1600\n400 1520\n500 1580","out":"SLC kesh ≈ 300 GB\nKeshdan keyin: 1567 MB/s"},{"in":"5\n5 520\n10 515\n20 510\n40 505\n60 500","out":"Tushish yo‘q","nom":"SATA, разница без кэша"},{"in":"6\n2 1900\n4 1950\n6 1880\n8 1850\n10 480\n12 450","out":"SLC kesh ≈ 10 GB\nKeshdan keyin: 465 MB/s","nom":"дешёвый QLC"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 gb, sp = [], []
@@ -1003,7 +1003,7 @@ kesh = float(input())
 w1 = float(input())
 w2 = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "100\n3500\n40\n5000\n1500", "out": "Vaqt: 51.4 s"}, {"in": "20\n550\n50\n500\n150", "out": "Vaqt: 40.0 s", "nom": "SATA → SATA, kesh yetadi"}, {"in": "200\n7000\n50\n6000\n1200", "out": "Vaqt: 133.3 s", "nom": "Gen 4 → Gen 4"}, {"in": "30\n200\n10\n3000\n800", "out": "Vaqt: 150.0 s", "nom": "HDD manba"}]</script>
+  <script type="application/json" class="testlar">[{"in": "100\n3500\n40\n5000\n1500", "out": "Vaqt: 51.4 s"}, {"in": "20\n550\n50\n500\n150", "out": "Vaqt: 40.0 s", "nom": "SATA → SATA, кэша хватает"}, {"in": "200\n7000\n50\n6000\n1200", "out": "Vaqt: 133.3 s", "nom": "Gen 4 → Gen 4"}, {"in": "30\n200\n10\n3000\n800", "out": "Vaqt: 150.0 s", "nom": "источник — HDD"}]</script>
   <script type="text/plain" class="yechim">
 hajm = float(input())
 oqish = float(input())
@@ -1021,7 +1021,7 @@ print(f"Vaqt: {t:.1f} s")
 seq = float(input())
 rnd = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"561.2\n44.8","out":"SATA SSD"},{"in":"205.3\n0.71","out":"HDD"},{"in":"3551.4\n71.2","out":"NVMe (PCIe 3.0 darajasi)"},{"in":"7052.8\n86.3","out":"NVMe (PCIe 4.0 darajasi)"},{"in":"12400\n95.5","out":"NVMe (PCIe 5.0 darajasi)"},{"in":"480\n3.1","out":"HDD","nom":"tez HDD yoki SSHD"}]</script>
+  <script type="application/json" class="testlar">[{"in":"561.2\n44.8","out":"SATA SSD"},{"in":"205.3\n0.71","out":"HDD"},{"in":"3551.4\n71.2","out":"NVMe (PCIe 3.0 darajasi)"},{"in":"7052.8\n86.3","out":"NVMe (PCIe 4.0 darajasi)"},{"in":"12400\n95.5","out":"NVMe (PCIe 5.0 darajasi)"},{"in":"480\n3.1","out":"HDD","nom":"быстрый HDD или SSHD"}]</script>
   <script type="text/plain" class="yechim">
 seq = float(input())
 rnd = float(input())
@@ -1060,7 +1060,7 @@ else:
 min_seq, min_rnd = map(float, input().split())
 n = int(input())
     </script>
-    <script type="application/json" class="testlar">[{"in": "3000 60\n4\nSATA_SSD 520 561 44.8\nNVMe_G3 790 3551 71.2\nNVMe_G4 1150 7052 86.3\nNVMe_G4_arzon 890 4950 62.5", "out": "SATA_SSD: mos emas\nNVMe_G3: mos\nNVMe_G4: mos\nNVMe_G4_arzon: mos\nTanlov: NVMe_G3 (790 ming so‘m)\n1 GB/s uchun: 222.5 ming so‘m"}, {"in": "6000 80\n3\nSATA_SSD 520 561 44.8\nNVMe_G3 790 3551 71.2\nNVMe_G4 1150 7052 86.3", "out": "SATA_SSD: mos emas\nNVMe_G3: mos emas\nNVMe_G4: mos\nTanlov: NVMe_G4 (1150 ming so‘m)\n1 GB/s uchun: 163.1 ming so‘m", "nom": "faqat Gen 4"}, {"in": "10000 90\n2\nNVMe_G3 790 3551 71.2\nNVMe_G4 1150 7052 86.3", "out": "NVMe_G3: mos emas\nNVMe_G4: mos emas\nMos disk yo‘q", "nom": "mos yo‘q"}, {"in": "500 40\n3\nA 600 560 45\nB 600 3500 70\nC 700 7000 85", "out": "A: mos\nB: mos\nC: mos\nTanlov: B (600 ming so‘m)\n1 GB/s uchun: 171.4 ming so‘m", "nom": "narx teng"}]</script>
+    <script type="application/json" class="testlar">[{"in": "3000 60\n4\nSATA_SSD 520 561 44.8\nNVMe_G3 790 3551 71.2\nNVMe_G4 1150 7052 86.3\nNVMe_G4_arzon 890 4950 62.5", "out": "SATA_SSD: mos emas\nNVMe_G3: mos\nNVMe_G4: mos\nNVMe_G4_arzon: mos\nTanlov: NVMe_G3 (790 ming so‘m)\n1 GB/s uchun: 222.5 ming so‘m"}, {"in": "6000 80\n3\nSATA_SSD 520 561 44.8\nNVMe_G3 790 3551 71.2\nNVMe_G4 1150 7052 86.3", "out": "SATA_SSD: mos emas\nNVMe_G3: mos emas\nNVMe_G4: mos\nTanlov: NVMe_G4 (1150 ming so‘m)\n1 GB/s uchun: 163.1 ming so‘m", "nom": "только Gen 4"}, {"in": "10000 90\n2\nNVMe_G3 790 3551 71.2\nNVMe_G4 1150 7052 86.3", "out": "NVMe_G3: mos emas\nNVMe_G4: mos emas\nMos disk yo‘q", "nom": "подходящего нет"}, {"in": "500 40\n3\nA 600 560 45\nB 600 3500 70\nC 700 7000 85", "out": "A: mos\nB: mos\nC: mos\nTanlov: B (600 ming so‘m)\n1 GB/s uchun: 171.4 ming so‘m", "nom": "цена равная"}]</script>
     <script type="text/plain" class="yechim">
 min_seq, min_rnd = map(float, input().split())
 n = int(input())
@@ -1086,11 +1086,11 @@ else:
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какой тест CrystalDiskMark ближе всего к скорости загрузки Windows?","o":["RND4K Q1T1","SEQ1M Q8T1","SEQ1M Q1T1","RND4K Q32T1 yozish"],"a":0,"e":"Мелкие случайные запросы, малая глубина очереди."},
-   {"q":"Почему чтение SEQ у SATA SSD не превышает 560 МБ/с?","o":["Интерфейс SATA III ограничен ≈ 600 МБ/с","NAND медленная","CrystalDiskMark cheklaydi","Windows cheklaydi"],"a":0,"e":"6 Gbit/s × 0,8 / 8 = 600 MB/s nazariy."},
+  [{"q":"Какой тест CrystalDiskMark ближе всего к скорости загрузки Windows?","o":["RND4K Q1T1","SEQ1M Q8T1","SEQ1M Q1T1","Запись RND4K Q32T1"],"a":0,"e":"Мелкие случайные запросы, малая глубина очереди."},
+   {"q":"Почему чтение SEQ у SATA SSD не превышает 560 МБ/с?","o":["Интерфейс SATA III ограничен ≈ 600 МБ/с","NAND медленная","Ограничивает CrystalDiskMark","Ограничивает Windows"],"a":0,"e":"6 Gbit/s × 0,8 / 8 = 600 MB/s теоретически."},
    {"q":"Почему график HD Tune у HDD постепенно идёт вниз?","o":["На внутренних дорожках диска за один оборот проходит меньше секторов","Диск греется","Кеш заканчивается","Интерфейс замедляется"],"a":0,"e":"Угловая скорость постоянна, линейная уменьшается по мере приближения к центру."},
    {"q":"RND4K Q1T1 = 82 МБ/с. Примерная задержка?","o":["≈ 50 µs","≈ 5 ms","≈ 0,5 µs","≈ 500 µs"],"a":0,"e":"IOPS ≈ 20 020 → 1/IOPS ≈ 50 µs."},
-   {"q":"При долгой записи скорость NVMe резко упала и осталась низкой до конца. Самая вероятная причина?","o":["Закончился SLC-кэш","Интерфейс сменился","Диск перешёл на чтение","RAM yetmadi"],"a":0,"e":"Дальше запись идёт напрямую в TLC/QLC."}]
+   {"q":"При долгой записи скорость NVMe резко упала и осталась низкой до конца. Самая вероятная причина?","o":["Закончился SLC-кэш","Интерфейс сменился","Диск перешёл на чтение","Не хватило ОЗУ"],"a":0,"e":"Дальше запись идёт напрямую в TLC/QLC."}]
   </script></div>
 </section>
 
@@ -1125,7 +1125,7 @@ else:
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Развитие технологий HDD, SATA SSD и NVMe SSD»</b> (4 часа). Для задачи вашего варианта соберите результаты CrystalDiskMark по трём типам дисков (HDD, SATA SSD, NVMe) — измеренные вами или взятые из надёжных обзоров с указанием источника, — сравните их, вычислите IOPS и задержку и обоснуйте самый подходящий выбор. Добавьте краткую хронологию развития технологий (5–7 этапов).</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Talaba noutbuki: ofis, brauzer, Telegram; byudjet cheklangan",
+  ["Ноутбук студента: офис, браузер, Telegram; бюджет ограничен",
    "Станция монтажа 4K-видео: 2 диска (система + проект)",
    "Игровой компьютер: быстрая загрузка, 1 ТБ игр",
    "Домашний сервер / NAS: архив 8 ТБ, низкое энергопотребление",
@@ -1357,7 +1357,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

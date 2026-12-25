@@ -816,7 +816,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"GDDR5 and GDDR6 clocks","task":"<p>GPU-Z shows “Memory 2001 MHz” on the GTX 1650 and “1875 MHz” on the RTX 3060.</p>","predict":{"q":"Which card has faster memory (Gbit/s)?","o":["RTX 3060 (15 Gbit/s) — the GDDR6 multiplier is 8","GTX 1650 — its clock is higher","Ikkalasi teng","It cannot be determined"],"a":0},"result":"GTX 1650: 2001 × 4 ≈ 8 Gbit/s; RTX 3060: 1875 × 8 = 15 Gbit/s","why":"GPU-Z shows the “internal” clock of the memory type. Each type transfers a different number of bits per cycle.","more":"So do not compare clocks directly between different memory types."},
+  [{"t":"GDDR5 and GDDR6 clocks","task":"<p>GPU-Z shows “Memory 2001 MHz” on the GTX 1650 and “1875 MHz” on the RTX 3060.</p>","predict":{"q":"Which card has faster memory (Gbit/s)?","o":["RTX 3060 (15 Gbit/s) — the GDDR6 multiplier is 8","GTX 1650 — its clock is higher","Both are equal","It cannot be determined"],"a":0},"result":"GTX 1650: 2001 × 4 ≈ 8 Gbit/s; RTX 3060: 1875 × 8 = 15 Gbit/s","why":"GPU-Z shows the “internal” clock of the memory type. Each type transfers a different number of bits per cycle.","more":"So do not compare clocks directly between different memory types."},
    {"t":"An x8 card on an old board","task":"<p>An RTX 4060 (PCIe 4.0 x8) was installed in a motherboard with PCIe 3.0.</p>","predict":{"q":"What will the Bus Interface line and the bandwidth be?","o":["PCIe x8 4.0 @ x8 3.0 — ~7,9 GB/s","PCIe x16 4.0 @ x16 4.0 — 31,5 GB/s","PCIe x8 4.0 @ x16 3.0 — 15,8 GB/s","The card does not work"],"a":0},"result":"@ x8 3.0: 8 GT/s × 8 × 128/130 / 8 ≈ 7,9 GB/s","why":"The number of lanes is limited by the card itself (x8), and the generation drops to match the board.","more":"On cards with little video memory (8 GB) this can be noticeable in games: textures are often swapped over PCIe."},
    {"t":"The idle clock","task":"<p>Open “Sensors” in the simulator and watch the state without load.</p>","predict":{"q":"Why is the GPU Clock much lower than boost?","o":["Power saving: no load — the clock and voltage are lowered","The card is faulty","The driver is not installed","The monitor is off"],"a":0},"result":"About 300–500 MHz at idle; under load it can even exceed boost","why":"A modern GPU uses dynamic clock control (GPU Boost): if temperature and power allow, it runs even above the “Boost” value.","more":"So in a technical report, record the clock both at idle and under load."}]
   </script></div>
@@ -828,9 +828,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   [{"q":"Which GPU die is the RTX 4060 based on?","o":["AD107","GA106","TU117","AD102"],"a":0,"e":"GPU-Z → the GPU line."},
    {"q":"The memory type and bus width of the GTX 1650?","o":["GDDR5, 128 bit","GDDR6, 192 bit","GDDR6, 128 bit","GDDR6X, 256 bit"],"a":0,"e":"The Memory Type and Bus Width lines."},
    {"q":"The Memory data rate shown by NVIDIA Control Panel for the RTX 3060?","o":["15.00 Gbps","1875 MHz","360 GB/s","8.00 Gbps"],"a":0,"e":"1875 × 8 = 15 000 Mbit/s."},
-   {"q":"Which card has no RT or tensor cores?","o":["GTX 1650","RTX 3060","RTX 4060","Hammasida bor"],"a":0,"e":"Turing's GTX 16 series was released without RT/tensor units."},
+   {"q":"Which card has no RT or tensor cores?","o":["GTX 1650","RTX 3060","RTX 4060","All of them have it"],"a":0,"e":"Turing's GTX 16 series was released without RT/tensor units."},
    {"q":"The L2 cache of the RTX 4060 according to AIDA64?","o":["24 MB","3 MB","1 MB","72 MB"],"a":0,"e":"Ada Lovelace compensates for a narrow memory bus with a large L2 cache."},
-   {"q":"Which card has a PCIe x8 connection?","o":["RTX 4060","RTX 3060","GTX 1650","Hech biri"],"a":0,"e":"Bus Interface: PCIe x8 4.0."}]
+   {"q":"Which card has a PCIe x8 connection?","o":["RTX 4060","RTX 3060","GTX 1650","None of them"],"a":0,"e":"Bus Interface: PCIe x8 4.0."}]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="2. Theoretical FP32 performance" data-desc="The number of shaders (CUDA cores) and the boost frequency (MHz) are entered. Print it with 2 decimals in the form “FP32: 12.74 TFLOPS”." data-stdin="3584\n1777">
@@ -882,7 +882,7 @@ print(f"Texture: {tmu * mhz / 1000:.1f} GTexel/s")
 gen = int(input())
 x = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n16","out":"PCIe 4.0 x16: 31.5 GB/s"},{"in":"4\n8","out":"PCIe 4.0 x8: 15.8 GB/s","nom":"RTX 4060"},{"in":"3\n8","out":"PCIe 3.0 x8: 7.9 GB/s","nom":"RTX 4060 eski platada"},{"in":"5\n16","out":"PCIe 5.0 x16: 63.0 GB/s"},{"in":"3\n4","out":"PCIe 3.0 x4: 3.9 GB/s","nom":"NVMe 3.0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n16","out":"PCIe 4.0 x16: 31.5 GB/s"},{"in":"4\n8","out":"PCIe 4.0 x8: 15.8 GB/s","nom":"RTX 4060"},{"in":"3\n8","out":"PCIe 3.0 x8: 7.9 GB/s","nom":"RTX 4060 on an old motherboard"},{"in":"5\n16","out":"PCIe 5.0 x16: 63.0 GB/s"},{"in":"3\n4","out":"PCIe 3.0 x4: 3.9 GB/s","nom":"NVMe 3.0"}]</script>
   <script type="text/plain" class="yechim">
 gen = int(input())
 x = int(input())
@@ -987,7 +987,7 @@ else:
    {"q":"2560 cores, 1800 MHz boost. Theoretical FP32?","o":["≈ 9,2 TFLOPS","≈ 4,6 TFLOPS","≈ 18,4 TFLOPS","≈ 2,6 TFLOPS"],"a":0,"e":"2560 × 1,8 × 2 = 9216 GFLOPS."},
    {"q":"What does “PCIe x16 4.0 @ x16 1.1” mean at idle?","o":["The bus generation is temporarily lowered to save power","The card is installed in the wrong slot","The card is faulty","The motherboard supports only PCIe 1.1"],"a":0,"e":"It returns to 4.0 when load is applied."},
    {"q":"On the number of which units does pixel fillrate depend?","o":["ROP","TMU","Tensor cores","NVENC"],"a":0,"e":"ROPs × clock rate."},
-   {"q":"What is “Shared system memory” in NVIDIA Control Panel?","o":["The part of system memory the GPU can use when needed","Additional VRAM on the graphics card","L2 cache","Disk keshi"],"a":0,"e":"This is RAM; it is much slower than VRAM."}]
+   {"q":"What is “Shared system memory” in NVIDIA Control Panel?","o":["The part of system memory the GPU can use when needed","Additional VRAM on the graphics card","L2 cache","Disk cache"],"a":0,"e":"This is RAM; it is much slower than VRAM."}]
   </script></div>
 </section>
 
@@ -1230,7 +1230,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -678,7 +678,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"GPU engines","d":"Independent blocks inside the GPU: <b>3D</b> (graphics), <b>Compute</b> (CUDA/OpenCL), <b>Copy</b> (copying), <b>Video Encode</b> (NVENC/Quick Sync/AMF), <b>Video Decode</b> (NVDEC). Each is loaded separately."},
    {"t":"Page file (pagefile)","d":"When RAM runs short, Windows moves memory pages to disk (pagefile.sys). Signs: RAM ~95–100%, disk activity rises sharply, the program “freezes”."},
    {"t":"Response time","d":"The time it takes to complete a disk request, ms. On an NVMe SSD it is usually below a few ms, on a loaded HDD tens to hundreds of ms. Visible in Resource Monitor."},
-   {"t":"p95 (95-protsentil)","d":"95% of measurements do not exceed this value. Unlike the average it does not hide short “spikes”, and unlike the maximum it is not fooled by one random peak."}
+   {"t":"p95 (95th percentile)","d":"95% of measurements do not exceed this value. Unlike the average it does not hide short “spikes”, and unlike the maximum it is not fooled by one random peak."}
   ]
   </script></div>
 </section>
@@ -887,7 +887,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       w.querySelector('.a19-bs').textContent= cur==='gpu'? '% busiest engine · 60 s' : '% · 60 s';
       plot(w.querySelector('.a19-bc'),a,COL[cur],true);
       var mx=Math.max.apply(null,a), st=w.querySelector('.a19-stats'), ex=w.querySelector('.a19-extra'), h='';
-      h+='<div>Joriy<b>'+Math.round(a[a.length-1])+'%</b></div><div>Average (60 s)<b>'+f1(avg(a))+'%</b></div><div>Peak<b>'+Math.round(mx)+'%</b></div>';
+      h+='<div>Current<b>'+Math.round(a[a.length-1])+'%</b></div><div>Average (60 s)<b>'+f1(avg(a))+'%</b></div><div>Peak<b>'+Math.round(mx)+'%</b></div>';
       if(cur==='cpu') h+='<div>Processes<b>'+(212+Math.round(Math.random()*6))+'</b></div><div>Logical processors<b>20</b></div>';
       if(cur==='ram') h+='<div>In use<b>'+f1(last.ramGB)+' GB</b></div><div>Available<b>'+f1(32-last.ramGB)+' GB</b></div><div>Committed<b>'+f1(last.ramGB*1.18)+'/37.5 GB</b></div>';
       if(cur==='disk') h+='<div>Read<b>'+f1(last.rd)+' MB/s</b></div><div>Write<b>'+f1(last.wr)+' MB/s</b></div><div>Avg. response time<b>'+f1(last.resp)+' ms</b></div>';
@@ -1018,13 +1018,13 @@ print("\nDiqqat: 'Available MBytes' — BO‘SH xotira. Uning eng kichik qiymati
       {t:'Premiere Pro: playing 6 4K HEVC 10-bit clips at once',m:[58,100,62,21],x:'GPU engines: Video Decode 100%, 3D 22%, Video Encode 0%. Frames are being dropped in the preview window.',a:'gpu',e:'The 100% GPU in Task Manager is the decode engine. Solution: create proxy files (a light codec) or lower playback quality to 1/2.'}
     ];
     var i=0, ball=0, javob=false;
-    function show(){ var d=D[i]; javob=false; w.querySelector('.a19d-t').textContent=(i+1)+'/'+D.length+'. '+d.t; w.querySelector('.a19d-s').textContent='Ball: '+ball;
+    function show(){ var d=D[i]; javob=false; w.querySelector('.a19d-t').textContent=(i+1)+'/'+D.length+'. '+d.t; w.querySelector('.a19d-s').textContent='Score: '+ball;
       var nm=['CPU','GPU','RAM','Disk'], cl=['#22D3EE','#FB923C','#A78BFA','#34D399'];
       w.querySelector('.a19d-m').innerHTML=d.m.map(function(v,k){ return '<div><small>'+nm[k]+'</small><b>'+v+'%</b><div class="a19d-bar"><i style="width:'+v+'%;background:'+cl[k]+'"></i></div></div>'; }).join('');
-      w.querySelector('.a19d-x').textContent='Tafsilot: '+d.x;
+      w.querySelector('.a19d-x').textContent='Details: '+d.x;
       var fb=w.querySelector('.a19d-fb'); fb.className='a19d-fb'; fb.innerHTML='';
       var bx=w.querySelector('.a19d-btns'); bx.innerHTML='';
-      O.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=o[1]; b.addEventListener('click',function(){ if(javob) return; javob=true; var ok=o[0]===d.a; if(ok) ball++; fb.className='a19d-fb '+(ok?'ok':'bad'); var t=''; O.forEach(function(p){ if(p[0]===d.a) t=p[1]; }); fb.innerHTML=(ok?':ik-ok: Correct! ':':ik-xato: Answer: <b>'+t+'</b>. ')+d.e; w.querySelector('.a19d-s').textContent='Ball: '+ball; }); bx.appendChild(b); }); }
+      O.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=o[1]; b.addEventListener('click',function(){ if(javob) return; javob=true; var ok=o[0]===d.a; if(ok) ball++; fb.className='a19d-fb '+(ok?'ok':'bad'); var t=''; O.forEach(function(p){ if(p[0]===d.a) t=p[1]; }); fb.innerHTML=(ok?':ik-ok: Correct! ':':ik-xato: Answer: <b>'+t+'</b>. ')+d.e; w.querySelector('.a19d-s').textContent='Score: '+ball; }); bx.appendChild(b); }); }
     w.querySelector('.a19d-next').addEventListener('click',function(){ if(i===D.length-1){ w.querySelector('.a19d-fb').className='a19d-fb ok'; w.querySelector('.a19d-fb').innerHTML=':ik-kubok: Result: '+ball+'/'+D.length+'. '+(ball>=6?'You are a real “system doctor”!':'Try once more — pay attention to the details.'); i=0; ball=0; javob=true; return; } i++; show(); });
     show();
   })();
@@ -1044,7 +1044,7 @@ print("\nDiqqat: 'Available MBytes' — BO‘SH xotira. Uning eng kichik qiymati
   [{"t":"One thread — how much on the total graph?","task":"<p>The processor has 20 logical processors. A program runs in one thread and keeps one logical processor 100% busy, the rest are idle.</p>","predict":{"q":"What will total CPU in Task Manager show?","o":["~5%","~50%","100%","~20%"],"a":0},"result":"<b>~5%</b> (100% / 20)","why":"Total CPU is the average of all logical processors: 100 / 20 = 5%. That is why the overall graph “hides” a single-thread problem.","more":"A diagnostic rule: if CPU is low but the program is slow, switch to the “Logical processors” view right away."},
    {"t":"A 10-second interval","task":"<p>typeperf <code>-si 10</code> (every 10 s) is running. For 3 seconds of a 10-second interval CPU was 100%, for the other 7 seconds 10%.</p>","predict":{"q":"What value will be written to the log?","o":["~37%","100%","10%","55%"],"a":0},"result":"<b>~37%</b>","why":"<code>% Processor Time</code> is the average over the interval: (3·100 + 7·10) / 10 = 37. The short peak did not show in the log.","more":"For multimedia tasks a 1 s interval is a good balance: accurate enough, with a small file."},
    {"t":"NVENC enabled — the GPU 3D graph","task":"<p>The export was switched to hardware encoding (NVENC). A student looked at the default “3D” graph of the GPU window in Task Manager.</p>","predict":{"q":"What will the 3D graph show?","o":["Low load (5–20%)","100%","The graph disappears altogether","The same as the CPU"],"a":0},"result":"<b>Low load</b> — encoding is not in 3D","why":"NVENC is a separate dedicated block inside the GPU. Its load shows on the “Video Encode” graph.","more":"Choose “Video Encode” from the drop-down list in the graph title, or look at the <code>enc</code> column in <code>nvidia-smi dmon -s u</code>."},
-   {"t":"RAM is full — who is to blame?","task":"<p>Resolve slowed down on a laptop with 16 GB RAM. Task Manager: RAM 96%, Disk (C:) 98%, CPU 35%.</p>","predict":{"q":"What should be improved first?","o":["Add more RAM","Get a faster SSD","Kuchliroq CPU","Replace the graphics card"],"a":0},"result":"<b>Add more RAM</b>","why":"The disk is busy because of pagefile.sys. If there is enough memory, disk activity drops by itself.","more":"Distinguish the symptom from the cause: “Hard Faults/sec” on the Resource Monitor → Memory tab confirms this too."}]
+   {"t":"RAM is full — who is to blame?","task":"<p>Resolve slowed down on a laptop with 16 GB RAM. Task Manager: RAM 96%, Disk (C:) 98%, CPU 35%.</p>","predict":{"q":"What should be improved first?","o":["Add more RAM","Get a faster SSD","A more powerful CPU","Replace the graphics card"],"a":0},"result":"<b>Add more RAM</b>","why":"The disk is busy because of pagefile.sys. If there is enough memory, disk activity drops by itself.","more":"Distinguish the symptom from the cause: “Hard Faults/sec” on the Resource Monitor → Memory tab confirms this too."}]
   </script></div>
 
   <div class="hayot">
@@ -1085,7 +1085,7 @@ print("\nDiqqat: 'Available MBytes' — BO‘SH xotira. Uning eng kichik qiymati
 n = int(input())
 q = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"10\n12 35 60 88 98 97 71 55 40 78","out":"O‘rtacha: 63.4%\nCho‘qqi: 98% (5-soniya)\nMinimum: 12%"},{"in":"5\n100 100 100 99 100","out":"O‘rtacha: 99.8%\nCho‘qqi: 100% (1-soniya)\nMinimum: 99%","nom":"bir nechta cho‘qqi"},{"in":"4\n3 7 2 6","out":"O‘rtacha: 4.5%\nCho‘qqi: 7% (2-soniya)\nMinimum: 2%","nom":"bo‘sh tizim"}]</script>
+  <script type="application/json" class="testlar">[{"in":"10\n12 35 60 88 98 97 71 55 40 78","out":"O‘rtacha: 63.4%\nCho‘qqi: 98% (5-soniya)\nMinimum: 12%"},{"in":"5\n100 100 100 99 100","out":"O‘rtacha: 99.8%\nCho‘qqi: 100% (1-soniya)\nMinimum: 99%","nom":"several peaks"},{"in":"4\n3 7 2 6","out":"O‘rtacha: 4.5%\nCho‘qqi: 7% (2-soniya)\nMinimum: 2%","nom":"idle system"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 q = list(map(int, input().split()))
@@ -1101,7 +1101,7 @@ t = int(input())
 n = int(input())
 q = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"90\n10\n50 92 95 91 60 97 98 99 93 40","out":"Chegaradan yuqori: 7 ta o‘lchov (70%)\nEng uzun ketma-ket: 4 s"},{"in":"80\n5\n80 80 79 81 10","out":"Chegaradan yuqori: 1 ta o‘lchov (20%)\nEng uzun ketma-ket: 1 s","nom":"80 — chegara, kirmaydi"},{"in":"50\n3\n10 20 30","out":"Chegaradan yuqori: 0 ta o‘lchov (0%)\nEng uzun ketma-ket: 0 s","nom":"yuqori yuklama yo‘q"},{"in":"70\n6\n71 72 73 74 75 76","out":"Chegaradan yuqori: 6 ta o‘lchov (100%)\nEng uzun ketma-ket: 6 s","nom":"butunlay yuqori"}]</script>
+  <script type="application/json" class="testlar">[{"in":"90\n10\n50 92 95 91 60 97 98 99 93 40","out":"Chegaradan yuqori: 7 ta o‘lchov (70%)\nEng uzun ketma-ket: 4 s"},{"in":"80\n5\n80 80 79 81 10","out":"Chegaradan yuqori: 1 ta o‘lchov (20%)\nEng uzun ketma-ket: 1 s","nom":"80 is the limit, not included"},{"in":"50\n3\n10 20 30","out":"Chegaradan yuqori: 0 ta o‘lchov (0%)\nEng uzun ketma-ket: 0 s","nom":"no high load"},{"in":"70\n6\n71 72 73 74 75 76","out":"Chegaradan yuqori: 6 ta o‘lchov (100%)\nEng uzun ketma-ket: 6 s","nom":"entirely high"}]</script>
   <script type="text/plain" class="yechim">
 t = int(input())
 n = int(input())
@@ -1126,7 +1126,7 @@ jami = float(input())
 n = int(input())
 q = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"32\n6\n14.2 18.5 22.1 25.9 24.0 19.3","out":"Cho‘qqi: 25.9 GB (80.9%)\nHolat: chegarada"},{"in":"16\n4\n15.1 15.6 15.4 14.9","out":"Cho‘qqi: 15.6 GB (97.5%)\nHolat: tanqis (sahifa fayli ishlatiladi)"},{"in":"64\n3\n20 31.5 28","out":"Cho‘qqi: 31.5 GB (49.2%)\nHolat: yetarli"},{"in":"10\n2\n8 9","out":"Cho‘qqi: 9.0 GB (90.0%)\nHolat: tanqis (sahifa fayli ishlatiladi)","nom":"aynan 90%"}]</script>
+  <script type="application/json" class="testlar">[{"in":"32\n6\n14.2 18.5 22.1 25.9 24.0 19.3","out":"Cho‘qqi: 25.9 GB (80.9%)\nHolat: chegarada"},{"in":"16\n4\n15.1 15.6 15.4 14.9","out":"Cho‘qqi: 15.6 GB (97.5%)\nHolat: tanqis (sahifa fayli ishlatiladi)"},{"in":"64\n3\n20 31.5 28","out":"Cho‘qqi: 31.5 GB (49.2%)\nHolat: yetarli"},{"in":"10\n2\n8 9","out":"Cho‘qqi: 9.0 GB (90.0%)\nHolat: tanqis (sahifa fayli ishlatiladi)","nom":"exactly 90%"}]</script>
   <script type="text/plain" class="yechim">
 jami = float(input())
 n = int(input())
@@ -1148,7 +1148,7 @@ dav = int(input())
 fps = int(input())
 tez = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"600\n30\n72","out":"Kadrlar: 18000\nKodlash vaqti: 4 daq 10 s\nTezlik: 2.40x real vaqt"},{"in":"120\n60\n45","out":"Kadrlar: 7200\nKodlash vaqti: 2 daq 40 s\nTezlik: 0.75x real vaqt","nom":"real vaqtdan sekin"},{"in":"3600\n25\n250","out":"Kadrlar: 90000\nKodlash vaqti: 6 daq 0 s\nTezlik: 10.00x real vaqt","nom":"NVENC"},{"in":"90\n24\n17.5","out":"Kadrlar: 2160\nKodlash vaqti: 2 daq 3 s\nTezlik: 0.73x real vaqt","nom":"kasr tezlik"}]</script>
+  <script type="application/json" class="testlar">[{"in":"600\n30\n72","out":"Kadrlar: 18000\nKodlash vaqti: 4 daq 10 s\nTezlik: 2.40x real vaqt"},{"in":"120\n60\n45","out":"Kadrlar: 7200\nKodlash vaqti: 2 daq 40 s\nTezlik: 0.75x real vaqt","nom":"slower than real time"},{"in":"3600\n25\n250","out":"Kadrlar: 90000\nKodlash vaqti: 6 daq 0 s\nTezlik: 10.00x real vaqt","nom":"NVENC"},{"in":"90\n24\n17.5","out":"Kadrlar: 2160\nKodlash vaqti: 2 daq 3 s\nTezlik: 0.73x real vaqt","nom":"fractional speed"}]</script>
   <script type="text/plain" class="yechim">
 dav = int(input())
 fps = int(input())
@@ -1166,7 +1166,7 @@ n = int(input())
 for _ in range(n):
     cpu, gpu, ram, disk = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\n97 40 55 10\n99 35 60 12\n60 98 70 20\n50 50 92 40\n30 20 40 95","out":"GPU: 1\nCPU: 2\nRAM: 1\nDisk: 1\nMuvozanat: 0\nAsosiy tor bo‘g‘iz: CPU"},{"in":"3\n95 96 50 10\n92 99 50 10\n20 97 40 5","out":"GPU: 3\nCPU: 0\nRAM: 0\nDisk: 0\nMuvozanat: 0\nAsosiy tor bo‘g‘iz: GPU","nom":"GPU ustuvor"},{"in":"2\n10 10 10 10\n50 60 70 80","out":"GPU: 0\nCPU: 0\nRAM: 0\nDisk: 0\nMuvozanat: 2\nAsosiy tor bo‘g‘iz: yo‘q","nom":"muvozanat"},{"in":"2\n95 10 10 10\n10 99 10 10","out":"GPU: 1\nCPU: 1\nRAM: 0\nDisk: 0\nMuvozanat: 0\nAsosiy tor bo‘g‘iz: GPU","nom":"tenglik"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\n97 40 55 10\n99 35 60 12\n60 98 70 20\n50 50 92 40\n30 20 40 95","out":"GPU: 1\nCPU: 2\nRAM: 1\nDisk: 1\nMuvozanat: 0\nAsosiy tor bo‘g‘iz: CPU"},{"in":"3\n95 96 50 10\n92 99 50 10\n20 97 40 5","out":"GPU: 3\nCPU: 0\nRAM: 0\nDisk: 0\nMuvozanat: 0\nAsosiy tor bo‘g‘iz: GPU","nom":"GPU takes priority"},{"in":"2\n10 10 10 10\n50 60 70 80","out":"GPU: 0\nCPU: 0\nRAM: 0\nDisk: 0\nMuvozanat: 2\nAsosiy tor bo‘g‘iz: yo‘q","nom":"balance"},{"in":"2\n95 10 10 10\n10 99 10 10","out":"GPU: 1\nCPU: 1\nRAM: 0\nDisk: 0\nMuvozanat: 0\nAsosiy tor bo‘g‘iz: GPU","nom":"equality"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 sanoq = {"GPU": 0, "CPU": 0, "RAM": 0, "Disk": 0, "Muvozanat": 0}
@@ -1220,7 +1220,7 @@ for _ in range(n):
     q = [x.strip() for x in input().split(",")]
     # q[1] = "87 %", q[2] = "5321 MiB", q[3] = "71", q[4] = "182.35 W"
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n2026/11/28 10:00:01.120, 87 %, 5321 MiB, 71, 182.35 W\n2026/11/28 10:00:02.121, 92 %, 5410 MiB, 73, 190.10 W\n2026/11/28 10:00:03.122, 95 %, 5502 MiB, 74, 195.75 W\n2026/11/28 10:00:04.124, 90 %, 5498 MiB, 74, 188.20 W","out":"GPU yuklama (o‘rtacha): 91.0%\nVRAM cho‘qqisi: 5502 MiB\nHarorat cho‘qqisi: 74 °C\nQuvvat (o‘rtacha): 189.1 W"},{"in":"2\n2026/11/28 09:00:00.000, 10 %, 800 MiB, 45, 30.00 W\n2026/11/28 09:00:01.000, 0 %, 790 MiB, 44, 25.60 W","out":"GPU yuklama (o‘rtacha): 5.0%\nVRAM cho‘qqisi: 800 MiB\nHarorat cho‘qqisi: 45 °C\nQuvvat (o‘rtacha): 27.8 W","nom":"bo‘sh GPU"},{"in":"3\na, 99 %, 11800 MiB, 81, 168.4 W\nb, 99 %, 11950 MiB, 83, 171.0 W\nc, 98 %, 11990 MiB, 84, 170.2 W","out":"GPU yuklama (o‘rtacha): 98.7%\nVRAM cho‘qqisi: 11990 MiB\nHarorat cho‘qqisi: 84 °C\nQuvvat (o‘rtacha): 169.9 W","nom":"render, VRAM to‘la"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n2026/11/28 10:00:01.120, 87 %, 5321 MiB, 71, 182.35 W\n2026/11/28 10:00:02.121, 92 %, 5410 MiB, 73, 190.10 W\n2026/11/28 10:00:03.122, 95 %, 5502 MiB, 74, 195.75 W\n2026/11/28 10:00:04.124, 90 %, 5498 MiB, 74, 188.20 W","out":"GPU yuklama (o‘rtacha): 91.0%\nVRAM cho‘qqisi: 5502 MiB\nHarorat cho‘qqisi: 74 °C\nQuvvat (o‘rtacha): 189.1 W"},{"in":"2\n2026/11/28 09:00:00.000, 10 %, 800 MiB, 45, 30.00 W\n2026/11/28 09:00:01.000, 0 %, 790 MiB, 44, 25.60 W","out":"GPU yuklama (o‘rtacha): 5.0%\nVRAM cho‘qqisi: 800 MiB\nHarorat cho‘qqisi: 45 °C\nQuvvat (o‘rtacha): 27.8 W","nom":"idle GPU"},{"in":"3\na, 99 %, 11800 MiB, 81, 168.4 W\nb, 99 %, 11950 MiB, 83, 171.0 W\nc, 98 %, 11990 MiB, 84, 170.2 W","out":"GPU yuklama (o‘rtacha): 98.7%\nVRAM cho‘qqisi: 11990 MiB\nHarorat cho‘qqisi: 84 °C\nQuvvat (o‘rtacha): 169.9 W","nom":"render, VRAM full"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 yuk, xot, har, quv = [], [], [], []
@@ -1257,7 +1257,7 @@ for i in range(1, n):
 print(f"O‘rtacha: {jami / n}%")
 print(f"Cho‘qqi: {max(q)}%")
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n50 100 98 72","out":"O‘rtacha: 80.0%\nCho‘qqi: 100%","nom":"«100» satr sifatida «98» dan kichik!"},{"in":"3\n10 20 30","out":"O‘rtacha: 20.0%\nCho‘qqi: 30%"},{"in":"1\n7","out":"O‘rtacha: 7.0%\nCho‘qqi: 7%","nom":"bitta o‘lchov"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n50 100 98 72","out":"O‘rtacha: 80.0%\nCho‘qqi: 100%","nom":"As a string, «100» is less than «98»!"},{"in":"3\n10 20 30","out":"O‘rtacha: 20.0%\nCho‘qqi: 30%"},{"in":"1\n7","out":"O‘rtacha: 7.0%\nCho‘qqi: 7%","nom":"a single measurement"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 q = list(map(int, input().split()))
@@ -1277,11 +1277,11 @@ print(f"Cho‘qqi: {max(q)}%")
     <p><b>Input:</b> the first line holds the number of measurements n, the second the header <code>t,cpu,gpu,ram,disk</code>, then n CSV lines (integers). The “Copy in Boss format” button in Simulator 1 produces exactly this format.</p>
     <p><b>Output:</b> for each column (cpu, gpu, ram, disk, in this order): <code>nom: o‘rtacha X.X, p95 P, maks M</code>. p95 is the k-th element (counting from 1) of the values sorted in ascending order, where <code>k = (95·n + 99) // 100</code>. Then, by the rule from task 5: <code>Tor bo‘g‘iz: X (k/n o‘lchov)</code> or <code>Tor bo‘g‘iz: yo‘q</code>. Finally, the recommendation:</p>
     <div class="table-wrap"><table><thead><tr><th>Bottleneck</th><th>Recommendation line (exactly)</th></tr></thead><tbody>
-      <tr><td>GPU</td><td><code>Tavsiya: kuchliroq GPU yoki yengilroq eksport sozlamalari</code></td></tr>
-      <tr><td>CPU</td><td><code>Tavsiya: apparat kodlashni yoqing yoki ko‘proq yadroli CPU tanlang</code></td></tr>
-      <tr><td>RAM</td><td><code>Tavsiya: RAM hajmini oshiring</code></td></tr>
-      <tr><td>Disk</td><td><code>Tavsiya: media fayllarni NVMe SSD ga ko‘chiring</code></td></tr>
-      <tr><td>no</td><td><code>Tavsiya: tizim muvozanatli</code></td></tr>
+      <tr><td>GPU</td><td><code>Recommendation: a more powerful GPU or lighter export settings</code></td></tr>
+      <tr><td>CPU</td><td><code>Recommendation: enable hardware encoding or choose a CPU with more cores</code></td></tr>
+      <tr><td>RAM</td><td><code>Recommendation: increase the RAM</code></td></tr>
+      <tr><td>Disk</td><td><code>Recommendation: move the media files to an NVMe SSD</code></td></tr>
+      <tr><td>no</td><td><code>Recommendation: the system is balanced</code></td></tr>
     </tbody></table></div>
     <div class="w-py" id="py-10" data-title="Monitoring report" data-stdin="6\nt,cpu,gpu,ram,disk\n1,96,12,55,20\n2,99,10,56,22\n3,98,15,57,18\n4,97,11,57,25\n5,60,40,58,30\n6,30,8,50,10" data-rows="18">
     <script type="text/plain" class="kod">
@@ -1289,7 +1289,7 @@ n = int(input())
 sarlavha = input().split(",")
 # n ta qatorni o‘qing va hisobotni chiqaring
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\nt,cpu,gpu,ram,disk\n1,96,12,55,20\n2,99,10,56,22\n3,98,15,57,18\n4,97,11,57,25\n5,60,40,58,30\n6,30,8,50,10","out":"cpu: o‘rtacha 80.0, p95 99, maks 99\ngpu: o‘rtacha 16.0, p95 40, maks 40\nram: o‘rtacha 55.5, p95 58, maks 58\ndisk: o‘rtacha 20.8, p95 30, maks 30\nTor bo‘g‘iz: CPU (4/6 o‘lchov)\nTavsiya: apparat kodlashni yoqing yoki ko‘proq yadroli CPU tanlang","nom":"dasturiy kodlash"},{"in":"4\nt,cpu,gpu,ram,disk\n1,40,99,60,10\n2,42,98,61,12\n3,38,97,60,11\n4,20,30,55,5","out":"cpu: o‘rtacha 35.0, p95 42, maks 42\ngpu: o‘rtacha 81.0, p95 99, maks 99\nram: o‘rtacha 59.0, p95 61, maks 61\ndisk: o‘rtacha 9.5, p95 12, maks 12\nTor bo‘g‘iz: GPU (3/4 o‘lchov)\nTavsiya: kuchliroq GPU yoki yengilroq eksport sozlamalari","nom":"GPU render"},{"in":"3\nt,cpu,gpu,ram,disk\n1,20,20,20,20\n2,30,30,30,30\n3,40,40,40,40","out":"cpu: o‘rtacha 30.0, p95 40, maks 40\ngpu: o‘rtacha 30.0, p95 40, maks 40\nram: o‘rtacha 30.0, p95 40, maks 40\ndisk: o‘rtacha 30.0, p95 40, maks 40\nTor bo‘g‘iz: yo‘q\nTavsiya: tizim muvozanatli","nom":"muvozanat"},{"in":"4\nt,cpu,gpu,ram,disk\n1,50,40,95,95\n2,50,40,92,60\n3,30,20,70,99\n4,30,20,61,96","out":"cpu: o‘rtacha 40.0, p95 50, maks 50\ngpu: o‘rtacha 30.0, p95 40, maks 40\nram: o‘rtacha 79.5, p95 95, maks 95\ndisk: o‘rtacha 87.5, p95 99, maks 99\nTor bo‘g‘iz: RAM (2/4 o‘lchov)\nTavsiya: RAM hajmini oshiring","nom":"RAM va Disk teng — RAM birinchi"},{"in":"20\nt,cpu,gpu,ram,disk\n1,10,20,30,95\n2,10,20,30,96\n3,10,20,30,97\n4,10,20,30,98\n5,10,20,30,99\n6,10,20,30,100\n7,10,20,30,91\n8,10,20,30,92\n9,10,20,30,93\n10,10,20,30,94\n11,10,20,30,50\n12,10,20,30,51\n13,10,20,30,52\n14,10,20,30,53\n15,10,20,30,54\n16,10,20,30,55\n17,10,20,30,56\n18,10,20,30,57\n19,10,20,30,58\n20,10,20,30,59","out":"cpu: o‘rtacha 10.0, p95 10, maks 10\ngpu: o‘rtacha 20.0, p95 20, maks 20\nram: o‘rtacha 30.0, p95 30, maks 30\ndisk: o‘rtacha 75.0, p95 99, maks 100\nTor bo‘g‘iz: Disk (10/20 o‘lchov)\nTavsiya: media fayllarni NVMe SSD ga ko‘chiring","nom":"n = 20: p95 maksimumdan farq qiladi"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\nt,cpu,gpu,ram,disk\n1,96,12,55,20\n2,99,10,56,22\n3,98,15,57,18\n4,97,11,57,25\n5,60,40,58,30\n6,30,8,50,10","out":"cpu: o‘rtacha 80.0, p95 99, maks 99\ngpu: o‘rtacha 16.0, p95 40, maks 40\nram: o‘rtacha 55.5, p95 58, maks 58\ndisk: o‘rtacha 20.8, p95 30, maks 30\nTor bo‘g‘iz: CPU (4/6 o‘lchov)\nTavsiya: apparat kodlashni yoqing yoki ko‘proq yadroli CPU tanlang","nom":"software encoding"},{"in":"4\nt,cpu,gpu,ram,disk\n1,40,99,60,10\n2,42,98,61,12\n3,38,97,60,11\n4,20,30,55,5","out":"cpu: o‘rtacha 35.0, p95 42, maks 42\ngpu: o‘rtacha 81.0, p95 99, maks 99\nram: o‘rtacha 59.0, p95 61, maks 61\ndisk: o‘rtacha 9.5, p95 12, maks 12\nTor bo‘g‘iz: GPU (3/4 o‘lchov)\nTavsiya: kuchliroq GPU yoki yengilroq eksport sozlamalari","nom":"GPU render"},{"in":"3\nt,cpu,gpu,ram,disk\n1,20,20,20,20\n2,30,30,30,30\n3,40,40,40,40","out":"cpu: o‘rtacha 30.0, p95 40, maks 40\ngpu: o‘rtacha 30.0, p95 40, maks 40\nram: o‘rtacha 30.0, p95 40, maks 40\ndisk: o‘rtacha 30.0, p95 40, maks 40\nTor bo‘g‘iz: yo‘q\nTavsiya: tizim muvozanatli","nom":"balance"},{"in":"4\nt,cpu,gpu,ram,disk\n1,50,40,95,95\n2,50,40,92,60\n3,30,20,70,99\n4,30,20,61,96","out":"cpu: o‘rtacha 40.0, p95 50, maks 50\ngpu: o‘rtacha 30.0, p95 40, maks 40\nram: o‘rtacha 79.5, p95 95, maks 95\ndisk: o‘rtacha 87.5, p95 99, maks 99\nTor bo‘g‘iz: RAM (2/4 o‘lchov)\nTavsiya: RAM hajmini oshiring","nom":"RAM and Disk are equal — RAM comes first"},{"in":"20\nt,cpu,gpu,ram,disk\n1,10,20,30,95\n2,10,20,30,96\n3,10,20,30,97\n4,10,20,30,98\n5,10,20,30,99\n6,10,20,30,100\n7,10,20,30,91\n8,10,20,30,92\n9,10,20,30,93\n10,10,20,30,94\n11,10,20,30,50\n12,10,20,30,51\n13,10,20,30,52\n14,10,20,30,53\n15,10,20,30,54\n16,10,20,30,55\n17,10,20,30,56\n18,10,20,30,57\n19,10,20,30,58\n20,10,20,30,59","out":"cpu: o‘rtacha 10.0, p95 10, maks 10\ngpu: o‘rtacha 20.0, p95 20, maks 20\nram: o‘rtacha 30.0, p95 30, maks 30\ndisk: o‘rtacha 75.0, p95 99, maks 100\nTor bo‘g‘iz: Disk (10/20 o‘lchov)\nTavsiya: media fayllarni NVMe SSD ga ko‘chiring","nom":"n = 20: p95 differs from the maximum"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 sarlavha = input().split(",")
@@ -1341,7 +1341,7 @@ else:
   [{"q":"During video export CPU is 99%, all cores busy, GPU Video Encode 0%. The most correct first step?","o":["Turn on hardware encoding (NVENC/Quick Sync/AMF) in the export","Add RAM","Defragmenting the disk","Replace the monitor"],"a":0,"e":"Encoding is running on the processor while the GPU's dedicated encoding block is idle. Hardware encoding moves the load to that block."},
    {"q":"What does the GPU column on the “Processes” tab of Task Manager show?","o":["The percentage of the busiest GPU engine used by the process","The sum of all engines","Only the 3D engine","VRAM capacity"],"a":0,"e":"The GPU column is the percentage of the process's most loaded engine (3D, Video Encode, Cuda…); the next column shows which engine it is."},
    {"q":"Which command shows NVENC (enc) and NVDEC (dec) load on an NVIDIA GPU in separate columns?","o":["<code>nvidia-smi dmon -s u</code>","<code>typeperf -q</code>","<code>resmon</code>","<code>ipconfig /all</code>"],"a":0,"e":"<code>dmon -s u</code> — the utilisation group: sm, mem, enc, dec columns."},
-   {"q":"In a log of 20 measurements, which element equals p95 (k = (95·n + 99) // 100)?","o":["The 19th element of the sorted list","20-elementi (maksimum)","10-elementi","The average value"],"a":0,"e":"k = (1900 + 99) // 100 = 19. The single largest value is “thrown away”."},
+   {"q":"In a log of 20 measurements, which element equals p95 (k = (95·n + 99) // 100)?","o":["The 19th element of the sorted list","The 20th element (maximum)","The 10th element","The average value"],"a":0,"e":"k = (1900 + 99) // 100 = 19. The single largest value is “thrown away”."},
    {"q":"On a laptop with 16 GB RAM: RAM 97%, disk 95% busy, CPU 30%. The bottleneck?","o":["RAM — the disk activity comes from the page file","The disk — the SSD is slow","CPU","GPU"],"a":0,"e":"The disk is a symptom: because memory is short, Windows is moving pages to pagefile.sys."}]
   </script></div>
 </section>
@@ -1596,7 +1596,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

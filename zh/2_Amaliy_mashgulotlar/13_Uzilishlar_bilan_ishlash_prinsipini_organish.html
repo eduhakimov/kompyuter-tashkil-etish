@@ -692,7 +692,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         <rect x="112" y="30" width="120" height="160" rx="10" fill="rgba(251,146,60,.15)" stroke="#FB923C" stroke-width="2"/><text x="172" y="105" text-anchor="middle" fill="#FB923C">IRR</text><text x="172" y="124" text-anchor="middle" fill="#9FC3D6" font-size="11">请求</text>
         <rect x="290" y="30" width="150" height="70" rx="10" fill="rgba(167,139,250,.15)" stroke="#A78BFA" stroke-width="2"/><text x="365" y="62" text-anchor="middle" fill="#A78BFA">IMR</text><text x="365" y="82" text-anchor="middle" fill="#9FC3D6" font-size="11">屏蔽（1 = 关闭）</text>
         <rect x="290" y="120" width="150" height="70" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="365" y="150" text-anchor="middle" fill="#22D3EE">优先级</text><text x="365" y="170" text-anchor="middle" fill="#22D3EE">优先级裁决器</text>
-        <rect x="500" y="120" width="120" height="70" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"/><text x="560" y="150" text-anchor="middle" fill="#34D399">ISR</text><text x="560" y="170" text-anchor="middle" fill="#9FC3D6" font-size="11">xizmatda</text>
+        <rect x="500" y="120" width="120" height="70" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"/><text x="560" y="150" text-anchor="middle" fill="#34D399">ISR</text><text x="560" y="170" text-anchor="middle" fill="#9FC3D6" font-size="11">正在服务</text>
         <rect x="660" y="60" width="90" height="100" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="705" y="105" text-anchor="middle" fill="#22D3EE">CPU</text><text x="705" y="125" text-anchor="middle" fill="#9FC3D6" font-size="11">INTR / INTA</text>
         <g stroke="#22D3EE" stroke-width="2" marker-end="url(#a13a1)"><line x1="234" y1="150" x2="286" y2="150"/><line x1="365" y1="102" x2="365" y2="116"/><line x1="442" y1="155" x2="496" y2="155"/><line x1="622" y1="140" x2="656" y2="125"/></g>
         <text x="560" y="210" text-anchor="middle" fill="#5F8196" font-size="11">EOI → 清除 ISR 位</text>
@@ -782,7 +782,7 @@ for irq in range(8):
     function render(){
       bits(w.querySelector('.a13-irr'),S.irr); bits(w.querySelector('.a13-imr'),S.imr); bits(w.querySelector('.a13-isr'),S.isr);
       w.querySelector('.a13-hirr').textContent=hex(S.irr); w.querySelector('.a13-himr').textContent=hex(S.imr); w.querySelector('.a13-hisr').textContent=hex(S.isr);
-      w.querySelectorAll('.a13-imr span').forEach(function(sp){ sp.addEventListener('click',function(){ var b=+sp.dataset.b; S.imr^=(1<<b); L('IMR: IRQ'+b+((S.imr>>b)&1?' maskalandi (yopiq)':' ochildi')); render(); }); });
+      w.querySelectorAll('.a13-imr span').forEach(function(sp){ sp.addEventListener('click',function(){ var b=+sp.dataset.b; S.imr^=(1<<b); L('IMR: IRQ'+b+((S.imr>>b)&1?' 已屏蔽（关闭）':' 已打开')); render(); }); });
       w.querySelector('.a13-t').textContent=S.t;
       w.querySelector('.a13-run').textContent=S.cur<0?'主程序':('ISR IRQ'+S.cur+' ('+NAM[S.cur]+')，剩余 '+S.rem[S.cur]);
       w.querySelector('.a13-stk').textContent=S.stack.length?S.stack.map(function(k){return 'IRQ'+k;}).join(' ← '):'—';
@@ -794,10 +794,10 @@ for irq in range(8):
       var cand=-1, lim=highestIsr();
       for(var i=0;i<8;i++){ if(((S.irr>>i)&1) && !((S.imr>>i)&1)){ cand=i; break; } }
       if(cand>=0 && cand<lim){
-        if(S.cur>=0){ S.stack.push(S.cur); L('IRQ'+cand+' yuqoriroq → IRQ'+S.cur+' 被打断（嵌套），上下文压栈'); }
+        if(S.cur>=0){ S.stack.push(S.cur); L('IRQ'+cand+' 优先级更高 → IRQ'+S.cur+' 被打断（嵌套），上下文压栈'); }
         S.irr&=~(1<<cand); S.isr|=(1<<cand); S.cur=cand; S.rem[cand]=DUR[cand];
         L('INTA: IRQ'+cand+' 进入服务（IRR→ISR），向量 '+('0'+(8+cand).toString(16).toUpperCase()).slice(-2)+'h');
-      } else if(cand>=0 && S.cur>=0){ L('IRQ'+cand+' 等待中：ISR 中有更高或同级的（IRQ'+lim+') xizmatda'); }
+      } else if(cand>=0 && S.cur>=0){ L('IRQ'+cand+' 等待中：ISR 中有更高或同级的（IRQ'+lim+'）正在服务'); }
       S.g.push(S.cur); if(S.g.length>40) S.g.shift();
       if(S.cur>=0){ S.rem[S.cur]--; if(S.rem[S.cur]<=0){ var k=S.cur; S.isr&=~(1<<k); L('IRQ'+k+' ISR 结束 → EOI（ISR 位已清除）'+(S.stack.length?', IRET → IRQ'+S.stack[S.stack.length-1]+' 继续执行':'，IRET → 主程序'));
           S.cur=S.stack.length?S.stack.pop():-1; } }
@@ -809,7 +809,7 @@ for irq in range(8):
     w.querySelector('.a13-tick').addEventListener('click',tick);
     w.querySelector('.a13-rs').addEventListener('click',function(){ if(timer){clearInterval(timer);timer=null;} init(); });
     w.querySelector('.a13-sc').addEventListener('click',function(){
-      if(timer){clearInterval(timer);} init(); S.imr=0x40; L('Ssenariy: IMR=0x40 (IRQ6 yopiq). t=0: IRQ5, t=1: IRQ3, t=2: IRQ6, t=3: IRQ0, t=5: IRQ1');
+      if(timer){clearInterval(timer);} init(); S.imr=0x40; L('场景：IMR=0x40（IRQ6 被屏蔽）。t=0：IRQ5，t=1：IRQ3，t=2：IRQ6，t=3：IRQ0，t=5：IRQ1');
       var plan={0:[5],1:[3],2:[6],3:[0],5:[1]};
       timer=setInterval(function(){ (plan[S.t]||[]).forEach(req); tick(); if(S.t>22){ clearInterval(timer); timer=null; L('场景结束。IRQ6 仍在 IRR 中：要放开它，请点击 IMR 的第 6 位，再点击“时钟周期”。'); } },600);
     });
@@ -862,7 +862,7 @@ for irq in range(8):
   [{"t":"被屏蔽的请求","task":"<p>在模拟器中点击 IMR 的第 1 位（关闭 IRQ1），然后发送“IRQ1”请求，并点击 3 次“时钟周期”。</p>","predict":{"q":"IRQ1 会怎样？","o":["留在 IRR 中等待，不送到处理器","会消失","立即得到服务","变成 IRQ0"],"a":0},"result":"IRR 的第 1 位保持为 1，ISR 为空","why":"屏蔽并不删除请求——只是不把它送给处理器。把 IMR 位重新置 0，下一个周期就开始服务。","more":"同一条线上的重复请求在 IRR 中合并为一位——因此长时间屏蔽可能丢失事件。"},
    {"t":"较低优先级等待","task":"<p>在 IRQ1 正在被服务时发送 IRQ5 请求。</p>","predict":{"q":"IRQ5 何时得到服务？","o":["在 IRQ1 的 EOI 之后","立即，打断 IRQ1","从不","仅当 IRQ0 到来时"],"a":0},"result":"IRQ5 在 IRR 中等待，IRQ1 结束后开始","why":"只有优先级高于（编号小于）ISR 中当前服务的请求才能抢占它。","more":"因此定时器（IRQ0）总能按时运行，而打印机（IRQ7）只能等待。"},
    {"t":"嵌套中断","task":"<p>IRQ5 正在服务中（5 个单位）时，IRQ0 到来（2 个单位）。</p>","predict":{"q":"栈中会看到什么？","o":["IRQ5（处于挂起状态）","IRQ0","什么都没有","IRQ0 和 IRQ5 两者"],"a":0},"result":"栈：IRQ5；CPU：IRQ0。IRQ0 结束后 IRQ5 继续","why":"更高优先级打断当前 ISR，上下文保存到栈中——这就是嵌套中断。","more":"ISR 寄存器中同时有两位（0 和 5）为 1。"},
-   {"t":"EOI unutildi","task":"<p>假设 IRQ3 驱动程序没有发送 EOI。</p>","predict":{"q":"会发生什么？","o":["IRQ3 及更低优先级的所有中断被阻塞","什么都没有","只有 IRQ3 会再次处理","所有中断被阻塞，包括定时器"],"a":0},"result":"ISR 的第 3 位一直为 1：IRQ3–IRQ7 再也得不到服务","why":"优先级判决器不放行低于 ISR 中最高优先级位的请求。IRQ0–IRQ2 仍继续工作。","more":"这是驱动程序中典型的“卡死”错误。"}]
+   {"t":"忘记发送 EOI","task":"<p>假设 IRQ3 驱动程序没有发送 EOI。</p>","predict":{"q":"会发生什么？","o":["IRQ3 及更低优先级的所有中断被阻塞","什么都没有","只有 IRQ3 会再次处理","所有中断被阻塞，包括定时器"],"a":0},"result":"ISR 的第 3 位一直为 1：IRQ3–IRQ7 再也得不到服务","why":"优先级判决器不放行低于 ISR 中最高优先级位的请求。IRQ0–IRQ2 仍继续工作。","more":"这是驱动程序中典型的“卡死”错误。"}]
   </script></div>
 
   <h3>自主任务</h3>
@@ -872,7 +872,7 @@ for irq in range(8):
   <script type="text/plain" class="kod">
 s = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 3 4 5 6 7","out":"IMR = 0xFA (11111010)"},{"in":"2 3 4 5 6 7","out":"IMR = 0xFC (11111100)","nom":"faqat 0 va 1 ochiq"},{"in":"","out":"IMR = 0x00 (00000000)","nom":"hammasi ochiq"},{"in":"7","out":"IMR = 0x80 (10000000)"},{"in":"0 1 2 3 4 5 6 7","out":"IMR = 0xFF (11111111)","nom":"hammasi yopiq"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 3 4 5 6 7","out":"IMR = 0xFA (11111010)"},{"in":"2 3 4 5 6 7","out":"IMR = 0xFC (11111100)","nom":"仅 0 和 1 开放"},{"in":"","out":"IMR = 0x00 (00000000)","nom":"全部开放"},{"in":"7","out":"IMR = 0x80 (10000000)"},{"in":"0 1 2 3 4 5 6 7","out":"IMR = 0xFF (11111111)","nom":"全部关闭"}]</script>
   <script type="text/plain" class="yechim">
 s = input()
 imr = 0
@@ -901,7 +901,7 @@ irr = int(input(), 16)
 imr = int(input(), 16)
 isr = int(input(), 16)
   </script>
-  <script type="application/json" class="testlar">[{"in":"0x2A\n0x02\n0x00","out":"Xizmat: IRQ 3","nom":"IRQ1 maskalangan"},{"in":"0x21\n0x00\n0x00","out":"Xizmat: IRQ 0"},{"in":"0x20\n0x00\n0x08","out":"Kutish: yuboriladigan uzilish yo‘q","nom":"IRQ3 xizmatda, IRQ5 past"},{"in":"0x01\n0x00\n0x08","out":"Xizmat: IRQ 0","nom":"ichma-ich"},{"in":"0x80\n0x80\n0x00","out":"Kutish: yuboriladigan uzilish yo‘q","nom":"yagona so‘rov yopiq"},{"in":"0x0C\n0x00\n0x04","out":"Kutish: yuboriladigan uzilish yo‘q","nom":"teng ustuvorlik uzmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0x2A\n0x02\n0x00","out":"Xizmat: IRQ 3","nom":"IRQ1 已屏蔽"},{"in":"0x21\n0x00\n0x00","out":"Xizmat: IRQ 0"},{"in":"0x20\n0x00\n0x08","out":"Kutish: yuboriladigan uzilish yo‘q","nom":"IRQ3 正在服务，IRQ5 优先级较低"},{"in":"0x01\n0x00\n0x08","out":"Xizmat: IRQ 0","nom":"嵌套"},{"in":"0x80\n0x80\n0x00","out":"Kutish: yuboriladigan uzilish yo‘q","nom":"唯一的请求被关闭"},{"in":"0x0C\n0x00\n0x04","out":"Kutish: yuboriladigan uzilish yo‘q","nom":"同等优先级不能抢占"}]</script>
   <script type="text/plain" class="yechim">
 irr = int(input(), 16)
 imr = int(input(), 16)
@@ -930,7 +930,7 @@ w = int(input())
 t_int = float(input())
 t_set = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1000000\n100000000\n4\n2\n5","out":"Polling: 10.000 ms\nUzilish: 500.000 ms\nDMA: 0.007 ms\nEng yaxshi: DMA","nom":"tez qurilma, katta blok"},{"in":"20\n10\n1\n2\n5","out":"Polling: 2000.000 ms\nUzilish: 0.040 ms\nDMA: 0.007 ms\nEng yaxshi: DMA","nom":"klaviatura"},{"in":"4\n1000000\n4\n2\n50","out":"Polling: 0.004 ms\nUzilish: 0.002 ms\nDMA: 0.052 ms\nEng yaxshi: Uzilish","nom":"bitta so‘z"},{"in":"64\n1000000000\n4\n2\n20","out":"Polling: 0.000 ms\nUzilish: 0.032 ms\nDMA: 0.022 ms\nEng yaxshi: Polling","nom":"juda tez, juda kichik"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1000000\n100000000\n4\n2\n5","out":"Polling: 10.000 ms\nUzilish: 500.000 ms\nDMA: 0.007 ms\nEng yaxshi: DMA","nom":"快速设备，大数据块"},{"in":"20\n10\n1\n2\n5","out":"Polling: 2000.000 ms\nUzilish: 0.040 ms\nDMA: 0.007 ms\nEng yaxshi: DMA","nom":"键盘"},{"in":"4\n1000000\n4\n2\n50","out":"Polling: 0.004 ms\nUzilish: 0.002 ms\nDMA: 0.052 ms\nEng yaxshi: Uzilish","nom":"其实是同一个单词"},{"in":"64\n1000000000\n4\n2\n20","out":"Polling: 0.000 ms\nUzilish: 0.032 ms\nDMA: 0.022 ms\nEng yaxshi: Polling","nom":"极快，极小"}]</script>
   <script type="text/plain" class="yechim">
 N = int(input())
 v = int(input())
@@ -951,7 +951,7 @@ print("Eng yaxshi:", eng[1])
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nndis.sys 0 312\nrtwlane.sys 96 2156\nnvlddmkm.sys 58 486","out":"Eng sekin: rtwlane.sys (2156 µs)\nAudio uchun xavfli"},{"in":"2\nACPI.sys 22 640\nHDAudBus.sys 6 64","out":"Eng sekin: ACPI.sys (640 µs)\nChegarada"},{"in":"2\nstorport.sys 1200 145\nUSBXHCI.SYS 9 98","out":"Eng sekin: storport.sys (1200 µs)\nAudio uchun xavfli","nom":"ISR katta"},{"in":"1\ntcpip.sys 0 276","out":"Eng sekin: tcpip.sys (276 µs)\nYaxshi"},{"in":"2\na.sys 0 500\nb.sys 0 100","out":"Eng sekin: a.sys (500 µs)\nYaxshi","nom":"aynan 500"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nndis.sys 0 312\nrtwlane.sys 96 2156\nnvlddmkm.sys 58 486","out":"Eng sekin: rtwlane.sys (2156 µs)\nAudio uchun xavfli"},{"in":"2\nACPI.sys 22 640\nHDAudBus.sys 6 64","out":"Eng sekin: ACPI.sys (640 µs)\nChegarada"},{"in":"2\nstorport.sys 1200 145\nUSBXHCI.SYS 9 98","out":"Eng sekin: storport.sys (1200 µs)\nAudio uchun xavfli","nom":"ISR 较大"},{"in":"1\ntcpip.sys 0 276","out":"Eng sekin: tcpip.sys (276 µs)\nYaxshi"},{"in":"2\na.sys 0 500\nb.sys 0 100","out":"Eng sekin: a.sys (500 µs)\nYaxshi","nom":"恰好 500"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 eng_nom, eng = "", -1
@@ -1020,7 +1020,7 @@ for i in range(n):
     hodisalar.append((t, irq, d, i))
 # simulyatsiyani yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\n0 3 4\n1 1 2\n2 0 1","out":"IRQ0: 3\nIRQ1: 4\nIRQ3: 7\nAsosiy dastur: 0 birlik","nom":"ichma-ich zanjir"},{"in":"2\n0 5 2\n4 1 1","out":"IRQ5: 2\nIRQ1: 5\nAsosiy dastur: 2 birlik","nom":"bo‘sh oraliq"},{"in":"3\n0 2 3\n0 2 2\n1 4 1","out":"IRQ2: 3\nIRQ2: 5\nIRQ4: 6\nAsosiy dastur: 0 birlik","nom":"bir xil IRQ — FIFO"},{"in":"4\n0 7 5\n1 3 2\n2 0 1\n10 1 1","out":"IRQ0: 3\nIRQ3: 4\nIRQ7: 8\nIRQ1: 11\nAsosiy dastur: 2 birlik","nom":"to‘rt hodisa"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\n0 3 4\n1 1 2\n2 0 1","out":"IRQ0: 3\nIRQ1: 4\nIRQ3: 7\nAsosiy dastur: 0 birlik","nom":"嵌套链"},{"in":"2\n0 5 2\n4 1 1","out":"IRQ5: 2\nIRQ1: 5\nAsosiy dastur: 2 birlik","nom":"空闲间隔"},{"in":"3\n0 2 3\n0 2 2\n1 4 1","out":"IRQ2: 3\nIRQ2: 5\nIRQ4: 6\nAsosiy dastur: 0 birlik","nom":"相同 IRQ — FIFO"},{"in":"4\n0 7 5\n1 3 2\n2 0 1\n10 1 1","out":"IRQ0: 3\nIRQ3: 4\nIRQ7: 8\nIRQ1: 11\nAsosiy dastur: 2 birlik","nom":"四个事件"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 hodisalar = []
@@ -1050,7 +1050,7 @@ print(f"Asosiy dastur: {bosh} birlik")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"IMR = 0xFD。哪个 IRQ 是开放的？","o":["仅 IRQ1","仅 IRQ0","IRQ0 和 IRQ2","Hammasi"],"a":0,"e":"0xFD = 11111101 → 只有第 1 位为 0。"},
+  [{"q":"IMR = 0xFD。哪个 IRQ 是开放的？","o":["仅 IRQ1","仅 IRQ0","IRQ0 和 IRQ2","全部"],"a":0,"e":"0xFD = 11111101 → 只有第 1 位为 0。"},
    {"q":"ISR 寄存器第 3 位为 1。IRQ5 和 IRQ1 请求到来（无屏蔽）。谁得到服务？","o":["IRQ1（嵌套，打断 IRQ3）","IRQ5","两者同时","无人提供"],"a":0,"e":"只有编号小于 3 的请求才能打断它。"},
    {"q":"8259 的 EOI 命令是哪个？","o":["OUT 20h, 20h (AL = 20h)","OUT 21h, FFh","CLI","IRET"],"a":0,"e":"向端口 0x20 写 0x20（non-specific EOI）。"},
    {"q":"LatencyMon 中某驱动程序的 DPC max = 2156 µs。这说明什么？","o":["对实时音频有风险：可能出现爆音","一切非常好","驱动程序无法工作","这是磁盘速度"],"a":0,"e":"2.156 ms——接近或超过音频缓冲区周期。"},
@@ -1296,7 +1296,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

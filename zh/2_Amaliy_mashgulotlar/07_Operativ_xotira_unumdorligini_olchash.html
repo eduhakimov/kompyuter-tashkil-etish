@@ -834,7 +834,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-trials" data-title="在仿真界面上试一试：先预测"><script type="application/json">
   [{"t":"单通道","task":"<p>选择“1 × 16 GB（单通道）”，点击 Start Benchmark，并将 Memory Read 与双通道方案比较。</p>","predict":{"q":"Memory Read 会如何变化？","o":["几乎减半","保持不变","下降 10%","反而增加"],"a":0},"result":"47 480 → 24 610 MB/s (−48%)","why":"理论值从 51.2 降到 25.6 GB/s：只有一条 64 位通道在工作。","more":"而 L1/L2/L3 缓存的成绩不变——它们位于处理器内部。"},
    {"t":"XMP 关闭","task":"<p>请选择“XMP 关闭（2133）”方案。</p>","predict":{"q":"哪些指标会变差？","o":["Read/Write/Copy 下降，Latency 升高","只有 Latency 升高","只有 L1 缓存变慢","什么都没有"],"a":0},"result":"Read ≈ 32 500 MB/s（−32%），Latency 72 → 85 ns","why":"MT/s 降低了：理论 B = 2133 × 8 × 2 = 34.1 GB/s。控制器时钟也随之降低，所以延迟增大。","more":"解决办法很简单：在 BIOS/UEFI 中启用 XMP（Intel）或 EXPO（AMD）配置文件。"},
-   {"t":"DDR5 kechikishi","task":"<p>将“DDR5-6000 CL30”的结果与 DDR4-3200 CL16 比较。</p>","predict":{"q":"DDR5 的 Latency 大约如何？","o":["与 DDR4 接近（60–80 ns）","小一半","大一倍","0 ns"],"a":0},"result":"≈ 70 ns——接近 DDR4，而带宽约为其 1.9 倍","why":"CL 30 折合 30 × 2000 / 6000 = 10 ns——与 DDR4-3200 CL16 相同。DDR5 的主要优势在于带宽。","more":"延迟还取决于平台（处理器、控制器）——不同处理器上的结果不同。"}]
+   {"t":"DDR5 延迟","task":"<p>将“DDR5-6000 CL30”的结果与 DDR4-3200 CL16 比较。</p>","predict":{"q":"DDR5 的 Latency 大约如何？","o":["与 DDR4 接近（60–80 ns）","小一半","大一倍","0 ns"],"a":0},"result":"≈ 70 ns——接近 DDR4，而带宽约为其 1.9 倍","why":"CL 30 折合 30 × 2000 / 6000 = 10 ns——与 DDR4-3200 CL16 相同。DDR5 的主要优势在于带宽。","more":"延迟还取决于平台（处理器、控制器）——不同处理器上的结果不同。"}]
   </script></div>
 
   <h3>示例任务：在自己的电脑上</h3>
@@ -843,7 +843,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <li><div class="st-title">CPU-Z：Memory 和 SPD</div><p>CPU-Z（cpuid.com）→ <b>Memory</b> 选项卡：Type、Size、Channel #、DRAM Frequency、CL、tRCD、tRP、tRAS。在 <b>SPD</b> 选项卡中查看每个插槽内的内存条：制造商、容量、最高速度和 XMP/EXPO 配置文件。</p></li>
     <li><div class="st-title">检查 XMP</div><p>将 DRAM Frequency × 2 与 SPD 中的 XMP 速度进行比较。如果不一致，说明配置文件未启用（未经老师允许不要进入 BIOS，只需记录下来）。</p></li>
     <li><div class="st-title">用 AIDA64 测量</div><p>关闭所有程序。AIDA64 → <b>Tools → Cache &amp; Memory Benchmark → Start Benchmark</b>。重复 3 次，每次截图。</p></li>
-    <li><div class="st-title">计算</div><p>计算理论带宽，并与实测 Read/Write/Copy 的平均值比较（效率，%）。可利用下面的 Python 练习。</p></li>
+    <li><div class="st-title">结算</div><p>计算理论带宽，并与实测 Read/Write/Copy 的平均值比较（效率，%）。可利用下面的 Python 练习。</p></li>
     <li><div class="st-title">负载下的观察</div><p>在视频编辑器中打开一个 4K 项目（或在浏览器中打开 30 个标签页），记录 Task Manager 中 In use、Committed 和 Compressed 的变化。</p></li>
   </ol>
   <div class="w-match" data-title="工具与数据"><script type="application/json">
@@ -876,7 +876,7 @@ print(f"Samaradorlik: {read / naz * 100:.1f}%")
 mhz = float(input())
 xmp = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1066.7\n3200","out":"Ishchi tezlik: 2133 MT/s\nXMP yoqilmagan: 33.3% tezlik yo‘qotilmoqda"},{"in":"1600.0\n3200","out":"Ishchi tezlik: 3200 MT/s\nXMP yoqilgan"},{"in":"2992.5\n6000","out":"Ishchi tezlik: 5985 MT/s\nXMP yoqilgan","nom":"o‘lchov xatoligi doirasida"},{"in":"1200\n3600","out":"Ishchi tezlik: 2400 MT/s\nXMP yoqilmagan: 33.3% tezlik yo‘qotilmoqda"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1066.7\n3200","out":"Ishchi tezlik: 2133 MT/s\nXMP yoqilmagan: 33.3% tezlik yo‘qotilmoqda"},{"in":"1600.0\n3200","out":"Ishchi tezlik: 3200 MT/s\nXMP yoqilgan"},{"in":"2992.5\n6000","out":"Ishchi tezlik: 5985 MT/s\nXMP yoqilgan","nom":"在测量误差范围内"},{"in":"1200\n3600","out":"Ishchi tezlik: 2400 MT/s\nXMP yoqilmagan: 33.3% tezlik yo‘qotilmoqda"}]</script>
   <script type="text/plain" class="yechim">
 mhz = float(input())
 xmp = int(input())
@@ -1004,7 +1004,7 @@ byudjet = int(input())
 n = int(input())
 # shu yerdan davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"32\n2200\n4\nDDR4-3200 CL16;32;3200;16;1100\nDDR4-3600 CL18;32;3600;18;1250\nDDR5-6000 CL30;32;6000;30;1650\nDDR5-6400 CL32;32;6400;32;2400","out":"Tanlov: DDR5-6000 CL30\nO‘tkazish: 96.0 GB/s, CAS: 10.00 ns"},{"in":"64\n1500\n2\nA;32;3200;16;900\nB;64;3200;16;1800","out":"Mos to‘plam yo‘q"},{"in":"16\n1000\n3\nX;16;3600;18;700\nY;16;3600;16;800\nZ;32;3600;16;750","out":"Tanlov: Z\nO‘tkazish: 57.6 GB/s, CAS: 8.89 ns","nom":"teng o‘tkazish: CAS, so‘ng narx"}]</script>
+    <script type="application/json" class="testlar">[{"in":"32\n2200\n4\nDDR4-3200 CL16;32;3200;16;1100\nDDR4-3600 CL18;32;3600;18;1250\nDDR5-6000 CL30;32;6000;30;1650\nDDR5-6400 CL32;32;6400;32;2400","out":"Tanlov: DDR5-6000 CL30\nO‘tkazish: 96.0 GB/s, CAS: 10.00 ns"},{"in":"64\n1500\n2\nA;32;3200;16;900\nB;64;3200;16;1800","out":"Mos to‘plam yo‘q"},{"in":"16\n1000\n3\nX;16;3600;18;700\nY;16;3600;16;800\nZ;32;3600;16;750","out":"Tanlov: Z\nO‘tkazish: 57.6 GB/s, CAS: 8.89 ns","nom":"带宽相同：先比 CAS，再比价格"}]</script>
     <script type="text/plain" class="yechim">
 kerak = int(input())
 byudjet = int(input())
@@ -1286,7 +1286,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

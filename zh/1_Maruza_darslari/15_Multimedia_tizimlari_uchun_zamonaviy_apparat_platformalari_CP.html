@@ -682,16 +682,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"SoC (System on Chip)","d":"单芯片上的完整系统：CPU 核心、GPU、NPU、ISP、媒体单元、内存控制器。是智能手机和现代笔记本的基础。"},
-   {"t":"NPU (Neural Processing Unit)","d":"专门用于运行神经网络（推理）的处理器：大量 MAC 单元、低精度运算、低功耗。"},
-   {"t":"AI akselerator","d":"任何加速人工智能计算的专用硬件：NPU、Google TPU、NVIDIA Tensor 核心、Intel XMX、边缘加速器。"},
+   {"t":"片上系统（SoC，System on Chip）","d":"单芯片上的完整系统：CPU 核心、GPU、NPU、ISP、媒体单元、内存控制器。是智能手机和现代笔记本的基础。"},
+   {"t":"神经网络处理器（NPU，Neural Processing Unit）","d":"专门用于运行神经网络（推理）的处理器：大量 MAC 单元、低精度运算、低功耗。"},
+   {"t":"AI 加速器","d":"任何加速人工智能计算的专用硬件：NPU、Google TPU、NVIDIA Tensor 核心、Intel XMX、边缘加速器。"},
    {"t":"MAC（乘积累加，multiply–accumulate）","d":"“乘后累加”运算：<code>acc = acc + a × b</code>。神经网络计算的基本单元；1 MAC = 2 次运算。"},
    {"t":"TOPS","d":"Tera Operations Per Second——每秒一万亿次运算。通常按 INT8 精度给出：TOPS = 2 × MAC 单元数 × 频率。"},
    {"t":"脉动阵列（systolic array）","d":"MAC 单元组成的网格：数据像心跳一样有节奏地流向相邻单元，减少了对内存的反复访问。是 TPU 和许多 NPU 的基础。"},
-   {"t":"Kvantlash (quantization)","d":"把模型权重从 FP32 转为 INT8 或 INT4：体积和能耗降低数倍，精度略有下降。"},
+   {"t":"量化（quantization）","d":"把模型权重从 FP32 转为 INT8 或 INT4：体积和能耗降低数倍，精度略有下降。"},
    {"t":"推理与训练","d":"训练（training）是用数据让模型学习（主要在高性能 GPU 上进行）；推理是用训练好的模型得出结果（NPU 的主要工作）。"},
-   {"t":"ISP (Image Signal Processor)","d":"把相机传感器的原始信号变成图像的专用处理器：降噪、色彩、HDR、自动对焦。"},
-   {"t":"Edge AI (chekka SI)","d":"不在云端而在设备本身运行人工智能：摄像头、手机、汽车。延迟低、隐私性高、无需联网。"}
+   {"t":"图像信号处理器（ISP，Image Signal Processor）","d":"把相机传感器的原始信号变成图像的专用处理器：降噪、色彩、HDR、自动对焦。"},
+   {"t":"边缘 AI（Edge AI）","d":"不在云端而在设备本身运行人工智能：摄像头、手机、汽车。延迟低、隐私性高、无需联网。"}
   ]
   </script></div>
 </section>
@@ -822,7 +822,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <h3>TOPS：计算与正确理解</h3>
-  <p><code>TOPS = 2 × (MAC bloklar soni) × (chastota, GHz) / 1000</code>。例如，一个 1.4 GHz、含 4096 个 INT8 MAC 单元的 NPU：2 × 4096 × 1.4 / 1000 ≈ <b>11.5 TOPS</b>。厂商公布的数字（2024 年的产品代；2025–2026 年的新一代指标更高，请到厂商网站核实当前值）：Snapdragon X Elite NPU——45 TOPS，Intel Core Ultra 200V（Lunar Lake）NPU——48 TOPS，AMD Ryzen AI 300 NPU——50 TOPS，Apple M4 Neural Engine——38 TOPS。</p>
+  <p><code>TOPS = 2 ×（MAC 单元数）×（频率，GHz）/ 1000</code>。例如，一个 1.4 GHz、含 4096 个 INT8 MAC 单元的 NPU：2 × 4096 × 1.4 / 1000 ≈ <b>11.5 TOPS</b>。厂商公布的数字（2024 年的产品代；2025–2026 年的新一代指标更高，请到厂商网站核实当前值）：Snapdragon X Elite NPU——45 TOPS，Intel Core Ultra 200V（Lunar Lake）NPU——48 TOPS，AMD Ryzen AI 300 NPU——50 TOPS，Apple M4 Neural Engine——38 TOPS。</p>
   <div class="callout warn"><span class="ct">不要盲目相信 TOPS</span><p>1）这个数字对应什么精度：INT8 还是 INT4（按 INT4 算，TOPS 看起来“漂亮”一倍）？2）是否按稀疏（sparse）计算？3）模型会不会卡在内存带宽上？在实际模型上，阵列利用率通常只有 30–70%。因此，实际任务中的延迟（ms）和能耗（J）才是最可靠的衡量标准。</p></div>
   <div class="w-py" id="py-1" data-title="NPU 有多少 TOPS？" data-desc="输入 MAC 单元数、频率（GHz）、实际利用率百分比和模型规模（GOPS——每帧运算的十亿次数）。输出：“Nazariy: X TOPS”（1 位小数）、“Real: Y TOPS”（1 位）、“Kadr vaqti: Z ms”（2 位）、“Maksimal: K kadr/s”（向下取整）。" data-stdin="4096\n1.4\n50\n8">
   <script type="text/plain" class="kod">
@@ -920,7 +920,7 @@ print(f"Maksimal: {math.floor(1000 / vaqt_ms)} kadr/s")
       });
       list.innerHTML=h;
     }
-    list.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b||b.disabled) return; pick[+b.dataset.i]=+b.dataset.k; render(false); sum.textContent='Tanlandi: '+pick.filter(function(p){return p>=0;}).length+' / 8'; });
+    list.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b||b.disabled) return; pick[+b.dataset.i]=+b.dataset.k; render(false); sum.textContent='已选择： '+pick.filter(function(p){return p>=0;}).length+' / 8'; });
     w.querySelector('.m15-chk').addEventListener('click',function(){
       if(pick.indexOf(-1)>=0){ sum.innerHTML=':ik-ogoh: 请先为全部 8 项任务选择设备。'; return; }
       var g=0; T.forEach(function(t,i){ if(pick[i]===t.best) g++; });
@@ -934,7 +934,7 @@ print(f"Maksimal: {math.floor(1000 / vaqt_ms)} kadr/s")
   </script>
 
   <div class="w-match" data-title="任务与最合适的设备"><script type="application/json">
-  [["全天运行的摄像头特效","NPU"],["训练大型模型","多块高性能 GPU"],["将视频编码为 H.265","Media blok (NVENC / QSV / VCN)"],["把相机传感器的原始信号变成图像","ISP"],["操作系统与应用程序逻辑","CPU"],["3D 场景光栅化","GPU"]]
+  [["全天运行的摄像头特效","NPU"],["训练大型模型","多块高性能 GPU"],["将视频编码为 H.265","媒体引擎（NVENC / QSV / VCN）"],["把相机传感器的原始信号变成图像","ISP"],["操作系统与应用程序逻辑","CPU"],["3D 场景光栅化","GPU"]]
   </script></div>
 </section>
 
@@ -972,14 +972,14 @@ print(f"Maksimal: {math.floor(1000 / vaqt_ms)} kadr/s")
   <div class="callout tip"><span class="ct">量化的实际应用</span><p>FP32 模型中的每个权重占 4 字节，INT8 中占 1 字节。一个 1 亿参数的模型：FP32 下为 400 MB，INT8 下为 100 MB。需要从内存读取的数据减少到四分之一——这是 NPU 又快又省电的主要原因之一。精度通常下降几个百分点，可以通过专门的校准来减小。</p></div>
 
   <h3>选择平台：加权评分</h3>
-  <p>工程决策不靠“感觉”，而靠标准：给每项标准赋权重（总和为 1），每个平台按 1–10 分打分，然后计算<code>jami = Σ vazn × ball</code>。在第21次实践课上，你将用同样的方法挑选多媒体工作站。</p>
+  <p>工程决策不靠“感觉”，而靠标准：给每项标准赋权重（总和为 1），每个平台按 1–10 分打分，然后计算<code>总分 = Σ 权重 × 得分</code>。在第21次实践课上，你将用同样的方法挑选多媒体工作站。</p>
   <div class="w-py" id="py-2" data-title="最合适的平台" data-desc="第一行是用空格分隔的 4 个权重（性能、能耗、价格、紧凑性）。接着是平台数量 n 和 n 行“nom u e n i”（4 个得分）。输出：每个平台一行“nom: X”（2 位小数），最后输出“Tanlov: nom”。若并列，取最先出现者。" data-stdin="0.4 0.3 0.2 0.1\n3\nStansiya 10 4 5 2\nNoutbukSoC 7 9 7 9\nMiniPC 5 8 9 10">
   <script type="text/plain" class="kod">
 vaznlar = list(map(float, input().split()))
 n = int(input())
 # har qator: nom va 4 ta ball
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.4 0.3 0.2 0.1\n3\nStansiya 10 4 5 2\nNoutbukSoC 7 9 7 9\nMiniPC 5 8 9 10","out":"Stansiya: 6.40\nNoutbukSoC: 7.80\nMiniPC: 7.20\nTanlov: NoutbukSoC"},{"in":"0.7 0.1 0.1 0.1\n2\nStansiya 10 4 5 2\nNoutbukSoC 7 9 7 9","out":"Stansiya: 8.10\nNoutbukSoC: 7.40\nTanlov: Stansiya"},{"in":"0.25 0.25 0.25 0.25\n2\nA 8 6 6 8\nB 6 8 8 6","out":"A: 7.00\nB: 7.00\nTanlov: A","nom":"teng ball"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.4 0.3 0.2 0.1\n3\nStansiya 10 4 5 2\nNoutbukSoC 7 9 7 9\nMiniPC 5 8 9 10","out":"Stansiya: 6.40\nNoutbukSoC: 7.80\nMiniPC: 7.20\nTanlov: NoutbukSoC"},{"in":"0.7 0.1 0.1 0.1\n2\nStansiya 10 4 5 2\nNoutbukSoC 7 9 7 9","out":"Stansiya: 8.10\nNoutbukSoC: 7.40\nTanlov: Stansiya"},{"in":"0.25 0.25 0.25 0.25\n2\nA 8 6 6 8\nB 6 8 8 6","out":"A: 7.00\nB: 7.00\nTanlov: A","nom":"得分相同"}]</script>
   <script type="text/plain" class="yechim">
 vaznlar = list(map(float, input().split()))
 n = int(input())
@@ -1038,14 +1038,14 @@ print("Tanlov:", eng_nom)
   <div class="w-quiz" data-title="讲座 15 结业测试"><script type="application/json">
   [{"q":"NPU 的主要任务是什么？","o":["以低功耗执行神经网络推理","绘制 3D 图形","管理文件系统","将视频编码为 H.264"],"a":0,"e":"NPU 是专用于 AI 推理的加速器。"},
    {"q":"一个拥有 8192 个 MAC 单元的 NPU 在 1.0 GHz 下能达到多少 TOPS？","o":["≈ 16,4 TOPS","≈ 8,2 TOPS","≈ 32,8 TOPS","≈ 1,6 TOPS"],"a":0,"e":"2 × 8192 × 1,0 / 1000 = 16,4."},
-   {"q":"脉动阵列的主要优点是什么？","o":["数据传给相邻单元并重复使用，内存访问减少","每个单元各自执行独立的程序","Yuqori aniqlikdagi FP64 hisob","不再需要高速缓存"],"a":0,"e":"数据复用是节能的关键。"},
+   {"q":"脉动阵列的主要优点是什么？","o":["数据传给相邻单元并重复使用，内存访问减少","每个单元各自执行独立的程序","高精度 FP64 计算","不再需要高速缓存"],"a":0,"e":"数据复用是节能的关键。"},
    {"q":"4×4 脉动阵列上的矩阵乘法需要多少个周期完成？","o":["10","16","4","64"],"a":0,"e":"3n − 2 = 10."},
    {"q":"量化（FP32 → INT8）带来什么好处？","o":["模型体积和内存流量减少到约 1/4","精度总是提高","加快模型训练","不再需要 GPU"],"a":0,"e":"4 字节 → 1 字节。"},
    {"q":"视频通话中要持续运行 3 小时的背景虚化，最适合用哪种设备？","o":["NPU","独立 GPU","CPU 的单个核心","媒体编码单元"],"a":0,"e":"持续运行的低功耗 AI——用 NPU。"},
    {"q":"图像生成（扩散模型）在哪里运行得最快？","o":["在高性能 GPU 上","NPU da","ISP da","在媒体单元中"],"a":0,"e":"繁重的突发任务——用 GPU。"},
-   {"q":"哪个单元把相机传感器的原始信号变成图像？","o":["ISP","NPU","NVENC","PCIe kontroller"],"a":0,"e":"Image Signal Processor."},
+   {"q":"哪个单元把相机传感器的原始信号变成图像？","o":["ISP","NPU","NVENC","PCIe 控制器"],"a":0,"e":"Image Signal Processor."},
    {"q":"微软提供了哪个 AI 接口，让 Windows 应用能够使用 GPU 和 NPU？","o":["DirectML / Windows ML","Core ML","CUDA","VA-API"],"a":0,"e":"Core ML 属于 Apple，CUDA 属于 NVIDIA，VA-API 用于视频加速。"},
-   {"q":"权重 0.5 / 0.5；平台 A 得分为 8 和 6，B 为 6 和 9。应选哪个？","o":["B (7,5)","A (7,0)","Teng","无法确定"],"a":0,"e":"A: 0,5·8 + 0,5·6 = 7,0; B: 0,5·6 + 0,5·9 = 7,5."}]
+   {"q":"权重 0.5 / 0.5；平台 A 得分为 8 和 6，B 为 6 和 9。应选哪个？","o":["B (7,5)","A (7,0)","相等","无法确定"],"a":0,"e":"A: 0,5·8 + 0,5·6 = 7,0; B: 0,5·6 + 0,5·9 = 7,5."}]
   </script></div>
 </section>
 
@@ -1306,7 +1306,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

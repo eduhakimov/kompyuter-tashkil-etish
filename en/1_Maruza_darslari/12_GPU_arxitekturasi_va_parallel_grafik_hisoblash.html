@@ -676,9 +676,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Warp / wavefront","d":"A group of threads that execute the same instruction together: 32 threads in NVIDIA (warp), 32 or 64 in AMD (wavefront)."},
    {"t":"SIMT","d":"Single Instruction, Multiple Threads — one instruction is executed in many threads, each with its own data."},
    {"t":"Kernel (kernel function)","d":"A function launched in parallel on a GPU in thousands of threads. For example, “increase the brightness of every pixel”."},
-   {"t":"Videoxotira (VRAM)","d":"The GPU’s own fast memory: GDDR6/GDDR6X or HBM. Thanks to a wide bus (128–384 bits), it delivers hundreds of GB/s of bandwidth."},
-   {"t":"Tensor yadrolari","d":"Units specialised in matrix multiplication: for neural networks, DLSS and AI filters."},
-   {"t":"RT yadrolari","d":"Hardware units for ray tracing: they quickly compute ray–triangle intersections."},
+   {"t":"Video memory (VRAM)","d":"The GPU’s own fast memory: GDDR6/GDDR6X or HBM. Thanks to a wide bus (128–384 bits), it delivers hundreds of GB/s of bandwidth."},
+   {"t":"Tensor cores","d":"Units specialised in matrix multiplication: for neural networks, DLSS and AI filters."},
+   {"t":"RT cores","d":"Hardware units for ray tracing: they quickly compute ray–triangle intersections."},
    {"t":"TMU and ROP","d":"TMU (Texture Mapping Unit) samples and filters textures; ROP (Render Output Unit) writes the finished pixel to the frame buffer and blends it."}
   ]
   </script></div>
@@ -728,10 +728,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h3>What is inside an SM?</h3>
   <p>In NVIDIA’s Ada Lovelace architecture (the RTX 40 series; a teaching example, since as of 2026 the newer generation is Blackwell, RTX 50), each SM is divided into 4 partitions. Each partition has its own warp scheduler, register file and 32 FP32 cores. In total, one SM contains:</p>
   <div class="table-wrap"><div class="cap">Table 12.1. Composition of one SM (Ada Lovelace, RTX 40)</div>
-  <table><thead><tr><th>PSU</th><th>Count</th><th>Purpose</th></tr></thead><tbody>
+  <table><thead><tr><th>Block</th><th>Count</th><th>Purpose</th></tr></thead><tbody>
     <tr><td>FP32 (CUDA) cores</td><td>128</td><td>floating-point and integer calculations</td></tr>
     <tr><td>Warp schedulers</td><td>4</td><td>on each clock cycle picks a ready warp and issues an instruction</td></tr>
-    <tr><td>Tensor yadrolari</td><td>4</td><td>matrix operations (AI, DLSS)</td></tr>
+    <tr><td>Tensor cores</td><td>4</td><td>matrix operations (AI, DLSS)</td></tr>
     <tr><td>RT core</td><td>1</td><td>ray–triangle intersection (ray tracing)</td></tr>
     <tr><td>TMU</td><td>4</td><td>texture sampling and filtering</td></tr>
     <tr><td>Register file</td><td>256 KB</td><td>registers of thousands of threads are stored at the same time</td></tr>
@@ -772,7 +772,7 @@ for nom, yadro, mhz, bit, gbps in kartalar:
   <div class="callout info"><span class="ct">Did you know?</span><p>The last column is “compute power relative to memory bandwidth”: how many operations per byte the GPU is “capable” of. If a program performs fewer operations per byte than this, it is <b>memory-bound</b> and the full TFLOPS power goes unused. This is the idea behind the Roofline model.</p></div>
 
   <div class="w-match" data-title="Component and its function"><script type="application/json">
-  [["SM / CU","The main block made up of cores, a scheduler and a cache"],["Tensor yadrolari","Matrix operations, AI acceleration"],["RT yadrolari","Ray tracing"],["TMU","Texture sampling and filtering"],["ROP","Writing the finished pixel to the frame buffer"],["NVENC / NVDEC","Hardware video encoding and decoding"]]
+  [["SM / CU","The main block made up of cores, a scheduler and a cache"],["Tensor cores","Matrix operations, AI acceleration"],["RT cores","Ray tracing"],["TMU","Texture sampling and filtering"],["ROP","Writing the finished pixel to the frame buffer"],["NVENC / NVDEC","Hardware video encoding and decoding"]]
   </script></div>
 </section>
 
@@ -823,7 +823,7 @@ b = int(input())
 # Ortiqcha: ...
 # Warp/blok: ...
   </script>
-  <script type="application/json" class="testlar">[{"in":"1000000\n256","out":"Bloklar: 3907\nOqimlar: 1000192\nOrtiqcha: 192\nWarp/blok: 8"},{"in":"8294400\n1024","out":"Bloklar: 8100\nOqimlar: 8294400\nOrtiqcha: 0\nWarp/blok: 32","nom":"4K kadr"},{"in":"100\n96","out":"Bloklar: 2\nOqimlar: 192\nOrtiqcha: 92\nWarp/blok: 3"},{"in":"50\n40","out":"Bloklar: 2\nOqimlar: 80\nOrtiqcha: 30\nWarp/blok: 2","nom":"40 oqim → 2 warp (biri chala)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1000000\n256","out":"Bloklar: 3907\nOqimlar: 1000192\nOrtiqcha: 192\nWarp/blok: 8"},{"in":"8294400\n1024","out":"Bloklar: 8100\nOqimlar: 8294400\nOrtiqcha: 0\nWarp/blok: 32","nom":"4K frame"},{"in":"100\n96","out":"Bloklar: 2\nOqimlar: 192\nOrtiqcha: 92\nWarp/blok: 3"},{"in":"50\n40","out":"Bloklar: 2\nOqimlar: 80\nOrtiqcha: 30\nWarp/blok: 2","nom":"40 threads → 2 warps (one incomplete)"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 b = int(input())
@@ -919,7 +919,7 @@ t_cpu = float(input())
 t_gpu = float(input())
 pcie = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"400\n120\n6\n25","out":"GPU jami: 38.00 ms\nGPU’ga berish foydali","nom":"katta massiv"},{"in":"10\n0.5\n0.05\n25","out":"GPU jami: 0.85 ms\nCPU’da qoldiring","nom":"kichik massiv"},{"in":"100\n9\n1\n25","out":"GPU jami: 9.00 ms\nCPU’da qoldiring","nom":"teng"},{"in":"2000\n900\n30\n12","out":"GPU jami: 363.33 ms\nGPU’ga berish foydali","nom":"PCIe 3.0 x16"}]</script>
+  <script type="application/json" class="testlar">[{"in":"400\n120\n6\n25","out":"GPU jami: 38.00 ms\nGPU’ga berish foydali","nom":"large array"},{"in":"10\n0.5\n0.05\n25","out":"GPU jami: 0.85 ms\nCPU’da qoldiring","nom":"small array"},{"in":"100\n9\n1\n25","out":"GPU jami: 9.00 ms\nCPU’da qoldiring","nom":"teng"},{"in":"2000\n900\n30\n12","out":"GPU jami: 363.33 ms\nGPU’ga berish foydali","nom":"PCIe 3.0 x16"}]</script>
   <script type="text/plain" class="yechim">
 mb = float(input())
 t_cpu = float(input())
@@ -1033,7 +1033,7 @@ print(f"Byudjet: {int(tflops * 1e12 / ps)} FLOP/piksel")
   [{"q":"What is the main compute block of an NVIDIA GPU called?","o":["SM (Streaming Multiprocessor)","ALU","ROP","PCH"],"a":0,"e":"Its AMD counterpart is the CU (Compute Unit)."},
    {"q":"What is the formula for a GPU’s theoretical FP32 performance?","o":["cores × frequency × 2","cores + frequency","bus width × frequency","VRAM × frequency"],"a":0,"e":"× 2 is the FMA (multiply + add) in each cycle."},
    {"q":"What is the theoretical FP32 performance of a GPU with 3072 cores at 2.46 GHz?","o":["≈ 15,1 TFLOPS","≈ 7,6 TFLOPS","≈ 30,2 TFLOPS","≈ 1,5 TFLOPS"],"a":0,"e":"3072 × 2,46 × 2 ≈ 15 114 GFLOPS."},
-   {"q":"What bandwidth do a 192-bit bus and 15 Gbit/s GDDR6 give?","o":["360 GB/s","2880 GB/s","180 GB/s","15 GB/s"],"a":0,"e":"192 / 8 = 24 bayt × 15 = 360 GB/s."},
+   {"q":"What bandwidth do a 192-bit bus and 15 Gbit/s GDDR6 give?","o":["360 GB/s","2880 GB/s","180 GB/s","15 GB/s"],"a":0,"e":"192 / 8 = 24 bytes × 15 = 360 GB/s."},
    {"q":"What happens if an if condition inside a warp is true for half of the threads?","o":["Both branches run one after the other, and performance drops","The warp splits in two and runs in parallel","The GPU raises an error","The condition is ignored"],"a":0,"e":"This is branch divergence."},
    {"q":"How is the global thread index computed?","o":["blockIdx × blockDim + threadIdx","threadIdx × gridDim","blockIdx + threadIdx","blockDim × gridDim"],"a":0,"e":"The threads in preceding blocks + the number within the block."},
    {"q":"How does a GPU mainly hide memory read latency?","o":["By switching quickly among many warps","By branch prediction","By raising the frequency","By writing to disk"],"a":0,"e":"Dozens of warps are kept ready in an SM."},
@@ -1290,7 +1290,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

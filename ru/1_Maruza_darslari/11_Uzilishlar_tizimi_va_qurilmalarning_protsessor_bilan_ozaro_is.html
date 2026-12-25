@@ -671,13 +671,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
    {"t":"Прерывание (interrupt)","d":"Сигнал или событие, временно приостанавливающее текущую программу процессора и переключающее его на обработку особого события."},
-   {"t":"IRQ (Interrupt Request)","d":"Линия запроса прерывания устройства и её номер. В классическом ПК IRQ0 — таймер, IRQ1 — клавиатура."},
-   {"t":"ISR (Interrupt Service Routine)","d":"Короткая программа, обрабатывающая прерывание (обычно внутри драйвера). Называется также обработчиком прерывания."},
+   {"t":"Запрос прерывания (IRQ, Interrupt Request)","d":"Линия запроса прерывания устройства и её номер. В классическом ПК IRQ0 — таймер, IRQ1 — клавиатура."},
+   {"t":"Обработчик прерывания (ISR, Interrupt Service Routine)","d":"Короткая программа, обрабатывающая прерывание (обычно внутри драйвера). Называется также обработчиком прерывания."},
    {"t":"Вектор прерывания","d":"Номер типа прерывания (в x86 — 0–255). По этому номеру в таблице находят адрес ISR."},
    {"t":"IVT / IDT","d":"Таблица векторов прерываний: в реальном режиме IVT (1 КБ с адреса 0), в защищённом — IDT (её адрес в регистре IDTR)."},
-   {"t":"Maskalash (masking)","d":"Временный запрет прерываний: в процессоре — флаг IF (CLI/STI), в контроллере — регистр маски (IMR)."},
+   {"t":"Маскирование (masking)","d":"Временный запрет прерываний: в процессоре — флаг IF (CLI/STI), в контроллере — регистр маски (IMR)."},
    {"t":"NMI (Non-Maskable Interrupt)","d":"Немаскируемое прерывание: для серьёзных аппаратных ошибок (ошибка чётности памяти, watchdog)."},
-   {"t":"Istisno (exception)","d":"Внутреннее прерывание, вызванное командой, которую выполняет сам процессор: деление на ноль, страничная ошибка."},
+   {"t":"Исключение (exception)","d":"Внутреннее прерывание, вызванное командой, которую выполняет сам процессор: деление на ноль, страничная ошибка."},
    {"t":"EOI (End Of Interrupt)","d":"Сообщение «обработка закончена», которое ISR посылает контроллеру прерываний. Без него контроллер не выдаёт следующих прерываний."},
    {"t":"Задержка прерывания (latency)","d":"Время от запроса прерывания до выполнения первой команды ISR. Очень важно в аудиосистемах и системах реального времени."}
   ]
@@ -785,7 +785,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function init(){ S={mode:'main',pc:0,ifl:1,irq:0,stack:[],al:'00',fr:0,buf:[],phase:0,keys:['1E','30','2E']}; logEl.textContent='; jurnal'; render(); }
     function L(s){ logEl.textContent+='\n'+s; logEl.scrollTop=logEl.scrollHeight; }
     function render(){
-      var h='<div class="hd">; asosiy dastur: video pleyer</div>';
+      var h='<div class="hd">; основная программа: видеоплеер</div>';
       MAIN.forEach(function(r,i){ h+='<div class="'+(S.mode==='main'&&S.pc===i?'pc':'')+'">'+r[0]+'  '+r[1]+'</div>'; });
       h+='<div class="hd">; ISR (IVT[09h] → 0000:2000)</div>';
       ISR.forEach(function(r,i){ h+='<div class="isr '+(S.mode==='isr'&&S.pc===i?'pc':'')+'">'+r[0]+'  '+r[1]+'</div>'; });
@@ -826,8 +826,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       render();
     }
     w.querySelector('.m11-step').addEventListener('click',step);
-    w.querySelector('.m11-irq').addEventListener('click',function(){ if(S.irq){ L('! IRQ1 уже ожидает'); return; } S.irq=1; L('** Klaviatura: tugma bosildi → IRQ1 liniyasi = 1'); render(); });
-    w.querySelector('.m11-cli').addEventListener('click',function(){ if(S.mode==='isr'){ L('! Внутри ISR флаг IF уже равен 0'); return; } S.ifl=S.ifl?0:1; L(S.ifl?'STI: uzilishlarga ruxsat (IF=1)':'CLI: прерывания запрещены (IF=0) — критическая секция'); render(); if(S.ifl&&S.irq) L('   ожидающий IRQ1 будет принят после следующей команды'); });
+    w.querySelector('.m11-irq').addEventListener('click',function(){ if(S.irq){ L('! IRQ1 уже ожидает'); return; } S.irq=1; L('** Клавиатура: нажата клавиша → линия IRQ1 = 1'); render(); });
+    w.querySelector('.m11-cli').addEventListener('click',function(){ if(S.mode==='isr'){ L('! Внутри ISR флаг IF уже равен 0'); return; } S.ifl=S.ifl?0:1; L(S.ifl?'STI: прерывания разрешены (IF=1)':'CLI: прерывания запрещены (IF=0) — критическая секция'); render(); if(S.ifl&&S.irq) L('   ожидающий IRQ1 будет принят после следующей команды'); });
     w.querySelector('.m11-auto').addEventListener('click',function(){ if(timer){ clearInterval(timer); timer=null; return; } timer=setInterval(step,650); });
     w.querySelector('.m11-rst').addEventListener('click',function(){ if(timer){clearInterval(timer);timer=null;} init(); });
     init();
@@ -855,7 +855,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 n = int(input())
 # maslahat: f"{son:04X}" — 4 xonali katta harfli hex
   </script>
-  <script type="application/json" class="testlar">[{"in":"9","out":"0x0024","nom":"klaviatura (09h)"},{"in":"8","out":"0x0020","nom":"taymer (08h)"},{"in":"0","out":"0x0000","nom":"nolga bo‘lish"},{"in":"255","out":"0x03FC","nom":"oxirgi vektor"},{"in":"33","out":"0x0084","nom":"INT 21h"}]</script>
+  <script type="application/json" class="testlar">[{"in":"9","out":"0x0024","nom":"klaviatura (09h)"},{"in":"8","out":"0x0020","nom":"taymer (08h)"},{"in":"0","out":"0x0000","nom":"деление на ноль"},{"in":"255","out":"0x03FC","nom":"последний вектор"},{"in":"33","out":"0x0084","nom":"INT 21h"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 print(f"0x{n * 4:04X}")
@@ -887,8 +887,8 @@ print(f"0x{n * 4:04X}")
   </tbody></table></div>
 
   <div class="w-trials" data-title="Сделайте прогноз, затем проверьте"><script type="application/json">
-  [{"t":"Мышь и загрузка процессора","task":"<p>Игровая мышь работает на частоте 1000 Гц (1000 отчётов в секунду), обслуживание одного прерывания — 5 мкс.</p>","predict":{"q":"Сколько процентов процессора уходит на эти прерывания?","o":["0,5 %","5 %","50 %","0,05 %"],"a":0},"result":"1000 × 5 µs = 5 ms sekundiga → 0,5 %","why":"Загрузка = частота × время обработки. Для мыши это очень мало — прерывания подходят.","more":"У киберспортивных мышей на 8000 Гц это уже 4 % — поэтому в некоторых играх это заметно."},
-   {"t":"10 Gbit/s tarmoq","task":"<p>800 000 пакетов в секунду, на каждый отдельное прерывание, время обслуживания 2 мкс.</p>","predict":{"q":"Загрузка одного ядра?","o":["160 % — одно ядро не успевает","16 %","1,6 %","0,16 %"],"a":0},"result":"800 000 × 2 µs = 1,6 s sekundiga → 160 %","why":"Одно ядро физически с этим не справится: пакеты будут теряться. Нужно распределить нагрузку по нескольким ядрам с помощью coalescing и MSI-X.","more":"Поэтому у серверных сетевых карт есть 8–64 очереди и отдельные векторы прерываний."},
+  [{"t":"Мышь и загрузка процессора","task":"<p>Игровая мышь работает на частоте 1000 Гц (1000 отчётов в секунду), обслуживание одного прерывания — 5 мкс.</p>","predict":{"q":"Сколько процентов процессора уходит на эти прерывания?","o":["0,5 %","5 %","50 %","0,05 %"],"a":0},"result":"1000 × 5 мкс = 5 мс в секунду → 0,5 %","why":"Загрузка = частота × время обработки. Для мыши это очень мало — прерывания подходят.","more":"У киберспортивных мышей на 8000 Гц это уже 4 % — поэтому в некоторых играх это заметно."},
+   {"t":"Сеть 10 Gbit/s","task":"<p>800 000 пакетов в секунду, на каждый отдельное прерывание, время обслуживания 2 мкс.</p>","predict":{"q":"Загрузка одного ядра?","o":["160 % — одно ядро не успевает","16 %","1,6 %","0,16 %"],"a":0},"result":"800 000 × 2 мкс = 1,6 с в секунду → 160 %","why":"Одно ядро физически с этим не справится: пакеты будут теряться. Нужно распределить нагрузку по нескольким ядрам с помощью coalescing и MSI-X.","more":"Поэтому у серверных сетевых карт есть 8–64 очереди и отдельные векторы прерываний."},
    {"t":"Нажатие клавиши во время CLI","task":"<p>Драйвер в критической секции выполнил <code>CLI</code> и работал 3 мс. В это время нажали клавишу.</p>","predict":{"q":"Что произойдёт?","o":["Прерывание ждёт и будет принято после STI","Нажатие теряется полностью","Процессор сразу переходит в ISR","Компьютер перезагрузится"],"a":0},"result":"IRQ остаётся в контроллере в состоянии «ожидает»","why":"Маскирование не удаляет запрос, а лишь откладывает его. Но при долгой задержке буфер контроллера может переполниться, и события потеряются.","more":"Поэтому принято отключать прерывания командой CLI на как можно более короткое время."}]
   </script></div>
 
@@ -897,7 +897,7 @@ print(f"0x{n * 4:04X}")
 n = int(input())
 t_us = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1000\n5","out":"Yuklama: 0.5%\nMe’yorda","nom":"sichqoncha"},{"in":"800000\n2","out":"Yuklama: 160.0%\nBirlashtirish (coalescing) kerak","nom":"10G tarmoq"},{"in":"100000\n2","out":"Yuklama: 20.0%\nBirlashtirish (coalescing) kerak","nom":"chegara 20%"},{"in":"48000\n3","out":"Yuklama: 14.4%\nMe’yorda","nom":"har namunada audio uzilish"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1000\n5","out":"Yuklama: 0.5%\nMe’yorda","nom":"мышь"},{"in":"800000\n2","out":"Yuklama: 160.0%\nBirlashtirish (coalescing) kerak","nom":"сеть 10G"},{"in":"100000\n2","out":"Yuklama: 20.0%\nBirlashtirish (coalescing) kerak","nom":"граница 20%"},{"in":"48000\n3","out":"Yuklama: 14.4%\nMe’yorda","nom":"прерывание звука в каждом образце"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 t_us = int(input())
@@ -1275,7 +1275,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

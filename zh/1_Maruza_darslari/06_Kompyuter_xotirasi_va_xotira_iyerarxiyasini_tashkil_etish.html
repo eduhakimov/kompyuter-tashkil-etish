@@ -750,14 +750,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       ['寄存器','#22D3EE',22,'几百字节到几 KB','&lt; 0.3 ns（1 个时钟周期）',0.3,'在处理器核心内部','当前操作的操作数：ADD R1,R2,R3'],
       ['L1 缓存','#5EEAD4',34,'32–64 KB（每个核心，指令 + 数据）','≈ 1 ns（4–5 个时钟周期）',1,'每个核心内部，SRAM','循环内部的变量'],
       ['L2 缓存','#60A5FA',46,'0.5–3 MB（每个核心）','≈ 3–5 ns',4,'每个核心内部，SRAM','当前函数的数据'],
-      ['L3 缓存','#A78BFA',58,'8–100 MB (umumiy)','≈ 10–20 ns',15,'所有核心共享，SRAM','各核心之间交换的数据'],
+      ['L3 缓存','#A78BFA',58,'8–100 MB（共享）','≈ 10–20 ns',15,'所有核心共享，SRAM','各核心之间交换的数据'],
       ['主存储器（DRAM）','#34D399',72,'8–128 GB','≈ 60–100 ns',90,'主板上的 DIMM/SO-DIMM 内存条','已打开的程序、视频帧'],
       ['NVMe SSD','#FBBF24',86,'0,5–4 TB','≈ 20–100 µs',60000,'M.2 插槽，经 PCIe','操作系统、程序、项目'],
       ['HDD','#FB923C',100,'1–20 TB','≈ 5–10 ms',10000000,'SATA，磁性盘片','视频归档、备份']
     ];
     var hs=w.querySelector('.m06p-h'), sel=-1;
     function human(ns){
-      var s=ns; if(s<60) return s.toFixed(s<1?1:0)+' soniya'; var m=s/60; if(m<60) return m.toFixed(1)+' daqiqa'; var h=m/60; if(h<24) return h.toFixed(1)+' soat'; var d=h/24; if(d<60) return d.toFixed(1)+' kun'; return (d/30).toFixed(1)+' oy';
+      var s=ns; if(s<60) return s.toFixed(s<1?1:0)+' 秒'; var m=s/60; if(m<60) return m.toFixed(1)+' 分钟'; var h=m/60; if(h<24) return h.toFixed(1)+' 小时'; var d=h/24; if(d<60) return d.toFixed(1)+' kun'; return (d/30).toFixed(1)+' oy';
     }
     var acts=['一条指令之内的一次眨眼','伸手拿起一支笔','拉开书桌抽屉','走到房间里的书架再走回来','去隔壁房间倒杯茶再回来','一天的行程：从安集延去塔什干再返回','一个四个月的假期'];
     function draw(){
@@ -806,7 +806,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p>内存条标签上的 <code>CL16</code> 是以时钟周期计的 CAS 延迟。要把它换算成纳秒：<code>t(ns) = CL × 2000 / (MT/s)</code>（在 DDR 中，时钟频率是 MT/s 的一半）。DDR4-3200 CL16：16 × 2000 / 3200 = <b>10 ns</b>。DDR5-6000 CL30：30 × 2000 / 6000 = <b>10 ns</b>。可以看到，新标准的 CL 数字虽然更大，实际延迟却几乎没变，带宽则提高了很多。一次完整的 RAM 访问（包括控制器、打开行等）通常需要 60–100 ns。</p>
 
   <h3>3. 平均访存时间（AMAT）</h3>
-  <div class="callout def"><span class="ct">公式</span><p><code>AMAT = t(hit) + m × t(miss jarimasi)</code>，其中<i>m</i>为缺失率。多级缓存时公式层层嵌套：<code>AMAT = t₁ + m₁ × (t₂ + m₂ × (t₃ + m₃ × t(RAM)))</code>。</p></div>
+  <div class="callout def"><span class="ct">公式</span><p><code>AMAT = t(hit) + m × t(缺失惩罚)</code>，其中<i>m</i>为缺失率。多级缓存时公式层层嵌套：<code>AMAT = t₁ + m₁ × (t₂ + m₂ × (t₃ + m₃ × t(RAM)))</code>。</p></div>
 
   <div class="card" id="m06-amat">
     <style>
@@ -856,7 +856,7 @@ mts = int(input())
 cl = int(input())
 kanal = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3200\n16\n2","out":"Bandwidth: 51.2 GB/s\nCAS: 10.00 ns","nom":"DDR4-3200 CL16, 2 kanal"},{"in":"6000\n30\n2","out":"Bandwidth: 96.0 GB/s\nCAS: 10.00 ns","nom":"DDR5-6000 CL30"},{"in":"2666\n19\n1","out":"Bandwidth: 21.3 GB/s\nCAS: 14.25 ns","nom":"DDR4-2666 CL19, 1 kanal"},{"in":"4800\n40\n4","out":"Bandwidth: 153.6 GB/s\nCAS: 16.67 ns","nom":"4 kanal"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3200\n16\n2","out":"Bandwidth: 51.2 GB/s\nCAS: 10.00 ns","nom":"DDR4-3200 CL16，2 通道"},{"in":"6000\n30\n2","out":"Bandwidth: 96.0 GB/s\nCAS: 10.00 ns","nom":"DDR5-6000 CL30"},{"in":"2666\n19\n1","out":"Bandwidth: 21.3 GB/s\nCAS: 14.25 ns","nom":"DDR4-2666 CL19，1 通道"},{"in":"4800\n40\n4","out":"Bandwidth: 153.6 GB/s\nCAS: 16.67 ns","nom":"4 通道"}]</script>
   <script type="text/plain" class="yechim">
 mts = int(input())
 cl = int(input())
@@ -952,7 +952,7 @@ print(f"1 daqiqa: {bps * 60 / 1e9:.1f} GB")
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
   [{"s":"DRAM 需要定期刷新，而 SRAM 不需要。","a":true,"e":"电容上的电荷会泄漏；而触发器只要有电就能保持状态。"},
    {"s":"在层次结构中越往下，每 1 GB 的价格越高。","a":false,"e":"恰恰相反：下层更便宜，所以容量更大。"},
-   {"s":"DDR4-3200 的一个通道在理论上能提供 25.6 GB/s。","a":true,"e":"3200 MT/s × 8 bayt = 25 600 MB/s."},
+   {"s":"DDR4-3200 的一个通道在理论上能提供 25.6 GB/s。","a":true,"e":"3200 MT/s × 8 字节 = 25 600 MB/s。"},
    {"s":"顺序读取数组元素是空间局部性的一个例子。","a":true,"e":"相邻的地址落在同一个缓存行里。"},
    {"s":"剪辑视频时 RAM 不重要，因为视频是以压缩形式放在 SSD 上的。","a":false,"e":"在处理期间，帧在 RAM 中是未压缩的。"}]
   </script></div>
@@ -964,13 +964,13 @@ print(f"1 daqiqa: {bps * 60 / 1e9:.1f} GB")
   [{"q":"缓存采用什么技术构建？","o":["SRAM","DRAM","NAND 闪存","EEPROM"],"a":0,"e":"SRAM：速度快，无需刷新。"},
    {"q":"哪种存储器不是易失性的？","o":["NAND flash（SSD）","DRAM","SRAM","寄存器"],"a":0,"e":"闪存在断电后也能保存数据。"},
    {"q":"存储层次结构中自上而下的正确顺序：","o":["寄存器 → 缓存 → RAM → SSD","缓存 → 寄存器 → RAM → SSD","RAM → 缓存 → 寄存器 → SSD","SSD → RAM → 缓存 → 寄存器"],"a":0,"e":"从最快最小的到最慢最大的。"},
-   {"q":"层次结构之所以有效，依据的原理是：","o":["局部性原理","冯·诺依曼原理","Amdahl qonuni","Mur qonuni"],"a":0,"e":"时间局部性与空间局部性。"},
+   {"q":"层次结构之所以有效，依据的原理是：","o":["局部性原理","冯·诺依曼原理","阿姆达尔定律","摩尔定律"],"a":0,"e":"时间局部性与空间局部性。"},
    {"q":"DDR5-5600，双通道。理论带宽：","o":["89,6 GB/s","44,8 GB/s","5,6 GB/s","179,2 GB/s"],"a":0,"e":"5600 × 8 × 2 = 89 600 MB/s."},
    {"q":"DDR4-3200 CL22 的 CAS 延迟：","o":["13,75 ns","22 ns","7 ns","10 ns"],"a":0,"e":"22 × 2000 / 3200 = 13,75 ns."},
    {"q":"L1：1 ns，命中率 90%；未命中时访问 RAM：100 ns。AMAT = ?","o":["11 ns","10 ns","100 ns","1,9 ns"],"a":0,"e":"1 + 0,1 × 100 = 11 ns."},
    {"q":"1080p、30 fps、4:2:0（1.5 字节/像素）的未压缩数据流大约为：","o":["93 MB/s","9,3 MB/s","930 MB/s","3 MB/s"],"a":0,"e":"1920·1080·1,5·30 ≈ 93,3 MB/s."},
    {"q":"为什么从存储器取来的是整个块（缓存行），而不是单个字节？","o":["由于空间局部性，相邻的字节很快也会被用到","无法只读取单个字节","为了节能","出于安全考虑"],"a":0,"e":"整块取来之后，后续的访问就都变成命中（hit）了。"},
-   {"q":"双通道 RAM 对多媒体工作站有什么好处？","o":["带宽翻倍","RAM 容量翻倍","延迟减半","SSD tezlashadi"],"a":0,"e":"两个 64 位通道并行工作。"}]
+   {"q":"双通道 RAM 对多媒体工作站有什么好处？","o":["带宽翻倍","RAM 容量翻倍","延迟减半","SSD 变快"],"a":0,"e":"两个 64 位通道并行工作。"}]
   </script></div>
 </section>
 
@@ -1220,7 +1220,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

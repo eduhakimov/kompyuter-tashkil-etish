@@ -887,7 +887,7 @@ CU: opcode → boshqaruv signallari to‘plami</pre>
         else if(o===4){S.mar=a;S.mdr=S.acc;S.m[a]=S.acc;S.wr=a;S.ch={mar:1,mdr:1};t='执行：STORE '+a+'\nMAR ← '+a+';  MDR ← ACC = '+S.acc+'\nM['+a+'] ← MDR（已写入存储器）';}
         else if(o===5){S.pc=a;S.ch={pc:1};t='执行：JMP '+a+'\nPC ← '+a+' （无条件跳转）';}
         else if(o===6){if(S.z){S.pc=a;S.ch={pc:1};t='执行：JZ '+a+'\nZ = 1 → PC ← '+a+' （已跳转）';}else t='执行：JZ '+a+'\nZ = 0 → 不跳转，PC 保持不变 ('+S.pc+')';}
-        else if(o===7){S.out.push(S.acc);t='执行：OUT\n输出到输出设备：ACC = '+S.acc+' yuborildi';}
+        else if(o===7){S.out.push(S.acc);t='执行：OUT\n输出到输出设备：ACC = '+S.acc+' 已发送';}
         else {S.halt=true;t='错误：未知的 opcode'+o+' ——处理器进入了异常状态。';}
         S.ph=0;
       }
@@ -936,7 +936,7 @@ a, b = map(int, input().split())
 yig = a + b
 # r — 8 bitga qisqartirilgan natija (maslahat: & 0xFF)
   </script>
-  <script type="application/json" class="testlar">[{"in":"25 17","out":"Natija: 42\nZ=0 C=0 S=0 O=0","nom":"oddiy"},{"in":"200 100","out":"Natija: 44\nZ=0 C=1 S=0 O=0","nom":"ishorasiz to‘lish"},{"in":"100 50","out":"Natija: 150\nZ=0 C=0 S=1 O=1","nom":"ishorali to‘lish"},{"in":"128 128","out":"Natija: 0\nZ=1 C=1 S=0 O=1","nom":"ikkalasi"},{"in":"255 1","out":"Natija: 0\nZ=1 C=1 S=0 O=0","nom":"−1 + 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"25 17","out":"Natija: 42\nZ=0 C=0 S=0 O=0","nom":"普通"},{"in":"200 100","out":"Natija: 44\nZ=0 C=1 S=0 O=0","nom":"无符号溢出"},{"in":"100 50","out":"Natija: 150\nZ=0 C=0 S=1 O=1","nom":"有符号溢出"},{"in":"128 128","out":"Natija: 0\nZ=1 C=1 S=0 O=1","nom":"两者"},{"in":"255 1","out":"Natija: 0\nZ=1 C=1 S=0 O=0","nom":"−1 + 1"}]</script>
   <script type="text/plain" class="yechim">
 a, b = map(int, input().split())
 yig = a + b
@@ -950,9 +950,9 @@ print(f"Z={Z} C={C} S={S} O={O}")
   </script></div>
 
   <div class="w-trials" data-title="预测：模拟器与标志"><script type="application/json">
-  [{"t":"JZ 何时会跳转？","task":"<p>Simulyatorda 2-dastur: ACC = 1, keyin <code>SUB 15</code> (M[15] = 1) bajarildi.</p>","predict":{"q":"接下来的 JZ 5 会怎样？","o":["PC ← 5（跳转）","Sakramaydi","处理器停机","输出 ACC"],"a":0},"result":"PC ← 5","why":"1 − 1 = 0 → Z = 1，因此 JZ 执行跳转。"},
+  [{"t":"JZ 何时会跳转？","task":"<p>模拟器中的程序 2：ACC = 1，随后执行了 <code>SUB 15</code>（M[15] = 1）。</p>","predict":{"q":"接下来的 JZ 5 会怎样？","o":["PC ← 5（跳转）","不跳转","处理器停机","输出 ACC"],"a":0},"result":"PC ← 5","why":"1 − 1 = 0 → Z = 1，因此 JZ 执行跳转。"},
    {"t":"取指阶段中哪个寄存器不变？","task":"<p>在模拟器中按“阶段”按钮，观察取指阶段。</p>","predict":{"q":"哪个寄存器不变？","o":["ACC","PC","IR","MAR"],"a":0},"result":"ACC 保持不变","why":"取指阶段只涉及 MAR、MDR、IR 和 PC。ACC 只在执行阶段变化。"},
-   {"t":"减法中的进位","task":"<p>8 位无符号减法：5 − 7。</p>","predict":{"q":"ACC 和 C 会是多少？","o":["ACC = 254, C = 1","ACC = −2, C = 0","ACC = 2, C = 1","ACC = 0, Z = 1"],"a":0},"result":"ACC = 254, C = 1 (qarz)","why":"−2 + 256 = 254。无符号减法中的“借位”用 C = 1 表示。按有符号数理解，254 = −2（补码）。"}]
+   {"t":"减法中的进位","task":"<p>8 位无符号减法：5 − 7。</p>","predict":{"q":"ACC 和 C 会是多少？","o":["ACC = 254, C = 1","ACC = −2, C = 0","ACC = 2, C = 1","ACC = 0, Z = 1"],"a":0},"result":"ACC = 254，C = 1（借位）","why":"−2 + 256 = 254。无符号减法中的“借位”用 C = 1 表示。按有符号数理解，254 = −2（补码）。"}]
   </script></div>
 </section>
 
@@ -999,7 +999,7 @@ print(f"Z={Z} C={C} S={S} O={O}")
 px = list(map(int, input().split()))
 d = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"120 250 0 37\n40","out":"160 255 40 77","nom":"yorqinlashtirish"},{"in":"120 250 0 37\n-50","out":"70 200 0 0","nom":"qoraytirish"},{"in":"255 255 254\n1","out":"255 255 255"},{"in":"10 20 30\n0","out":"10 20 30","nom":"o‘zgarishsiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"120 250 0 37\n40","out":"160 255 40 77","nom":"yorqinlashtirish"},{"in":"120 250 0 37\n-50","out":"70 200 0 0","nom":"调暗"},{"in":"255 255 254\n1","out":"255 255 255"},{"in":"10 20 30\n0","out":"10 20 30","nom":"无变化"}]</script>
   <script type="text/plain" class="yechim">
 px = list(map(int, input().split()))
 d = int(input())
@@ -1015,7 +1015,7 @@ print(*natija)
 W, H, C, V = map(int, input().split())
 # davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"1920 1080 3 256","out":"Skalyar: 6220800\nVektor: 194400\nFarq: 32.00 marta","nom":"Full HD, AVX2"},{"in":"1280 720 4 128","out":"Skalyar: 3686400\nVektor: 230400\nFarq: 16.00 marta","nom":"HD RGBA, SSE"},{"in":"100 7 3 512","out":"Skalyar: 2100\nVektor: 33\nFarq: 63.64 marta","nom":"to‘liq bo‘lmagan vektor"}]</script>
+    <script type="application/json" class="testlar">[{"in":"1920 1080 3 256","out":"Skalyar: 6220800\nVektor: 194400\nFarq: 32.00 marta","nom":"Full HD, AVX2"},{"in":"1280 720 4 128","out":"Skalyar: 3686400\nVektor: 230400\nFarq: 16.00 marta","nom":"HD RGBA, SSE"},{"in":"100 7 3 512","out":"Skalyar: 2100\nVektor: 33\nFarq: 63.64 marta","nom":"不完整向量"}]</script>
     <script type="text/plain" class="yechim">
 W, H, C, V = map(int, input().split())
 n = W * H * C
@@ -1055,7 +1055,7 @@ print(f"Farq: {n / m:.2f} marta")
     <div><span class="e">:ik-pul:</span><b>银行应用</b>加密 Click 和 Payme 的请求时，AES-NI 之类的专用指令可把加密速度提高数倍。</div>
   </div>
   <div class="w-match" data-title="寄存器及其功能"><script type="application/json">
-  [["PC","下一条指令的地址"],["IR","正在译码的指令"],["MAR","送往存储器的地址"],["MDR","从存储器读出 / 写入存储器的数据"],["ACC","ALU 的结果（累加器）"],["FLAGS","Z, C, S, O holat bitlari"]]
+  [["PC","下一条指令的地址"],["IR","正在译码的指令"],["MAR","送往存储器的地址"],["MDR","从存储器读出 / 写入存储器的数据"],["ACC","ALU 的结果（累加器）"],["FLAGS","Z、C、S、O 状态位"]]
   </script></div>
 </section>
 
@@ -1064,14 +1064,14 @@ print(f"Farq: {n / m:.2f} marta")
   <div class="w-quiz" data-title="讲座 3 结业测试"><script type="application/json">
   [{"q":"取指阶段首先执行哪一个传送？","o":["MAR ← PC","IR ← MDR","PC ← PC + 1","ACC ← MDR"],"a":0,"e":"首先必须把地址送往存储器。"},
    {"q":"指令译码是什么意思？","o":["从 IR 的各位中分离出 opcode 和操作数，并产生控制信号","从存储器读取指令","把结果写入寄存器","清空缓存"],"a":0,"e":"译码在处理器内部进行。"},
-   {"q":"在教学处理器中，指令 0x4F 做什么？","o":["STORE 15: M[15] ← ACC","LOAD 15","JMP 15","ADD 4"],"a":0,"e":"Yuqori 4 bit = 4 (STORE), quyi 4 bit = 15."},
+   {"q":"在教学处理器中，指令 0x4F 做什么？","o":["STORE 15: M[15] ← ACC","LOAD 15","JMP 15","ADD 4"],"a":0,"e":"高 4 位 = 4（STORE），低 4 位 = 15。"},
    {"q":"在 8 位下执行了 200 + 100。哪些标志变为 1？","o":["仅 C","C 和 O","Z 和 C","仅 S"],"a":0,"e":"300 → 44：无符号溢出（C = 1）；按有符号数理解，−56 + 100 = 44 是正确的，O = 0。"},
    {"q":"微程序控制单元的优点是什么？","o":["能灵活实现复杂指令，并且可以更新微码","总是运行得最快","增加寄存器的数量","取代缓存"],"a":0,"e":"硬连线控制更快，微程序控制更灵活。"},
    {"q":"为什么 x86 译码器比 ARM 译码器复杂？","o":["指令长度可变（1–15 字节）","x86 没有寄存器","ARM 指令不需要译码","x86 只有 8 位"],"a":0,"e":"确定指令边界需要额外的工作。"},
    {"q":"<code>cmp eax, ebx</code> 这条指令做什么？","o":["执行减法，只更新标志","把 eax 复制到 ebx","把两者相加并写入 eax","使程序停止"],"a":0,"e":"结果不保存；下一条条件跳转指令会检查标志位。"},
-   {"q":"AVX2 向量寄存器一条指令可以处理多少个 8 位像素？","o":["32","8","16","64"],"a":0,"e":"256 bit / 8 = 32 bayt."},
+   {"q":"AVX2 向量寄存器一条指令可以处理多少个 8 位像素？","o":["32","8","16","64"],"a":0,"e":"256 位 / 8 = 32 字节。"},
    {"q":"8 位饱和加法：250 + 40 = ?","o":["255","290","34","0"],"a":0,"e":"结果不超过 255。"},
-   {"q":"在指令周期结束时，处理器检查什么？","o":["是否有待处理的中断","磁盘的剩余空间","Monitor ulanganini","Internet aloqasini"],"a":0,"e":"如果有中断，就保存状态并转到处理程序。"}]
+   {"q":"在指令周期结束时，处理器检查什么？","o":["是否有待处理的中断","磁盘的剩余空间","显示器是否已连接","互联网连接"],"a":0,"e":"如果有中断，就保存状态并转到处理程序。"}]
   </script></div>
 </section>
 
@@ -1320,7 +1320,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

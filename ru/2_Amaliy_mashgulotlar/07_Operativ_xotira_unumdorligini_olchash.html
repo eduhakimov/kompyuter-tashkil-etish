@@ -834,7 +834,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-trials" data-title="Попробуйте на реплике: сначала предположите"><script type="application/json">
   [{"t":"Один канал","task":"<p>Выберите «1 × 16 ГБ (один канал)», нажмите Start Benchmark и сравните Memory Read с двухканальным вариантом.</p>","predict":{"q":"Как изменится Memory Read?","o":["Уменьшится почти вдвое","Не меняется","Уменьшится на 10%","Увеличится"],"a":0},"result":"47 480 → 24 610 MB/s (−48%)","why":"Теоретическое значение падает с 51,2 до 25,6 ГБ/с: работает только один 64-битный канал.","more":"А результаты кэшей L1/L2/L3 не меняются — они внутри процессора."},
    {"t":"XMP выключен","task":"<p>Выберите вариант «XMP выключен (2133)».</p>","predict":{"q":"Какие показатели ухудшатся?","o":["Read/Write/Copy снизятся, а Latency вырастет","Вырастет только Latency","Замедлится только кэш L1","Ничего"],"a":0},"result":"Read ≈ 32 500 МБ/с (−32%), Latency 72 → 85 нс","why":"MT/s снизились: теоретическая B = 2133 × 8 × 2 = 34,1 ГБ/с. Такт контроллера тоже понижается, поэтому задержка растёт.","more":"Лечится просто: включите в BIOS/UEFI профиль XMP (Intel) или EXPO (AMD)."},
-   {"t":"DDR5 kechikishi","task":"<p>Сравните результаты «DDR5-6000 CL30» с DDR4-3200 CL16.</p>","predict":{"q":"Какова Latency у DDR5?","o":["Близка к DDR4 (60–80 нс)","В 2 раза меньше","В 2 раза больше","0 ns"],"a":0},"result":"≈ 70 нс — близко к DDR4, а пропускная способность примерно в 1,9 раза больше","why":"CL 30 в наносекундах — 30 × 2000 / 6000 = 10 нс: столько же, сколько у DDR4-3200 CL16. Главный выигрыш DDR5 — пропускная способность.","more":"Задержка зависит и от платформы (процессор, контроллер) — на разных процессорах результат разный."}]
+   {"t":"задержка DDR5","task":"<p>Сравните результаты «DDR5-6000 CL30» с DDR4-3200 CL16.</p>","predict":{"q":"Какова Latency у DDR5?","o":["Близка к DDR4 (60–80 нс)","В 2 раза меньше","В 2 раза больше","0 ns"],"a":0},"result":"≈ 70 нс — близко к DDR4, а пропускная способность примерно в 1,9 раза больше","why":"CL 30 в наносекундах — 30 × 2000 / 6000 = 10 нс: столько же, сколько у DDR4-3200 CL16. Главный выигрыш DDR5 — пропускная способность.","more":"Задержка зависит и от платформы (процессор, контроллер) — на разных процессорах результат разный."}]
   </script></div>
 
   <h3>Образец задания: на своём компьютере</h3>
@@ -876,7 +876,7 @@ print(f"Samaradorlik: {read / naz * 100:.1f}%")
 mhz = float(input())
 xmp = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1066.7\n3200","out":"Ishchi tezlik: 2133 MT/s\nXMP yoqilmagan: 33.3% tezlik yo‘qotilmoqda"},{"in":"1600.0\n3200","out":"Ishchi tezlik: 3200 MT/s\nXMP yoqilgan"},{"in":"2992.5\n6000","out":"Ishchi tezlik: 5985 MT/s\nXMP yoqilgan","nom":"o‘lchov xatoligi doirasida"},{"in":"1200\n3600","out":"Ishchi tezlik: 2400 MT/s\nXMP yoqilmagan: 33.3% tezlik yo‘qotilmoqda"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1066.7\n3200","out":"Ishchi tezlik: 2133 MT/s\nXMP yoqilmagan: 33.3% tezlik yo‘qotilmoqda"},{"in":"1600.0\n3200","out":"Ishchi tezlik: 3200 MT/s\nXMP yoqilgan"},{"in":"2992.5\n6000","out":"Ishchi tezlik: 5985 MT/s\nXMP yoqilgan","nom":"в пределах погрешности измерения"},{"in":"1200\n3600","out":"Ishchi tezlik: 2400 MT/s\nXMP yoqilmagan: 33.3% tezlik yo‘qotilmoqda"}]</script>
   <script type="text/plain" class="yechim">
 mhz = float(input())
 xmp = int(input())
@@ -1004,7 +1004,7 @@ byudjet = int(input())
 n = int(input())
 # shu yerdan davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"32\n2200\n4\nDDR4-3200 CL16;32;3200;16;1100\nDDR4-3600 CL18;32;3600;18;1250\nDDR5-6000 CL30;32;6000;30;1650\nDDR5-6400 CL32;32;6400;32;2400","out":"Tanlov: DDR5-6000 CL30\nO‘tkazish: 96.0 GB/s, CAS: 10.00 ns"},{"in":"64\n1500\n2\nA;32;3200;16;900\nB;64;3200;16;1800","out":"Mos to‘plam yo‘q"},{"in":"16\n1000\n3\nX;16;3600;18;700\nY;16;3600;16;800\nZ;32;3600;16;750","out":"Tanlov: Z\nO‘tkazish: 57.6 GB/s, CAS: 8.89 ns","nom":"teng o‘tkazish: CAS, so‘ng narx"}]</script>
+    <script type="application/json" class="testlar">[{"in":"32\n2200\n4\nDDR4-3200 CL16;32;3200;16;1100\nDDR4-3600 CL18;32;3600;18;1250\nDDR5-6000 CL30;32;6000;30;1650\nDDR5-6400 CL32;32;6400;32;2400","out":"Tanlov: DDR5-6000 CL30\nO‘tkazish: 96.0 GB/s, CAS: 10.00 ns"},{"in":"64\n1500\n2\nA;32;3200;16;900\nB;64;3200;16;1800","out":"Mos to‘plam yo‘q"},{"in":"16\n1000\n3\nX;16;3600;18;700\nY;16;3600;16;800\nZ;32;3600;16;750","out":"Tanlov: Z\nO‘tkazish: 57.6 GB/s, CAS: 8.89 ns","nom":"равная пропускная способность: CAS, затем цена"}]</script>
     <script type="text/plain" class="yechim">
 kerak = int(input())
 byudjet = int(input())
@@ -1286,7 +1286,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

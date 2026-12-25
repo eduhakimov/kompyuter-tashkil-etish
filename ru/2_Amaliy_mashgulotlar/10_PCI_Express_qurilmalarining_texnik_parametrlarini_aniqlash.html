@@ -672,7 +672,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Vendor ID (VEN)","d":"16-битный код, выданный производителю организацией PCI-SIG: 10DE — NVIDIA, 8086 — Intel, 1022 — AMD, 10EC — Realtek."},
    {"t":"Device ID (DEV)","d":"16-битный код, который производитель присвоил своему устройству. Пара VEN + DEV используется для выбора драйвера."},
    {"t":"Hardware Ids","d":"Полная строка идентификатора в Windows: PCI\\VEN_xxxx&DEV_xxxx&SUBSYS_xxxxxxxx&REV_xx."},
-   {"t":"Class code","d":"Класс устройства: 03 — контроллер дисплея, 01 — хранение (01 08 — NVMe), 02 — сеть, 06 — мост (root port)."},
+   {"t":"Код класса (Class code)","d":"Класс устройства: 03 — контроллер дисплея, 01 — хранение (01 08 — NVMe), 02 — сеть, 06 — мост (root port)."},
    {"t":"Max / Current link speed","d":"Максимальная скорость линии, поддерживаемая устройством, и согласованная сейчас (2,5 / 5 / 8 / 16 / 32 GT/s)."},
    {"t":"Max / Current link width","d":"Максимальное и текущее число линий: x1, x2, x4, x8, x16."},
    {"t":"LnkCap / LnkSta","d":"Строки вывода Linux lspci -vv: Link Capabilities (возможности) и Link Status (текущее состояние)."},
@@ -883,7 +883,7 @@ dx = int(input())
 sg = int(input())
 sx = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "4\n4\n3\n4", "out": "Ulanish: Gen 3 x4\nTezlik: 3.94 GB/s\nYo‘qotish: 50%"}, {"in": "4\n16\n4\n8", "out": "Ulanish: Gen 4 x8\nTezlik: 15.75 GB/s\nYo‘qotish: 50%", "nom": "x8 slot"}, {"in": "3\n16\n5\n16", "out": "Ulanish: Gen 3 x16\nTezlik: 15.75 GB/s\nYo‘qotish: 0%", "nom": "slot kuchliroq"}, {"in": "4\n4\n3\n2", "out": "Ulanish: Gen 3 x2\nTezlik: 1.97 GB/s\nYo‘qotish: 75%", "nom": "ikkalasi past"}]</script>
+  <script type="application/json" class="testlar">[{"in": "4\n4\n3\n4", "out": "Ulanish: Gen 3 x4\nTezlik: 3.94 GB/s\nYo‘qotish: 50%"}, {"in": "4\n16\n4\n8", "out": "Ulanish: Gen 4 x8\nTezlik: 15.75 GB/s\nYo‘qotish: 50%", "nom": "x8 slot"}, {"in": "3\n16\n5\n16", "out": "Ulanish: Gen 3 x16\nTezlik: 15.75 GB/s\nYo‘qotish: 0%", "nom": "слот мощнее"}, {"in": "4\n4\n3\n2", "out": "Ulanish: Gen 3 x2\nTezlik: 1.97 GB/s\nYo‘qotish: 75%", "nom": "оба низкие"}]</script>
   <script type="text/plain" class="yechim">
 dg = int(input())
 dx = int(input())
@@ -906,7 +906,7 @@ VEN = {"10DE": "NVIDIA", "8086": "Intel", "1022": "AMD", "1002": "AMD (ATI)",
        "10EC": "Realtek", "144D": "Samsung", "15B7": "Western Digital",
        "1987": "Phison", "2646": "Kingston", "1B21": "ASMedia"}
   </script>
-  <script type="application/json" class="testlar">[{"in":"PCI\\VEN_10DE&DEV_2803&SUBSYS_40E81462&REV_A1","out":"Ishlab chiqaruvchi: NVIDIA\nDevice ID: 2803\nRevision: A1"},{"in":"PCI\\VEN_144D&DEV_A80A&SUBSYS_A801144D&REV_00","out":"Ishlab chiqaruvchi: Samsung\nDevice ID: A80A\nRevision: 00"},{"in":"PCI\\VEN_10EC&DEV_8168","out":"Ishlab chiqaruvchi: Realtek\nDevice ID: 8168\nRevision: yo‘q","nom":"REV siz"},{"in":"PCI\\VEN_1AF4&DEV_1041&REV_01","out":"Ishlab chiqaruvchi: Noma’lum (1AF4)\nDevice ID: 1041\nRevision: 01","nom":"noma’lum"}]</script>
+  <script type="application/json" class="testlar">[{"in":"PCI\\VEN_10DE&DEV_2803&SUBSYS_40E81462&REV_A1","out":"Ishlab chiqaruvchi: NVIDIA\nDevice ID: 2803\nRevision: A1"},{"in":"PCI\\VEN_144D&DEV_A80A&SUBSYS_A801144D&REV_00","out":"Ishlab chiqaruvchi: Samsung\nDevice ID: A80A\nRevision: 00"},{"in":"PCI\\VEN_10EC&DEV_8168","out":"Ishlab chiqaruvchi: Realtek\nDevice ID: 8168\nRevision: yo‘q","nom":"без REV"},{"in":"PCI\\VEN_1AF4&DEV_1041&REV_01","out":"Ishlab chiqaruvchi: Noma’lum (1AF4)\nDevice ID: 1041\nRevision: 01","nom":"неизвестно"}]</script>
   <script type="text/plain" class="yechim">
 s = input()
 VEN = {"10DE": "NVIDIA", "8086": "Intel", "1022": "AMD", "1002": "AMD (ATI)",
@@ -956,7 +956,7 @@ cap = input()
 sta = input()
 # maslahat: "Speed " dan keyingi so‘z va "Width x" dan keyingi son
   </script>
-  <script type="application/json" class="testlar">[{"in": "LnkCap: Port #0, Speed 16GT/s, Width x4, ASPM L1\nLnkSta: Speed 8GT/s (downgraded), Width x4", "out": "Cap: 16GT/s x4\nSta: 8GT/s x4\nTezlik pasaygan"}, {"in": "LnkCap: Port #0, Speed 16GT/s, Width x16, ASPM L0s L1\nLnkSta: Speed 16GT/s, Width x16", "out": "Cap: 16GT/s x16\nSta: 16GT/s x16\nMos", "nom": "mos"}, {"in": "LnkCap: Port #0, Speed 8GT/s, Width x16\nLnkSta: Speed 8GT/s, Width x8 (downgraded)", "out": "Cap: 8GT/s x16\nSta: 8GT/s x8\nKenglik pasaygan", "nom": "kenglik"}, {"in": "LnkCap: Port #2, Speed 32GT/s, Width x4, ASPM L1\nLnkSta: Speed 2.5GT/s (downgraded), Width x1 (downgraded)", "out": "Cap: 32GT/s x4\nSta: 2.5GT/s x1\nTezlik va kenglik pasaygan", "nom": "ikkalasi"}]</script>
+  <script type="application/json" class="testlar">[{"in": "LnkCap: Port #0, Speed 16GT/s, Width x4, ASPM L1\nLnkSta: Speed 8GT/s (downgraded), Width x4", "out": "Cap: 16GT/s x4\nSta: 8GT/s x4\nTezlik pasaygan"}, {"in": "LnkCap: Port #0, Speed 16GT/s, Width x16, ASPM L0s L1\nLnkSta: Speed 16GT/s, Width x16", "out": "Cap: 16GT/s x16\nSta: 16GT/s x16\nMos", "nom": "подходит"}, {"in": "LnkCap: Port #0, Speed 8GT/s, Width x16\nLnkSta: Speed 8GT/s, Width x8 (downgraded)", "out": "Cap: 8GT/s x16\nSta: 8GT/s x8\nKenglik pasaygan", "nom": "ширина"}, {"in": "LnkCap: Port #2, Speed 32GT/s, Width x4, ASPM L1\nLnkSta: Speed 2.5GT/s (downgraded), Width x1 (downgraded)", "out": "Cap: 32GT/s x4\nSta: 2.5GT/s x1\nTezlik va kenglik pasaygan", "nom": "оба"}]</script>
   <script type="text/plain" class="yechim">
 cap = input()
 sta = input()
@@ -985,7 +985,7 @@ else:
 jami = int(input())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"20\n3\nGPU 16\nNVMe1 4\nNVMe2 4","out":"GPU: CPU\nNVMe1: CPU\nNVMe2: chipset\nQolgan CPU liniyalari: 0"},{"in":"24\n4\nGPU 16\nNVMe1 4\nNVMe2 4\nLAN10G 4","out":"GPU: CPU\nNVMe1: CPU\nNVMe2: CPU\nLAN10G: chipset\nQolgan CPU liniyalari: 0"},{"in":"16\n2\nNVMe 4\nGPU 16","out":"NVMe: CPU\nGPU: chipset\nQolgan CPU liniyalari: 12","nom":"tartib muhim"},{"in":"28\n2\nGPU 16\nNVMe 4","out":"GPU: CPU\nNVMe: CPU\nQolgan CPU liniyalari: 8"}]</script>
+  <script type="application/json" class="testlar">[{"in":"20\n3\nGPU 16\nNVMe1 4\nNVMe2 4","out":"GPU: CPU\nNVMe1: CPU\nNVMe2: chipset\nQolgan CPU liniyalari: 0"},{"in":"24\n4\nGPU 16\nNVMe1 4\nNVMe2 4\nLAN10G 4","out":"GPU: CPU\nNVMe1: CPU\nNVMe2: CPU\nLAN10G: chipset\nQolgan CPU liniyalari: 0"},{"in":"16\n2\nNVMe 4\nGPU 16","out":"NVMe: CPU\nGPU: chipset\nQolgan CPU liniyalari: 12","nom":"порядок важен"},{"in":"28\n2\nGPU 16\nNVMe 4","out":"GPU: CPU\nNVMe: CPU\nQolgan CPU liniyalari: 8"}]</script>
   <script type="text/plain" class="yechim">
 jami = int(input())
 n = int(input())
@@ -1038,7 +1038,7 @@ print(f"Xarajat: {100 * (1 - s):.1f}%")
 dmi = float(input())
 n = int(input())
     </script>
-    <script type="application/json" class="testlar">[{"in": "7.88\n4\nGPU 4 16 4 16 CPU\nNVMe1 4 4 4 4 CPU\nNVMe2 4 4 3 4 PCH\nLAN 3 4 3 4 PCH", "out": "GPU: Gen 4 x16, 31.51 GB/s\nNVMe1: Gen 4 x4, 7.88 GB/s\nNVMe2: Gen 3 x4, 3.94 GB/s (cheklangan)\nLAN: Gen 3 x4, 3.94 GB/s\nPCH yig‘indisi: 7.88 GB/s\nDMI yetarli"}, {"in": "3.94\n3\nGPU 3 16 3 16 CPU\nNVMe 3 4 3 4 PCH\nWiFi 2 1 3 1 PCH", "out": "GPU: Gen 3 x16, 15.75 GB/s\nNVMe: Gen 3 x4, 3.94 GB/s\nWiFi: Gen 2 x1, 0.50 GB/s\nPCH yig‘indisi: 4.44 GB/s\nDMI tor bo‘g‘iz", "nom": "DMI 3.0"}, {"in": "15.75\n2\nGPU 5 16 4 8 CPU\nNVMe 4 4 4 4 PCH", "out": "GPU: Gen 4 x8, 15.75 GB/s (cheklangan)\nNVMe: Gen 4 x4, 7.88 GB/s\nPCH yig‘indisi: 7.88 GB/s\nDMI yetarli", "nom": "GPU cheklangan"}]</script>
+    <script type="application/json" class="testlar">[{"in": "7.88\n4\nGPU 4 16 4 16 CPU\nNVMe1 4 4 4 4 CPU\nNVMe2 4 4 3 4 PCH\nLAN 3 4 3 4 PCH", "out": "GPU: Gen 4 x16, 31.51 GB/s\nNVMe1: Gen 4 x4, 7.88 GB/s\nNVMe2: Gen 3 x4, 3.94 GB/s (cheklangan)\nLAN: Gen 3 x4, 3.94 GB/s\nPCH yig‘indisi: 7.88 GB/s\nDMI yetarli"}, {"in": "3.94\n3\nGPU 3 16 3 16 CPU\nNVMe 3 4 3 4 PCH\nWiFi 2 1 3 1 PCH", "out": "GPU: Gen 3 x16, 15.75 GB/s\nNVMe: Gen 3 x4, 3.94 GB/s\nWiFi: Gen 2 x1, 0.50 GB/s\nPCH yig‘indisi: 4.44 GB/s\nDMI tor bo‘g‘iz", "nom": "DMI 3.0"}, {"in": "15.75\n2\nGPU 5 16 4 8 CPU\nNVMe 4 4 4 4 PCH", "out": "GPU: Gen 4 x8, 15.75 GB/s (cheklangan)\nNVMe: Gen 4 x4, 7.88 GB/s\nPCH yig‘indisi: 7.88 GB/s\nDMI yetarli", "nom": "ограничено GPU"}]</script>
     <script type="text/plain" class="yechim">
 dmi = float(input())
 n = int(input())
@@ -1066,10 +1066,10 @@ print("DMI tor bo‘g‘iz" if pch > dmi else "DMI yetarli")
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"Какой режим нужен в диспетчере устройств, чтобы увидеть дерево подключения?","o":["View → Devices by connection","View → Devices by type","Action → Scan for hardware changes","View → Show hidden devices"],"a":0,"e":"Тогда будет видна связь Root Port → устройство."},
-   {"q":"GPU-Z: «PCIe x16 3.0 @ x16 3.0». Вывод?","o":["Gen 3 x16, в полную силу","Работает на Gen 1","x8 ga tushgan","Карта не PCIe"],"a":0,"e":"Текущее состояние после «@» совпадает с возможностями."},
-   {"q":"Какое устройство обозначает код класса [0108] в lspci?","o":["NVMe kontroller","Видеокарта","Ethernet","USB kontroller"],"a":0,"e":"01 — mass storage, 08 — Non-Volatile memory (NVMe)."},
+   {"q":"GPU-Z: «PCIe x16 3.0 @ x16 3.0». Вывод?","o":["Gen 3 x16, в полную силу","Работает на Gen 1","Упала до x8","Карта не PCIe"],"a":0,"e":"Текущее состояние после «@» совпадает с возможностями."},
+   {"q":"Какое устройство обозначает код класса [0108] в lspci?","o":["Контроллер NVMe","Видеокарта","Ethernet","Контроллер USB"],"a":0,"e":"01 — mass storage, 08 — Non-Volatile memory (NVMe)."},
    {"q":"NVMe Gen 4 x4, слот Gen 4 x2. Скорость?","o":["≈ 3,94 ГБ/с","≈ 7,88 ГБ/с","≈ 1,97 ГБ/с","≈ 15,75 ГБ/с"],"a":0,"e":"1969 × 2 ≈ 3938 MB/s."},
-   {"q":"CrystalDiskInfo: «PCIe 3.0 x4 | PCIe 4.0 x4». Какая часть — текущее состояние?","o":["Левый (PCIe 3.0 x4)","Та, что справа","Оба одинаковы","Hech biri"],"a":0,"e":"Слева — текущий режим, справа — поддерживаемый максимум."}]
+   {"q":"CrystalDiskInfo: «PCIe 3.0 x4 | PCIe 4.0 x4». Какая часть — текущее состояние?","o":["Левый (PCIe 3.0 x4)","Та, что справа","Оба одинаковы","Ни один из них"],"a":0,"e":"Слева — текущий режим, справа — поддерживаемый максимум."}]
   </script></div>
 </section>
 
@@ -1106,16 +1106,16 @@ print("DMI tor bo‘g‘iz" if pch > dmi else "DMI yetarli")
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["GPU Gen 4 x16 → slot Gen 3 x16; NVMe Gen 4 x4 → Gen 4 x4 (CPU); LAN Gen 1 x1 (PCH)",
    "GPU Gen 4 x8 → slot Gen 3 x16; NVMe Gen 3 x4 → Gen 3 x4 (PCH); Wi-Fi Gen 2 x1",
-   "GPU Gen 5 x16 → slot Gen 5 x8 (M.2_2 band); NVMe Gen 5 x4 → Gen 5 x4 (CPU); NVMe Gen 4 x4 (PCH)",
-   "GPU Gen 3 x16 → slot Gen 4 x4 (pastki slot, PCH); NVMe Gen 3 x4 (CPU); DMI 3.0 x4",
-   "Capture-karta Gen 2 x4 → slot Gen 3 x1; GPU Gen 4 x16 (CPU); NVMe Gen 4 x4 (PCH)",
-   "10 GbE karta Gen 3 x4 → slot Gen 4 x4 (PCH); 2 × NVMe Gen 4 x4 (PCH); DMI 4.0 x8",
-   "Noutbuk: NVMe Gen 4 x4 → Gen 4 x2; dGPU Gen 4 x8 → Gen 4 x8; Wi-Fi 6E Gen 2 x1",
-   "GPU Gen 4 x16 → slot Gen 4 x16; RAID-karta Gen 3 x8 → slot Gen 3 x4 (PCH); DMI 3.0",
-   "Eski PC: GPU Gen 3 x16 → slot Gen 2 x16; SSD SATA III; LAN Gen 1 x1",
+   "GPU Gen 5 x16 → слот Gen 5 x8 (M.2_2 занят); NVMe Gen 5 x4 → Gen 5 x4 (CPU); NVMe Gen 4 x4 (PCH)",
+   "GPU Gen 3 x16 → слот Gen 4 x4 (нижний слот, PCH); NVMe Gen 3 x4 (CPU); DMI 3.0 x4",
+   "Карта захвата Gen 2 x4 → слот Gen 3 x1; GPU Gen 4 x16 (CPU); NVMe Gen 4 x4 (PCH)",
+   "Карта 10 GbE Gen 3 x4 → слот Gen 4 x4 (PCH); 2 × NVMe Gen 4 x4 (PCH); DMI 4.0 x8",
+   "Ноутбук: NVMe Gen 4 x4 → Gen 4 x2; dGPU Gen 4 x8 → Gen 4 x8; Wi-Fi 6E Gen 2 x1",
+   "GPU Gen 4 x16 → слот Gen 4 x16; RAID-карта Gen 3 x8 → слот Gen 3 x4 (PCH); DMI 3.0",
+   "Старый ПК: GPU Gen 3 x16 → слот Gen 2 x16; SSD SATA III; LAN Gen 1 x1",
    "Server: 4 × NVMe Gen 4 x4 → PCIe switch, switch → CPU Gen 4 x8; GPU Gen 4 x16 (CPU)",
-   "GPU Gen 4 x16 → slot Gen 4 x16; NVMe Gen 4 x4 → Gen 3 x4 (PCH); USB4 kontroller Gen 4 x4 (PCH); DMI 4.0 x8",
-   "Mini-PC: NVMe Gen 4 x4 → Gen 3 x2; Wi-Fi Gen 2 x1; Thunderbolt kontroller Gen 3 x4 (CPU)"]
+   "GPU Gen 4 x16 → слот Gen 4 x16; NVMe Gen 4 x4 → Gen 3 x4 (PCH); контроллер USB4 Gen 4 x4 (PCH); DMI 4.0 x8",
+   "Мини-ПК: NVMe Gen 4 x4 → Gen 3 x2; Wi-Fi Gen 2 x1; контроллер Thunderbolt Gen 3 x4 (CPU)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1335,7 +1335,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

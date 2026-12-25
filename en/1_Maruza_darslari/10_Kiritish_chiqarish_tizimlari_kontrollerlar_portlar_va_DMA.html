@@ -848,9 +848,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       <defs><marker id="m10a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FB923C"/></marker></defs>
       <g font-family="Share Tech Mono, monospace" font-size="13">
         <rect x="20" y="70" width="120" height="110" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/>
-        <text x="80" y="120" text-anchor="middle" fill="#22D3EE">SHINA</text><text x="80" y="140" text-anchor="middle" fill="#9FC3D6" font-size="11">(processor</text><text x="80" y="155" text-anchor="middle" fill="#9FC3D6" font-size="11">side)</text>
+        <text x="80" y="120" text-anchor="middle" fill="#22D3EE">BUS</text><text x="80" y="140" text-anchor="middle" fill="#9FC3D6" font-size="11">(processor</text><text x="80" y="155" text-anchor="middle" fill="#9FC3D6" font-size="11">side)</text>
         <rect x="190" y="20" width="380" height="210" rx="12" fill="rgba(255,255,255,.03)" stroke="#FB923C" stroke-width="2"/>
-        <text x="380" y="42" text-anchor="middle" fill="#FB923C" font-size="14">KONTROLLER</text>
+        <text x="380" y="42" text-anchor="middle" fill="#FB923C" font-size="14">CONTROLLER</text>
         <g fill="rgba(251,191,36,.1)" stroke="#FBBF24"><rect x="210" y="60" width="160" height="34" rx="6"/><rect x="210" y="104" width="160" height="34" rx="6"/><rect x="210" y="148" width="160" height="34" rx="6"/></g>
         <g fill="#FBBF24" font-size="12"><text x="290" y="82" text-anchor="middle">Data register</text><text x="290" y="126" text-anchor="middle">Status register</text><text x="290" y="170" text-anchor="middle">Command register</text></g>
         <rect x="400" y="60" width="150" height="56" rx="6" fill="rgba(167,139,250,.12)" stroke="#A78BFA"/><text x="475" y="92" text-anchor="middle" fill="#A78BFA" font-size="12">Buffer (FIFO)</text>
@@ -914,7 +914,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <div class="m10k-g">
       <div>
         <b>1. The device (you):</b> press a key
-        <div class="row m10k-keys" style="margin:6px 0"><button class="btn sm" type="button" data-k="A">The</button><button class="btn sm" type="button" data-k="W">W is</button><button class="btn sm" type="button" data-k="Esc">Esc</button><button class="btn sm" type="button" data-k="Enter">Enter</button><button class="btn sm" type="button" data-k="Space">Space</button></div>
+        <div class="row m10k-keys" style="margin:6px 0"><button class="btn sm" type="button" data-k="A">A</button><button class="btn sm" type="button" data-k="W">W</button><button class="btn sm" type="button" data-k="Esc">Esc</button><button class="btn sm" type="button" data-k="Enter">Enter</button><button class="btn sm" type="button" data-k="Space">Space</button></div>
         <div class="m10k-reg">0x64 status: <span class="m10k-bits"><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span><span class="b0">0</span></span><br><small>bit 0 = OBF</small></div>
         <div class="m10k-reg">0x60 data: <b class="m10k-d">--</b></div>
       </div>
@@ -935,7 +935,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function show(){ w.querySelector('.b0').className=obf?'b0 on':'b0'; w.querySelector('.m10k-d').textContent=obf?('0x'+q[0]):'--'; w.querySelector('.m10k-w').textContent=wasted; }
     w.querySelectorAll('[data-k]').forEach(function(b){ b.addEventListener('click',function(){
       if(q.length>=4){ L('! The controller buffer is full — a new keystroke was lost'); return; }
-      q.push(SC[b.dataset.k]); obf=1; L('device: «'+b.dataset.k+'» bosildi → skan-kod 0x'+SC[b.dataset.k]+' buferga'); show(); }); });
+      q.push(SC[b.dataset.k]); obf=1; L('device: «'+b.dataset.k+'” pressed → scan code 0x'+SC[b.dataset.k]+' into the buffer'); show(); }); });
     w.querySelector('.m10k-st').addEventListener('click',function(){
       L('IN AL,0x64 → AL = '+(obf?'0x01 (OBF=1: data is ready)':'0x00 (OBF=0: nothing yet)'));
       if(!obf){ wasted++; } show(); });
@@ -964,7 +964,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </tbody></table></div>
 
   <div class="w-match" data-title="A register or a port: what does it do?"><script type="application/json">
-  [["Status register","The “ready”, “busy” and “error” bits"],["Command register","Telling the device to “read a sector”"],["Data register","The byte or word being transferred"],["IN / OUT instructions","Port-mapped I/O"],["MOV through a BAR window","Memory-mapped I/O"],["xHCI","USB xost-kontrolleri"]]
+  [["Status register","The “ready”, “busy” and “error” bits"],["Command register","Telling the device to “read a sector”"],["Data register","The byte or word being transferred"],["IN / OUT instructions","Port-mapped I/O"],["MOV through a BAR window","Memory-mapped I/O"],["xHCI","USB host controller"]]
   </script></div>
 </section>
 
@@ -978,7 +978,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <ol class="steps">
     <li><div class="st-title">Setup (processor)</div><p>The driver writes to the DMA controller’s registers: the <b>source address</b>, the <b>destination address</b> (a buffer in RAM), the <b>number of bytes</b> (the counter) and the <b>direction</b> (device → memory or the reverse). Then it issues the “start” command and returns to its own work.</p></li>
     <li><div class="st-title">Requesting the bus</div><p>When the device has data ready, it sends a DMA request (the <code>DREQ</code> → <code>HOLD</code> signals in a classic system). The processor releases the bus and grants permission (<code>HLDA</code> → <code>DACK</code>).</p></li>
-    <li><div class="st-title">Extending</div><p>The DMA controller puts the address on the bus, and data is written from the device straight into RAM. After each word the address is incremented and the counter decremented.</p></li>
+    <li><div class="st-title">Transfer</div><p>The DMA controller puts the address on the bus, and data is written from the device straight into RAM. After each word the address is incremented and the counter decremented.</p></li>
     <li><div class="st-title">Final interrupt</div><p>When the counter reaches zero, the DMA controller sends the processor <b>a single interrupt</b>: “block ready”. The driver checks the result and informs the program.</p></li>
   </ol>
 
@@ -1064,7 +1064,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p>A simple model: <b>N</b> bytes are transferred, the device speed is <b>v</b> bytes/s, the word size <b>w</b> bytes, the cost of servicing one interrupt <b>t<sub>int</sub></b>, the cost of setting up DMA <b>t<sub>set</sub></b>. Then the processor’s busy time is:</p>
   <div class="table-wrap"><table><thead><tr><th>Method</th><th>Processor busy time</th></tr></thead><tbody>
     <tr><td>Polling</td><td>T = N / v (waits for the whole transfer)</td></tr>
-    <tr><td>Interrupt (on every word)</td><td>T = (N / w) × t<sub>and int</sub></td></tr>
+    <tr><td>Interrupt (on every word)</td><td>T = (N / w) × t<sub>int</sub></td></tr>
     <tr><td>DMA</td><td>T = t<sub>set</sub> + t<sub>int</sub></td></tr>
   </tbody></table></div>
   <div class="w-py" id="py-1" data-title="Comparing the three methods" data-desc="We transfer a 1 MB file from a device running at 100 MB/s. Try changing the parameters: if v = 10 bytes/s (a keyboard), which method wins?">
@@ -1155,7 +1155,7 @@ else:
 f = int(input())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"48000\n256","out":"Kechikish: 5.33 ms\nJonli ijro uchun mos"},{"in":"44100\n1024","out":"Kechikish: 23.22 ms\nFaqat yozib olish uchun"},{"in":"48000\n480","out":"Kechikish: 10.00 ms\nFaqat yozib olish uchun","nom":"aynan 10 ms (chegara)"},{"in":"96000\n128","out":"Kechikish: 1.33 ms\nJonli ijro uchun mos"}]</script>
+  <script type="application/json" class="testlar">[{"in":"48000\n256","out":"Kechikish: 5.33 ms\nJonli ijro uchun mos"},{"in":"44100\n1024","out":"Kechikish: 23.22 ms\nFaqat yozib olish uchun"},{"in":"48000\n480","out":"Kechikish: 10.00 ms\nFaqat yozib olish uchun","nom":"exactly 10 ms (limit)"},{"in":"96000\n128","out":"Kechikish: 1.33 ms\nJonli ijro uchun mos"}]</script>
   <script type="text/plain" class="yechim">
 f = int(input())
 n = int(input())
@@ -1214,10 +1214,10 @@ else:
    {"q":"What is the main difference between memory-mapped I/O and port-mapped I/O?","o":["Device registers sit in the common memory address space and are accessed with an ordinary MOV","Only the IN/OUT instructions are used","Devices connect only to the chipset","DMA cannot be used"],"a":0,"e":"MMIO works through memory addresses; port-mapped uses a separate port space and IN/OUT."},
    {"q":"In which method does the processor waste the most time?","o":["Polling","DMA","With interrupts (on a slow device)","Scatter-gather DMA"],"a":0,"e":"With polling the processor is also busy while it waits."},
    {"q":"How does the processor find out that a DMA transfer has finished?","o":["The DMA controller sends an interrupt","The processor checks RAM every nanosecond","The user presses a key","The bus switches off automatically"],"a":0,"e":"The final interrupt is the last stage of the DMA cycle."},
-   {"q":"In which DMA mode does DMA transfer one word at a time and return the bus to the processor?","o":["Cycle stealing","Paketli (burst)","Transparent","PIO"],"a":0,"e":"Cycle stealing “steals” one clock cycle from the processor."},
+   {"q":"In which DMA mode does DMA transfer one word at a time and return the bus to the processor?","o":["Cycle stealing","Burst","Transparent","PIO"],"a":0,"e":"Cycle stealing “steals” one clock cycle from the processor."},
    {"q":"Roughly how large is an uncompressed 1920×1080, 2 bytes/pixel, 30 frames/s video stream?","o":["≈124 MB/s","≈12 MB/s","≈1,2 GB/s","≈480 MB/s"],"a":0,"e":"1920×1080×2×30 = 124 416 000 B/s."},
-   {"q":"Which mode with guaranteed bandwidth is used for audio and video transfer over USB?","o":["Izoxron (isochronous)","Bulk","Control","Polling"],"a":0,"e":"Isochronous transfer guarantees timing but does not retransmit on error."},
-   {"q":"How do modern PCIe devices (NVMe, network card) carry out DMA?","o":["They become bus master themselves and access memory independently","Only through the Intel 8237 chip","Through the processor’s IN/OUT instructions","DMA ishlatmaydi"],"a":0,"e":"Bus mastering is the basis of modern DMA."},
+   {"q":"Which mode with guaranteed bandwidth is used for audio and video transfer over USB?","o":["Isochronous","Bulk","Control","Polling"],"a":0,"e":"Isochronous transfer guarantees timing but does not retransmit on error."},
+   {"q":"How do modern PCIe devices (NVMe, network card) carry out DMA?","o":["They become bus master themselves and access memory independently","Only through the Intel 8237 chip","Through the processor’s IN/OUT instructions","Does not use DMA"],"a":0,"e":"Bus mastering is the basis of modern DMA."},
    {"q":"What latency does a 480-sample audio buffer add at 48 kHz?","o":["10 ms","1 ms","48 ms","4,8 ms"],"a":0,"e":"480 / 48 000 = 0,01 s = 10 ms."}]
   </script></div>
 </section>
@@ -1469,7 +1469,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

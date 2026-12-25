@@ -672,7 +672,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Сокет (socket)","d":"Разъём на плате, куда устанавливают процессор: LGA1700, LGA1851 (Intel), AM4, AM5 (AMD). Сокет процессора и платы должен быть <b>в точности одинаковым</b>."},
    {"t":"Чипсет","d":"Системная логика платы: дополнительные линии PCIe, USB, SATA, возможность разгона. Например, Intel B760/Z790/Z890, AMD A620/B650/X870E."},
    {"t":"Тип RAM","d":"Модули DDR4 и DDR5 несовместимы электрически и механически (вырез-ключ в другом месте). Плата поддерживает только один из типов."},
-   {"t":"Forma-faktor","d":"Стандарт размера платы: ATX (305×244 мм), Micro-ATX (244×244 мм), Mini-ITX (170×170 мм). Корпус указывает, какие форматы он принимает."},
+   {"t":"Форм-фактор","d":"Стандарт размера платы: ATX (305×244 мм), Micro-ATX (244×244 мм), Mini-ITX (170×170 мм). Корпус указывает, какие форматы он принимает."},
    {"t":"M.2 и поколение PCIe","d":"Разъём для NVMe SSD. PCIe 4.0 ×4 — до ~7 ГБ/с, PCIe 5.0 ×4 — до ~14 ГБ/с. Диск Gen5 работает в разъёме Gen4, но на скорости Gen4."},
    {"t":"VRM","d":"Voltage Regulator Module — регулятор питания процессора на плате. Слабый VRM греется с мощным CPU и ограничивает мощность."},
    {"t":"Бюджет мощности","d":"Сумма пикового потребления всех компонентов. Блок выбирают с запасом (×1.3 и больше)."},
@@ -868,7 +868,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
            ["ssd1","Системный диск",SSD.slice(1),function(x){return x.k==='nvme'?'M.2 NVMe Gen'+x.g:'SATA';}],
            ["ssd2","Диск для проектов/архива",SSD,function(x){return x.k?(x.k==='nvme'?'M.2 NVMe Gen'+x.g:'SATA'):'—';}],
            ["psu","Блок питания",PSU,function(x){return x.w+' W'+(x.a3?' · кабель 12V-2x6':'');}],
-           ["case","Korpus",CASE,function(x){return x.f.join('/')+' · GPU ≤ '+x.g+' mm · kuler ≤ '+x.h+' мм · радиатор ≤ '+x.r+' mm';}],
+           ["case","Korpus",CASE,function(x){return x.f.join('/')+' · GPU ≤ '+x.g+' мм · кулер ≤ '+x.h+' мм · радиатор ≤ '+x.r+' mm';}],
            ["cool","CPU kuleri",COOL,function(x){return (x.t==='aio'?'радиатор '+x.r+' mm':'balandlik '+x.h+' mm')+' · ~'+x.cap+' W';}]];
     var sel={}, box=w.querySelector('.a21-sel');
     var ps=w.querySelector('.a21-prof'); PROF.forEach(function(p,i){ var o=document.createElement('option'); o.value=i; o.textContent=p.n; ps.appendChild(o); });
@@ -892,26 +892,26 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       else if(c.m.indexOf(r.t)<0) add('err','Процессор '+r.t+' (память;'+c.m.join('/')+').');
       else add('ok','RAM: '+r.t+' — поддерживается платой и процессором.');
       if(r.k>m.sl) add('err','Число модулей ('+r.k+') и слотов на плате ('+m.sl+') больше.');
-      else add('ok','RAM slotlari: '+r.k+'/'+m.sl+' band'+(r.k<m.sl?' — в будущем можно расширить.':'.'));
+      else add('ok','Слоты RAM: '+r.k+'/'+m.sl+' занято'+(r.k<m.sl?' — в будущем можно расширить.':'.'));
       var nv=(d1.k==='nvme'?1:0)+(d2.k==='nvme'?1:0);
-      if(nv>m.m2) add('err','Дисков NVMe ('+nv+') и разъёмов M.2 ('+m.m2+') больше.'); else if(nv) add('ok','M.2 uyalari: '+nv+'/'+m.m2+'.');
-      [[d1,'Системный диск'],[d2,'Loyiha diski']].forEach(function(x){ if(x[0].g===5&&!m.g5) add('warn',x[1]+': PCIe 5.0 SSD на этой плате работает на скорости Gen4 (~7 000 МБ/с) — переплата.'); });
+      if(nv>m.m2) add('err','Дисков NVMe ('+nv+') и разъёмов M.2 ('+m.m2+') больше.'); else if(nv) add('ok','Слоты M.2: '+nv+'/'+m.m2+'.');
+      [[d1,'Системный диск'],[d2,'Диск для проектов']].forEach(function(x){ if(x[0].g===5&&!m.g5) add('warn',x[1]+': PCIe 5.0 SSD на этой плате работает на скорости Gen4 (~7 000 МБ/с) — переплата.'); });
       if(cs.f.indexOf(m.f)<0) add('err','Формат платы ('+m.f+') не помещается в корпус ('+cs.f.join('/')+').'); else add('ok','Формат платы: '+m.f+' подходит к корпусу.');
-      if(gp.p){ if(gp.len>cs.g) add('err','Длина видеокарты '+gp.len+' мм, в корпусе на '+cs.g+' mm — '+(gp.len-cs.g)+' мм больше допустимого.'); else add('ok','Видеокарта: '+gp.len+' mm ≤ '+cs.g+' mm (zaxira '+(cs.g-gp.len)+' mm).'); }
+      if(gp.p){ if(gp.len>cs.g) add('err','Длина видеокарты '+gp.len+' мм, в корпусе на '+cs.g+' mm — '+(gp.len-cs.g)+' мм больше допустимого.'); else add('ok','Видеокарта: '+gp.len+' mm ≤ '+cs.g+' мм (запас '+(cs.g-gp.len)+' mm).'); }
       else if(!c.ig) add('err','Нет вывода изображения: у процессора нет встроенной графики («F»), а дискретная видеокарта не выбрана.');
       else add('warn','Нет дискретной видеокарты: графики CPU хватит лишь для лёгкого монтажа.');
       if(cl.so.indexOf(c.s)<0) add('err','Kuler '+c.s+' — этот сокет не поддерживается (другие крепёжные отверстия).');
       else if(cl.t==='box'&&!c.box) add('err','Этот процессор продаётся без кулера — комплектного кулера нет.');
       else if(cl.t==='aio'&&cl.r>cs.r) add('err','Радиатор '+cl.r+' мм, корпус '+cs.r+' мм — это максимум, который принимается.');
       else if(cl.t!=='aio'&&cl.h>cs.h) add('err','Высота кулера '+cl.h+' мм, в корпусе на '+cs.h+' мм максимум — крышка не закроется.');
-      else if(cl.cap>=c.p) add('ok','Kuler: ~'+cl.cap+' W ≥ CPU '+c.p+' W.');
+      else if(cl.cap>=c.p) add('ok','Кулер: ~'+cl.cap+' W ≥ CPU '+c.p+' W.');
       else if(cl.cap>=c.p*0.75) add('warn','Кулер на пределе: ~'+cl.cap+' W < CPU '+c.p+' W — throttling при тяжёлой нагрузке.');
       else add('err','Кулера недостаточно: ~'+cl.cap+' W, CPU '+c.p+' Вт — постоянный троттлинг.');
       if(c.p>m.vrm) add('warn','VRM платы ('+m.vrm+' W расчётный максимум) '+c.p+' W у процессора — для него слаб: возможны нагрев и ограничение мощности. Проверьте список CPU производителя.');
       var load=c.p+gp.p+60, rec=Math.ceil(load*1.3);
-      if(p.w<load) add('err','Blok '+p.w+' W < пиковая нагрузка '+load+' W — система отключится при тяжёлой нагрузке.');
-      else if(p.w<rec) add('warn','Малый запас блока: '+p.w+' W, tavsiya ≥ '+rec+' W (×1.3).');
-      else add('ok','Blok: '+p.w+' W ≥ '+rec+' Вт (нагрузка '+Math.round(load*100/p.w)+'%).');
+      if(p.w<load) add('err','БП '+p.w+' W < пиковая нагрузка '+load+' W — система отключится при тяжёлой нагрузке.');
+      else if(p.w<rec) add('warn','Малый запас блока: '+p.w+' Вт, рекомендуется ≥ '+rec+' W (×1.3).');
+      else add('ok','БП: '+p.w+' W ≥ '+rec+' Вт (нагрузка '+Math.round(load*100/p.w)+'%).');
       if(gp.c12&&!p.a3) add('warn','У видеокарты разъём 12V-2x6 — в блоке нет готового кабеля, нужен переходник.');
       if(r.gb<pr.ram[0]) add('warn','Мало RAM для профиля: '+r.gb+' GB < '+pr.ram[0]+' GB.');
       var sum=c.pr+m.pr+r.pr+gp.pr+d1.pr+d2.pr+p.pr+cs.pr+cl.pr;
@@ -919,7 +919,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       var ul=w.querySelector('.a21-ck'); ul.innerHTML=L.map(function(x){ return '<li class="'+x[0]+'">'+(x[0]==='ok'?':ik-ok: ':x[0]==='warn'?':ik-ogoh: ':':ik-xato: ')+x[1]+'</li>'; }).join('');
       var pct=Math.min(100,load/p.w*100), bar=w.querySelector('.a21-pw i'); bar.style.width=pct+'%'; bar.style.background=p.w<load?'#FB7185':p.w<rec?'#FBBF24':'#34D399';
       w.querySelector('.a21-pw b').style.left=Math.min(99,rec/p.w*100)+'%';
-      w.querySelector('.a21-pwt').innerHTML='Пиковая нагрузка: CPU '+c.p+' + GPU '+gp.p+' + boshqa 60 = <b>'+load+' W</b> · tavsiya (×1.3): <b>'+rec+' W</b> · blok: <b>'+p.w+' W</b>. Линия — рекомендуемый предел.';
+      w.querySelector('.a21-pwt').innerHTML='Пиковая нагрузка: CPU '+c.p+' + GPU '+gp.p+' + boshqa 60 = <b>'+load+' W</b> · tavsiya (×1.3): <b>'+rec+' Вт</b> · БП: <b>'+p.w+' W</b>. Линия — рекомендуемый предел.';
       var cpuS=pr.a? c.st*0.6+c.mt*0.4 : c.mt*0.7+c.st*0.3;
       var gpuS=gp.p? gp.sc : (c.ig?10:0);
       var ramS=Math.min(100,r.gb/pr.ram[1]*100);
@@ -929,16 +929,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       w.querySelector('.a21-scs').innerHTML=S.map(function(v,i){ return '<div class="a21-sc"><span>'+nm[i]+' ×'+pr.w[i]+'</span><div class="a21-bar"><i style="width:'+v.toFixed(0)+'%"></i></div><span style="font-family:var(--f-mono)">'+v.toFixed(0)+'</span></div>'; }).join('');
       w.querySelector('.a21-total').textContent=(E?'— ':'')+tot+' / 100';
       w.querySelector('.a21-val').textContent=E? E+' ош.: собрать нельзя' : (tot/(sum/1e6)).toFixed(2)+' балл. / 1 млн сум';
-      var rows=[['CPU',c],['Плата',m],['RAM',r],['GPU',gp],['Системный диск',d1],['Loyiha diski',d2],['Блок',p],['Korpus',cs],['Kuler',cl]];
+      var rows=[['CPU',c],['Плата',m],['RAM',r],['GPU',gp],['Системный диск',d1],['Диск для проектов',d2],['Блок',p],['Korpus',cs],['Kuler',cl]];
       w.querySelector('.a21-pt').innerHTML=rows.map(function(x){ return '<tr><td>'+x[0]+'</td><td>'+fmt(x[1].pr)+'</td></tr>'; }).join('')+'<tr><td><b>Jami</b></td><td><b>'+fmt(sum)+'</b></td></tr>';
       var enc=[c.enc,gp.enc].filter(function(x){return x;}).join(' + ')||'нет';
       w.querySelector('.a21-kv').innerHTML='<div>Бюджет<b>'+fmt(bud)+'</b></div><div>'+(sum<=bud?'Qoldiq':'Oshdi')+'<b>'+fmt(Math.abs(bud-sum))+'</b></div><div>Аппаратное кодирование<b style="font-size:.85rem">'+enc+'</b></div>';
       last={c:c,m:m,r:r,gp:gp,d1:d1,d2:d2,p:p,cs:cs,cl:cl,pr:pr,load:load,rec:rec,sum:sum,bud:bud,tot:tot,E:E,L:L,enc:enc}; }
     w.querySelector('.a21-gen').addEventListener('click',function(){ var x=last, t='ПРЕДЛОЖЕНИЕ (черновик) — '+x.pr.n+'\n';
       t+='Byudjet: '+fmt(x.bud)+' сум (примерные цены)\n\n';
-      [['CPU',x.c],['Материнская плата',x.m],['RAM',x.r],['Видеокарта',x.gp],['Системный диск',x.d1],['Loyiha diski',x.d2],['Блок питания',x.p],['Korpus',x.cs],['Kuler',x.cl]].forEach(function(k){ t+='- '+k[0]+': '+k[1].n+' — '+fmt(k[1].pr)+' сум\n   Обоснование: ...\n'; });
-      t+='\nJami: '+fmt(x.sum)+' сум ('+(x.sum<=x.bud?'qoldiq '+fmt(x.bud-x.sum):'oshdi '+fmt(x.sum-x.bud))+')\n';
-      t+='Мощность: пик '+x.load+' W, tavsiya ≥ '+x.rec+' W, blok '+x.p.w+' W\n';
+      [['CPU',x.c],['Материнская плата',x.m],['RAM',x.r],['Видеокарта',x.gp],['Системный диск',x.d1],['Диск для проектов',x.d2],['Блок питания',x.p],['Korpus',x.cs],['Kuler',x.cl]].forEach(function(k){ t+='- '+k[0]+': '+k[1].n+' — '+fmt(k[1].pr)+' сум\n   Обоснование: ...\n'; });
+      t+='\nJami: '+fmt(x.sum)+' сум ('+(x.sum<=x.bud?'остаток '+fmt(x.bud-x.sum):'превышено на '+fmt(x.sum-x.bud))+')\n';
+      t+='Мощность: пик '+x.load+' Вт, рекомендуется ≥ '+x.rec+' Вт, БП '+x.p.w+' W\n';
       t+='Аппаратное кодирование: '+x.enc+'\nShartli ball: '+x.tot+'/100\n\nMoslik tekshiruvi:\n';
       x.L.forEach(function(l){ t+=(l[0]==='ok'?'[OK] ':l[0]==='warn'?'[!] ':'[XATO] ')+l[1]+'\n'; });
       t+='\nXulosa: ...'; w.querySelector('.a21-ta').value=t; });
@@ -981,8 +981,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
   [{"t":"Сборка с процессором «F» и без видеокарты","task":"<p>Ради экономии собрали Core i5-13400F + плату B760 + 32 ГБ RAM; видеокарту «купят потом». Монитор подключили к HDMI на плате.</p>","predict":{"q":"Что будет при включении?","o":["Нет изображения","Всё работает","Виден только BIOS","Система работает медленно"],"a":0},"result":"<b>Нет изображения</b>","why":"В серии «F» встроенная графика отключена; видеовыходы на плате работают только с iGPU.","more":"Пока нужна дешёвая видеокарта, или следовало брать модель без «F»."},
-   {"t":"Blok yetadimi?","task":"<p>CPU 253 W (PL2), GPU 300 W, остальное ~60 W. В магазине есть блоки 650 W и 850 W.</p>","predict":{"q":"Какой блок рекомендуется (×1.3)?","o":["850 W","650 W","Оба одинаковы","550 W"],"a":0},"result":"<b>850 W</b>","why":"613 W × 1.3 ≈ 797 W. 650 W почти меньше самой нагрузки.","more":"Запас нужен и для кратковременных всплесков мощности GPU, и для КПД блока."},
-   {"t":"На что потратить деньги?","task":"<p>Профиль 3D-рендера (Blender, GPU). К бюджету добавили 4 млн сум (пример). Варианты: увеличить CPU с 8 до 16 ядер или взять GPU на ступень выше.</p>","predict":{"q":"Что сильнее повлияет на время рендера?","o":["GPU","CPU","Ikkalasi teng","RAM"],"a":0},"result":"<b>GPU</b>","why":"Во время GPU-рендера CPU почти простаивает (практическое занятие 19: Cuda 99%, CPU ~7%). Деньги нужно тратить на узкое место.","more":"Веса профилей в конфигураторе такие же: для 3D-рендера GPU ×0.55."},
+   {"t":"Хватает ли БП?","task":"<p>CPU 253 W (PL2), GPU 300 W, остальное ~60 W. В магазине есть блоки 650 W и 850 W.</p>","predict":{"q":"Какой блок рекомендуется (×1.3)?","o":["850 W","650 W","Оба одинаковы","550 W"],"a":0},"result":"<b>850 W</b>","why":"613 W × 1.3 ≈ 797 W. 650 W почти меньше самой нагрузки.","more":"Запас нужен и для кратковременных всплесков мощности GPU, и для КПД блока."},
+   {"t":"На что потратить деньги?","task":"<p>Профиль 3D-рендера (Blender, GPU). К бюджету добавили 4 млн сум (пример). Варианты: увеличить CPU с 8 до 16 ядер или взять GPU на ступень выше.</p>","predict":{"q":"Что сильнее повлияет на время рендера?","o":["GPU","CPU","Оба равны","RAM"],"a":0},"result":"<b>GPU</b>","why":"Во время GPU-рендера CPU почти простаивает (практическое занятие 19: Cuda 99%, CPU ~7%). Деньги нужно тратить на узкое место.","more":"Веса профилей в конфигураторе такие же: для 3D-рендера GPU ×0.55."},
    {"t":"SSD Gen5 — экспорт быстрее?","task":"<p>Мониторинг при экспорте: CPU 97%, GPU 15%, активное время диска 6%. Студент хочет заменить SSD Gen4 на Gen5.</p>","predict":{"q":"Ускорится ли экспорт?","o":["Почти отсутствует","В 2 раза","50% ga","Станет медленнее"],"a":0},"result":"<b>Почти нет</b>","why":"Узкое место — CPU (программное кодирование). Диск занят на 6% — он просто ждёт.","more":"Сначала включите аппаратное кодирование; диск меняют только тогда, когда он узкое место."}]
   </script></div>
 
@@ -1012,7 +1012,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 b = int(input())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"30000000\n7\nCPU 4000000\nPlata 2100000\nRAM 2500000\nGPU 11000000\nSSD 1900000\nPSU 1400000\nKorpus 1300000","out":"Jami: 24200000 so‘m\nQoldiq: 5800000 so‘m\nEng qimmat: GPU (45%)"},{"in":"10000000\n6\nCPU 2300000\nPlata 1500000\nRAM 850000\nGPU 4200000\nPSU 700000\nKorpus 800000","out":"Jami: 10350000 so‘m\nByudjetdan oshdi: 350000 so‘m\nEng qimmat: GPU (40%)","nom":"byudjetdan oshdi"},{"in":"5000000\n2\nA 2500000\nB 2500000","out":"Jami: 5000000 so‘m\nQoldiq: 0 so‘m\nEng qimmat: A (50%)","nom":"aynan byudjet, tenglik"}]</script>
+  <script type="application/json" class="testlar">[{"in":"30000000\n7\nCPU 4000000\nPlata 2100000\nRAM 2500000\nGPU 11000000\nSSD 1900000\nPSU 1400000\nKorpus 1300000","out":"Jami: 24200000 so‘m\nQoldiq: 5800000 so‘m\nEng qimmat: GPU (45%)"},{"in":"10000000\n6\nCPU 2300000\nPlata 1500000\nRAM 850000\nGPU 4200000\nPSU 700000\nKorpus 800000","out":"Jami: 10350000 so‘m\nByudjetdan oshdi: 350000 so‘m\nEng qimmat: GPU (40%)","nom":"бюджет превышен"},{"in":"5000000\n2\nA 2500000\nB 2500000","out":"Jami: 5000000 so‘m\nQoldiq: 0 so‘m\nEng qimmat: A (50%)","nom":"ровно бюджет, равенство"}]</script>
   <script type="text/plain" class="yechim">
 b = int(input())
 n = int(input())
@@ -1040,7 +1040,7 @@ mb_s = input()
 mb_ram = input()
 ram = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"LGA1700\nDDR4,DDR5\nLGA1700\nDDR5\nDDR5","out":"Soket: mos\nRAM: mos\nNatija: mos"},{"in":"AM5\nDDR5\nLGA1700\nDDR4\nDDR4","out":"Soket: mos emas (AM5 va LGA1700)\nRAM: protsessor DDR4 ni qo‘llamaydi\nNatija: 2 ta muammo"},{"in":"AM5\nDDR5\nAM5\nDDR5\nDDR4","out":"Soket: mos\nRAM: mos emas (plata DDR5, modul DDR4)\nNatija: 1 ta muammo"},{"in":"LGA1851\nDDR5\nLGA1700\nDDR5\nDDR5","out":"Soket: mos emas (LGA1851 va LGA1700)\nRAM: mos\nNatija: 1 ta muammo","nom":"Core Ultra + eski plata"}]</script>
+  <script type="application/json" class="testlar">[{"in":"LGA1700\nDDR4,DDR5\nLGA1700\nDDR5\nDDR5","out":"Soket: mos\nRAM: mos\nNatija: mos"},{"in":"AM5\nDDR5\nLGA1700\nDDR4\nDDR4","out":"Soket: mos emas (AM5 va LGA1700)\nRAM: protsessor DDR4 ni qo‘llamaydi\nNatija: 2 ta muammo"},{"in":"AM5\nDDR5\nAM5\nDDR5\nDDR4","out":"Soket: mos\nRAM: mos emas (plata DDR5, modul DDR4)\nNatija: 1 ta muammo"},{"in":"LGA1851\nDDR5\nLGA1700\nDDR5\nDDR5","out":"Soket: mos emas (LGA1851 va LGA1700)\nRAM: mos\nNatija: 1 ta muammo","nom":"Core Ultra + старая плата"}]</script>
   <script type="text/plain" class="yechim">
 cpu_s = input()
 cpu_ram = input().split(",")
@@ -1073,7 +1073,7 @@ g = int(input())
 k = int(input())
 plata = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"400\n170\nATX,mATX,ITX\n305\n165\nATX","out":"Videokarta: mos (zaxira 95 mm)\nKuler: mos (zaxira 5 mm)\nPlata: mos"},{"in":"320\n160\nmATX,ITX\n340\n165\nATX","out":"Videokarta: sig‘maydi (20 mm ortiq)\nKuler: sig‘maydi (5 mm ortiq)\nPlata: sig‘maydi (ATX)","nom":"Jasur holati"},{"in":"300\n70\nITX\n300\n47\nITX","out":"Videokarta: mos (zaxira 0 mm)\nKuler: mos (zaxira 23 mm)\nPlata: mos","nom":"ixcham, aynan sig‘adi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"400\n170\nATX,mATX,ITX\n305\n165\nATX","out":"Videokarta: mos (zaxira 95 mm)\nKuler: mos (zaxira 5 mm)\nPlata: mos"},{"in":"320\n160\nmATX,ITX\n340\n165\nATX","out":"Videokarta: sig‘maydi (20 mm ortiq)\nKuler: sig‘maydi (5 mm ortiq)\nPlata: sig‘maydi (ATX)","nom":"случай Jasur"},{"in":"300\n70\nITX\n300\n47\nITX","out":"Videokarta: mos (zaxira 0 mm)\nKuler: mos (zaxira 23 mm)\nPlata: mos","nom":"компактный, помещается впритык"}]</script>
   <script type="text/plain" class="yechim">
 g_max = int(input())
 k_max = int(input())
@@ -1098,7 +1098,7 @@ mbps = float(input())
 soat = float(input())
 oy = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"100\n10\n12","out":"Hajm: 5400.0 GB\nBo‘sh joy bilan (20%): 6750.0 GB\nTavsiya: 8 TB disk","nom":"4K H.264, bir yil"},{"in":"50\n4\n6","out":"Hajm: 540.0 GB\nBo‘sh joy bilan (20%): 675.0 GB\nTavsiya: 1 TB disk"},{"in":"100\n3\n12","out":"Hajm: 1620.0 GB\nBo‘sh joy bilan (20%): 2025.0 GB\nTavsiya: 4 TB disk","nom":"2 TB ga 25 GB yetmaydi"},{"in":"400\n20\n12","out":"Hajm: 43200.0 GB\nBo‘sh joy bilan (20%): 54000.0 GB\nTavsiya: 20 TB dan ko‘p — bir nechta disk yoki NAS","nom":"ProRes darajasidagi bitreyt"}]</script>
+  <script type="application/json" class="testlar">[{"in":"100\n10\n12","out":"Hajm: 5400.0 GB\nBo‘sh joy bilan (20%): 6750.0 GB\nTavsiya: 8 TB disk","nom":"4K H.264, один год"},{"in":"50\n4\n6","out":"Hajm: 540.0 GB\nBo‘sh joy bilan (20%): 675.0 GB\nTavsiya: 1 TB disk"},{"in":"100\n3\n12","out":"Hajm: 1620.0 GB\nBo‘sh joy bilan (20%): 2025.0 GB\nTavsiya: 4 TB disk","nom":"не хватает 25 GB до 2 TB"},{"in":"400\n20\n12","out":"Hajm: 43200.0 GB\nBo‘sh joy bilan (20%): 54000.0 GB\nTavsiya: 20 TB dan ko‘p — bir nechta disk yoki NAS","nom":"битрейт уровня ProRes"}]</script>
   <script type="text/plain" class="yechim">
 mbps = float(input())
 soat = float(input())
@@ -1119,7 +1119,7 @@ else:
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nRTX5060 4200000 45\nRTX5070 7000000 62\nRX9070XT 9500000 75\nRTX5090 32000000 100","out":"RTX5060: 10.71 ball/mln so‘m\nRTX5070: 8.86 ball/mln so‘m\nRX9070XT: 7.89 ball/mln so‘m\nRTX5090: 3.12 ball/mln so‘m\nEng foydali: RTX5060"},{"in":"2\nA 2000000 40\nB 4000000 80","out":"A: 20.00 ball/mln so‘m\nB: 20.00 ball/mln so‘m\nEng foydali: A","nom":"tenglik"},{"in":"3\nR5-7600 2600000 40\nR7-9700X 4000000 56\nR9-9950X 7900000 100","out":"R5-7600: 15.38 ball/mln so‘m\nR7-9700X: 14.00 ball/mln so‘m\nR9-9950X: 12.66 ball/mln so‘m\nEng foydali: R5-7600","nom":"protsessorlar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nRTX5060 4200000 45\nRTX5070 7000000 62\nRX9070XT 9500000 75\nRTX5090 32000000 100","out":"RTX5060: 10.71 ball/mln so‘m\nRTX5070: 8.86 ball/mln so‘m\nRX9070XT: 7.89 ball/mln so‘m\nRTX5090: 3.12 ball/mln so‘m\nEng foydali: RTX5060"},{"in":"2\nA 2000000 40\nB 4000000 80","out":"A: 20.00 ball/mln so‘m\nB: 20.00 ball/mln so‘m\nEng foydali: A","nom":"равенство"},{"in":"3\nR5-7600 2600000 40\nR7-9700X 4000000 56\nR9-9950X 7900000 100","out":"R5-7600: 15.38 ball/mln so‘m\nR7-9700X: 14.00 ball/mln so‘m\nR9-9950X: 12.66 ball/mln so‘m\nEng foydali: R5-7600","nom":"процессоры"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 eng = None
@@ -1141,7 +1141,7 @@ m = int(input())
 gpu = [input().split() for _ in range(m)]
 wc, wg = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"16000000\n3\ni5-13400F 2300000 46\nR7-9700X 4000000 56\nR9-9950X 7900000 100\n4\nRTX5060 4200000 45\nRTX5070 7000000 62\nRTX5070Ti 11000000 78\nRTX5080 15500000 90\n2 8","out":"Eng yaxshi: R7-9700X + RTX5070Ti\nBall: 736\nNarx: 15000000 so‘m\nQoldiq: 1000000 so‘m","nom":"3D render: GPU vazni katta"},{"in":"16000000\n3\ni5-13400F 2300000 46\nR7-9700X 4000000 56\nR9-9950X 7900000 100\n4\nRTX5060 4200000 45\nRTX5070 7000000 62\nRTX5070Ti 11000000 78\nRTX5080 15500000 90\n8 2","out":"Eng yaxshi: R9-9950X + RTX5070\nBall: 924\nNarx: 14900000 so‘m\nQoldiq: 1100000 so‘m","nom":"CPU kodlash: CPU vazni katta"},{"in":"10000000\n2\nA 5000000 50\nB 6000000 60\n2\nX 6000000 40\nY 5500000 30\n5 5","out":"Byudjetga mos juftlik yo‘q","nom":"byudjet yetmaydi"},{"in":"12000000\n2\nA 4000000 50\nB 5000000 50\n2\nX 6000000 60\nY 7000000 60\n5 5","out":"Eng yaxshi: A + X\nBall: 550\nNarx: 10000000 so‘m\nQoldiq: 2000000 so‘m","nom":"teng ball — arzonrog‘i"}]</script>
+  <script type="application/json" class="testlar">[{"in":"16000000\n3\ni5-13400F 2300000 46\nR7-9700X 4000000 56\nR9-9950X 7900000 100\n4\nRTX5060 4200000 45\nRTX5070 7000000 62\nRTX5070Ti 11000000 78\nRTX5080 15500000 90\n2 8","out":"Eng yaxshi: R7-9700X + RTX5070Ti\nBall: 736\nNarx: 15000000 so‘m\nQoldiq: 1000000 so‘m","nom":"3D-рендер: вес GPU большой"},{"in":"16000000\n3\ni5-13400F 2300000 46\nR7-9700X 4000000 56\nR9-9950X 7900000 100\n4\nRTX5060 4200000 45\nRTX5070 7000000 62\nRTX5070Ti 11000000 78\nRTX5080 15500000 90\n8 2","out":"Eng yaxshi: R9-9950X + RTX5070\nBall: 924\nNarx: 14900000 so‘m\nQoldiq: 1100000 so‘m","nom":"кодирование на CPU: вес CPU большой"},{"in":"10000000\n2\nA 5000000 50\nB 6000000 60\n2\nX 6000000 40\nY 5500000 30\n5 5","out":"Byudjetga mos juftlik yo‘q","nom":"бюджета не хватает"},{"in":"12000000\n2\nA 4000000 50\nB 5000000 50\n2\nX 6000000 60\nY 7000000 60\n5 5","out":"Eng yaxshi: A + X\nBall: 550\nNarx: 10000000 so‘m\nQoldiq: 2000000 so‘m","nom":"равные баллы — тот, что дешевле"}]</script>
   <script type="text/plain" class="yechim">
 b = int(input())
 n = int(input())
@@ -1175,7 +1175,7 @@ soat = float(input())
 tarif = int(input())
 yil = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"Stansiya_A 25000000 450\nStansiya_B 28000000 300\n8\n1000\n3","out":"Stansiya_A: narx 25000000, elektr 3942000, jami 28942000 so‘m\nStansiya_B: narx 28000000, elektr 2628000, jami 30628000 so‘m\n3 yilda arzonroq: Stansiya_A"},{"in":"Eski 8000000 380\nYangi 14000000 180\n10\n1000\n5","out":"Eski: narx 8000000, elektr 6935000, jami 14935000 so‘m\nYangi: narx 14000000, elektr 3285000, jami 17285000 so‘m\n5 yilda arzonroq: Eski","nom":"5 yil"},{"in":"A 1000000 100\nB 1219000 50\n6\n1000\n2","out":"A: narx 1000000, elektr 438000, jami 1438000 so‘m\nB: narx 1219000, elektr 219000, jami 1438000 so‘m\n2 yilda: teng","nom":"teng"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Stansiya_A 25000000 450\nStansiya_B 28000000 300\n8\n1000\n3","out":"Stansiya_A: narx 25000000, elektr 3942000, jami 28942000 so‘m\nStansiya_B: narx 28000000, elektr 2628000, jami 30628000 so‘m\n3 yilda arzonroq: Stansiya_A"},{"in":"Eski 8000000 380\nYangi 14000000 180\n10\n1000\n5","out":"Eski: narx 8000000, elektr 6935000, jami 14935000 so‘m\nYangi: narx 14000000, elektr 3285000, jami 17285000 so‘m\n5 yilda arzonroq: Eski","nom":"5 лет"},{"in":"A 1000000 100\nB 1219000 50\n6\n1000\n2","out":"A: narx 1000000, elektr 438000, jami 1438000 so‘m\nB: narx 1219000, elektr 219000, jami 1438000 so‘m\n2 yilda: teng","nom":"teng"}]</script>
   <script type="text/plain" class="yechim">
 a = input().split()
 b = input().split()
@@ -1219,7 +1219,7 @@ if kuler <= kmax:
     print("Kuler: mos")
 print("Kuler: sig‘maydi")
   </script>
-  <script type="application/json" class="testlar">[{"in":"300\n300\n150\n160","out":"GPU: mos\nKuler: mos","nom":"teng uzunlik — sig‘adi"},{"in":"340\n320\n170\n160","out":"GPU: sig‘maydi\nKuler: sig‘maydi"},{"in":"250\n400\n165\n160","out":"GPU: mos\nKuler: sig‘maydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"300\n300\n150\n160","out":"GPU: mos\nKuler: mos","nom":"равная длина — помещается"},{"in":"340\n320\n170\n160","out":"GPU: sig‘maydi\nKuler: sig‘maydi"},{"in":"250\n400\n165\n160","out":"GPU: mos\nKuler: sig‘maydi"}]</script>
   <script type="text/plain" class="yechim">
 gpu = int(input())
 gmax = int(input())
@@ -1275,7 +1275,7 @@ c, p, r, g, s, k = [input() for _ in range(6)]
 byudjet = int(input())
 # tekshiruvlarni yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"i5-13400F\nB760M-D4\n32-D4\nRTX5060\n550B\nmATX\n12000000","out":"Quvvat: 353 W (tavsiya: 459 W)\nNarx: 10350000 so‘m\nByudjet: qoldiq 1650000 so‘m\nNatija: mos","nom":"tejamkor yig‘ma"},{"in":"i7-14700K\nB650-D5\n32-D4\nRTX5090\n750G\nmATX\n30000000","out":"Xato: soket mos emas\nXato: RAM turi plataga mos emas\nXato: plata korpusga sig‘maydi\nXato: videokarta korpusga sig‘maydi\nXato: quvvat bloki yetarli emas\nQuvvat: 888 W (tavsiya: 1155 W)\nNarx: 42350000 so‘m\nByudjet: 12350000 so‘m oshdi\nNatija: 5 ta xato","nom":"Jasurning yig‘masi"},{"in":"R9-9950X\nB650-D5\n64-D5\nRTX5070Ti\n750G\nATX-mid\n30000000","out":"Ogohlantirish: quvvat zaxirasi kam\nQuvvat: 590 W (tavsiya: 767 W)\nNarx: 26200000 so‘m\nByudjet: qoldiq 3800000 so‘m\nNatija: mos","nom":"faqat ogohlantirish"},{"in":"R5-7600\nZ790-D5\n64-D5\nRTX5060\n550B\nATX-mid\n15000000","out":"Xato: soket mos emas\nQuvvat: 293 W (tavsiya: 381 W)\nNarx: 14600000 so‘m\nByudjet: qoldiq 400000 so‘m\nNatija: 1 ta xato","nom":"bitta xato"}]</script>
+    <script type="application/json" class="testlar">[{"in":"i5-13400F\nB760M-D4\n32-D4\nRTX5060\n550B\nmATX\n12000000","out":"Quvvat: 353 W (tavsiya: 459 W)\nNarx: 10350000 so‘m\nByudjet: qoldiq 1650000 so‘m\nNatija: mos","nom":"экономичная сборка"},{"in":"i7-14700K\nB650-D5\n32-D4\nRTX5090\n750G\nmATX\n30000000","out":"Xato: soket mos emas\nXato: RAM turi plataga mos emas\nXato: plata korpusga sig‘maydi\nXato: videokarta korpusga sig‘maydi\nXato: quvvat bloki yetarli emas\nQuvvat: 888 W (tavsiya: 1155 W)\nNarx: 42350000 so‘m\nByudjet: 12350000 so‘m oshdi\nNatija: 5 ta xato","nom":"сборка Jasur"},{"in":"R9-9950X\nB650-D5\n64-D5\nRTX5070Ti\n750G\nATX-mid\n30000000","out":"Ogohlantirish: quvvat zaxirasi kam\nQuvvat: 590 W (tavsiya: 767 W)\nNarx: 26200000 so‘m\nByudjet: qoldiq 3800000 so‘m\nNatija: mos","nom":"только предупреждение"},{"in":"R5-7600\nZ790-D5\n64-D5\nRTX5060\n550B\nATX-mid\n15000000","out":"Xato: soket mos emas\nQuvvat: 293 W (tavsiya: 381 W)\nNarx: 14600000 so‘m\nByudjet: qoldiq 400000 so‘m\nNatija: 1 ta xato","nom":"одна ошибка"}]</script>
     <script type="text/plain" class="yechim">
 CPU = {"i5-13400F": ("LGA1700", "DDR4,DDR5", 148, 2300000),
        "i7-14700K": ("LGA1700", "DDR4,DDR5", 253, 5200000),
@@ -1382,7 +1382,7 @@ print("Natija: mos" if xato == 0 else f"Natija: {xato} ta xato")
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"Какая плата подходит процессору Core Ultra 7 265K?","o":["Intel Z890 (LGA1851, DDR5)","Intel Z790 (LGA1700)","AMD B650 (AM5)","Intel B760 DDR4"],"a":0,"e":"Core Ultra 200S — сокет LGA1851 и только DDR5."},
    {"q":"CPU 230 W, GPU 360 W, прочее 60 W. Наименьший подходящий стандартный блок с запасом ×1.3?","o":["850 W","750 W","650 W","1200 W"],"a":0,"e":"650 × 1.3 = 845 W → 850 W."},
-   {"q":"На что в первую очередь направить дополнительные деньги для профиля 3D-рендера (GPU)?","o":["Videokartaga","В корпус","Protsessorga","RGB yoritishga"],"a":0,"e":"Во время GPU-рендера узкое место — GPU."},
+   {"q":"На что в первую очередь направить дополнительные деньги для профиля 3D-рендера (GPU)?","o":["Видеокарте","В корпус","Процессору","RGB-подсветке"],"a":0,"e":"Во время GPU-рендера узкое место — GPU."},
    {"q":"Корпус Mini-ITX (GPU ≤ 300 мм) и видеокарта 330 мм. Результат?","o":["Видеокарта не помещается — на 30 мм длиннее","Помещается, но перегревается","Помещается","Устанавливается только вертикально"],"a":0,"e":"Длина на 30 мм больше предела — физически не помещается."},
    {"q":"Две станции: A дешевле, но потребляет на 150 W больше. Что нужно для решения по TCO?","o":["Расчёт расходов на электричество по часам работы, тарифу и сроку службы","Сравнение только цены покупки","Сравнение только мощности","Выбор его цвета"],"a":0,"e":"TCO = цена + электричество за весь срок; в долго используемой системе разница может быть большой."}]
   </script></div>
@@ -1639,7 +1639,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

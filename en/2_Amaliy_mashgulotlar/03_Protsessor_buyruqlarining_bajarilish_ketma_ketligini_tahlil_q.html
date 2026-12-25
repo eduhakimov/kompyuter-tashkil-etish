@@ -771,7 +771,7 @@ Vaqt    = Taktlar / f</pre>
     var w=document.getElementById('a03-rv'); if(!w) return;
     var PR=[
       {n:"1. Array sum",c:".data 5 12 7 3 9\n      li   r1, 0        ; i = 0 (indeks)\n      li   r2, 5        ; n = 5\n      li   r3, 0        ; s = 0\nloop: lw   r4, 0(r1)    ; r4 = a[i]\n      add  r3, r3, r4   ; s = s + a[i]\n      addi r1, r1, 1    ; i = i + 1\n      bne  r1, r2, loop ; i != n bo‘lsa — takror\n      out  r3\n      halt"},
-      {n:"2. Massiv maksimumi",c:".data 5 12 7 3 9\n      li   r1, 0\n      li   r2, 5\n      lw   r3, 0(r1)    ; max = a[0]\nloop: addi r1, r1, 1\n      beq  r1, r2, done\n      lw   r4, 0(r1)\n      blt  r4, r3, loop ; a[i] < max — o‘tkazib yuborish\n      mov  r3, r4       ; yangi maksimum\n      j    loop\ndone: out  r3\n      halt"},
+      {n:"2. Array maximum",c:".data 5 12 7 3 9\n      li   r1, 0\n      li   r2, 5\n      lw   r3, 0(r1)    ; max = a[0]\nloop: addi r1, r1, 1\n      beq  r1, r2, done\n      lw   r4, 0(r1)\n      blt  r4, r3, loop ; a[i] < max — o‘tkazib yuborish\n      mov  r3, r4       ; yangi maksimum\n      j    loop\ndone: out  r3\n      halt"},
       {n:"3. Faktorial 5!",c:"      li   r1, 5\n      li   r2, 1\nloop: mul  r2, r2, r1\n      addi r1, r1, -1\n      bne  r1, r0, loop ; r0 doim 0\n      out  r2\n      halt"},
       {n:"4. Writing squares to memory",c:"      li   r1, 0\n      li   r2, 4\nloop: mul  r3, r1, r1\n      sw   r3, 8(r1)    ; M[8 + i] = i*i\n      addi r1, r1, 1\n      bne  r1, r2, loop\n      halt"}
     ];
@@ -796,7 +796,7 @@ Vaqt    = Taktlar / f</pre>
       });
       S={prog:prog,lab:lab,mem:mem,r:[0,0,0,0,0,0,0,0],pc:0,n:0,cyc:0,cls:{},raw:0,out:[],halt:!!e,lastW:null,chR:-1,chM:-1,rdM:-1,rows:[]};
       tb.innerHTML=''; ['if','id','ex','mem','wb'].forEach(function(k){w.querySelector('.s-'+k).textContent='—';});
-      msg.textContent=e?('Xato: '+e):'The program is assembled: '+prog.length+' instructions (static). Press the “Step” button.';
+      msg.textContent=e?('Error: '+e):'The program is assembled: '+prog.length+' instructions (static). Press the “Step” button.';
       draw();
     }
     function target(t){var k=(t||'').trim().toLowerCase(); if(!(k in S.lab)) throw 'label not found: «'+t+'»'; return S.lab[k];}
@@ -808,7 +808,7 @@ Vaqt    = Taktlar / f</pre>
       try{
         var d,s1,s2,v,x,y,ad,mo,c;
         switch(p.op){
-          case 'li': d=reg(a[0]); v=num(a[1]); st.ID='rd=r'+d+', imm='+v; st.EX='qiymat '+v; wr=[d,v]; break;
+          case 'li': d=reg(a[0]); v=num(a[1]); st.ID='rd=r'+d+', imm='+v; st.EX='value '+v; wr=[d,v]; break;
           case 'mov': d=reg(a[0]); s1=reg(a[1]); reads=[s1]; st.ID='read: r'+s1+'='+R[s1]; st.EX='move'; wr=[d,R[s1]]; break;
           case 'add': case 'sub': case 'mul': d=reg(a[0]); s1=reg(a[1]); s2=reg(a[2]); reads=[s1,s2]; x=R[s1]; y=R[s2];
             v=p.op==='add'?x+y:p.op==='sub'?x-y:x*y; st.ID='read: r'+s1+'='+x+', r'+s2+'='+y; st.EX='ALU: '+x+(p.op==='add'?' + ':p.op==='sub'?' − ':' × ')+y+' = '+v; wr=[d,v]; break;
@@ -820,12 +820,12 @@ Vaqt    = Taktlar / f</pre>
           case 'beq': case 'bne': case 'blt': s1=reg(a[0]); s2=reg(a[1]); reads=[s1,s2]; x=R[s1]; y=R[s2]; var tg=target(a[2]);
             c=p.op==='beq'?x===y:p.op==='bne'?x!==y:x<y; st.ID='read: r'+s1+'='+x+', r'+s2+'='+y;
             if(c){npc=tg;cyc=3;st.EX='condition true → PC ← '+tg;res='jump taken';} else {cyc=1;st.EX='condition false → continue';res='no jump';} break;
-          case 'j': npc=target(a[0]); cyc=2; st.ID='belgi: '+a[0]; st.EX='PC ← '+npc; res='jump'; break;
+          case 'j': npc=target(a[0]); cyc=2; st.ID='character: '+a[0]; st.EX='PC ← '+npc; res='jump'; break;
           case 'out': s1=reg(a[0]); reads=[s1]; st.ID='read: r'+s1+'='+R[s1]; st.EX='output ← '+R[s1]; S.out.push(R[s1]); res='output: '+R[s1]; break;
           case 'halt': S.halt=true; st.ID='halt'; st.EX='the processor halted'; res='halt'; break;
           default: throw 'unknown instruction';
         }
-      }catch(err){S.halt=true;msg.textContent='Error ('+p.ln+'-qator): '+err;draw();return false;}
+      }catch(err){S.halt=true;msg.textContent='Error ('+p.ln+'-row): '+err;draw();return false;}
       if(!st.ID) st.ID='—';
       if(wr){ if(wr[0]!==0){R[wr[0]]=wr[1];S.chR=wr[0];st.WB='r'+wr[0]+' ← '+wr[1];res='r'+wr[0]+'='+wr[1];} else {st.WB='r0 cannot be written (always 0)';res='r0=0';} }
       var raw=(S.lastW!==null&&S.lastW!==0&&reads.indexOf(S.lastW)>=0)?('RAW r'+S.lastW):'';
@@ -837,7 +837,7 @@ Vaqt    = Taktlar / f</pre>
       S.pc=npc;
       if(S.n>=3000&&!S.halt){S.halt=true;msg.textContent='more than 3000 instructions — this may be an infinite loop.';}
       else if(S.halt) msg.textContent='The program has finished. Output: '+(S.out.join(', ')||'—');
-      else msg.textContent='Bajarildi: '+p.t;
+      else msg.textContent='Completed: '+p.t;
       return !S.halt;
     }
     function draw(){
@@ -846,7 +846,7 @@ Vaqt    = Taktlar / f</pre>
       tb.innerHTML=S.rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td class="raw">'+r[5]+'</td></tr>';}).join('');
       var tr=w.querySelector('.r-tr'); tr.scrollTop=tr.scrollHeight;
       var k=Object.keys(S.cls).map(function(c){return c+': '+S.cls[c];}).join(', ');
-      w.querySelector('.r-stat').innerHTML='Statik: '+S.prog.length+' · Dinamik (IC): <b>'+S.n+'</b> · Cycles: <b>'+S.cyc+'</b> · CPI: <b>'+(S.n?(S.cyc/S.n).toFixed(2):'—')+'</b> · RAW: '+S.raw+'<br>'+(k||'classes: —')+'<br>Output: '+(S.out.join(', ')||'—');
+      w.querySelector('.r-stat').innerHTML='Statik: '+S.prog.length+' · Dynamic (IC): <b>'+S.n+'</b> · Cycles: <b>'+S.cyc+'</b> · CPI: <b>'+(S.n?(S.cyc/S.n).toFixed(2):'—')+'</b> · RAW: '+S.raw+'<br>'+(k||'classes: —')+'<br>Output: '+(S.out.join(', ')||'—');
     }
     function load(){src.value=PR[+sel.value].c;asm();}
     sel.addEventListener('change',load);
@@ -860,7 +860,7 @@ Vaqt    = Taktlar / f</pre>
   <h3>Test cases: predict first, then check in the simulator</h3>
   <div class="w-trials" data-title="Execution sequence"><script type="application/json">
   [{"t":"Array sum: IC","task":"<p>Program 1: 3 <code>li</code> instructions, a loop body of 4 instructions, 5 iterations, then <code>out</code> and <code>halt</code>.</p>","predict":{"q":"What is the dynamic instruction count (IC)?","o":["25","9","20","30"],"a":0},"result":"IC = 25","why":"3 + 5 × 4 + 2 = 25. The static instructions, however, number only 9.","more":"Press the “To the end” button and check in the statistics."},
-   {"t":"Array sum: cycles","task":"<p>Cycles: li — 1, lw — 4, add and addi — 1, bne 3 if taken and 1 if not, out and halt — 1.</p>","predict":{"q":"Total cycles and CPI?","o":["48 takt, CPI = 1,92","25 takt, CPI = 1","60 takt, CPI = 2,4","43 takt, CPI = 1,72"],"a":0},"result":"48 takt, CPI = 1,92","why":"3 + 5 × (4 + 1 + 1) + 4 × 3 + 1 + 2 = 48. The largest share is lw (20 cycles): memory access is the most expensive operation.","more":"That is why caches (Lectures 6–7) matter for performance."},
+   {"t":"Array sum: cycles","task":"<p>Cycles: li — 1, lw — 4, add and addi — 1, bne 3 if taken and 1 if not, out and halt — 1.</p>","predict":{"q":"Total cycles and CPI?","o":["48 cycles, CPI = 1.92","25 cycles, CPI = 1","60 cycles, CPI = 2.4","43 cycles, CPI = 1.72"],"a":0},"result":"48 cycles, CPI = 1.92","why":"3 + 5 × (4 + 1 + 1) + 4 × 3 + 1 + 2 = 48. The largest share is lw (20 cycles): memory access is the most expensive operation.","more":"That is why caches (Lectures 6–7) matter for performance."},
    {"t":"RAW dependencies","task":"<p>The loop body of program 1: <code>lw r4</code> → <code>add r3, r3, r4</code> → <code>addi r1, r1, 1</code> → <code>bne r1, r2</code>.</p>","predict":{"q":"How many adjacent RAW pairs are there in one iteration?","o":["2","1","3","0"],"a":0},"result":"2 (lw→add on r4, addi→bne on r1)","why":"10 in total over 5 iterations. In a simple pipeline each of them can cause a stall — Lecture 4.","more":"Compilers reorder instructions to move dependent pairs away from each other."},
    {"t":"Faktorial","task":"<p>Program 3: r1 counts down from 5 to 1, each time executing <code>mul</code>.</p>","predict":{"q":"The output value?","o":["120","24","720","5"],"a":0},"result":"120","why":"5 × 4 × 3 × 2 × 1 = 120. mul is executed 5 times (3 cycles each)."}]
   </script></div>
@@ -880,21 +880,21 @@ Vaqt    = Taktlar / f</pre>
   <p class="lead-p">8 tasks: from ordering and reading to writing your own analysers in Python. <code>input()</code> without a prompt string.</p>
 
   <div class="w-order" data-title="1. Execution sequence of the lw instruction" data-desc="Put the actions for the instruction lw r4, 8(r1) in the correct order."><script type="application/json">
-  ["IR ← M[PC], PC ← PC + 1 (IF) is the","Opcode = lw is identified, r1 is read (ID)","The address = 8 + r1 is computed (EX)","M[address] is read from memory (MEM)","r4 ← the value read (WB)"]
+  ["IR ← M[PC], PC ← PC + 1 (IF)","Opcode = lw is identified, r1 is read (ID)","The address = 8 + r1 is computed (EX)","M[address] is read from memory (MEM)","r4 ← the value read (WB)"]
   </script></div>
 
   <div class="w-quiz" data-title="2. Simulator results" data-desc="Run the programs in KTE-R and answer."><script type="application/json">
-  [{"q":"What is the output of program 2 (maximum)?","o":["12","9","36","5"],"a":0,"e":".data 5 12 7 3 9 → maksimum 12."},
+  [{"q":"What is the output of program 2 (maximum)?","o":["12","9","36","5"],"a":0,"e":".data 5 12 7 3 9 → the maximum is 12."},
    {"q":"What value is in M[11] after program 4?","o":["9","3","16","0"],"a":0,"e":"i = 3: M[8 + 3] = 3 × 3 = 9."},
-   {"q":"How many times is “mov r3, r4” executed in program 2?","o":["1 marta","4 times","0 times","5 times"],"a":0,"e":"A new maximum is found only at a[1] = 12; 7, 3 and 9 are smaller than 12."},
-   {"q":"How many times in total is bne executed in program 3, and how many times is the jump taken?","o":["5 times, 4 jumps","5 times, 5 jumps","4 times, 4 jumps","1 marta"],"a":0,"e":"r1 = 5, 4, 3, 2, 1 → 5 times; on the last one r1 = 0, so there is no jump."}]
+   {"q":"How many times is “mov r3, r4” executed in program 2?","o":["1 time","4 times","0 times","5 times"],"a":0,"e":"A new maximum is found only at a[1] = 12; 7, 3 and 9 are smaller than 12."},
+   {"q":"How many times in total is bne executed in program 3, and how many times is the jump taken?","o":["5 times, 4 jumps","5 times, 5 jumps","4 times, 4 jumps","1 time"],"a":0,"e":"r1 = 5, 4, 3, 2, 1 → 5 times; on the last one r1 = 0, so there is no jump."}]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="3. Static and dynamic instruction counts" data-desc="One line holds 4 numbers: p (instructions before the loop), b (loop body), k (number of iterations), e (instructions after the loop). Print: «Statik: S», «Dinamik: D», «Nisbat: D/S» (2 decimal places)." data-stdin="3 4 5 2">
   <script type="text/plain" class="kod">
 p, b, k, e = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3 4 5 2","out":"Statik: 9\nDinamik: 25\nNisbat: 2.78","nom":"massiv yig‘indisi"},{"in":"2 3 5 2","out":"Statik: 7\nDinamik: 19\nNisbat: 2.71","nom":"faktorial"},{"in":"10 8 1000 4","out":"Statik: 22\nDinamik: 8014\nNisbat: 364.27","nom":"katta sikl"},{"in":"5 0 0 1","out":"Statik: 6\nDinamik: 6\nNisbat: 1.00","nom":"siklsiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3 4 5 2","out":"Statik: 9\nDinamik: 25\nNisbat: 2.78","nom":"array sum"},{"in":"2 3 5 2","out":"Statik: 7\nDinamik: 19\nNisbat: 2.71","nom":"faktorial"},{"in":"10 8 1000 4","out":"Statik: 22\nDinamik: 8014\nNisbat: 364.27","nom":"large loop"},{"in":"5 0 0 1","out":"Statik: 6\nDinamik: 6\nNisbat: 1.00","nom":"no loops"}]</script>
   <script type="text/plain" class="yechim">
 p, b, k, e = map(int, input().split())
 s = p + b + e
@@ -909,7 +909,7 @@ print(f"Nisbat: {d / s:.2f}")
 f = float(input())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"2.0\n4\nALU 130 1\nLOAD 50 4\nBRANCH 50 2.6\nIO 20 1","out":"Buyruqlar: 250 mln\nTaktlar: 480.0 mln\nCPI: 1.92\nVaqt: 240.00 ms","nom":"massiv yig‘indisi × 10⁷"},{"in":"3.5\n5\nALU 400 1\nMUL 50 3\nLOAD 250 4\nSTORE 100 3\nBRANCH 200 2","out":"Buyruqlar: 1000 mln\nTaktlar: 2250.0 mln\nCPI: 2.25\nVaqt: 642.86 ms","nom":"aralash dastur"},{"in":"4.0\n1\nALU 1000 0.5","out":"Buyruqlar: 1000 mln\nTaktlar: 500.0 mln\nCPI: 0.50\nVaqt: 125.00 ms","nom":"superskalyar (CPI < 1)"},{"in":"1.2\n2\nLOAD 30 5\nALU 70 1","out":"Buyruqlar: 100 mln\nTaktlar: 220.0 mln\nCPI: 2.20\nVaqt: 183.33 ms"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2.0\n4\nALU 130 1\nLOAD 50 4\nBRANCH 50 2.6\nIO 20 1","out":"Buyruqlar: 250 mln\nTaktlar: 480.0 mln\nCPI: 1.92\nVaqt: 240.00 ms","nom":"array sum × 10⁷"},{"in":"3.5\n5\nALU 400 1\nMUL 50 3\nLOAD 250 4\nSTORE 100 3\nBRANCH 200 2","out":"Buyruqlar: 1000 mln\nTaktlar: 2250.0 mln\nCPI: 2.25\nVaqt: 642.86 ms","nom":"mixed program"},{"in":"4.0\n1\nALU 1000 0.5","out":"Buyruqlar: 1000 mln\nTaktlar: 500.0 mln\nCPI: 0.50\nVaqt: 125.00 ms","nom":"superscalar (CPI < 1)"},{"in":"1.2\n2\nLOAD 30 5\nALU 70 1","out":"Buyruqlar: 100 mln\nTaktlar: 220.0 mln\nCPI: 2.20\nVaqt: 183.33 ms"}]</script>
   <script type="text/plain" class="yechim">
 f = float(input())
 n = int(input())
@@ -948,7 +948,7 @@ print(f"Jami: {n}")
 n = int(input())
 buyruqlar = [input().split() for _ in range(n)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nlw r4 r1 -\nadd r3 r3 r4\naddi r1 r1 -\nbne - r1 r2","out":"RAW: 1-2 (r4)\nRAW: 3-4 (r1)","nom":"sikl tanasi"},{"in":"3\nli r1 - -\nli r2 - -\nadd r3 r1 r2","out":"RAW: 2-3 (r2)","nom":"faqat qo‘shni"},{"in":"3\nadd r1 r2 r3\nsub r4 r5 r6\nsw - r4 r1","out":"RAW: 2-3 (r4)","nom":"sw o‘qiydi"},{"in":"2\nadd r1 r2 r3\nadd r4 r5 r6","out":"RAW yo‘q","nom":"mustaqil"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nlw r4 r1 -\nadd r3 r3 r4\naddi r1 r1 -\nbne - r1 r2","out":"RAW: 1-2 (r4)\nRAW: 3-4 (r1)","nom":"loop body"},{"in":"3\nli r1 - -\nli r2 - -\nadd r3 r1 r2","out":"RAW: 2-3 (r2)","nom":"adjacent only"},{"in":"3\nadd r1 r2 r3\nsub r4 r5 r6\nsw - r4 r1","out":"RAW: 2-3 (r4)","nom":"sw reads"},{"in":"2\nadd r1 r2 r3\nadd r4 r5 r6","out":"RAW yo‘q","nom":"independent"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 buyruqlar = [input().split() for _ in range(n)]
@@ -969,7 +969,7 @@ x = int(input(), 16)
 op = x >> 12
 # rd, rs, rt, imm ni ajrating; imm >= 32 bo‘lsa, imm - 64
   </script>
-  <script type="application/json" class="testlar">[{"in":"0x0298","out":"add r1, r2, r3"},{"in":"0x1FC8","out":"sub r7, r7, r1"},{"in":"0x2A45","out":"addi r5, r1, 5"},{"in":"0x24BF","out":"addi r2, r2, -1","nom":"manfiy imm"},{"in":"0x3848","out":"lw r4, 8(r1)"},{"in":"0x363C","out":"lw r3, -4(r0)","nom":"manfiy siljish"},{"in":"0x4000","out":"halt"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0x0298","out":"add r1, r2, r3"},{"in":"0x1FC8","out":"sub r7, r7, r1"},{"in":"0x2A45","out":"addi r5, r1, 5"},{"in":"0x24BF","out":"addi r2, r2, -1","nom":"negative imm"},{"in":"0x3848","out":"lw r4, 8(r1)"},{"in":"0x363C","out":"lw r3, -4(r0)","nom":"negative offset"},{"in":"0x4000","out":"halt"}]</script>
   <script type="text/plain" class="yechim">
 x = int(input(), 16)
 op = x >> 12
@@ -1022,7 +1022,7 @@ z = 0
 n = 0
 # buyruq siklini yozing: olish -> dekodlash -> bajarish
     </script>
-    <script type="application/json" class="testlar">[{"in":"1D 2E 4F 70 00 00 00 00 00 00 00 00 00 19 11 00","out":"42\nBuyruqlar: 5","nom":"25 + 17"},{"in":"1E 70 3F 65 51 70 00 00 00 00 00 00 00 00 03 01","out":"3\n2\n1\n0\nBuyruqlar: 14","nom":"teskari sanoq"},{"in":"1C 2D 4C 1E 3F 4E 68 50 1C 70 00 00 00 06 04 01","out":"24\nBuyruqlar: 34","nom":"6 × 4"},{"in":"1D 2E 4F 70 00 00 00 00 00 00 00 00 00 C8 64 00","out":"44\nBuyruqlar: 5","nom":"200 + 100 (to‘lib ketish)"}]</script>
+    <script type="application/json" class="testlar">[{"in":"1D 2E 4F 70 00 00 00 00 00 00 00 00 00 19 11 00","out":"42\nBuyruqlar: 5","nom":"25 + 17"},{"in":"1E 70 3F 65 51 70 00 00 00 00 00 00 00 00 03 01","out":"3\n2\n1\n0\nBuyruqlar: 14","nom":"countdown"},{"in":"1C 2D 4C 1E 3F 4E 68 50 1C 70 00 00 00 06 04 01","out":"24\nBuyruqlar: 34","nom":"6 × 4"},{"in":"1D 2E 4F 70 00 00 00 00 00 00 00 00 00 C8 64 00","out":"44\nBuyruqlar: 5","nom":"200 + 100 (overflow)"}]</script>
     <script type="text/plain" class="yechim">
 mem = [int(x, 16) for x in input().split()]
 pc = 0
@@ -1063,7 +1063,7 @@ print(f"Buyruqlar: {n}")
    {"q":"IC = 200 million, cycles = 300 million. CPI and IPC?","o":["CPI 1,5; IPC ≈ 0,67","CPI 0,67; IPC 1,5","CPI 1,5; IPC 1,5","CPI 300; IPC 200"],"a":0,"e":"CPI = 300/200; IPC = 1/CPI."},
    {"q":"Which pair has a RAW dependency?","o":["addi r1, r1, 1 → bne r1, r2, loop","add r3, r1, r2 → add r4, r5, r6","sw r4, 0(r1) → li r2, 5","li r1, 0 → li r2, 5"],"a":0,"e":"bne reads r1, which addi wrote."},
    {"q":"Which stage does the sw instruction not use?","o":["WB","EX","MEM","IF"],"a":0,"e":"No result is written to a register."},
-   {"q":"6 bitli ishorali imm = 0x3C. Uning qiymati?","o":["−4","60","4","−60"],"a":0,"e":"60 ≥ 32 → 60 − 64 = −4."}]
+   {"q":"A 6-bit signed imm = 0x3C. What is its value?","o":["−4","60","4","−60"],"a":0,"e":"60 ≥ 32 → 60 − 64 = −4."}]
   </script></div>
 </section>
 
@@ -1311,7 +1311,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

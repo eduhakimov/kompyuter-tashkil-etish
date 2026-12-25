@@ -834,7 +834,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-trials" data-title="Try it in the replica: predict first"><script type="application/json">
   [{"t":"Single channel","task":"<p>Select “1 × 16 GB (single channel)”, press Start Benchmark and compare Memory Read with the dual-channel option.</p>","predict":{"q":"How does Memory Read change?","o":["It almost halves","Does not change","It drops by 10%","It goes up"],"a":0},"result":"47 480 → 24 610 MB/s (−48%)","why":"The theoretical value falls from 51.2 to 25.6 GB/s: only one 64-bit channel is working.","more":"The L1/L2/L3 cache results, however, do not change — the caches are inside the processor."},
    {"t":"XMP off","task":"<p>Select the “XMP off (2133)” option.</p>","predict":{"q":"Which figures get worse?","o":["Read/Write/Copy fall and Latency rises","Only Latency rises","Only the L1 cache slows down","Nothing"],"a":0},"result":"Read ≈ 32,500 MB/s (−32%), Latency 72 → 85 ns","why":"MT/s went down: theoretical B = 2133 × 8 × 2 = 34.1 GB/s. The controller clock also drops, so latency rises.","more":"The cure is simple: enable the XMP (Intel) or EXPO (AMD) profile in BIOS/UEFI."},
-   {"t":"DDR5 kechikishi","task":"<p>Compare the “DDR5-6000 CL30” results with DDR4-3200 CL16.</p>","predict":{"q":"What is the Latency of DDR5 like?","o":["Close to DDR4 (60–80 ns)","2 times smaller","2 times larger","0 ns"],"a":0},"result":"≈ 70 ns — close to DDR4, while bandwidth is ≈ 1.9 times higher","why":"The value of CL 30 in ns is 30 × 2000 / 6000 = 10 ns — the same as DDR4-3200 CL16. The main gain of DDR5 is bandwidth.","more":"Latency also depends on the platform (processor, controller) — results differ between processors."}]
+   {"t":"DDR5 latency","task":"<p>Compare the “DDR5-6000 CL30” results with DDR4-3200 CL16.</p>","predict":{"q":"What is the Latency of DDR5 like?","o":["Close to DDR4 (60–80 ns)","2 times smaller","2 times larger","0 ns"],"a":0},"result":"≈ 70 ns — close to DDR4, while bandwidth is ≈ 1.9 times higher","why":"The value of CL 30 in ns is 30 × 2000 / 6000 = 10 ns — the same as DDR4-3200 CL16. The main gain of DDR5 is bandwidth.","more":"Latency also depends on the platform (processor, controller) — results differ between processors."}]
   </script></div>
 
   <h3>Sample task: on your own computer</h3>
@@ -843,7 +843,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <li><div class="st-title">CPU-Z: Memory and SPD</div><p>CPU-Z (cpuid.com) → <b>Memory</b> tab: Type, Size, Channel #, DRAM Frequency, CL, tRCD, tRP, tRAS. On the <b>SPD</b> tab, the module in each slot: manufacturer, capacity, maximum speed and XMP/EXPO profiles.</p></li>
     <li><div class="st-title">XMP check</div><p>Compare DRAM Frequency × 2 with the XMP speed in SPD. If they do not match, the profile is not enabled (do not enter the BIOS without the teacher's permission; just note it).</p></li>
     <li><div class="st-title">AIDA64 measurement</div><p>Close all programs. AIDA64 → <b>Tools → Cache &amp; Memory Benchmark → Start Benchmark</b>. Repeat 3 times, taking a screenshot each time.</p></li>
-    <li><div class="st-title">Calculation</div><p>Calculate the theoretical bandwidth and compare it with the average measured Read/Write/Copy (efficiency, %). Use the Python exercises below.</p></li>
+    <li><div class="st-title">Billing</div><p>Calculate the theoretical bandwidth and compare it with the average measured Read/Write/Copy (efficiency, %). Use the Python exercises below.</p></li>
     <li><div class="st-title">Observation under load</div><p>Open a 4K project in a video editor (or 30 tabs in a browser) and write down how In use, Committed and Compressed change in Task Manager.</p></li>
   </ol>
   <div class="w-match" data-title="Tool and data"><script type="application/json">
@@ -876,7 +876,7 @@ print(f"Samaradorlik: {read / naz * 100:.1f}%")
 mhz = float(input())
 xmp = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1066.7\n3200","out":"Ishchi tezlik: 2133 MT/s\nXMP yoqilmagan: 33.3% tezlik yo‘qotilmoqda"},{"in":"1600.0\n3200","out":"Ishchi tezlik: 3200 MT/s\nXMP yoqilgan"},{"in":"2992.5\n6000","out":"Ishchi tezlik: 5985 MT/s\nXMP yoqilgan","nom":"o‘lchov xatoligi doirasida"},{"in":"1200\n3600","out":"Ishchi tezlik: 2400 MT/s\nXMP yoqilmagan: 33.3% tezlik yo‘qotilmoqda"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1066.7\n3200","out":"Ishchi tezlik: 2133 MT/s\nXMP yoqilmagan: 33.3% tezlik yo‘qotilmoqda"},{"in":"1600.0\n3200","out":"Ishchi tezlik: 3200 MT/s\nXMP yoqilgan"},{"in":"2992.5\n6000","out":"Ishchi tezlik: 5985 MT/s\nXMP yoqilgan","nom":"within measurement error"},{"in":"1200\n3600","out":"Ishchi tezlik: 2400 MT/s\nXMP yoqilmagan: 33.3% tezlik yo‘qotilmoqda"}]</script>
   <script type="text/plain" class="yechim">
 mhz = float(input())
 xmp = int(input())
@@ -1004,7 +1004,7 @@ byudjet = int(input())
 n = int(input())
 # shu yerdan davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"32\n2200\n4\nDDR4-3200 CL16;32;3200;16;1100\nDDR4-3600 CL18;32;3600;18;1250\nDDR5-6000 CL30;32;6000;30;1650\nDDR5-6400 CL32;32;6400;32;2400","out":"Tanlov: DDR5-6000 CL30\nO‘tkazish: 96.0 GB/s, CAS: 10.00 ns"},{"in":"64\n1500\n2\nA;32;3200;16;900\nB;64;3200;16;1800","out":"Mos to‘plam yo‘q"},{"in":"16\n1000\n3\nX;16;3600;18;700\nY;16;3600;16;800\nZ;32;3600;16;750","out":"Tanlov: Z\nO‘tkazish: 57.6 GB/s, CAS: 8.89 ns","nom":"teng o‘tkazish: CAS, so‘ng narx"}]</script>
+    <script type="application/json" class="testlar">[{"in":"32\n2200\n4\nDDR4-3200 CL16;32;3200;16;1100\nDDR4-3600 CL18;32;3600;18;1250\nDDR5-6000 CL30;32;6000;30;1650\nDDR5-6400 CL32;32;6400;32;2400","out":"Tanlov: DDR5-6000 CL30\nO‘tkazish: 96.0 GB/s, CAS: 10.00 ns"},{"in":"64\n1500\n2\nA;32;3200;16;900\nB;64;3200;16;1800","out":"Mos to‘plam yo‘q"},{"in":"16\n1000\n3\nX;16;3600;18;700\nY;16;3600;16;800\nZ;32;3600;16;750","out":"Tanlov: Z\nO‘tkazish: 57.6 GB/s, CAS: 8.89 ns","nom":"equal throughput: CAS, then price"}]</script>
     <script type="text/plain" class="yechim">
 kerak = int(input())
 byudjet = int(input())
@@ -1286,7 +1286,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

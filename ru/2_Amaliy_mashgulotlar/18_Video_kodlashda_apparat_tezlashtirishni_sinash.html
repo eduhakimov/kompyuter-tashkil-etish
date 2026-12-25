@@ -669,10 +669,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Bitreyt (bitrate)","d":"Биты, выделяемые на секунду видео: кбит/с или Мбит/с. Размер файла = битрейт × длительность / 8."},
+   {"t":"Битрейт (bitrate)","d":"Биты, выделяемые на секунду видео: кбит/с или Мбит/с. Размер файла = битрейт × длительность / 8."},
    {"t":"RF / CRF / CQ","d":"Режим «постоянного качества»: кодер сам выбирает битрейт. В x264 CRF 0–51 (меньше — качественнее), в NVENC — CQ. +6 единиц — объём примерно вдвое меньше."},
    {"t":"CBR / VBR / CQP","d":"CBR — постоянный битрейт (стриминг), VBR — переменный (файл), CQP — постоянный параметр квантования (часто в аппаратных кодерах)."},
-   {"t":"Preset","d":"Баланс скорости и эффективности кодера: в x264 — ultrafast … veryslow, в NVENC — P1 (самый быстрый) … P7 (самый качественный)."},
+   {"t":"Пресет","d":"Баланс скорости и эффективности кодера: в x264 — ultrafast … veryslow, в NVENC — P1 (самый быстрый) … P7 (самый качественный)."},
    {"t":"Интервал ключевых кадров (GOP)","d":"Расстояние между I-кадрами. В стриме обычно 2 секунды — этого требуют платформы."},
    {"t":"VMAF","d":"Объективная метрика качества от Netflix (0–100), близкая к оценке человека. ≈ 93+ — разницу заметить трудно, ниже 80 — артефакты заметны."},
    {"t":"Скорость кодирования","d":"Кадры, кодируемые за секунду (fps). Кодирование видео 30 кадр/с на 300 fps — это 10× реального времени."},
@@ -811,7 +811,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     }
     function ui(){ w.querySelector('.a18-pv').textContent=E().p[+sp.value]; w.querySelector('.a18-rfv').textContent=rf.value; w.querySelector('.a18-ff').textContent=ff(); }
     function tbl(){
-      w.querySelector('.a18-res').innerHTML=rows.map(function(r){ return '<tr><td>'+r.n+'</td><td>'+r.p+'</td><td>'+r.q+'</td><td>'+hms(r.t)+'</td><td>'+r.fps.toFixed(0)+'</td><td>'+r.mb.toFixed(0)+'</td><td>'+(r.kb/1000).toFixed(2)+' Mbit/s</td><td>'+r.vm.toFixed(1)+'</td><td>'+r.cpu+'</td><td>'+r.wh.toFixed(1)+' W·soat</td></tr>'; }).join('');
+      w.querySelector('.a18-res').innerHTML=rows.map(function(r){ return '<tr><td>'+r.n+'</td><td>'+r.p+'</td><td>'+r.q+'</td><td>'+hms(r.t)+'</td><td>'+r.fps.toFixed(0)+'</td><td>'+r.mb.toFixed(0)+'</td><td>'+(r.kb/1000).toFixed(2)+' Mbit/s</td><td>'+r.vm.toFixed(1)+'</td><td>'+r.cpu+'</td><td>'+r.wh.toFixed(1)+' Вт·ч</td></tr>'; }).join('');
     }
     se.addEventListener('change',setEnc); sp.addEventListener('input',ui); rf.addEventListener('input',ui); br.addEventListener('input',ui);
     w.querySelectorAll('input[name=a18q]').forEach(function(r){ r.addEventListener('change',ui); });
@@ -825,7 +825,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
           st.textContent='Queue Finished · '+hms(r.t)+' · '+r.mb.toFixed(0)+' MB';
           rows.push({n:r.e.n,p:r.e.p[r.i],q:mode()==='rf'?'RF '+rf.value:br.value+' kbps',t:r.t,fps:r.fps,mb:r.mb,kb:r.kb,vm:r.vm,cpu:r.e.hw?'≈ 12% / ≈ 70%':'≈ 98% / 0%',wh:r.wh});
           if(rows.length>8) rows.shift(); tbl();
-          used[se.value]=1; if(Object.keys(used).length>=4 && window.KG && window.KG.setScore) window.KG.setScore('a18-hb',1,1,'HandBrake stendi');
+          used[se.value]=1; if(Object.keys(used).length>=4 && window.KG && window.KG.setScore) window.KG.setScore('a18-hb',1,1,'Стенд HandBrake');
         }
       },70);
     });
@@ -835,7 +835,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <div class="w-trials" data-title="Прогноз на стенде HandBrake"><script type="application/json">
-  [{"t":"x264 и NVEnc при одном RF","task":"<p>При RF 22 сначала закодируйте «H.264 (x264)» medium, затем «H.264 (NVEnc)» P4.</p>","predict":{"q":"Каким будет результат NVEnc?","o":["В несколько раз быстрее, файл чуть больше","Медленнее, но файл меньше","Та же скорость и объём","Качество в 2 раза хуже"],"a":0},"result":"x264: ≈ 2 daq 13 s, ≈ 462 MB; NVEnc: ≈ 29 s, ≈ 500+ MB","why":"Аппаратный блок упрощает поиск блоков: для того же качества нужно чуть больше бит, зато большой выигрыш в скорости и энергии.","more":"Сравните столбец энергии: насколько уменьшились Вт·ч?"},
+  [{"t":"x264 и NVEnc при одном RF","task":"<p>При RF 22 сначала закодируйте «H.264 (x264)» medium, затем «H.264 (NVEnc)» P4.</p>","predict":{"q":"Каким будет результат NVEnc?","o":["В несколько раз быстрее, файл чуть больше","Медленнее, но файл меньше","Та же скорость и объём","Качество в 2 раза хуже"],"a":0},"result":"x264: ≈ 2 мин 13 с, ≈ 462 MB; NVEnc: ≈ 29 с, ≈ 500+ MB","why":"Аппаратный блок упрощает поиск блоков: для того же качества нужно чуть больше бит, зато большой выигрыш в скорости и энергии.","more":"Сравните столбец энергии: насколько уменьшились Вт·ч?"},
    {"t":"Смена кодека","task":"<p>Проверьте «H.265 (NVEnc)» и «AV1 (NVEnc)» при RF 22.</p>","predict":{"q":"Как меняется размер файла по сравнению с H.264 (NVEnc)?","o":["Заметно уменьшается (≈ 30–45%)","Увеличится","Не меняется","Уменьшается в 10 раз"],"a":0},"result":"HEVC на ≈ 32%, AV1 на ≈ 43% меньше (в модели)","why":"Новые кодеки дают то же качество меньшим числом бит. Благодаря аппаратному блоку скорость почти сохраняется — нужна лишь поддержка кодека (кодирование AV1 на RTX 40+).","more":"Но старый телефон или телевизор может не воспроизвести AV1 — учитывайте и совместимость."},
    {"t":"x265 veryslow","task":"<p>«H.265 (x265)», preset «veryslow».</p>","predict":{"q":"Сколько времени это займёт?","o":["Несколько часов (≈ 1 ч 40 мин)","1 минута","10 минут","Сразу"],"a":0},"result":"≈ 3 fps → 18 000 кадров ≈ 6000 с","why":"Самые медленные пресеты — для архивного качества; в повседневной работе последние несколько процентов эффективности не стоят часов.","more":"Именно поэтому для быстрой загрузки на YouTube выбирают аппаратное кодирование."},
    {"t":"Режим Avg Bitrate","task":"<p>Выберите «Avg Bitrate» и закодируйте x264 и NVEnc H.264 с 3000 kbps.</p>","predict":{"q":"Какими будут объём и VMAF?","o":["Объём одинаковый, по VMAF x264 чуть выше","Объём разный, VMAF одинаковый","Оба одинаковы","Объём NVEnc в 2 раза больше"],"a":0},"result":"Оба ≈ 237 МБ; разница VMAF — несколько баллов","why":"При заданном битрейте объём одинаков — теперь разница видна в качестве. Более эффективный кодер при тех же битах даёт более высокий VMAF.","more":"Это второй способ честно сравнить кодеры."}]
@@ -894,7 +894,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       h+='Dropped frames (Network): <span class="'+(dr?(drop>0.02?'bad':'wr'):'ok')+'">'+dr+' / '+tot+' ('+(drop*100).toFixed(1)+'%)</span>'+note+'<br>';
       h+='FPS в игре (примерно): '+gfps.toFixed(0)+'<br>';
       var good=!sk&&!dr&&kb>=4500&&sc===1;
-      h+=good?'<span class="ok">:ik-ok: Стабильный стрим 1080p60 с качественным битрейтом.</span>':(sk?'<span class="bad">:ik-ogoh: Кодер не успевает: ускорьте пресет или перейдите на аппаратный кодер.</span>':(dr?'<span class="bad">:ik-ogoh: Internet yetmayapti: bitreytni kamaytiring.</span>':'<span class="wr">Стабильно, но для 1080p60 качество/битрейт можно повысить.</span>'));
+      h+=good?'<span class="ok">:ik-ok: Стабильный стрим 1080p60 с качественным битрейтом.</span>':(sk?'<span class="bad">:ik-ogoh: Кодер не успевает: ускорьте пресет или перейдите на аппаратный кодер.</span>':(dr?'<span class="bad">:ik-ogoh: Интернета не хватает: уменьшите битрейт.</span>':'<span class="wr">Стабильно, но для 1080p60 качество/битрейт можно повысить.</span>'));
       w.querySelector('.a18-stats').innerHTML=h;
       if(good&&!done&&window.KG&&window.KG.setScore){ done=true; window.KG.setScore('a18-obs',1,1,'Настройка стрима в OBS'); }
     });
@@ -943,7 +943,7 @@ video = int(input())
 audio = int(input())
 vaqt = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"6000\n160\n10:00","out":"Hajm: 462.0 MB"},{"in":"2500\n128\n3:30","out":"Hajm: 69.0 MB"},{"in":"45000\n320\n1:05","out":"Hajm: 368.2 MB","nom":"4K telefon video"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6000\n160\n10:00","out":"Hajm: 462.0 MB"},{"in":"2500\n128\n3:30","out":"Hajm: 69.0 MB"},{"in":"45000\n320\n1:05","out":"Hajm: 368.2 MB","nom":"видео 4K с телефона"}]</script>
   <script type="text/plain" class="yechim">
 video = int(input())
 audio = int(input())
@@ -959,7 +959,7 @@ hajm = float(input())
 t = float(input())
 audio = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"200\n300\n128","out":"Video bitreyti: 5205 kbit/s"},{"in":"2000\n3600\n160","out":"Video bitreyti: 4284 kbit/s","nom":"1 soatlik dars, 2 GB"},{"in":"1\n600\n128","out":"Imkonsiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"200\n300\n128","out":"Video bitreyti: 5205 kbit/s"},{"in":"2000\n3600\n160","out":"Video bitreyti: 4284 kbit/s","nom":"часовой урок, 2 GB"},{"in":"1\n600\n128","out":"Imkonsiz"}]</script>
   <script type="text/plain" class="yechim">
 import math
 hajm = float(input())
@@ -1001,7 +1001,7 @@ dur = float(input())
 fps = float(input())
 enc = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"600\n30\n135","out":"Kadrlar: 18000\nVaqt: 02:14\nTezlik: 4.5x real vaqt"},{"in":"600\n30\n620","out":"Kadrlar: 18000\nVaqt: 00:30\nTezlik: 20.7x real vaqt","nom":"NVENC"},{"in":"120\n60\n36","out":"Kadrlar: 7200\nVaqt: 03:20\nTezlik: 0.6x real vaqt","nom":"x265 sekin"}]</script>
+  <script type="application/json" class="testlar">[{"in":"600\n30\n135","out":"Kadrlar: 18000\nVaqt: 02:14\nTezlik: 4.5x real vaqt"},{"in":"600\n30\n620","out":"Kadrlar: 18000\nVaqt: 00:30\nTezlik: 20.7x real vaqt","nom":"NVENC"},{"in":"120\n60\n36","out":"Kadrlar: 7200\nVaqt: 03:20\nTezlik: 0.6x real vaqt","nom":"x265 медленный"}]</script>
   <script type="text/plain" class="yechim">
 import math
 dur = float(input())
@@ -1019,7 +1019,7 @@ print(f"Tezlik: {enc / fps:.1f}x real vaqt")
 min_vmaf = float(input())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"90\n4\nx264 133 462 94.5\nnvenc 29 520 93.0\nhevc_nvenc 43 355 93.5\nx265 500 320 95.2","out":"x264: tezlik 1.00x, hajm +0%, VMAF +0.0\nnvenc: tezlik 4.59x, hajm +13%, VMAF -1.5\nhevc_nvenc: tezlik 3.09x, hajm -23%, VMAF -1.0\nx265: tezlik 0.27x, hajm -31%, VMAF +0.7\nTanlov: nvenc"},{"in":"94\n3\nx264 133 462 94.5\nnvenc 29 520 93.0\nx265 500 320 95.2","out":"x264: tezlik 1.00x, hajm +0%, VMAF +0.0\nnvenc: tezlik 4.59x, hajm +13%, VMAF -1.5\nx265: tezlik 0.27x, hajm -31%, VMAF +0.7\nTanlov: x264","nom":"qat’iy sifat"},{"in":"99\n2\na 10 100 90\nb 5 120 91","out":"a: tezlik 1.00x, hajm +0%, VMAF +0.0\nb: tezlik 2.00x, hajm +20%, VMAF +1.0\nTanlov: yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"90\n4\nx264 133 462 94.5\nnvenc 29 520 93.0\nhevc_nvenc 43 355 93.5\nx265 500 320 95.2","out":"x264: tezlik 1.00x, hajm +0%, VMAF +0.0\nnvenc: tezlik 4.59x, hajm +13%, VMAF -1.5\nhevc_nvenc: tezlik 3.09x, hajm -23%, VMAF -1.0\nx265: tezlik 0.27x, hajm -31%, VMAF +0.7\nTanlov: nvenc"},{"in":"94\n3\nx264 133 462 94.5\nnvenc 29 520 93.0\nx265 500 320 95.2","out":"x264: tezlik 1.00x, hajm +0%, VMAF +0.0\nnvenc: tezlik 4.59x, hajm +13%, VMAF -1.5\nx265: tezlik 0.27x, hajm -31%, VMAF +0.7\nTanlov: x264","nom":"строгое качество"},{"in":"99\n2\na 10 100 90\nb 5 120 91","out":"a: tezlik 1.00x, hajm +0%, VMAF +0.0\nb: tezlik 2.00x, hajm +20%, VMAF +1.0\nTanlov: yo‘q"}]</script>
   <script type="text/plain" class="yechim">
 min_vmaf = float(input())
 n = int(input())
@@ -1102,7 +1102,7 @@ print(f"Tejash: {round((e1 - e2) / e1 * 100)}%")
 kadr, max_t, max_h, min_v = input().split()
 n = int(input())
     </script>
-    <script type="application/json" class="testlar">[{"in":"18000 300 500 92\n5\nx264_medium 135 462 94.5 150\nx265_medium 36 320 95.2 155\nnvenc_p4 620 520 93.0 75\nhevc_nvenc_p4 560 355 93.5 75\nqsv_h264 480 540 92.1 55","out":"x264_medium: vaqt 133.3 s, energiya 5.56 W·soat, OK\nx265_medium: vaqt 500.0 s, energiya 21.53 W·soat, RAD (vaqt)\nnvenc_p4: vaqt 29.0 s, energiya 0.60 W·soat, RAD (hajm)\nhevc_nvenc_p4: vaqt 32.1 s, energiya 0.67 W·soat, OK\nqsv_h264: vaqt 37.5 s, energiya 0.57 W·soat, RAD (hajm)\nTanlov: hevc_nvenc_p4"},{"in":"18000 60 300 95\n2\nx264_slow 80 420 95.3 150\nnvenc_p7 240 480 94.0 80","out":"x264_slow: vaqt 225.0 s, energiya 9.38 W·soat, RAD (vaqt, hajm)\nnvenc_p7: vaqt 75.0 s, energiya 1.67 W·soat, RAD (vaqt, hajm, sifat)\nTanlov: mos kodlovchi yo‘q","nom":"hech biri mos emas"}]</script>
+    <script type="application/json" class="testlar">[{"in":"18000 300 500 92\n5\nx264_medium 135 462 94.5 150\nx265_medium 36 320 95.2 155\nnvenc_p4 620 520 93.0 75\nhevc_nvenc_p4 560 355 93.5 75\nqsv_h264 480 540 92.1 55","out":"x264_medium: vaqt 133.3 s, energiya 5.56 W·soat, OK\nx265_medium: vaqt 500.0 s, energiya 21.53 W·soat, RAD (vaqt)\nnvenc_p4: vaqt 29.0 s, energiya 0.60 W·soat, RAD (hajm)\nhevc_nvenc_p4: vaqt 32.1 s, energiya 0.67 W·soat, OK\nqsv_h264: vaqt 37.5 s, energiya 0.57 W·soat, RAD (hajm)\nTanlov: hevc_nvenc_p4"},{"in":"18000 60 300 95\n2\nx264_slow 80 420 95.3 150\nnvenc_p7 240 480 94.0 80","out":"x264_slow: vaqt 225.0 s, energiya 9.38 W·soat, RAD (vaqt, hajm)\nnvenc_p7: vaqt 75.0 s, energiya 1.67 W·soat, RAD (vaqt, hajm, sifat)\nTanlov: mos kodlovchi yo‘q","nom":"ни один не подходит"}]</script>
     <script type="text/plain" class="yechim">
 kadr, max_t, max_h, min_v = input().split()
 kadr, max_t, max_h, min_v = int(kadr), float(max_t), float(max_h), float(min_v)
@@ -1138,7 +1138,7 @@ print("Tanlov:", tanlov if tanlov else "mos kodlovchi yo‘q")
    {"q":"В OBS Stats растёт «Skipped frames due to encoding lag». Самая правильная мера?","o":["Ускорить пресет x264 или перейти на аппаратный кодер","Увеличить битрейт","Сменить интернет-тариф","Уменьшить яркость монитора"],"a":0,"e":"Это значит, что не успевает кодер, а не сеть."},
    {"q":"Что обычно наблюдается при сравнении NVENC H.264 и x264 medium при одном RF?","o":["NVENC намного быстрее, файл чуть больше","NVENC медленнее и даёт меньший файл","Результаты одинаковы","x264 с более быстрым пресетом"],"a":0,"e":"Аппаратный блок выигрывает в скорости и энергии и немного проигрывает в эффективности сжатия."},
    {"q":"Как в FFmpeg называется аппаратный кодер процессора Intel (H.264)?","o":["h264_qsv","h264_nvenc","h264_amf","libx264"],"a":0,"e":"QSV — Quick Sync Video."},
-   {"q":"Правильная настройка для стрима?","o":["CBR, интервал ключевых кадров 2 с, битрейт ≈ 75% скорости отдачи","CRF 18, ключевой кадр каждые 10 с","VBR, bitreyt = yuklash tezligi","CQP 0"],"a":0,"e":"Стабильный поток и требования платформы."}]
+   {"q":"Правильная настройка для стрима?","o":["CBR, интервал ключевых кадров 2 с, битрейт ≈ 75% скорости отдачи","CRF 18, ключевой кадр каждые 10 с","VBR, битрейт = скорость загрузки","CQP 0"],"a":0,"e":"Стабильный поток и требования платформы."}]
   </script></div>
 </section>
 
@@ -1391,7 +1391,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

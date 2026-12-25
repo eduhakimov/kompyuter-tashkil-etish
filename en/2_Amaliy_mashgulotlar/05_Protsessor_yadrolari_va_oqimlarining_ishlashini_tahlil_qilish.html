@@ -674,7 +674,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Software thread","d":"A sequence of execution within a process. A system has thousands of threads, which the OS places on logical processors in turn."},
    {"t":"Affinity","d":"The set of logical processors on which a process or thread is allowed to run. It is given as a bit mask."},
    {"t":"Affinity mask","d":"Each bit stands for one logical processor: 0, 2, 4 → 2⁰ + 2² + 2⁴ = 21 = 0x15."},
-   {"t":"Prioritet (priority)","d":"How much preference the scheduler gives a thread: Low, Below normal, Normal, Above normal, High, Realtime."},
+   {"t":"Priority","d":"How much preference the scheduler gives a thread: Low, Below normal, Normal, Above normal, High, Realtime."},
    {"t":"Context switch","d":"Switching a core from one thread to another: the register state is saved and that of the other thread is loaded."},
    {"t":"Resource Monitor","d":"The extended monitoring tool in Windows (resmon): processes, thread counts, a graph for each processor."}
   ]
@@ -800,7 +800,7 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
       w.querySelector('.a05-pl').innerHTML=pl;
       Array.prototype.forEach.call(w.querySelectorAll('.a05-pl tr'),function(r){ r.addEventListener('click',function(){ sel=+r.dataset.i; if(P[sel][3]!==null && sel!==0 && sel!==5) sel=0; w.querySelector('.a05-pn').textContent=P[sel][0]; draw(); }); });
       Array.prototype.forEach.call(g.querySelectorAll('.lp'),function(d){ var i=+d.dataset.i, on=m.act.indexOf(i)>=0, allowed=!!(mask>>i&1); d.classList.toggle('off',!allowed); var load=on?96:(3+((i*7)%5)); d.querySelector('i').style.height=load+'%'; });
-      w.querySelector('.a05-mask').textContent='Niqob: 0x'+mask.toString(16).toUpperCase()+' ('+bits(mask).length+' logical processors)';
+      w.querySelector('.a05-mask').textContent='Mask: 0x'+mask.toString(16).toUpperCase()+' ('+bits(mask).length+' logical processors)';
       w.querySelector('.a05-cores').textContent='Busy physical cores: '+m.cores;
       var fps=m.work*6; w.querySelector('.a05-fps').textContent='Ish: '+m.work.toFixed(2)+' units · '+fps.toFixed(1)+' fps';
       w.querySelector('.a05-time').textContent=fps?('1800 frames: '+(1800/fps).toFixed(0)+' s'):'—';
@@ -813,7 +813,7 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
 
   <div class="w-trials" data-title="Try it in the replica: predict first"><script type="application/json">
   [{"t":"The same number, different power","task":"<p>First press “0,2,4,6 (4 cores)”, then the “0,1,2,3 (2 cores)” button.</p>","predict":{"q":"In which option is the render faster?","o":["0,2,4,6","0,1,2,3","The same — both have 4 logical processors","The difference is not 2 times but 10 times"],"a":0},"result":"0,2,4,6: 4.0 units (24 fps); 0,1,2,3: 2.5 units (15 fps)","why":"In the first case 4 separate physical cores work. In the second there are 2 cores with 2 SMT threads each — only a 25% bonus.","more":"For the same reason the OS scheduler tries to spread threads across different physical cores first."},
-   {"t":"How much does SMT add?","task":"<p>Compare “Even numbers 0,2,…,10 (6 cores)” with “All (12)”.</p>","predict":{"q":"How many times faster are 12 logical processors than 6?","o":["2 marta","1.25 times","1 marta","6 marta"],"a":1},"result":"6.0 units → 7.5 units: 1.25 times","why":"The 6 added logical processors are not new cores but the second threads of existing ones.","more":"In real measurements this bonus is about 0–30% depending on the task — in Task 7 you will calculate it from your own result."},
+   {"t":"How much does SMT add?","task":"<p>Compare “Even numbers 0,2,…,10 (6 cores)” with “All (12)”.</p>","predict":{"q":"How many times faster are 12 logical processors than 6?","o":["2 times","1.25 times","1 time","6 times"],"a":1},"result":"6.0 units → 7.5 units: 1.25 times","why":"The 6 added logical processors are not new cores but the second threads of existing ones.","more":"In real measurements this bonus is about 0–30% depending on the task — in Task 7 you will calculate it from your own result."},
    {"t":"A single-threaded program","task":"<p>Click the <code>python.exe</code> row in the table (Threads = 1) and choose “All (12)”.</p>","predict":{"q":"How many logical processors will be busy?","o":["12","6","1","0"],"a":2},"result":"Only one logical processor is 96% busy; total CPU ≈ 8%","why":"If a program is single-threaded, only one processor works no matter how many the affinity allows.","more":"That is why a simple loop in Python shows only 8% (100/12) load in Task Manager."}]
   </script></div>
 
@@ -823,7 +823,7 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
     <li><div class="st-title">Counting threads</div><p>On the Details tab, turn on the Threads column. Write down the 5 processes with the most threads. Open Resource Monitor (<b>Win + R → resmon</b>) and, on the CPU tab, compare the Threads values of the same processes.</p></li>
     <li><div class="st-title">Multithreaded load</div><p>Open 7-Zip: <b>Tools → Benchmark</b>. It loads all logical processors. Watch the Logical processors graph in Task Manager and write down the result (MIPS).</p></li>
     <li><div class="st-title">Affinity experiment</div><p>While the 7-Zip benchmark is running, go to Details → <code>7zFM.exe</code> → <b>Set affinity</b> and select: (a) all, (b) one from each core (even numbers), (c) the four threads of two cores. Write down the result for each case.</p></li>
-    <li><div class="st-title">Calculation</div><p>Use the Python exercises below to calculate the SMT bonus, the affinity mask and scaling.</p></li>
+    <li><div class="st-title">Billing</div><p>Use the Python exercises below to calculate the SMT bonus, the affinity mask and scaling.</p></li>
     <li><div class="st-title">Recover</div><p>At the end of the experiment, set affinity back to “All processors” (it also resets on its own when the program is restarted).</p></li>
   </ol>
   <div class="w-match" data-title="Tool and the information it shows"><script type="application/json">
@@ -858,7 +858,7 @@ p = int(input())
 e = int(input())
 smt = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"8\n4\n1","out":"Yadrolar: 12, oqimlar: 20","nom":"i7-12700"},{"in":"6\n8\n1","out":"Yadrolar: 14, oqimlar: 20","nom":"i5-13600K"},{"in":"8\n16\n1","out":"Yadrolar: 24, oqimlar: 32","nom":"i9-13900K"},{"in":"4\n4\n0","out":"Yadrolar: 8, oqimlar: 8","nom":"SMT siz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"8\n4\n1","out":"Yadrolar: 12, oqimlar: 20","nom":"i7-12700"},{"in":"6\n8\n1","out":"Yadrolar: 14, oqimlar: 20","nom":"i5-13600K"},{"in":"8\n16\n1","out":"Yadrolar: 24, oqimlar: 32","nom":"i9-13900K"},{"in":"4\n4\n0","out":"Yadrolar: 8, oqimlar: 8","nom":"without SMT"}]</script>
   <script type="text/plain" class="yechim">
 p = int(input())
 e = int(input())
@@ -871,7 +871,7 @@ print(f"Yadrolar: {p + e}, oqimlar: {p * (2 if smt else 1) + e}")
 raqamlar = list(map(int, input().split()))
 # har bir raqam uchun 1 << raqam bitini yoqing
   </script>
-  <script type="application/json" class="testlar">[{"in":"0 2 4 6","out":"Niqob: 0x55"},{"in":"0 1 2 3","out":"Niqob: 0xF"},{"in":"11 10 9 8 7 6 5 4 3 2 1 0","out":"Niqob: 0xFFF","nom":"hammasi"},{"in":"5","out":"Niqob: 0x20"},{"in":"2 2 3","out":"Niqob: 0xC","nom":"takror raqam"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0 2 4 6","out":"Niqob: 0x55"},{"in":"0 1 2 3","out":"Niqob: 0xF"},{"in":"11 10 9 8 7 6 5 4 3 2 1 0","out":"Niqob: 0xFFF","nom":"all"},{"in":"5","out":"Niqob: 0x20"},{"in":"2 2 3","out":"Niqob: 0xC","nom":"repeated number"}]</script>
   <script type="text/plain" class="yechim">
 raqamlar = list(map(int, input().split()))
 m = 0
@@ -899,7 +899,7 @@ print("Soni:", len(r))
 n = int(input())
 yuk = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"12\n97 4 3 2 5 6 99 98 3 2 4 1","out":"Band yadrolar: 0, 3\nSoni: 2"},{"in":"8\n1 2 3 4 5 6 7 8","out":"Band yadrolar: yo‘q\nSoni: 0"},{"in":"4\n51 0 0 50","out":"Band yadrolar: 0\nSoni: 1","nom":"50 ning o‘zi band emas"},{"in":"6\n100 100 100 100 100 100","out":"Band yadrolar: 0, 1, 2\nSoni: 3"}]</script>
+  <script type="application/json" class="testlar">[{"in":"12\n97 4 3 2 5 6 99 98 3 2 4 1","out":"Band yadrolar: 0, 3\nSoni: 2"},{"in":"8\n1 2 3 4 5 6 7 8","out":"Band yadrolar: yo‘q\nSoni: 0"},{"in":"4\n51 0 0 50","out":"Band yadrolar: 0\nSoni: 1","nom":"50 itself does not count as busy"},{"in":"6\n100 100 100 100 100 100","out":"Band yadrolar: 0, 1, 2\nSoni: 3"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 yuk = list(map(int, input().split()))
@@ -913,7 +913,7 @@ print("Soni:", len(band))
 bir = int(input())
 ikki = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"52000\n63500","out":"SMT bonusi: 22.1%"},{"in":"40000\n41200","out":"SMT bonusi: 3.0%\nBu vazifada SMT deyarli foyda bermaydi"},{"in":"30000\n29100","out":"SMT bonusi: -3.0%\nBu vazifada SMT deyarli foyda bermaydi","nom":"hatto sekinlashdi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"52000\n63500","out":"SMT bonusi: 22.1%"},{"in":"40000\n41200","out":"SMT bonusi: 3.0%\nBu vazifada SMT deyarli foyda bermaydi"},{"in":"30000\n29100","out":"SMT bonusi: -3.0%\nBu vazifada SMT deyarli foyda bermaydi","nom":"it even got slower"}]</script>
   <script type="text/plain" class="yechim">
 bir = int(input())
 ikki = int(input())
@@ -929,7 +929,7 @@ q = int(input())
 vaqtlar = list(map(int, input().split()))
 # navbat: [(nom, qolgan_vaqt), ...]
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n7 2 4","out":"T2 tugadi: 5 ms\nT3 tugadi: 12 ms\nT1 tugadi: 13 ms\nKontekst almashtirishlar: 5"},{"in":"5\n5","out":"T1 tugadi: 5 ms\nKontekst almashtirishlar: 0","nom":"bitta oqim"},{"in":"2\n4 4","out":"T1 tugadi: 6 ms\nT2 tugadi: 8 ms\nKontekst almashtirishlar: 3"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n7 2 4","out":"T2 tugadi: 5 ms\nT3 tugadi: 12 ms\nT1 tugadi: 13 ms\nKontekst almashtirishlar: 5"},{"in":"5\n5","out":"T1 tugadi: 5 ms\nKontekst almashtirishlar: 0","nom":"one thread"},{"in":"2\n4 4","out":"T1 tugadi: 6 ms\nT2 tugadi: 8 ms\nKontekst almashtirishlar: 3"}]</script>
   <script type="text/plain" class="yechim">
 q = int(input())
 vaqtlar = list(map(int, input().split()))
@@ -1256,7 +1256,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

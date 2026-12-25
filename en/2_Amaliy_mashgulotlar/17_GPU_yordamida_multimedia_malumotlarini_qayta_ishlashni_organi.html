@@ -673,7 +673,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Point filter","d":"Each pixel changes depending only on its own value: grayscale, inversion, brightness, contrast. Ideally parallel work."},
    {"t":"Neighbourhood filter (convolution)","d":"A pixel is calculated together with its neighbours: blur, sharpen, Sobel. The kernel is a matrix of weights, e.g. 3×3."},
    {"t":"Global operation (reduction)","d":"One result for the whole image: histogram, average brightness. On a GPU it requires combining partial results (reduction)."},
-   {"t":"Sheyder (shader)","d":"A small program run on the GPU for every vertex or every pixel (fragment). The fragment shader is the basis of image filters."},
+   {"t":"Shader","d":"A small program run on the GPU for every vertex or every pixel (fragment). The fragment shader is the basis of image filters."},
    {"t":"Frame budget","d":"The time allotted to process one frame: 30 fps → 33.3 ms, 60 fps → 16.7 ms. If exceeded, frames are dropped."},
    {"t":"YUV and subsampling","d":"Video is usually stored in YUV: Y is brightness, U/V are colour. In 4:2:0 there is one colour value per four pixels — half the size."},
    {"t":"Mercury Playback Engine","d":"The playback and render engine of Adobe Premiere Pro. In “GPU Acceleration (CUDA/OpenCL/Metal)” mode it computes effects on the graphics card."}
@@ -881,7 +881,7 @@ print("O‘rtacha yorqinlik:", round(float(gray.mean()), 1))
 
   <div class="w-trials" data-title="Predictions in the lab"><script type="application/json">
   [{"t":"Pixel filter","task":"<p>Compare the “Inversion” filter.</p>","predict":{"q":"What will the GPU speedup be?","o":["Small (1–5×): the work is light, upload/readback time is a large share","More than 100×","The CPU is always faster","The same"],"a":0},"result":"Usually a few times (depends on the computer)","why":"One subtraction per pixel — the CPU does it quickly too. Much of the GPU time goes on sending the image to video memory and reading the result back.","more":"That is why video editors apply many effects in a row while the frame stays on the GPU."},
-   {"t":"Neighbourhood filter","task":"<p>Compare “Box blur 5×5”.</p>","predict":{"q":"How does the speedup compare with inversion?","o":["Larger","Kichikroq","The same","Blur does not work on the GPU"],"a":0},"result":"Usually tens of times","why":"25 reads and additions for every output pixel: more computation, but the transfer is unchanged. As arithmetic intensity grows, the GPU's advantage grows (roofline in practical class 16).","more":"Try Sobel as well."},
+   {"t":"Neighbourhood filter","task":"<p>Compare “Box blur 5×5”.</p>","predict":{"q":"How does the speedup compare with inversion?","o":["Larger","Smaller","The same","Blur does not work on the GPU"],"a":0},"result":"Usually tens of times","why":"25 reads and additions for every output pixel: more computation, but the transfer is unchanged. As arithmetic intensity grows, the GPU's advantage grows (roofline in practical class 16).","more":"Try Sobel as well."},
    {"t":"Frame budget","task":"<p>Look at the column “Fits into 60 fps?” in the table.</p>","predict":{"q":"For a 0.5 MP image, does CPU blur fit into 60 fps? And at 4K (8.3 MP)?","o":["On many computers it is hard at 0.5 MP, and almost impossible on the CPU at 4K","Easily in both cases","It fits only at 4K","The frame budget does not depend on size"],"a":0},"result":"A 4K frame is 16 times larger — the time is ≈ 16 times longer too","why":"The amount of work is proportional to the number of pixels. That is why in 4K editing effects cannot be viewed in real time without a GPU.","more":"In task 6 you will put this into a formula."}]
   </script></div>
 
@@ -986,7 +986,7 @@ b = int(b)
 k = float(k)
 qiymatlar = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"20 1.5\n0 64 128 200 255","out":"0 52 148 255 255"},{"in":"0 1.0\n10 20 30","out":"10 20 30","nom":"o‘zgarishsiz"},{"in":"-50 0.5\n0 100 128 255","out":"14 64 78 142"}]</script>
+  <script type="application/json" class="testlar">[{"in":"20 1.5\n0 64 128 200 255","out":"0 52 148 255 255"},{"in":"0 1.0\n10 20 30","out":"10 20 30","nom":"unchanged"},{"in":"-50 0.5\n0 100 128 255","out":"14 64 78 142"}]</script>
   <script type="text/plain" class="yechim">
 b, k = input().split()
 b = int(b)
@@ -1005,7 +1005,7 @@ print(*natija)
 h, w = map(int, input().split())
 img = [list(map(int, input().split())) for _ in range(h)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"3 4\n0 0 90 90\n0 0 90 90\n0 0 90 90","out":"0 30 60 90\n0 30 60 90\n0 30 60 90","nom":"vertikal chegara"},{"in":"3 3\n0 0 0\n0 90 0\n0 0 0","out":"22 15 22\n15 10 15\n22 15 22","nom":"yorqin nuqta"},{"in":"1 3\n10 20 30","out":"15 20 25","nom":"bir qator"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3 4\n0 0 90 90\n0 0 90 90\n0 0 90 90","out":"0 30 60 90\n0 30 60 90\n0 30 60 90","nom":"vertical edge"},{"in":"3 3\n0 0 0\n0 90 0\n0 0 0","out":"22 15 22\n15 10 15\n22 15 22","nom":"bright dot"},{"in":"1 3\n10 20 30","out":"15 20 25","nom":"a single row"}]</script>
   <script type="text/plain" class="yechim">
 h, w = map(int, input().split())
 img = [list(map(int, input().split())) for _ in range(h)]
@@ -1028,7 +1028,7 @@ for y in range(h):
 h, w = map(int, input().split())
 img = [list(map(int, input().split())) for _ in range(h)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"4 4\n10 10 200 200\n10 10 200 200\n10 10 200 200\n10 10 200 200","out":"255 255\n255 255","nom":"vertikal chegara"},{"in":"3 3\n5 5 5\n5 5 5\n5 5 5","out":"0","nom":"bir xil fon"},{"in":"3 4\n0 0 0 0\n10 10 10 10\n20 20 20 20","out":"80 80","nom":"yumshoq gradient"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4 4\n10 10 200 200\n10 10 200 200\n10 10 200 200\n10 10 200 200","out":"255 255\n255 255","nom":"vertical edge"},{"in":"3 3\n5 5 5\n5 5 5\n5 5 5","out":"0","nom":"uniform background"},{"in":"3 4\n0 0 0 0\n10 10 10 10\n20 20 20 20","out":"80 80","nom":"soft gradient"}]</script>
   <script type="text/plain" class="yechim">
 h, w = map(int, input().split())
 img = [list(map(int, input().split())) for _ in range(h)]
@@ -1066,7 +1066,7 @@ fps = int(input())
 ns_piksel = float(input())
 gpu_gpix = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3840\n2160\n30\n8\n20","out":"Byudjet: 33.33 ms\nCPU: 66.36 ms -> yo‘q\nGPU: 0.41 ms -> ha","nom":"4K30"},{"in":"1920\n1080\n60\n5\n10","out":"Byudjet: 16.67 ms\nCPU: 10.37 ms -> ha\nGPU: 0.21 ms -> ha","nom":"1080p60"},{"in":"7680\n4320\n60\n4\n2","out":"Byudjet: 16.67 ms\nCPU: 132.71 ms -> yo‘q\nGPU: 16.59 ms -> ha","nom":"8K60 chegarada"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3840\n2160\n30\n8\n20","out":"Byudjet: 33.33 ms\nCPU: 66.36 ms -> yo‘q\nGPU: 0.41 ms -> ha","nom":"4K30"},{"in":"1920\n1080\n60\n5\n10","out":"Byudjet: 16.67 ms\nCPU: 10.37 ms -> ha\nGPU: 0.21 ms -> ha","nom":"1080p60"},{"in":"7680\n4320\n60\n4\n2","out":"Byudjet: 16.67 ms\nCPU: 132.71 ms -> yo‘q\nGPU: 16.59 ms -> ha","nom":"8K60 at the limit"}]</script>
   <script type="text/plain" class="yechim">
 eni = int(input())
 boyi = int(input())
@@ -1152,7 +1152,7 @@ h, w = map(int, input().split())
 img = [list(map(int, input().split())) for _ in range(h)]
 k = int(input())
     </script>
-    <script type="application/json" class="testlar">[{"in":"3 3\n10 20 30\n40 50 60\n70 80 90\n3\ninvert\nbright -100\nthreshold 120","out":"255 255 255\n0 0 0\n0 0 0\nAmallar: 3"},{"in":"2 2\n0 100\n200 255\n1\nblur","out":"138 138\n138 138\nAmallar: 1"},{"in":"1 4\n250 10 128 0\n2\nbright 10\ninvert","out":"0 235 117 245\nAmallar: 2","nom":"qisish"},{"in":"3 3\n0 0 0\n0 255 0\n0 0 0\n2\nblur\nthreshold 40","out":"255 255 255\n255 0 255\n255 255 255\nAmallar: 2","nom":"blur + threshold"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3 3\n10 20 30\n40 50 60\n70 80 90\n3\ninvert\nbright -100\nthreshold 120","out":"255 255 255\n0 0 0\n0 0 0\nAmallar: 3"},{"in":"2 2\n0 100\n200 255\n1\nblur","out":"138 138\n138 138\nAmallar: 1"},{"in":"1 4\n250 10 128 0\n2\nbright 10\ninvert","out":"0 235 117 245\nAmallar: 2","nom":"compression"},{"in":"3 3\n0 0 0\n0 255 0\n0 0 0\n2\nblur\nthreshold 40","out":"255 255 255\n255 0 255\n255 255 255\nAmallar: 2","nom":"blur + threshold"}]</script>
     <script type="text/plain" class="yechim">
 h, w = map(int, input().split())
 img = [list(map(int, input().split())) for _ in range(h)]
@@ -1196,7 +1196,7 @@ print("Amallar:", k)
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Which filter benefits most from a GPU (at the same image size)?","o":["Blur with a large kernel (e.g. 15×15)","Inversiya","Reading an image from disk","Renaming a file"],"a":0,"e":"A lot of computation per pixel — high arithmetic intensity."},
+  [{"q":"Which filter benefits most from a GPU (at the same image size)?","o":["Blur with a large kernel (e.g. 15×15)","Inversion","Reading an image from disk","Renaming a file"],"a":0,"e":"A lot of computation per pixel — high arithmetic intensity."},
    {"q":"What is the frame budget at 4K 30 fps?","o":["33,3 ms","16,7 ms","30 ms","8,3 ms"],"a":0,"e":"1000 / 30."},
    {"q":"What does the red line on the timeline in Premiere Pro mean?","o":["Pre-rendering is needed for smooth playback","Rendered","The clip is disabled","There is no sound"],"a":0,"e":"Green — rendered, yellow — real time possible, red — rendering needed."},
    {"q":"Size of a 1080p, 4:2:0, 8-bit frame?","o":["≈ 3,11 MB","≈ 6,22 MB","≈ 2,07 MB","≈ 1,04 MB"],"a":0,"e":"1920 × 1080 × 1,5."},
@@ -1453,7 +1453,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

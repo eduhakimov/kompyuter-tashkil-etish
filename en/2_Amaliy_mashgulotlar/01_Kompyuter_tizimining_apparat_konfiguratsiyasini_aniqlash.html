@@ -794,7 +794,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       var p=0; for(var j=0;j<flat.length;j++){ if(flat[j][0]===last.k && flat[j][1]===last.i){p=j+1;break;} }
       for(var n=0;n<flat.length;n++){ var f=flat[(p+n)%flat.length]; if(f[2].indexOf(q)>=0){found=f;break;} }
       if(!found){res.textContent='Not found';return;}
-      last={k:found[0],i:found[1]}; cur=found[0]; show([found[1]]); res.textContent='Topildi: '+found[0];
+      last={k:found[0],i:found[1]}; cur=found[0]; show([found[1]]); res.textContent='Found: '+found[0];
     });
     w.querySelector('.a01-cl').addEventListener('click',function(){last={k:-1,i:-1};res.textContent='';show();});
     show();
@@ -900,7 +900,7 @@ Copyright (C) Microsoft Corporation. All rights reserved.
   [{"q":"In which mode does the OS boot on the sample computer?","o":["UEFI, Secure Boot enabled","Legacy BIOS","UEFI, Secure Boot disabled","It cannot be determined"],"a":0,"e":"BIOS Mode: UEFI; Secure Boot State: On."},
    {"q":"Which motherboard model is it?","o":["PRIME B660M-A D4","System Product Name","MS-7D46","American Megatrends"],"a":0,"e":"The BaseBoard Product line. “System Product Name” is the unfilled System Model field on ASUS DIY boards."},
    {"q":"How many physical disks does the computer have and what is their capacity?","o":["2, each 931.51 GB (1 TB)","1 ta, 1,8 TB","2, 1 TB and 512 GB","3 ta"],"a":0,"e":"Components → Storage → Disks: Samsung SSD 980 and Seagate ST1000DM010."},
-   {"q":"Why is “Installed Physical Memory” 16.0 GB while “Total Physical Memory” is 15.8 GB?","o":["Part of the memory is reserved for hardware and firmware","One module is faulty","Windows 32 bitli","Because of the page file"],"a":0,"e":"This is normal — the OS cannot use all of the installed memory."}]
+   {"q":"Why is “Installed Physical Memory” 16.0 GB while “Total Physical Memory” is 15.8 GB?","o":["Part of the memory is reserved for hardware and firmware","One module is faulty","Windows is 32-bit","Because of the page file"],"a":0,"e":"This is normal — the OS cannot use all of the installed memory."}]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="3. Total capacity of the RAM modules" data-desc="The first line gives the number of modules n; the next n lines give the Capacity of each module (in bytes, from Win32_PhysicalMemory). Print the total capacity in GB (2³⁰ bytes) as an integer: “Jami: 16 GB”." data-stdin="2\n8589934592\n8589934592">
@@ -934,7 +934,7 @@ s = input()
 qismlar = s.split(", ")
 print(qismlar)   # avval qanday bo‘linganini ko‘ring
   </script>
-  <script type="application/json" class="testlar">[{"in":"12th Gen Intel(R) Core(TM) i5-12400F, 2500 Mhz, 6 Core(s), 12 Logical Processor(s)","out":"Yadro: 6\nMantiqiy protsessor: 12\nSMT: ha"},{"in":"Intel(R) Core(TM) i5-9400F CPU @ 2.90GHz, 2904 Mhz, 6 Core(s), 6 Logical Processor(s)","out":"Yadro: 6\nMantiqiy protsessor: 6\nSMT: yo‘q","nom":"SMT’siz"},{"in":"AMD Ryzen 9 7950X 16-Core Processor, 4501 Mhz, 16 Core(s), 32 Logical Processor(s)","out":"Yadro: 16\nMantiqiy protsessor: 32\nSMT: ha","nom":"AMD, nomida vergul yo‘q"},{"in":"13th Gen Intel(R) Core(TM) i7-13700H, 2400 Mhz, 14 Core(s), 20 Logical Processor(s)","out":"Yadro: 14\nMantiqiy protsessor: 20\nSMT: ha","nom":"gibrid P+E"}]</script>
+  <script type="application/json" class="testlar">[{"in":"12th Gen Intel(R) Core(TM) i5-12400F, 2500 Mhz, 6 Core(s), 12 Logical Processor(s)","out":"Yadro: 6\nMantiqiy protsessor: 12\nSMT: ha"},{"in":"Intel(R) Core(TM) i5-9400F CPU @ 2.90GHz, 2904 Mhz, 6 Core(s), 6 Logical Processor(s)","out":"Yadro: 6\nMantiqiy protsessor: 6\nSMT: yo‘q","nom":"SMT’siz"},{"in":"AMD Ryzen 9 7950X 16-Core Processor, 4501 Mhz, 16 Core(s), 32 Logical Processor(s)","out":"Yadro: 16\nMantiqiy protsessor: 32\nSMT: ha","nom":"AMD, no comma in the name"},{"in":"13th Gen Intel(R) Core(TM) i7-13700H, 2400 Mhz, 14 Core(s), 20 Logical Processor(s)","out":"Yadro: 14\nMantiqiy protsessor: 20\nSMT: ha","nom":"hybrid P+E"}]</script>
   <script type="text/plain" class="yechim">
 s = input()
 qismlar = s.split(", ")
@@ -953,7 +953,7 @@ print("SMT: ha" if mantiqiy > yadro else "SMT: yo‘q")
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"2\nA2 8\nB2 8","out":"Ikki kanal","nom":"to‘g‘ri o‘rnatilgan"},{"in":"1\nA2 16","out":"Bir kanal","nom":"bitta modul"},{"in":"2\nA1 8\nA2 8","out":"Bir kanal: modulni B kanalga o‘tkazing","nom":"bitta kanalda"},{"in":"2\nA2 16\nB2 8","out":"Ikki kanal (qisman)","nom":"har xil hajm"},{"in":"2\nB1 8\nA1 8","out":"Ikki kanal","nom":"teskari tartib"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2\nA2 8\nB2 8","out":"Ikki kanal","nom":"installed correctly"},{"in":"1\nA2 16","out":"Bir kanal","nom":"one module"},{"in":"2\nA1 8\nA2 8","out":"Bir kanal: modulni B kanalga o‘tkazing","nom":"in one channel"},{"in":"2\nA2 16\nB2 8","out":"Ikki kanal (qisman)","nom":"different capacities"},{"in":"2\nB1 8\nA1 8","out":"Ikki kanal","nom":"reverse order"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 modullar = []
@@ -1022,7 +1022,7 @@ disk = input()
 vram = int(input())
 # mezonlarni tekshiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"12th Gen Intel(R) Core(TM) i5-12400F\n12\n16\nNVMe\n0","out":"Protsessor: 12th Gen Intel(R) Core(TM) i5-12400F (12 oqim)\nBall: 2/4\nZaif joylar: RAM, GPU\nXulosa: 1080p montaj uchun yetarli"},{"in":"AMD Ryzen 9 7900X 12-Core Processor\n24\n64\nNVMe\n12","out":"Protsessor: AMD Ryzen 9 7900X 12-Core Processor (24 oqim)\nBall: 4/4\nZaif joylar: yo‘q\nXulosa: 4K montajga tayyor","nom":"kuchli stansiya"},{"in":"Intel(R) Core(TM) i3-7100 CPU @ 3.90GHz\n4\n8\nHDD\n0","out":"Protsessor: Intel(R) Core(TM) i3-7100 CPU @ 3.90GHz (4 oqim)\nBall: 0/4\nZaif joylar: Protsessor, RAM, Disk, GPU\nXulosa: yangilash kerak","nom":"eski kompyuter"},{"in":"AMD Ryzen 5 5600 6-Core Processor\n12\n32\nSATA\n8","out":"Protsessor: AMD Ryzen 5 5600 6-Core Processor (12 oqim)\nBall: 3/4\nZaif joylar: Disk\nXulosa: 1080p montaj uchun yetarli","nom":"faqat disk zaif"},{"in":"Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz\n12\n16\nHDD\n4","out":"Protsessor: Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz (12 oqim)\nBall: 1/4\nZaif joylar: RAM, Disk, GPU\nXulosa: yangilash kerak","nom":"1 ball"}]</script>
+    <script type="application/json" class="testlar">[{"in":"12th Gen Intel(R) Core(TM) i5-12400F\n12\n16\nNVMe\n0","out":"Protsessor: 12th Gen Intel(R) Core(TM) i5-12400F (12 oqim)\nBall: 2/4\nZaif joylar: RAM, GPU\nXulosa: 1080p montaj uchun yetarli"},{"in":"AMD Ryzen 9 7900X 12-Core Processor\n24\n64\nNVMe\n12","out":"Protsessor: AMD Ryzen 9 7900X 12-Core Processor (24 oqim)\nBall: 4/4\nZaif joylar: yo‘q\nXulosa: 4K montajga tayyor","nom":"powerful workstation"},{"in":"Intel(R) Core(TM) i3-7100 CPU @ 3.90GHz\n4\n8\nHDD\n0","out":"Protsessor: Intel(R) Core(TM) i3-7100 CPU @ 3.90GHz (4 oqim)\nBall: 0/4\nZaif joylar: Protsessor, RAM, Disk, GPU\nXulosa: yangilash kerak","nom":"old computer"},{"in":"AMD Ryzen 5 5600 6-Core Processor\n12\n32\nSATA\n8","out":"Protsessor: AMD Ryzen 5 5600 6-Core Processor (12 oqim)\nBall: 3/4\nZaif joylar: Disk\nXulosa: 1080p montaj uchun yetarli","nom":"only the disk is weak"},{"in":"Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz\n12\n16\nHDD\n4","out":"Protsessor: Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz (12 oqim)\nBall: 1/4\nZaif joylar: RAM, Disk, GPU\nXulosa: yangilash kerak","nom":"1 point"}]</script>
     <script type="text/plain" class="yechim">
 nom = input()
 oqim = int(input())
@@ -1306,7 +1306,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

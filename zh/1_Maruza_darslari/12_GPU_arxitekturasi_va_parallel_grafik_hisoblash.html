@@ -676,9 +676,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Warp / wavefront","d":"一起执行同一条指令的线程组：NVIDIA 为 32 个线程（warp），AMD 为 32 或 64 个（wavefront）。"},
    {"t":"SIMT","d":"Single Instruction, Multiple Threads——一条指令在多个线程中执行，每个线程处理自己的数据。"},
    {"t":"Kernel（内核函数）","d":"在 GPU 上以数千个线程并行启动的函数。例如“提高每个像素的亮度”。"},
-   {"t":"Videoxotira (VRAM)","d":"GPU 自带的高速存储器：GDDR6/GDDR6X 或 HBM。凭借宽总线（128–384 位）可达数百 GB/s 的带宽。"},
-   {"t":"Tensor yadrolari","d":"专门用于矩阵乘法的单元：用于神经网络、DLSS、AI 滤镜。"},
-   {"t":"RT yadrolari","d":"用于光线追踪（ray tracing）的硬件单元：快速计算光线与三角形的交点。"},
+   {"t":"显存（VRAM）","d":"GPU 自带的高速存储器：GDDR6/GDDR6X 或 HBM。凭借宽总线（128–384 位）可达数百 GB/s 的带宽。"},
+   {"t":"张量核心","d":"专门用于矩阵乘法的单元：用于神经网络、DLSS、AI 滤镜。"},
+   {"t":"光线追踪（RT）核心","d":"用于光线追踪（ray tracing）的硬件单元：快速计算光线与三角形的交点。"},
    {"t":"TMU 与 ROP","d":"TMU（Texture Mapping Unit）对纹理进行采样和过滤；ROP（Render Output Unit）把最终像素写入帧缓冲并进行混合。"}
   ]
   </script></div>
@@ -728,10 +728,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h3>SM 内部有什么？</h3>
   <p>在 NVIDIA 的 Ada Lovelace 架构（RTX 40 系列；仅作教学示例，截至 2026 年，新一代架构是 Blackwell，即 RTX 50）中，每个 SM 分为 4 个分区（partition）。每个分区有自己的 warp 调度器、寄存器文件和 32 个 FP32 核心。一个 SM 中共有：</p>
   <div class="table-wrap"><div class="cap">表 12.1 一个 SM 的组成（Ada Lovelace，RTX 40）</div>
-  <table><thead><tr><th>电源</th><th>数量</th><th>作用</th></tr></thead><tbody>
+  <table><thead><tr><th>语句块</th><th>数量</th><th>作用</th></tr></thead><tbody>
     <tr><td>FP32（CUDA）核心</td><td>128</td><td>浮点和整数运算</td></tr>
     <tr><td>warp 调度器</td><td>4</td><td>每个时钟周期挑选一个就绪的 warp 并发出指令</td></tr>
-    <tr><td>Tensor yadrolari</td><td>4</td><td>矩阵运算（AI、DLSS）</td></tr>
+    <tr><td>张量核心</td><td>4</td><td>矩阵运算（AI、DLSS）</td></tr>
     <tr><td>RT 核心</td><td>1</td><td>光线与三角形求交（光线追踪）</td></tr>
     <tr><td>TMU</td><td>4</td><td>纹理采样与过滤</td></tr>
     <tr><td>寄存器文件</td><td>256 KB</td><td>同时保存数千个线程的寄存器</td></tr>
@@ -772,7 +772,7 @@ for nom, yadro, mhz, bit, gbps in kartalar:
   <div class="callout info"><span class="ct">你知道吗？</span><p>最后一列是“相对于显存带宽的计算能力”：GPU 对每个字节“能够”执行多少次运算。如果程序对每个字节的运算少于这个值，它就是<b>内存受限</b>（memory-bound）的，TFLOPS 的全部算力就发挥不出来。这就是 Roofline 模型的思想。</p></div>
 
   <div class="w-match" data-title="部件及其作用"><script type="application/json">
-  [["SM / CU","由核心、调度器和缓存组成的基本模块"],["Tensor yadrolari","矩阵运算、AI 加速"],["RT yadrolari","光线追踪（ray tracing）"],["TMU","纹理采样与过滤"],["ROP","把最终像素写入帧缓冲"],["NVENC / NVDEC","视频硬件编码与解码"]]
+  [["SM / CU","由核心、调度器和缓存组成的基本模块"],["张量核心","矩阵运算、AI 加速"],["光线追踪（RT）核心","光线追踪（ray tracing）"],["TMU","纹理采样与过滤"],["ROP","把最终像素写入帧缓冲"],["NVENC / NVDEC","视频硬件编码与解码"]]
   </script></div>
 </section>
 
@@ -823,7 +823,7 @@ b = int(input())
 # Ortiqcha: ...
 # Warp/blok: ...
   </script>
-  <script type="application/json" class="testlar">[{"in":"1000000\n256","out":"Bloklar: 3907\nOqimlar: 1000192\nOrtiqcha: 192\nWarp/blok: 8"},{"in":"8294400\n1024","out":"Bloklar: 8100\nOqimlar: 8294400\nOrtiqcha: 0\nWarp/blok: 32","nom":"4K kadr"},{"in":"100\n96","out":"Bloklar: 2\nOqimlar: 192\nOrtiqcha: 92\nWarp/blok: 3"},{"in":"50\n40","out":"Bloklar: 2\nOqimlar: 80\nOrtiqcha: 30\nWarp/blok: 2","nom":"40 oqim → 2 warp (biri chala)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1000000\n256","out":"Bloklar: 3907\nOqimlar: 1000192\nOrtiqcha: 192\nWarp/blok: 8"},{"in":"8294400\n1024","out":"Bloklar: 8100\nOqimlar: 8294400\nOrtiqcha: 0\nWarp/blok: 32","nom":"4K 帧"},{"in":"100\n96","out":"Bloklar: 2\nOqimlar: 192\nOrtiqcha: 92\nWarp/blok: 3"},{"in":"50\n40","out":"Bloklar: 2\nOqimlar: 80\nOrtiqcha: 30\nWarp/blok: 2","nom":"40 个线程 → 2 个 warp（其中一个未满）"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 b = int(input())
@@ -919,7 +919,7 @@ t_cpu = float(input())
 t_gpu = float(input())
 pcie = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"400\n120\n6\n25","out":"GPU jami: 38.00 ms\nGPU’ga berish foydali","nom":"katta massiv"},{"in":"10\n0.5\n0.05\n25","out":"GPU jami: 0.85 ms\nCPU’da qoldiring","nom":"kichik massiv"},{"in":"100\n9\n1\n25","out":"GPU jami: 9.00 ms\nCPU’da qoldiring","nom":"teng"},{"in":"2000\n900\n30\n12","out":"GPU jami: 363.33 ms\nGPU’ga berish foydali","nom":"PCIe 3.0 x16"}]</script>
+  <script type="application/json" class="testlar">[{"in":"400\n120\n6\n25","out":"GPU jami: 38.00 ms\nGPU’ga berish foydali","nom":"大数组"},{"in":"10\n0.5\n0.05\n25","out":"GPU jami: 0.85 ms\nCPU’da qoldiring","nom":"小数组"},{"in":"100\n9\n1\n25","out":"GPU jami: 9.00 ms\nCPU’da qoldiring","nom":"teng"},{"in":"2000\n900\n30\n12","out":"GPU jami: 363.33 ms\nGPU’ga berish foydali","nom":"PCIe 3.0 x16"}]</script>
   <script type="text/plain" class="yechim">
 mb = float(input())
 t_cpu = float(input())
@@ -1033,7 +1033,7 @@ print(f"Byudjet: {int(tflops * 1e12 / ps)} FLOP/piksel")
   [{"q":"NVIDIA GPU 的基本计算模块叫什么？","o":["SM（Streaming Multiprocessor）","ALU","ROP","PCH"],"a":0,"e":"AMD 中与之对应的是 CU（Compute Unit）。"},
    {"q":"GPU 理论 FP32 性能的公式是什么？","o":["核心数 × 频率 × 2","核心数 + 频率","总线宽度 × 频率","VRAM × 频率"],"a":0,"e":"× 2 指每个周期的 FMA（乘加）。"},
    {"q":"拥有 3072 个核心、频率 2.46 GHz 的 GPU，理论 FP32 性能是多少？","o":["≈ 15,1 TFLOPS","≈ 7,6 TFLOPS","≈ 30,2 TFLOPS","≈ 1,5 TFLOPS"],"a":0,"e":"3072 × 2,46 × 2 ≈ 15 114 GFLOPS."},
-   {"q":"192 位总线搭配 15 Gbit/s 的 GDDR6，带宽是多少？","o":["360 GB/s","2880 GB/s","180 GB/s","15 GB/s"],"a":0,"e":"192 / 8 = 24 bayt × 15 = 360 GB/s."},
+   {"q":"192 位总线搭配 15 Gbit/s 的 GDDR6，带宽是多少？","o":["360 GB/s","2880 GB/s","180 GB/s","15 GB/s"],"a":0,"e":"192 / 8 = 24 字节 × 15 = 360 GB/s。"},
    {"q":"如果 warp 中的 if 条件只对一半线程成立，会发生什么？","o":["两个分支依次执行，性能下降","warp 一分为二并行执行","GPU 报错","条件被忽略"],"a":0,"e":"这就是分支分歧（branch divergence）。"},
    {"q":"全局线程索引如何计算？","o":["blockIdx × blockDim + threadIdx","threadIdx × gridDim","blockIdx + threadIdx","blockDim × gridDim"],"a":0,"e":"前面各块中的线程数 + 块内编号。"},
    {"q":"GPU 主要怎样掩盖读内存的延迟？","o":["在大量 warp 之间快速切换","通过分支预测","通过提高频率","通过写磁盘"],"a":0,"e":"SM 中随时有几十个 warp 处于就绪状态。"},
@@ -1290,7 +1290,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

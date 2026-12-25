@@ -676,7 +676,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"指令类别","d":"按执行特性划分的指令类别：ALU、乘法、LOAD、STORE、跳转（branch）。"},
    {"t":"平均 CPI","d":"总周期数 / 动态指令数。按类别：CPI = Σ（占比 × 该类 CPI）。"},
    {"t":"RAW 相关","d":"Read After Write——指令读取前面指令写入的寄存器：<code>lw r4, …</code> → <code>add r3, r3, r4</code>。它会导致流水线停顿。"},
-   {"t":"Disassembler","d":"把机器码还原为汇编形式的程序（x64dbg、objdump、Visual Studio 中的 Disassembly 窗口）。"}
+   {"t":"反汇编器","d":"把机器码还原为汇编形式的程序（x64dbg、objdump、Visual Studio 中的 Disassembly 窗口）。"}
   ]
   </script></div>
 </section>
@@ -771,7 +771,7 @@ Vaqt    = Taktlar / f</pre>
     var w=document.getElementById('a03-rv'); if(!w) return;
     var PR=[
       {n:"1. 数组求和",c:".data 5 12 7 3 9\n      li   r1, 0        ; i = 0 (indeks)\n      li   r2, 5        ; n = 5\n      li   r3, 0        ; s = 0\nloop: lw   r4, 0(r1)    ; r4 = a[i]\n      add  r3, r3, r4   ; s = s + a[i]\n      addi r1, r1, 1    ; i = i + 1\n      bne  r1, r2, loop ; i != n bo‘lsa — takror\n      out  r3\n      halt"},
-      {n:"2. Massiv maksimumi",c:".data 5 12 7 3 9\n      li   r1, 0\n      li   r2, 5\n      lw   r3, 0(r1)    ; max = a[0]\nloop: addi r1, r1, 1\n      beq  r1, r2, done\n      lw   r4, 0(r1)\n      blt  r4, r3, loop ; a[i] < max — o‘tkazib yuborish\n      mov  r3, r4       ; yangi maksimum\n      j    loop\ndone: out  r3\n      halt"},
+      {n:"2. 数组最大值",c:".data 5 12 7 3 9\n      li   r1, 0\n      li   r2, 5\n      lw   r3, 0(r1)    ; max = a[0]\nloop: addi r1, r1, 1\n      beq  r1, r2, done\n      lw   r4, 0(r1)\n      blt  r4, r3, loop ; a[i] < max — o‘tkazib yuborish\n      mov  r3, r4       ; yangi maksimum\n      j    loop\ndone: out  r3\n      halt"},
       {n:"3. Faktorial 5!",c:"      li   r1, 5\n      li   r2, 1\nloop: mul  r2, r2, r1\n      addi r1, r1, -1\n      bne  r1, r0, loop ; r0 doim 0\n      out  r2\n      halt"},
       {n:"4. 把平方值写入内存",c:"      li   r1, 0\n      li   r2, 4\nloop: mul  r3, r1, r1\n      sw   r3, 8(r1)    ; M[8 + i] = i*i\n      addi r1, r1, 1\n      bne  r1, r2, loop\n      halt"}
     ];
@@ -796,7 +796,7 @@ Vaqt    = Taktlar / f</pre>
       });
       S={prog:prog,lab:lab,mem:mem,r:[0,0,0,0,0,0,0,0],pc:0,n:0,cyc:0,cls:{},raw:0,out:[],halt:!!e,lastW:null,chR:-1,chM:-1,rdM:-1,rows:[]};
       tb.innerHTML=''; ['if','id','ex','mem','wb'].forEach(function(k){w.querySelector('.s-'+k).textContent='—';});
-      msg.textContent=e?('Xato: '+e):'程序汇编完成： '+prog.length+' 条指令（静态）。请点击“单步”按钮。';
+      msg.textContent=e?('错误： '+e):'程序汇编完成： '+prog.length+' 条指令（静态）。请点击“单步”按钮。';
       draw();
     }
     function target(t){var k=(t||'').trim().toLowerCase(); if(!(k in S.lab)) throw '未找到标号：«'+t+'»'; return S.lab[k];}
@@ -808,7 +808,7 @@ Vaqt    = Taktlar / f</pre>
       try{
         var d,s1,s2,v,x,y,ad,mo,c;
         switch(p.op){
-          case 'li': d=reg(a[0]); v=num(a[1]); st.ID='rd=r'+d+', imm='+v; st.EX='qiymat '+v; wr=[d,v]; break;
+          case 'li': d=reg(a[0]); v=num(a[1]); st.ID='rd=r'+d+', imm='+v; st.EX='值 '+v; wr=[d,v]; break;
           case 'mov': d=reg(a[0]); s1=reg(a[1]); reads=[s1]; st.ID='读取：r'+s1+'='+R[s1]; st.EX='传送'; wr=[d,R[s1]]; break;
           case 'add': case 'sub': case 'mul': d=reg(a[0]); s1=reg(a[1]); s2=reg(a[2]); reads=[s1,s2]; x=R[s1]; y=R[s2];
             v=p.op==='add'?x+y:p.op==='sub'?x-y:x*y; st.ID='读取：r'+s1+'='+x+', r'+s2+'='+y; st.EX='ALU: '+x+(p.op==='add'?' + ':p.op==='sub'?' − ':' × ')+y+' = '+v; wr=[d,v]; break;
@@ -820,12 +820,12 @@ Vaqt    = Taktlar / f</pre>
           case 'beq': case 'bne': case 'blt': s1=reg(a[0]); s2=reg(a[1]); reads=[s1,s2]; x=R[s1]; y=R[s2]; var tg=target(a[2]);
             c=p.op==='beq'?x===y:p.op==='bne'?x!==y:x<y; st.ID='读取：r'+s1+'='+x+', r'+s2+'='+y;
             if(c){npc=tg;cyc=3;st.EX='条件成立 → PC ← '+tg;res='已跳转';} else {cyc=1;st.EX='条件不成立 → 继续';res='不跳转';} break;
-          case 'j': npc=target(a[0]); cyc=2; st.ID='belgi: '+a[0]; st.EX='PC ← '+npc; res='跳转'; break;
+          case 'j': npc=target(a[0]); cyc=2; st.ID='字符： '+a[0]; st.EX='PC ← '+npc; res='跳转'; break;
           case 'out': s1=reg(a[0]); reads=[s1]; st.ID='读取：r'+s1+'='+R[s1]; st.EX='输出 ← '+R[s1]; S.out.push(R[s1]); res='输出： '+R[s1]; break;
           case 'halt': S.halt=true; st.ID='halt'; st.EX='处理器已停机'; res='halt'; break;
           default: throw '未知指令';
         }
-      }catch(err){S.halt=true;msg.textContent='错误（'+p.ln+'-qator): '+err;draw();return false;}
+      }catch(err){S.halt=true;msg.textContent='错误（'+p.ln+'号行）： '+err;draw();return false;}
       if(!st.ID) st.ID='—';
       if(wr){ if(wr[0]!==0){R[wr[0]]=wr[1];S.chR=wr[0];st.WB='r'+wr[0]+' ← '+wr[1];res='r'+wr[0]+'='+wr[1];} else {st.WB='r0 不可写（恒为 0）';res='r0=0';} }
       var raw=(S.lastW!==null&&S.lastW!==0&&reads.indexOf(S.lastW)>=0)?('RAW r'+S.lastW):'';
@@ -837,7 +837,7 @@ Vaqt    = Taktlar / f</pre>
       S.pc=npc;
       if(S.n>=3000&&!S.halt){S.halt=true;msg.textContent='超过 3000 条指令——可能是无限循环。';}
       else if(S.halt) msg.textContent='程序结束。输出： '+(S.out.join(', ')||'—');
-      else msg.textContent='Bajarildi: '+p.t;
+      else msg.textContent='已完成： '+p.t;
       return !S.halt;
     }
     function draw(){
@@ -846,7 +846,7 @@ Vaqt    = Taktlar / f</pre>
       tb.innerHTML=S.rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td class="raw">'+r[5]+'</td></tr>';}).join('');
       var tr=w.querySelector('.r-tr'); tr.scrollTop=tr.scrollHeight;
       var k=Object.keys(S.cls).map(function(c){return c+': '+S.cls[c];}).join(', ');
-      w.querySelector('.r-stat').innerHTML='Statik: '+S.prog.length+' · Dinamik (IC): <b>'+S.n+'</b> · 周期数：<b>'+S.cyc+'</b> · CPI: <b>'+(S.n?(S.cyc/S.n).toFixed(2):'—')+'</b> · RAW: '+S.raw+'<br>'+(k||'类别：—')+'<br>输出： '+(S.out.join(', ')||'—');
+      w.querySelector('.r-stat').innerHTML='Statik: '+S.prog.length+' · 动态（IC）：<b>'+S.n+'</b> · 周期数：<b>'+S.cyc+'</b> · CPI: <b>'+(S.n?(S.cyc/S.n).toFixed(2):'—')+'</b> · RAW: '+S.raw+'<br>'+(k||'类别：—')+'<br>输出： '+(S.out.join(', ')||'—');
     }
     function load(){src.value=PR[+sel.value].c;asm();}
     sel.addEventListener('change',load);
@@ -860,7 +860,7 @@ Vaqt    = Taktlar / f</pre>
   <h3>测试：先预测，再在模拟器中验证</h3>
   <div class="w-trials" data-title="执行顺序"><script type="application/json">
   [{"t":"数组求和：IC","task":"<p>程序 1：3 条 <code>li</code>，循环体 4 条指令，迭代 5 次，然后是 <code>out</code> 和 <code>halt</code>。</p>","predict":{"q":"动态指令数（IC）是多少？","o":["25","9","20","30"],"a":0},"result":"IC = 25","why":"3 + 5 × 4 + 2 = 25。而静态指令只有 9 条。","more":"请点击“运行到底”按钮，并在统计数据中核对。"},
-   {"t":"数组求和：周期数","task":"<p>周期数：li 为 1，lw 为 4，add 和 addi 为 1，bne 跳转时为 3、不跳转时为 1，out 和 halt 为 1。</p>","predict":{"q":"总周期数和 CPI 是多少？","o":["48 takt, CPI = 1,92","25 takt, CPI = 1","60 takt, CPI = 2,4","43 takt, CPI = 1,72"],"a":0},"result":"48 takt, CPI = 1,92","why":"3 + 5 × (4 + 1 + 1) + 4 × 3 + 1 + 2 = 48。占比最大的是 lw（20 个周期）：访问内存是代价最高的操作。","more":"因此缓存（第 6–7 讲）对性能非常重要。"},
+   {"t":"数组求和：周期数","task":"<p>周期数：li 为 1，lw 为 4，add 和 addi 为 1，bne 跳转时为 3、不跳转时为 1，out 和 halt 为 1。</p>","predict":{"q":"总周期数和 CPI 是多少？","o":["48 个时钟周期，CPI = 1.92","25 个时钟周期，CPI = 1","60 个时钟周期，CPI = 2.4","43 个时钟周期，CPI = 1.72"],"a":0},"result":"48 个时钟周期，CPI = 1.92","why":"3 + 5 × (4 + 1 + 1) + 4 × 3 + 1 + 2 = 48。占比最大的是 lw（20 个周期）：访问内存是代价最高的操作。","more":"因此缓存（第 6–7 讲）对性能非常重要。"},
    {"t":"RAW 相关","task":"<p>程序 1 的循环体：<code>lw r4</code> → <code>add r3, r3, r4</code> → <code>addi r1, r1, 1</code> → <code>bne r1, r2</code>。</p>","predict":{"q":"一次迭代中有多少对相邻的 RAW 指令？","o":["2","1","3","0"],"a":0},"result":"2 对（lw→add 用 r4，addi→bne 用 r1）","why":"在5次代中，总共10次.在一个普通的输送机上，每一次都可能导致等待 （stall）  第4讲","more":"编译器会重排指令，让相关的指令对彼此拉开距离。"},
    {"t":"Faktorial","task":"<p>程序 3：r1 从 5 递减到 1，每次执行 <code>mul</code>。</p>","predict":{"q":"输出值是多少？","o":["120","24","720","5"],"a":0},"result":"120","why":"5 × 4 × 3 × 2 × 1 = 120。mul 执行 5 次（每次 3 个周期）。"}]
   </script></div>
@@ -880,21 +880,21 @@ Vaqt    = Taktlar / f</pre>
   <p class="lead-p">8 个任务：从排序和阅读开始，直到用 Python 编写自己的分析器。<code>input()</code> 不带提示文字。</p>
 
   <div class="w-order" data-title="1. lw 指令的执行顺序" data-desc="将 lw r4, 8(r1) 指令的各项操作按正确顺序排列。"><script type="application/json">
-  ["IR ← M[PC]， PC ← PC + 1 （IF） 没有","识别出 Opcode = lw，读取 r1（ID）","计算地址 = 8 + r1（EX）","从内存读取 M[地址]（MEM）","r4 ← 读出的值（WB）"]
+  ["IR ← M[PC], PC ← PC + 1 (IF)","识别出 Opcode = lw，读取 r1（ID）","计算地址 = 8 + r1（EX）","从内存读取 M[地址]（MEM）","r4 ← 读出的值（WB）"]
   </script></div>
 
   <div class="w-quiz" data-title="2. 模拟器结果" data-desc="在 KTE-R 中运行程序后作答。"><script type="application/json">
-  [{"q":"程序 2（求最大值）的输出是多少？","o":["12","9","36","5"],"a":0,"e":".data 5 12 7 3 9 → maksimum 12."},
+  [{"q":"程序 2（求最大值）的输出是多少？","o":["12","9","36","5"],"a":0,"e":".data 5 12 7 3 9 → 最大值为 12。"},
    {"q":"程序 4 执行后 M[11] 中是什么值？","o":["9","3","16","0"],"a":0,"e":"i = 3: M[8 + 3] = 3 × 3 = 9."},
-   {"q":"程序 2 中“mov r3, r4”执行了几次？","o":["1 marta","4 倍","0 倍","5 倍"],"a":0,"e":"只有在 a[1] = 12 时找到新的最大值；7、3、9 都小于 12。"},
-   {"q":"程序 3 中 bne 指令总共执行几次？其中跳转几次？","o":["执行 5 次，跳转 4 次","执行 5 次，跳转 5 次","执行 4 次，跳转 4 次","1 marta"],"a":0,"e":"r1 = 5、4、3、2、1 → 共 5 次；最后一次 r1 = 0，不跳转。"}]
+   {"q":"程序 2 中“mov r3, r4”执行了几次？","o":["1 次","4 倍","0 倍","5 倍"],"a":0,"e":"只有在 a[1] = 12 时找到新的最大值；7、3、9 都小于 12。"},
+   {"q":"程序 3 中 bne 指令总共执行几次？其中跳转几次？","o":["执行 5 次，跳转 4 次","执行 5 次，跳转 5 次","执行 4 次，跳转 4 次","1 次"],"a":0,"e":"r1 = 5、4、3、2、1 → 共 5 次；最后一次 r1 = 0，不跳转。"}]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="3. 静态与动态指令数" data-desc="一行内有 4 个数：p（循环前指令数）、b（循环体）、k（迭代次数）、e（循环后指令数）。输出：“Statik: S”“Dinamik: D”“Nisbat: D/S”（2 位小数）。" data-stdin="3 4 5 2">
   <script type="text/plain" class="kod">
 p, b, k, e = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3 4 5 2","out":"Statik: 9\nDinamik: 25\nNisbat: 2.78","nom":"massiv yig‘indisi"},{"in":"2 3 5 2","out":"Statik: 7\nDinamik: 19\nNisbat: 2.71","nom":"faktorial"},{"in":"10 8 1000 4","out":"Statik: 22\nDinamik: 8014\nNisbat: 364.27","nom":"katta sikl"},{"in":"5 0 0 1","out":"Statik: 6\nDinamik: 6\nNisbat: 1.00","nom":"siklsiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3 4 5 2","out":"Statik: 9\nDinamik: 25\nNisbat: 2.78","nom":"数组求和"},{"in":"2 3 5 2","out":"Statik: 7\nDinamik: 19\nNisbat: 2.71","nom":"faktorial"},{"in":"10 8 1000 4","out":"Statik: 22\nDinamik: 8014\nNisbat: 364.27","nom":"大循环"},{"in":"5 0 0 1","out":"Statik: 6\nDinamik: 6\nNisbat: 1.00","nom":"无循环"}]</script>
   <script type="text/plain" class="yechim">
 p, b, k, e = map(int, input().split())
 s = p + b + e
@@ -909,7 +909,7 @@ print(f"Nisbat: {d / s:.2f}")
 f = float(input())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"2.0\n4\nALU 130 1\nLOAD 50 4\nBRANCH 50 2.6\nIO 20 1","out":"Buyruqlar: 250 mln\nTaktlar: 480.0 mln\nCPI: 1.92\nVaqt: 240.00 ms","nom":"massiv yig‘indisi × 10⁷"},{"in":"3.5\n5\nALU 400 1\nMUL 50 3\nLOAD 250 4\nSTORE 100 3\nBRANCH 200 2","out":"Buyruqlar: 1000 mln\nTaktlar: 2250.0 mln\nCPI: 2.25\nVaqt: 642.86 ms","nom":"aralash dastur"},{"in":"4.0\n1\nALU 1000 0.5","out":"Buyruqlar: 1000 mln\nTaktlar: 500.0 mln\nCPI: 0.50\nVaqt: 125.00 ms","nom":"superskalyar (CPI < 1)"},{"in":"1.2\n2\nLOAD 30 5\nALU 70 1","out":"Buyruqlar: 100 mln\nTaktlar: 220.0 mln\nCPI: 2.20\nVaqt: 183.33 ms"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2.0\n4\nALU 130 1\nLOAD 50 4\nBRANCH 50 2.6\nIO 20 1","out":"Buyruqlar: 250 mln\nTaktlar: 480.0 mln\nCPI: 1.92\nVaqt: 240.00 ms","nom":"数组求和 × 10⁷"},{"in":"3.5\n5\nALU 400 1\nMUL 50 3\nLOAD 250 4\nSTORE 100 3\nBRANCH 200 2","out":"Buyruqlar: 1000 mln\nTaktlar: 2250.0 mln\nCPI: 2.25\nVaqt: 642.86 ms","nom":"混合程序"},{"in":"4.0\n1\nALU 1000 0.5","out":"Buyruqlar: 1000 mln\nTaktlar: 500.0 mln\nCPI: 0.50\nVaqt: 125.00 ms","nom":"超标量（CPI < 1）"},{"in":"1.2\n2\nLOAD 30 5\nALU 70 1","out":"Buyruqlar: 100 mln\nTaktlar: 220.0 mln\nCPI: 2.20\nVaqt: 183.33 ms"}]</script>
   <script type="text/plain" class="yechim">
 f = float(input())
 n = int(input())
@@ -948,7 +948,7 @@ print(f"Jami: {n}")
 n = int(input())
 buyruqlar = [input().split() for _ in range(n)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nlw r4 r1 -\nadd r3 r3 r4\naddi r1 r1 -\nbne - r1 r2","out":"RAW: 1-2 (r4)\nRAW: 3-4 (r1)","nom":"sikl tanasi"},{"in":"3\nli r1 - -\nli r2 - -\nadd r3 r1 r2","out":"RAW: 2-3 (r2)","nom":"faqat qo‘shni"},{"in":"3\nadd r1 r2 r3\nsub r4 r5 r6\nsw - r4 r1","out":"RAW: 2-3 (r4)","nom":"sw o‘qiydi"},{"in":"2\nadd r1 r2 r3\nadd r4 r5 r6","out":"RAW yo‘q","nom":"mustaqil"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nlw r4 r1 -\nadd r3 r3 r4\naddi r1 r1 -\nbne - r1 r2","out":"RAW: 1-2 (r4)\nRAW: 3-4 (r1)","nom":"循环体"},{"in":"3\nli r1 - -\nli r2 - -\nadd r3 r1 r2","out":"RAW: 2-3 (r2)","nom":"仅相邻"},{"in":"3\nadd r1 r2 r3\nsub r4 r5 r6\nsw - r4 r1","out":"RAW: 2-3 (r4)","nom":"sw 读取"},{"in":"2\nadd r1 r2 r3\nadd r4 r5 r6","out":"RAW yo‘q","nom":"相互独立"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 buyruqlar = [input().split() for _ in range(n)]
@@ -969,7 +969,7 @@ x = int(input(), 16)
 op = x >> 12
 # rd, rs, rt, imm ni ajrating; imm >= 32 bo‘lsa, imm - 64
   </script>
-  <script type="application/json" class="testlar">[{"in":"0x0298","out":"add r1, r2, r3"},{"in":"0x1FC8","out":"sub r7, r7, r1"},{"in":"0x2A45","out":"addi r5, r1, 5"},{"in":"0x24BF","out":"addi r2, r2, -1","nom":"manfiy imm"},{"in":"0x3848","out":"lw r4, 8(r1)"},{"in":"0x363C","out":"lw r3, -4(r0)","nom":"manfiy siljish"},{"in":"0x4000","out":"halt"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0x0298","out":"add r1, r2, r3"},{"in":"0x1FC8","out":"sub r7, r7, r1"},{"in":"0x2A45","out":"addi r5, r1, 5"},{"in":"0x24BF","out":"addi r2, r2, -1","nom":"负立即数"},{"in":"0x3848","out":"lw r4, 8(r1)"},{"in":"0x363C","out":"lw r3, -4(r0)","nom":"负偏移量"},{"in":"0x4000","out":"halt"}]</script>
   <script type="text/plain" class="yechim">
 x = int(input(), 16)
 op = x >> 12
@@ -1022,7 +1022,7 @@ z = 0
 n = 0
 # buyruq siklini yozing: olish -> dekodlash -> bajarish
     </script>
-    <script type="application/json" class="testlar">[{"in":"1D 2E 4F 70 00 00 00 00 00 00 00 00 00 19 11 00","out":"42\nBuyruqlar: 5","nom":"25 + 17"},{"in":"1E 70 3F 65 51 70 00 00 00 00 00 00 00 00 03 01","out":"3\n2\n1\n0\nBuyruqlar: 14","nom":"teskari sanoq"},{"in":"1C 2D 4C 1E 3F 4E 68 50 1C 70 00 00 00 06 04 01","out":"24\nBuyruqlar: 34","nom":"6 × 4"},{"in":"1D 2E 4F 70 00 00 00 00 00 00 00 00 00 C8 64 00","out":"44\nBuyruqlar: 5","nom":"200 + 100 (to‘lib ketish)"}]</script>
+    <script type="application/json" class="testlar">[{"in":"1D 2E 4F 70 00 00 00 00 00 00 00 00 00 19 11 00","out":"42\nBuyruqlar: 5","nom":"25 + 17"},{"in":"1E 70 3F 65 51 70 00 00 00 00 00 00 00 00 03 01","out":"3\n2\n1\n0\nBuyruqlar: 14","nom":"倒计数"},{"in":"1C 2D 4C 1E 3F 4E 68 50 1C 70 00 00 00 06 04 01","out":"24\nBuyruqlar: 34","nom":"6 × 4"},{"in":"1D 2E 4F 70 00 00 00 00 00 00 00 00 00 C8 64 00","out":"44\nBuyruqlar: 5","nom":"200 + 100（溢出）"}]</script>
     <script type="text/plain" class="yechim">
 mem = [int(x, 16) for x in input().split()]
 pc = 0
@@ -1063,7 +1063,7 @@ print(f"Buyruqlar: {n}")
    {"q":"IC = 2 亿，周期数 = 3 亿。CPI 和 IPC 是多少？","o":["CPI 1,5; IPC ≈ 0,67","CPI 0,67; IPC 1,5","CPI 1,5; IPC 1,5","CPI 300; IPC 200"],"a":0,"e":"CPI = 300/200; IPC = 1/CPI."},
    {"q":"哪一对指令存在 RAW 相关？","o":["addi r1, r1, 1 → bne r1, r2, loop","add r3, r1, r2 → add r4, r5, r6","sw r4, 0(r1) → li r2, 5","li r1, 0 → li r2, 5"],"a":0,"e":"bne 读取由 addi 写入的 r1。"},
    {"q":"sw 指令不使用哪个阶段？","o":["WB","EX","MEM","IF"],"a":0,"e":"结果不写入寄存器。"},
-   {"q":"6 bitli ishorali imm = 0x3C. Uning qiymati?","o":["−4","60","4","−60"],"a":0,"e":"60 ≥ 32 → 60 − 64 = −4."}]
+   {"q":"6 位有符号立即数 imm = 0x3C。它的值是多少？","o":["−4","60","4","−60"],"a":0,"e":"60 ≥ 32 → 60 − 64 = −4."}]
   </script></div>
 </section>
 
@@ -1311,7 +1311,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

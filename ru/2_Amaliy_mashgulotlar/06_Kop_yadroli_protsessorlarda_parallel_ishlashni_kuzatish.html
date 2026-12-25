@@ -788,9 +788,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <div class="w-quiz" data-title="Вопросы по результатам обсерватории"><script type="application/json">
-  [{"q":"Примерно во сколько раз возрастёт ускорение в «3D-рендере» при переходе с 6 на 12 потоков?","o":["Примерно в 1,2–1,25 раза (бонус SMT)","2 marta","Вообще не растёт","Уменьшится"],"a":0,"e":"Новые потоки — это SMT-потоки имеющихся ядер: n_eff растёт с 6 до 7,5."},
+  [{"q":"Примерно во сколько раз возрастёт ускорение в «3D-рендере» при переходе с 6 на 12 потоков?","o":["Примерно в 1,2–1,25 раза (бонус SMT)","2 раза","Вообще не растёт","Уменьшится"],"a":0,"e":"Новые потоки — это SMT-потоки имеющихся ядер: n_eff растёт с 6 до 7,5."},
    {"q":"Что происходит после 4 потоков в «Копировании массива»?","o":["Ускорение почти не меняется — пропускная способность RAM насыщена","Ускорение растёт линейно","Программа выдаёт ошибку","Ядра отключаются"],"a":0,"e":"Нагрузка, ограниченная памятью, упирается в общий ресурс; на графиках и ядра загружены не полностью (ожидание)."},
-   {"q":"Для «Игрового кадра» (p = 0,6) максимальное ускорение на 12 потоках примерно:","o":["≈ 2,1","≈ 7","≈ 12","≈ 1"],"a":0,"e":"1 / (0,4 + 0,6/7,5) = 1 / 0,48 ≈ 2,08. Ketma-ket qism 40% — chegara 2,5."},
+   {"q":"Для «Игрового кадра» (p = 0,6) максимальное ускорение на 12 потоках примерно:","o":["≈ 2,1","≈ 7","≈ 12","≈ 1"],"a":0,"e":"1 / (0,4 + 0,6/7,5) = 1 / 0,48 ≈ 2,08. Последовательная часть 40% — предел 2,5."},
    {"q":"При какой нагрузке эффективность E на 12 потоках самая высокая?","o":["3D render","Игровой кадр","Копирование массива","Одинаково во всех"],"a":0,"e":"Самое большое p и нет ограничения по памяти."}]
   </script></div>
 
@@ -827,8 +827,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="callout tip"><span class="ct">Почему процессы, а не потоки?</span><p>В стандартном Python (CPython) из-за GIL потоки не выполняют Python-код параллельно — мы упоминали об этом в 5-й лекции. <code>multiprocessing</code> создаёт для каждого исполнителя отдельный процесс, и они действительно работают параллельно на разных ядрах. Запуск процесса тоже занимает время — эти небольшие «накладные расходы на параллелизм» видны в метрике Карпа–Флатта.</p></div>
 
   <div class="w-trials" data-title="Сделайте прогноз"><script type="application/json">
-  [{"t":"Pool(1) и обычный цикл","task":"<p>Если в скрипте сравнить Pool из 1 процесса и обычный цикл <code>for</code>.</p>","predict":{"q":"Что быстрее?","o":["Обычный цикл немного быстрее","Pool(1) 2 marta tez","Точно одинаково","Pool(1) ishlamaydi"],"a":0},"result":"Обычный цикл немного быстрее","why":"Pool тратит дополнительное время на запуск процесса, передачу данных и сбор результата.","more":"Поэтому распараллеливать очень мелкие задачи часто невыгодно."},
-   {"t":"Если число задач не делится на ядра","task":"<p>VAZIFA = 24 и 6 процессов, затем VAZIFA = 7 и 6 процессов.</p>","predict":{"q":"Какой будет эффективность во втором случае?","o":["Намного ниже: последняя «хвостовая» задача выполняется одна в одном процессе","Такой же","Yuqoriroq","100%"],"a":0},"result":"7 задач на 6 процессах — 2 «волны», во второй 5 процессов простаивают","why":"Дисбаланс нагрузки: если работа делится не поровну, кто-то ждёт.","more":"В задании 6 вы рассчитаете, как динамическое распределение это смягчает."}]
+  [{"t":"Pool(1) и обычный цикл","task":"<p>Если в скрипте сравнить Pool из 1 процесса и обычный цикл <code>for</code>.</p>","predict":{"q":"Что быстрее?","o":["Обычный цикл немного быстрее","Pool(1) быстрее в 2 раза","Точно одинаково","Pool(1) не работает"],"a":0},"result":"Обычный цикл немного быстрее","why":"Pool тратит дополнительное время на запуск процесса, передачу данных и сбор результата.","more":"Поэтому распараллеливать очень мелкие задачи часто невыгодно."},
+   {"t":"Если число задач не делится на ядра","task":"<p>VAZIFA = 24 и 6 процессов, затем VAZIFA = 7 и 6 процессов.</p>","predict":{"q":"Какой будет эффективность во втором случае?","o":["Намного ниже: последняя «хвостовая» задача выполняется одна в одном процессе","Такой же","Выше","100%"],"a":0},"result":"7 задач на 6 процессах — 2 «волны», во второй 5 процессов простаивают","why":"Дисбаланс нагрузки: если работа делится не поровну, кто-то ждёт.","more":"В задании 6 вы рассчитаете, как динамическое распределение это смягчает."}]
   </script></div>
 </section>
 
@@ -842,7 +842,7 @@ k = int(input())
 for _ in range(k):
     n, t = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n1 120\n2 61.8\n4 32\n6 22.3","out":"n=1 S=1.00 E=100%\nn=2 S=1.94 E=97%\nn=4 S=3.75 E=94%\nn=6 S=5.38 E=90%"},{"in":"3\n1 40\n4 15.6\n8 14.9","out":"n=1 S=1.00 E=100%\nn=4 S=2.56 E=64%\nn=8 S=2.68 E=34%","nom":"xotiraga bog‘liq"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n1 120\n2 61.8\n4 32\n6 22.3","out":"n=1 S=1.00 E=100%\nn=2 S=1.94 E=97%\nn=4 S=3.75 E=94%\nn=6 S=5.38 E=90%"},{"in":"3\n1 40\n4 15.6\n8 14.9","out":"n=1 S=1.00 E=100%\nn=4 S=2.56 E=64%\nn=8 S=2.68 E=34%","nom":"зависит от памяти"}]</script>
   <script type="text/plain" class="yechim">
 k = int(input())
 t1 = None
@@ -875,7 +875,7 @@ print(f"S(16) = {s16:.2f}")
 t1 = float(input())
 juftlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"120\n2:61.8 4:32 6:22.3","out":"n=2 e=0.030\nn=4 e=0.022\nn=6 e=0.023\nKetma-ket qism asosiy cheklov"},{"in":"40\n2:21 4:15.6 8:14.9","out":"n=2 e=0.050\nn=4 e=0.187\nn=8 e=0.283\nParallellik xarajatlari o‘smoqda","nom":"xotiraga bog‘liq"}]</script>
+  <script type="application/json" class="testlar">[{"in":"120\n2:61.8 4:32 6:22.3","out":"n=2 e=0.030\nn=4 e=0.022\nn=6 e=0.023\nKetma-ket qism asosiy cheklov"},{"in":"40\n2:21 4:15.6 8:14.9","out":"n=2 e=0.050\nn=4 e=0.187\nn=8 e=0.283\nParallellik xarajatlari o‘smoqda","nom":"зависит от памяти"}]</script>
   <script type="text/plain" class="yechim">
 t1 = float(input())
 juftlar = input().split()
@@ -901,7 +901,7 @@ for _ in range(k):
     n, t = input().split()
     olchov.append((int(n), float(t)))
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\n1 90\n2 46\n4 24.5\n8 16.2\n12 15.8","out":"Eng tez: n=12\nEng ko‘p samarali: n=4"},{"in":"4\n1 30\n2 18\n4 14\n8 14","out":"Eng tez: n=4\nEng ko‘p samarali: n=2","nom":"to‘yinish"},{"in":"2\n1 10\n2 9","out":"Eng tez: n=2\nEng ko‘p samarali: n=1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\n1 90\n2 46\n4 24.5\n8 16.2\n12 15.8","out":"Eng tez: n=12\nEng ko‘p samarali: n=4"},{"in":"4\n1 30\n2 18\n4 14\n8 14","out":"Eng tez: n=4\nEng ko‘p samarali: n=2","nom":"насыщение"},{"in":"2\n1 10\n2 9","out":"Eng tez: n=2\nEng ko‘p samarali: n=1"}]</script>
   <script type="text/plain" class="yechim">
 k = int(input())
 olchov = []
@@ -920,7 +920,7 @@ print(f"Eng ko‘p samarali: n={max(yaxshi)}")
 L = int(input())
 k = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"10\n3","out":"Oqim 0: [0, 4)\nOqim 1: [4, 7)\nOqim 2: [7, 10)"},{"in":"12\n4","out":"Oqim 0: [0, 3)\nOqim 1: [3, 6)\nOqim 2: [6, 9)\nOqim 3: [9, 12)"},{"in":"3\n5","out":"Oqim 0: [0, 1)\nOqim 1: [1, 2)\nOqim 2: [2, 3)\nOqim 3: [3, 3)\nOqim 4: [3, 3)","nom":"oqimlar ko‘p"}]</script>
+  <script type="application/json" class="testlar">[{"in":"10\n3","out":"Oqim 0: [0, 4)\nOqim 1: [4, 7)\nOqim 2: [7, 10)"},{"in":"12\n4","out":"Oqim 0: [0, 3)\nOqim 1: [3, 6)\nOqim 2: [6, 9)\nOqim 3: [9, 12)"},{"in":"3\n5","out":"Oqim 0: [0, 1)\nOqim 1: [1, 2)\nOqim 2: [2, 3)\nOqim 3: [3, 3)\nOqim 4: [3, 3)","nom":"потоков много"}]</script>
   <script type="text/plain" class="yechim">
 L = int(input())
 k = int(input())
@@ -936,7 +936,7 @@ for i in range(k):
 k = int(input())
 vaqt = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n9 8 7 1 1 1","out":"Statik: 17\nDinamik: 9\nYutuq: 47.1%"},{"in":"2\n5 5 5 5","out":"Statik: 10\nDinamik: 10\nYutuq: 0.0%","nom":"bir xil vazifalar"},{"in":"4\n12 11 13 40 42 39 41 12 10 11 12 13","out":"Statik: 121\nDinamik: 67\nYutuq: 44.6%","nom":"video kadrlari"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n9 8 7 1 1 1","out":"Statik: 17\nDinamik: 9\nYutuq: 47.1%"},{"in":"2\n5 5 5 5","out":"Statik: 10\nDinamik: 10\nYutuq: 0.0%","nom":"одинаковые задачи"},{"in":"4\n12 11 13 40 42 39 41 12 10 11 12 13","out":"Statik: 121\nDinamik: 67\nYutuq: 44.6%","nom":"кадры видео"}]</script>
   <script type="text/plain" class="yechim">
 k = int(input())
 vaqt = list(map(int, input().split()))
@@ -1009,7 +1009,7 @@ for _ in range(k):
     olchov.append((int(n), float(s)))
 # eng yaxshi p ni toping
     </script>
-    <script type="application/json" class="testlar">[{"in":"4\n2 1.9\n4 3.4\n6 4.5\n8 5.3","out":"p = 0.930\nXato = 0.0177\nBashorat S(32) = 10.09"},{"in":"3\n2 2\n4 4\n8 8","out":"p = 1.000\nXato = 0.0000\nBashorat S(32) = 32.00","nom":"ideal"},{"in":"3\n2 1.25\n4 1.43\n8 1.54","out":"p = 0.401\nXato = 0.0000\nBashorat S(32) = 1.64","nom":"o‘yin"}]</script>
+    <script type="application/json" class="testlar">[{"in":"4\n2 1.9\n4 3.4\n6 4.5\n8 5.3","out":"p = 0.930\nXato = 0.0177\nBashorat S(32) = 10.09"},{"in":"3\n2 2\n4 4\n8 8","out":"p = 1.000\nXato = 0.0000\nBashorat S(32) = 32.00","nom":"ideal"},{"in":"3\n2 1.25\n4 1.43\n8 1.54","out":"p = 0.401\nXato = 0.0000\nBashorat S(32) = 1.64","nom":"игра"}]</script>
     <script type="text/plain" class="yechim">
 k = int(input())
 olchov = []
@@ -1038,7 +1038,7 @@ print(f"Bashorat S(32) = {model(eng_p, 32):.2f}")
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"T(1) = 80 с, T(8) = 16 с. Эффективность:","o":["62,5%","50%","80%","20%"],"a":0,"e":"S = 5; E = 5/8 = 0,625."},
    {"q":"Рейтинг 7-Zip: R(1) = 5000 MIPS, R(6) = 27000 MIPS. Ускорение:","o":["5,4","0,19","6","27"],"a":0,"e":"Рейтинг — это скорость: S = 27000 / 5000 = 5,4."},
-   {"q":"n = 4, S = 3,2. Parallel qism p = ?","o":["≈ 0,917","0,8","0,75","0,96"],"a":0,"e":"(1 − 1/3,2) / (1 − 1/4) = 0,6875 / 0,75 ≈ 0,917."},
+   {"q":"n = 4, S = 3,2. Параллельная часть p = ?","o":["≈ 0,917","0,8","0,75","0,96"],"a":0,"e":"(1 − 1/3,2) / (1 − 1/4) = 0,6875 / 0,75 ≈ 0,917."},
    {"q":"Что можно увидеть в Task Manager, добавляя потоки при нагрузке, ограниченной памятью?","o":["Ядра не загружаются на все 100%, ускорение прекращается","Все графики на 0%","Частота удваивается","Ничего не изменится"],"a":0,"e":"Потоки ждут память — общая пропускная способность насыщена."},
    {"q":"Когда динамическое распределение особенно полезнее статического?","o":["Когда длительность задач разная","Когда все задачи одинаковы","Когда поток один","Никогда"],"a":0,"e":"Освободившийся поток берёт следующую работу и уменьшает дисбаланс."}]
   </script></div>
@@ -1290,7 +1290,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

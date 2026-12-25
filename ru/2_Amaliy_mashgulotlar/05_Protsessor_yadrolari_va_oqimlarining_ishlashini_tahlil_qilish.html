@@ -674,9 +674,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Программный поток (software thread)","d":"Последовательность выполнения внутри процесса. В системе тысячи потоков, и ОС по очереди размещает их на логических процессорах."},
    {"t":"Affinity (привязка)","d":"Набор логических процессоров, на которых может выполняться процесс или поток. Задаётся битовой маской (mask)."},
    {"t":"Маска affinity (mask)","d":"Каждый бит соответствует одному логическому процессору: 0, 2, 4 → 2⁰ + 2² + 2⁴ = 21 = 0x15."},
-   {"t":"Prioritet (priority)","d":"Насколько планировщик отдаёт предпочтение потоку: Low, Below normal, Normal, Above normal, High, Realtime."},
+   {"t":"Приоритет (priority)","d":"Насколько планировщик отдаёт предпочтение потоку: Low, Below normal, Normal, Above normal, High, Realtime."},
    {"t":"Переключение контекста (context switch)","d":"Переход ядра от одного потока к другому: состояние регистров сохраняется и загружается состояние другого."},
-   {"t":"Resource Monitor","d":"Расширенный инструмент мониторинга в Windows (resmon): процессы, число потоков, график каждого процессора."}
+   {"t":"Монитор ресурсов (Resource Monitor)","d":"Расширенный инструмент мониторинга в Windows (resmon): процессы, число потоков, график каждого процессора."}
   ]
   </script></div>
 </section>
@@ -800,7 +800,7 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
       w.querySelector('.a05-pl').innerHTML=pl;
       Array.prototype.forEach.call(w.querySelectorAll('.a05-pl tr'),function(r){ r.addEventListener('click',function(){ sel=+r.dataset.i; if(P[sel][3]!==null && sel!==0 && sel!==5) sel=0; w.querySelector('.a05-pn').textContent=P[sel][0]; draw(); }); });
       Array.prototype.forEach.call(g.querySelectorAll('.lp'),function(d){ var i=+d.dataset.i, on=m.act.indexOf(i)>=0, allowed=!!(mask>>i&1); d.classList.toggle('off',!allowed); var load=on?96:(3+((i*7)%5)); d.querySelector('i').style.height=load+'%'; });
-      w.querySelector('.a05-mask').textContent='Niqob: 0x'+mask.toString(16).toUpperCase()+' ('+bits(mask).length+' лог. процессоров)';
+      w.querySelector('.a05-mask').textContent='Маска: 0x'+mask.toString(16).toUpperCase()+' ('+bits(mask).length+' лог. процессоров)';
       w.querySelector('.a05-cores').textContent='Занятые физические ядра: '+m.cores;
       var fps=m.work*6; w.querySelector('.a05-fps').textContent='Ish: '+m.work.toFixed(2)+' ед. · '+fps.toFixed(1)+' кадр/с';
       w.querySelector('.a05-time').textContent=fps?('1800 кадров: '+(1800/fps).toFixed(0)+' s'):'—';
@@ -813,7 +813,7 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
 
   <div class="w-trials" data-title="Попробуйте на реплике: сначала предположите"><script type="application/json">
   [{"t":"Число одно, мощность разная","task":"<p>Сначала нажмите кнопку «0,2,4,6 (4 ядра)», затем «0,1,2,3 (2 ядра)».</p>","predict":{"q":"В каком варианте рендер быстрее?","o":["0,2,4,6","0,1,2,3","Одинаково — в обоих 4 логических процессора","Разница не в 2, а в 10 раз"],"a":0},"result":"0,2,4,6: 4,0 ед. (24 кадр/с); 0,1,2,3: 2,5 ед. (15 кадр/с)","why":"В первом случае работают 4 отдельных физических ядра. Во втором — 2 ядра по 2 потока SMT: лишь 25% бонуса.","more":"По той же причине планировщик ОС старается сначала разнести потоки по разным физическим ядрам."},
-   {"t":"Сколько добавляет SMT?","task":"<p>Сравните «Чётные 0,2,…,10 (6 ядер)» и «Все (12)».</p>","predict":{"q":"Во сколько раз 12 логических процессоров быстрее 6?","o":["2 marta","В 1,25 раза","1 marta","6 marta"],"a":1},"result":"6,0 ед. → 7,5 ед.: в 1,25 раза","why":"Добавленные 6 логических процессоров — не новые ядра, а вторые потоки уже имеющихся.","more":"В реальных измерениях этот бонус составляет примерно 0–30% в зависимости от задачи — в задании 7 вы рассчитаете его по своему результату."},
+   {"t":"Сколько добавляет SMT?","task":"<p>Сравните «Чётные 0,2,…,10 (6 ядер)» и «Все (12)».</p>","predict":{"q":"Во сколько раз 12 логических процессоров быстрее 6?","o":["2 раза","В 1,25 раза","1 раз","6 раз"],"a":1},"result":"6,0 ед. → 7,5 ед.: в 1,25 раза","why":"Добавленные 6 логических процессоров — не новые ядра, а вторые потоки уже имеющихся.","more":"В реальных измерениях этот бонус составляет примерно 0–30% в зависимости от задачи — в задании 7 вы рассчитаете его по своему результату."},
    {"t":"Однопоточная программа","task":"<p>Щёлкните в таблице строку <code>python.exe</code> (Threads = 1) и выберите «Все (12)».</p>","predict":{"q":"Сколько логических процессоров будет занято?","o":["12","6","1","0"],"a":2},"result":"Занят на 96% только один логический процессор, общая CPU ≈ 8%","why":"Если программа однопоточная, то сколько бы процессоров ни разрешала affinity, работает только один.","more":"Поэтому простой цикл на Python показывает в Task Manager загрузку всего 8% (100/12)."}]
   </script></div>
 
@@ -858,7 +858,7 @@ p = int(input())
 e = int(input())
 smt = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"8\n4\n1","out":"Yadrolar: 12, oqimlar: 20","nom":"i7-12700"},{"in":"6\n8\n1","out":"Yadrolar: 14, oqimlar: 20","nom":"i5-13600K"},{"in":"8\n16\n1","out":"Yadrolar: 24, oqimlar: 32","nom":"i9-13900K"},{"in":"4\n4\n0","out":"Yadrolar: 8, oqimlar: 8","nom":"SMT siz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"8\n4\n1","out":"Yadrolar: 12, oqimlar: 20","nom":"i7-12700"},{"in":"6\n8\n1","out":"Yadrolar: 14, oqimlar: 20","nom":"i5-13600K"},{"in":"8\n16\n1","out":"Yadrolar: 24, oqimlar: 32","nom":"i9-13900K"},{"in":"4\n4\n0","out":"Yadrolar: 8, oqimlar: 8","nom":"без SMT"}]</script>
   <script type="text/plain" class="yechim">
 p = int(input())
 e = int(input())
@@ -871,7 +871,7 @@ print(f"Yadrolar: {p + e}, oqimlar: {p * (2 if smt else 1) + e}")
 raqamlar = list(map(int, input().split()))
 # har bir raqam uchun 1 << raqam bitini yoqing
   </script>
-  <script type="application/json" class="testlar">[{"in":"0 2 4 6","out":"Niqob: 0x55"},{"in":"0 1 2 3","out":"Niqob: 0xF"},{"in":"11 10 9 8 7 6 5 4 3 2 1 0","out":"Niqob: 0xFFF","nom":"hammasi"},{"in":"5","out":"Niqob: 0x20"},{"in":"2 2 3","out":"Niqob: 0xC","nom":"takror raqam"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0 2 4 6","out":"Niqob: 0x55"},{"in":"0 1 2 3","out":"Niqob: 0xF"},{"in":"11 10 9 8 7 6 5 4 3 2 1 0","out":"Niqob: 0xFFF","nom":"все"},{"in":"5","out":"Niqob: 0x20"},{"in":"2 2 3","out":"Niqob: 0xC","nom":"повторяющийся номер"}]</script>
   <script type="text/plain" class="yechim">
 raqamlar = list(map(int, input().split()))
 m = 0
@@ -899,7 +899,7 @@ print("Soni:", len(r))
 n = int(input())
 yuk = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"12\n97 4 3 2 5 6 99 98 3 2 4 1","out":"Band yadrolar: 0, 3\nSoni: 2"},{"in":"8\n1 2 3 4 5 6 7 8","out":"Band yadrolar: yo‘q\nSoni: 0"},{"in":"4\n51 0 0 50","out":"Band yadrolar: 0\nSoni: 1","nom":"50 ning o‘zi band emas"},{"in":"6\n100 100 100 100 100 100","out":"Band yadrolar: 0, 1, 2\nSoni: 3"}]</script>
+  <script type="application/json" class="testlar">[{"in":"12\n97 4 3 2 5 6 99 98 3 2 4 1","out":"Band yadrolar: 0, 3\nSoni: 2"},{"in":"8\n1 2 3 4 5 6 7 8","out":"Band yadrolar: yo‘q\nSoni: 0"},{"in":"4\n51 0 0 50","out":"Band yadrolar: 0\nSoni: 1","nom":"само значение 50 — ещё не занято"},{"in":"6\n100 100 100 100 100 100","out":"Band yadrolar: 0, 1, 2\nSoni: 3"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 yuk = list(map(int, input().split()))
@@ -913,7 +913,7 @@ print("Soni:", len(band))
 bir = int(input())
 ikki = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"52000\n63500","out":"SMT bonusi: 22.1%"},{"in":"40000\n41200","out":"SMT bonusi: 3.0%\nBu vazifada SMT deyarli foyda bermaydi"},{"in":"30000\n29100","out":"SMT bonusi: -3.0%\nBu vazifada SMT deyarli foyda bermaydi","nom":"hatto sekinlashdi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"52000\n63500","out":"SMT bonusi: 22.1%"},{"in":"40000\n41200","out":"SMT bonusi: 3.0%\nBu vazifada SMT deyarli foyda bermaydi"},{"in":"30000\n29100","out":"SMT bonusi: -3.0%\nBu vazifada SMT deyarli foyda bermaydi","nom":"даже замедлилось"}]</script>
   <script type="text/plain" class="yechim">
 bir = int(input())
 ikki = int(input())
@@ -929,7 +929,7 @@ q = int(input())
 vaqtlar = list(map(int, input().split()))
 # navbat: [(nom, qolgan_vaqt), ...]
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n7 2 4","out":"T2 tugadi: 5 ms\nT3 tugadi: 12 ms\nT1 tugadi: 13 ms\nKontekst almashtirishlar: 5"},{"in":"5\n5","out":"T1 tugadi: 5 ms\nKontekst almashtirishlar: 0","nom":"bitta oqim"},{"in":"2\n4 4","out":"T1 tugadi: 6 ms\nT2 tugadi: 8 ms\nKontekst almashtirishlar: 3"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n7 2 4","out":"T2 tugadi: 5 ms\nT3 tugadi: 12 ms\nT1 tugadi: 13 ms\nKontekst almashtirishlar: 5"},{"in":"5\n5","out":"T1 tugadi: 5 ms\nKontekst almashtirishlar: 0","nom":"один поток"},{"in":"2\n4 4","out":"T1 tugadi: 6 ms\nT2 tugadi: 8 ms\nKontekst almashtirishlar: 3"}]</script>
   <script type="text/plain" class="yechim">
 q = int(input())
 vaqtlar = list(map(int, input().split()))
@@ -1256,7 +1256,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

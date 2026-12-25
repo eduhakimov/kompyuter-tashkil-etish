@@ -676,7 +676,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"ROP / TMU","d":"ROP 是把像素写入帧缓冲的单元；TMU 是纹理单元。填充率取决于它们的数量。"},
    {"t":"Pixel / Texture fillrate","d":"每秒写入的像素数（GPixel/s = ROP × 频率）和读取的纹素数（GTexel/s = TMU × 频率）。"},
    {"t":"Memory clock (GPU-Z)","d":"GPU-Z 显示的显存频率。等效速率：GDDR5——×4，GDDR6——×8，GDDR6X——×16（换算为 Gbit/s 时还要把 MHz 除以 1000）。"},
-   {"t":"Bus interface","d":"显卡的 PCIe 连接：例如“PCIe x16 4.0 @ x8 3.0”表示显卡支持 x16 4.0，目前工作在 x8 3.0 模式。"}
+   {"t":"总线接口（Bus interface）","d":"显卡的 PCIe 连接：例如“PCIe x16 4.0 @ x8 3.0”表示显卡支持 x16 4.0，目前工作在 x8 3.0 模式。"}
   ]
   </script></div>
 </section>
@@ -816,7 +816,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"GDDR5 与 GDDR6 的频率","task":"<p>GPU-Z 在 GTX 1650 上显示“Memory 2001 MHz”，在 RTX 3060 上显示“1875 MHz”。</p>","predict":{"q":"哪张显卡的显存更快（Gbit/s）？","o":["RTX 3060（15 Gbit/s）——GDDR6 的倍数是 8","GTX 1650——它的频率更高","Ikkalasi teng","无法确定"],"a":0},"result":"GTX 1650: 2001 × 4 ≈ 8 Gbit/s; RTX 3060: 1875 × 8 = 15 Gbit/s","why":"GPU-Z 显示该类显存的“内部”频率。各类型每个周期传输的比特数不同。","more":"因此不要在不同显存类型之间直接比较频率。"},
+  [{"t":"GDDR5 与 GDDR6 的频率","task":"<p>GPU-Z 在 GTX 1650 上显示“Memory 2001 MHz”，在 RTX 3060 上显示“1875 MHz”。</p>","predict":{"q":"哪张显卡的显存更快（Gbit/s）？","o":["RTX 3060（15 Gbit/s）——GDDR6 的倍数是 8","GTX 1650——它的频率更高","两者相等","无法确定"],"a":0},"result":"GTX 1650: 2001 × 4 ≈ 8 Gbit/s; RTX 3060: 1875 × 8 = 15 Gbit/s","why":"GPU-Z 显示该类显存的“内部”频率。各类型每个周期传输的比特数不同。","more":"因此不要在不同显存类型之间直接比较频率。"},
    {"t":"老主板上的 x8 显卡","task":"<p>RTX 4060（PCIe 4.0 x8）装到了 PCIe 3.0 主板上。</p>","predict":{"q":"Bus Interface 一行会是什么样，带宽是多少？","o":["PCIe x8 4.0 @ x8 3.0 — ~7,9 GB/s","PCIe x16 4.0 @ x16 4.0 — 31,5 GB/s","PCIe x8 4.0 @ x16 3.0 — 15,8 GB/s","显卡无法工作"],"a":0},"result":"@ x8 3.0: 8 GT/s × 8 × 128/130 / 8 ≈ 7,9 GB/s","why":"通道数受显卡本身限制（x8），代数则随主板降低。","more":"在显存较小（8 GB）的显卡上，这在游戏中可能很明显：纹理频繁经 PCIe 交换。"},
    {"t":"空闲时的频率","task":"<p>在模拟器中打开“Sensors”，观察无负载状态。</p>","predict":{"q":"为什么 GPU Clock 远低于 boost？","o":["节能：没有负载——频率和电压已降低","显卡损坏","未安装驱动程序","显示器关闭"],"a":0},"result":"空闲时约 300–500 MHz，负载下甚至可能高于 boost","why":"现代 GPU 采用动态频率管理（GPU Boost）：只要温度和功耗允许，运行频率甚至会高于“Boost”值。","more":"因此在技术报告中要同时记录空闲和负载时的频率。"}]
   </script></div>
@@ -828,9 +828,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   [{"q":"RTX 4060 基于哪款 GPU 芯片？","o":["AD107","GA106","TU117","AD102"],"a":0,"e":"GPU-Z → GPU 一行。"},
    {"q":"GTX 1650 的显存类型和位宽是什么？","o":["GDDR5, 128 bit","GDDR6, 192 bit","GDDR6, 128 bit","GDDR6X, 256 bit"],"a":0,"e":"Memory Type 和 Bus Width 两行。"},
    {"q":"NVIDIA Control Panel 为 RTX 3060 显示的 Memory data rate 是多少？","o":["15.00 Gbps","1875 MHz","360 GB/s","8.00 Gbps"],"a":0,"e":"1875 × 8 = 15 000 Mbit/s."},
-   {"q":"哪张显卡没有 RT 核心和张量核心？","o":["GTX 1650","RTX 3060","RTX 4060","Hammasida bor"],"a":0,"e":"Turing 架构的 GTX 16 系列没有 RT/张量单元。"},
+   {"q":"哪张显卡没有 RT 核心和张量核心？","o":["GTX 1650","RTX 3060","RTX 4060","全都具备"],"a":0,"e":"Turing 架构的 GTX 16 系列没有 RT/张量单元。"},
    {"q":"按 AIDA64，RTX 4060 的 L2 缓存是多少？","o":["24 MB","3 MB","1 MB","72 MB"],"a":0,"e":"Ada Lovelace 用大容量 L2 缓存弥补较窄的显存总线。"},
-   {"q":"哪张显卡采用 PCIe x8 连接？","o":["RTX 4060","RTX 3060","GTX 1650","Hech biri"],"a":0,"e":"Bus Interface: PCIe x8 4.0."}]
+   {"q":"哪张显卡采用 PCIe x8 连接？","o":["RTX 4060","RTX 3060","GTX 1650","以上都不是"],"a":0,"e":"Bus Interface: PCIe x8 4.0."}]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="2. 理论 FP32 性能" data-desc="输入着色器（CUDA 核心）数量和 boost 频率（MHz）。按“FP32: 12.74 TFLOPS”的形式输出，保留 2 位小数。" data-stdin="3584\n1777">
@@ -882,7 +882,7 @@ print(f"Texture: {tmu * mhz / 1000:.1f} GTexel/s")
 gen = int(input())
 x = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n16","out":"PCIe 4.0 x16: 31.5 GB/s"},{"in":"4\n8","out":"PCIe 4.0 x8: 15.8 GB/s","nom":"RTX 4060"},{"in":"3\n8","out":"PCIe 3.0 x8: 7.9 GB/s","nom":"RTX 4060 eski platada"},{"in":"5\n16","out":"PCIe 5.0 x16: 63.0 GB/s"},{"in":"3\n4","out":"PCIe 3.0 x4: 3.9 GB/s","nom":"NVMe 3.0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n16","out":"PCIe 4.0 x16: 31.5 GB/s"},{"in":"4\n8","out":"PCIe 4.0 x8: 15.8 GB/s","nom":"RTX 4060"},{"in":"3\n8","out":"PCIe 3.0 x8: 7.9 GB/s","nom":"旧主板上的 RTX 4060"},{"in":"5\n16","out":"PCIe 5.0 x16: 63.0 GB/s"},{"in":"3\n4","out":"PCIe 3.0 x4: 3.9 GB/s","nom":"NVMe 3.0"}]</script>
   <script type="text/plain" class="yechim">
 gen = int(input())
 x = int(input())
@@ -987,7 +987,7 @@ else:
    {"q":"2560 个核心，boost 1800 MHz。理论 FP32 是多少？","o":["≈ 9,2 TFLOPS","≈ 4,6 TFLOPS","≈ 18,4 TFLOPS","≈ 2,6 TFLOPS"],"a":0,"e":"2560 × 1,8 × 2 = 9216 GFLOPS."},
    {"q":"空闲时的“PCIe x16 4.0 @ x16 1.1”表示什么？","o":["为节能暂时降低了总线代数","显卡插错了插槽","显卡损坏","主板只支持 PCIe 1.1"],"a":0,"e":"施加负载后会恢复到 4.0。"},
    {"q":"像素填充率取决于哪种单元的数量？","o":["ROP","TMU","张量核心","NVENC"],"a":0,"e":"ROP × 频率。"},
-   {"q":"NVIDIA Control Panel 中的“Shared system memory”是什么？","o":["GPU 在需要时可以使用的那部分内存","显卡上的附加 VRAM","L2 缓存","Disk keshi"],"a":0,"e":"这是 RAM，比 VRAM 慢得多。"}]
+   {"q":"NVIDIA Control Panel 中的“Shared system memory”是什么？","o":["GPU 在需要时可以使用的那部分内存","显卡上的附加 VRAM","L2 缓存","磁盘缓存"],"a":0,"e":"这是 RAM，比 VRAM 慢得多。"}]
   </script></div>
 </section>
 
@@ -1230,7 +1230,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

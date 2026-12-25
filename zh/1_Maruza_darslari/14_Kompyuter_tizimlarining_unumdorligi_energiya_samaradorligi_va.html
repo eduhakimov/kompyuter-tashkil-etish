@@ -686,10 +686,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"延迟（latency）","d":"单个任务从开始到结束所用的时间：帧时间（ms）、音频延迟、从按下按键到做出反应的时间。"},
    {"t":"IPC / CPI","d":"IPC 是每个周期执行的指令数；CPI 是每条指令花费的周期数。CPI = 1 / IPC。"},
    {"t":"FLOPS","d":"每秒执行的浮点运算次数。GPU 和人工智能加速器的主要理论指标（TFLOPS）。"},
-   {"t":"Benchmark","d":"用于测量性能的标准测试程序：Cinebench、Geekbench、3DMark、AIDA64、Blender Benchmark。"},
+   {"t":"基准测试","d":"用于测量性能的标准测试程序：Cinebench、Geekbench、3DMark、AIDA64、Blender Benchmark。"},
    {"t":"TDP（Thermal Design Power）","d":"散热系统设计时所依据的发热功率（W）。它并非最大功耗：处理器可在短时间内超过 TDP。"},
    {"t":"DVFS","d":"Dynamic Voltage and Frequency Scaling——根据负载动态调整电压和频率，是节能的主要手段。"},
-   {"t":"Troting (throttling)","d":"当达到温度或功耗上限时，处理器/GPU 自动降低频率——一种自我保护。"},
+   {"t":"降频（throttling）","d":"当达到温度或功耗上限时，处理器/GPU 自动降低频率——一种自我保护。"},
    {"t":"热阻（thermal resistance）","d":"单位为 °C/W：每瓦热量使温差升高多少度。散热器越好，热阻越小。"}
   ]
   </script></div>
@@ -698,7 +698,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <section class="sec" data-toc="性能指标" data-sub="主题 14.1">
   <h2>计算机系统的性能指标</h2>
   <p class="lead-p">回答“哪台电脑更快？”要先反问：“在什么工作上？”对玩家重要的是帧率，对剪辑师是渲染时间，对服务器是每秒请求数，对录音师则是音频延迟。</p>
-  <div class="callout def"><span class="ct">定义</span><p><strong>性能</strong>是系统完成给定工作的速度。最可靠的衡量标准是<b>实际工作的执行时间</b>。<code>Unumdorlik = 1 / Bajarilish vaqti</code>；如果 <code>T(B) / T(A) = n</code>，则系统 A 比 B 快 n 倍。</p></div>
+  <div class="callout def"><span class="ct">定义</span><p><strong>性能</strong>是系统完成给定工作的速度。最可靠的衡量标准是<b>实际工作的执行时间</b>。<code>性能 = 1 / 执行时间</code>；如果 <code>T(B) / T(A) = n</code>，则系统 A 比 B 快 n 倍。</p></div>
 
   <h3>处理器性能方程</h3>
   <p>程序执行所花的 CPU 时间取决于三个因素：指令数（IC，instruction count）、每条指令的平均时钟周期数（CPI）和时钟频率（f）：</p>
@@ -715,7 +715,7 @@ fb = float(input()) * 1e9
 ipcb = float(input())
 # T = IC * CPI / f,  CPI = 1 / IPC
   </script>
-  <script type="application/json" class="testlar">[{"in":"600\n4.0\n2.5\n5.0\n1.6","out":"A: 60.0 s\nB: 75.0 s\nA tezroq 1.25 marta","nom":"misol"},{"in":"100\n3.0\n2.0\n4.5\n2.0","out":"A: 16.7 s\nB: 11.1 s\nB tezroq 1.50 marta","nom":"B tez"},{"in":"50\n4.0\n2.0\n2.0\n4.0","out":"A: 6.2 s\nB: 6.2 s\nTeng","nom":"teng"}]</script>
+  <script type="application/json" class="testlar">[{"in":"600\n4.0\n2.5\n5.0\n1.6","out":"A: 60.0 s\nB: 75.0 s\nA tezroq 1.25 marta","nom":"示例"},{"in":"100\n3.0\n2.0\n4.5\n2.0","out":"A: 16.7 s\nB: 11.1 s\nB tezroq 1.50 marta","nom":"B 更快"},{"in":"50\n4.0\n2.0\n2.0\n4.0","out":"A: 6.2 s\nB: 6.2 s\nTeng","nom":"teng"}]</script>
   <script type="text/plain" class="yechim">
 ic = float(input()) * 1e9
 fa = float(input()) * 1e9
@@ -822,7 +822,7 @@ else:
       w.querySelector('.m14-t').textContent=(600*4.0/f).toFixed(0);
       var n=w.querySelector('.m14-n');
       if(e>=best*0.995){ n.innerHTML=':ik-ok: 已找到能效最高的工作点：<b>'+f.toFixed(1)+' GHz</b>。超过这一点后，每多得一分的代价越来越高。'; if(!got&&window.KG&&window.KG.setScore){got=true;window.KG.setScore('m14-dvfs',1,1,'DVFS 模拟器');} }
-      else if(f>=5.0) n.innerHTML=':ik-olov: '+f.toFixed(1)+' GHz：功率 '+p.toFixed(0)+' W。与 4.0 GHz 相比，速度提高了 '+(f/4*100-100).toFixed(0)+'%，而功耗为 '+(p/P(4)*100-100).toFixed(0)+'% oshdi.';
+      else if(f>=5.0) n.innerHTML=':ik-olov: '+f.toFixed(1)+' GHz：功率 '+p.toFixed(0)+' W。与 4.0 GHz 相比，速度提高了 '+(f/4*100-100).toFixed(0)+'%，而功耗为 '+(p/P(4)*100-100).toFixed(0)+'%，即提升幅度。';
       else n.textContent='电压 '+V(f).toFixed(2)+' V。功耗与 V² 成正比——但即使频率很低，由于静态功耗（漏电、缓存和控制器——“uncore”），每瓦得分也不会无限增长。';
       plot(f);
     }
@@ -993,7 +993,7 @@ print(f"Narx: {round(e * tarif)} so‘m")
   <div class="w-trials" data-title="热成像舱实验"><script type="application/json">
   [{"t":"盒装散热器与安集延的夏天","task":"<p>“原装盒装散热器”，室温 40°C，“干净”状态——开始渲染。</p>","predict":{"q":"会发生什么？","o":["降频：频率明显下降","温度不超过 70°C","计算机立即关机","频率升到 6 GHz"],"a":0},"result":"温度升到 100°C，频率维持在 4 GHz 左右","why":"按理应为 40 + 230 W × 0.45 ≈ 143°C——远高于 T<sub>jmax</sub>。处理器会降低功耗，使 40 + P × 0.45 ≈ 100，即 P ≈ 130 W。","more":"在 25°C 下做同样的试验，记下差别。"},
    {"t":"积满灰尘的塔式散热器","task":"<p>“塔式散热器”，30°C，“使用 2 年：积灰 + 硅脂干结”。</p>","predict":{"q":"会降频吗？","o":["会，因为 R 从 0.22 升到了 0.47","不会，塔式散热器总是够用","只会发生在 GPU 上","温度会下降"],"a":0},"result":"会——出现了干净状态下没有的降频","why":"灰尘堵住散热鳍片间的气流，干结的硅脂使接触变差——两者都会增大热阻。","more":"因此工作站每 6–12 个月清洁一次。"},
-   {"t":"一体式水冷与高温房间","task":"<p>“AIO 360 mm”，45°C，“干净”。</p>","predict":{"q":"最高温度大约是多少？","o":["≈ 79°C，不降频","≈ 100°C, troting bor","≈ 45°C","≈ 120°C"],"a":0},"result":"≈ 79°C","why":"45 + ≈ 245 W × 0.14 ≈ 79°C。好的散热器能减轻室温的影响，但无法消除：室温每升高 1°C，处理器也升高约 1°C。","more":"有空调的房间是最便宜的“散热升级”。"}]
+   {"t":"一体式水冷与高温房间","task":"<p>“AIO 360 mm”，45°C，“干净”。</p>","predict":{"q":"最高温度大约是多少？","o":["≈ 79°C，不降频","≈ 100°C，出现降频","≈ 45°C","≈ 120°C"],"a":0},"result":"≈ 79°C","why":"45 + ≈ 245 W × 0.14 ≈ 79°C。好的散热器能减轻室温的影响，但无法消除：室温每升高 1°C，处理器也升高约 1°C。","more":"有空调的房间是最便宜的“散热升级”。"}]
   </script></div>
 </section>
 
@@ -1090,8 +1090,8 @@ for nom, r in [("box", 0.45), ("tower", 0.22), ("AIO 360", 0.14)]:
    {"q":"如果 IPC = 2，CPI 是多少？","o":["0,5","2","4","1"],"a":0,"e":"CPI = 1 / IPC."},
    {"q":"60 FPS 时每帧有多少时间？","o":["≈ 16,7 ms","60 ms","1,67 ms","6 ms"],"a":0,"e":"1000 / 60 ≈ 16,7 ms."},
    {"q":"动态功耗的公式是哪一个？","o":["P = α·C·V²·f","P = V·f²","P = C·V/f","P = α·f/V²"],"a":0,"e":"与电压的平方和频率成正比。"},
-   {"q":"TDP 表示什么？","o":["散热系统设计所依据的发热功率","处理器短时最大功耗","电源的功率","Maksimal haroratni"],"a":0,"e":"Thermal Design Power 是针对散热的指标。"},
-   {"q":"Xona 30°C, protsessor 150 W, R = 0,3 °C/W. Barqaror kristall harorati?","o":["75°C","45°C","120°C","60°C"],"a":0,"e":"30 + 150 × 0,3 = 75°C."},
+   {"q":"TDP 表示什么？","o":["散热系统设计所依据的发热功率","处理器短时最大功耗","电源的功率","最高温度"],"a":0,"e":"Thermal Design Power 是针对散热的指标。"},
+   {"q":"室温 30°C，处理器 150 W，R = 0.3 °C/W。芯片的稳态温度是多少？","o":["75°C","45°C","120°C","60°C"],"a":0,"e":"30 + 150 × 0,3 = 75°C."},
    {"q":"处理器温度达到 T<sub>jmax</sub> 时会发生什么？","o":["频率和电压自动降低（降频）","频率提高","什么都没有","内存被清空"],"a":0,"e":"这是一种自我保护机制。"},
    {"q":"渲染时处理器温度不高，频率却下降了。最可能的原因是什么？","o":["功耗墙（PL1/PPT）降频","过热降频","内存不足","显示器刷新率"],"a":0,"e":"功耗限制在低温下同样生效。"},
    {"q":"哪项测试用于检查 GPU 稳定性并采用 97% 的合格线？","o":["3DMark Stress Test","Prime95","CrystalDiskMark","CPU-Z"],"a":0,"e":"3DMark Stress Test 用百分比评估帧稳定性。"},
@@ -1356,7 +1356,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

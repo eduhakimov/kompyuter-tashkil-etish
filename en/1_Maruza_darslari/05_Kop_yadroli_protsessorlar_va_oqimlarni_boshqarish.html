@@ -675,7 +675,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Process","d":"A running program: it has its own address space, resources and at least one thread."},
    {"t":"SMT / Hyper-Threading","d":"One physical core executing two (or more) hardware threads at the same time. The OS sees them as separate logical processors."},
    {"t":"Hybrid architecture (P-core / E-core)","d":"Performance cores and Efficient cores working together on a single die. In ARM this is called big.LITTLE."},
-   {"t":"Amdahl qonuni","d":"The sequential part of a program limits the speedup: S = 1 / ((1 − p) + p / N)."},
+   {"t":"Amdahl’s law","d":"The sequential part of a program limits the speedup: S = 1 / ((1 − p) + p / N)."},
    {"t":"Race condition","d":"A bug in which the result depends on the order (by chance) in which the threads run. It usually occurs when a shared variable is modified without protection."},
    {"t":"Mutex (mutual exclusion)","d":"A lock that enforces the rule “only one thread at a time”: it is acquired before entering a critical section and released on exit."},
    {"t":"Deadlock","d":"Two or more threads waiting for each other's locks and stopping forever."},
@@ -786,7 +786,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       var p=ps.value/100, N=+ns.value;
       w.querySelector('.m05a-pv').textContent=p.toFixed(2); w.querySelector('.m05a-nv').textContent=N;
       var sa=A(p,N), sg=G(p,N), lim=p<1?(1/(1-p)):Infinity;
-      w.querySelector('.m05a-out').innerHTML='<div>Amdahl: S = '+sa.toFixed(2)+'×</div><div>E = '+(sa/N*100).toFixed(0)+'%</div><div>Chegara: '+(isFinite(lim)?lim.toFixed(1)+'×':'∞')+'</div><div style="color:#FB923C">Gustafson: S = '+sg.toFixed(2)+'×</div>';
+      w.querySelector('.m05a-out').innerHTML='<div>Amdahl: S = '+sa.toFixed(2)+'×</div><div>E = '+(sa/N*100).toFixed(0)+'%</div><div>Limit: '+(isFinite(lim)?lim.toFixed(1)+'×':'∞')+'</div><div style="color:#FB923C">Gustafson: S = '+sg.toFixed(2)+'×</div>';
       var X0=50,Y0=230,Wd=570,Hd=200,maxY=Math.max(8,Math.ceil(Math.min(64,Math.max(sg,sa))*1.1));
       function x(n){return X0+(n-1)/63*Wd;} function y(s){return Y0-Math.min(s,maxY)/maxY*Hd;}
       var h='<g font-family="Share Tech Mono, monospace" font-size="11" fill="#9FC3D6">';
@@ -853,7 +853,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       }
       w.querySelector('.m05s-gantt').innerHTML=h;
       var t1=work+ser, S=t1/mk, util=(work+ser)/(mk*N)*100;
-      w.querySelector('.m05s-res').innerHTML='<div>Makespan: '+mk+'</div><div>1 yadroda: '+t1+'</div><div>Speedup: '+S.toFixed(2)+'×</div><div>Core utilization: '+util.toFixed(0)+'%</div>';
+      w.querySelector('.m05s-res').innerHTML='<div>Makespan: '+mk+'</div><div>On 1 core: '+t1+'</div><div>Speedup: '+S.toFixed(2)+'×</div><div>Core utilization: '+util.toFixed(0)+'%</div>';
     }
     [ns,ps,ss].forEach(function(e){e.addEventListener('change',run);}); run();
   })();
@@ -873,7 +873,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 p = float(input())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.9\n8","out":"Amdahl: S=4.71\nGustafson: S=7.30\nSamaradorlik: 58.8%"},{"in":"0.5\n2","out":"Amdahl: S=1.33\nGustafson: S=1.50\nSamaradorlik: 66.7%"},{"in":"0.99\n64","out":"Amdahl: S=39.26\nGustafson: S=63.37\nSamaradorlik: 61.3%"},{"in":"0\n16","out":"Amdahl: S=1.00\nGustafson: S=1.00\nSamaradorlik: 6.2%","nom":"to‘liq ketma-ket"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.9\n8","out":"Amdahl: S=4.71\nGustafson: S=7.30\nSamaradorlik: 58.8%"},{"in":"0.5\n2","out":"Amdahl: S=1.33\nGustafson: S=1.50\nSamaradorlik: 66.7%"},{"in":"0.99\n64","out":"Amdahl: S=39.26\nGustafson: S=63.37\nSamaradorlik: 61.3%"},{"in":"0\n16","out":"Amdahl: S=1.00\nGustafson: S=1.00\nSamaradorlik: 6.2%","nom":"fully sequential"}]</script>
   <script type="text/plain" class="yechim">
 p = float(input())
 n = int(input())
@@ -938,7 +938,7 @@ print(f"Samaradorlik: {sa / n * 100:.1f}%")
     function exec(t){
       var p=prog(), i=st.pc[t]; if(i>=p.length) return;
       var op=p[i];
-      if(op.indexOf('LOCK')===0 && op.indexOf('UN')!==0){ if(st.lock && st.lock!==t){ st.log.push(t+': waiting for LOCK — the lock '+st.lock+' oqimida'); draw(); return; } st.lock=t; }
+      if(op.indexOf('LOCK')===0 && op.indexOf('UN')!==0){ if(st.lock && st.lock!==t){ st.log.push(t+': waiting for LOCK — the lock '+st.lock+' threads'); draw(); return; } st.lock=t; }
       else if(op.indexOf('UNLOCK')===0){ st.lock=null; }
       else if(op.indexOf('LOAD')===0){ st.r[t]=st.c; }
       else if(op.indexOf('ADD')===0){ st.r[t]=st.r[t]+1; }
@@ -1090,7 +1090,7 @@ print(f"Nomutanosiblik: eng band oqim o'rtachadan {makespan / (jami / oqimlar):.
   [["Data parallelism","8 cores process 1000 pictures, 125 each"],["Task parallelism","One thread decodes audio, another decodes video"],["Race condition","Two likes were pressed, the counter rose by 1"],["Deadlock","Two threads wait for each other's lock forever"],["Barrier","All the frame pieces are merged once they are ready"],["Affinity","The thread was bound to run only on cores 2 and 3"]]
   </script></div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"If p = 0.95, the speedup under Amdahl’s law never exceeds 20.","a":true,"e":"Chegara 1 / (1 − 0,95) = 20."},
+  [{"s":"If p = 0.95, the speedup under Amdahl’s law never exceeds 20.","a":true,"e":"The limit is 1 / (1 − 0.95) = 20."},
    {"s":"The threads of one process have a shared address space.","a":true,"e":"That is why they exchange data quickly and synchronization is required."},
    {"s":"A semaphore can let several threads into a resource at a time.","a":true,"e":"A counting semaphore manages N slots."},
    {"s":"If all threads take locks in the same order, circular wait does not occur.","a":true,"e":"This is the classic way to prevent deadlock."}]
@@ -1105,9 +1105,9 @@ print(f"Nomutanosiblik: eng band oqim o'rtachadan {makespan / (jami / oqimlar):.
    {"q":"With 8 P-cores (with SMT) and 4 E-cores (without SMT), the number of threads is:","o":["20","24","12","16"],"a":0,"e":"8×2 + 4×1 = 20."},
    {"q":"p = 0.8, N = 4. The speedup according to Amdahl’s law:","o":["2,5","3,2","4","1,25"],"a":0,"e":"1 / (0,2 + 0,8/4) = 1 / 0,4 = 2,5."},
    {"q":"Which situation does Gustafson's law describe?","o":["As the cores increase, the problem size grows too","The problem size is fixed","Only for GPUs","Only sequential programs"],"a":0,"e":"Doing a bigger job in the same time — scaled speedup."},
-   {"q":"What does the cache coherence protocol ensure?","o":["Consistency of the copies of the same address in the caches of different cores","Increasing the cache size","Frequency control","Oqimlarni rejalashtirishni"],"a":0,"e":"For example, MESI: when one core writes, the copies in the others become Invalid."},
+   {"q":"What does the cache coherence protocol ensure?","o":["Consistency of the copies of the same address in the caches of different cores","Increasing the cache size","Frequency control","Thread scheduling"],"a":0,"e":"For example, MESI: when one core writes, the copies in the others become Invalid."},
    {"q":"What can happen if two threads execute <code>counter += 1</code> without protection?","o":["One update may be lost (the result is 1)","The program will not compile","The result is always 2","The result is always 0"],"a":0,"e":"If LOAD-ADD-STORE get interleaved, both threads read the same old value."},
-   {"q":"Which tool is suitable for letting at most 3 threads into a resource at a time?","o":["Hisoblagichli semafor","Mutex","Barrier","Atomic read"],"a":0,"e":"The semaphore value starts at 3."},
+   {"q":"Which tool is suitable for letting at most 3 threads into a resource at a time?","o":["Counting semaphore","Mutex","Barrier","Atomic read"],"a":0,"e":"The semaphore value starts at 3."},
    {"q":"Which of the following is NOT one of the Coffman conditions for deadlock?","o":["A high clock frequency","Mutual exclusion","Hold and wait","Circular wait"],"a":0,"e":"The four conditions: mutual exclusion, hold and wait, no preemption, circular wait."},
    {"q":"In video encoding, why can splitting frames statically and equally among threads be bad?","o":["Frames differ in complexity — the load becomes unbalanced","The number of frames may be odd","The codec does not support threads","The cache overflows"],"a":0,"e":"Frames with moving scenes take longer to encode; dynamic distribution (work stealing) is better."}]
   </script></div>
@@ -1138,7 +1138,7 @@ print(f"Nomutanosiblik: eng band oqim o'rtachadan {makespan / (jami / oqimlar):.
     <li>Explain in 1 page how the multimedia task in your variant can be parallelized (data or task parallelism, where synchronization is needed).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Intel Core i5-12400 · p = 0,90 · 4K video eksport","AMD Ryzen 5 5600X · p = 0,85 · fotosuratlarni paketli qayta ishlash","Intel Core i7-12700K · p = 0.95 · 3D rendering in Blender","AMD Ryzen 7 7700X · p = 0.80 · multitrack audio mixing","Apple M1 · p = 0.92 · editing a smartphone video","Intel Core i9-13900K · p = 0,97 · H.265 kodlash","AMD Ryzen 9 7950X · p = 0,98 · fotogrammetriya (3D skan)","Intel Core i3-12100 · p = 0.70 · live streaming an online lesson (OBS)","Qualcomm Snapdragon 8 Gen 2 · p = 0.75 · HDR photography with a phone camera","AMD Ryzen 5 7600 · p = 0.88 · creating GIFs and short videos","Intel Core Ultra 7 155H · p = 0,90 · podkast shovqinini tozalash","AMD Ryzen 7 5800X3D · p = 0.60 · a modern computer game"]
+  ["Intel Core i5-12400 · p = 0.90 · 4K video export","AMD Ryzen 5 5600X · p = 0.85 · batch photo processing","Intel Core i7-12700K · p = 0.95 · 3D rendering in Blender","AMD Ryzen 7 7700X · p = 0.80 · multitrack audio mixing","Apple M1 · p = 0.92 · editing a smartphone video","Intel Core i9-13900K · p = 0.97 · H.265 encoding","AMD Ryzen 9 7950X · p = 0.98 · photogrammetry (3D scan)","Intel Core i3-12100 · p = 0.70 · live streaming an online lesson (OBS)","Qualcomm Snapdragon 8 Gen 2 · p = 0.75 · HDR photography with a phone camera","AMD Ryzen 5 7600 · p = 0.88 · creating GIFs and short videos","Intel Core Ultra 7 155H · p = 0.90 · podcast noise removal","AMD Ryzen 7 5800X3D · p = 0.60 · a modern computer game"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1359,7 +1359,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

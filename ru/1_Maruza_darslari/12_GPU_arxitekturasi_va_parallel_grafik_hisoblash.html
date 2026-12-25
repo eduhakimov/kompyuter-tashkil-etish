@@ -676,9 +676,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Warp / wavefront","d":"Группа потоков, выполняющих одну команду вместе: у NVIDIA 32 потока (warp), у AMD 32 или 64 (wavefront)."},
    {"t":"SIMT","d":"Single Instruction, Multiple Threads — одна команда выполняется многими потоками, каждый со своими данными."},
    {"t":"Kernel (функция-ядро)","d":"Функция, запускаемая на GPU параллельно в тысячах потоков. Например, «увеличь яркость каждого пикселя»."},
-   {"t":"Videoxotira (VRAM)","d":"Собственная быстрая память GPU: GDDR6/GDDR6X или HBM. За счёт широкой шины (128–384 бита) — пропускная способность в сотни ГБ/с."},
-   {"t":"Tensor yadrolari","d":"Блоки, специализированные на умножении матриц: для нейронных сетей, DLSS, AI-фильтров."},
-   {"t":"RT yadrolari","d":"Аппаратные блоки для трассировки лучей (ray tracing): быстро вычисляют пересечение луча с треугольником."},
+   {"t":"Видеопамять (VRAM)","d":"Собственная быстрая память GPU: GDDR6/GDDR6X или HBM. За счёт широкой шины (128–384 бита) — пропускная способность в сотни ГБ/с."},
+   {"t":"Тензорные ядра","d":"Блоки, специализированные на умножении матриц: для нейронных сетей, DLSS, AI-фильтров."},
+   {"t":"RT-ядра","d":"Аппаратные блоки для трассировки лучей (ray tracing): быстро вычисляют пересечение луча с треугольником."},
    {"t":"TMU и ROP","d":"TMU (Texture Mapping Unit) — берёт выборки из текстур и фильтрует их; ROP (Render Output Unit) — записывает готовый пиксель в буфер кадра, смешивает."}
   ]
   </script></div>
@@ -731,7 +731,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <table><thead><tr><th>Блок</th><th>Количество</th><th>Назначение</th></tr></thead><tbody>
     <tr><td>Ядра FP32 (CUDA)</td><td>128</td><td>вычисления с плавающей точкой и целочисленные</td></tr>
     <tr><td>Планировщики варпов</td><td>4</td><td>на каждом такте выбирает готовый варп и выдаёт команду</td></tr>
-    <tr><td>Tensor yadrolari</td><td>4</td><td>матричные операции (ИИ, DLSS)</td></tr>
+    <tr><td>Тензорные ядра</td><td>4</td><td>матричные операции (ИИ, DLSS)</td></tr>
     <tr><td>RT-ядро</td><td>1</td><td>пересечение луча с треугольником (трассировка лучей)</td></tr>
     <tr><td>TMU</td><td>4</td><td>выборка и фильтрация текстур</td></tr>
     <tr><td>Регистровый файл</td><td>256 КБ</td><td>одновременно хранятся регистры тысяч потоков</td></tr>
@@ -772,7 +772,7 @@ for nom, yadro, mhz, bit, gbps in kartalar:
   <div class="callout info"><span class="ct">Знаете ли вы?</span><p>Последний столбец — «вычислительная мощность относительно пропускной способности памяти»: сколько операций на каждый байт GPU «способен» выполнить. Если программа делает меньше операций на байт, она <b>ограничена памятью</b> (memory-bound), и полная мощность в TFLOPS не используется. Это идея модели Roofline.</p></div>
 
   <div class="w-match" data-title="Компонент и его задача"><script type="application/json">
-  [["SM / CU","Основной блок из ядер, планировщика и кэша"],["Tensor yadrolari","Матричные операции, ускорение AI"],["RT yadrolari","Трассировка лучей (ray tracing)"],["TMU","Выборка из текстуры и фильтрация"],["ROP","Запись готового пикселя в буфер кадра"],["NVENC / NVDEC","Аппаратное кодирование и декодирование видео"]]
+  [["SM / CU","Основной блок из ядер, планировщика и кэша"],["Тензорные ядра","Матричные операции, ускорение AI"],["RT-ядра","Трассировка лучей (ray tracing)"],["TMU","Выборка из текстуры и фильтрация"],["ROP","Запись готового пикселя в буфер кадра"],["NVENC / NVDEC","Аппаратное кодирование и декодирование видео"]]
   </script></div>
 </section>
 
@@ -823,7 +823,7 @@ b = int(input())
 # Ortiqcha: ...
 # Warp/blok: ...
   </script>
-  <script type="application/json" class="testlar">[{"in":"1000000\n256","out":"Bloklar: 3907\nOqimlar: 1000192\nOrtiqcha: 192\nWarp/blok: 8"},{"in":"8294400\n1024","out":"Bloklar: 8100\nOqimlar: 8294400\nOrtiqcha: 0\nWarp/blok: 32","nom":"4K kadr"},{"in":"100\n96","out":"Bloklar: 2\nOqimlar: 192\nOrtiqcha: 92\nWarp/blok: 3"},{"in":"50\n40","out":"Bloklar: 2\nOqimlar: 80\nOrtiqcha: 30\nWarp/blok: 2","nom":"40 oqim → 2 warp (biri chala)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1000000\n256","out":"Bloklar: 3907\nOqimlar: 1000192\nOrtiqcha: 192\nWarp/blok: 8"},{"in":"8294400\n1024","out":"Bloklar: 8100\nOqimlar: 8294400\nOrtiqcha: 0\nWarp/blok: 32","nom":"кадр 4K"},{"in":"100\n96","out":"Bloklar: 2\nOqimlar: 192\nOrtiqcha: 92\nWarp/blok: 3"},{"in":"50\n40","out":"Bloklar: 2\nOqimlar: 80\nOrtiqcha: 30\nWarp/blok: 2","nom":"40 потоков → 2 warp (один неполный)"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 b = int(input())
@@ -919,7 +919,7 @@ t_cpu = float(input())
 t_gpu = float(input())
 pcie = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"400\n120\n6\n25","out":"GPU jami: 38.00 ms\nGPU’ga berish foydali","nom":"katta massiv"},{"in":"10\n0.5\n0.05\n25","out":"GPU jami: 0.85 ms\nCPU’da qoldiring","nom":"kichik massiv"},{"in":"100\n9\n1\n25","out":"GPU jami: 9.00 ms\nCPU’da qoldiring","nom":"teng"},{"in":"2000\n900\n30\n12","out":"GPU jami: 363.33 ms\nGPU’ga berish foydali","nom":"PCIe 3.0 x16"}]</script>
+  <script type="application/json" class="testlar">[{"in":"400\n120\n6\n25","out":"GPU jami: 38.00 ms\nGPU’ga berish foydali","nom":"большой массив"},{"in":"10\n0.5\n0.05\n25","out":"GPU jami: 0.85 ms\nCPU’da qoldiring","nom":"маленький массив"},{"in":"100\n9\n1\n25","out":"GPU jami: 9.00 ms\nCPU’da qoldiring","nom":"teng"},{"in":"2000\n900\n30\n12","out":"GPU jami: 363.33 ms\nGPU’ga berish foydali","nom":"PCIe 3.0 x16"}]</script>
   <script type="text/plain" class="yechim">
 mb = float(input())
 t_cpu = float(input())
@@ -1033,7 +1033,7 @@ print(f"Byudjet: {int(tflops * 1e12 / ps)} FLOP/piksel")
   [{"q":"Как называется основной вычислительный блок GPU NVIDIA?","o":["SM (Streaming Multiprocessor)","ALU","ROP","PCH"],"a":0,"e":"У AMD его аналог — CU (Compute Unit)."},
    {"q":"Какова формула теоретической производительности GPU в FP32?","o":["ядра × частота × 2","ядра + частота","ширина шины × частота","VRAM × частота"],"a":0,"e":"× 2 — это FMA (умножение + сложение) на каждом такте."},
    {"q":"Теоретическая производительность FP32 у GPU с 3072 ядрами и частотой 2,46 ГГц?","o":["≈ 15,1 TFLOPS","≈ 7,6 TFLOPS","≈ 30,2 TFLOPS","≈ 1,5 TFLOPS"],"a":0,"e":"3072 × 2,46 × 2 ≈ 15 114 GFLOPS."},
-   {"q":"Какую пропускную способность дают 192-битная шина и GDDR6 на 15 Гбит/с?","o":["360 GB/s","2880 GB/s","180 GB/s","15 GB/s"],"a":0,"e":"192 / 8 = 24 bayt × 15 = 360 GB/s."},
+   {"q":"Какую пропускную способность дают 192-битная шина и GDDR6 на 15 Гбит/с?","o":["360 GB/s","2880 GB/s","180 GB/s","15 GB/s"],"a":0,"e":"192 / 8 = 24 байта × 15 = 360 GB/s."},
    {"q":"Что происходит, если условие if внутри warp истинно для половины потоков?","o":["Обе ветви выполняются по очереди, производительность падает","Warp делится пополам и выполняется параллельно","GPU выдаёт ошибку","Условие игнорируется"],"a":0,"e":"Это дивергенция ветвлений."},
    {"q":"Как вычисляется глобальный индекс потока?","o":["blockIdx × blockDim + threadIdx","threadIdx × gridDim","blockIdx + threadIdx","blockDim × gridDim"],"a":0,"e":"Потоки в предыдущих блоках + номер внутри блока."},
    {"q":"Как GPU в основном скрывает задержку чтения из памяти?","o":["Быстрым переключением между множеством warp","Предсказанием переходов","Повышением частоты","Записью на диск"],"a":0,"e":"В SM наготове десятки warp."},
@@ -1290,7 +1290,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

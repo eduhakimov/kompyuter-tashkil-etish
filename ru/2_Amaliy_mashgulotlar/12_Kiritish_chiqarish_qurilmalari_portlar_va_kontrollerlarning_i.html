@@ -670,7 +670,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
    {"t":"Диспетчер устройств (Device Manager)","d":"Средство Windows (<code>devmgmt.msc</code>): показывает все устройства, их драйверы и ресурсы."},
-   {"t":"Resurs (resource)","d":"Системный ресурс, выделенный устройству: прерывание (IRQ), диапазон портов I/O, диапазон памяти (MMIO), канал DMA."},
+   {"t":"Ресурс (resource)","d":"Системный ресурс, выделенный устройству: прерывание (IRQ), диапазон портов I/O, диапазон памяти (MMIO), канал DMA."},
    {"t":"msinfo32","d":"Программа «Сведения о системе». В разделе «Аппаратные ресурсы» есть список IRQ, I/O, памяти, DMA и конфликтов (conflicts/sharing)."},
    {"t":"MSI IRQ","d":"Прерывание-сообщение устройства PCIe. В диспетчере отображается отрицательным числом: <code>(PCI) 0xFFFFFFDA (-38)</code>."},
    {"t":"xHCI","d":"eXtensible Host Controller Interface — хост-контроллер USB 3.x; управляет всеми скоростными режимами USB."},
@@ -750,7 +750,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       rtc:{n:"System CMOS/real time clock",c:"System devices",r:{IRQ:["(ISA) 0x00000008 (08)"],IO:["[00000070 - 00000071]"]}},
       pic:{n:"Programmable interrupt controller",c:"System devices",r:{IO:["[00000020 - 00000021]","[000000A0 - 000000A1]"]},note:"Порты двух контроллеров 8259 PIC: ведущего (0x20) и ведомого (0xA0)."},
       hpet:{n:"High precision event timer",c:"System devices",r:{Memory:["[00000000FED00000 - 00000000FED003FF]"]},note:"Регистры HPET доступны только через память (MMIO)."},
-      dmac:{n:"Direct memory access controller",c:"System devices",r:{DMA:["4"],IO:["[00000000 - 0000000F]","[00000081 - 0000008F]","[000000C0 - 000000DF]"]},note:"Meros 8237 DMA kontrolleri; 4-kanal — ikkinchi kontrollerni ulash (kaskad)."},
+      dmac:{n:"Direct memory access controller",c:"System devices",r:{DMA:["4"],IO:["[00000000 - 0000000F]","[00000081 - 0000008F]","[000000C0 - 000000DF]"]},note:"Устаревший контроллер DMA 8237; канал 4 — подключение второго контроллера (каскад)."},
       smb:{n:"Intel(R) SMBus - 7AA3",c:"System devices",r:{IRQ:["(PCI) 0x00000010 (16)"],IO:["[0000EFA0 - 0000EFBF]"],Memory:["[00000000A1238000 - 00000000A12380FF]"]}},
       rp:{n:"PCI Express Root Port",c:"System devices",r:{IRQ:["(PCI) 0x00000010 (16)"],Memory:["[00000000A1100000 - 00000000A11FFFFF]"]},note:"Делит IRQ 16 с SMBus (shared IRQ) — для линейных прерываний PCI это обычно."},
       hda:{n:"High Definition Audio Controller",c:"System devices",r:{IRQ:["(PCI) 0xFFFFFFDD (-35)"],Memory:["[00000000A1230000 - 00000000A1233FFF]","[00000000A1000000 - 00000000A10FFFFF]"]}},
@@ -773,7 +773,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     var USB=[
       {n:"Port 1: HID Keyboard Device",d:{"Tezlik":"Full-Speed (12 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x1A2C / 0x2124","Макс. мощность":"100 mA","Endpoint":"EP1 IN — Interrupt, 8 байт, интервал 10 мс"},note:"«Interrupt»-передача USB на самом деле — периодический опрос хостом (polling): контроллер опрашивает клавиатуру каждые 10 мс."},
       {n:"Port 2: Gaming Mouse",d:{"Tezlik":"Full-Speed (12 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x046D / 0xC08B","Макс. мощность":"300 mA","Endpoint":"EP1 IN — Interrupt, 8 байт, интервал 1 мс (1000 Гц)"}},
-      {n:"Port 3: HD USB Camera",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x0C45 / 0x636B","Макс. мощность":"500 mA","Endpoint":"EP1 IN — Isochronous, 3 × 1024 bayt / mikrokadr (video); EP3 IN — Isochronous (mikrofon)"},note:"Изохронная передача: гарантированное окно каждые 125 мкс. 3 × 1024 байта × 8000 = 24,6 МБ/с — максимум, выделенный камере."},
+      {n:"Port 3: HD USB Camera",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x0C45 / 0x636B","Макс. мощность":"500 mA","Endpoint":"EP1 IN — Isochronous, 3 × 1024 байт / микрокадр (видео); EP3 IN — Isochronous (микрофон)"},note:"Изохронная передача: гарантированное окно каждые 125 мкс. 3 × 1024 байта × 8000 = 24,6 МБ/с — максимум, выделенный камере."},
       {n:"Port 4: USB Flash Drive (SuperSpeed)",d:{"Tezlik":"SuperSpeed (5 Gbit/s)","bcdUSB":"3.20","VID / PID":"0x0781 / 0x5581","Макс. мощность":"896 mA","Endpoint":"EP1 IN, EP2 OUT — Bulk, 1024 байта"},note:"Bulk — время не гарантировано, но без ошибок (есть повторная передача). Идеально для файлов."},
       {n:"Port 5: Generic USB Hub (USB 2.0)",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"2.00","Portlar":"4","Ulangan":"Bluetooth Adapter (Full-Speed 12 Mbit/s)"},note:"Все устройства на хабе делят его канал 480 Мбит/с."},
       {n:"Порт 6: флешка USB 3.0 в порту USB 2.0",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"3.20","Макс. мощность":"500 mA","Endpoint":"Bulk"},note:"Устройство поддерживает USB 3.2 (bcdUSB 3.20), но порт USB 2.0 — скорость упала до 480 Мбит/с."}
@@ -823,8 +823,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
   [{"t":"Флешка USB 3 в порту USB 2","task":"<p>В симуляторе откройте «Port 6».</p>","predict":{"q":"Какой примерно будет скорость копирования файлов?","o":["35–40 MB/s","400 MB/s","5 GB/s","12 MB/s"],"a":0},"result":"High-Speed (480 Мбит/с) → на практике ~35–40 МБ/с","why":"Скорость соединения определяет самая медленная сторона. Хотя устройство поддерживает USB 3.2, порт только USB 2.0.","more":"Порты USB 3 обычно можно отличить по синему пластику или значку «SS»."},
    {"t":"«Interrupt»-эндпоинт клавиатуры","task":"<p>Прочитайте свойства «Port 1: HID Keyboard Device».</p>","predict":{"q":"Как USB-клавиатура передаёт прерывание процессору?","o":["Хост-контроллер периодически опрашивает её, и при новых данных контроллер посылает прерывание процессору","Клавиатура сама подаёт сигнал по проводу IRQ1","Процессор опрашивает клавиатуру каждую 1 нс","Клавиатура по DMA пишет прямо на экран"],"a":0},"result":"В USB устройство не может «говорить» само: спрашивает хост (интервал 10 мс)","why":"USB — шина, управляемая хостом. «Interrupt transfer» — это гарантированный периодический опрос; а процессору приходит MSI-прерывание контроллера xHCI.","more":"Поэтому у самой USB-клавиатуры нет ресурса IRQ (нажмите «HID Keyboard Device» в симуляторе)."},
-   {"t":"Адресное окно видеокарты размером 12 ГБ","task":"<p>Найдите самый большой диапазон в «Resources by type → Memory».</p>","predict":{"q":"Что означает это окно?","o":["Процессор полностью видит видеопамять через MMIO (Resizable BAR)","Видеокарта забрала 12 ГБ оперативной памяти","Это ошибка, устройство нужно отключить","Это кэш диска"],"a":0},"result":"[6000000000 – 62FFFFFFFF] = 0x300000000 bayt = 12 GiB","why":"Окно MMIO не занимает RAM — это «дыра» в адресном пространстве. При включённом Resizable BAR оно равно всему объёму VRAM.","more":"Если Resizable BAR выключен, это окно обычно равно 256 МБ."},
-   {"t":"Umumiy IRQ","task":"<p>Посмотрите «Resources by type → IRQ».</p>","predict":{"q":"Если два устройства сидят на одном IRQ (16), это ошибка?","o":["Нет, линейные прерывания PCI можно разделять — драйверы проверяют по очереди","Да, оба не будут работать","Да, компьютер не загрузится","Такое бывает только в USB"],"a":0},"result":"Разделение IRQ в PCI и PCIe — законный механизм","why":"Каждый ISR проверяет своё устройство: «это моё прерывание?». Только у старых устройств ISA разделение приводило к конфликтам.","more":"У устройств с MSI этой проблемы нет вовсе — у каждого свой вектор."}]
+   {"t":"Адресное окно видеокарты размером 12 ГБ","task":"<p>Найдите самый большой диапазон в «Resources by type → Memory».</p>","predict":{"q":"Что означает это окно?","o":["Процессор полностью видит видеопамять через MMIO (Resizable BAR)","Видеокарта забрала 12 ГБ оперативной памяти","Это ошибка, устройство нужно отключить","Это кэш диска"],"a":0},"result":"[6000000000 – 62FFFFFFFF] = 0x300000000 байт = 12 GiB","why":"Окно MMIO не занимает RAM — это «дыра» в адресном пространстве. При включённом Resizable BAR оно равно всему объёму VRAM.","more":"Если Resizable BAR выключен, это окно обычно равно 256 МБ."},
+   {"t":"Общий IRQ","task":"<p>Посмотрите «Resources by type → IRQ».</p>","predict":{"q":"Если два устройства сидят на одном IRQ (16), это ошибка?","o":["Нет, линейные прерывания PCI можно разделять — драйверы проверяют по очереди","Да, оба не будут работать","Да, компьютер не загрузится","Такое бывает только в USB"],"a":0},"result":"Разделение IRQ в PCI и PCIe — законный механизм","why":"Каждый ISR проверяет своё устройство: «это моё прерывание?». Только у старых устройств ISA разделение приводило к конфликтам.","more":"У устройств с MSI этой проблемы нет вовсе — у каждого свой вектор."}]
   </script></div>
 
   <h3>Самостоятельные задания</h3>
@@ -835,7 +835,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"q":"Какому устройству принадлежат порты 0x0060 и 0x0064?","o":["Standard PS/2 Keyboard","Communications Port (COM1)","System CMOS/real time clock","NVIDIA GeForce RTX 3060"],"a":0,"e":"Порты клавиатурного контроллера 8042."},
    {"q":"У какого устройства совсем нет портов I/O, есть только Memory и MSI?","o":["Standard NVM Express Controller","Standard SATA AHCI Controller","Realtek PCIe GbE Family Controller","Programmable interrupt controller"],"a":0,"e":"NVMe — устройство чисто на MMIO и MSI-X."},
    {"q":"Какие устройства делят IRQ 16?","o":["Intel SMBus и PCI Express Root Port","Видеокарта и NVMe","Клавиатура и COM1","Таймер и RTC"],"a":0,"e":"У обоих (PCI) 0x00000010 (16)."},
-   {"q":"Какой тип передачи USB использует веб-камера?","o":["Isochronous","Bulk","Control","Interrupt"],"a":0,"e":"Передача с гарантированным временем для видео и аудио."},
+   {"q":"Какой тип передачи USB использует веб-камера?","o":["Isochronous","Bulk","Control","Прерывание"],"a":0,"e":"Передача с гарантированным временем для видео и аудио."},
    {"q":"Какой канал указан в ресурсе DMA?","o":["4","0","1","16"],"a":0,"e":"Каскадный канал DMA-контроллера 8237."}]
   </script></div>
 
@@ -844,7 +844,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 s = input()
 # maslahat: int(s, 16) va 2**32
   </script>
-  <script type="application/json" class="testlar">[{"in":"0xFFFFFFDA","out":"-38\nMSI","nom":"videokarta"},{"in":"0xFFFFFFE6","out":"-26\nMSI","nom":"xHCI"},{"in":"0x00000010","out":"16\nLiniya IRQ","nom":"SMBus"},{"in":"0xFFFFFFFF","out":"-1\nMSI"},{"in":"0x00000000","out":"0\nLiniya IRQ","nom":"taymer"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0xFFFFFFDA","out":"-38\nMSI","nom":"видеокарта"},{"in":"0xFFFFFFE6","out":"-26\nMSI","nom":"xHCI"},{"in":"0x00000010","out":"16\nLiniya IRQ","nom":"SMBus"},{"in":"0xFFFFFFFF","out":"-1\nMSI"},{"in":"0x00000000","out":"0\nLiniya IRQ","nom":"таймер"}]</script>
   <script type="text/plain" class="yechim">
 s = input()
 n = int(s, 16)
@@ -861,7 +861,7 @@ else:
   <script type="text/plain" class="kod">
 s = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"03F8-03FF","out":"Boshi: 1016, oxiri: 1023, portlar: 8","nom":"COM1"},{"in":"0060-0060","out":"Boshi: 96, oxiri: 96, portlar: 1","nom":"klaviatura"},{"in":"0020-0021","out":"Boshi: 32, oxiri: 33, portlar: 2","nom":"PIC"},{"in":"4060-407F","out":"Boshi: 16480, oxiri: 16511, portlar: 32","nom":"AHCI"}]</script>
+  <script type="application/json" class="testlar">[{"in":"03F8-03FF","out":"Boshi: 1016, oxiri: 1023, portlar: 8","nom":"COM1"},{"in":"0060-0060","out":"Boshi: 96, oxiri: 96, portlar: 1","nom":"клавиатура"},{"in":"0020-0021","out":"Boshi: 32, oxiri: 33, portlar: 2","nom":"PIC"},{"in":"4060-407F","out":"Boshi: 16480, oxiri: 16511, portlar: 32","nom":"AHCI"}]</script>
   <script type="text/plain" class="yechim">
 s = input()
 a, b = s.split("-")
@@ -892,7 +892,7 @@ print(f"Samarali: {mbs:.1f} MB/s")
 gb = float(input())
 v = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n40","out":"Vaqt: 1 daqiqa 40 soniya","nom":"USB 2.0"},{"in":"4\n400","out":"Vaqt: 0 daqiqa 10 soniya","nom":"USB 3.2 Gen 1"},{"in":"25\n35","out":"Vaqt: 11 daqiqa 54 soniya","nom":"film USB 2.0 da"},{"in":"50\n1000","out":"Vaqt: 0 daqiqa 50 soniya","nom":"tez SSD"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n40","out":"Vaqt: 1 daqiqa 40 soniya","nom":"USB 2.0"},{"in":"4\n400","out":"Vaqt: 0 daqiqa 10 soniya","nom":"USB 3.2 Gen 1"},{"in":"25\n35","out":"Vaqt: 11 daqiqa 54 soniya","nom":"film USB 2.0 da"},{"in":"50\n1000","out":"Vaqt: 0 daqiqa 50 soniya","nom":"быстрый SSD"}]</script>
   <script type="text/plain" class="yechim">
 gb = float(input())
 v = float(input())
@@ -904,7 +904,7 @@ print(f"Vaqt: {s // 60} daqiqa {s % 60} soniya")
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n24.6\n0.3\n2.5","out":"Jami: 27.4 MB/s\nYetadi","nom":"kamera+mikrofon+bluetooth"},{"in":"2\n24.6\n24.6","out":"Jami: 49.2 MB/s\nYetmaydi: 14.2 MB/s ortiqcha","nom":"ikki kamera"},{"in":"1\n35","out":"Jami: 35.0 MB/s\nYetadi","nom":"aynan chegara"},{"in":"4\n10\n10\n10\n5.5","out":"Jami: 35.5 MB/s\nYetmaydi: 0.5 MB/s ortiqcha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n24.6\n0.3\n2.5","out":"Jami: 27.4 MB/s\nYetadi","nom":"камера+микрофон+bluetooth"},{"in":"2\n24.6\n24.6","out":"Jami: 49.2 MB/s\nYetmaydi: 14.2 MB/s ortiqcha","nom":"две камеры"},{"in":"1\n35","out":"Jami: 35.0 MB/s\nYetadi","nom":"ровно граница"},{"in":"4\n10\n10\n10\n5.5","out":"Jami: 35.5 MB/s\nYetmaydi: 0.5 MB/s ortiqcha"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 jami = 0
@@ -963,7 +963,7 @@ n = int(input())
 qatorlar = [input() for _ in range(n)]
 # tahlilni yozing
     </script>
-    <script type="application/json" class="testlar">[{"in": "6\nIRQ 0\tSystem timer\nIRQ 8\tSystem CMOS/real time clock\nIRQ 16\tIntel(R) SMBus\nIRQ 16\tPCI Express Root Port\nIRQ 4294967258\tNVIDIA GeForce RTX 3060\nIRQ 4294967270\tIntel(R) USB 3.20 eXtensible Host Controller", "out": "Qurilmalar: 6\nMSI: 2\nUmumiy IRQ: 16 (2 ta)", "nom": "namunaviy eksport"}, {"in": "6\nIRQ 17\tA\nIRQ 1\tKeyboard\nIRQ 17\tB\nIRQ 16\tC\nIRQ 17\tD\nIRQ 16\tE", "out": "Qurilmalar: 6\nMSI: 0\nUmumiy IRQ: 16 (2 ta), 17 (3 ta)", "nom": "ikki umumiy IRQ, tartib"}, {"in": "3\nIRQ 0\tSystem timer\nIRQ 4294967259\tNVMe\nIRQ 4294967259\tNVMe queue 2", "out": "Qurilmalar: 3\nMSI: 2\nUmumiy IRQ: yo‘q", "nom": "MSI umumiy hisoblanmaydi"}, {"in": "1\nIRQ 1\tStandard PS/2 Keyboard", "out": "Qurilmalar: 1\nMSI: 0\nUmumiy IRQ: yo‘q"}]</script>
+    <script type="application/json" class="testlar">[{"in": "6\nIRQ 0\tSystem timer\nIRQ 8\tSystem CMOS/real time clock\nIRQ 16\tIntel(R) SMBus\nIRQ 16\tPCI Express Root Port\nIRQ 4294967258\tNVIDIA GeForce RTX 3060\nIRQ 4294967270\tIntel(R) USB 3.20 eXtensible Host Controller", "out": "Qurilmalar: 6\nMSI: 2\nUmumiy IRQ: 16 (2 ta)", "nom": "образцовый экспорт"}, {"in": "6\nIRQ 17\tA\nIRQ 1\tKeyboard\nIRQ 17\tB\nIRQ 16\tC\nIRQ 17\tD\nIRQ 16\tE", "out": "Qurilmalar: 6\nMSI: 0\nUmumiy IRQ: 16 (2 ta), 17 (3 ta)", "nom": "два общих IRQ, порядок"}, {"in": "3\nIRQ 0\tSystem timer\nIRQ 4294967259\tNVMe\nIRQ 4294967259\tNVMe queue 2", "out": "Qurilmalar: 3\nMSI: 2\nUmumiy IRQ: yo‘q", "nom": "MSI не считается общим"}, {"in": "1\nIRQ 1\tStandard PS/2 Keyboard", "out": "Qurilmalar: 1\nMSI: 0\nUmumiy IRQ: yo‘q"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 qatorlar = [input() for _ in range(n)]
@@ -993,7 +993,7 @@ else:
    {"q":"Какой ресурс не занимает RAM, а обозначает окно в адресном пространстве?","o":["Memory Range (MMIO)","Только канал DMA","IRQ","Такого ресурса нет"],"a":0,"e":"MMIO — окно, открытое в регистры устройства."},
    {"q":"Какова скорость USB 3.2 Gen 1 (5 Гбит/с, 8b/10b) после кодирования?","o":["500 МБ/с","625 MB/s","5000 MB/s","480 MB/s"],"a":0,"e":"5 × 0,8 / 8 = 0,5 GB/s."},
    {"q":"bcdUSB = 3.20, скорость = High-Speed. Что это значит?","o":["Устройство USB 3 подключено к порту (или кабелю) USB 2","Устройство неисправно","Это режим USB4","Драйвер устарел"],"a":0,"e":"Соединение подстраивается под самую медленную из двух сторон."},
-   {"q":"Какой тип передачи USB использует флешка?","o":["Bulk","Isochronous","Interrupt","Только Control"],"a":0,"e":"Bulk — без гарантии времени, но без ошибок."}]
+   {"q":"Какой тип передачи USB использует флешка?","o":["Bulk","Isochronous","Прерывание","Только Control"],"a":0,"e":"Bulk — без гарантии времени, но без ошибок."}]
   </script></div>
 </section>
 
@@ -1236,7 +1236,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

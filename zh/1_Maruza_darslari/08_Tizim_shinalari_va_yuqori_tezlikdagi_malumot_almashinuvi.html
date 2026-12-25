@@ -670,15 +670,15 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Shina (bus)","d":"连接计算机各部件、按一定规则（协议）传输信号的一组公共通信线路。"},
+   {"t":"总线（bus）","d":"连接计算机各部件、按一定规则（协议）传输信号的一组公共通信线路。"},
    {"t":"数据总线（data bus）","d":"传输数据的线路，双向传输。其宽度（8、16、32、64 位）决定一次传输的位数。"},
    {"t":"地址总线（address bus）","d":"传送所访问的存储单元或端口地址；通常由处理器单向发出。n 位 → 2ⁿ 个地址。"},
    {"t":"控制总线（control bus）","d":"指示操作类型和时序的信号：读/写、时钟、就绪、中断请求、总线请求等。"},
    {"t":"总线周期（bus cycle）","d":"完成一次完整传输操作（例如从存储器读取一个字）所需的时钟周期序列。"},
    {"t":"带宽（bandwidth）","d":"单位时间内传输的数据量：MB/s、GB/s 或 Gbit/s。"},
    {"t":"MT/s","d":"Megatransfers per second——每秒百万次传输。由于 DDR 存储器每个时钟周期传输 2 次，MT/s = 2 × MHz。"},
-   {"t":"Arbitraj","d":"当多个设备同时请求总线时，决定将使用权授予哪一个设备的过程。"},
-   {"t":"Bus master","d":"已获得总线控制权、能够自行发起传输的设备（处理器、DMA 控制器）。"},
+   {"t":"总线仲裁","d":"当多个设备同时请求总线时，决定将使用权授予哪一个设备的过程。"},
+   {"t":"总线主控（Bus master）","d":"已获得总线控制权、能够自行发起传输的设备（处理器、DMA 控制器）。"},
    {"t":"点对点连接（point-to-point）","d":"直接连接两个设备的专用通道（PCIe、UPI、Infinity Fabric）——是共享总线的替代方案。"}
   ]
   </script></div>
@@ -742,7 +742,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>数据总线、地址总线和控制总线的组织</h2>
   <p class="lead-p">每种总线各司其职，在宽度（线数）、传输方向和信号上各不相同。</p>
   <div class="table-wrap"><div class="cap">表 8.2 三种总线的比较</div>
-  <table><thead><tr><th>标志</th><th>数据总线</th><th>Adres shinasi</th><th>控制总线</th></tr></thead><tbody>
+  <table><thead><tr><th>标志</th><th>数据总线</th><th>地址总线</th><th>控制总线</th></tr></thead><tbody>
     <tr><td>传送内容</td><td>数据和指令</td><td>存储单元 / 端口地址</td><td>操作类型、时序、状态信号</td></tr>
     <tr><td>传输方向</td><td>双向（↔）</td><td>单向：主设备 → 各设备</td><td>不一：有些信号从 CPU 发出，有些送往 CPU</td></tr>
     <tr><td>宽度影响什么</td><td>每次传输的位数 → 速度</td><td>可寻址的内存容量：2ⁿ</td><td>线数——决定协议能力</td></tr>
@@ -807,7 +807,7 @@ for n in [16, 20, 24, 32, 36, 48]:
         <line class="s-bus s-ab" x1="20" y1="115" x2="700" y2="115" stroke="#555" stroke-width="5"/>
         <line class="s-bus s-db" x1="20" y1="160" x2="700" y2="160" stroke="#555" stroke-width="5"/>
         <line class="s-bus s-cb" x1="20" y1="205" x2="700" y2="205" stroke="#555" stroke-width="5"/>
-        <text x="30" y="105" text-anchor="start" fill="#A78BFA" font-size="12">Adres shinasi</text>
+        <text x="30" y="105" text-anchor="start" fill="#A78BFA" font-size="12">地址总线</text>
         <text x="30" y="150" text-anchor="start" fill="#22D3EE" font-size="12">数据总线</text>
         <text x="30" y="195" text-anchor="start" fill="#FBBF24" font-size="12">控制总线</text>
         <text x="420" y="108" class="svg-text s-av" font-weight="700"></text>
@@ -846,7 +846,7 @@ for n in [16, 20, 24, 32, 36, 48]:
       var s=k>=0?st[k]:["","","","",""];
       function set(c,v,col){var l=w.querySelector(c);l.setAttribute('stroke',v?col:'#555');l.setAttribute('stroke-width',v?8:5);}
       set('.s-ab',s[1],'#A78BFA');set('.s-db',s[2],'#22D3EE');set('.s-cb',s[3]&&s[3]!=='—','#FBBF24');
-      w.querySelector('.s-av').textContent=s[1]?'manzil: '+s[1]:'';
+      w.querySelector('.s-av').textContent=s[1]?'地址： '+s[1]:'';
       w.querySelector('.s-dv').textContent=s[2]?'数据： '+s[2]:'';
       w.querySelector('.s-cv').textContent=s[3]&&s[3]!=='—'?s[3]:'';
       w.querySelector('.s-cpu').textContent=(op===2)?(k>=3?'AL = 1Eh':'AL = ?'):(op===1?'AX = 1234h':(k===st.length-1?'AX = 5A3Ch':'AX = ?'));
@@ -931,7 +931,7 @@ for n in [16, 20, 24, 32, 36, 48]:
       q('.b-res').textContent=(GB>=1?GB.toFixed(2)+' GB/s':(Bps/1e6).toFixed(1)+' MB/s')+'  ('+Gbit.toFixed(2)+' Gbit/s)';
       q('.b-bar').style.width=Math.min(100,Math.log10(Bps/1e6+1)/Math.log10(200001)*100)+'%';
       var t20=20e9/Bps;
-      q('.b-note').textContent='Hisob: '+b+'/8 B × '+mts.toLocaleString('uz')+' MT/s × '+c+' × '+e+'\n一个 20 GB 的文件理论上传输耗时 '+(t20<60?t20.toFixed(1)+' 秒':(t20/60).toFixed(1)+' 分钟')+' （假设仅受此总线限制）。';
+      q('.b-note').textContent='计算： '+b+'/8 B × '+mts.toLocaleString('uz')+' MT/s × '+c+' × '+e+'\n一个 20 GB 的文件理论上传输耗时 '+(t20<60?t20.toFixed(1)+' 秒':(t20/60).toFixed(1)+' 分钟')+' （假设仅受此总线限制）。';
     }
     ['.b-w','.b-f','.b-x','.b-c','.b-e'].forEach(function(c){q(c).addEventListener('input',calc);q(c).addEventListener('change',calc);});
     q('.b-pre').addEventListener('change',function(){var v=this.value;if(!v)return;v=v.split(',');q('.b-w').value=v[0];q('.b-f').value=v[1];q('.b-x').value=v[2];q('.b-c').value=v[3];q('.b-e').value=v[4];calc();});
@@ -950,7 +950,7 @@ uzatish = int(input())
 kanal = int(input())
 # shu yerdan davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"64\n1600\n2\n1","out":"O‘tkazish qobiliyati: 25.6 GB/s","nom":"DDR4-3200, 1 kanal"},{"in":"64\n3000\n2\n2","out":"O‘tkazish qobiliyati: 96.0 GB/s","nom":"DDR5-6000, 2 kanal"},{"in":"64\n200\n4\n1","out":"O‘tkazish qobiliyati: 6.4 GB/s","nom":"FSB 800"},{"in":"32\n66\n1\n1","out":"O‘tkazish qobiliyati: 0.3 GB/s","nom":"PCI 66 MGs"}]</script>
+    <script type="application/json" class="testlar">[{"in":"64\n1600\n2\n1","out":"O‘tkazish qobiliyati: 25.6 GB/s","nom":"DDR4-3200，单通道"},{"in":"64\n3000\n2\n2","out":"O‘tkazish qobiliyati: 96.0 GB/s","nom":"DDR5-6000，双通道"},{"in":"64\n200\n4\n1","out":"O‘tkazish qobiliyati: 6.4 GB/s","nom":"FSB 800"},{"in":"32\n66\n1\n1","out":"O‘tkazish qobiliyati: 0.3 GB/s","nom":"PCI 66 MHz"}]</script>
     <script type="text/plain" class="yechim">
 kenglik = int(input())
 f_mhz = float(input())
@@ -1063,7 +1063,7 @@ else:
   [{"s":"地址总线通常是双向的。","a":false,"e":"地址由主设备（通常是处理器或 DMA）给出——是单向的。"},
    {"s":"36 位地址总线可以寻址 64 GB 内存。","a":true,"e":"2³⁶ = 64 GiB."},
    {"s":"当慢速设备推迟 READY 信号时，会插入等待周期。","a":true,"e":"处理器延长总线周期，直到 READY 到来。"},
-   {"s":"PCI（32 位，33 MHz）的带宽约为 133 MB/s。","a":true,"e":"4 bayt × 33,33 mln = 133 MB/s."},
+   {"s":"PCI（32 位，33 MHz）的带宽约为 133 MB/s。","a":true,"e":"4 字节 × 3333 万 = 133 MB/s。"},
    {"s":"未压缩的 4K60 视频可以轻松通过 USB 3.2 Gen 2（10 Gbit/s）传输。","a":false,"e":"需要约 12 Gbit/s——10 Gbit/s 不够，必须压缩或进行色度子采样。"}]
   </script></div>
 </section>
@@ -1071,12 +1071,12 @@ else:
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 8 结业测试"><script type="application/json">
-  [{"q":"哪条总线是双向工作的？","o":["数据总线","Adres shinasi","只有时钟线","Hech biri"],"a":0,"e":"读操作时数据从设备传向处理器，写操作时从处理器传向设备。"},
+  [{"q":"哪条总线是双向工作的？","o":["数据总线","地址总线","只有时钟线","以上都不是"],"a":0,"e":"读操作时数据从设备传向处理器，写操作时从处理器传向设备。"},
    {"q":"Intel 8086 的 20 位地址总线能寻址多少内存？","o":["1 MB","64 KB","16 MB","4 GB"],"a":0,"e":"2²⁰ = 1 048 576 bayt."},
    {"q":"哪个控制信号表示端口读？","o":["IOR#","MEMR#","MEMW#","IOW#"],"a":0,"e":"IOR#——I/O Read。"},
    {"q":"在同步总线上，会为慢速设备增加什么？","o":["等待周期（wait states）","额外的地址线","第二个处理器","缓存行"],"a":0,"e":"如果 READY = 0，处理器就等待。"},
    {"q":"DDR4-2666 单通道（64 位）的带宽大约是多少？","o":["21.3 GB/s","2,66 GB/s","42,6 GB/s","10,6 GB/s"],"a":0,"e":"8 B × 2666 MT/s ≈ 21,3 GB/s."},
-   {"q":"是什么阻碍了并行总线达到高频率？","o":["信号偏移（skew）和串扰","大量的位占满了内存","缺少编码","Uzilishlar"],"a":0,"e":"正因如此，高速接口都是串行的。"},
+   {"q":"是什么阻碍了并行总线达到高频率？","o":["信号偏移（skew）和串扰","大量的位占满了内存","缺少编码","中断"],"a":0,"e":"正因如此，高速接口都是串行的。"},
    {"q":"8b/10b 编码中有效数据占多大比例？","o":["80%","98,5%","50%","100%"],"a":0,"e":"每 10 位中有 8 位是数据。"},
    {"q":"未压缩的 1080p60（24 位）视频流大约是多少？","o":["≈ 3 Gbit/s","≈ 30 Mbit/s","≈ 12 Gbit/s","≈ 48 Gbit/s"],"a":0,"e":"1920 × 1080 × 24 × 60 ≈ 2,99 Gbit/s."},
    {"q":"用哪一对信号把总线交给 DMA 控制器？","o":["HOLD / HLDA","ALE / READY","MEMR# / MEMW#","CLK / RESET"],"a":0,"e":"设备用 HOLD 提出请求，处理器用 HLDA 授权。"},
@@ -1341,7 +1341,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

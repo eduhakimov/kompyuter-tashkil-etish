@@ -1053,7 +1053,7 @@ cpi = float(input())
 ghz = float(input())
 # vaqt (s) = ic * cpi / (ghz * 10**9); ms ga aylantiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"1000000000\n1.25\n5","out":"Vaqt: 250.000 ms","nom":"A protsessor"},{"in":"1000000000\n0.8\n4","out":"Vaqt: 200.000 ms","nom":"B protsessor"},{"in":"3500000\n1.6\n2.8","out":"Vaqt: 2.000 ms","nom":"kichik dastur"}]</script>
+    <script type="application/json" class="testlar">[{"in":"1000000000\n1.25\n5","out":"Vaqt: 250.000 ms","nom":"处理器 A"},{"in":"1000000000\n0.8\n4","out":"Vaqt: 200.000 ms","nom":"处理器 B"},{"in":"3500000\n1.6\n2.8","out":"Vaqt: 2.000 ms","nom":"小程序"}]</script>
     <script type="text/plain" class="yechim">
 ic = int(input())
 cpi = float(input())
@@ -1083,7 +1083,7 @@ print(f"Vaqt: {t * 1000:.3f} ms")
     <li>5 级：<b>IF → ID → EX → MEM → WB</b>。</li>
     <li>冒险：结构冒险、数据冒险（RAW）、控制冒险。对策：分离的缓存、转发、预测。</li>
     <li>超标量：每周期 W 条指令；ILP、乱序执行、重命名、ROB。</li>
-    <li>铁律：<code>vaqt = IC × CPI / f</code>；IPC = 1 / CPI。</li>
+    <li>铁律：<code>时间 = IC × CPI / f</code>；IPC = 1 / CPI。</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-telefon:</span><b>智能手机</b>你手机里的 ARM 核心同样是流水线和超标量的：“大”核宽度大、乱序执行，“小”核省电、按序执行。</div>
@@ -1106,12 +1106,12 @@ print(f"Vaqt: {t * 1000:.3f} ms")
   <div class="w-quiz" data-title="讲座 4 结业测试"><script type="application/json">
   [{"q":"在理想的 6 级流水线中，20 条指令需要多少个周期？","o":["25","120","26","20"],"a":0,"e":"k + n − 1 = 6 + 20 − 1 = 25."},
    {"q":"流水线主要改善哪个指标？","o":["吞吐量（throughput）","单条指令的延迟","内存容量","指令数（IC）"],"a":0,"e":"由于多条指令同时处于不同的级，单位时间内完成的指令更多。"},
-   {"q":"如果 <code>ADD R1,R2,R3</code> 之后是 <code>SUB R4,R1,R5</code>，这是哪种冒险？","o":["数据冒险（RAW）","Strukturaviy","控制","无冒险"],"a":0,"e":"SUB 要读 R1，而 ADD 还没有把它写入，即“写后读”（read after write）。"},
+   {"q":"如果 <code>ADD R1,R2,R3</code> 之后是 <code>SUB R4,R1,R5</code>，这是哪种冒险？","o":["数据冒险（RAW）","结构图","控制","无冒险"],"a":0,"e":"SUB 要读 R1，而 ADD 还没有把它写入，即“写后读”（read after write）。"},
    {"q":"即使有转发，在哪种情况下仍会剩下 1 个周期的停顿？","o":["紧接着的下一条指令就使用 LOAD 的结果时","两条 ADD 连续出现时","STORE 之后","在相互独立的指令上"],"a":0,"e":"Load-use：数据在 MEM 级末尾才到达，而下一条指令的 EX 本应在此之前开始。"},
    {"q":"在经典流水线中，条件分支的结果通常在哪一级确定？","o":["EX（优化设计中为 ID）","WB","IF","MEM 之后"],"a":0,"e":"条件和目标地址在 ALU 中计算；有些设计将比较操作提前到 ID 阶段。"},
    {"q":"超标量处理器的主要特征：","o":["每个周期发射多条指令去执行","拥有多个核心","只执行 VLIW 指令","没有流水线"],"a":0,"e":"发射宽度（issue width）> 1。"},
    {"q":"寄存器重命名消除哪些相关？","o":["WAR 和 WAW（假相关）","仅 RAW","控制相关","结构冒险"],"a":0,"e":"假相关仅仅是因为寄存器名字相同而产生的。"},
-   {"q":"A：5 GHz，CPI = 1.5。B：3 GHz，CPI = 0.75。运行同一程序时哪个更快？","o":["B（约 1.2 倍）","A（1.67 倍）","两者相同","无法确定"],"a":0,"e":"A: 1,5/5 = 0,30; B: 0,75/3 = 0,25 (nisbiy vaqt). B 0,30/0,25 = 1,2 marta tezroq."},
+   {"q":"A：5 GHz，CPI = 1.5。B：3 GHz，CPI = 0.75。运行同一程序时哪个更快？","o":["B（约 1.2 倍）","A（1.67 倍）","两者相同","无法确定"],"a":0,"e":"A：1.5/5 = 0.30；B：0.75/3 = 0.25（相对时间）。B 快 0.30/0.25 = 1.2 倍。"},
    {"q":"分支占 20%，预测准确率 90%，惩罚 10 个周期，CPI₀ = 1。CPI = ?","o":["1,2","1,02","1,9","2,0"],"a":0,"e":"1 + 0,2 × 0,1 × 10 = 1,2."},
    {"q":"为什么需要重排序缓冲区（ROB）？","o":["让乱序执行的指令按程序顺序完成","用来缓存指令","用来提高时钟频率","用来预测分支"],"a":0,"e":"结果只会按顺序写入体系结构状态（寄存器、存储器），因此程序能够正确运行。"}]
   </script></div>
@@ -1363,7 +1363,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

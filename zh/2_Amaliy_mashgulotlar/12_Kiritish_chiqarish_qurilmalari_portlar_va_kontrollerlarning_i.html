@@ -670,7 +670,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"设备管理器（Device Manager）","d":"Windows 工具（<code>devmgmt.msc</code>）：显示所有设备及其驱动程序和资源。"},
-   {"t":"Resurs (resource)","d":"分配给设备的系统资源：中断（IRQ）、I/O 端口范围、内存（MMIO）范围、DMA 通道。"},
+   {"t":"资源（resource）","d":"分配给设备的系统资源：中断（IRQ）、I/O 端口范围、内存（MMIO）范围、DMA 通道。"},
    {"t":"msinfo32","d":"“系统信息”程序。“硬件资源”部分列出 IRQ、I/O、内存、DMA 以及冲突/共享（conflicts/sharing）。"},
    {"t":"MSI IRQ","d":"PCIe 设备的消息信号中断。在设备管理器中显示为负数：<code>(PCI) 0xFFFFFFDA (-38)</code>。"},
    {"t":"xHCI","d":"eXtensible Host Controller Interface——USB 3.x 主机控制器；管理所有 USB 速度模式。"},
@@ -750,7 +750,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       rtc:{n:"System CMOS/real time clock",c:"System devices",r:{IRQ:["(ISA) 0x00000008 (08)"],IO:["[00000070 - 00000071]"]}},
       pic:{n:"Programmable interrupt controller",c:"System devices",r:{IO:["[00000020 - 00000021]","[000000A0 - 000000A1]"]},note:"两片 8259 PIC 的端口：主片（0x20）和从片（0xA0）。"},
       hpet:{n:"High precision event timer",c:"System devices",r:{Memory:["[00000000FED00000 - 00000000FED003FF]"]},note:"HPET 寄存器只能通过内存（MMIO）访问。"},
-      dmac:{n:"Direct memory access controller",c:"System devices",r:{DMA:["4"],IO:["[00000000 - 0000000F]","[00000081 - 0000008F]","[000000C0 - 000000DF]"]},note:"Meros 8237 DMA kontrolleri; 4-kanal — ikkinchi kontrollerni ulash (kaskad)."},
+      dmac:{n:"Direct memory access controller",c:"System devices",r:{DMA:["4"],IO:["[00000000 - 0000000F]","[00000081 - 0000008F]","[000000C0 - 000000DF]"]},note:"传统的 8237 DMA 控制器；通道 4 用于连接第二个控制器（级联）。"},
       smb:{n:"Intel(R) SMBus - 7AA3",c:"System devices",r:{IRQ:["(PCI) 0x00000010 (16)"],IO:["[0000EFA0 - 0000EFBF]"],Memory:["[00000000A1238000 - 00000000A12380FF]"]}},
       rp:{n:"PCI Express Root Port",c:"System devices",r:{IRQ:["(PCI) 0x00000010 (16)"],Memory:["[00000000A1100000 - 00000000A11FFFFF]"]},note:"与 SMBus 共享 IRQ 16（shared IRQ）——对 PCI 线中断来说很常见。"},
       hda:{n:"High Definition Audio Controller",c:"System devices",r:{IRQ:["(PCI) 0xFFFFFFDD (-35)"],Memory:["[00000000A1230000 - 00000000A1233FFF]","[00000000A1000000 - 00000000A10FFFFF]"]}},
@@ -773,7 +773,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     var USB=[
       {n:"Port 1: HID Keyboard Device",d:{"Tezlik":"Full-Speed (12 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x1A2C / 0x2124","最大功率":"100 mA","Endpoint":"EP1 IN——Interrupt，8 字节，间隔 10 ms"},note:"USB 的“interrupt”传输实际上是主机的定期轮询（polling）：控制器每 10 ms 询问一次键盘。"},
       {n:"Port 2: Gaming Mouse",d:{"Tezlik":"Full-Speed (12 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x046D / 0xC08B","最大功率":"300 mA","Endpoint":"EP1 IN——Interrupt，8 字节，间隔 1 ms（1000 Hz）"}},
-      {n:"Port 3: HD USB Camera",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x0C45 / 0x636B","最大功率":"500 mA","Endpoint":"EP1 IN — Isochronous, 3 × 1024 bayt / mikrokadr (video); EP3 IN — Isochronous (mikrofon)"},note:"等时传输：每 125 µs 一个有保证的时间窗口。3 × 1024 字节 × 8000 = 24.6 MB/s——分配给摄像头的最大值。"},
+      {n:"Port 3: HD USB Camera",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x0C45 / 0x636B","最大功率":"500 mA","Endpoint":"EP1 IN — Isochronous，3 × 1024 字节/微帧（视频）；EP3 IN — Isochronous（麦克风）"},note:"等时传输：每 125 µs 一个有保证的时间窗口。3 × 1024 字节 × 8000 = 24.6 MB/s——分配给摄像头的最大值。"},
       {n:"Port 4: USB Flash Drive (SuperSpeed)",d:{"Tezlik":"SuperSpeed (5 Gbit/s)","bcdUSB":"3.20","VID / PID":"0x0781 / 0x5581","最大功率":"896 mA","Endpoint":"EP1 IN、EP2 OUT——Bulk，1024 字节"},note:"Bulk——时间无保证，但无差错（有重传）。非常适合传文件。"},
       {n:"Port 5: Generic USB Hub (USB 2.0)",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"2.00","Portlar":"4","Ulangan":"Bluetooth Adapter (Full-Speed 12 Mbit/s)"},note:"集线器上的所有设备共享其 480 Mbit/s 通道。"},
       {n:"端口 6：USB 3.0 闪存盘插在 USB 2.0 端口上",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"3.20","最大功率":"500 mA","Endpoint":"Bulk"},note:"设备支持 USB 3.2（bcdUSB 3.20），但端口是 USB 2.0——速度降到 480 Mbit/s。"}
@@ -823,8 +823,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"USB 3 U 盘插在 USB 2 端口","task":"<p>在模拟器中打开“Port 6”。</p>","predict":{"q":"文件复制速度大约是多少？","o":["35–40 MB/s","400 MB/s","5 GB/s","12 MB/s"],"a":0},"result":"High-Speed（480 Mbit/s）→ 实际约 35–40 MB/s","why":"连接速度由最慢的一方决定。虽然设备支持 USB 3.2，但端口只是 USB 2.0。","more":"USB 3 端口通常可通过蓝色塑料或“SS”标志辨认。"},
    {"t":"键盘的“interrupt”端点","task":"<p>阅读“Port 1: HID Keyboard Device”的属性。</p>","predict":{"q":"USB 键盘如何向处理器发出中断？","o":["主机控制器定期轮询它，如有新数据，控制器向处理器发出中断","键盘自己通过 IRQ1 信号线发出信号","处理器每 1 ns 询问一次键盘","键盘通过 DMA 直接写到屏幕上"],"a":0},"result":"在 USB 中设备不能自己“开口”：由主机询问（间隔 10 ms）","why":"USB 是由主机控制的总线。“Interrupt transfer”是有保证的定期轮询；处理器收到的是 xHCI 控制器的 MSI 中断。","more":"因此 USB 键盘本身没有 IRQ 资源（在模拟器中点击“HID Keyboard Device”）。"},
-   {"t":"显卡的 12 GB 地址窗口","task":"<p>在“Resources by type → Memory”中找出最大的范围。</p>","predict":{"q":"这个窗口意味着什么？","o":["处理器通过 MMIO 可看到全部显存（Resizable BAR）","显卡从内存中占用了 12 GB","这是错误，需要禁用设备","这是磁盘缓存"],"a":0},"result":"[6000000000 – 62FFFFFFFF] = 0x300000000 bayt = 12 GiB","why":"MMIO 窗口不占用 RAM——它是地址空间中的一个“空洞”。启用 Resizable BAR 时，它等于全部 VRAM 容量。","more":"若关闭 Resizable BAR，该窗口通常为 256 MB。"},
-   {"t":"Umumiy IRQ","task":"<p>查看“Resources by type → IRQ”。</p>","predict":{"q":"两个设备使用同一个 IRQ（16），这是错误吗？","o":["不是，PCI 线中断可以共享——驱动程序依次检查","是的，两个设备都无法工作","是的，电脑无法启动","这只在 USB 中发生"],"a":0},"result":"在 PCI 和 PCIe 中，IRQ 共享是合法机制","why":"每个 ISR 都检查自己的设备：“这个中断是我的吗？”只有旧的 ISA 设备共享时才会导致冲突。","more":"MSI 设备完全没有这个问题——每个都有自己的向量。"}]
+   {"t":"显卡的 12 GB 地址窗口","task":"<p>在“Resources by type → Memory”中找出最大的范围。</p>","predict":{"q":"这个窗口意味着什么？","o":["处理器通过 MMIO 可看到全部显存（Resizable BAR）","显卡从内存中占用了 12 GB","这是错误，需要禁用设备","这是磁盘缓存"],"a":0},"result":"[6000000000 – 62FFFFFFFF] = 0x300000000 字节 = 12 GiB","why":"MMIO 窗口不占用 RAM——它是地址空间中的一个“空洞”。启用 Resizable BAR 时，它等于全部 VRAM 容量。","more":"若关闭 Resizable BAR，该窗口通常为 256 MB。"},
+   {"t":"共享 IRQ","task":"<p>查看“Resources by type → IRQ”。</p>","predict":{"q":"两个设备使用同一个 IRQ（16），这是错误吗？","o":["不是，PCI 线中断可以共享——驱动程序依次检查","是的，两个设备都无法工作","是的，电脑无法启动","这只在 USB 中发生"],"a":0},"result":"在 PCI 和 PCIe 中，IRQ 共享是合法机制","why":"每个 ISR 都检查自己的设备：“这个中断是我的吗？”只有旧的 ISA 设备共享时才会导致冲突。","more":"MSI 设备完全没有这个问题——每个都有自己的向量。"}]
   </script></div>
 
   <h3>自主任务</h3>
@@ -835,7 +835,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"q":"端口 0x0060 和 0x0064 属于哪个设备？","o":["Standard PS/2 Keyboard","Communications Port (COM1)","System CMOS/real time clock","NVIDIA GeForce RTX 3060"],"a":0,"e":"8042 键盘控制器的端口。"},
    {"q":"哪个设备完全没有 I/O 端口，只有 Memory 和 MSI？","o":["Standard NVM Express Controller","Standard SATA AHCI Controller","Realtek PCIe GbE Family Controller","Programmable interrupt controller"],"a":0,"e":"NVMe 是纯 MMIO 和 MSI-X 设备。"},
    {"q":"哪些设备共享 IRQ 16？","o":["Intel SMBus 和 PCI Express Root Port","显卡和 NVMe","键盘和 COM1","定时器和 RTC"],"a":0,"e":"两者都是 (PCI) 0x00000010 (16)。"},
-   {"q":"网络摄像头使用哪种 USB 传输类型？","o":["Isochronous","Bulk","Control","Interrupt"],"a":0,"e":"为视频和音频提供时间有保证的传输。"},
+   {"q":"网络摄像头使用哪种 USB 传输类型？","o":["Isochronous","Bulk","Control","中断"],"a":0,"e":"为视频和音频提供时间有保证的传输。"},
    {"q":"DMA 资源中显示的是哪个通道？","o":["4","0","1","16"],"a":0,"e":"8237 DMA 控制器的级联通道。"}]
   </script></div>
 
@@ -844,7 +844,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 s = input()
 # maslahat: int(s, 16) va 2**32
   </script>
-  <script type="application/json" class="testlar">[{"in":"0xFFFFFFDA","out":"-38\nMSI","nom":"videokarta"},{"in":"0xFFFFFFE6","out":"-26\nMSI","nom":"xHCI"},{"in":"0x00000010","out":"16\nLiniya IRQ","nom":"SMBus"},{"in":"0xFFFFFFFF","out":"-1\nMSI"},{"in":"0x00000000","out":"0\nLiniya IRQ","nom":"taymer"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0xFFFFFFDA","out":"-38\nMSI","nom":"显卡"},{"in":"0xFFFFFFE6","out":"-26\nMSI","nom":"xHCI"},{"in":"0x00000010","out":"16\nLiniya IRQ","nom":"SMBus"},{"in":"0xFFFFFFFF","out":"-1\nMSI"},{"in":"0x00000000","out":"0\nLiniya IRQ","nom":"定时器"}]</script>
   <script type="text/plain" class="yechim">
 s = input()
 n = int(s, 16)
@@ -861,7 +861,7 @@ else:
   <script type="text/plain" class="kod">
 s = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"03F8-03FF","out":"Boshi: 1016, oxiri: 1023, portlar: 8","nom":"COM1"},{"in":"0060-0060","out":"Boshi: 96, oxiri: 96, portlar: 1","nom":"klaviatura"},{"in":"0020-0021","out":"Boshi: 32, oxiri: 33, portlar: 2","nom":"PIC"},{"in":"4060-407F","out":"Boshi: 16480, oxiri: 16511, portlar: 32","nom":"AHCI"}]</script>
+  <script type="application/json" class="testlar">[{"in":"03F8-03FF","out":"Boshi: 1016, oxiri: 1023, portlar: 8","nom":"COM1"},{"in":"0060-0060","out":"Boshi: 96, oxiri: 96, portlar: 1","nom":"键盘"},{"in":"0020-0021","out":"Boshi: 32, oxiri: 33, portlar: 2","nom":"PIC"},{"in":"4060-407F","out":"Boshi: 16480, oxiri: 16511, portlar: 32","nom":"AHCI"}]</script>
   <script type="text/plain" class="yechim">
 s = input()
 a, b = s.split("-")
@@ -892,7 +892,7 @@ print(f"Samarali: {mbs:.1f} MB/s")
 gb = float(input())
 v = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n40","out":"Vaqt: 1 daqiqa 40 soniya","nom":"USB 2.0"},{"in":"4\n400","out":"Vaqt: 0 daqiqa 10 soniya","nom":"USB 3.2 Gen 1"},{"in":"25\n35","out":"Vaqt: 11 daqiqa 54 soniya","nom":"film USB 2.0 da"},{"in":"50\n1000","out":"Vaqt: 0 daqiqa 50 soniya","nom":"tez SSD"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n40","out":"Vaqt: 1 daqiqa 40 soniya","nom":"USB 2.0"},{"in":"4\n400","out":"Vaqt: 0 daqiqa 10 soniya","nom":"USB 3.2 Gen 1"},{"in":"25\n35","out":"Vaqt: 11 daqiqa 54 soniya","nom":"film USB 2.0 da"},{"in":"50\n1000","out":"Vaqt: 0 daqiqa 50 soniya","nom":"高速 SSD"}]</script>
   <script type="text/plain" class="yechim">
 gb = float(input())
 v = float(input())
@@ -904,7 +904,7 @@ print(f"Vaqt: {s // 60} daqiqa {s % 60} soniya")
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n24.6\n0.3\n2.5","out":"Jami: 27.4 MB/s\nYetadi","nom":"kamera+mikrofon+bluetooth"},{"in":"2\n24.6\n24.6","out":"Jami: 49.2 MB/s\nYetmaydi: 14.2 MB/s ortiqcha","nom":"ikki kamera"},{"in":"1\n35","out":"Jami: 35.0 MB/s\nYetadi","nom":"aynan chegara"},{"in":"4\n10\n10\n10\n5.5","out":"Jami: 35.5 MB/s\nYetmaydi: 0.5 MB/s ortiqcha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n24.6\n0.3\n2.5","out":"Jami: 27.4 MB/s\nYetadi","nom":"摄像头+麦克风+蓝牙"},{"in":"2\n24.6\n24.6","out":"Jami: 49.2 MB/s\nYetmaydi: 14.2 MB/s ortiqcha","nom":"两个摄像头"},{"in":"1\n35","out":"Jami: 35.0 MB/s\nYetadi","nom":"恰好等于边界值"},{"in":"4\n10\n10\n10\n5.5","out":"Jami: 35.5 MB/s\nYetmaydi: 0.5 MB/s ortiqcha"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 jami = 0
@@ -963,7 +963,7 @@ n = int(input())
 qatorlar = [input() for _ in range(n)]
 # tahlilni yozing
     </script>
-    <script type="application/json" class="testlar">[{"in": "6\nIRQ 0\tSystem timer\nIRQ 8\tSystem CMOS/real time clock\nIRQ 16\tIntel(R) SMBus\nIRQ 16\tPCI Express Root Port\nIRQ 4294967258\tNVIDIA GeForce RTX 3060\nIRQ 4294967270\tIntel(R) USB 3.20 eXtensible Host Controller", "out": "Qurilmalar: 6\nMSI: 2\nUmumiy IRQ: 16 (2 ta)", "nom": "namunaviy eksport"}, {"in": "6\nIRQ 17\tA\nIRQ 1\tKeyboard\nIRQ 17\tB\nIRQ 16\tC\nIRQ 17\tD\nIRQ 16\tE", "out": "Qurilmalar: 6\nMSI: 0\nUmumiy IRQ: 16 (2 ta), 17 (3 ta)", "nom": "ikki umumiy IRQ, tartib"}, {"in": "3\nIRQ 0\tSystem timer\nIRQ 4294967259\tNVMe\nIRQ 4294967259\tNVMe queue 2", "out": "Qurilmalar: 3\nMSI: 2\nUmumiy IRQ: yo‘q", "nom": "MSI umumiy hisoblanmaydi"}, {"in": "1\nIRQ 1\tStandard PS/2 Keyboard", "out": "Qurilmalar: 1\nMSI: 0\nUmumiy IRQ: yo‘q"}]</script>
+    <script type="application/json" class="testlar">[{"in": "6\nIRQ 0\tSystem timer\nIRQ 8\tSystem CMOS/real time clock\nIRQ 16\tIntel(R) SMBus\nIRQ 16\tPCI Express Root Port\nIRQ 4294967258\tNVIDIA GeForce RTX 3060\nIRQ 4294967270\tIntel(R) USB 3.20 eXtensible Host Controller", "out": "Qurilmalar: 6\nMSI: 2\nUmumiy IRQ: 16 (2 ta)", "nom": "示例导出"}, {"in": "6\nIRQ 17\tA\nIRQ 1\tKeyboard\nIRQ 17\tB\nIRQ 16\tC\nIRQ 17\tD\nIRQ 16\tE", "out": "Qurilmalar: 6\nMSI: 0\nUmumiy IRQ: 16 (2 ta), 17 (3 ta)", "nom": "两个共享 IRQ，顺序"}, {"in": "3\nIRQ 0\tSystem timer\nIRQ 4294967259\tNVMe\nIRQ 4294967259\tNVMe queue 2", "out": "Qurilmalar: 3\nMSI: 2\nUmumiy IRQ: yo‘q", "nom": "MSI 不算作共享"}, {"in": "1\nIRQ 1\tStandard PS/2 Keyboard", "out": "Qurilmalar: 1\nMSI: 0\nUmumiy IRQ: yo‘q"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 qatorlar = [input() for _ in range(n)]
@@ -993,7 +993,7 @@ else:
    {"q":"哪种资源不占用 RAM，而是表示地址空间中的一个窗口？","o":["Memory Range (MMIO)","仅 DMA 通道","IRQ","不存在这种资源"],"a":0,"e":"MMIO 是通向设备寄存器的窗口。"},
    {"q":"USB 3.2 Gen 1（5 Gbit/s，8b/10b）扣除编码后的速度是多少？","o":["500 MB/s","625 MB/s","5000 MB/s","480 MB/s"],"a":0,"e":"5 × 0,8 / 8 = 0,5 GB/s."},
    {"q":"bcdUSB = 3.20，速度 = High-Speed。这说明什么？","o":["USB 3 设备连接到了 USB 2 端口（或线缆）上","设备已损坏","这是 USB4 模式","驱动程序过旧"],"a":0,"e":"连接按两端中较慢的一方协商。"},
-   {"q":"U 盘使用哪种 USB 传输类型？","o":["Bulk","Isochronous","Interrupt","仅 Control"],"a":0,"e":"Bulk——不保证时间，但无差错。"}]
+   {"q":"U 盘使用哪种 USB 传输类型？","o":["Bulk","Isochronous","中断","仅 Control"],"a":0,"e":"Bulk——不保证时间，但无差错。"}]
   </script></div>
 </section>
 
@@ -1236,7 +1236,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

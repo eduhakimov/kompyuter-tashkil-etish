@@ -676,7 +676,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"ROP / TMU","d":"ROP — блоки, записывающие пиксели в буфер кадра; TMU — текстурные блоки. Fillrate зависит от их числа."},
    {"t":"Pixel / Texture fillrate","d":"Пиксели, записываемые за секунду (GPixel/s = ROP × частота), и тексели, читаемые за секунду (GTexel/s = TMU × частота)."},
    {"t":"Memory clock (GPU-Z)","d":"Частота памяти, которую показывает GPU-Z. Эффективная скорость: GDDR5 — ×4, GDDR6 — ×8, GDDR6X — ×16 (для перевода в Гбит/с МГц ещё нужно разделить на 1000)."},
-   {"t":"Bus interface","d":"PCIe-подключение карты: например, «PCIe x16 4.0 @ x8 3.0» — карта поддерживает x16 4.0, а сейчас работает в режиме x8 3.0."}
+   {"t":"Интерфейс шины (Bus interface)","d":"PCIe-подключение карты: например, «PCIe x16 4.0 @ x8 3.0» — карта поддерживает x16 4.0, а сейчас работает в режиме x8 3.0."}
   ]
   </script></div>
 </section>
@@ -816,7 +816,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Частоты GDDR5 и GDDR6","task":"<p>GPU-Z показывает «Memory 2001 MHz» у GTX 1650 и «1875 MHz» у RTX 3060.</p>","predict":{"q":"У какой карты память быстрее (Гбит/с)?","o":["RTX 3060 (15 Гбит/с) — множитель GDDR6 равен 8","GTX 1650 — у неё частота больше","Ikkalasi teng","Определить невозможно"],"a":0},"result":"GTX 1650: 2001 × 4 ≈ 8 Gbit/s; RTX 3060: 1875 × 8 = 15 Gbit/s","why":"GPU-Z показывает «внутреннюю» частоту типа памяти. Каждый тип передаёт за такт разное число бит.","more":"Поэтому не сравнивайте напрямую частоты разных типов памяти."},
+  [{"t":"Частоты GDDR5 и GDDR6","task":"<p>GPU-Z показывает «Memory 2001 MHz» у GTX 1650 и «1875 MHz» у RTX 3060.</p>","predict":{"q":"У какой карты память быстрее (Гбит/с)?","o":["RTX 3060 (15 Гбит/с) — множитель GDDR6 равен 8","GTX 1650 — у неё частота больше","Оба равны","Определить невозможно"],"a":0},"result":"GTX 1650: 2001 × 4 ≈ 8 Gbit/s; RTX 3060: 1875 × 8 = 15 Gbit/s","why":"GPU-Z показывает «внутреннюю» частоту типа памяти. Каждый тип передаёт за такт разное число бит.","more":"Поэтому не сравнивайте напрямую частоты разных типов памяти."},
    {"t":"Карта x8 на старой плате","task":"<p>RTX 4060 (PCIe 4.0 x8) установили в материнскую плату с PCIe 3.0.</p>","predict":{"q":"Какой будет строка Bus Interface и пропускная способность?","o":["PCIe x8 4.0 @ x8 3.0 — ~7,9 GB/s","PCIe x16 4.0 @ x16 4.0 — 31,5 GB/s","PCIe x8 4.0 @ x16 3.0 — 15,8 GB/s","Карта не работает"],"a":0},"result":"@ x8 3.0: 8 GT/s × 8 × 128/130 / 8 ≈ 7,9 GB/s","why":"Число линий ограничено самой картой (x8), а поколение снижается по плате.","more":"На картах с малым объёмом видеопамяти (8 ГБ) это может быть заметно в играх: текстуры часто гоняются по PCIe."},
    {"t":"Частота в простое","task":"<p>Откройте в симуляторе «Sensors» и понаблюдайте состояние без нагрузки.</p>","predict":{"q":"Почему GPU Clock намного ниже boost?","o":["Энергосбережение: нагрузки нет — частота и напряжение снижены","Карта неисправна","Не установлен драйвер","Монитор выключен"],"a":0},"result":"В простое ~300–500 МГц, под нагрузкой может быть даже выше boost","why":"Современный GPU работает с динамическим управлением частотой (GPU Boost): если позволяют температура и мощность, он работает на частоте даже выше значения «Boost».","more":"Поэтому в техническом отчёте указывайте частоту и в простое, и под нагрузкой."}]
   </script></div>
@@ -828,9 +828,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   [{"q":"На каком кристалле GPU основана RTX 4060?","o":["AD107","GA106","TU117","AD102"],"a":0,"e":"GPU-Z → строка GPU."},
    {"q":"Тип памяти и ширина шины у GTX 1650?","o":["GDDR5, 128 bit","GDDR6, 192 bit","GDDR6, 128 bit","GDDR6X, 256 bit"],"a":0,"e":"Строки Memory Type и Bus Width."},
    {"q":"Memory data rate, который NVIDIA Control Panel показывает для RTX 3060?","o":["15.00 Gbps","1875 MHz","360 GB/s","8.00 Gbps"],"a":0,"e":"1875 × 8 = 15 000 Mbit/s."},
-   {"q":"У какой карты нет RT- и тензорных ядер?","o":["GTX 1650","RTX 3060","RTX 4060","Hammasida bor"],"a":0,"e":"Серия GTX 16 на Turing выпущена без блоков RT и тензорных."},
-   {"q":"L2-кэш RTX 4060 по данным AIDA64?","o":["24 MB","3 MB","1 MB","72 MB"],"a":0,"e":"Ada Lovelace компенсирует узкую шину памяти большим L2-кэшем."},
-   {"q":"У какой карты подключение PCIe x8?","o":["RTX 4060","RTX 3060","GTX 1650","Hech biri"],"a":0,"e":"Bus Interface: PCIe x8 4.0."}]
+   {"q":"У какой карты нет RT- и тензорных ядер?","o":["GTX 1650","RTX 3060","RTX 4060","Есть у всех"],"a":0,"e":"Серия GTX 16 на Turing выпущена без блоков RT и тензорных."},
+   {"q":"L2-кэш RTX 4060 по данным AIDA64?","o":["24 МБ","3 MB","1 МБ","72 МБ"],"a":0,"e":"Ada Lovelace компенсирует узкую шину памяти большим L2-кэшем."},
+   {"q":"У какой карты подключение PCIe x8?","o":["RTX 4060","RTX 3060","GTX 1650","Ни один из них"],"a":0,"e":"Bus Interface: PCIe x8 4.0."}]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="2. Теоретическая производительность FP32" data-desc="Вводятся число шейдеров (ядер CUDA) и boost-частота (MHz). Выведите с точностью 2 знака в виде «FP32: 12.74 TFLOPS»." data-stdin="3584\n1777">
@@ -882,7 +882,7 @@ print(f"Texture: {tmu * mhz / 1000:.1f} GTexel/s")
 gen = int(input())
 x = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n16","out":"PCIe 4.0 x16: 31.5 GB/s"},{"in":"4\n8","out":"PCIe 4.0 x8: 15.8 GB/s","nom":"RTX 4060"},{"in":"3\n8","out":"PCIe 3.0 x8: 7.9 GB/s","nom":"RTX 4060 eski platada"},{"in":"5\n16","out":"PCIe 5.0 x16: 63.0 GB/s"},{"in":"3\n4","out":"PCIe 3.0 x4: 3.9 GB/s","nom":"NVMe 3.0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n16","out":"PCIe 4.0 x16: 31.5 GB/s"},{"in":"4\n8","out":"PCIe 4.0 x8: 15.8 GB/s","nom":"RTX 4060"},{"in":"3\n8","out":"PCIe 3.0 x8: 7.9 GB/s","nom":"RTX 4060 на старой плате"},{"in":"5\n16","out":"PCIe 5.0 x16: 63.0 GB/s"},{"in":"3\n4","out":"PCIe 3.0 x4: 3.9 GB/s","nom":"NVMe 3.0"}]</script>
   <script type="text/plain" class="yechim">
 gen = int(input())
 x = int(input())
@@ -987,7 +987,7 @@ else:
    {"q":"2560 ядер, boost 1800 МГц. Теоретический FP32?","o":["≈ 9,2 TFLOPS","≈ 4,6 TFLOPS","≈ 18,4 TFLOPS","≈ 2,6 TFLOPS"],"a":0,"e":"2560 × 1,8 × 2 = 9216 GFLOPS."},
    {"q":"Что означает «PCIe x16 4.0 @ x16 1.1» в простое?","o":["Поколение шины временно снижено ради энергосбережения","Карта установлена не в тот слот","Карта неисправна","Материнская плата поддерживает только PCIe 1.1"],"a":0,"e":"При нагрузке возвращается к 4.0."},
    {"q":"От числа каких блоков зависит пиксельный fillrate?","o":["ROP","TMU","Тензорные ядра","NVENC"],"a":0,"e":"ROP × частота."},
-   {"q":"Что такое «Shared system memory» в NVIDIA Control Panel?","o":["Часть оперативной памяти, которую GPU может использовать при необходимости","Дополнительная VRAM на видеокарте","Кэш L2","Disk keshi"],"a":0,"e":"Это RAM; она намного медленнее VRAM."}]
+   {"q":"Что такое «Shared system memory» в NVIDIA Control Panel?","o":["Часть оперативной памяти, которую GPU может использовать при необходимости","Дополнительная VRAM на видеокарте","Кэш L2","Дисковый кеш"],"a":0,"e":"Это RAM; она намного медленнее VRAM."}]
   </script></div>
 </section>
 
@@ -1230,7 +1230,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

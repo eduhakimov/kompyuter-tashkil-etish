@@ -686,7 +686,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p>In Lecture 2 we distinguished architecture (ISA) from microarchitecture, and in Lecture 3 we looked at processor components and SIMD extensions. The CPU-Z window shows exactly these:</p>
   <div class="table-wrap"><div class="cap">Table 2.1. CPU-Z fields and concepts from the lectures</div>
   <table><thead><tr><th>CPU-Z field</th><th>What it means</th><th>Related concept</th></tr></thead><tbody>
-    <tr><td>Code Name</td><td>Processor family / die name</td><td>Mikroarxitektura avlodi</td></tr>
+    <tr><td>Code Name</td><td>Processor family / die name</td><td>Microarchitecture generation</td></tr>
     <tr><td>Instructions</td><td>Supported instruction set extensions</td><td>ISA: SSE, AVX2, AES, SHA…</td></tr>
     <tr><td>Technology</td><td>Manufacturing process (nm)</td><td>Transistor level</td></tr>
     <tr><td>Core Speed, Multiplier, Bus Speed</td><td>Current frequency and what it is made of</td><td>Clock, Time = IC × CPI / f</td></tr>
@@ -765,7 +765,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       "Cores":"The number of physical cores.","Threads":"Logical threads: 2 per core thanks to Hyper-Threading.","Selection":"Selecting a socket in multiprocessor servers.",
       "Manufacturer":"Manufacturer.","Model ":"Motherboard model.","Bus Specs":"The highest PCIe generation the processor supports.","Chipset":"The system agent inside the processor.","Southbridge":"The chipset (PCH) on the board: B660.","BIOS Brand":"UEFI firmware vendor.","Version":"BIOS version.","Date":"BIOS date.",
       "Link Width":"PCIe lanes: current / maximum.","Link Speed":"The current PCIe speed. At idle it drops to 2.5 GT/s to save energy — this is normal.",
-      "Type":"Memory type.","Size":"Jami hajm.","Channel #":"The number and width of channels: 2 x 64-bit means dual-channel mode.","DRAM Frequency":"Haqiqiy takt chastotasi. DDR — ikki marta: 1600 × 2 = 3200 MT/s.","FSB:DRAM":"The ratio of BCLK to memory frequency.","CAS# Latency (CL)":"CL is the number of cycles from a read request to the data.","RAS# to CAS# Delay (tRCD)":"Cycles from opening a row to the column request.","RAS# Precharge (tRP)":"Cycles needed to close a row.","Cycle Time (tRAS)":"The minimum number of cycles a row must stay open.","Command Rate (CR)":"Command rate: 1T or 2T.",
+      "Type":"Memory type.","Size":"Total capacity.","Channel #":"The number and width of channels: 2 x 64-bit means dual-channel mode.","DRAM Frequency":"The actual clock frequency. DDR doubles it: 1600 × 2 = 3200 MT/s.","FSB:DRAM":"The ratio of BCLK to memory frequency.","CAS# Latency (CL)":"CL is the number of cycles from a read request to the data.","RAS# to CAS# Delay (tRCD)":"Cycles from opening a row to the column request.","RAS# Precharge (tRP)":"Cycles needed to close a row.","Cycle Time (tRAS)":"The minimum number of cycles a row must stay open.","Command Rate (CR)":"Command rate: 1T or 2T.",
       "Slot":"The slot whose SPD data is being read.","Module Size":"Module size.","Max Bandwidth":"The module’s standard maximum mode.","Module Manuf.":"The module manufacturer.","Part Number":"Model number: KF4 32 C16 BB/8 — Kingston FURY, DDR4-3200, CL16, Beast, 8 GB.","Ranks":"Module sides/ranks.","XMP-3200":"XMP profile: if enabled in the BIOS, 3200 MT/s, 16-18-18-36, 1.35 V.","JEDEC #":"The standard mode (if XMP is not enabled).",
       "GPU":"Video card name.","GPU Code":"Graphics die: GA106 (Ampere).","GPU Tech":"Manufacturing process.","Memory":"Video memory size and type.","Bus Width":"Video memory bus width.",
       "This Processor (Single)":"The result for one thread (score). It shows the speed of a single core.","This Processor (Multi)":"The result for all threads.","Threads ":"The number of threads used by the test.","Multi Thread Ratio":"The multi-thread to single-thread ratio — the parallel speedup (Amdahl!)."
@@ -877,7 +877,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         tr.innerHTML='<td>'+s[0]+'</td><td class="'+cls+'">'+f(v)+'</td><td>'+f(st[i].mn)+'</td><td>'+f(st[i].mx)+'</td><td>'+f(st[i].sum/st[i].c)+'</td>';
         tb.appendChild(tr);
       });
-      out.textContent='Rejim: '+({idle:'idle',load:'Cinebench, 12 oqim',hot:'sovutgich nosoz'}[mode])+' · measurements: '+n+' · Core Max (max): '+Math.round(maxT)+' °C'+(thr?' · WARNING: thermal throttling — the frequency has dropped!':'');
+      out.textContent='Mode: '+({idle:'idle',load:'Cinebench, 12 threads',hot:'sovutgich nosoz'}[mode])+' · measurements: '+n+' · Core Max (max): '+Math.round(maxT)+' °C'+(thr?' · WARNING: thermal throttling — the frequency has dropped!':'');
     }
     w.querySelectorAll('.h-ctl button[data-m]').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.m;w.querySelectorAll('.h-ctl button[data-m]').forEach(function(x){x.className=(x===b?'on':'');});tick();});});
     w.querySelector('.h-rst').addEventListener('click',function(){rst();tick();});
@@ -891,7 +891,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-trials" data-title="Reading CPU-Z"><script type="application/json">
   [{"t":"Multiplier and frequency","task":"<p>CPU-Z da Multiplier «x 40.0», Bus Speed «99.75 MHz».</p>","predict":{"q":"What is Core Speed equal to?","o":["3990 MHz","4000 MHz","4400 MHz","2500 MHz"],"a":0},"result":"40 × 99,75 = 3990 MHz","why":"The bus frequency is not exactly 100 MHz but 99.75 MHz — hence 3990.15."},
    {"t":"Memory frequency","task":"<p>On the Memory tab, DRAM Frequency reads “1596.0 MHz”.</p>","predict":{"q":"Which memory mode is this?","o":["DDR4-3200 (XMP enabled)","DDR4-1600","DDR4-2666 (JEDEC)","DDR5-6400"],"a":0},"result":"≈ 3200 MT/s","why":"DDR transfers twice per clock: 1596 × 2 ≈ 3200 MT/s. This matches the XMP-3200 profile."},
-   {"t":"PCIe at idle","task":"<p>Mainboard → Graphic Interface: Link Speed «2.5 GT/s / max. 16.0 GT/s».</p>","predict":{"q":"Is the video card installed in the wrong slot?","o":["No, the speed is reduced at idle to save energy","Ha, PCIe 1.0 uyasida","Ha, x1 uyada","Faulty cable"],"a":0},"result":"Normal case","why":"Under load the GPU rises to 16 GT/s. To check, run a game or a GPU test while CPU-Z is open."}]
+   {"t":"PCIe at idle","task":"<p>Mainboard → Graphic Interface: Link Speed «2.5 GT/s / max. 16.0 GT/s».</p>","predict":{"q":"Is the video card installed in the wrong slot?","o":["No, the speed is reduced at idle to save energy","Yes, in a PCIe 1.0 slot","Yes, in an x1 slot","Faulty cable"],"a":0},"result":"Normal case","why":"Under load the GPU rises to 16 GT/s. To check, run a game or a GPU test while CPU-Z is open."}]
   </script></div>
 
   <h3>Report format</h3>
@@ -914,9 +914,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 
   <div class="w-quiz" data-title="2. Find the answers in the CPU-Z simulator"><script type="application/json">
-  [{"q":"What is the processor’s maximum turbo frequency (from the Multiplier brackets)?","o":["≈ 4.4 GHz","4,0 GHz","2,5 GHz","3,99 GHz"],"a":0,"e":"(4 - 44) → maksimal 44 × 100 MHz."},
+  [{"q":"What is the processor’s maximum turbo frequency (from the Multiplier brackets)?","o":["≈ 4.4 GHz","4,0 GHz","2,5 GHz","3,99 GHz"],"a":0,"e":"(4 - 44) → maximum 44 × 100 MHz."},
    {"q":"How much is the total L1 cache (data + instructions) in one core?","o":["80 KB","48 KB","32 KB","1,25 MB"],"a":0,"e":"48 + 32 = 80 KB."},
-   {"q":"In which standard (non-XMP) mode does the module run according to SPD?","o":["DDR4-2666, 19-19-19-43","DDR4-3200, 16-18-18-36","DDR4-1600","DDR5-4800"],"a":0,"e":"JEDEC profili; XMP yoqilsa 3200."},
+   {"q":"In which standard (non-XMP) mode does the module run according to SPD?","o":["DDR4-2666, 19-19-19-43","DDR4-3200, 16-18-18-36","DDR4-1600","DDR5-4800"],"a":0,"e":"JEDEC profile; with XMP enabled it is 3200."},
    {"q":"What is the video memory bus width?","o":["192 bit","128 bits","64 bits","256 bit"],"a":0,"e":"Graphics tab: Bus Width 192 bits."}]
   </script></div>
 
@@ -924,7 +924,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <script type="text/plain" class="kod">
 k, bus = map(float, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"40 99.75","out":"Chastota: 3990.00 MHz\nChastota: 3.99 GHz"},{"in":"44 100","out":"Chastota: 4400.00 MHz\nChastota: 4.40 GHz","nom":"turbo"},{"in":"8 99.8","out":"Chastota: 798.40 MHz\nChastota: 0.80 GHz","nom":"energiya tejash"},{"in":"51 100.02","out":"Chastota: 5101.02 MHz\nChastota: 5.10 GHz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"40 99.75","out":"Chastota: 3990.00 MHz\nChastota: 3.99 GHz"},{"in":"44 100","out":"Chastota: 4400.00 MHz\nChastota: 4.40 GHz","nom":"turbo"},{"in":"8 99.8","out":"Chastota: 798.40 MHz\nChastota: 0.80 GHz","nom":"power saving"},{"in":"51 100.02","out":"Chastota: 5101.02 MHz\nChastota: 5.10 GHz"}]</script>
   <script type="text/plain" class="yechim">
 k, bus = map(float, input().split())
 f = k * bus
@@ -974,7 +974,7 @@ print(f"Stepping: {stepping}")
 f = int(input())
 kanal = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"1600\n2 x 64-bit","out":"Effektiv: 3200 MT/s\nO‘tkazish qobiliyati: 51.20 GB/s","nom":"DDR4-3200 ikki kanal"},{"in":"2400\n4 x 32-bit","out":"Effektiv: 4800 MT/s\nO‘tkazish qobiliyati: 76.80 GB/s","nom":"DDR5-4800"},{"in":"1333\n1 x 64-bit","out":"Effektiv: 2666 MT/s\nO‘tkazish qobiliyati: 21.33 GB/s","nom":"bir kanal"},{"in":"3000\n4 x 32-bit","out":"Effektiv: 6000 MT/s\nO‘tkazish qobiliyati: 96.00 GB/s","nom":"DDR5-6000"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1600\n2 x 64-bit","out":"Effektiv: 3200 MT/s\nO‘tkazish qobiliyati: 51.20 GB/s","nom":"DDR4-3200 dual channel"},{"in":"2400\n4 x 32-bit","out":"Effektiv: 4800 MT/s\nO‘tkazish qobiliyati: 76.80 GB/s","nom":"DDR5-4800"},{"in":"1333\n1 x 64-bit","out":"Effektiv: 2666 MT/s\nO‘tkazish qobiliyati: 21.33 GB/s","nom":"single channel"},{"in":"3000\n4 x 32-bit","out":"Effektiv: 6000 MT/s\nO‘tkazish qobiliyati: 96.00 GB/s","nom":"DDR5-6000"}]</script>
   <script type="text/plain" class="yechim">
 f = int(input())
 kanal = input()
@@ -1000,7 +1000,7 @@ print(f"Kechikish: {cl * 2000 / mts:.2f} ns")
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n12:00:01,71,77.8,3990\n12:00:02,73,78.4,3990\n12:00:03,74,77.6,3989\n12:00:04,72,77.9,3990","out":"Maks harorat: 74 C\nO‘rtacha quvvat: 77.9 W\nMin chastota: 3989 MHz\nThrottling: yo‘q","nom":"normal yuklama"},{"in":"5\n14:10:00,92,75.0,3990\n14:10:01,98,70.2,3600\n14:10:02,100,55.4,2800\n14:10:03,100,49.9,2400\n14:10:04,99,51.0,2600","out":"Maks harorat: 100 C\nO‘rtacha quvvat: 60.3 W\nMin chastota: 2400 MHz\nThrottling: ha","nom":"qizib ketish"},{"in":"1\n09:00:00,35,8.5,800","out":"Maks harorat: 35 C\nO‘rtacha quvvat: 8.5 W\nMin chastota: 800 MHz\nThrottling: yo‘q","nom":"bo‘sh holat"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n12:00:01,71,77.8,3990\n12:00:02,73,78.4,3990\n12:00:03,74,77.6,3989\n12:00:04,72,77.9,3990","out":"Maks harorat: 74 C\nO‘rtacha quvvat: 77.9 W\nMin chastota: 3989 MHz\nThrottling: yo‘q","nom":"normal load"},{"in":"5\n14:10:00,92,75.0,3990\n14:10:01,98,70.2,3600\n14:10:02,100,55.4,2800\n14:10:03,100,49.9,2400\n14:10:04,99,51.0,2600","out":"Maks harorat: 100 C\nO‘rtacha quvvat: 60.3 W\nMin chastota: 2400 MHz\nThrottling: ha","nom":"overheating"},{"in":"1\n09:00:00,35,8.5,800","out":"Maks harorat: 35 C\nO‘rtacha quvvat: 8.5 W\nMin chastota: 800 MHz\nThrottling: yo‘q","nom":"idle state"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 harorat, quvvat, chastota = [], [], []
@@ -1066,10 +1066,10 @@ print(f"Parallel samaradorlik: {a['nom']} {pa}%, {b['nom']} {pb}%")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Which concept is the “Code Name” field in CPU-Z closest to?","o":["Mikroarxitektura avlodi","Instruction set","Socket type","BIOS version"],"a":0,"e":"Alder Lake, Raptor Lake and Raphael are product/die families built on a specific microarchitecture."},
+  [{"q":"Which concept is the “Code Name” field in CPU-Z closest to?","o":["Microarchitecture generation","Instruction set","Socket type","BIOS version"],"a":0,"e":"Alder Lake, Raptor Lake and Raphael are product/die families built on a specific microarchitecture."},
    {"q":"Multiplier 45, Bus Speed 100 MHz. Core Speed?","o":["4500 MHz","145 MHz","450 MHz","4,5 MHz"],"a":0,"e":"45 × 100 = 4500 MHz."},
    {"q":"What is the actual latency of DDR4-3200 CL16?","o":["10 ns","16 ns","5 ns","20 ns"],"a":0,"e":"16 × 2000 / 3200 = 10 ns."},
-   {"q":"What does “Core Thermal Throttling: Yes” in HWiNFO mean?","o":["A core lowered its frequency because it overheated","The processor is overclocked","Datchik nosoz","The fan is spinning fast"],"a":0,"e":"The cooling needs to be checked."},
+   {"q":"What does “Core Thermal Throttling: Yes” in HWiNFO mean?","o":["A core lowered its frequency because it overheated","The processor is overclocked","Faulty sensor","The fan is spinning fast"],"a":0,"e":"The cooling needs to be checked."},
    {"q":"In which bits of the CPUID signature 0x90675 is the stepping?","o":["Bits 3–0 (5)","Bits 7–4 (7)","Bits 11–8 (6)","Bits 19–16 (9)"],"a":0,"e":"The lowest 4 bits are the stepping."}]
   </script></div>
 </section>
@@ -1317,7 +1317,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

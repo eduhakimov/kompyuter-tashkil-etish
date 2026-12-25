@@ -674,11 +674,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"PPT (AMD)","d":"Package Power Tracking — the package power limit of an AMD processor. On AM4/AM5 it is usually TDP × 1.35: 65 W → 88 W, 105 W → 142 W, 170 W → 230 W."},
    {"t":"TGP / TBP (GPU)","d":"Total Graphics/Board Power — the full power of the graphics card (W). For example, RTX 4070 — 200 W. Short spikes (transients) can be even higher."},
    {"t":"TjMax","d":"The maximum permitted die temperature. Intel Core 13th/14th gen — 100 °C, AMD Ryzen 7000/9000 — 95 °C. Reaching it starts throttling."},
-   {"t":"Throttling (троттлинг)","d":"Automatic lowering of the clock because of overheating (thermal) or a power limit. The system works, but more slowly."},
+   {"t":"Throttling","d":"Automatic lowering of the clock because of overheating (thermal) or a power limit. The system works, but more slowly."},
    {"t":"Thermal headroom","d":"The difference between TjMax and the observed maximum temperature: headroom = TjMax − Tmax. A small headroom guarantees trouble in summer heat."},
    {"t":"Thermal resistance (Rθ)","d":"Cooler efficiency: by how many °C 1 W of heat raises the temperature (°C/W). An approximate model: T ≈ T<sub>air</sub> + P × Rθ."},
    {"t":"80 PLUS","d":"Power supply efficiency certificate: Bronze, Silver, Gold, Platinum, Titanium. A Gold unit is about 90% efficient at 50% load — ~10% of the power drawn from the socket turns into heat."},
-   {"t":"kWh","d":"Elektr energiyasi birligi: 1 kW quvvat 1 soat davomida. 250 W × 4 soat = 1 kVt·soat. Elektr hisoblagich aynan shuni sanaydi."}
+   {"t":"kWh","d":"A unit of electrical energy: 1 kW of power over 1 hour. 250 W × 4 hours = 1 kWh. This is exactly what an electricity meter counts."}
   ]
   </script></div>
 </section>
@@ -823,7 +823,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function cls(r,v){ if(r[2]==='yn') return v?'a20-r':''; return v>=r[5]?'a20-r':v>=r[4]?'a20-w':''; }
     function draw(){ var h='';
       ROWS.forEach(function(r){ if(r[0]==='g'){ h+='<tr class="a20-g"><td colspan="5">'+r[1]+'</td></tr>'; return; } var s=st.S[r[0]]; if(!s) return;
-        if(r[2]==='yn'){ var yn=function(v){ return v>=0.5?'Yes':'No'; }; h+='<tr><td>'+r[1]+'</td><td class="'+cls(r,s.cur)+'">'+yn(s.cur)+'</td><td>'+yn(s.min)+'</td><td class="'+cls(r,s.max)+'">'+yn(s.max)+'</td><td>'+(s.sum/s.n>=0.005?(s.sum/s.n*100).toFixed(0)+'% vaqt':'No')+'</td></tr>'; return; }
+        if(r[2]==='yn'){ var yn=function(v){ return v>=0.5?'Yes':'No'; }; h+='<tr><td>'+r[1]+'</td><td class="'+cls(r,s.cur)+'">'+yn(s.cur)+'</td><td>'+yn(s.min)+'</td><td class="'+cls(r,s.max)+'">'+yn(s.max)+'</td><td>'+(s.sum/s.n>=0.005?(s.sum/s.n*100).toFixed(0)+'% of the time':'No')+'</td></tr>'; return; }
         h+='<tr><td>'+r[1]+'</td><td class="'+cls(r,s.cur)+'">'+f(s.cur,r[3])+' '+r[2]+'</td><td>'+f(s.min,r[3])+'</td><td class="'+cls(r,s.max)+'">'+f(s.max,r[3])+'</td><td>'+f(s.sum/s.n,r[3])+'</td></tr>'; });
       w.querySelector('.a20-tb').innerHTML=h;
       var tar=+w.querySelector('.a20-tar').value||0, S=st.S, avgW=S.wall.sum/S.wall.n;
@@ -837,7 +837,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       else if(S.gThr.cur) m=':ik-ogoh: The GPU has hit its temperature limit — the graphics card is lowering its boost clock.';
       else m=':ik-ok: The system is stable: CPU headroom '+f(hv,0)+' °C, from the socket ~'+f(S.wall.cur,0)+' W.';
       w.querySelector('.a20-msg').innerHTML=m;
-      var mm=Math.floor(st.t/60), ss=st.t%60; w.querySelector('.a20-time').textContent='Vaqt: '+mm+' daq '+(ss<10?'0':'')+ss+' s'; }
+      var mm=Math.floor(st.t/60), ss=st.t%60; w.querySelector('.a20-time').textContent='Time: '+mm+' daq '+(ss<10?'0':'')+ss+' s'; }
     function tick(){ if(paused) return; var k=fast?10:1; for(var i=0;i<k;i++) step(); draw(); }
     w.querySelector('.a20-room').addEventListener('input',function(){ w.querySelector('.a20-rv').textContent=this.value; });
     w.querySelector('.a20-pause').addEventListener('click',function(){ paused=!paused; this.innerHTML=paused?':ik-ijro: Resume':':ik-pauza: Pause'; });
@@ -930,9 +930,9 @@ sudo turbostat --quiet --show PkgWatt,PkgTmp,Bzy_MHz --interval 1</pre></div>
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"How much from the socket?","task":"<p>The components consume 450 W in total. The unit is 80 PLUS Gold, 90% efficient at this load.</p>","predict":{"q":"Power drawn from the socket?","o":["500 W","450 W","405 W","540 W"],"a":0},"result":"<b>500 W</b>","why":"P = 450 / 0.90 = 500 W. 50 W turns into heat inside the unit.","more":"That is why in powerful systems an efficient unit pays off both in electricity and in heat."},
-   {"t":"Xona isidi","task":"<p>A processor runs stably at 82 °C in a 25 °C room. In summer the room warmed to 37 °C, load and cooler unchanged.</p>","predict":{"q":"The approximate new temperature?","o":["~94 °C","~82 °C","~85 °C","~120 °C"],"a":0},"result":"<b>~94 °C</b>","why":"T ≈ T<sub>air</sub> + P × Rθ. P × Rθ is unchanged (57 °C), the air warmed by 12 °C: 37 + 57 = 94 °C.","more":"With TjMax 100 °C the headroom falls from 18 °C to 6 °C — throttling on the next hot day."},
-   {"t":"Faster — and more economical?","task":"<p>Render: a laptop finishes in 50 minutes at 60 W, a workstation in 8 minutes at 300 W.</p>","predict":{"q":"Which one uses less energy?","o":["Ish stansiyasi","Noutbuk","Equal","It cannot be determined"],"a":0},"result":"<b>The workstation</b>: 40 Wh, the laptop: 50 Wh","why":"E = P × t: 300 × 8/60 = 40 Wh; 60 × 50/60 = 50 Wh. The more powerful system finishes sooner and goes idle.","more":"This principle is called “race to idle”. But idle consumption must also be taken into account."},
-   {"t":"Throttling — who is to blame?","task":"<p>HWiNFO: CPU Package 78 °C, “Core Thermal Throttling — No”, but “Package/Ring Power Limit Exceeded — Yes”, clock lower than expected.</p>","predict":{"q":"What is limiting the clock?","o":["The power limit (PL1/PL2)","Harorat","Disk","RAM"],"a":0},"result":"<b>Power limit</b>","why":"Temperature is low, there is no thermal throttling. The clock is held back by the PL1/PL2 limit set in the BIOS.","more":"This is common in laptops and compact computers: the manufacturer lowers the limit for noise and temperature reasons."}]
+   {"t":"The room has warmed up","task":"<p>A processor runs stably at 82 °C in a 25 °C room. In summer the room warmed to 37 °C, load and cooler unchanged.</p>","predict":{"q":"The approximate new temperature?","o":["~94 °C","~82 °C","~85 °C","~120 °C"],"a":0},"result":"<b>~94 °C</b>","why":"T ≈ T<sub>air</sub> + P × Rθ. P × Rθ is unchanged (57 °C), the air warmed by 12 °C: 37 + 57 = 94 °C.","more":"With TjMax 100 °C the headroom falls from 18 °C to 6 °C — throttling on the next hot day."},
+   {"t":"Faster — and more economical?","task":"<p>Render: a laptop finishes in 50 minutes at 60 W, a workstation in 8 minutes at 300 W.</p>","predict":{"q":"Which one uses less energy?","o":["Workstation","Laptop","Equal","It cannot be determined"],"a":0},"result":"<b>The workstation</b>: 40 Wh, the laptop: 50 Wh","why":"E = P × t: 300 × 8/60 = 40 Wh; 60 × 50/60 = 50 Wh. The more powerful system finishes sooner and goes idle.","more":"This principle is called “race to idle”. But idle consumption must also be taken into account."},
+   {"t":"Throttling — who is to blame?","task":"<p>HWiNFO: CPU Package 78 °C, “Core Thermal Throttling — No”, but “Package/Ring Power Limit Exceeded — Yes”, clock lower than expected.</p>","predict":{"q":"What is limiting the clock?","o":["The power limit (PL1/PL2)","Temperature","Disk","RAM"],"a":0},"result":"<b>Power limit</b>","why":"Temperature is low, there is no thermal throttling. The clock is held back by the PL1/PL2 limit set in the BIOS.","more":"This is common in laptops and compact computers: the manufacturer lowers the limit for noise and temperature reasons."}]
   </script></div>
 
   <div class="hayot">
@@ -973,7 +973,7 @@ soat = float(input())
 kun = int(input())
 tarif = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"350\n6\n30\n1000","out":"Energiya: 63.00 kVt·soat\nXarajat: 63000 so‘m"},{"in":"120\n2.5\n22\n800","out":"Energiya: 6.60 kVt·soat\nXarajat: 5280 so‘m","nom":"kasr soat"},{"in":"65\n24\n30\n1000","out":"Energiya: 46.80 kVt·soat\nXarajat: 46800 so‘m","nom":"24/7 ishlaydigan mini-server"}]</script>
+  <script type="application/json" class="testlar">[{"in":"350\n6\n30\n1000","out":"Energiya: 63.00 kVt·soat\nXarajat: 63000 so‘m"},{"in":"120\n2.5\n22\n800","out":"Energiya: 6.60 kVt·soat\nXarajat: 5280 so‘m","nom":"fractional hours"},{"in":"65\n24\n30\n1000","out":"Energiya: 46.80 kVt·soat\nXarajat: 46800 so‘m","nom":"mini server running 24/7"}]</script>
   <script type="text/plain" class="yechim">
 p = int(input())
 soat = float(input())
@@ -989,7 +989,7 @@ print(f"Xarajat: {round(kwh * tarif)} so‘m")
 p = int(input())
 eta = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"400\n90","out":"Rozetkadan: 444.4 W\nIssiqlikka yo‘qotish: 44.4 W","nom":"Gold"},{"in":"250\n85","out":"Rozetkadan: 294.1 W\nIssiqlikka yo‘qotish: 44.1 W","nom":"Bronze"},{"in":"100\n80","out":"Rozetkadan: 125.0 W\nIssiqlikka yo‘qotish: 25.0 W","nom":"oddiy 80 PLUS"}]</script>
+  <script type="application/json" class="testlar">[{"in":"400\n90","out":"Rozetkadan: 444.4 W\nIssiqlikka yo‘qotish: 44.4 W","nom":"Gold"},{"in":"250\n85","out":"Rozetkadan: 294.1 W\nIssiqlikka yo‘qotish: 44.1 W","nom":"Bronze"},{"in":"100\n80","out":"Rozetkadan: 125.0 W\nIssiqlikka yo‘qotish: 25.0 W","nom":"plain 80 PLUS"}]</script>
   <script type="text/plain" class="yechim">
 p = int(input())
 eta = int(input())
@@ -1004,7 +1004,7 @@ tj = int(input())
 n = int(input())
 q = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"100\n5\n72 85 91 88 90","out":"Maks: 91 °C\nZaxira: 9 °C\nHolat: chegarada"},{"in":"95\n4\n60 66 70 74","out":"Maks: 74 °C\nZaxira: 21 °C\nHolat: xavfsiz","nom":"AMD, TjMax 95"},{"in":"100\n3\n100 99 100","out":"Maks: 100 °C\nZaxira: 0 °C\nHolat: throttling"},{"in":"90\n3\n70 78 80","out":"Maks: 80 °C\nZaxira: 10 °C\nHolat: me’yorida","nom":"chegara: aynan 10"}]</script>
+  <script type="application/json" class="testlar">[{"in":"100\n5\n72 85 91 88 90","out":"Maks: 91 °C\nZaxira: 9 °C\nHolat: chegarada"},{"in":"95\n4\n60 66 70 74","out":"Maks: 74 °C\nZaxira: 21 °C\nHolat: xavfsiz","nom":"AMD, TjMax 95"},{"in":"100\n3\n100 99 100","out":"Maks: 100 °C\nZaxira: 0 °C\nHolat: throttling"},{"in":"90\n3\n70 78 80","out":"Maks: 80 °C\nZaxira: 10 °C\nHolat: me’yorida","nom":"limit: exactly 10"}]</script>
   <script type="text/plain" class="yechim">
 tj = int(input())
 n = int(input())
@@ -1029,7 +1029,7 @@ dt = int(input())
 n = int(input())
 q = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"60\n6\n100 250 260 255 240 110","out":"O‘rtacha quvvat: 202.5 W\nCho‘qqi: 260 W\nEnergiya: 20.25 Wh","nom":"har daqiqada"},{"in":"1\n4\n360 360 360 360","out":"O‘rtacha quvvat: 360.0 W\nCho‘qqi: 360 W\nEnergiya: 0.40 Wh","nom":"har soniyada"},{"in":"10\n3\n90 180 270","out":"O‘rtacha quvvat: 180.0 W\nCho‘qqi: 270 W\nEnergiya: 1.50 Wh"}]</script>
+  <script type="application/json" class="testlar">[{"in":"60\n6\n100 250 260 255 240 110","out":"O‘rtacha quvvat: 202.5 W\nCho‘qqi: 260 W\nEnergiya: 20.25 Wh","nom":"every minute"},{"in":"1\n4\n360 360 360 360","out":"O‘rtacha quvvat: 360.0 W\nCho‘qqi: 360 W\nEnergiya: 0.40 Wh","nom":"every second"},{"in":"10\n3\n90 180 270","out":"O‘rtacha quvvat: 180.0 W\nCho‘qqi: 270 W\nEnergiya: 1.50 Wh"}]</script>
   <script type="text/plain" class="yechim">
 dt = int(input())
 n = int(input())
@@ -1044,7 +1044,7 @@ print(f"Energiya: {sum(q) * dt / 3600:.2f} Wh")
 QATOR = [450, 550, 650, 750, 850, 1000, 1200, 1600]
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nCPU 253\nGPU 200\nPlata_RAM 35\nSSD_fanlar 15","out":"Jami yuklama: 503 W\nZaxira bilan (×1.3): 654 W\nTavsiya: 750 W blok\nCho‘qqi yuklama ulushi: 67%"},{"in":"3\nCPU 88\nGPU 145\nBoshqa 40","out":"Jami yuklama: 273 W\nZaxira bilan (×1.3): 355 W\nTavsiya: 450 W blok\nCho‘qqi yuklama ulushi: 60%"},{"in":"3\nCPU 253\nGPU 575\nBoshqa 60","out":"Jami yuklama: 888 W\nZaxira bilan (×1.3): 1155 W\nTavsiya: 1200 W blok\nCho‘qqi yuklama ulushi: 74%","nom":"flagman GPU"},{"in":"1\nHammasi 500","out":"Jami yuklama: 500 W\nZaxira bilan (×1.3): 650 W\nTavsiya: 650 W blok\nCho‘qqi yuklama ulushi: 76%","nom":"aynan 650"},{"in":"3\nGPU1 575\nGPU2 575\nCPU 150","out":"Jami yuklama: 1300 W\nZaxira bilan (×1.3): 1690 W\nTavsiya: 1600 W dan katta — ikki blok yoki server PSU","nom":"ikki GPU"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nCPU 253\nGPU 200\nPlata_RAM 35\nSSD_fanlar 15","out":"Jami yuklama: 503 W\nZaxira bilan (×1.3): 654 W\nTavsiya: 750 W blok\nCho‘qqi yuklama ulushi: 67%"},{"in":"3\nCPU 88\nGPU 145\nBoshqa 40","out":"Jami yuklama: 273 W\nZaxira bilan (×1.3): 355 W\nTavsiya: 450 W blok\nCho‘qqi yuklama ulushi: 60%"},{"in":"3\nCPU 253\nGPU 575\nBoshqa 60","out":"Jami yuklama: 888 W\nZaxira bilan (×1.3): 1155 W\nTavsiya: 1200 W blok\nCho‘qqi yuklama ulushi: 74%","nom":"flagship GPU"},{"in":"1\nHammasi 500","out":"Jami yuklama: 500 W\nZaxira bilan (×1.3): 650 W\nTavsiya: 650 W blok\nCho‘qqi yuklama ulushi: 76%","nom":"exactly 650"},{"in":"3\nGPU1 575\nGPU2 575\nCPU 150","out":"Jami yuklama: 1300 W\nZaxira bilan (×1.3): 1690 W\nTavsiya: 1600 W dan katta — ikki blok yoki server PSU","nom":"two GPUs"}]</script>
   <script type="text/plain" class="yechim">
 QATOR = [450, 550, 650, 750, 850, 1000, 1200, 1600]
 n = int(input())
@@ -1071,7 +1071,7 @@ n = int(input())
 for i in range(1, n + 1):
     t, f = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"100\n6\n85 5300\n95 5300\n100 4800\n100 4600\n99 4900\n100 4500","out":"Throttling: 3 ta o‘lchov\nBirinchisi: 3-soniya\nO‘rtacha chastota: 4900 MHz\nThrottling paytida: 4633 MHz"},{"in":"95\n3\n70 5000\n80 5100\n90 5050","out":"Throttling: yo‘q\nO‘rtacha chastota: 5050 MHz","nom":"sovuq tizim"},{"in":"95\n4\n95 4000\n96 3900\n95 4100\n97 3800","out":"Throttling: 4 ta o‘lchov\nBirinchisi: 1-soniya\nO‘rtacha chastota: 3950 MHz\nThrottling paytida: 3950 MHz","nom":"doimiy throttling"}]</script>
+  <script type="application/json" class="testlar">[{"in":"100\n6\n85 5300\n95 5300\n100 4800\n100 4600\n99 4900\n100 4500","out":"Throttling: 3 ta o‘lchov\nBirinchisi: 3-soniya\nO‘rtacha chastota: 4900 MHz\nThrottling paytida: 4633 MHz"},{"in":"95\n3\n70 5000\n80 5100\n90 5050","out":"Throttling: yo‘q\nO‘rtacha chastota: 5050 MHz","nom":"cold system"},{"in":"95\n4\n95 4000\n96 3900\n95 4100\n97 3800","out":"Throttling: 4 ta o‘lchov\nBirinchisi: 1-soniya\nO‘rtacha chastota: 3950 MHz\nThrottling paytida: 3950 MHz","nom":"constant throttling"}]</script>
   <script type="text/plain" class="yechim">
 tj = int(input())
 n = int(input())
@@ -1100,7 +1100,7 @@ else:
 nom1, w1, s1 = input().split()
 nom2, w2, s2 = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Noutbuk 65 1800\nStansiya 320 300","out":"Noutbuk: 32.5 Wh\nStansiya: 26.7 Wh\nSamaraliroq: Stansiya (18% kam energiya)"},{"in":"CPU 200 900\nGPU 280 240","out":"CPU: 50.0 Wh\nGPU: 18.7 Wh\nSamaraliroq: GPU (63% kam energiya)","nom":"GPU render"},{"in":"A 100 360\nB 200 180","out":"A: 10.0 Wh\nB: 10.0 Wh\nSamaraliroq: teng","nom":"teng"},{"in":"Eski 450 600\nYangi 180 1200","out":"Eski: 75.0 Wh\nYangi: 60.0 Wh\nSamaraliroq: Yangi (20% kam energiya)","nom":"sekinroq, lekin tejamkor"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Noutbuk 65 1800\nStansiya 320 300","out":"Noutbuk: 32.5 Wh\nStansiya: 26.7 Wh\nSamaraliroq: Stansiya (18% kam energiya)"},{"in":"CPU 200 900\nGPU 280 240","out":"CPU: 50.0 Wh\nGPU: 18.7 Wh\nSamaraliroq: GPU (63% kam energiya)","nom":"GPU render"},{"in":"A 100 360\nB 200 180","out":"A: 10.0 Wh\nB: 10.0 Wh\nSamaraliroq: teng","nom":"teng"},{"in":"Eski 450 600\nYangi 180 1200","out":"Eski: 75.0 Wh\nYangi: 60.0 Wh\nSamaraliroq: Yangi (20% kam energiya)","nom":"slower but economical"}]</script>
   <script type="text/plain" class="yechim">
 nom1, w1, s1 = input().split()
 nom2, w2, s2 = input().split()
@@ -1138,7 +1138,7 @@ narx = int(kwh) * tarif
 print(f"Energiya: {kwh} kVt·soat")
 print(f"Xarajat: {narx} so‘m")
   </script>
-  <script type="application/json" class="testlar">[{"in":"350\n6\n30\n1000","out":"Energiya: 63.00 kVt·soat\nXarajat: 63000 so‘m"},{"in":"75\n3\n20\n1000","out":"Energiya: 4.50 kVt·soat\nXarajat: 4500 so‘m","nom":"kasr kVt·soat (int() xatosi)"},{"in":"200\n1.5\n10\n900","out":"Energiya: 3.00 kVt·soat\nXarajat: 2700 so‘m"}]</script>
+  <script type="application/json" class="testlar">[{"in":"350\n6\n30\n1000","out":"Energiya: 63.00 kVt·soat\nXarajat: 63000 so‘m"},{"in":"75\n3\n20\n1000","out":"Energiya: 4.50 kVt·soat\nXarajat: 4500 so‘m","nom":"fractional kWh (int() error)"},{"in":"200\n1.5\n10\n900","out":"Energiya: 3.00 kVt·soat\nXarajat: 2700 so‘m"}]</script>
   <script type="text/plain" class="yechim">
 p = int(input())
 soat = float(input())
@@ -1176,7 +1176,7 @@ soat = float(input())
 n = int(input())
 # n ta o‘lchovni o‘qing va auditni chiqaring
     </script>
-    <script type="application/json" class="testlar">[{"in":"100\n750\n90\n1000\n8\n4\n180 150 45 88\n220 190 45 92\n225 195 45 94\n200 170 45 91","out":"O‘rtacha DC quvvat: 427.5 W\nCho‘qqi DC quvvat: 465 W\nPSU yuklamasi (cho‘qqi): 62%\nRozetkadan (o‘rtacha): 475.0 W\nOylik energiya: 114.0 kVt·soat\nOylik xarajat: 114000 so‘m\nIssiqlik zaxirasi: 6 °C\nOgohlantirish: sovitish yetarli emas","nom":"issiq protsessor"},{"in":"95\n650\n85\n800\n6\n3\n80 110 40 70\n90 120 40 72\n85 115 40 71","out":"O‘rtacha DC quvvat: 240.0 W\nCho‘qqi DC quvvat: 250 W\nPSU yuklamasi (cho‘qqi): 38%\nRozetkadan (o‘rtacha): 282.4 W\nOylik energiya: 50.8 kVt·soat\nOylik xarajat: 40659 so‘m\nIssiqlik zaxirasi: 23 °C\nHolat: tizim me’yorida","nom":"muvozanatli tizim"},{"in":"100\n550\n88\n1000\n10\n4\n240 200 50 99\n245 200 50 100\n230 195 50 100\n120 100 50 92","out":"O‘rtacha DC quvvat: 432.5 W\nCho‘qqi DC quvvat: 495 W\nPSU yuklamasi (cho‘qqi): 90%\nRozetkadan (o‘rtacha): 491.5 W\nOylik energiya: 147.4 kVt·soat\nOylik xarajat: 147443 so‘m\nIssiqlik zaxirasi: 0 °C\nOgohlantirish: PSU zaxirasi kam\nOgohlantirish: sovitish yetarli emas","nom":"ikkala muammo"},{"in":"100\n850\n92\n1200\n4\n2\n30 20 40 45\n34 22 40 47","out":"O‘rtacha DC quvvat: 93.0 W\nCho‘qqi DC quvvat: 96 W\nPSU yuklamasi (cho‘qqi): 11%\nRozetkadan (o‘rtacha): 101.1 W\nOylik energiya: 12.1 kVt·soat\nOylik xarajat: 14557 so‘m\nIssiqlik zaxirasi: 53 °C\nHolat: tizim me’yorida","nom":"bo‘sh turish"}]</script>
+    <script type="application/json" class="testlar">[{"in":"100\n750\n90\n1000\n8\n4\n180 150 45 88\n220 190 45 92\n225 195 45 94\n200 170 45 91","out":"O‘rtacha DC quvvat: 427.5 W\nCho‘qqi DC quvvat: 465 W\nPSU yuklamasi (cho‘qqi): 62%\nRozetkadan (o‘rtacha): 475.0 W\nOylik energiya: 114.0 kVt·soat\nOylik xarajat: 114000 so‘m\nIssiqlik zaxirasi: 6 °C\nOgohlantirish: sovitish yetarli emas","nom":"hot processor"},{"in":"95\n650\n85\n800\n6\n3\n80 110 40 70\n90 120 40 72\n85 115 40 71","out":"O‘rtacha DC quvvat: 240.0 W\nCho‘qqi DC quvvat: 250 W\nPSU yuklamasi (cho‘qqi): 38%\nRozetkadan (o‘rtacha): 282.4 W\nOylik energiya: 50.8 kVt·soat\nOylik xarajat: 40659 so‘m\nIssiqlik zaxirasi: 23 °C\nHolat: tizim me’yorida","nom":"balanced system"},{"in":"100\n550\n88\n1000\n10\n4\n240 200 50 99\n245 200 50 100\n230 195 50 100\n120 100 50 92","out":"O‘rtacha DC quvvat: 432.5 W\nCho‘qqi DC quvvat: 495 W\nPSU yuklamasi (cho‘qqi): 90%\nRozetkadan (o‘rtacha): 491.5 W\nOylik energiya: 147.4 kVt·soat\nOylik xarajat: 147443 so‘m\nIssiqlik zaxirasi: 0 °C\nOgohlantirish: PSU zaxirasi kam\nOgohlantirish: sovitish yetarli emas","nom":"both problems"},{"in":"100\n850\n92\n1200\n4\n2\n30 20 40 45\n34 22 40 47","out":"O‘rtacha DC quvvat: 93.0 W\nCho‘qqi DC quvvat: 96 W\nPSU yuklamasi (cho‘qqi): 11%\nRozetkadan (o‘rtacha): 101.1 W\nOylik energiya: 12.1 kVt·soat\nOylik xarajat: 14557 so‘m\nIssiqlik zaxirasi: 53 °C\nHolat: tizim me’yorida","nom":"idle"}]</script>
     <script type="text/plain" class="yechim">
 tj = int(input())
 psu = int(input())
@@ -1220,9 +1220,9 @@ if yaxshi:
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"The components consume 300 W, the unit is 85% efficient. How much is drawn from the socket?","o":["~353 W","300 W","~255 W","~385 W"],"a":0,"e":"300 / 0.85 ≈ 352.9 W."},
-   {"q":"A computer consumes 400 W for 5 hours a day. How much energy in 30 days?","o":["60 kVt·soat","60 000 kVt·soat","6 kVt·soat","2 kVt·soat"],"a":0,"e":"400 × 5 × 30 / 1000 = 60 kVt·soat."},
-   {"q":"HWiNFO: temperature 72 °C, “Power Limit Exceeded: Yes”, clock low. The reason?","o":["The power limit (PL1/PL2)","Thermal throttling","The SSD has overheated","RAM yetmayapti"],"a":0,"e":"Temperature is low — it is not heat. The clock is limited by the configured power limit."},
-   {"q":"Peak load is 520 W. With ×1.3 headroom, which unit from the standard range fits?","o":["750 W","550 W","650 W","1000 W"],"a":0,"e":"520 × 1.3 = 676 W → 650 yetmaydi, 750 W mos."},
+   {"q":"A computer consumes 400 W for 5 hours a day. How much energy in 30 days?","o":["60 kWh","60 000 kWh","6 kWh","2 kWh"],"a":0,"e":"400 × 5 × 30 / 1000 = 60 kWh."},
+   {"q":"HWiNFO: temperature 72 °C, “Power Limit Exceeded: Yes”, clock low. The reason?","o":["The power limit (PL1/PL2)","Thermal throttling","The SSD has overheated","There is not enough RAM"],"a":0,"e":"Temperature is low — it is not heat. The clock is limited by the configured power limit."},
+   {"q":"Peak load is 520 W. With ×1.3 headroom, which unit from the standard range fits?","o":["750 W","550 W","650 W","1000 W"],"a":0,"e":"520 × 1.3 = 676 W → 650 is not enough, 750 W is suitable."},
    {"q":"An AMD Ryzen processor with TDP 105 W. About what is its default PPT limit?","o":["142 W","105 W","88 W","230 W"],"a":0,"e":"For AM4/AM5, PPT ≈ TDP × 1.35: 105 × 1.35 ≈ 142 W."}]
   </script></div>
 </section>
@@ -1477,7 +1477,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -788,9 +788,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <div class="w-quiz" data-title="关于观测结果的问题"><script type="application/json">
-  [{"q":"在“3D 渲染”中从 6 线程增到 12 线程，加速比大约提高多少倍？","o":["约 1.2–1.25 倍（SMT 带来的收益）","2 marta","完全不会提升","反而缩短"],"a":0,"e":"新增线程是现有核心的 SMT 线程：n_eff 从 6 增到 7.5。"},
+  [{"q":"在“3D 渲染”中从 6 线程增到 12 线程，加速比大约提高多少倍？","o":["约 1.2–1.25 倍（SMT 带来的收益）","2 次","完全不会提升","反而缩短"],"a":0,"e":"新增线程是现有核心的 SMT 线程：n_eff 从 6 增到 7.5。"},
    {"q":"“数组复制”在超过 4 个线程后会怎样？","o":["加速比几乎不变——RAM 带宽已饱和","加速比线性增长","程序报错","核心关闭"],"a":0,"e":"内存密集型负载受限于共享资源；图表上核心也没有满载（在等待）。"},
-   {"q":"对“游戏帧”（p = 0.6），12 线程时的最大加速比约为：","o":["≈ 2,1","≈ 7","≈ 12","≈ 1"],"a":0,"e":"1 / (0,4 + 0,6/7,5) = 1 / 0,48 ≈ 2,08. Ketma-ket qism 40% — chegara 2,5."},
+   {"q":"对“游戏帧”（p = 0.6），12 线程时的最大加速比约为：","o":["≈ 2,1","≈ 7","≈ 12","≈ 1"],"a":0,"e":"1 / (0.4 + 0.6/7.5) = 1 / 0.48 ≈ 2.08。串行部分占 40%——上限为 2.5。"},
    {"q":"哪种负载在 12 线程时效率 E 最高？","o":["3D render","游戏帧","数组复制","全部相同"],"a":0,"e":"p 最大且不受内存限制。"}]
   </script></div>
 
@@ -827,8 +827,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="callout tip"><span class="ct">为什么用进程而不是线程？</span><p>在标准 Python（CPython）中，由于 GIL 的限制，线程无法并行执行 Python 代码——第5讲中提到过这一点。<code>multiprocessing</code> 为每个工作单元开启独立的进程，它们确实能在不同核心上并行运行。启动进程也要花时间——这一小笔“并行开销”会体现在 Karp–Flatt 指标上。</p></div>
 
   <div class="w-trials" data-title="请预测"><script type="application/json">
-  [{"t":"Pool(1) 与普通循环","task":"<p>如果在脚本中比较 1 个进程的 Pool 和普通的 <code>for</code> 循环。</p>","predict":{"q":"哪个更快？","o":["普通循环略快","Pool(1) 2 marta tez","完全相同","Pool(1) ishlamaydi"],"a":0},"result":"普通循环略快","why":"Pool 要额外花时间启动进程、传递数据和收集结果。","more":"因此把很小的任务并行化往往得不到好处。"},
-   {"t":"当任务数不能在核心间均分时","task":"<p>先取 VAZIFA = 24、6 个进程，再取 VAZIFA = 7、6 个进程。</p>","predict":{"q":"第二种情况下效率会怎样？","o":["低很多：最后那个“拖尾”任务由一个进程单独执行","两者相同","Yuqoriroq","100%"],"a":0},"result":"7 个任务分给 6 个进程——需要 2 “波”，第二波中 5 个进程空闲","why":"负载不均衡：工作分不均时，总有人要等待。","more":"在任务 6 中您将计算动态分配如何缓解这一问题。"}]
+  [{"t":"Pool(1) 与普通循环","task":"<p>如果在脚本中比较 1 个进程的 Pool 和普通的 <code>for</code> 循环。</p>","predict":{"q":"哪个更快？","o":["普通循环略快","Pool(1) 快 2 倍","完全相同","Pool(1) 无法工作"],"a":0},"result":"普通循环略快","why":"Pool 要额外花时间启动进程、传递数据和收集结果。","more":"因此把很小的任务并行化往往得不到好处。"},
+   {"t":"当任务数不能在核心间均分时","task":"<p>先取 VAZIFA = 24、6 个进程，再取 VAZIFA = 7、6 个进程。</p>","predict":{"q":"第二种情况下效率会怎样？","o":["低很多：最后那个“拖尾”任务由一个进程单独执行","两者相同","更高","100%"],"a":0},"result":"7 个任务分给 6 个进程——需要 2 “波”，第二波中 5 个进程空闲","why":"负载不均衡：工作分不均时，总有人要等待。","more":"在任务 6 中您将计算动态分配如何缓解这一问题。"}]
   </script></div>
 </section>
 
@@ -842,7 +842,7 @@ k = int(input())
 for _ in range(k):
     n, t = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n1 120\n2 61.8\n4 32\n6 22.3","out":"n=1 S=1.00 E=100%\nn=2 S=1.94 E=97%\nn=4 S=3.75 E=94%\nn=6 S=5.38 E=90%"},{"in":"3\n1 40\n4 15.6\n8 14.9","out":"n=1 S=1.00 E=100%\nn=4 S=2.56 E=64%\nn=8 S=2.68 E=34%","nom":"xotiraga bog‘liq"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n1 120\n2 61.8\n4 32\n6 22.3","out":"n=1 S=1.00 E=100%\nn=2 S=1.94 E=97%\nn=4 S=3.75 E=94%\nn=6 S=5.38 E=90%"},{"in":"3\n1 40\n4 15.6\n8 14.9","out":"n=1 S=1.00 E=100%\nn=4 S=2.56 E=64%\nn=8 S=2.68 E=34%","nom":"受内存限制"}]</script>
   <script type="text/plain" class="yechim">
 k = int(input())
 t1 = None
@@ -875,7 +875,7 @@ print(f"S(16) = {s16:.2f}")
 t1 = float(input())
 juftlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"120\n2:61.8 4:32 6:22.3","out":"n=2 e=0.030\nn=4 e=0.022\nn=6 e=0.023\nKetma-ket qism asosiy cheklov"},{"in":"40\n2:21 4:15.6 8:14.9","out":"n=2 e=0.050\nn=4 e=0.187\nn=8 e=0.283\nParallellik xarajatlari o‘smoqda","nom":"xotiraga bog‘liq"}]</script>
+  <script type="application/json" class="testlar">[{"in":"120\n2:61.8 4:32 6:22.3","out":"n=2 e=0.030\nn=4 e=0.022\nn=6 e=0.023\nKetma-ket qism asosiy cheklov"},{"in":"40\n2:21 4:15.6 8:14.9","out":"n=2 e=0.050\nn=4 e=0.187\nn=8 e=0.283\nParallellik xarajatlari o‘smoqda","nom":"受内存限制"}]</script>
   <script type="text/plain" class="yechim">
 t1 = float(input())
 juftlar = input().split()
@@ -901,7 +901,7 @@ for _ in range(k):
     n, t = input().split()
     olchov.append((int(n), float(t)))
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\n1 90\n2 46\n4 24.5\n8 16.2\n12 15.8","out":"Eng tez: n=12\nEng ko‘p samarali: n=4"},{"in":"4\n1 30\n2 18\n4 14\n8 14","out":"Eng tez: n=4\nEng ko‘p samarali: n=2","nom":"to‘yinish"},{"in":"2\n1 10\n2 9","out":"Eng tez: n=2\nEng ko‘p samarali: n=1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\n1 90\n2 46\n4 24.5\n8 16.2\n12 15.8","out":"Eng tez: n=12\nEng ko‘p samarali: n=4"},{"in":"4\n1 30\n2 18\n4 14\n8 14","out":"Eng tez: n=4\nEng ko‘p samarali: n=2","nom":"饱和"},{"in":"2\n1 10\n2 9","out":"Eng tez: n=2\nEng ko‘p samarali: n=1"}]</script>
   <script type="text/plain" class="yechim">
 k = int(input())
 olchov = []
@@ -920,7 +920,7 @@ print(f"Eng ko‘p samarali: n={max(yaxshi)}")
 L = int(input())
 k = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"10\n3","out":"Oqim 0: [0, 4)\nOqim 1: [4, 7)\nOqim 2: [7, 10)"},{"in":"12\n4","out":"Oqim 0: [0, 3)\nOqim 1: [3, 6)\nOqim 2: [6, 9)\nOqim 3: [9, 12)"},{"in":"3\n5","out":"Oqim 0: [0, 1)\nOqim 1: [1, 2)\nOqim 2: [2, 3)\nOqim 3: [3, 3)\nOqim 4: [3, 3)","nom":"oqimlar ko‘p"}]</script>
+  <script type="application/json" class="testlar">[{"in":"10\n3","out":"Oqim 0: [0, 4)\nOqim 1: [4, 7)\nOqim 2: [7, 10)"},{"in":"12\n4","out":"Oqim 0: [0, 3)\nOqim 1: [3, 6)\nOqim 2: [6, 9)\nOqim 3: [9, 12)"},{"in":"3\n5","out":"Oqim 0: [0, 1)\nOqim 1: [1, 2)\nOqim 2: [2, 3)\nOqim 3: [3, 3)\nOqim 4: [3, 3)","nom":"线程多"}]</script>
   <script type="text/plain" class="yechim">
 L = int(input())
 k = int(input())
@@ -936,7 +936,7 @@ for i in range(k):
 k = int(input())
 vaqt = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n9 8 7 1 1 1","out":"Statik: 17\nDinamik: 9\nYutuq: 47.1%"},{"in":"2\n5 5 5 5","out":"Statik: 10\nDinamik: 10\nYutuq: 0.0%","nom":"bir xil vazifalar"},{"in":"4\n12 11 13 40 42 39 41 12 10 11 12 13","out":"Statik: 121\nDinamik: 67\nYutuq: 44.6%","nom":"video kadrlari"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n9 8 7 1 1 1","out":"Statik: 17\nDinamik: 9\nYutuq: 47.1%"},{"in":"2\n5 5 5 5","out":"Statik: 10\nDinamik: 10\nYutuq: 0.0%","nom":"相同的任务"},{"in":"4\n12 11 13 40 42 39 41 12 10 11 12 13","out":"Statik: 121\nDinamik: 67\nYutuq: 44.6%","nom":"视频帧"}]</script>
   <script type="text/plain" class="yechim">
 k = int(input())
 vaqt = list(map(int, input().split()))
@@ -1009,7 +1009,7 @@ for _ in range(k):
     olchov.append((int(n), float(s)))
 # eng yaxshi p ni toping
     </script>
-    <script type="application/json" class="testlar">[{"in":"4\n2 1.9\n4 3.4\n6 4.5\n8 5.3","out":"p = 0.930\nXato = 0.0177\nBashorat S(32) = 10.09"},{"in":"3\n2 2\n4 4\n8 8","out":"p = 1.000\nXato = 0.0000\nBashorat S(32) = 32.00","nom":"ideal"},{"in":"3\n2 1.25\n4 1.43\n8 1.54","out":"p = 0.401\nXato = 0.0000\nBashorat S(32) = 1.64","nom":"o‘yin"}]</script>
+    <script type="application/json" class="testlar">[{"in":"4\n2 1.9\n4 3.4\n6 4.5\n8 5.3","out":"p = 0.930\nXato = 0.0177\nBashorat S(32) = 10.09"},{"in":"3\n2 2\n4 4\n8 8","out":"p = 1.000\nXato = 0.0000\nBashorat S(32) = 32.00","nom":"ideal"},{"in":"3\n2 1.25\n4 1.43\n8 1.54","out":"p = 0.401\nXato = 0.0000\nBashorat S(32) = 1.64","nom":"游戏"}]</script>
     <script type="text/plain" class="yechim">
 k = int(input())
 olchov = []
@@ -1038,7 +1038,7 @@ print(f"Bashorat S(32) = {model(eng_p, 32):.2f}")
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"T(1) = 80 s，T(8) = 16 s。效率为：","o":["62,5%","50%","80%","20%"],"a":0,"e":"S = 5; E = 5/8 = 0,625."},
    {"q":"7-Zip 评分：R(1) = 5000 MIPS，R(6) = 27000 MIPS。加速比为：","o":["5,4","0,19","6","27"],"a":0,"e":"评分代表速度：S = 27000 / 5000 = 5.4。"},
-   {"q":"n = 4, S = 3,2. Parallel qism p = ?","o":["≈ 0,917","0,8","0,75","0,96"],"a":0,"e":"(1 − 1/3,2) / (1 − 1/4) = 0,6875 / 0,75 ≈ 0,917."},
+   {"q":"n = 4，S = 3.2。并行部分 p = ?","o":["≈ 0,917","0,8","0,75","0,96"],"a":0,"e":"(1 − 1/3,2) / (1 − 1/4) = 0,6875 / 0,75 ≈ 0,917."},
    {"q":"对内存密集型负载增加线程时，在 Task Manager 中可能看到什么？","o":["核心达不到 100%，加速停滞","所有图表都是 0%","频率翻倍","什么都不会改变"],"a":0,"e":"线程在等内存——共享带宽已饱和。"},
    {"q":"什么时候动态分配比静态分配特别有利？","o":["当各任务耗时不同时","当所有任务相同时","当只有一个线程时","从不"],"a":0,"e":"空闲线程领取下一项工作，从而减少不均衡。"}]
   </script></div>
@@ -1290,7 +1290,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

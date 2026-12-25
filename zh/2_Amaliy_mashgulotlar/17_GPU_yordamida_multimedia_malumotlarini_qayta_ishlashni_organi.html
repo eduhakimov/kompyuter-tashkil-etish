@@ -673,7 +673,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"逐点（point）滤镜","d":"每个像素只根据自身的值变化：灰度、反色、亮度、对比度。理想的并行工作。"},
    {"t":"邻域滤镜（卷积）","d":"像素与邻居一起计算：模糊、锐化、Sobel。核（kernel）是权重矩阵，例如 3×3。"},
    {"t":"全局操作（归约）","d":"整幅图像得到一个结果：直方图、平均亮度。在 GPU 上需要合并部分结果（归约，reduction）。"},
-   {"t":"Sheyder (shader)","d":"在 GPU 上对每个顶点（vertex）或像素（fragment）执行的小程序。片元着色器是图像滤镜的基础。"},
+   {"t":"着色器（shader）","d":"在 GPU 上对每个顶点（vertex）或像素（fragment）执行的小程序。片元着色器是图像滤镜的基础。"},
    {"t":"帧时间预算","d":"处理一帧可用的时间：30 帧/秒 → 33.3 ms，60 帧/秒 → 16.7 ms。超出就会丢帧。"},
    {"t":"YUV 与色度子采样","d":"视频通常以 YUV 存储：Y 是亮度，U/V 是色彩。4:2:0 中每四个像素共用一个色彩值——体积减半。"},
    {"t":"Mercury Playback Engine","d":"Adobe Premiere Pro 的播放与渲染引擎。在“GPU Acceleration (CUDA/OpenCL/Metal)”模式下用显卡计算效果。"}
@@ -881,7 +881,7 @@ print("O‘rtacha yorqinlik:", round(float(gray.mean()), 1))
 
   <div class="w-trials" data-title="实验中的预测"><script type="application/json">
   [{"t":"像素滤波器","task":"<p>比较“反色”滤镜。</p>","predict":{"q":"GPU 加速比会是多少？","o":["很小（1–5×）：工作轻，上传/回传时间占比大","超过 100×","CPU 总是更快","两者相同"],"a":0},"result":"通常几倍（取决于电脑）","why":"每个像素一次减法——CPU 也做得很快。GPU 的时间大部分花在把图像送入显存和读回结果上。","more":"因此剪辑软件在帧留在 GPU 上时连续应用多个效果。"},
-   {"t":"邻域滤镜","task":"<p>比较“Box blur 5×5”。</p>","predict":{"q":"加速比与反色相比如何？","o":["更大","Kichikroq","两者相同","模糊在 GPU 上无法运行"],"a":0},"result":"通常几十倍","why":"每个输出像素读取并相加 25 次：计算增多，而传输不变。算术强度越高，GPU 优势越大（实践课 16 的 roofline）。","more":"再用 Sobel 试一试。"},
+   {"t":"邻域滤镜","task":"<p>比较“Box blur 5×5”。</p>","predict":{"q":"加速比与反色相比如何？","o":["更大","更小","两者相同","模糊在 GPU 上无法运行"],"a":0},"result":"通常几十倍","why":"每个输出像素读取并相加 25 次：计算增多，而传输不变。算术强度越高，GPU 优势越大（实践课 16 的 roofline）。","more":"再用 Sobel 试一试。"},
    {"t":"帧时间预算","task":"<p>查看表格中“能否达到 60 帧/秒？”一列。</p>","predict":{"q":"对 0.5 MP 图片，CPU 模糊能达到 60 帧/秒吗？4K（8.3 MP）呢？","o":["很多电脑在 0.5 MP 时就吃力，4K 时用 CPU 几乎不可能","两种情况都轻松","只有 4K 能达到","帧预算与尺寸无关"],"a":0},"result":"4K 帧大 16 倍——时间也约为 16 倍","why":"工作量与像素数成正比。因此 4K 剪辑中没有 GPU 就无法实时预览效果。","more":"在任务 6 中你要把它写成公式。"}]
   </script></div>
 
@@ -986,7 +986,7 @@ b = int(b)
 k = float(k)
 qiymatlar = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"20 1.5\n0 64 128 200 255","out":"0 52 148 255 255"},{"in":"0 1.0\n10 20 30","out":"10 20 30","nom":"o‘zgarishsiz"},{"in":"-50 0.5\n0 100 128 255","out":"14 64 78 142"}]</script>
+  <script type="application/json" class="testlar">[{"in":"20 1.5\n0 64 128 200 255","out":"0 52 148 255 255"},{"in":"0 1.0\n10 20 30","out":"10 20 30","nom":"无变化"},{"in":"-50 0.5\n0 100 128 255","out":"14 64 78 142"}]</script>
   <script type="text/plain" class="yechim">
 b, k = input().split()
 b = int(b)
@@ -1005,7 +1005,7 @@ print(*natija)
 h, w = map(int, input().split())
 img = [list(map(int, input().split())) for _ in range(h)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"3 4\n0 0 90 90\n0 0 90 90\n0 0 90 90","out":"0 30 60 90\n0 30 60 90\n0 30 60 90","nom":"vertikal chegara"},{"in":"3 3\n0 0 0\n0 90 0\n0 0 0","out":"22 15 22\n15 10 15\n22 15 22","nom":"yorqin nuqta"},{"in":"1 3\n10 20 30","out":"15 20 25","nom":"bir qator"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3 4\n0 0 90 90\n0 0 90 90\n0 0 90 90","out":"0 30 60 90\n0 30 60 90\n0 30 60 90","nom":"垂直边缘"},{"in":"3 3\n0 0 0\n0 90 0\n0 0 0","out":"22 15 22\n15 10 15\n22 15 22","nom":"亮点"},{"in":"1 3\n10 20 30","out":"15 20 25","nom":"单独一行"}]</script>
   <script type="text/plain" class="yechim">
 h, w = map(int, input().split())
 img = [list(map(int, input().split())) for _ in range(h)]
@@ -1028,7 +1028,7 @@ for y in range(h):
 h, w = map(int, input().split())
 img = [list(map(int, input().split())) for _ in range(h)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"4 4\n10 10 200 200\n10 10 200 200\n10 10 200 200\n10 10 200 200","out":"255 255\n255 255","nom":"vertikal chegara"},{"in":"3 3\n5 5 5\n5 5 5\n5 5 5","out":"0","nom":"bir xil fon"},{"in":"3 4\n0 0 0 0\n10 10 10 10\n20 20 20 20","out":"80 80","nom":"yumshoq gradient"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4 4\n10 10 200 200\n10 10 200 200\n10 10 200 200\n10 10 200 200","out":"255 255\n255 255","nom":"垂直边缘"},{"in":"3 3\n5 5 5\n5 5 5\n5 5 5","out":"0","nom":"纯色背景"},{"in":"3 4\n0 0 0 0\n10 10 10 10\n20 20 20 20","out":"80 80","nom":"柔和渐变"}]</script>
   <script type="text/plain" class="yechim">
 h, w = map(int, input().split())
 img = [list(map(int, input().split())) for _ in range(h)]
@@ -1066,7 +1066,7 @@ fps = int(input())
 ns_piksel = float(input())
 gpu_gpix = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3840\n2160\n30\n8\n20","out":"Byudjet: 33.33 ms\nCPU: 66.36 ms -> yo‘q\nGPU: 0.41 ms -> ha","nom":"4K30"},{"in":"1920\n1080\n60\n5\n10","out":"Byudjet: 16.67 ms\nCPU: 10.37 ms -> ha\nGPU: 0.21 ms -> ha","nom":"1080p60"},{"in":"7680\n4320\n60\n4\n2","out":"Byudjet: 16.67 ms\nCPU: 132.71 ms -> yo‘q\nGPU: 16.59 ms -> ha","nom":"8K60 chegarada"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3840\n2160\n30\n8\n20","out":"Byudjet: 33.33 ms\nCPU: 66.36 ms -> yo‘q\nGPU: 0.41 ms -> ha","nom":"4K30"},{"in":"1920\n1080\n60\n5\n10","out":"Byudjet: 16.67 ms\nCPU: 10.37 ms -> ha\nGPU: 0.21 ms -> ha","nom":"1080p60"},{"in":"7680\n4320\n60\n4\n2","out":"Byudjet: 16.67 ms\nCPU: 132.71 ms -> yo‘q\nGPU: 16.59 ms -> ha","nom":"8K60 处于临界值"}]</script>
   <script type="text/plain" class="yechim">
 eni = int(input())
 boyi = int(input())
@@ -1152,7 +1152,7 @@ h, w = map(int, input().split())
 img = [list(map(int, input().split())) for _ in range(h)]
 k = int(input())
     </script>
-    <script type="application/json" class="testlar">[{"in":"3 3\n10 20 30\n40 50 60\n70 80 90\n3\ninvert\nbright -100\nthreshold 120","out":"255 255 255\n0 0 0\n0 0 0\nAmallar: 3"},{"in":"2 2\n0 100\n200 255\n1\nblur","out":"138 138\n138 138\nAmallar: 1"},{"in":"1 4\n250 10 128 0\n2\nbright 10\ninvert","out":"0 235 117 245\nAmallar: 2","nom":"qisish"},{"in":"3 3\n0 0 0\n0 255 0\n0 0 0\n2\nblur\nthreshold 40","out":"255 255 255\n255 0 255\n255 255 255\nAmallar: 2","nom":"blur + threshold"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3 3\n10 20 30\n40 50 60\n70 80 90\n3\ninvert\nbright -100\nthreshold 120","out":"255 255 255\n0 0 0\n0 0 0\nAmallar: 3"},{"in":"2 2\n0 100\n200 255\n1\nblur","out":"138 138\n138 138\nAmallar: 1"},{"in":"1 4\n250 10 128 0\n2\nbright 10\ninvert","out":"0 235 117 245\nAmallar: 2","nom":"压缩"},{"in":"3 3\n0 0 0\n0 255 0\n0 0 0\n2\nblur\nthreshold 40","out":"255 255 255\n255 0 255\n255 255 255\nAmallar: 2","nom":"blur + threshold"}]</script>
     <script type="text/plain" class="yechim">
 h, w = map(int, input().split())
 img = [list(map(int, input().split())) for _ in range(h)]
@@ -1196,7 +1196,7 @@ print("Amallar:", k)
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"（图像尺寸相同时）哪个滤镜从 GPU 获益最大？","o":["大核模糊（例如 15×15）","Inversiya","从磁盘读取图片","重命名文件"],"a":0,"e":"每个像素计算量大——算术强度高。"},
+  [{"q":"（图像尺寸相同时）哪个滤镜从 GPU 获益最大？","o":["大核模糊（例如 15×15）","逆序对","从磁盘读取图片","重命名文件"],"a":0,"e":"每个像素计算量大——算术强度高。"},
    {"q":"4K 30 帧/秒时的帧预算是多少？","o":["33,3 ms","16,7 ms","30 ms","8,3 ms"],"a":0,"e":"1000 / 30."},
    {"q":"Premiere Pro 时间轴上的红线表示什么？","o":["需要预渲染才能流畅播放","已渲染","片段已停用","没有声音"],"a":0,"e":"绿色——已渲染，黄色——可实时播放，红色——需要渲染。"},
    {"q":"1080p、4:2:0、8 位的帧大小是多少？","o":["≈ 3,11 MB","≈ 6,22 MB","≈ 2,07 MB","≈ 1,04 MB"],"a":0,"e":"1920 × 1080 × 1,5."},
@@ -1453,7 +1453,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

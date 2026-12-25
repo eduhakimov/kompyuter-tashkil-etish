@@ -674,9 +674,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Q (Queue depth)","d":"队列深度——同时发给硬盘的请求数。Q1——无队列，逐个进行；Q32——32 个并行。"},
    {"t":"T (Threads)","d":"执行测试的线程数。Q8T1——一个线程在队列中保持 8 个请求。"},
    {"t":"IOPS","d":"每秒完成的输入输出操作数：IOPS = MB/s × 10⁶ / 块字节数。"},
-   {"t":"Access time","d":"HD Tune 中的访问时间——一次随机读取的平均等待。HDD：10–15 ms，SSD：0.05–0.1 ms。"},
-   {"t":"SLC kesh","d":"TLC/QLC SSD 的一部分以快速的 SLC 模式写入。缓存写满后，写入速度急剧下降。"},
-   {"t":"Thermal throttling","d":"控制器过热时为自我保护而降速。"}
+   {"t":"访问时间（Access time）","d":"HD Tune 中的访问时间——一次随机读取的平均等待。HDD：10–15 ms，SSD：0.05–0.1 ms。"},
+   {"t":"SLC 缓存","d":"TLC/QLC SSD 的一部分以快速的 SLC 模式写入。缓存写满后，写入速度急剧下降。"},
+   {"t":"过热降频（Thermal throttling）","d":"控制器过热时为自我保护而降速。"}
   ]
   </script></div>
 </section>
@@ -684,7 +684,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
   <div class="table-wrap"><div class="cap">表 11.1 CrystalDiskMark 8（Default 配置）测试项</div>
-  <table><thead><tr><th>测试</th><th>电源</th><th>队列 × 线程</th><th>显示内容</th><th>实际场景</th></tr></thead><tbody>
+  <table><thead><tr><th>测试</th><th>语句块</th><th>队列 × 线程</th><th>显示内容</th><th>实际场景</th></tr></thead><tbody>
     <tr><td>SEQ1M Q8T1</td><td>1 MiB</td><td>8 × 1</td><td>最大顺序速度——接口和控制器的上限</td><td>4K 视频、压缩包、安装游戏</td></tr>
     <tr><td>SEQ1M Q1T1</td><td>1 MiB</td><td>1 × 1</td><td>普通文件复制</td><td>在 Explorer 中移动文件</td></tr>
     <tr><td>RND4K Q32T1</td><td>4 KiB</td><td>32 × 1</td><td>高并行度下的 IOPS</td><td>服务器、数据库</td></tr>
@@ -694,7 +694,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 kechikish  = Q * T / IOPS * 1_000_000      <span class="tc"># mikrosekund (Little qonuni)</span>
 interfeys  = SATA III ≈ 600 MB/s · PCIe 3.0 x4 ≈ 3940 · PCIe 4.0 x4 ≈ 7880 · PCIe 5.0 x4 ≈ 15750</pre>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"SATA SSD 在 SEQ1M Q8T1 中不超过 600 MB/s。","a":true,"e":"SATA III interfeysi shifti ≈ 600 MB/s; amalda ≈ 550–560."},
+  [{"s":"SATA SSD 在 SEQ1M Q8T1 中不超过 600 MB/s。","a":true,"e":"SATA III 接口上限 ≈ 600 MB/s；实际 ≈ 550–560。"},
    {"s":"在 RND4K Q1T1 中，NVMe 比 SATA SSD 快 10 倍。","a":false,"e":"通常为 1.5–2 倍——NAND 延迟是主要限制。"},
    {"s":"HDD 上随机 4K 读取约 1 MB/s 是正常的。","a":true,"e":"每次访问都要移动磁头并等待盘片旋转——≈ 10 ms。"},
    {"s":"CrystalDiskMark 的读取测试会删除硬盘上的数据。","a":false,"e":"CDM 创建临时测试文件，之后删除——不会动你的数据。而 HD Tune Pro 的写入测试要求硬盘没有分区！"}]
@@ -750,10 +750,10 @@ interfeys  = SATA III ≈ 600 MB/s · PCIe 3.0 x4 ≈ 3940 · PCIe 4.0 x4 ≈ 78
       <div class="cd-tb"><span>CrystalDiskMark 8 [仿真界面]</span><span>–&nbsp;&nbsp;✕</span></div>
       <div class="cd-menu">File &nbsp; Settings &nbsp; Profile &nbsp; Theme &nbsp; Help &nbsp; Language</div>
       <div class="cd-body">
-        <div class="cd-top"><button class="cd-btn cd-all" type="button">所有的</button>
+        <div class="cd-top"><button class="cd-btn cd-all" type="button">All</button>
           <div class="cd-sels"><select aria-label="重复次数"><option>5</option><option>3</option><option>1</option></select><select aria-label="体积"><option>1GiB</option><option>512MiB</option><option>4GiB</option></select>
             <select class="cd-drv" aria-label="磁盘"><option value="0">D: HDD 7200 rpm 1 TB (SATA)</option><option value="1">E: SATA SSD 500 GB</option><option value="2">C: NVMe Gen 3 x4 1 TB</option><option value="3" selected>F: NVMe Gen 4 x4 1 TB</option><option value="4">G: NVMe Gen 4 x4 → 插在 Gen 3 插槽</option></select>
-            <select class="cd-unit" aria-label="单位"><option value="mb">MB/s</option><option value="iops">IOPS</option><option value="us">时间：</option></select></div></div>
+            <select class="cd-unit" aria-label="单位"><option value="mb">MB/s</option><option value="iops">IOPS</option><option value="us">μs</option></select></div></div>
         <div class="cd-head"><span></span><span>Read (<span class="cd-u">MB/s</span>)</span><span>Write (<span class="cd-u">MB/s</span>)</span></div>
         <div class="cd-rows"></div>
         <div class="cd-cm">说明：教学仿真界面——样例数据</div>
@@ -801,7 +801,7 @@ interfeys  = SATA III ≈ 600 MB/s · PCIe 3.0 x4 ≈ 3940 · PCIe 4.0 x4 ≈ 78
   <div class="w-quiz" data-title="读懂 CrystalDiskMark 结果"><script type="application/json">
   [{"q":"Gen 4 NVMe 的 SEQ1M Q8T1 读取大约是 SATA SSD 的多少倍？","o":["≈ 12,6","≈ 2","≈ 50","≈ 1,2"],"a":0,"e":"7052,8 / 561,2 ≈ 12,6."},
    {"q":"RND4K Q1T1 读取时 Gen 4 NVMe 与 SATA SSD 的比值是多少？","o":["≈ 1,9","≈ 12,6","≈ 100","≈ 0,5"],"a":0,"e":"86.3 / 44.8 ≈ 1.9——差距小得多。"},
-   {"q":"把 Gen 4 硬盘插入 Gen 3 插槽时，哪项测试损失最大？","o":["SEQ1M Q8T1","RND4K Q1T1","RND4K Q32T1 yozish","Hech biri"],"a":0,"e":"只有“顶到”接口上限的顺序测试受到限制。"},
+   {"q":"把 Gen 4 硬盘插入 Gen 3 插槽时，哪项测试损失最大？","o":["SEQ1M Q8T1","RND4K Q1T1","RND4K Q32T1 写入","以上都不是"],"a":0,"e":"只有“顶到”接口上限的顺序测试受到限制。"},
    {"q":"把单位切换为 IOPS 后，SATA SSD 的 RND4K Q1T1 读取是多少？","o":["≈ 10 900 IOPS","≈ 44,8 IOPS","≈ 560 IOPS","≈ 1 000 000 IOPS"],"a":0,"e":"44,8 × 10⁶ / 4096 ≈ 10 938."}]
   </script></div>
 
@@ -894,10 +894,10 @@ print(f"RND4K Q1T1 kechikish: SATA {1e6/q1[0]:.0f} us, NVMe {1e6/q1[1]:.0f} us")
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"是 M.2 却很慢","task":"<p>某学生的 M.2 硬盘在 CrystalDiskMark 中显示 SEQ1M Q8T1 = 558 MB/s。</p>","predict":{"q":"最可能的原因？","o":["Bu M.2 SATA SSD","NVMe Gen 5 硬盘","磁盘损坏","CrystalDiskMark eski"],"a":0},"result":"M.2 SATA SSD","why":"≈ 560 MB/s 正是 SATA III 的上限。CrystalDiskInfo 中会显示 Interface: Serial ATA、Transfer Mode: SATA/600。"},
-   {"t":"硬盘已满","task":"<p>同一块 SSD：空盘时 RND4K Q32T1 写入 350 MB/s，写满 95% 时为 120 MB/s。</p>","predict":{"q":"Sabab?","o":["空闲块很少——控制器必须先做垃圾回收（garbage collection）","接口发生了变化","线缆","Antivirus"],"a":0},"result":"可用空间不足","why":"SSD 只能按块擦除闪存；空闲块少时，写入前必须先搬移和擦除（写放大）。建议保留 10–20% 的可用空间。"},
+  [{"t":"是 M.2 却很慢","task":"<p>某学生的 M.2 硬盘在 CrystalDiskMark 中显示 SEQ1M Q8T1 = 558 MB/s。</p>","predict":{"q":"最可能的原因？","o":["Bu M.2 SATA SSD","NVMe Gen 5 硬盘","磁盘损坏","CrystalDiskMark 版本太旧"],"a":0},"result":"M.2 SATA SSD","why":"≈ 560 MB/s 正是 SATA III 的上限。CrystalDiskInfo 中会显示 Interface: Serial ATA、Transfer Mode: SATA/600。"},
+   {"t":"硬盘已满","task":"<p>同一块 SSD：空盘时 RND4K Q32T1 写入 350 MB/s，写满 95% 时为 120 MB/s。</p>","predict":{"q":"原因是什么？","o":["空闲块很少——控制器必须先做垃圾回收（garbage collection）","接口发生了变化","线缆","Antivirus"],"a":0},"result":"可用空间不足","why":"SSD 只能按块擦除闪存；空闲块少时，写入前必须先搬移和擦除（写放大）。建议保留 10–20% 的可用空间。"},
    {"t":"长时间写入","task":"<p>正在向 NVMe 复制一个 200 GB 的文件夹。第一分钟 4 GB/s，之后 1.2 GB/s。</p>","predict":{"q":"发生了什么？","o":["SLC 缓存已写满","接口降到了 Gen 1","文件变小了","RAM 占满了"],"a":0},"result":"SLC 缓存用完了","why":"缓存容量可达几十到几百 GB（取决于可用空间）。之后显现的才是 TLC/QLC 的真实写入速度。"},
-   {"t":"Issiq disk","task":"<p>无散热片的 NVMe 在长时间测试中温度升到 82 °C，速度从 7 GB/s 降到 2 GB/s，冷却后恢复。</p>","predict":{"q":"这是什么？","o":["Thermal throttling","SLC kesh","接口错误","Fragmentatsiya"],"a":0},"result":"Thermal throttling","why":"控制器为自我保护降低了频率。解决办法是加装散热片（heatsink）和改善机箱通风。"}]
+   {"t":"硬盘过热","task":"<p>无散热片的 NVMe 在长时间测试中温度升到 82 °C，速度从 7 GB/s 降到 2 GB/s，冷却后恢复。</p>","predict":{"q":"这是什么？","o":["过热降频（Thermal throttling）","SLC 缓存","接口错误","碎片化"],"a":0},"result":"过热降频（Thermal throttling）","why":"控制器为自我保护降低了频率。解决办法是加装散热片（heatsink）和改善机箱通风。"}]
   </script></div>
 </section>
 
@@ -945,7 +945,7 @@ mb = float(input())
 ifs = input()
 SHIFT = {"SATA3": 600, "PCIe3x4": 3938, "PCIe4x4": 7877, "PCIe5x4": 15754}
   </script>
-  <script type="application/json" class="testlar">[{"in":"561.2\nSATA3","out":"Bandlik: 93.5%\nInterfeys cheklaydi"},{"in":"3548.6\nPCIe3x4","out":"Bandlik: 90.1%\nInterfeys cheklaydi","nom":"Gen 4 disk Gen 3 slotda"},{"in":"3551.4\nPCIe4x4","out":"Bandlik: 45.1%\nDisk o‘zi cheklaydi","nom":"Gen 3 disk Gen 4 slotda"},{"in":"10200\nPCIe5x4","out":"Bandlik: 64.7%\nDisk o‘zi cheklaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"561.2\nSATA3","out":"Bandlik: 93.5%\nInterfeys cheklaydi"},{"in":"3548.6\nPCIe3x4","out":"Bandlik: 90.1%\nInterfeys cheklaydi","nom":"Gen 4 硬盘装在 Gen 3 插槽"},{"in":"3551.4\nPCIe4x4","out":"Bandlik: 45.1%\nDisk o‘zi cheklaydi","nom":"Gen 3 硬盘装在 Gen 4 插槽"},{"in":"10200\nPCIe5x4","out":"Bandlik: 64.7%\nDisk o‘zi cheklaydi"}]</script>
   <script type="text/plain" class="yechim">
 mb = float(input())
 ifs = input()
@@ -977,7 +977,7 @@ for _ in range(n):
     gb.append(float(a))
     sp.append(float(b))
   </script>
-  <script type="application/json" class="testlar">[{"in":"8\n10 5200\n50 5150\n100 5230\n200 5180\n280 5100\n300 1600\n400 1520\n500 1580","out":"SLC kesh ≈ 300 GB\nKeshdan keyin: 1567 MB/s"},{"in":"5\n5 520\n10 515\n20 510\n40 505\n60 500","out":"Tushish yo‘q","nom":"SATA, keshsiz farq"},{"in":"6\n2 1900\n4 1950\n6 1880\n8 1850\n10 480\n12 450","out":"SLC kesh ≈ 10 GB\nKeshdan keyin: 465 MB/s","nom":"arzon QLC"}]</script>
+  <script type="application/json" class="testlar">[{"in":"8\n10 5200\n50 5150\n100 5230\n200 5180\n280 5100\n300 1600\n400 1520\n500 1580","out":"SLC kesh ≈ 300 GB\nKeshdan keyin: 1567 MB/s"},{"in":"5\n5 520\n10 515\n20 510\n40 505\n60 500","out":"Tushish yo‘q","nom":"SATA，无缓存时的差异"},{"in":"6\n2 1900\n4 1950\n6 1880\n8 1850\n10 480\n12 450","out":"SLC kesh ≈ 10 GB\nKeshdan keyin: 465 MB/s","nom":"廉价 QLC"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 gb, sp = [], []
@@ -1003,7 +1003,7 @@ kesh = float(input())
 w1 = float(input())
 w2 = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "100\n3500\n40\n5000\n1500", "out": "Vaqt: 51.4 s"}, {"in": "20\n550\n50\n500\n150", "out": "Vaqt: 40.0 s", "nom": "SATA → SATA, kesh yetadi"}, {"in": "200\n7000\n50\n6000\n1200", "out": "Vaqt: 133.3 s", "nom": "Gen 4 → Gen 4"}, {"in": "30\n200\n10\n3000\n800", "out": "Vaqt: 150.0 s", "nom": "HDD manba"}]</script>
+  <script type="application/json" class="testlar">[{"in": "100\n3500\n40\n5000\n1500", "out": "Vaqt: 51.4 s"}, {"in": "20\n550\n50\n500\n150", "out": "Vaqt: 40.0 s", "nom": "SATA → SATA，缓存够用"}, {"in": "200\n7000\n50\n6000\n1200", "out": "Vaqt: 133.3 s", "nom": "Gen 4 → Gen 4"}, {"in": "30\n200\n10\n3000\n800", "out": "Vaqt: 150.0 s", "nom": "源盘为 HDD"}]</script>
   <script type="text/plain" class="yechim">
 hajm = float(input())
 oqish = float(input())
@@ -1021,7 +1021,7 @@ print(f"Vaqt: {t:.1f} s")
 seq = float(input())
 rnd = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"561.2\n44.8","out":"SATA SSD"},{"in":"205.3\n0.71","out":"HDD"},{"in":"3551.4\n71.2","out":"NVMe (PCIe 3.0 darajasi)"},{"in":"7052.8\n86.3","out":"NVMe (PCIe 4.0 darajasi)"},{"in":"12400\n95.5","out":"NVMe (PCIe 5.0 darajasi)"},{"in":"480\n3.1","out":"HDD","nom":"tez HDD yoki SSHD"}]</script>
+  <script type="application/json" class="testlar">[{"in":"561.2\n44.8","out":"SATA SSD"},{"in":"205.3\n0.71","out":"HDD"},{"in":"3551.4\n71.2","out":"NVMe (PCIe 3.0 darajasi)"},{"in":"7052.8\n86.3","out":"NVMe (PCIe 4.0 darajasi)"},{"in":"12400\n95.5","out":"NVMe (PCIe 5.0 darajasi)"},{"in":"480\n3.1","out":"HDD","nom":"高速 HDD 或 SSHD"}]</script>
   <script type="text/plain" class="yechim">
 seq = float(input())
 rnd = float(input())
@@ -1060,7 +1060,7 @@ else:
 min_seq, min_rnd = map(float, input().split())
 n = int(input())
     </script>
-    <script type="application/json" class="testlar">[{"in": "3000 60\n4\nSATA_SSD 520 561 44.8\nNVMe_G3 790 3551 71.2\nNVMe_G4 1150 7052 86.3\nNVMe_G4_arzon 890 4950 62.5", "out": "SATA_SSD: mos emas\nNVMe_G3: mos\nNVMe_G4: mos\nNVMe_G4_arzon: mos\nTanlov: NVMe_G3 (790 ming so‘m)\n1 GB/s uchun: 222.5 ming so‘m"}, {"in": "6000 80\n3\nSATA_SSD 520 561 44.8\nNVMe_G3 790 3551 71.2\nNVMe_G4 1150 7052 86.3", "out": "SATA_SSD: mos emas\nNVMe_G3: mos emas\nNVMe_G4: mos\nTanlov: NVMe_G4 (1150 ming so‘m)\n1 GB/s uchun: 163.1 ming so‘m", "nom": "faqat Gen 4"}, {"in": "10000 90\n2\nNVMe_G3 790 3551 71.2\nNVMe_G4 1150 7052 86.3", "out": "NVMe_G3: mos emas\nNVMe_G4: mos emas\nMos disk yo‘q", "nom": "mos yo‘q"}, {"in": "500 40\n3\nA 600 560 45\nB 600 3500 70\nC 700 7000 85", "out": "A: mos\nB: mos\nC: mos\nTanlov: B (600 ming so‘m)\n1 GB/s uchun: 171.4 ming so‘m", "nom": "narx teng"}]</script>
+    <script type="application/json" class="testlar">[{"in": "3000 60\n4\nSATA_SSD 520 561 44.8\nNVMe_G3 790 3551 71.2\nNVMe_G4 1150 7052 86.3\nNVMe_G4_arzon 890 4950 62.5", "out": "SATA_SSD: mos emas\nNVMe_G3: mos\nNVMe_G4: mos\nNVMe_G4_arzon: mos\nTanlov: NVMe_G3 (790 ming so‘m)\n1 GB/s uchun: 222.5 ming so‘m"}, {"in": "6000 80\n3\nSATA_SSD 520 561 44.8\nNVMe_G3 790 3551 71.2\nNVMe_G4 1150 7052 86.3", "out": "SATA_SSD: mos emas\nNVMe_G3: mos emas\nNVMe_G4: mos\nTanlov: NVMe_G4 (1150 ming so‘m)\n1 GB/s uchun: 163.1 ming so‘m", "nom": "仅 Gen 4"}, {"in": "10000 90\n2\nNVMe_G3 790 3551 71.2\nNVMe_G4 1150 7052 86.3", "out": "NVMe_G3: mos emas\nNVMe_G4: mos emas\nMos disk yo‘q", "nom": "无匹配项"}, {"in": "500 40\n3\nA 600 560 45\nB 600 3500 70\nC 700 7000 85", "out": "A: mos\nB: mos\nC: mos\nTanlov: B (600 ming so‘m)\n1 GB/s uchun: 171.4 ming so‘m", "nom": "价格相同"}]</script>
     <script type="text/plain" class="yechim">
 min_seq, min_rnd = map(float, input().split())
 n = int(input())
@@ -1086,11 +1086,11 @@ else:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"哪项 CrystalDiskMark 测试最接近 Windows 启动速度？","o":["RND4K Q1T1","SEQ1M Q8T1","SEQ1M Q1T1","RND4K Q32T1 yozish"],"a":0,"e":"小块随机请求，队列深度低。"},
-   {"q":"为什么 SATA SSD 的 SEQ 读取不超过 560 MB/s？","o":["SATA III 接口上限约为 600 MB/s","NAND 速度慢","CrystalDiskMark cheklaydi","Windows cheklaydi"],"a":0,"e":"6 Gbit/s × 0,8 / 8 = 600 MB/s nazariy."},
+  [{"q":"哪项 CrystalDiskMark 测试最接近 Windows 启动速度？","o":["RND4K Q1T1","SEQ1M Q8T1","SEQ1M Q1T1","RND4K Q32T1 写入"],"a":0,"e":"小块随机请求，队列深度低。"},
+   {"q":"为什么 SATA SSD 的 SEQ 读取不超过 560 MB/s？","o":["SATA III 接口上限约为 600 MB/s","NAND 速度慢","CrystalDiskMark 限制了速度","Windows 限制了速度"],"a":0,"e":"6 Gbit/s × 0.8 / 8 = 600 MB/s（理论值）。"},
    {"q":"为什么 HDD 的 HD Tune 曲线不断下降？","o":["在盘片内圈磁道上，每转一圈经过的扇区更少","硬盘发热","缓存耗尽","接口变慢"],"a":0,"e":"角速度恒定，越靠近中心线速度越小。"},
    {"q":"RND4K Q1T1 = 82 MB/s。延迟大约是多少？","o":["≈ 50 µs","≈ 5 ms","≈ 0,5 µs","≈ 500 µs"],"a":0,"e":"IOPS ≈ 20 020 → 1/IOPS ≈ 50 µs."},
-   {"q":"长时间写入时 NVMe 速度骤降，并一直低到结束。最可能的原因是什么？","o":["SLC 缓存用完了","接口更换了","硬盘转为读取","RAM yetmadi"],"a":0,"e":"之后数据直接写入 TLC/QLC。"}]
+   {"q":"长时间写入时 NVMe 速度骤降，并一直低到结束。最可能的原因是什么？","o":["SLC 缓存用完了","接口更换了","硬盘转为读取","内存不足"],"a":0,"e":"之后数据直接写入 TLC/QLC。"}]
   </script></div>
 </section>
 
@@ -1125,7 +1125,7 @@ else:
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“HDD、SATA SSD 与 NVMe SSD 技术的发展”</b>（4 学时）。针对你题号对应的任务，收集三类硬盘（HDD、SATA SSD、NVMe）的 CrystalDiskMark 结果（自己测量，或取自可靠评测并注明来源），进行比较，计算 IOPS 和延迟，论证最合适的选择。另附一份简短的技术发展年表（5–7 个阶段）。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Talaba noutbuki: ofis, brauzer, Telegram; byudjet cheklangan",
+  ["学生笔记本：办公软件、浏览器、Telegram；预算有限",
    "4K 视频剪辑工作站：2 块硬盘（系统 + 项目）",
    "游戏电脑：快速加载，1 TB 游戏",
    "家用服务器 / NAS：8 TB 归档，低功耗",
@@ -1357,7 +1357,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

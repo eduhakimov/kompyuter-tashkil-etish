@@ -692,7 +692,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         <rect x="112" y="30" width="120" height="160" rx="10" fill="rgba(251,146,60,.15)" stroke="#FB923C" stroke-width="2"/><text x="172" y="105" text-anchor="middle" fill="#FB923C">IRR</text><text x="172" y="124" text-anchor="middle" fill="#9FC3D6" font-size="11">запросы</text>
         <rect x="290" y="30" width="150" height="70" rx="10" fill="rgba(167,139,250,.15)" stroke="#A78BFA" stroke-width="2"/><text x="365" y="62" text-anchor="middle" fill="#A78BFA">IMR</text><text x="365" y="82" text-anchor="middle" fill="#9FC3D6" font-size="11">маска (1 = закрыто)</text>
         <rect x="290" y="120" width="150" height="70" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="365" y="150" text-anchor="middle" fill="#22D3EE">Приоритет</text><text x="365" y="170" text-anchor="middle" fill="#22D3EE">арбитр приоритетов</text>
-        <rect x="500" y="120" width="120" height="70" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"/><text x="560" y="150" text-anchor="middle" fill="#34D399">ISR</text><text x="560" y="170" text-anchor="middle" fill="#9FC3D6" font-size="11">xizmatda</text>
+        <rect x="500" y="120" width="120" height="70" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"/><text x="560" y="150" text-anchor="middle" fill="#34D399">ISR</text><text x="560" y="170" text-anchor="middle" fill="#9FC3D6" font-size="11">обслуживается</text>
         <rect x="660" y="60" width="90" height="100" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="705" y="105" text-anchor="middle" fill="#22D3EE">CPU</text><text x="705" y="125" text-anchor="middle" fill="#9FC3D6" font-size="11">INTR / INTA</text>
         <g stroke="#22D3EE" stroke-width="2" marker-end="url(#a13a1)"><line x1="234" y1="150" x2="286" y2="150"/><line x1="365" y1="102" x2="365" y2="116"/><line x1="442" y1="155" x2="496" y2="155"/><line x1="622" y1="140" x2="656" y2="125"/></g>
         <text x="560" y="210" text-anchor="middle" fill="#5F8196" font-size="11">EOI → бит ISR сбрасывается</text>
@@ -782,7 +782,7 @@ for irq in range(8):
     function render(){
       bits(w.querySelector('.a13-irr'),S.irr); bits(w.querySelector('.a13-imr'),S.imr); bits(w.querySelector('.a13-isr'),S.isr);
       w.querySelector('.a13-hirr').textContent=hex(S.irr); w.querySelector('.a13-himr').textContent=hex(S.imr); w.querySelector('.a13-hisr').textContent=hex(S.isr);
-      w.querySelectorAll('.a13-imr span').forEach(function(sp){ sp.addEventListener('click',function(){ var b=+sp.dataset.b; S.imr^=(1<<b); L('IMR: IRQ'+b+((S.imr>>b)&1?' maskalandi (yopiq)':' ochildi')); render(); }); });
+      w.querySelectorAll('.a13-imr span').forEach(function(sp){ sp.addEventListener('click',function(){ var b=+sp.dataset.b; S.imr^=(1<<b); L('IMR: IRQ'+b+((S.imr>>b)&1?' замаскирован (закрыт)':' открыто')); render(); }); });
       w.querySelector('.a13-t').textContent=S.t;
       w.querySelector('.a13-run').textContent=S.cur<0?'основная программа':('ISR IRQ'+S.cur+' ('+NAM[S.cur]+'), осталось '+S.rem[S.cur]);
       w.querySelector('.a13-stk').textContent=S.stack.length?S.stack.map(function(k){return 'IRQ'+k;}).join(' ← '):'—';
@@ -794,10 +794,10 @@ for irq in range(8):
       var cand=-1, lim=highestIsr();
       for(var i=0;i<8;i++){ if(((S.irr>>i)&1) && !((S.imr>>i)&1)){ cand=i; break; } }
       if(cand>=0 && cand<lim){
-        if(S.cur>=0){ S.stack.push(S.cur); L('IRQ'+cand+' yuqoriroq → IRQ'+S.cur+' приостановлен (вложенность), контекст в стек'); }
+        if(S.cur>=0){ S.stack.push(S.cur); L('IRQ'+cand+' приоритетнее → IRQ'+S.cur+' приостановлен (вложенность), контекст в стек'); }
         S.irr&=~(1<<cand); S.isr|=(1<<cand); S.cur=cand; S.rem[cand]=DUR[cand];
         L('INTA: IRQ'+cand+' принят на обслуживание (IRR→ISR), вектор '+('0'+(8+cand).toString(16).toUpperCase()).slice(-2)+'h');
-      } else if(cand>=0 && S.cur>=0){ L('IRQ'+cand+' ждёт: в ISR выше или равный (IRQ'+lim+') xizmatda'); }
+      } else if(cand>=0 && S.cur>=0){ L('IRQ'+cand+' ждёт: в ISR выше или равный (IRQ'+lim+') обслуживается'); }
       S.g.push(S.cur); if(S.g.length>40) S.g.shift();
       if(S.cur>=0){ S.rem[S.cur]--; if(S.rem[S.cur]<=0){ var k=S.cur; S.isr&=~(1<<k); L('IRQ'+k+' ISR завершён → EOI (бит ISR сброшен)'+(S.stack.length?', IRET → IRQ'+S.stack[S.stack.length-1]+' продолжается':', IRET → основная программа'));
           S.cur=S.stack.length?S.stack.pop():-1; } }
@@ -809,7 +809,7 @@ for irq in range(8):
     w.querySelector('.a13-tick').addEventListener('click',tick);
     w.querySelector('.a13-rs').addEventListener('click',function(){ if(timer){clearInterval(timer);timer=null;} init(); });
     w.querySelector('.a13-sc').addEventListener('click',function(){
-      if(timer){clearInterval(timer);} init(); S.imr=0x40; L('Ssenariy: IMR=0x40 (IRQ6 yopiq). t=0: IRQ5, t=1: IRQ3, t=2: IRQ6, t=3: IRQ0, t=5: IRQ1');
+      if(timer){clearInterval(timer);} init(); S.imr=0x40; L('Сценарий: IMR=0x40 (IRQ6 закрыт). t=0: IRQ5, t=1: IRQ3, t=2: IRQ6, t=3: IRQ0, t=5: IRQ1');
       var plan={0:[5],1:[3],2:[6],3:[0],5:[1]};
       timer=setInterval(function(){ (plan[S.t]||[]).forEach(req); tick(); if(S.t>22){ clearInterval(timer); timer=null; L('Сценарий завершён. IRQ6 всё ещё в IRR: чтобы открыть его, нажмите бит 6 в IMR и нажмите «Такт».'); } },600);
     });
@@ -862,7 +862,7 @@ for irq in range(8):
   [{"t":"Замаскированный запрос","task":"<p>В симуляторе нажмите бит 1 в IMR (IRQ1 закрыт), затем отправьте запрос «IRQ1» и 3 раза нажмите «Такт».</p>","predict":{"q":"Что произойдёт с IRQ1?","o":["Ждёт в IRR и не доходит до процессора","Исчезнет","Обслуживается сразу","Превращается в IRQ0"],"a":0},"result":"Бит 1 в IRR остаётся равным 1, ISR пуст","why":"Маска не удаляет запрос — она лишь не пропускает его к процессору. Если вернуть бит IMR в 0, обслуживание начнётся на следующем такте.","more":"Повторные запросы по одной линии сливаются в один бит IRR — поэтому долгое маскирование может привести к потере событий."},
    {"t":"Низший приоритет ждёт","task":"<p>Пока обслуживается IRQ1, отправьте запрос IRQ5.</p>","predict":{"q":"Когда обслужат IRQ5?","o":["После EOI от IRQ1","Сразу, прервав IRQ1","Никогда","Только при приходе IRQ0"],"a":0},"result":"IRQ5 ждёт в IRR и начнётся после завершения IRQ1","why":"Опередить его может только запрос с приоритетом выше (меньшим номером), чем текущее обслуживание в ISR.","more":"Поэтому таймер (IRQ0) всегда срабатывает вовремя, а принтеру (IRQ7) приходится ждать."},
    {"t":"Вложенное прерывание","task":"<p>Пока обслуживается IRQ5 (5 единиц), приходит IRQ0 (2 единицы).</p>","predict":{"q":"Что будет видно в стеке?","o":["IRQ5 (в приостановленном виде)","IRQ0","Ничего","И IRQ0, и IRQ5"],"a":0},"result":"Стек: IRQ5; CPU: IRQ0. После завершения IRQ0 продолжится IRQ5","why":"Более высокий приоритет прерывает текущий ISR, контекст сохраняется в стеке — это вложенное прерывание.","more":"В регистре ISR одновременно два бита (0 и 5) равны 1."},
-   {"t":"EOI unutildi","task":"<p>Допустим, драйвер IRQ3 не отправил EOI.</p>","predict":{"q":"Что произойдёт?","o":["Блокируются все прерывания с приоритетом IRQ3 и ниже","Ничего","Только IRQ3 обрабатывается снова","Блокируются все прерывания, и таймер тоже"],"a":0},"result":"Бит 3 в ISR остаётся равным 1: IRQ3–IRQ7 больше не обслуживаются","why":"Блок приоритетов не пропускает запросы ниже старшего по приоритету бита в ISR. IRQ0–IRQ2 продолжают работать.","more":"Это классическая ошибка «зависания» в драйверах."}]
+   {"t":"Забыли EOI","task":"<p>Допустим, драйвер IRQ3 не отправил EOI.</p>","predict":{"q":"Что произойдёт?","o":["Блокируются все прерывания с приоритетом IRQ3 и ниже","Ничего","Только IRQ3 обрабатывается снова","Блокируются все прерывания, и таймер тоже"],"a":0},"result":"Бит 3 в ISR остаётся равным 1: IRQ3–IRQ7 больше не обслуживаются","why":"Блок приоритетов не пропускает запросы ниже старшего по приоритету бита в ISR. IRQ0–IRQ2 продолжают работать.","more":"Это классическая ошибка «зависания» в драйверах."}]
   </script></div>
 
   <h3>Самостоятельные задания</h3>
@@ -872,7 +872,7 @@ for irq in range(8):
   <script type="text/plain" class="kod">
 s = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 3 4 5 6 7","out":"IMR = 0xFA (11111010)"},{"in":"2 3 4 5 6 7","out":"IMR = 0xFC (11111100)","nom":"faqat 0 va 1 ochiq"},{"in":"","out":"IMR = 0x00 (00000000)","nom":"hammasi ochiq"},{"in":"7","out":"IMR = 0x80 (10000000)"},{"in":"0 1 2 3 4 5 6 7","out":"IMR = 0xFF (11111111)","nom":"hammasi yopiq"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 3 4 5 6 7","out":"IMR = 0xFA (11111010)"},{"in":"2 3 4 5 6 7","out":"IMR = 0xFC (11111100)","nom":"открыты только 0 и 1"},{"in":"","out":"IMR = 0x00 (00000000)","nom":"всё открыто"},{"in":"7","out":"IMR = 0x80 (10000000)"},{"in":"0 1 2 3 4 5 6 7","out":"IMR = 0xFF (11111111)","nom":"всё закрыто"}]</script>
   <script type="text/plain" class="yechim">
 s = input()
 imr = 0
@@ -901,7 +901,7 @@ irr = int(input(), 16)
 imr = int(input(), 16)
 isr = int(input(), 16)
   </script>
-  <script type="application/json" class="testlar">[{"in":"0x2A\n0x02\n0x00","out":"Xizmat: IRQ 3","nom":"IRQ1 maskalangan"},{"in":"0x21\n0x00\n0x00","out":"Xizmat: IRQ 0"},{"in":"0x20\n0x00\n0x08","out":"Kutish: yuboriladigan uzilish yo‘q","nom":"IRQ3 xizmatda, IRQ5 past"},{"in":"0x01\n0x00\n0x08","out":"Xizmat: IRQ 0","nom":"ichma-ich"},{"in":"0x80\n0x80\n0x00","out":"Kutish: yuboriladigan uzilish yo‘q","nom":"yagona so‘rov yopiq"},{"in":"0x0C\n0x00\n0x04","out":"Kutish: yuboriladigan uzilish yo‘q","nom":"teng ustuvorlik uzmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0x2A\n0x02\n0x00","out":"Xizmat: IRQ 3","nom":"IRQ1 замаскирован"},{"in":"0x21\n0x00\n0x00","out":"Xizmat: IRQ 0"},{"in":"0x20\n0x00\n0x08","out":"Kutish: yuboriladigan uzilish yo‘q","nom":"IRQ3 обслуживается, IRQ5 ниже"},{"in":"0x01\n0x00\n0x08","out":"Xizmat: IRQ 0","nom":"вложенные"},{"in":"0x80\n0x80\n0x00","out":"Kutish: yuboriladigan uzilish yo‘q","nom":"единственный запрос закрыт"},{"in":"0x0C\n0x00\n0x04","out":"Kutish: yuboriladigan uzilish yo‘q","nom":"равный приоритет не прерывает"}]</script>
   <script type="text/plain" class="yechim">
 irr = int(input(), 16)
 imr = int(input(), 16)
@@ -930,7 +930,7 @@ w = int(input())
 t_int = float(input())
 t_set = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1000000\n100000000\n4\n2\n5","out":"Polling: 10.000 ms\nUzilish: 500.000 ms\nDMA: 0.007 ms\nEng yaxshi: DMA","nom":"tez qurilma, katta blok"},{"in":"20\n10\n1\n2\n5","out":"Polling: 2000.000 ms\nUzilish: 0.040 ms\nDMA: 0.007 ms\nEng yaxshi: DMA","nom":"klaviatura"},{"in":"4\n1000000\n4\n2\n50","out":"Polling: 0.004 ms\nUzilish: 0.002 ms\nDMA: 0.052 ms\nEng yaxshi: Uzilish","nom":"bitta so‘z"},{"in":"64\n1000000000\n4\n2\n20","out":"Polling: 0.000 ms\nUzilish: 0.032 ms\nDMA: 0.022 ms\nEng yaxshi: Polling","nom":"juda tez, juda kichik"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1000000\n100000000\n4\n2\n5","out":"Polling: 10.000 ms\nUzilish: 500.000 ms\nDMA: 0.007 ms\nEng yaxshi: DMA","nom":"быстрое устройство, большой блок"},{"in":"20\n10\n1\n2\n5","out":"Polling: 2000.000 ms\nUzilish: 0.040 ms\nDMA: 0.007 ms\nEng yaxshi: DMA","nom":"клавиатура"},{"in":"4\n1000000\n4\n2\n50","out":"Polling: 0.004 ms\nUzilish: 0.002 ms\nDMA: 0.052 ms\nEng yaxshi: Uzilish","nom":"одно и то же слово"},{"in":"64\n1000000000\n4\n2\n20","out":"Polling: 0.000 ms\nUzilish: 0.032 ms\nDMA: 0.022 ms\nEng yaxshi: Polling","nom":"очень быстро, очень мало"}]</script>
   <script type="text/plain" class="yechim">
 N = int(input())
 v = int(input())
@@ -951,7 +951,7 @@ print("Eng yaxshi:", eng[1])
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nndis.sys 0 312\nrtwlane.sys 96 2156\nnvlddmkm.sys 58 486","out":"Eng sekin: rtwlane.sys (2156 µs)\nAudio uchun xavfli"},{"in":"2\nACPI.sys 22 640\nHDAudBus.sys 6 64","out":"Eng sekin: ACPI.sys (640 µs)\nChegarada"},{"in":"2\nstorport.sys 1200 145\nUSBXHCI.SYS 9 98","out":"Eng sekin: storport.sys (1200 µs)\nAudio uchun xavfli","nom":"ISR katta"},{"in":"1\ntcpip.sys 0 276","out":"Eng sekin: tcpip.sys (276 µs)\nYaxshi"},{"in":"2\na.sys 0 500\nb.sys 0 100","out":"Eng sekin: a.sys (500 µs)\nYaxshi","nom":"aynan 500"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nndis.sys 0 312\nrtwlane.sys 96 2156\nnvlddmkm.sys 58 486","out":"Eng sekin: rtwlane.sys (2156 µs)\nAudio uchun xavfli"},{"in":"2\nACPI.sys 22 640\nHDAudBus.sys 6 64","out":"Eng sekin: ACPI.sys (640 µs)\nChegarada"},{"in":"2\nstorport.sys 1200 145\nUSBXHCI.SYS 9 98","out":"Eng sekin: storport.sys (1200 µs)\nAudio uchun xavfli","nom":"большой ISR"},{"in":"1\ntcpip.sys 0 276","out":"Eng sekin: tcpip.sys (276 µs)\nYaxshi"},{"in":"2\na.sys 0 500\nb.sys 0 100","out":"Eng sekin: a.sys (500 µs)\nYaxshi","nom":"ровно 500"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 eng_nom, eng = "", -1
@@ -1020,7 +1020,7 @@ for i in range(n):
     hodisalar.append((t, irq, d, i))
 # simulyatsiyani yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\n0 3 4\n1 1 2\n2 0 1","out":"IRQ0: 3\nIRQ1: 4\nIRQ3: 7\nAsosiy dastur: 0 birlik","nom":"ichma-ich zanjir"},{"in":"2\n0 5 2\n4 1 1","out":"IRQ5: 2\nIRQ1: 5\nAsosiy dastur: 2 birlik","nom":"bo‘sh oraliq"},{"in":"3\n0 2 3\n0 2 2\n1 4 1","out":"IRQ2: 3\nIRQ2: 5\nIRQ4: 6\nAsosiy dastur: 0 birlik","nom":"bir xil IRQ — FIFO"},{"in":"4\n0 7 5\n1 3 2\n2 0 1\n10 1 1","out":"IRQ0: 3\nIRQ3: 4\nIRQ7: 8\nIRQ1: 11\nAsosiy dastur: 2 birlik","nom":"to‘rt hodisa"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\n0 3 4\n1 1 2\n2 0 1","out":"IRQ0: 3\nIRQ1: 4\nIRQ3: 7\nAsosiy dastur: 0 birlik","nom":"вложенная цепочка"},{"in":"2\n0 5 2\n4 1 1","out":"IRQ5: 2\nIRQ1: 5\nAsosiy dastur: 2 birlik","nom":"пустой промежуток"},{"in":"3\n0 2 3\n0 2 2\n1 4 1","out":"IRQ2: 3\nIRQ2: 5\nIRQ4: 6\nAsosiy dastur: 0 birlik","nom":"одинаковый IRQ — FIFO"},{"in":"4\n0 7 5\n1 3 2\n2 0 1\n10 1 1","out":"IRQ0: 3\nIRQ3: 4\nIRQ7: 8\nIRQ1: 11\nAsosiy dastur: 2 birlik","nom":"четыре события"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 hodisalar = []
@@ -1050,7 +1050,7 @@ print(f"Asosiy dastur: {bosh} birlik")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"IMR = 0xFD. Какой IRQ открыт?","o":["Только IRQ1","Только IRQ0","IRQ0 и IRQ2","Hammasi"],"a":0,"e":"0xFD = 11111101 → только бит 1 равен 0."},
+  [{"q":"IMR = 0xFD. Какой IRQ открыт?","o":["Только IRQ1","Только IRQ0","IRQ0 и IRQ2","Все"],"a":0,"e":"0xFD = 11111101 → только бит 1 равен 0."},
    {"q":"В регистре ISR бит 3 равен 1. Пришли запросы IRQ5 и IRQ1 (маски нет). Кого обслужат?","o":["IRQ1 (вложенно, прервав IRQ3)","IRQ5","Оба одновременно","Никто"],"a":0,"e":"Прервать может только запрос с номером меньше 3."},
    {"q":"Какая команда EOI для 8259?","o":["OUT 20h, 20h (AL = 20h)","OUT 21h, FFh","CLI","IRET"],"a":0,"e":"0x20 в порт 0x20 (non-specific EOI)."},
    {"q":"В LatencyMon у драйвера DPC max = 2156 мкс. Что это значит?","o":["Опасно для аудио в реальном времени: возможен треск","Всё очень хорошо","Драйвер не работает","Это скорость диска"],"a":0,"e":"2,156 мс — близко к периоду аудиобуфера или больше него."},
@@ -1296,7 +1296,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

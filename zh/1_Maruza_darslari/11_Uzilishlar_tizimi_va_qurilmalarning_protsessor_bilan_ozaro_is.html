@@ -671,13 +671,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"中断（interrupt）","d":"使处理器暂停当前程序、转去处理特定事件的信号或事件。"},
-   {"t":"IRQ (Interrupt Request)","d":"设备的中断请求线及其编号。在经典 PC 中，IRQ0 是定时器，IRQ1 是键盘。"},
-   {"t":"ISR (Interrupt Service Routine)","d":"处理中断的简短程序（通常位于驱动程序中），也称中断处理程序。"},
+   {"t":"中断请求（IRQ，Interrupt Request）","d":"设备的中断请求线及其编号。在经典 PC 中，IRQ0 是定时器，IRQ1 是键盘。"},
+   {"t":"中断服务程序（ISR，Interrupt Service Routine）","d":"处理中断的简短程序（通常位于驱动程序中），也称中断处理程序。"},
    {"t":"中断向量","d":"中断类型号（x86 中为 0–255）。按这个编号从表中查到 ISR 的地址。"},
    {"t":"IVT / IDT","d":"中断向量表：实模式下为 IVT（从地址 0 起的 1 KB），保护模式下为 IDT（其地址存放在 IDTR 寄存器中）。"},
-   {"t":"Maskalash (masking)","d":"暂时禁止中断：处理器中用 IF 标志（CLI/STI），控制器中用屏蔽寄存器（IMR）。"},
+   {"t":"屏蔽（masking）","d":"暂时禁止中断：处理器中用 IF 标志（CLI/STI），控制器中用屏蔽寄存器（IMR）。"},
    {"t":"NMI（Non-Maskable Interrupt）","d":"不可屏蔽中断：用于严重的硬件错误（内存奇偶校验错误、看门狗）。"},
-   {"t":"Istisno (exception)","d":"由处理器自身正在执行的指令引发的内部中断：除以零、缺页。"},
+   {"t":"异常（exception）","d":"由处理器自身正在执行的指令引发的内部中断：除以零、缺页。"},
    {"t":"EOI（End Of Interrupt）","d":"ISR 向中断控制器发送的“处理完毕”消息。没有它，控制器不会再送出后续中断。"},
    {"t":"中断延迟（latency）","d":"从发出中断请求到 ISR 第一条指令执行所经过的时间。在音频和实时系统中非常重要。"}
   ]
@@ -785,7 +785,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function init(){ S={mode:'main',pc:0,ifl:1,irq:0,stack:[],al:'00',fr:0,buf:[],phase:0,keys:['1E','30','2E']}; logEl.textContent='; jurnal'; render(); }
     function L(s){ logEl.textContent+='\n'+s; logEl.scrollTop=logEl.scrollHeight; }
     function render(){
-      var h='<div class="hd">; asosiy dastur: video pleyer</div>';
+      var h='<div class="hd">；主程序：视频播放器</div>';
       MAIN.forEach(function(r,i){ h+='<div class="'+(S.mode==='main'&&S.pc===i?'pc':'')+'">'+r[0]+'  '+r[1]+'</div>'; });
       h+='<div class="hd">; ISR (IVT[09h] → 0000:2000)</div>';
       ISR.forEach(function(r,i){ h+='<div class="isr '+(S.mode==='isr'&&S.pc===i?'pc':'')+'">'+r[0]+'  '+r[1]+'</div>'; });
@@ -826,8 +826,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       render();
     }
     w.querySelector('.m11-step').addEventListener('click',step);
-    w.querySelector('.m11-irq').addEventListener('click',function(){ if(S.irq){ L('! IRQ1 已经在等待'); return; } S.irq=1; L('** Klaviatura: tugma bosildi → IRQ1 liniyasi = 1'); render(); });
-    w.querySelector('.m11-cli').addEventListener('click',function(){ if(S.mode==='isr'){ L('! 在 ISR 内部 IF 已经是 0'); return; } S.ifl=S.ifl?0:1; L(S.ifl?'STI: uzilishlarga ruxsat (IF=1)':'CLI：中断已禁止（IF=0）——临界区'); render(); if(S.ifl&&S.irq) L('   等待中的 IRQ1 将在下一条指令执行后被接受'); });
+    w.querySelector('.m11-irq').addEventListener('click',function(){ if(S.irq){ L('! IRQ1 已经在等待'); return; } S.irq=1; L('** 键盘：按下按键 → IRQ1 线 = 1'); render(); });
+    w.querySelector('.m11-cli').addEventListener('click',function(){ if(S.mode==='isr'){ L('! 在 ISR 内部 IF 已经是 0'); return; } S.ifl=S.ifl?0:1; L(S.ifl?'STI：允许中断（IF=1）':'CLI：中断已禁止（IF=0）——临界区'); render(); if(S.ifl&&S.irq) L('   等待中的 IRQ1 将在下一条指令执行后被接受'); });
     w.querySelector('.m11-auto').addEventListener('click',function(){ if(timer){ clearInterval(timer); timer=null; return; } timer=setInterval(step,650); });
     w.querySelector('.m11-rst').addEventListener('click',function(){ if(timer){clearInterval(timer);timer=null;} init(); });
     init();
@@ -855,7 +855,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 n = int(input())
 # maslahat: f"{son:04X}" — 4 xonali katta harfli hex
   </script>
-  <script type="application/json" class="testlar">[{"in":"9","out":"0x0024","nom":"klaviatura (09h)"},{"in":"8","out":"0x0020","nom":"taymer (08h)"},{"in":"0","out":"0x0000","nom":"nolga bo‘lish"},{"in":"255","out":"0x03FC","nom":"oxirgi vektor"},{"in":"33","out":"0x0084","nom":"INT 21h"}]</script>
+  <script type="application/json" class="testlar">[{"in":"9","out":"0x0024","nom":"klaviatura (09h)"},{"in":"8","out":"0x0020","nom":"taymer (08h)"},{"in":"0","out":"0x0000","nom":"除以零"},{"in":"255","out":"0x03FC","nom":"最后一个向量"},{"in":"33","out":"0x0084","nom":"INT 21h"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 print(f"0x{n * 4:04X}")
@@ -887,8 +887,8 @@ print(f"0x{n * 4:04X}")
   </tbody></table></div>
 
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
-  [{"t":"鼠标与处理器负载","task":"<p>一只游戏鼠标以 1000 Hz 工作（每秒 1000 次报告），处理一次中断需要 5 µs。</p>","predict":{"q":"这些中断占用处理器百分之多少？","o":["0,5 %","5 %","50 %","0,05 %"],"a":0},"result":"1000 × 5 µs = 5 ms sekundiga → 0,5 %","why":"负载 = 频率 × 处理时间。对鼠标来说非常小——中断是合适的方式。","more":"8000 Hz 的“电竞”鼠标会达到 4 %——所以在某些游戏中能感觉到。"},
-   {"t":"10 Gbit/s tarmoq","task":"<p>每秒 800 000 个数据包，每个都单独触发一次中断，处理时间 2 µs。</p>","predict":{"q":"单个核心的负载是多少？","o":["160 %——单个核心处理不过来","16 %","1,6 %","0,16 %"],"a":0},"result":"800 000 × 2 µs = 1,6 s sekundiga → 160 %","why":"单个核心在物理上做不到：数据包会丢失。必须借助 coalescing 和 MSI-X 把负载分配到多个核心。","more":"正因如此，服务器网卡有 8–64 个队列和独立的中断向量。"},
+  [{"t":"鼠标与处理器负载","task":"<p>一只游戏鼠标以 1000 Hz 工作（每秒 1000 次报告），处理一次中断需要 5 µs。</p>","predict":{"q":"这些中断占用处理器百分之多少？","o":["0,5 %","5 %","50 %","0,05 %"],"a":0},"result":"1000 × 5 µs = 每秒 5 ms → 0.5 %","why":"负载 = 频率 × 处理时间。对鼠标来说非常小——中断是合适的方式。","more":"8000 Hz 的“电竞”鼠标会达到 4 %——所以在某些游戏中能感觉到。"},
+   {"t":"10 Gbit/s 网络","task":"<p>每秒 800 000 个数据包，每个都单独触发一次中断，处理时间 2 µs。</p>","predict":{"q":"单个核心的负载是多少？","o":["160 %——单个核心处理不过来","16 %","1,6 %","0,16 %"],"a":0},"result":"800 000 × 2 µs = 每秒 1.6 s → 160 %","why":"单个核心在物理上做不到：数据包会丢失。必须借助 coalescing 和 MSI-X 把负载分配到多个核心。","more":"正因如此，服务器网卡有 8–64 个队列和独立的中断向量。"},
    {"t":"CLI 期间按键","task":"<p>驱动程序在临界区执行了 <code>CLI</code>，并运行了 3 ms。此时按下了一个键。</p>","predict":{"q":"会发生什么？","o":["中断保持等待，在 STI 之后被接受","按键彻底丢失","处理器立即转入 ISR","计算机会重启"],"a":0},"result":"IRQ 在控制器中处于“挂起”状态","why":"屏蔽并不会删除请求，只是推迟它。但如果延迟太长，控制器缓冲区可能被填满，导致事件丢失。","more":"因此通行的规则是：用 CLI 关中断的时间应尽可能短。"}]
   </script></div>
 
@@ -897,7 +897,7 @@ print(f"0x{n * 4:04X}")
 n = int(input())
 t_us = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1000\n5","out":"Yuklama: 0.5%\nMe’yorda","nom":"sichqoncha"},{"in":"800000\n2","out":"Yuklama: 160.0%\nBirlashtirish (coalescing) kerak","nom":"10G tarmoq"},{"in":"100000\n2","out":"Yuklama: 20.0%\nBirlashtirish (coalescing) kerak","nom":"chegara 20%"},{"in":"48000\n3","out":"Yuklama: 14.4%\nMe’yorda","nom":"har namunada audio uzilish"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1000\n5","out":"Yuklama: 0.5%\nMe’yorda","nom":"鼠标"},{"in":"800000\n2","out":"Yuklama: 160.0%\nBirlashtirish (coalescing) kerak","nom":"10G 网络"},{"in":"100000\n2","out":"Yuklama: 20.0%\nBirlashtirish (coalescing) kerak","nom":"临界值 20%"},{"in":"48000\n3","out":"Yuklama: 14.4%\nMe’yorda","nom":"每个样本都有音频中断"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 t_us = int(input())
@@ -1275,7 +1275,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

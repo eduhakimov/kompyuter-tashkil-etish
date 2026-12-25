@@ -671,9 +671,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   [
    {"t":"Ускорение (speedup)","d":"S = T(старое) / T(новое). Например, если CPU — 560 с, а GPU — 48 с, то S = 11,7 раза."},
    {"t":"Эффективность (efficiency)","d":"E = S / N — насколько «честно» использованы N ядер или устройств. В идеале 100%."},
-   {"t":"Nazariy FLOPS","d":"Ядра × частота × операции с плавающей точкой за такт. Реальная программа никогда полностью этого не достигает."},
+   {"t":"Теоретические FLOPS","d":"Ядра × частота × операции с плавающей точкой за такт. Реальная программа никогда полностью этого не достигает."},
    {"t":"FMA (fused multiply–add)","d":"Выполнение a × b + c одной инструкцией — считается за 2 операции. Поэтому в формуле FLOPS для GPU есть «× 2»."},
-   {"t":"Amdal qonuni","d":"S = 1 / ((1 − p) + p / N): непараллельная часть программы (1 − p) задаёт верхний предел ускорения."},
+   {"t":"Закон Амдала","d":"S = 1 / ((1 − p) + p / N): непараллельная часть программы (1 − p) задаёт верхний предел ускорения."},
    {"t":"Арифметическая интенсивность","d":"Число операций на один байт данных (FLOP/байт). Если оно мало, задача упирается в скорость памяти."},
    {"t":"Модель Roofline","d":"Достижимая производительность = min(Peak FLOPS, AI × пропускная способность памяти). Показывает, находится задача под «крышей» или на «скате»."},
    {"t":"Прогревочный проход (warm-up)","d":"Первый, не учитываемый запуск в бенчмарке: стабилизируются драйвер, кэш и частота."}
@@ -688,7 +688,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td>Теоретическая производительность CPU</td><td>ядра × GHz × FLOP/такт</td><td>8 × 4,5 × 32 = 1152 GFLOPS (FP32, AVX2: 2 FMA × 8 чисел × 2)</td></tr>
     <tr><td>Теоретическая производительность GPU</td><td>шейдерные ядра × GHz × 2</td><td>3072 × 2,46 × 2 ≈ 15 100 GFLOPS ≈ 15,1 TFLOPS</td></tr>
     <tr><td>Ускорение</td><td>S = T<sub>CPU</sub> / T<sub>GPU</sub></td><td>560 / 48 ≈ 11,7</td></tr>
-    <tr><td>Amdal qonuni</td><td>S = 1 / ((1 − p) + p / N)</td><td>p = 0,95, N = 1000 → S ≈ 19,6 (предел 20)</td></tr>
+    <tr><td>Закон Амдала</td><td>S = 1 / ((1 − p) + p / N)</td><td>p = 0,95, N = 1000 → S ≈ 19,6 (предел 20)</td></tr>
     <tr><td>Время выполнения с передачей на GPU</td><td>T = T<sub>H→D</sub> + T<sub>ядро</sub> + T<sub>D→H</sub></td><td>192 MB / 25 GB/s ≈ 7,7 мс на передачу</td></tr>
     <tr><td>Roofline</td><td>P = min(P<sub>peak</sub>, AI × BW)</td><td>AI = 0,25, BW = 272 GB/s → 68 GFLOPS (ограничение по памяти)</td></tr>
     <tr><td>Производительность на ватт</td><td>балл / W или FLOPS / W</td><td>Устройство, выполнившее ту же работу с меньшими затратами энергии, «зеленее»</td></tr>
@@ -696,7 +696,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"Если теоретические FLOPS у GPU в 10 раз больше, чем у CPU, любая программа работает на GPU в 10 раз быстрее.","a":false,"e":"К этому приближаются только хорошо распараллеливаемые задачи, ограниченные вычислениями."},
    {"s":"Инструкция FMA считается за две операции с плавающей точкой.","a":true,"e":"Умножение + сложение."},
-   {"s":"По закону Амдала, если 10% программы последовательны, ускорение не превысит 10.","a":true,"e":"Chegara 1 / (1 − p) = 1 / 0,1 = 10."},
+   {"s":"По закону Амдала, если 10% программы последовательны, ускорение не превысит 10.","a":true,"e":"Предел 1 / (1 − p) = 1 / 0,1 = 10."},
    {"s":"Достаточно провести бенчмарк один раз.","a":false,"e":"Минимум 3 раза (после прогревочного прохода), берётся медиана."}]
   </script></div>
 </section>
@@ -789,7 +789,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
           else { var S=tc/tg; m.innerHTML=(S>=1?':ik-ok: GPU <b>'+S.toFixed(1)+' раз</b> быстрее. ':':ik-ogoh: CPU <b>'+(1/S).toFixed(1)+' раз</b> быстрее! ')+k.e+(d[2]>0?' Доля копирования: '+(d[2]/tg*100).toFixed(0)+'%.':' Общая память — копирования нет.'); }
           var c=+tc.toPrecision(3), g=tg===null?null:+tg.toPrecision(3);
           rows=rows.filter(function(r){ return !(r.s===s&&r.id===k.id); }); rows.push({s:s,id:k.id,n:k.n,c:c,g:g}); tbl();
-          seen[s+k.id]=1; if(Object.keys(seen).length>=5 && window.KG && window.KG.setScore) window.KG.setScore('a16-bench',1,1,'Benchmark stendi');
+          seen[s+k.id]=1; if(Object.keys(seen).length>=5 && window.KG && window.KG.setScore) window.KG.setScore('a16-bench',1,1,'Стенд бенчмарка');
         },D+150);
       },30);
     });
@@ -848,7 +848,7 @@ print("Natijalar bir xilmi?", np.allclose(np.array(C), D))
     <li><div class="st-title">Наблюдение</div><p>Во время тестов: Диспетчер задач → Производительность: загрузка CPU, графики GPU «3D»/«Compute», температура (HWiNFO). Сделайте снимки экрана.</p></li>
     <li><div class="st-title">Повторение и анализ</div><p>Проведите каждый тест 3 раза и возьмите медиану. Вычислите ускорение (GPU / CPU) и производительность на ватт и сравните с теоретическим отношением.</p></li>
   </ol>
-  <div class="callout warn"><span class="ct">Честное сравнение</span><p>Не сравнивайте баллы в разных единицах: в Blender это «samples/min» (чем больше, тем лучше), а при измерении времени — секунды (чем меньше, тем лучше). Ускорение: <code>S = ball(GPU) / ball(CPU)</code> или <code>S = T(CPU) / T(GPU)</code>.</p></div>
+  <div class="callout warn"><span class="ct">Честное сравнение</span><p>Не сравнивайте баллы в разных единицах: в Blender это «samples/min» (чем больше, тем лучше), а при измерении времени — секунды (чем меньше, тем лучше). Ускорение: <code>S = балл(GPU) / балл(CPU)</code> или <code>S = T(CPU) / T(GPU)</code>.</p></div>
 
   <h3>Состав отчёта</h3>
   <ul class="checklist">
@@ -901,7 +901,7 @@ print(f"Nazariy ustunlik: {gpu_gflops / cpu_gflops:.1f} marta")
 t_cpu = float(input())
 t_gpu = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"560\n48","out":"Tezlanish: 11.67\nGPU tezroq"},{"in":"0.004\n0.052","out":"Tezlanish: 0.08\nCPU tezroq","nom":"kichik vazifa"},{"in":"12\n12","out":"Tezlanish: 1.00\nTeng"}]</script>
+  <script type="application/json" class="testlar">[{"in":"560\n48","out":"Tezlanish: 11.67\nGPU tezroq"},{"in":"0.004\n0.052","out":"Tezlanish: 0.08\nCPU tezroq","nom":"маленькая задача"},{"in":"12\n12","out":"Tezlanish: 1.00\nTeng"}]</script>
   <script type="text/plain" class="yechim">
 t_cpu = float(input())
 t_gpu = float(input())
@@ -920,7 +920,7 @@ else:
 p = float(input()) / 100
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"95\n1000","out":"Tezlanish: 19.63\nChegara: 20.00"},{"in":"50\n8","out":"Tezlanish: 1.78\nChegara: 2.00"},{"in":"99\n3072","out":"Tezlanish: 96.88\nChegara: 100.00"},{"in":"100\n16","out":"Tezlanish: 16.00\nChegara: cheksiz","nom":"to‘liq parallel"}]</script>
+  <script type="application/json" class="testlar">[{"in":"95\n1000","out":"Tezlanish: 19.63\nChegara: 20.00"},{"in":"50\n8","out":"Tezlanish: 1.78\nChegara: 2.00"},{"in":"99\n3072","out":"Tezlanish: 96.88\nChegara: 100.00"},{"in":"100\n16","out":"Tezlanish: 16.00\nChegara: cheksiz","nom":"полностью параллельно"}]</script>
   <script type="text/plain" class="yechim">
 p = float(input()) / 100
 n = int(input())
@@ -939,7 +939,7 @@ pcie = float(input())
 t_cpu = float(input())
 t_yadro = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"12.4\n25\n45\n1.2","out":"Ko‘chirish: 0.99 ms\nGPU jami: 2.19 ms\nQaror: GPU"},{"in":"400\n12\n80\n10","out":"Ko‘chirish: 66.67 ms\nGPU jami: 76.67 ms\nQaror: GPU","nom":"PCIe 3.0, chegarada"},{"in":"400\n12\n70\n10","out":"Ko‘chirish: 66.67 ms\nGPU jami: 76.67 ms\nQaror: CPU","nom":"ko‘chirish qimmat"},{"in":"0.04\n25\n0.004\n0.01","out":"Ko‘chirish: 0.00 ms\nGPU jami: 0.01 ms\nQaror: CPU","nom":"juda kichik"}]</script>
+  <script type="application/json" class="testlar">[{"in":"12.4\n25\n45\n1.2","out":"Ko‘chirish: 0.99 ms\nGPU jami: 2.19 ms\nQaror: GPU"},{"in":"400\n12\n80\n10","out":"Ko‘chirish: 66.67 ms\nGPU jami: 76.67 ms\nQaror: GPU","nom":"PCIe 3.0, на границе"},{"in":"400\n12\n70\n10","out":"Ko‘chirish: 66.67 ms\nGPU jami: 76.67 ms\nQaror: CPU","nom":"копирование дорогое"},{"in":"0.04\n25\n0.004\n0.01","out":"Ko‘chirish: 0.00 ms\nGPU jami: 0.01 ms\nQaror: CPU","nom":"очень мало"}]</script>
   <script type="text/plain" class="yechim">
 hajm = float(input())
 pcie = float(input())
@@ -986,7 +986,7 @@ peak = float(input())
 bw = float(input())
 ai = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"15100\n272\n0.25","out":"Erishiladigan: 68.0 GFLOPS\nXotira bilan cheklangan","nom":"vektor qo‘shish (GPU)"},{"in":"15100\n272\n80","out":"Erishiladigan: 15100.0 GFLOPS\nHisob bilan cheklangan","nom":"katta SGEMM (GPU)"},{"in":"1152\n80\n2","out":"Erishiladigan: 160.0 GFLOPS\nXotira bilan cheklangan","nom":"filtr (CPU)"},{"in":"1152\n80\n14.4","out":"Erishiladigan: 1152.0 GFLOPS\nHisob bilan cheklangan","nom":"aynan burchak nuqtasi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"15100\n272\n0.25","out":"Erishiladigan: 68.0 GFLOPS\nXotira bilan cheklangan","nom":"сложение векторов (GPU)"},{"in":"15100\n272\n80","out":"Erishiladigan: 15100.0 GFLOPS\nHisob bilan cheklangan","nom":"большой SGEMM (GPU)"},{"in":"1152\n80\n2","out":"Erishiladigan: 160.0 GFLOPS\nXotira bilan cheklangan","nom":"фильтр (CPU)"},{"in":"1152\n80\n14.4","out":"Erishiladigan: 1152.0 GFLOPS\nHisob bilan cheklangan","nom":"ровно в точке перегиба"}]</script>
   <script type="text/plain" class="yechim">
 peak = float(input())
 bw = float(input())
@@ -1022,7 +1022,7 @@ p_cpu, p_gpu = map(int, input().split())
 n = int(input())
 # mediana: saralangan 3 ta qiymatning o‘rtasi
     </script>
-    <script type="application/json" class="testlar">[{"in":"95 160\n3\nRender 560 562 558 48 47 49\nSort 1.10 1.12 1.08 0.09 0.10 0.09\nKichik 0.00040 0.00041 0.00040 0.0050 0.0052 0.0051","out":"Render: CPU 560.00 s, GPU 48.00 s, tezlanish 11.67x, energiya 53200.0 J / 7680.0 J -> GPU\nSort: CPU 1.10 s, GPU 0.09 s, tezlanish 12.22x, energiya 104.5 J / 14.4 J -> GPU\nKichik: CPU 0.00 s, GPU 0.01 s, tezlanish 0.08x, energiya 0.0 J / 0.8 J -> CPU\nJami energiya tejaldi: 45610.1 J"},{"in":"100 200\n1\nFiltr 10 12 11 6 5 7","out":"Filtr: CPU 11.00 s, GPU 6.00 s, tezlanish 1.83x, energiya 1100.0 J / 1200.0 J -> CPU\nJami energiya tejaldi: 0.0 J","nom":"GPU tez, lekin ko‘p energiya"}]</script>
+    <script type="application/json" class="testlar">[{"in":"95 160\n3\nRender 560 562 558 48 47 49\nSort 1.10 1.12 1.08 0.09 0.10 0.09\nKichik 0.00040 0.00041 0.00040 0.0050 0.0052 0.0051","out":"Render: CPU 560.00 s, GPU 48.00 s, tezlanish 11.67x, energiya 53200.0 J / 7680.0 J -> GPU\nSort: CPU 1.10 s, GPU 0.09 s, tezlanish 12.22x, energiya 104.5 J / 14.4 J -> GPU\nKichik: CPU 0.00 s, GPU 0.01 s, tezlanish 0.08x, energiya 0.0 J / 0.8 J -> CPU\nJami energiya tejaldi: 45610.1 J"},{"in":"100 200\n1\nFiltr 10 12 11 6 5 7","out":"Filtr: CPU 11.00 s, GPU 6.00 s, tezlanish 1.83x, energiya 1100.0 J / 1200.0 J -> CPU\nJami energiya tejaldi: 0.0 J","nom":"GPU быстрее, но тратит много энергии"}]</script>
     <script type="text/plain" class="yechim">
 p_cpu, p_gpu = map(int, input().split())
 n = int(input())
@@ -1048,9 +1048,9 @@ print(f"Jami energiya tejaldi: {tejaldi:.1f} J")
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"12-ядерный CPU, 4,0 ГГц, 32 FLOP за такт. Теоретическая производительность?","o":["1536 GFLOPS","384 GFLOPS","48 GFLOPS","15,36 TFLOPS"],"a":0,"e":"12 × 4 × 32 = 1536."},
    {"q":"80% программы параллельны. Каково примерно ускорение на 16 ядрах?","o":["4","16","12,8","5"],"a":0,"e":"1 / (0,2 + 0,8/16) = 1 / 0,25 = 4."},
-   {"q":"Какая задача получает от GPU меньше всего пользы?","o":["Сжатие файлов в ZIP","Умножение матриц","Gauss filtri","Рендер с трассировкой лучей"],"a":0,"e":"Сжатие — алгоритм с последовательными зависимостями."},
-   {"q":"Что означает в модели roofline, если задача находится на «скате»?","o":["Ограничена пропускной способностью памяти","Ограничена вычислениями","Копирования нет","Задача последовательная"],"a":0,"e":"P = AI × BW — xotira chegarasi."},
-   {"q":"Какое среднее правильно использовать для объединения ускорений в бенчмарках?","o":["Среднее геометрическое","Среднее арифметическое","Maksimum","Самый первый результат"],"a":0,"e":"Для отношений используют среднее геометрическое."}]
+   {"q":"Какая задача получает от GPU меньше всего пользы?","o":["Сжатие файлов в ZIP","Умножение матриц","Фильтр Гаусса","Рендер с трассировкой лучей"],"a":0,"e":"Сжатие — алгоритм с последовательными зависимостями."},
+   {"q":"Что означает в модели roofline, если задача находится на «скате»?","o":["Ограничена пропускной способностью памяти","Ограничена вычислениями","Копирования нет","Задача последовательная"],"a":0,"e":"P = AI × BW — ограничение по памяти."},
+   {"q":"Какое среднее правильно использовать для объединения ускорений в бенчмарках?","o":["Среднее геометрическое","Среднее арифметическое","Максимум","Самый первый результат"],"a":0,"e":"Для отношений используют среднее геометрическое."}]
   </script></div>
 </section>
 
@@ -1303,7 +1303,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

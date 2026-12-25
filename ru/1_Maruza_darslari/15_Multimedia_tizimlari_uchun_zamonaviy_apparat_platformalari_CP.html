@@ -682,16 +682,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"SoC (System on Chip)","d":"Целая система на одном кристалле: ядра CPU, GPU, NPU, ISP, медиаблоки, контроллер памяти. Основа смартфонов и современных ноутбуков."},
-   {"t":"NPU (Neural Processing Unit)","d":"Специализированный процессор для выполнения нейронных сетей (инференса): множество MAC-блоков, вычисления пониженной точности, малое энергопотребление."},
-   {"t":"AI akselerator","d":"Любая специализированная аппаратура, ускоряющая ИИ-вычисления: NPU, Google TPU, тензорные ядра NVIDIA, Intel XMX, edge-ускорители."},
+   {"t":"Система на кристалле (SoC, System on Chip)","d":"Целая система на одном кристалле: ядра CPU, GPU, NPU, ISP, медиаблоки, контроллер памяти. Основа смартфонов и современных ноутбуков."},
+   {"t":"Нейропроцессор (NPU, Neural Processing Unit)","d":"Специализированный процессор для выполнения нейронных сетей (инференса): множество MAC-блоков, вычисления пониженной точности, малое энергопотребление."},
+   {"t":"ИИ-ускоритель","d":"Любая специализированная аппаратура, ускоряющая ИИ-вычисления: NPU, Google TPU, тензорные ядра NVIDIA, Intel XMX, edge-ускорители."},
    {"t":"MAC (multiply–accumulate)","d":"Операция «умножь и сложи»: <code>acc = acc + a × b</code>. Основной кирпичик вычислений нейронных сетей; 1 MAC = 2 операции."},
    {"t":"TOPS","d":"Tera Operations Per Second — триллион операций в секунду. Обычно указывается для точности INT8: TOPS = 2 × число MAC-блоков × частота."},
    {"t":"Систолический массив (systolic array)","d":"Решётка MAC-блоков: данные перетекают в соседние блоки в ритме сердцебиения, повторных обращений к памяти становится меньше. Основа TPU и многих NPU."},
-   {"t":"Kvantlash (quantization)","d":"Перевод весов модели из FP32 в INT8 или INT4: объём и энергия сокращаются в несколько раз, точность немного падает."},
+   {"t":"Квантование (quantization)","d":"Перевод весов модели из FP32 в INT8 или INT4: объём и энергия сокращаются в несколько раз, точность немного падает."},
    {"t":"Инференс и обучение","d":"Обучение (training) — это тренировка модели на данных (в основном на мощных GPU); инференс — получение результата с помощью готовой модели (главная работа NPU)."},
-   {"t":"ISP (Image Signal Processor)","d":"Специализированный процессор, превращающий сырой сигнал с сенсора камеры в изображение: шумоподавление, цвет, HDR, автофокус."},
-   {"t":"Edge AI (chekka SI)","d":"Выполнение ИИ не в облаке, а на самом устройстве: камера, телефон, автомобиль. Малая задержка, высокая конфиденциальность, интернет не нужен."}
+   {"t":"Процессор обработки изображений (ISP, Image Signal Processor)","d":"Специализированный процессор, превращающий сырой сигнал с сенсора камеры в изображение: шумоподавление, цвет, HDR, автофокус."},
+   {"t":"Edge AI (периферийный ИИ)","d":"Выполнение ИИ не в облаке, а на самом устройстве: камера, телефон, автомобиль. Малая задержка, высокая конфиденциальность, интернет не нужен."}
   ]
   </script></div>
 </section>
@@ -822,7 +822,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <h3>TOPS: расчёт и правильное понимание</h3>
-  <p><code>TOPS = 2 × (MAC bloklar soni) × (chastota, GHz) / 1000</code>. Например, NPU с 4096 блоками MAC INT8 на 1,4 ГГц: 2 × 4096 × 1,4 / 1000 ≈ <b>11,5 TOPS</b>. Цифры, заявленные производителями (поколения 2024 года; в новых поколениях 2025–2026 годов они ещё выше, актуальное значение проверяйте на сайте производителя): NPU Snapdragon X Elite — 45 TOPS, NPU Intel Core Ultra 200V (Lunar Lake) — 48 TOPS, NPU AMD Ryzen AI 300 — 50 TOPS, Apple M4 Neural Engine — 38 TOPS.</p>
+  <p><code>TOPS = 2 × (число блоков MAC) × (частота, ГГц) / 1000</code>. Например, NPU с 4096 блоками MAC INT8 на 1,4 ГГц: 2 × 4096 × 1,4 / 1000 ≈ <b>11,5 TOPS</b>. Цифры, заявленные производителями (поколения 2024 года; в новых поколениях 2025–2026 годов они ещё выше, актуальное значение проверяйте на сайте производителя): NPU Snapdragon X Elite — 45 TOPS, NPU Intel Core Ultra 200V (Lunar Lake) — 48 TOPS, NPU AMD Ryzen AI 300 — 50 TOPS, Apple M4 Neural Engine — 38 TOPS.</p>
   <div class="callout warn"><span class="ct">Не верьте TOPS слепо</span><p>1) Для какой точности указана цифра: INT8 или INT4 (для INT4 TOPS выглядит вдвое «красивее»)? 2) С разреженными (sparse) вычислениями? 3) Не «упрётся» ли модель в пропускную способность памяти? На реальной модели массив обычно загружен на 30–70 %. Поэтому самый надёжный показатель — задержка (мс) и энергия (Дж) на реальной задаче.</p></div>
   <div class="w-py" id="py-1" data-title="Сколько TOPS у NPU?" data-desc="Введите: число блоков MAC, частоту (GHz), процент реальной загрузки и размер модели (GOPS — миллиарды операций на один кадр). Вывод: «Nazariy: X TOPS» (1 знак), «Real: Y TOPS» (1 знак), «Kadr vaqti: Z ms» (2 знака), «Maksimal: K kadr/s» (целое, округлённое вниз)." data-stdin="4096\n1.4\n50\n8">
   <script type="text/plain" class="kod">
@@ -920,7 +920,7 @@ print(f"Maksimal: {math.floor(1000 / vaqt_ms)} kadr/s")
       });
       list.innerHTML=h;
     }
-    list.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b||b.disabled) return; pick[+b.dataset.i]=+b.dataset.k; render(false); sum.textContent='Tanlandi: '+pick.filter(function(p){return p>=0;}).length+' / 8'; });
+    list.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b||b.disabled) return; pick[+b.dataset.i]=+b.dataset.k; render(false); sum.textContent='Выбрано: '+pick.filter(function(p){return p>=0;}).length+' / 8'; });
     w.querySelector('.m15-chk').addEventListener('click',function(){
       if(pick.indexOf(-1)>=0){ sum.innerHTML=':ik-ogoh: Сначала выберите устройство для всех 8 задач.'; return; }
       var g=0; T.forEach(function(t,i){ if(pick[i]===t.best) g++; });
@@ -934,7 +934,7 @@ print(f"Maksimal: {math.floor(1000 / vaqt_ms)} kadr/s")
   </script>
 
   <div class="w-match" data-title="Задача и наиболее подходящее устройство"><script type="application/json">
-  [["Эффект камеры, работающий весь день","NPU"],["Обучение большой модели","Несколько мощных GPU"],["Кодирование видео в H.265","Media blok (NVENC / QSV / VCN)"],["Превращение сырого сигнала с сенсора камеры в изображение","ISP"],["Логика операционной системы и приложений","CPU"],["Растеризация 3D-сцены","GPU"]]
+  [["Эффект камеры, работающий весь день","NPU"],["Обучение большой модели","Несколько мощных GPU"],["Кодирование видео в H.265","Медиаблок (NVENC / QSV / VCN)"],["Превращение сырого сигнала с сенсора камеры в изображение","ISP"],["Логика операционной системы и приложений","CPU"],["Растеризация 3D-сцены","GPU"]]
   </script></div>
 </section>
 
@@ -972,14 +972,14 @@ print(f"Maksimal: {math.floor(1000 / vaqt_ms)} kadr/s")
   <div class="callout tip"><span class="ct">Квантование на практике</span><p>Каждый вес в модели FP32 занимает 4 байта, в INT8 — 1 байт. Модель со 100 млн параметров: в FP32 — 400 МБ, в INT8 — 100 МБ. Объём читаемых из памяти данных уменьшается в 4 раза — это одна из главных причин того, что NPU быстр и экономичен. Точность обычно снижается на несколько процентов; это уменьшают специальной калибровкой.</p></div>
 
   <h3>Выбор платформы: взвешенная оценка</h3>
-  <p>Инженерное решение принимают не по «ощущениям», а по критериям: каждому критерию назначают вес (в сумме 1), каждую платформу оценивают от 1 до 10 баллов, затем <code>jami = Σ vazn × ball</code>. На 21-м практическом занятии вы этим же методом выберете мультимедийную станцию.</p>
+  <p>Инженерное решение принимают не по «ощущениям», а по критериям: каждому критерию назначают вес (в сумме 1), каждую платформу оценивают от 1 до 10 баллов, затем <code>итог = Σ вес × балл</code>. На 21-м практическом занятии вы этим же методом выберете мультимедийную станцию.</p>
   <div class="w-py" id="py-2" data-title="Самая подходящая платформа" data-desc="В первой строке — 4 веса (производительность, энергия, цена, компактность) через пробел. Затем число платформ n и n строк вида «nom u e n i» (4 балла). Вывод: для каждой платформы «nom: X» (2 знака), в конце «Tanlov: nom». При равенстве — та, что шла первой." data-stdin="0.4 0.3 0.2 0.1\n3\nStansiya 10 4 5 2\nNoutbukSoC 7 9 7 9\nMiniPC 5 8 9 10">
   <script type="text/plain" class="kod">
 vaznlar = list(map(float, input().split()))
 n = int(input())
 # har qator: nom va 4 ta ball
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.4 0.3 0.2 0.1\n3\nStansiya 10 4 5 2\nNoutbukSoC 7 9 7 9\nMiniPC 5 8 9 10","out":"Stansiya: 6.40\nNoutbukSoC: 7.80\nMiniPC: 7.20\nTanlov: NoutbukSoC"},{"in":"0.7 0.1 0.1 0.1\n2\nStansiya 10 4 5 2\nNoutbukSoC 7 9 7 9","out":"Stansiya: 8.10\nNoutbukSoC: 7.40\nTanlov: Stansiya"},{"in":"0.25 0.25 0.25 0.25\n2\nA 8 6 6 8\nB 6 8 8 6","out":"A: 7.00\nB: 7.00\nTanlov: A","nom":"teng ball"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.4 0.3 0.2 0.1\n3\nStansiya 10 4 5 2\nNoutbukSoC 7 9 7 9\nMiniPC 5 8 9 10","out":"Stansiya: 6.40\nNoutbukSoC: 7.80\nMiniPC: 7.20\nTanlov: NoutbukSoC"},{"in":"0.7 0.1 0.1 0.1\n2\nStansiya 10 4 5 2\nNoutbukSoC 7 9 7 9","out":"Stansiya: 8.10\nNoutbukSoC: 7.40\nTanlov: Stansiya"},{"in":"0.25 0.25 0.25 0.25\n2\nA 8 6 6 8\nB 6 8 8 6","out":"A: 7.00\nB: 7.00\nTanlov: A","nom":"равный балл"}]</script>
   <script type="text/plain" class="yechim">
 vaznlar = list(map(float, input().split()))
 n = int(input())
@@ -1038,14 +1038,14 @@ print("Tanlov:", eng_nom)
   <div class="w-quiz" data-title="Итоговый тест по лекции 15"><script type="application/json">
   [{"q":"Какова главная задача NPU?","o":["Выполнять инференс нейросетей с малым энергопотреблением","Рисовать 3D-графику","Управлять файловой системой","Кодирование видео в H.264"],"a":0,"e":"NPU — ускоритель, специализированный на инференсе ИИ."},
    {"q":"Сколько TOPS даёт NPU с 8192 MAC-блоками на частоте 1,0 ГГц?","o":["≈ 16,4 TOPS","≈ 8,2 TOPS","≈ 32,8 TOPS","≈ 1,6 TOPS"],"a":0,"e":"2 × 8192 × 1,0 / 1000 = 16,4."},
-   {"q":"Главное преимущество систолического массива?","o":["Данные передаются соседним блокам и используются повторно, обращений к памяти меньше","Каждый блок выполняет отдельную программу","Yuqori aniqlikdagi FP64 hisob","Кэш-память становится не нужна"],"a":0,"e":"Повторное использование данных — ключ к экономии энергии."},
+   {"q":"Главное преимущество систолического массива?","o":["Данные передаются соседним блокам и используются повторно, обращений к памяти меньше","Каждый блок выполняет отдельную программу","Высокоточные вычисления FP64","Кэш-память становится не нужна"],"a":0,"e":"Повторное использование данных — ключ к экономии энергии."},
    {"q":"За сколько тактов завершается умножение матриц на систолическом массиве 4×4?","o":["10","16","4","64"],"a":0,"e":"3n − 2 = 10."},
    {"q":"Что даёт квантование (FP32 → INT8)?","o":["Размер модели и трафик памяти уменьшаются ≈ в 4 раза","Точность всегда повышается","Ускоряет обучение модели","GPU больше не нужен"],"a":0,"e":"4 байта → 1 байт."},
    {"q":"Какое устройство лучше всего подходит для размытия фона, работающего 3 часа в видеозвонке?","o":["NPU","Дискретный GPU","Одно ядро CPU","Блок медиаэнкодера"],"a":0,"e":"Непрерывный маломощный ИИ — это NPU."},
    {"q":"Где быстрее всего выполняется генерация изображения (диффузионная модель)?","o":["На мощном GPU","NPU da","ISP da","В медиаблоке"],"a":0,"e":"Тяжёлая пиковая задача — это GPU."},
-   {"q":"Какой блок превращает сырой сигнал с сенсора камеры в изображение?","o":["ISP","NPU","NVENC","PCIe kontroller"],"a":0,"e":"Image Signal Processor."},
+   {"q":"Какой блок превращает сырой сигнал с сенсора камеры в изображение?","o":["ISP","NPU","NVENC","Контроллер PCIe"],"a":0,"e":"Image Signal Processor."},
    {"q":"Какой ИИ-интерфейс Microsoft предложила для того, чтобы приложения в Windows использовали GPU и NPU?","o":["DirectML / Windows ML","Core ML","CUDA","VA-API"],"a":0,"e":"Core ML — Apple, CUDA — NVIDIA, VA-API — ускорение видео."},
-   {"q":"Веса 0,5 / 0,5; баллы платформы A — 8 и 6, B — 6 и 9. Что выбрать?","o":["B (7,5)","A (7,0)","Teng","Определить невозможно"],"a":0,"e":"A: 0,5·8 + 0,5·6 = 7,0; B: 0,5·6 + 0,5·9 = 7,5."}]
+   {"q":"Веса 0,5 / 0,5; баллы платформы A — 8 и 6, B — 6 и 9. Что выбрать?","o":["B (7,5)","A (7,0)","Равны","Определить невозможно"],"a":0,"e":"A: 0,5·8 + 0,5·6 = 7,0; B: 0,5·6 + 0,5·9 = 7,5."}]
   </script></div>
 </section>
 
@@ -1306,7 +1306,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

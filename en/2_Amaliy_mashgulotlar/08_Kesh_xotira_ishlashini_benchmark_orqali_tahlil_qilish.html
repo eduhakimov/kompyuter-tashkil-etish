@@ -891,9 +891,9 @@ print(f"Hit: {hit}, Miss: {miss}, Hit rate: {100 * hit / len(oqim):.1f}%")
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"Direct-mapped and conflict","task":"<p>In the simulator above, set <code>sets, ways = 4, 1</code> and make the stream <code>[0x00, 0x40, 0x00, 0x40, 0x00, 0x40]</code>.</p>","predict":{"q":"How many hits will there be?","o":["0","3","4","6"],"a":0},"result":"<code>Hit: 0, Miss: 6</code>","why":"0x00 → block 0, set 0; 0x40 → block 4, set 0. Both claim the same line and keep evicting each other — a conflict miss.","more":"<code>If you set sets, ways = 2, 2</code>, there will be 4 hits."},
-   {"t":"Fazo lokalligi","task":"<p><code>sets, ways, line = 4, 1, 16</code> and the stream <code>list(range(0, 32, 4))</code> (0, 4, 8, … 28).</p>","predict":{"q":"What is the hit rate?","o":["75%","0%","50%","100%"],"a":0},"result":"<code>Hit: 6, Miss: 2, Hit rate: 75.0%</code>","why":"There are 4 accesses to each 16-byte line: the first is a miss, the other 3 are hits. 8 accesses → 2 lines → 2 misses.","more":"If the line is increased to 32 bytes, the hit rate becomes 87.5%."},
+   {"t":"Spatial locality","task":"<p><code>sets, ways, line = 4, 1, 16</code> and the stream <code>list(range(0, 32, 4))</code> (0, 4, 8, … 28).</p>","predict":{"q":"What is the hit rate?","o":["75%","0%","50%","100%"],"a":0},"result":"<code>Hit: 6, Miss: 2, Hit rate: 75.0%</code>","why":"There are 4 accesses to each 16-byte line: the first is a miss, the other 3 are hits. 8 accesses → 2 lines → 2 misses.","more":"If the line is increased to 32 bytes, the hit rate becomes 87.5%."},
    {"t":"When capacity is not enough","task":"<p><code>sets, ways, line = 1, 4, 16</code> (fully associative, 4 lines), stream: 0x00, 0x10, 0x20, 0x30, 0x40 and the same 5 again.</p>","predict":{"q":"How many hits in the second pass?","o":["0","4","5","1"],"a":0},"result":"<code>Hit: 0, Miss: 10</code>","why":"5 blocks do not fit into 4 places; LRU each time evicts exactly the block that will be needed next. This is a capacity miss and a “pathological” case for LRU.","more":"That is why real processors use mixed policies rather than exact LRU."},
-   {"t":"Benchmark birliklari","task":"<p>AIDA64 da L1 Read = 1868,5 GB/s, Memory Read = 47 850 MB/s.</p>","predict":{"q":"How many times faster is L1?","o":["≈ 39 times","≈ 0.04 times","≈ 39,000 times","Equal"],"a":0},"result":"1868,5 / 47,85 ≈ 39","why":"Avval birliklarni tenglashtiring: 47 850 MB/s = 47,85 GB/s."}]
+   {"t":"Benchmark units","task":"<p>AIDA64 da L1 Read = 1868,5 GB/s, Memory Read = 47 850 MB/s.</p>","predict":{"q":"How many times faster is L1?","o":["≈ 39 times","≈ 0.04 times","≈ 39,000 times","Equal"],"a":0},"result":"1868,5 / 47,85 ≈ 39","why":"First bring the units to the same scale: 47 850 MB/s = 47.85 GB/s."}]
   </script></div>
 </section>
 
@@ -934,7 +934,7 @@ e = int(input())
 s = int(input())
 l = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1024\n4\n1\n64","out":"Murojaatlar: 1024, Miss: 64, Hit rate: 93.8%","nom":"ketma-ket"},{"in":"1024\n4\n16\n64","out":"Murojaatlar: 64, Miss: 64, Hit rate: 0.0%","nom":"qadam = qator"},{"in":"1000\n8\n2\n64","out":"Murojaatlar: 500, Miss: 125, Hit rate: 75.0%"},{"in":"100\n4\n3\n64","out":"Murojaatlar: 34, Miss: 7, Hit rate: 79.4%"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1024\n4\n1\n64","out":"Murojaatlar: 1024, Miss: 64, Hit rate: 93.8%","nom":"sequential"},{"in":"1024\n4\n16\n64","out":"Murojaatlar: 64, Miss: 64, Hit rate: 0.0%","nom":"qadam = qator"},{"in":"1000\n8\n2\n64","out":"Murojaatlar: 500, Miss: 125, Hit rate: 75.0%"},{"in":"100\n4\n3\n64","out":"Murojaatlar: 34, Miss: 7, Hit rate: 79.4%"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 e = int(input())
@@ -955,7 +955,7 @@ qatorlar = int(input())
 q = int(input())
 manzillar = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n16\n0 4 64 0 128 64 8","out":"MHMMMMM\nHit rate: 14.3%"},{"in":"8\n16\n0 16 32 0 16 32","out":"MMMHHH\nHit rate: 50.0%"},{"in":"2\n32\n0 64 0 64 32 96 32","out":"MMMMMMM\nHit rate: 0.0%","nom":"konflikt"},{"in":"4\n64\n0 8 16 24 32 40 48 56","out":"MHHHHHHH\nHit rate: 87.5%","nom":"bitta qator"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n16\n0 4 64 0 128 64 8","out":"MHMMMMM\nHit rate: 14.3%"},{"in":"8\n16\n0 16 32 0 16 32","out":"MMMHHH\nHit rate: 50.0%"},{"in":"2\n32\n0 64 0 64 32 96 32","out":"MMMMMMM\nHit rate: 0.0%","nom":"conflict"},{"in":"4\n64\n0 8 16 24 32 40 48 56","out":"MHHHHHHH\nHit rate: 87.5%","nom":"one row"}]</script>
   <script type="text/plain" class="yechim">
 qatorlar = int(input())
 q = int(input())
@@ -982,7 +982,7 @@ ways = int(input())
 q = int(input())
 oqim = [int(x, 16) for x in input().split()]
   </script>
-  <script type="application/json" class="testlar">[{"in":"2\n2\n16\n00 40 00 80 40 00 c0 80","out":"Hit: 1, Miss: 7"},{"in":"4\n1\n16\n00 40 00 40 00 40","out":"Hit: 0, Miss: 6","nom":"direct-mapped konflikt"},{"in":"2\n2\n16\n00 40 00 40 00 40","out":"Hit: 4, Miss: 2","nom":"2-way"},{"in":"1\n4\n16\n00 10 20 30 40 00 10 20 30 40","out":"Hit: 0, Miss: 10","nom":"LRU patologiyasi"},{"in":"1\n4\n16\n00 10 20 30 00 10 20 30","out":"Hit: 4, Miss: 4"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2\n2\n16\n00 40 00 80 40 00 c0 80","out":"Hit: 1, Miss: 7"},{"in":"4\n1\n16\n00 40 00 40 00 40","out":"Hit: 0, Miss: 6","nom":"direct-mapped conflict"},{"in":"2\n2\n16\n00 40 00 40 00 40","out":"Hit: 4, Miss: 2","nom":"2-way"},{"in":"1\n4\n16\n00 10 20 30 40 00 10 20 30 40","out":"Hit: 0, Miss: 10","nom":"LRU patologiyasi"},{"in":"1\n4\n16\n00 10 20 30 00 10 20 30","out":"Hit: 4, Miss: 4"}]</script>
   <script type="text/plain" class="yechim">
 setlar = int(input())
 ways = int(input())
@@ -1010,7 +1010,7 @@ print(f"Hit: {hit}, Miss: {miss}")
 t1, t2, t3, tr = map(float, input().split())
 h1, h2, h3 = map(float, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.9 2.9 11.6 74.3\n95 80 70","out":"AMAT = 1.38 ns\nKesh yutug‘i: 53.7 marta","nom":"ish stoli namunasi"},{"in":"1.1 3.5 14.2 108.5\n90 75 60","out":"AMAT = 2.89 ns\nKesh yutug‘i: 37.5 marta","nom":"noutbuk"},{"in":"1 4 12 80\n100 50 50","out":"AMAT = 1.00 ns\nKesh yutug‘i: 80.0 marta","nom":"L1 da hammasi bor"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.9 2.9 11.6 74.3\n95 80 70","out":"AMAT = 1.38 ns\nKesh yutug‘i: 53.7 marta","nom":"desktop sample"},{"in":"1.1 3.5 14.2 108.5\n90 75 60","out":"AMAT = 2.89 ns\nKesh yutug‘i: 37.5 marta","nom":"laptop"},{"in":"1 4 12 80\n100 50 50","out":"AMAT = 1.00 ns\nKesh yutug‘i: 80.0 marta","nom":"everything is in L1"}]</script>
   <script type="text/plain" class="yechim">
 t1, t2, t3, tr = map(float, input().split())
 h1, h2, h3 = map(float, input().split())
@@ -1028,7 +1028,7 @@ for _ in range(n):
     kb, ns = input().split()
     data.append((int(kb), float(ns)))
   </script>
-  <script type="application/json" class="testlar">[{"in":"8\n16 1.0\n32 1.0\n64 3.1\n256 3.3\n1024 3.6\n4096 11.8\n16384 12.5\n65536 85.0","out":"Chegara: 32 KB\nChegara: 1024 KB\nChegara: 16384 KB"},{"in":"4\n8 1.2\n16 1.3\n32 1.4\n64 1.5","out":"Chegara yo‘q"},{"in":"5\n32 1.0\n64 1.5\n128 2.0\n512 3.2\n2048 3.4","out":"Chegara: 32 KB\nChegara: 128 KB","nom":"aynan 1.5 marta"}]</script>
+  <script type="application/json" class="testlar">[{"in":"8\n16 1.0\n32 1.0\n64 3.1\n256 3.3\n1024 3.6\n4096 11.8\n16384 12.5\n65536 85.0","out":"Chegara: 32 KB\nChegara: 1024 KB\nChegara: 16384 KB"},{"in":"4\n8 1.2\n16 1.3\n32 1.4\n64 1.5","out":"Chegara yo‘q"},{"in":"5\n32 1.0\n64 1.5\n128 2.0\n512 3.2\n2048 3.4","out":"Chegara: 32 KB\nChegara: 128 KB","nom":"exactly 1.5 times"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 data = []
@@ -1087,7 +1087,7 @@ L = int(input())
 Q = int(input())
 oqim = list(map(int, input().split()))
     </script>
-    <script type="application/json" class="testlar">[{"in":"4\n16\n0 64 0 64 128 0 64 128","out":"1-way: 0 hit\n2-way: 2 hit\n4-way: 5 hit\nEng yaxshi: 4-way"},{"in":"4\n16\n0 16 32 48 0 16 32 48","out":"1-way: 4 hit\n2-way: 4 hit\n4-way: 4 hit\nEng yaxshi: 1-way","nom":"hammasi teng"},{"in":"2\n32\n0 64 0 64","out":"1-way: 0 hit\n2-way: 2 hit\nEng yaxshi: 2-way","nom":"2 qator, konflikt"},{"in":"8\n16\n0 128 256 0 128 256 16 144","out":"1-way: 0 hit\n2-way: 0 hit\n4-way: 3 hit\n8-way: 3 hit\nEng yaxshi: 4-way"}]</script>
+    <script type="application/json" class="testlar">[{"in":"4\n16\n0 64 0 64 128 0 64 128","out":"1-way: 0 hit\n2-way: 2 hit\n4-way: 5 hit\nEng yaxshi: 4-way"},{"in":"4\n16\n0 16 32 48 0 16 32 48","out":"1-way: 4 hit\n2-way: 4 hit\n4-way: 4 hit\nEng yaxshi: 1-way","nom":"all equal"},{"in":"2\n32\n0 64 0 64","out":"1-way: 0 hit\n2-way: 2 hit\nEng yaxshi: 2-way","nom":"2 rows, conflict"},{"in":"8\n16\n0 128 256 0 128 256 16 144","out":"1-way: 0 hit\n2-way: 0 hit\n4-way: 3 hit\n8-way: 3 hit\nEng yaxshi: 4-way"}]</script>
     <script type="text/plain" class="yechim">
 L = int(input())
 Q = int(input())
@@ -1163,18 +1163,18 @@ print(f"Eng yaxshi: {eng_w}-way")
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Evaluating computer system performance and benchmark technologies”</b> (4 hours). For the cache configuration and address stream of your variant: (1) split the addresses into tag/index/offset by hand; (2) build a hit/miss table and check it with the simulator; (3) compare the same stream in 1, 2 and 4-way; (4) calculate AMAT for your own computer from the AIDA64 results.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["8 qator × 16 B; oqim (hex): 00 10 80 00 90 10 80 A0 00 90",
-   "4 qator × 32 B; oqim: 00 20 40 60 80 00 20 40 60 80",
-   "8 qator × 16 B; oqim: 04 08 0C 40 44 80 84 04 40 80",
-   "4 qator × 16 B; oqim: 00 40 80 C0 00 40 80 C0 00 40",
-   "16 qator × 16 B; oqim: 00 100 200 00 100 200 10 110 210 10",
-   "8 qator × 32 B; oqim: 00 20 40 100 120 140 00 20 40 100",
-   "4 qator × 64 B; oqim: 00 08 10 40 48 80 C0 00 40 80",
-   "8 qator × 16 B; oqim: 30 70 B0 F0 30 70 B0 F0 130 30",
-   "4 qator × 16 B; oqim: 00 10 20 30 40 50 00 10 20 30",
-   "16 qator × 16 B; oqim: 00 40 80 C0 100 140 180 1C0 00 40",
-   "8 qator × 64 B; oqim: 000 200 400 000 200 400 040 240 440 040",
-   "2 qator × 16 B; oqim: 00 10 00 20 00 10 30 00 10 20"]
+  ["8 lines × 16 B; access sequence (hex): 00 10 80 00 90 10 80 A0 00 90",
+   "4 lines × 32 B; access sequence: 00 20 40 60 80 00 20 40 60 80",
+   "8 lines × 16 B; access sequence: 04 08 0C 40 44 80 84 04 40 80",
+   "4 lines × 16 B; access sequence: 00 40 80 C0 00 40 80 C0 00 40",
+   "16 lines × 16 B; access sequence: 00 100 200 00 100 200 10 110 210 10",
+   "8 lines × 32 B; access sequence: 00 20 40 100 120 140 00 20 40 100",
+   "4 lines × 64 B; access sequence: 00 08 10 40 48 80 C0 00 40 80",
+   "8 lines × 16 B; access sequence: 30 70 B0 F0 30 70 B0 F0 130 30",
+   "4 lines × 16 B; access sequence: 00 10 20 30 40 50 00 10 20 30",
+   "16 rows × 16 B; stream: 00 40 80 C0 100 140 180 1C0 00 40",
+   "8 rows × 64 B; stream: 000 200 400 000 200 400 040 240 440 040",
+   "2 rows × 16 B; stream: 00 10 00 20 00 10 30 00 10 20"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1395,7 +1395,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -675,7 +675,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Процесс","d":"Выполняющаяся программа: у неё есть своё адресное пространство, ресурсы и хотя бы один поток."},
    {"t":"SMT / Hyper-Threading","d":"Одновременное выполнение двух (или более) аппаратных потоков на одном физическом ядре. ОС видит их как отдельные логические процессоры."},
    {"t":"Гибридная архитектура (P-core / E-core)","d":"Совместная работа производительных (Performance) и энергоэффективных (Efficient) ядер на одном кристалле. В ARM это называется big.LITTLE."},
-   {"t":"Amdahl qonuni","d":"Последовательная часть программы ограничивает ускорение: S = 1 / ((1 − p) + p / N)."},
+   {"t":"Закон Амдала","d":"Последовательная часть программы ограничивает ускорение: S = 1 / ((1 − p) + p / N)."},
    {"t":"Состояние гонки (race condition)","d":"Ошибка, при которой результат зависит от порядка (случайного) выполнения потоков. Обычно возникает при изменении общей переменной без защиты."},
    {"t":"Mutex (mutual exclusion)","d":"Замок, обеспечивающий правило «в каждый момент только один поток»: его захватывают перед входом в критическую секцию и освобождают при выходе."},
    {"t":"Взаимная блокировка (deadlock)","d":"Два или более потоков ждут блокировки друг друга и останавливаются навсегда."},
@@ -759,7 +759,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Закон Амдала: последовательная часть заставляет ждать всех</h3>
   <p>Доля <i>p</i> времени программы поддаётся распараллеливанию, а остальная часть (1 − <i>p</i>) выполняется только последовательно. На <i>N</i> ядрах:</p>
-  <div class="callout def"><span class="ct">Формулы</span><p><b>Амдал</b> (размер задачи не меняется): <code>S(N) = 1 / ((1 − p) + p / N)</code>, предел: <code>N → ∞ da S → 1 / (1 − p)</code>.<br><b>Густафсон</b> (с ростом числа ядер растёт и задача): <code>S(N) = (1 − p) + p · N</code>.<br><b>Эффективность</b>: <code>E = S / N</code>.</p></div>
+  <div class="callout def"><span class="ct">Формулы</span><p><b>Амдал</b> (размер задачи не меняется): <code>S(N) = 1 / ((1 − p) + p / N)</code>, предел: <code>S → 1 / (1 − p) при N → ∞</code>.<br><b>Густафсон</b> (с ростом числа ядер растёт и задача): <code>S(N) = (1 − p) + p · N</code>.<br><b>Эффективность</b>: <code>E = S / N</code>.</p></div>
   <p>Например, при p = 0,9 даже 1000 ядер не дадут ускорения более чем в 10 раз! Густафсон же отвечает на другой вопрос: «Какую более крупную работу я смогу выполнить с бо́льшим числом ядер <b>за то же самое время</b>?» — например, экспортировать видео 4K вместо 1080p за то же время.</p>
 
   <div class="card" id="m05-amd">
@@ -786,7 +786,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       var p=ps.value/100, N=+ns.value;
       w.querySelector('.m05a-pv').textContent=p.toFixed(2); w.querySelector('.m05a-nv').textContent=N;
       var sa=A(p,N), sg=G(p,N), lim=p<1?(1/(1-p)):Infinity;
-      w.querySelector('.m05a-out').innerHTML='<div>Amdahl: S = '+sa.toFixed(2)+'×</div><div>E = '+(sa/N*100).toFixed(0)+'%</div><div>Chegara: '+(isFinite(lim)?lim.toFixed(1)+'×':'∞')+'</div><div style="color:#FB923C">Gustafson: S = '+sg.toFixed(2)+'×</div>';
+      w.querySelector('.m05a-out').innerHTML='<div>Amdahl: S = '+sa.toFixed(2)+'×</div><div>E = '+(sa/N*100).toFixed(0)+'%</div><div>Предел: '+(isFinite(lim)?lim.toFixed(1)+'×':'∞')+'</div><div style="color:#FB923C">Gustafson: S = '+sg.toFixed(2)+'×</div>';
       var X0=50,Y0=230,Wd=570,Hd=200,maxY=Math.max(8,Math.ceil(Math.min(64,Math.max(sg,sa))*1.1));
       function x(n){return X0+(n-1)/63*Wd;} function y(s){return Y0-Math.min(s,maxY)/maxY*Hd;}
       var h='<g font-family="Share Tech Mono, monospace" font-size="11" fill="#9FC3D6">';
@@ -853,7 +853,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       }
       w.querySelector('.m05s-gantt').innerHTML=h;
       var t1=work+ser, S=t1/mk, util=(work+ser)/(mk*N)*100;
-      w.querySelector('.m05s-res').innerHTML='<div>Makespan: '+mk+'</div><div>1 yadroda: '+t1+'</div><div>Ускорение: '+S.toFixed(2)+'×</div><div>Загрузка ядер: '+util.toFixed(0)+'%</div>';
+      w.querySelector('.m05s-res').innerHTML='<div>Makespan: '+mk+'</div><div>На 1 ядре: '+t1+'</div><div>Ускорение: '+S.toFixed(2)+'×</div><div>Загрузка ядер: '+util.toFixed(0)+'%</div>';
     }
     [ns,ps,ss].forEach(function(e){e.addEventListener('change',run);}); run();
   })();
@@ -873,7 +873,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 p = float(input())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.9\n8","out":"Amdahl: S=4.71\nGustafson: S=7.30\nSamaradorlik: 58.8%"},{"in":"0.5\n2","out":"Amdahl: S=1.33\nGustafson: S=1.50\nSamaradorlik: 66.7%"},{"in":"0.99\n64","out":"Amdahl: S=39.26\nGustafson: S=63.37\nSamaradorlik: 61.3%"},{"in":"0\n16","out":"Amdahl: S=1.00\nGustafson: S=1.00\nSamaradorlik: 6.2%","nom":"to‘liq ketma-ket"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.9\n8","out":"Amdahl: S=4.71\nGustafson: S=7.30\nSamaradorlik: 58.8%"},{"in":"0.5\n2","out":"Amdahl: S=1.33\nGustafson: S=1.50\nSamaradorlik: 66.7%"},{"in":"0.99\n64","out":"Amdahl: S=39.26\nGustafson: S=63.37\nSamaradorlik: 61.3%"},{"in":"0\n16","out":"Amdahl: S=1.00\nGustafson: S=1.00\nSamaradorlik: 6.2%","nom":"полностью последовательно"}]</script>
   <script type="text/plain" class="yechim">
 p = float(input())
 n = int(input())
@@ -938,7 +938,7 @@ print(f"Samaradorlik: {sa / n * 100:.1f}%")
     function exec(t){
       var p=prog(), i=st.pc[t]; if(i>=p.length) return;
       var op=p[i];
-      if(op.indexOf('LOCK')===0 && op.indexOf('UN')!==0){ if(st.lock && st.lock!==t){ st.log.push(t+': ожидает LOCK — блокировка '+st.lock+' oqimida'); draw(); return; } st.lock=t; }
+      if(op.indexOf('LOCK')===0 && op.indexOf('UN')!==0){ if(st.lock && st.lock!==t){ st.log.push(t+': ожидает LOCK — блокировка '+st.lock+' пот.'); draw(); return; } st.lock=t; }
       else if(op.indexOf('UNLOCK')===0){ st.lock=null; }
       else if(op.indexOf('LOAD')===0){ st.r[t]=st.c; }
       else if(op.indexOf('ADD')===0){ st.r[t]=st.r[t]+1; }
@@ -1087,10 +1087,10 @@ print(f"Nomutanosiblik: eng band oqim o'rtachadan {makespan / (jami / oqimlar):.
     <li>Общие данные → мьютекс / атомарная операция; захватывайте замки в одном порядке.</li>
   </ol></div>
   <div class="w-match" data-title="Понятие и пример"><script type="application/json">
-  [["Параллелизм данных","8 ядер обрабатывают 1000 картинок по 125 каждое"],["Параллелизм задач","Один поток декодирует аудио, другой — видео"],["Состояние гонки","Нажали два лайка, счётчик вырос на 1"],["Deadlock","Два потока вечно ждут замок друг друга"],["Барьер (barrier)","Все фрагменты кадров объединяются, когда они готовы"],["Affinity","Поток привязан к работе только на ядрах 2 и 3"]]
+  [["Параллелизм данных","8 ядер обрабатывают 1000 картинок по 125 каждое"],["Параллелизм задач","Один поток декодирует аудио, другой — видео"],["Состояние гонки","Нажали два лайка, счётчик вырос на 1"],["Взаимная блокировка (Deadlock)","Два потока вечно ждут замок друг друга"],["Барьер (barrier)","Все фрагменты кадров объединяются, когда они готовы"],["Affinity","Поток привязан к работе только на ядрах 2 и 3"]]
   </script></div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"Если p = 0,95, то по закону Амдала ускорение никогда не превысит 20.","a":true,"e":"Chegara 1 / (1 − 0,95) = 20."},
+  [{"s":"Если p = 0,95, то по закону Амдала ускорение никогда не превысит 20.","a":true,"e":"Предел 1 / (1 − 0,95) = 20."},
    {"s":"Потоки одного процесса имеют общее адресное пространство.","a":true,"e":"Поэтому они быстро обмениваются данными, и синхронизация необходима."},
    {"s":"Семафор может впускать к ресурсу несколько потоков одновременно.","a":true,"e":"Семафор со счётчиком управляет N местами."},
    {"s":"Если все потоки захватывают замки в одном порядке, циклическое ожидание не возникает.","a":true,"e":"Это классический способ предотвратить deadlock."}]
@@ -1105,9 +1105,9 @@ print(f"Nomutanosiblik: eng band oqim o'rtachadan {makespan / (jami / oqimlar):.
    {"q":"При 8 P-ядрах (с SMT) и 4 E-ядрах (без SMT) число потоков равно:","o":["20","24","12","16"],"a":0,"e":"8×2 + 4×1 = 20."},
    {"q":"p = 0,8, N = 4. Ускорение по закону Амдала:","o":["2,5","3,2","4","1,25"],"a":0,"e":"1 / (0,2 + 0,8/4) = 1 / 0,4 = 2,5."},
    {"q":"Какую ситуацию описывает закон Густафсона?","o":["С ростом числа ядер растёт и размер задачи","Размер задачи неизменен","Только для GPU","Только последовательные программы"],"a":0,"e":"Выполнение более крупной работы за то же время — масштабируемое ускорение."},
-   {"q":"Что обеспечивает протокол когерентности кэшей?","o":["Согласованность копий одного и того же адреса в кэшах разных ядер","Увеличение размера кэша","Управление частотой","Oqimlarni rejalashtirishni"],"a":0,"e":"Например, MESI: когда одно ядро пишет, копии в остальных становятся Invalid."},
+   {"q":"Что обеспечивает протокол когерентности кэшей?","o":["Согласованность копий одного и того же адреса в кэшах разных ядер","Увеличение размера кэша","Управление частотой","Планирование потоков"],"a":0,"e":"Например, MESI: когда одно ядро пишет, копии в остальных становятся Invalid."},
    {"q":"Что может произойти, если два потока выполняют <code>counter += 1</code> без защиты?","o":["Одно обновление может потеряться (результат 1)","Программа не скомпилируется","Результат всегда 2","Результат всегда 0"],"a":0,"e":"Если LOAD-ADD-STORE перемешаются, оба потока прочитают одно и то же старое значение."},
-   {"q":"Какое средство подходит, чтобы впускать к ресурсу одновременно не более 3 потоков?","o":["Hisoblagichli semafor","Mutex","Barrier","Атомарное чтение"],"a":0,"e":"Значение семафора начинается с 3."},
+   {"q":"Какое средство подходит, чтобы впускать к ресурсу одновременно не более 3 потоков?","o":["Счётный семафор","Mutex","Barrier","Атомарное чтение"],"a":0,"e":"Значение семафора начинается с 3."},
    {"q":"Что из перечисленного НЕ является условием Коффмана для deadlock?","o":["Высокая тактовая частота","Взаимное исключение","Удержание и ожидание","Круговое ожидание"],"a":0,"e":"Четыре условия: взаимное исключение, удержание и ожидание, невытесняемость, циклическое ожидание."},
    {"q":"Почему при кодировании видео статически равное деление кадров между потоками может быть плохим?","o":["Кадры различаются по сложности — нагрузка получается несбалансированной","Число кадров может быть нечётным","Кодек не поддерживает потоки","Кэш переполняется"],"a":0,"e":"Кадры с движущимися сценами кодируются дольше; лучше подходит динамическое распределение (work stealing)."}]
   </script></div>
@@ -1138,7 +1138,7 @@ print(f"Nomutanosiblik: eng band oqim o'rtachadan {makespan / (jami / oqimlar):.
     <li>Объясните на 1 странице, как можно распараллелить мультимедийную задачу вашего варианта (параллелизм данных или задач, где нужна синхронизация).</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Intel Core i5-12400 · p = 0,90 · 4K video eksport","AMD Ryzen 5 5600X · p = 0,85 · fotosuratlarni paketli qayta ishlash","Intel Core i7-12700K · p = 0,95 · 3D-рендер в Blender","AMD Ryzen 7 7700X · p = 0,80 · сведение многодорожечного аудио","Apple M1 · p = 0,92 · монтаж видео со смартфона","Intel Core i9-13900K · p = 0,97 · H.265 kodlash","AMD Ryzen 9 7950X · p = 0,98 · fotogrammetriya (3D skan)","Intel Core i3-12100 · p = 0,70 · трансляция онлайн-урока (OBS)","Qualcomm Snapdragon 8 Gen 2 · p = 0,75 · HDR-съёмка камерой телефона","AMD Ryzen 5 7600 · p = 0,88 · создание GIF и коротких видео","Intel Core Ultra 7 155H · p = 0,90 · podkast shovqinini tozalash","AMD Ryzen 7 5800X3D · p = 0,60 · современная компьютерная игра"]
+  ["Intel Core i5-12400 · p = 0,90 · экспорт видео 4K","AMD Ryzen 5 5600X · p = 0,85 · пакетная обработка фотографий","Intel Core i7-12700K · p = 0,95 · 3D-рендер в Blender","AMD Ryzen 7 7700X · p = 0,80 · сведение многодорожечного аудио","Apple M1 · p = 0,92 · монтаж видео со смартфона","Intel Core i9-13900K · p = 0,97 · кодирование H.265","AMD Ryzen 9 7950X · p = 0,98 · фотограмметрия (3D-скан)","Intel Core i3-12100 · p = 0,70 · трансляция онлайн-урока (OBS)","Qualcomm Snapdragon 8 Gen 2 · p = 0,75 · HDR-съёмка камерой телефона","AMD Ryzen 5 7600 · p = 0,88 · создание GIF и коротких видео","Intel Core Ultra 7 155H · p = 0,90 · очистка подкаста от шума","AMD Ryzen 7 5800X3D · p = 0,60 · современная компьютерная игра"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1359,7 +1359,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

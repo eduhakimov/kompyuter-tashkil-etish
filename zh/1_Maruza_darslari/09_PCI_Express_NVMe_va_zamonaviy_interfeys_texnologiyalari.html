@@ -672,9 +672,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   [
    {"t":"接口","d":"用于连接设备的物理接口、电气信号和通信规则（协议）的总和。"},
    {"t":"PCI Express（PCIe）","d":"串行、点对点、基于数据包的高速内部接口，用于显卡、NVMe 和网卡。"},
-   {"t":"Liniya (lane)","d":"PCIe 中最小的通道单位：两对差分线——一对用于发送（TX），一对用于接收（RX）。全双工。"},
+   {"t":"通道（lane）","d":"PCIe 中最小的通道单位：两对差分线——一对用于发送（TX），一对用于接收（RX）。全双工。"},
    {"t":"GT/s","d":"Gigatransfers per second——每秒十亿次传输（符号）。PCIe 4.0 每条通道为 16 GT/s。"},
-   {"t":"Root Complex","d":"PCIe 层次结构的根——处理器（或芯片组）内部把 PCIe 与内存和核心连接起来的模块。"},
+   {"t":"根复合体（Root Complex）","d":"PCIe 层次结构的根——处理器（或芯片组）内部把 PCIe 与内存和核心连接起来的模块。"},
    {"t":"TLP","d":"Transaction Layer Packet——PCIe 中传送读/写请求及响应的数据包。"},
    {"t":"NVMe","d":"NVM Express——专为在 PCIe 上访问闪存（SSD）而设计的协议：多队列、低延迟。"},
    {"t":"AHCI","d":"Advanced Host Controller Interface——SATA 硬盘使用的协议；一个队列，32 条命令。为 HDD 时代设计。"},
@@ -704,7 +704,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">连接器 ≠ 协议</span><p>USB-C 只是一种<b>接口外形</b>。它既可以传 USB 2.0（480 Mbit/s），也可以传 USB4（40 Gbit/s）、DisplayPort 视频或 240 W 电力——取决于设备和线缆支持什么。同样，M.2 插座可能是 SATA 的，也可能是 NVMe 的。一定要确认<b>协议和代次</b>。</p></div>
   <div class="w-match" data-title="设备及其适配接口"><script type="application/json">
-  [["RTX 显卡","PCIe x16"],["2.5 英寸 SSD","SATA III"],["Tez M.2 SSD (7000 MB/s)","PCIe 4.0 x4, NVMe"],["4K monitor 144 Gs","DisplayPort 1.4 / 2.1"],["鼠标、键盘","USB 2.0"],["外置 eGPU 扩展坞","Thunderbolt 4 / USB4"]]
+  [["RTX 显卡","PCIe x16"],["2.5 英寸 SSD","SATA III"],["高速 M.2 SSD（7000 MB/s）","PCIe 4.0 x4, NVMe"],["4K monitor 144 Gs","DisplayPort 1.4 / 2.1"],["鼠标、键盘","USB 2.0"],["外置 eGPU 扩展坞","Thunderbolt 4 / USB4"]]
   </script></div>
 </section>
 
@@ -798,7 +798,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       var t=10000/mb,lost=Math.round(100*(1-mb/best));
       q('.p-res').innerHTML='<span class="p-big">协商后的连接：Gen '+g+' x'+x+'</span>\n'+
         '单条通道： '+lane(g).toFixed(0)+' MB/s × '+x+' = '+(mb>=1000?(mb/1000).toFixed(2)+' GB/s':mb.toFixed(0)+' MB/s')+' （每个方向；橙色为反向数据流）\n'+
-        '10 GB fayl: ≈ '+(t<60?t.toFixed(1)+' s':(t/60).toFixed(1)+' daqiqa')+' （假设仅受接口限制）\n'+
+        '10 GB 文件：≈ '+(t<60?t.toFixed(1)+' s':(t/60).toFixed(1)+' 分钟')+' （假设仅受接口限制）\n'+
         (lost>0?':ik-ogoh: 设备能力中有 '+lost+'% 未能发挥： '+(dg>sg?'插槽的代次较低。 ':'')+(dw>sw?'插槽的通道宽度不足。 ':''):':ik-ok: 设备正在以全部性能工作。')+(sw>dw||sg>dg?'\n插槽性能强于设备——多余的能力用不上。':'');
     }
     ['.p-dg','.p-dw','.p-sg','.p-sw'].forEach(function(c){q(c).addEventListener('change',upd);});
@@ -917,7 +917,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td>顺序读写速度（sequential）</td><td>MB/s、GB/s</td><td>大文件：视频、压缩包、游戏安装</td></tr>
     <tr><td>随机读写速度（random 4K）</td><td>IOPS 或 MB/s</td><td>操作系统、打开程序、数据库</td></tr>
     <tr><td>延迟（latency）</td><td>µs、ms</td><td>单个请求的响应时间——即“跟手程度”</td></tr>
-    <tr><td>队列深度（QD）</td><td>dona</td><td>同时等待的请求数；普通用户的 QD 为 1–4</td></tr>
+    <tr><td>队列深度（QD）</td><td>个</td><td>同时等待的请求数；普通用户的 QD 为 1–4</td></tr>
     <tr><td>稳定性</td><td>MB/s 随时间的变化</td><td>SLC 缓存写满、过热降速（thermal throttling）</td></tr>
   </tbody></table></div>
   <div class="callout def"><span class="ct">实用公式</span><p>
@@ -990,12 +990,12 @@ else:
     <li>性能指标：MB/s、IOPS、延迟、QD；IOPS ≈ QD / latency。</li>
   </ol></div>
   <div class="w-match" data-title="数字及其含义"><script type="application/json">
-  [["8b/10b","PCIe 1.0–2.0 和 SATA 的编码（80%）"],["128b/130b","PCIe 3.0–5.0 kodlashi (≈ 98,5%)"],["32","AHCI 队列深度"],["16 GT/s","PCIe 4.0 单通道速率"],["2280","M.2 板卡尺寸 22 × 80 mm"],["≈ 550 MB/s","SATA SSD 的实际速度上限"]]
+  [["8b/10b","PCIe 1.0–2.0 和 SATA 的编码（80%）"],["128b/130b","PCIe 3.0–5.0 编码（≈ 98.5%）"],["32","AHCI 队列深度"],["16 GT/s","PCIe 4.0 单通道速率"],["2280","M.2 板卡尺寸 22 × 80 mm"],["≈ 550 MB/s","SATA SSD 的实际速度上限"]]
   </script></div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
   [{"s":"NVMe 只有 M.2 这一种外形规格。","a":false,"e":"PCIe 扩展卡（AIC）、U.2、EDSFF 也可以是 NVMe。"},
    {"s":"PCIe 5.0 x4 的理论速度大致等于 PCIe 4.0 x8。","a":true,"e":"两者都约为 15.75 GB/s。"},
-   {"s":"在 QD1 随机读取中，NVMe 比 SATA SSD 快 10 倍。","a":false,"e":"Odatda 1,5–2 barobar; asosiy cheklov — NAND kechikishi."},
+   {"s":"在 QD1 随机读取中，NVMe 比 SATA SSD 快 10 倍。","a":false,"e":"通常为 1.5–2 倍；主要限制是 NAND 延迟。"},
    {"s":"TRIM 命令告诉 SSD 哪些块已经不再需要。","a":true,"e":"这能改善垃圾回收（garbage collection）和写入速度。"}]
   </script></div>
 </section>
@@ -1003,10 +1003,10 @@ else:
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 9 结业测试"><script type="application/json">
-  [{"q":"一条 PCIe 通道由多少对差分线组成？","o":["2个 （TX和RX）","1 ta","4 ta","16 ta"],"a":0,"e":"一对发送线和一对接收线——共 4 根线。"},
+  [{"q":"一条 PCIe 通道由多少对差分线组成？","o":["2 个（TX 和 RX）","1 ta","4 ta","16 ta"],"a":0,"e":"一对发送线和一对接收线——共 4 根线。"},
    {"q":"PCIe 4.0 x4 单向速度大约是多少？","o":["≈ 7.9 GB/s","≈ 3,9 GB/s","≈ 16 GB/s","≈ 600 MB/s"],"a":0,"e":"≈ 1,97 GB/s × 4."},
    {"q":"把一块 Gen 4 x16 显卡装进 Gen 3 x8 插槽，连接会是怎样的？","o":["Gen 3 x8","Gen 4 x16","Gen 4 x8","无法运行"],"a":0,"e":"两项参数都取双方的共同最小值。"},
-   {"q":"PCIe 中的 ACK/NAK 和 LCRC 属于哪一层？","o":["数据链路层（Data Link）","Tranzaksiya","物理","应用"],"a":0,"e":"Data Link Layer 保证数据包能够送达。"},
+   {"q":"PCIe 中的 ACK/NAK 和 LCRC 属于哪一层？","o":["数据链路层（Data Link）","事务","物理","应用"],"a":0,"e":"Data Link Layer 保证数据包能够送达。"},
    {"q":"AHCI 有多少个队列、深度是多少？","o":["1 个队列 × 32 条命令","64K × 64K","4 × 256","8 × 32"],"a":0,"e":"AHCI 是为 HDD 时代设计的。"},
    {"q":"在 NVMe 中，驱动程序如何通知 SSD 有新命令？","o":["写 doorbell 寄存器","发送中断","用 SATA FIS 数据包","通过 BIOS"],"a":0,"e":"SQ tail doorbell 只需一次寄存器写入。"},
    {"q":"只有 M 键的 M.2 SSD 通常是哪种硬盘？","o":["NVMe (PCIe x4)","SATA","USB","光学"],"a":0,"e":"B+M 键常见于 SATA M.2。"},
@@ -1041,16 +1041,16 @@ else:
     <li>为你所分到的任务选择最合适的存储设备并说明理由。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Gen 4 x4 NVMe → Gen 3 x4 M.2 uyasi; vazifa: 4K video montaj.",
+  ["Gen 4 x4 NVMe → Gen 3 x4 M.2 插槽；任务：4K 视频剪辑。",
    "Gen 5 x4 NVMe → Gen 4 x4 插槽；任务：游戏电脑。",
-   "Gen 3 x2 NVMe (arzon) → Gen 4 x4 uyasi; vazifa: ofis kompyuteri.",
-   "Gen 4 x16 videokarta → Gen 4 x8 slot (ikkinchi slot); vazifa: 3D render.",
-   "Gen 3 x4 NVMe chipset orqali (DMI 3.0) + 10 GbE tarmoq kartasi; vazifa: uy serveri.",
+   "Gen 3 x2 NVMe（廉价）→ Gen 4 x4 插槽；任务：办公电脑。",
+   "Gen 4 x16 显卡 → Gen 4 x8 插槽（第二插槽）；任务：3D 渲染。",
+   "经芯片组连接的 Gen 3 x4 NVMe（DMI 3.0）+ 10 GbE 网卡；任务：家庭服务器。",
    "M.2 SATA SSD（B+M）→ 只支持 NVMe 的 M.2 插槽；会发生什么？",
-   "Gen 4 x4 capture-karta → Gen 3 x1 slot; vazifa: 4K60 striming.",
-   "Ikki Gen 4 x4 NVMe RAID 0, ikkalasi CPU liniyalarida; vazifa: 8K montaj.",
-   "Gen 2 x1 Wi-Fi 6 karta → Gen 4 x1 slot; vazifa: 2,4 Gbit/s Wi-Fi.",
-   "Noutbuk: Gen 4 x4 M.2 2280 uyasi, eski 2,5″ SATA SSD; yangilash rejasini tuzing.",
+   "Gen 4 x4 采集卡 → Gen 3 x1 插槽；任务：4K60 直播推流。",
+   "两块 Gen 4 x4 NVMe 组 RAID 0，均接在 CPU 通道上；任务：8K 剪辑。",
+   "Gen 2 x1 Wi-Fi 6 网卡 → Gen 4 x1 插槽；任务：2.4 Gbit/s Wi-Fi。",
+   "笔记本：Gen 4 x4 M.2 2280 插槽，旧 2.5″ SATA SSD；请制定升级方案。",
    "Gen 5 x16 显卡 → Gen 5 x16 插槽，但若使用 M.2_2，该插槽降为 x8；请找出平衡点。",
    "服务器：8 块 Gen 4 x4 U.2 NVMe，经 PCIe 交换芯片接到一条 Gen 4 x16 链路；总体瓶颈。"]
   </script></div>
@@ -1273,7 +1273,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

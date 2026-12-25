@@ -887,7 +887,7 @@ CU: opcode → набор управляющих сигналов</pre>
         else if(o===4){S.mar=a;S.mdr=S.acc;S.m[a]=S.acc;S.wr=a;S.ch={mar:1,mdr:1};t='ВЫПОЛНЕНИЕ: STORE '+a+'\nMAR ← '+a+';  MDR ← ACC = '+S.acc+'\nM['+a+'] ← MDR (записано в память)';}
         else if(o===5){S.pc=a;S.ch={pc:1};t='ВЫПОЛНЕНИЕ: JMP '+a+'\nPC ← '+a+' (безусловный переход)';}
         else if(o===6){if(S.z){S.pc=a;S.ch={pc:1};t='ВЫПОЛНЕНИЕ: JZ '+a+'\nZ = 1 → PC ← '+a+' (переход выполнен)';}else t='ВЫПОЛНЕНИЕ: JZ '+a+'\nZ = 0 → перехода нет, PC не меняется ('+S.pc+')';}
-        else if(o===7){S.out.push(S.acc);t='ВЫПОЛНЕНИЕ: OUT\nНа устройство вывода: ACC = '+S.acc+' yuborildi';}
+        else if(o===7){S.out.push(S.acc);t='ВЫПОЛНЕНИЕ: OUT\nНа устройство вывода: ACC = '+S.acc+' отправлено';}
         else {S.halt=true;t='ОШИБКА: неизвестный opcode'+o+' — процессор перешёл в состояние исключения.';}
         S.ph=0;
       }
@@ -936,7 +936,7 @@ a, b = map(int, input().split())
 yig = a + b
 # r — 8 bitga qisqartirilgan natija (maslahat: & 0xFF)
   </script>
-  <script type="application/json" class="testlar">[{"in":"25 17","out":"Natija: 42\nZ=0 C=0 S=0 O=0","nom":"oddiy"},{"in":"200 100","out":"Natija: 44\nZ=0 C=1 S=0 O=0","nom":"ishorasiz to‘lish"},{"in":"100 50","out":"Natija: 150\nZ=0 C=0 S=1 O=1","nom":"ishorali to‘lish"},{"in":"128 128","out":"Natija: 0\nZ=1 C=1 S=0 O=1","nom":"ikkalasi"},{"in":"255 1","out":"Natija: 0\nZ=1 C=1 S=0 O=0","nom":"−1 + 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"25 17","out":"Natija: 42\nZ=0 C=0 S=0 O=0","nom":"обычный"},{"in":"200 100","out":"Natija: 44\nZ=0 C=1 S=0 O=0","nom":"беззнаковое переполнение"},{"in":"100 50","out":"Natija: 150\nZ=0 C=0 S=1 O=1","nom":"знаковое переполнение"},{"in":"128 128","out":"Natija: 0\nZ=1 C=1 S=0 O=1","nom":"оба"},{"in":"255 1","out":"Natija: 0\nZ=1 C=1 S=0 O=0","nom":"−1 + 1"}]</script>
   <script type="text/plain" class="yechim">
 a, b = map(int, input().split())
 yig = a + b
@@ -950,9 +950,9 @@ print(f"Z={Z} C={C} S={S} O={O}")
   </script></div>
 
   <div class="w-trials" data-title="Предскажите: симулятор и флаги"><script type="application/json">
-  [{"t":"Когда JZ совершает переход?","task":"<p>Simulyatorda 2-dastur: ACC = 1, keyin <code>SUB 15</code> (M[15] = 1) bajarildi.</p>","predict":{"q":"Что сделает следующая JZ 5?","o":["PC ← 5 (переход)","Sakramaydi","Процессор останавливается","Выводит ACC"],"a":0},"result":"PC ← 5","why":"1 − 1 = 0 → Z = 1, поэтому JZ выполняет переход."},
+  [{"t":"Когда JZ совершает переход?","task":"<p>2-я программа в симуляторе: ACC = 1, затем выполнена <code>SUB 15</code> (M[15] = 1).</p>","predict":{"q":"Что сделает следующая JZ 5?","o":["PC ← 5 (переход)","Не переходит","Процессор останавливается","Выводит ACC"],"a":0},"result":"PC ← 5","why":"1 − 1 = 0 → Z = 1, поэтому JZ выполняет переход."},
    {"t":"Какой регистр не меняется на фазе выборки?","task":"<p>В симуляторе нажимайте кнопку «Фаза» и наблюдайте этап ВЫБОРКА.</p>","predict":{"q":"Какой регистр не меняется?","o":["ACC","PC","IR","MAR"],"a":0},"result":"ACC не меняется","why":"Этап выборки работает только с MAR, MDR, IR и PC. ACC меняется только на этапе выполнения."},
-   {"t":"Перенос при вычитании","task":"<p>8-битное беззнаковое вычитание: 5 − 7.</p>","predict":{"q":"Чему равны ACC и C?","o":["ACC = 254, C = 1","ACC = −2, C = 0","ACC = 2, C = 1","ACC = 0, Z = 1"],"a":0},"result":"ACC = 254, C = 1 (qarz)","why":"−2 + 256 = 254. При беззнаковом вычитании «заём» отмечается как C = 1. В знаковой трактовке 254 = −2 (дополнительный код)."}]
+   {"t":"Перенос при вычитании","task":"<p>8-битное беззнаковое вычитание: 5 − 7.</p>","predict":{"q":"Чему равны ACC и C?","o":["ACC = 254, C = 1","ACC = −2, C = 0","ACC = 2, C = 1","ACC = 0, Z = 1"],"a":0},"result":"ACC = 254, C = 1 (заём)","why":"−2 + 256 = 254. При беззнаковом вычитании «заём» отмечается как C = 1. В знаковой трактовке 254 = −2 (дополнительный код)."}]
   </script></div>
 </section>
 
@@ -999,7 +999,7 @@ print(f"Z={Z} C={C} S={S} O={O}")
 px = list(map(int, input().split()))
 d = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"120 250 0 37\n40","out":"160 255 40 77","nom":"yorqinlashtirish"},{"in":"120 250 0 37\n-50","out":"70 200 0 0","nom":"qoraytirish"},{"in":"255 255 254\n1","out":"255 255 255"},{"in":"10 20 30\n0","out":"10 20 30","nom":"o‘zgarishsiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"120 250 0 37\n40","out":"160 255 40 77","nom":"yorqinlashtirish"},{"in":"120 250 0 37\n-50","out":"70 200 0 0","nom":"затемнение"},{"in":"255 255 254\n1","out":"255 255 255"},{"in":"10 20 30\n0","out":"10 20 30","nom":"без изменений"}]</script>
   <script type="text/plain" class="yechim">
 px = list(map(int, input().split()))
 d = int(input())
@@ -1015,7 +1015,7 @@ print(*natija)
 W, H, C, V = map(int, input().split())
 # davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"1920 1080 3 256","out":"Skalyar: 6220800\nVektor: 194400\nFarq: 32.00 marta","nom":"Full HD, AVX2"},{"in":"1280 720 4 128","out":"Skalyar: 3686400\nVektor: 230400\nFarq: 16.00 marta","nom":"HD RGBA, SSE"},{"in":"100 7 3 512","out":"Skalyar: 2100\nVektor: 33\nFarq: 63.64 marta","nom":"to‘liq bo‘lmagan vektor"}]</script>
+    <script type="application/json" class="testlar">[{"in":"1920 1080 3 256","out":"Skalyar: 6220800\nVektor: 194400\nFarq: 32.00 marta","nom":"Full HD, AVX2"},{"in":"1280 720 4 128","out":"Skalyar: 3686400\nVektor: 230400\nFarq: 16.00 marta","nom":"HD RGBA, SSE"},{"in":"100 7 3 512","out":"Skalyar: 2100\nVektor: 33\nFarq: 63.64 marta","nom":"неполный вектор"}]</script>
     <script type="text/plain" class="yechim">
 W, H, C, V = map(int, input().split())
 n = W * H * C
@@ -1055,7 +1055,7 @@ print(f"Farq: {n / m:.2f} marta")
     <div><span class="e">:ik-pul:</span><b>Банковские приложения</b>При шифровании запросов Click и Payme специальные команды вроде AES-NI ускоряют шифрование в несколько раз.</div>
   </div>
   <div class="w-match" data-title="Регистр и назначение"><script type="application/json">
-  [["PC","Адрес следующей команды"],["IR","Декодируемая команда"],["MAR","Адрес, передаваемый в память"],["MDR","Данные, считанные из памяти / записываемые в память"],["ACC","Результат ALU (аккумулятор)"],["FLAGS","Z, C, S, O holat bitlari"]]
+  [["PC","Адрес следующей команды"],["IR","Декодируемая команда"],["MAR","Адрес, передаваемый в память"],["MDR","Данные, считанные из памяти / записываемые в память"],["ACC","Результат ALU (аккумулятор)"],["FLAGS","Биты состояния Z, C, S, O"]]
   </script></div>
 </section>
 
@@ -1064,14 +1064,14 @@ print(f"Farq: {n / m:.2f} marta")
   <div class="w-quiz" data-title="Итоговый тест по лекции 3"><script type="application/json">
   [{"q":"Какая пересылка выполняется первой на этапе выборки?","o":["MAR ← PC","IR ← MDR","PC ← PC + 1","ACC ← MDR"],"a":0,"e":"Сначала адрес должен быть отправлен в память."},
    {"q":"Что означает декодирование команды?","o":["Выделение из битов IR кода операции и операндов и формирование управляющих сигналов","Чтение команды из памяти","Запись результата в регистр","Очистка кэш-памяти"],"a":0,"e":"Декодирование выполняется внутри процессора."},
-   {"q":"Что делает команда 0x4F в учебном процессоре?","o":["STORE 15: M[15] ← ACC","LOAD 15","JMP 15","ADD 4"],"a":0,"e":"Yuqori 4 bit = 4 (STORE), quyi 4 bit = 15."},
+   {"q":"Что делает команда 0x4F в учебном процессоре?","o":["STORE 15: M[15] ← ACC","LOAD 15","JMP 15","ADD 4"],"a":0,"e":"Старшие 4 бита = 4 (STORE), младшие 4 бита = 15."},
    {"q":"В 8 битах выполнено 200 + 100. Какие флаги станут равны 1?","o":["Только C","C и O","Z и C","Только S"],"a":0,"e":"300 → 44: беззнаковое переполнение (C = 1); в знаковой трактовке −56 + 100 = 44 верно, O = 0."},
    {"q":"В чём преимущество микропрограммного устройства управления?","o":["Гибкая реализация сложных команд, возможность обновления микрокода","Всегда работает быстрее всех","Увеличивает число регистров","Заменяет кэш"],"a":0,"e":"Жёсткая логика быстрее, микропрограммное управление — гибче."},
    {"q":"Почему декодер x86 сложнее декодера ARM?","o":["Длина команд переменная (1–15 байт)","В x86 нет регистров","Команды ARM не декодируются","x86 только 8-битный"],"a":0,"e":"Определение границ команд требует дополнительной работы."},
    {"q":"<code>cmp eax, ebx</code> — что делает эта команда?","o":["Выполняет вычитание и обновляет только флаги","Копирует eax в ebx","Складывает оба и записывает в eax","Останавливает программу"],"a":0,"e":"Результат не сохраняется; следующий условный переход проверяет флаги."},
-   {"q":"Сколько 8-битных пикселей может обработать векторный регистр AVX2 одной командой?","o":["32","8","16","64"],"a":0,"e":"256 bit / 8 = 32 bayt."},
+   {"q":"Сколько 8-битных пикселей может обработать векторный регистр AVX2 одной командой?","o":["32","8","16","64"],"a":0,"e":"256 бит / 8 = 32 байта."},
    {"q":"8-битное сложение с насыщением: 250 + 40 = ?","o":["255","290","34","0"],"a":0,"e":"Результат не превышает 255."},
-   {"q":"Что проверяет процессор в конце цикла команды?","o":["Нет ли ожидающих прерываний","Свободное место на диске","Monitor ulanganini","Internet aloqasini"],"a":0,"e":"Если есть прерывание, состояние сохраняется и управление переходит к обработчику."}]
+   {"q":"Что проверяет процессор в конце цикла команды?","o":["Нет ли ожидающих прерываний","Свободное место на диске","Подключение монитора","Подключение к интернету"],"a":0,"e":"Если есть прерывание, состояние сохраняется и управление переходит к обработчику."}]
   </script></div>
 </section>
 
@@ -1320,7 +1320,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -671,9 +671,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   [
    {"t":"Speedup","d":"S = T(old) / T(new). For example, if the CPU takes 560 s and the GPU 48 s, S = 11.7 times."},
    {"t":"Efficiency","d":"E = S / N — how “honestly” N cores or devices are used. Ideally 100%."},
-   {"t":"Nazariy FLOPS","d":"Cores × clock × floating-point operations per cycle. A real program never fully reaches this."},
+   {"t":"Theoretical FLOPS","d":"Cores × clock × floating-point operations per cycle. A real program never fully reaches this."},
    {"t":"FMA (fused multiply–add)","d":"Executing a × b + c in a single instruction — it counts as 2 operations. That is why the GPU FLOPS formula has “× 2”."},
-   {"t":"Amdal qonuni","d":"S = 1 / ((1 − p) + p / N): the non-parallel part of a program (1 − p) sets the upper limit of the speedup."},
+   {"t":"Amdahl’s law","d":"S = 1 / ((1 − p) + p / N): the non-parallel part of a program (1 − p) sets the upper limit of the speedup."},
    {"t":"Arithmetic intensity","d":"The number of operations per byte of data (FLOP/byte). If it is low, the task is bottlenecked by memory speed."},
    {"t":"Roofline model","d":"Attainable performance = min(Peak FLOPS, AI × memory bandwidth). It shows whether the task is under the “roof” or on the “slope”."},
    {"t":"Warm-up run","d":"The first run in a benchmark, not counted: the driver, cache and clock stabilise."}
@@ -688,7 +688,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td>CPU theoretical performance</td><td>cores × GHz × FLOP/cycle</td><td>8 × 4.5 × 32 = 1152 GFLOPS (FP32, AVX2: 2 FMA × 8 numbers × 2)</td></tr>
     <tr><td>GPU theoretical performance</td><td>shader cores × GHz × 2</td><td>3072 × 2.46 × 2 ≈ 15 100 GFLOPS ≈ 15.1 TFLOPS</td></tr>
     <tr><td>Speedup</td><td>S = T<sub>CPU</sub> / T<sub>GPU</sub></td><td>560 / 48 ≈ 11,7</td></tr>
-    <tr><td>Amdal qonuni</td><td>S = 1 / ((1 − p) + p / N)</td><td>p = 0.95, N = 1000 → S ≈ 19.6 (limit 20)</td></tr>
+    <tr><td>Amdahl’s law</td><td>S = 1 / ((1 − p) + p / N)</td><td>p = 0.95, N = 1000 → S ≈ 19.6 (limit 20)</td></tr>
     <tr><td>Time to offload to the GPU</td><td>T = T<sub>H→D</sub> + T<sub>kernel</sub> + T<sub>D→H</sub></td><td>192 MB / 25 GB/s ≈ 7.7 ms of transfer</td></tr>
     <tr><td>Roofline</td><td>P = min(P<sub>peak</sub>, AI × BW)</td><td>AI = 0.25, BW = 272 GB/s → 68 GFLOPS (memory limit)</td></tr>
     <tr><td>Performance per watt</td><td>score / W or FLOPS / W</td><td>A device that does the same work with less energy is “greener”</td></tr>
@@ -696,7 +696,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"If the theoretical FLOPS of a GPU is 10 times that of a CPU, any program runs 10 times faster on the GPU.","a":false,"e":"Only well-parallelisable, compute-bound tasks come close to this."},
    {"s":"An FMA instruction counts as two floating-point operations.","a":true,"e":"Multiplication + addition."},
-   {"s":"According to Amdahl's law, if 10% of a program is sequential, the speedup does not exceed 10.","a":true,"e":"Chegara 1 / (1 − p) = 1 / 0,1 = 10."},
+   {"s":"According to Amdahl's law, if 10% of a program is sequential, the speedup does not exceed 10.","a":true,"e":"The limit is 1 / (1 − p) = 1 / 0.1 = 10."},
    {"s":"Running a benchmark once is enough.","a":false,"e":"At least 3 times (after a warm-up run), and the median is taken."}]
   </script></div>
 </section>
@@ -789,7 +789,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
           else { var S=tc/tg; m.innerHTML=(S>=1?':ik-ok: GPU <b>'+S.toFixed(1)+' times</b> faster. ':':ik-ogoh: CPU <b>'+(1/S).toFixed(1)+' times</b> faster! ')+k.e+(d[2]>0?' Transfer share: '+(d[2]/tg*100).toFixed(0)+'%.':' Shared memory — no transfer.'); }
           var c=+tc.toPrecision(3), g=tg===null?null:+tg.toPrecision(3);
           rows=rows.filter(function(r){ return !(r.s===s&&r.id===k.id); }); rows.push({s:s,id:k.id,n:k.n,c:c,g:g}); tbl();
-          seen[s+k.id]=1; if(Object.keys(seen).length>=5 && window.KG && window.KG.setScore) window.KG.setScore('a16-bench',1,1,'Benchmark stendi');
+          seen[s+k.id]=1; if(Object.keys(seen).length>=5 && window.KG && window.KG.setScore) window.KG.setScore('a16-bench',1,1,'Benchmark test bench');
         },D+150);
       },30);
     });
@@ -901,7 +901,7 @@ print(f"Nazariy ustunlik: {gpu_gflops / cpu_gflops:.1f} marta")
 t_cpu = float(input())
 t_gpu = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"560\n48","out":"Tezlanish: 11.67\nGPU tezroq"},{"in":"0.004\n0.052","out":"Tezlanish: 0.08\nCPU tezroq","nom":"kichik vazifa"},{"in":"12\n12","out":"Tezlanish: 1.00\nTeng"}]</script>
+  <script type="application/json" class="testlar">[{"in":"560\n48","out":"Tezlanish: 11.67\nGPU tezroq"},{"in":"0.004\n0.052","out":"Tezlanish: 0.08\nCPU tezroq","nom":"small task"},{"in":"12\n12","out":"Tezlanish: 1.00\nTeng"}]</script>
   <script type="text/plain" class="yechim">
 t_cpu = float(input())
 t_gpu = float(input())
@@ -920,7 +920,7 @@ else:
 p = float(input()) / 100
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"95\n1000","out":"Tezlanish: 19.63\nChegara: 20.00"},{"in":"50\n8","out":"Tezlanish: 1.78\nChegara: 2.00"},{"in":"99\n3072","out":"Tezlanish: 96.88\nChegara: 100.00"},{"in":"100\n16","out":"Tezlanish: 16.00\nChegara: cheksiz","nom":"to‘liq parallel"}]</script>
+  <script type="application/json" class="testlar">[{"in":"95\n1000","out":"Tezlanish: 19.63\nChegara: 20.00"},{"in":"50\n8","out":"Tezlanish: 1.78\nChegara: 2.00"},{"in":"99\n3072","out":"Tezlanish: 96.88\nChegara: 100.00"},{"in":"100\n16","out":"Tezlanish: 16.00\nChegara: cheksiz","nom":"fully parallel"}]</script>
   <script type="text/plain" class="yechim">
 p = float(input()) / 100
 n = int(input())
@@ -939,7 +939,7 @@ pcie = float(input())
 t_cpu = float(input())
 t_yadro = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"12.4\n25\n45\n1.2","out":"Ko‘chirish: 0.99 ms\nGPU jami: 2.19 ms\nQaror: GPU"},{"in":"400\n12\n80\n10","out":"Ko‘chirish: 66.67 ms\nGPU jami: 76.67 ms\nQaror: GPU","nom":"PCIe 3.0, chegarada"},{"in":"400\n12\n70\n10","out":"Ko‘chirish: 66.67 ms\nGPU jami: 76.67 ms\nQaror: CPU","nom":"ko‘chirish qimmat"},{"in":"0.04\n25\n0.004\n0.01","out":"Ko‘chirish: 0.00 ms\nGPU jami: 0.01 ms\nQaror: CPU","nom":"juda kichik"}]</script>
+  <script type="application/json" class="testlar">[{"in":"12.4\n25\n45\n1.2","out":"Ko‘chirish: 0.99 ms\nGPU jami: 2.19 ms\nQaror: GPU"},{"in":"400\n12\n80\n10","out":"Ko‘chirish: 66.67 ms\nGPU jami: 76.67 ms\nQaror: GPU","nom":"PCIe 3.0, at the boundary"},{"in":"400\n12\n70\n10","out":"Ko‘chirish: 66.67 ms\nGPU jami: 76.67 ms\nQaror: CPU","nom":"copying is expensive"},{"in":"0.04\n25\n0.004\n0.01","out":"Ko‘chirish: 0.00 ms\nGPU jami: 0.01 ms\nQaror: CPU","nom":"very small"}]</script>
   <script type="text/plain" class="yechim">
 hajm = float(input())
 pcie = float(input())
@@ -986,7 +986,7 @@ peak = float(input())
 bw = float(input())
 ai = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"15100\n272\n0.25","out":"Erishiladigan: 68.0 GFLOPS\nXotira bilan cheklangan","nom":"vektor qo‘shish (GPU)"},{"in":"15100\n272\n80","out":"Erishiladigan: 15100.0 GFLOPS\nHisob bilan cheklangan","nom":"katta SGEMM (GPU)"},{"in":"1152\n80\n2","out":"Erishiladigan: 160.0 GFLOPS\nXotira bilan cheklangan","nom":"filtr (CPU)"},{"in":"1152\n80\n14.4","out":"Erishiladigan: 1152.0 GFLOPS\nHisob bilan cheklangan","nom":"aynan burchak nuqtasi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"15100\n272\n0.25","out":"Erishiladigan: 68.0 GFLOPS\nXotira bilan cheklangan","nom":"vector addition (GPU)"},{"in":"15100\n272\n80","out":"Erishiladigan: 15100.0 GFLOPS\nHisob bilan cheklangan","nom":"large SGEMM (GPU)"},{"in":"1152\n80\n2","out":"Erishiladigan: 160.0 GFLOPS\nXotira bilan cheklangan","nom":"filter (CPU)"},{"in":"1152\n80\n14.4","out":"Erishiladigan: 1152.0 GFLOPS\nHisob bilan cheklangan","nom":"exactly the ridge point"}]</script>
   <script type="text/plain" class="yechim">
 peak = float(input())
 bw = float(input())
@@ -1022,7 +1022,7 @@ p_cpu, p_gpu = map(int, input().split())
 n = int(input())
 # mediana: saralangan 3 ta qiymatning o‘rtasi
     </script>
-    <script type="application/json" class="testlar">[{"in":"95 160\n3\nRender 560 562 558 48 47 49\nSort 1.10 1.12 1.08 0.09 0.10 0.09\nKichik 0.00040 0.00041 0.00040 0.0050 0.0052 0.0051","out":"Render: CPU 560.00 s, GPU 48.00 s, tezlanish 11.67x, energiya 53200.0 J / 7680.0 J -> GPU\nSort: CPU 1.10 s, GPU 0.09 s, tezlanish 12.22x, energiya 104.5 J / 14.4 J -> GPU\nKichik: CPU 0.00 s, GPU 0.01 s, tezlanish 0.08x, energiya 0.0 J / 0.8 J -> CPU\nJami energiya tejaldi: 45610.1 J"},{"in":"100 200\n1\nFiltr 10 12 11 6 5 7","out":"Filtr: CPU 11.00 s, GPU 6.00 s, tezlanish 1.83x, energiya 1100.0 J / 1200.0 J -> CPU\nJami energiya tejaldi: 0.0 J","nom":"GPU tez, lekin ko‘p energiya"}]</script>
+    <script type="application/json" class="testlar">[{"in":"95 160\n3\nRender 560 562 558 48 47 49\nSort 1.10 1.12 1.08 0.09 0.10 0.09\nKichik 0.00040 0.00041 0.00040 0.0050 0.0052 0.0051","out":"Render: CPU 560.00 s, GPU 48.00 s, tezlanish 11.67x, energiya 53200.0 J / 7680.0 J -> GPU\nSort: CPU 1.10 s, GPU 0.09 s, tezlanish 12.22x, energiya 104.5 J / 14.4 J -> GPU\nKichik: CPU 0.00 s, GPU 0.01 s, tezlanish 0.08x, energiya 0.0 J / 0.8 J -> CPU\nJami energiya tejaldi: 45610.1 J"},{"in":"100 200\n1\nFiltr 10 12 11 6 5 7","out":"Filtr: CPU 11.00 s, GPU 6.00 s, tezlanish 1.83x, energiya 1100.0 J / 1200.0 J -> CPU\nJami energiya tejaldi: 0.0 J","nom":"GPU is faster but uses a lot of energy"}]</script>
     <script type="text/plain" class="yechim">
 p_cpu, p_gpu = map(int, input().split())
 n = int(input())
@@ -1048,9 +1048,9 @@ print(f"Jami energiya tejaldi: {tejaldi:.1f} J")
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"A 12-core CPU, 4.0 GHz, 32 FLOP per cycle. Theoretical performance?","o":["1536 GFLOPS","384 GFLOPS","48 GFLOPS","15,36 TFLOPS"],"a":0,"e":"12 × 4 × 32 = 1536."},
    {"q":"80% of a program is parallel. About what speedup with 16 cores?","o":["4","16","12,8","5"],"a":0,"e":"1 / (0,2 + 0,8/16) = 1 / 0,25 = 4."},
-   {"q":"Which task benefits least from a GPU?","o":["Compressing files into ZIP","Matrix multiplication","Gauss filtri","Rendering with ray tracing"],"a":0,"e":"Compression is a sequentially dependent algorithm."},
-   {"q":"In the roofline model, what does it mean if a task is on the “slope” part?","o":["It is limited by memory bandwidth","It is limited by computation","There is no transfer","The task is sequential"],"a":0,"e":"P = AI × BW — xotira chegarasi."},
-   {"q":"Which mean is correct for combining benchmark speedups?","o":["Geometric mean","The arithmetic mean","Maksimum","The very first result"],"a":0,"e":"For ratios the geometric mean is used."}]
+   {"q":"Which task benefits least from a GPU?","o":["Compressing files into ZIP","Matrix multiplication","Gaussian filter","Rendering with ray tracing"],"a":0,"e":"Compression is a sequentially dependent algorithm."},
+   {"q":"In the roofline model, what does it mean if a task is on the “slope” part?","o":["It is limited by memory bandwidth","It is limited by computation","There is no transfer","The task is sequential"],"a":0,"e":"P = AI × BW — the memory bound."},
+   {"q":"Which mean is correct for combining benchmark speedups?","o":["Geometric mean","The arithmetic mean","Maximum","The very first result"],"a":0,"e":"For ratios the geometric mean is used."}]
   </script></div>
 </section>
 
@@ -1303,7 +1303,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -669,13 +669,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Benchmark","d":"在标准条件下测量系统或设备性能、并可与其他产品比较的测试程序。"},
+   {"t":"基准测试","d":"在标准条件下测量系统或设备性能、并可与其他产品比较的测试程序。"},
    {"t":"Read / Write / Copy","d":"从内存读、向内存写以及从一处复制到另一处的速度（GB/s 或 MB/s）。"},
    {"t":"延迟（latency）","d":"一次访问得到响应所需的时间（ns）。缓存级别越靠近 L1，延迟越小。"},
    {"t":"工作集（working set）","d":"程序在某段时间内频繁使用的数据量。它能装进哪一级缓存，就以哪一级的速度运行。"},
-   {"t":"Pointer chasing","d":"沿着一条链访问，每个元素保存下一个元素的地址。处理器无法预读，因此测得的是纯延迟。"},
+   {"t":"指针追逐（Pointer chasing）","d":"沿着一条链访问，每个元素保存下一个元素的地址。处理器无法预读，因此测得的是纯延迟。"},
    {"t":"步长（Stride）","d":"相邻两次访问之间的距离。如果步长大于缓存行（64 B），每次访问都落在新的一行。"},
-   {"t":"Prefetcher","d":"处理器中提前把接下来需要的行取入缓存的部件，可加快顺序读取。"},
+   {"t":"预取器（Prefetcher）","d":"处理器中提前把接下来需要的行取入缓存的部件，可加快顺序读取。"},
    {"t":"缓存模拟器","d":"接收地址流、用程序模拟缓存结构并统计 hit/miss 的程序。"}
   ]
   </script></div>
@@ -891,9 +891,9 @@ print(f"Hit: {hit}, Miss: {miss}, Hit rate: {100 * hit / len(oqim):.1f}%")
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"直接映射与冲突","task":"<p>在上面的模拟器中设置 <code>组数, ways = 4, 1</code>，并将地址流设为 <code>[0x00, 0x40, 0x00, 0x40, 0x00, 0x40]</code>。</p>","predict":{"q":"会有多少次 hit？","o":["0","3","4","6"],"a":0},"result":"<code>Hit: 0, Miss: 6</code>","why":"0x00 → 块 0，组 0；0x40 → 块 4，组 0。两者争用同一缓存行，不断互相驱逐——这是冲突缺失。","more":"<code>如果设置组数, ways = 2, 2</code>，就会有 4 次 hit。"},
-   {"t":"Fazo lokalligi","task":"<p><code>组数, ways, 行大小 = 4, 1, 16</code>，地址流为 <code>list(range(0, 32, 4))</code>（0, 4, 8, … 28）。</p>","predict":{"q":"命中率是多少？","o":["75%","0%","50%","100%"],"a":0},"result":"<code>Hit: 6, Miss: 2, Hit rate: 75.0%</code>","why":"每个 16 字节的缓存行有 4 次访问：第一次 miss，其余 3 次 hit。8 次访问 → 2 行 → 2 次 miss。","more":"如果把缓存行增大到 32 字节，命中率将达到 87.5%。"},
+   {"t":"空间局部性","task":"<p><code>组数, ways, 行大小 = 4, 1, 16</code>，地址流为 <code>list(range(0, 32, 4))</code>（0, 4, 8, … 28）。</p>","predict":{"q":"命中率是多少？","o":["75%","0%","50%","100%"],"a":0},"result":"<code>Hit: 6, Miss: 2, Hit rate: 75.0%</code>","why":"每个 16 字节的缓存行有 4 次访问：第一次 miss，其余 3 次 hit。8 次访问 → 2 行 → 2 次 miss。","more":"如果把缓存行增大到 32 字节，命中率将达到 87.5%。"},
    {"t":"当容量不足时","task":"<p><code>组数, ways, 行大小 = 1, 4, 16</code>（全相联，4 行），地址流：0x00、0x10、0x20、0x30、0x40，然后这 5 个再来一遍。</p>","predict":{"q":"第二轮有多少次 hit？","o":["0","4","5","1"],"a":0},"result":"<code>Hit: 0, Miss: 10</code>","why":"5 个块放不进 4 个位置；LRU 每次淘汰的恰好是接下来要用的那个块。这是容量（capacity）缺失，也是 LRU 的“病态”情形。","more":"因此实际处理器并不使用精确的 LRU，而是采用混合策略。"},
-   {"t":"Benchmark birliklari","task":"<p>AIDA64 da L1 Read = 1868,5 GB/s, Memory Read = 47 850 MB/s.</p>","predict":{"q":"L1 快多少倍？","o":["≈ 39 倍","≈ 0.04 倍","≈ 39 000 倍","相等"],"a":0},"result":"1868,5 / 47,85 ≈ 39","why":"Avval birliklarni tenglashtiring: 47 850 MB/s = 47,85 GB/s."}]
+   {"t":"基准测试单位","task":"<p>AIDA64 da L1 Read = 1868,5 GB/s, Memory Read = 47 850 MB/s.</p>","predict":{"q":"L1 快多少倍？","o":["≈ 39 倍","≈ 0.04 倍","≈ 39 000 倍","相等"],"a":0},"result":"1868,5 / 47,85 ≈ 39","why":"先统一单位：47 850 MB/s = 47.85 GB/s。"}]
   </script></div>
 </section>
 
@@ -934,7 +934,7 @@ e = int(input())
 s = int(input())
 l = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1024\n4\n1\n64","out":"Murojaatlar: 1024, Miss: 64, Hit rate: 93.8%","nom":"ketma-ket"},{"in":"1024\n4\n16\n64","out":"Murojaatlar: 64, Miss: 64, Hit rate: 0.0%","nom":"qadam = qator"},{"in":"1000\n8\n2\n64","out":"Murojaatlar: 500, Miss: 125, Hit rate: 75.0%"},{"in":"100\n4\n3\n64","out":"Murojaatlar: 34, Miss: 7, Hit rate: 79.4%"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1024\n4\n1\n64","out":"Murojaatlar: 1024, Miss: 64, Hit rate: 93.8%","nom":"顺序访问"},{"in":"1024\n4\n16\n64","out":"Murojaatlar: 64, Miss: 64, Hit rate: 0.0%","nom":"qadam = qator"},{"in":"1000\n8\n2\n64","out":"Murojaatlar: 500, Miss: 125, Hit rate: 75.0%"},{"in":"100\n4\n3\n64","out":"Murojaatlar: 34, Miss: 7, Hit rate: 79.4%"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 e = int(input())
@@ -955,7 +955,7 @@ qatorlar = int(input())
 q = int(input())
 manzillar = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n16\n0 4 64 0 128 64 8","out":"MHMMMMM\nHit rate: 14.3%"},{"in":"8\n16\n0 16 32 0 16 32","out":"MMMHHH\nHit rate: 50.0%"},{"in":"2\n32\n0 64 0 64 32 96 32","out":"MMMMMMM\nHit rate: 0.0%","nom":"konflikt"},{"in":"4\n64\n0 8 16 24 32 40 48 56","out":"MHHHHHHH\nHit rate: 87.5%","nom":"bitta qator"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n16\n0 4 64 0 128 64 8","out":"MHMMMMM\nHit rate: 14.3%"},{"in":"8\n16\n0 16 32 0 16 32","out":"MMMHHH\nHit rate: 50.0%"},{"in":"2\n32\n0 64 0 64 32 96 32","out":"MMMMMMM\nHit rate: 0.0%","nom":"冲突"},{"in":"4\n64\n0 8 16 24 32 40 48 56","out":"MHHHHHHH\nHit rate: 87.5%","nom":"单行"}]</script>
   <script type="text/plain" class="yechim">
 qatorlar = int(input())
 q = int(input())
@@ -982,7 +982,7 @@ ways = int(input())
 q = int(input())
 oqim = [int(x, 16) for x in input().split()]
   </script>
-  <script type="application/json" class="testlar">[{"in":"2\n2\n16\n00 40 00 80 40 00 c0 80","out":"Hit: 1, Miss: 7"},{"in":"4\n1\n16\n00 40 00 40 00 40","out":"Hit: 0, Miss: 6","nom":"direct-mapped konflikt"},{"in":"2\n2\n16\n00 40 00 40 00 40","out":"Hit: 4, Miss: 2","nom":"2-way"},{"in":"1\n4\n16\n00 10 20 30 40 00 10 20 30 40","out":"Hit: 0, Miss: 10","nom":"LRU patologiyasi"},{"in":"1\n4\n16\n00 10 20 30 00 10 20 30","out":"Hit: 4, Miss: 4"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2\n2\n16\n00 40 00 80 40 00 c0 80","out":"Hit: 1, Miss: 7"},{"in":"4\n1\n16\n00 40 00 40 00 40","out":"Hit: 0, Miss: 6","nom":"直接映射冲突"},{"in":"2\n2\n16\n00 40 00 40 00 40","out":"Hit: 4, Miss: 2","nom":"2-way"},{"in":"1\n4\n16\n00 10 20 30 40 00 10 20 30 40","out":"Hit: 0, Miss: 10","nom":"LRU patologiyasi"},{"in":"1\n4\n16\n00 10 20 30 00 10 20 30","out":"Hit: 4, Miss: 4"}]</script>
   <script type="text/plain" class="yechim">
 setlar = int(input())
 ways = int(input())
@@ -1010,7 +1010,7 @@ print(f"Hit: {hit}, Miss: {miss}")
 t1, t2, t3, tr = map(float, input().split())
 h1, h2, h3 = map(float, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.9 2.9 11.6 74.3\n95 80 70","out":"AMAT = 1.38 ns\nKesh yutug‘i: 53.7 marta","nom":"ish stoli namunasi"},{"in":"1.1 3.5 14.2 108.5\n90 75 60","out":"AMAT = 2.89 ns\nKesh yutug‘i: 37.5 marta","nom":"noutbuk"},{"in":"1 4 12 80\n100 50 50","out":"AMAT = 1.00 ns\nKesh yutug‘i: 80.0 marta","nom":"L1 da hammasi bor"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.9 2.9 11.6 74.3\n95 80 70","out":"AMAT = 1.38 ns\nKesh yutug‘i: 53.7 marta","nom":"台式机示例"},{"in":"1.1 3.5 14.2 108.5\n90 75 60","out":"AMAT = 2.89 ns\nKesh yutug‘i: 37.5 marta","nom":"笔记本电脑"},{"in":"1 4 12 80\n100 50 50","out":"AMAT = 1.00 ns\nKesh yutug‘i: 80.0 marta","nom":"全部在 L1 中"}]</script>
   <script type="text/plain" class="yechim">
 t1, t2, t3, tr = map(float, input().split())
 h1, h2, h3 = map(float, input().split())
@@ -1028,7 +1028,7 @@ for _ in range(n):
     kb, ns = input().split()
     data.append((int(kb), float(ns)))
   </script>
-  <script type="application/json" class="testlar">[{"in":"8\n16 1.0\n32 1.0\n64 3.1\n256 3.3\n1024 3.6\n4096 11.8\n16384 12.5\n65536 85.0","out":"Chegara: 32 KB\nChegara: 1024 KB\nChegara: 16384 KB"},{"in":"4\n8 1.2\n16 1.3\n32 1.4\n64 1.5","out":"Chegara yo‘q"},{"in":"5\n32 1.0\n64 1.5\n128 2.0\n512 3.2\n2048 3.4","out":"Chegara: 32 KB\nChegara: 128 KB","nom":"aynan 1.5 marta"}]</script>
+  <script type="application/json" class="testlar">[{"in":"8\n16 1.0\n32 1.0\n64 3.1\n256 3.3\n1024 3.6\n4096 11.8\n16384 12.5\n65536 85.0","out":"Chegara: 32 KB\nChegara: 1024 KB\nChegara: 16384 KB"},{"in":"4\n8 1.2\n16 1.3\n32 1.4\n64 1.5","out":"Chegara yo‘q"},{"in":"5\n32 1.0\n64 1.5\n128 2.0\n512 3.2\n2048 3.4","out":"Chegara: 32 KB\nChegara: 128 KB","nom":"恰好 1.5 倍"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 data = []
@@ -1087,7 +1087,7 @@ L = int(input())
 Q = int(input())
 oqim = list(map(int, input().split()))
     </script>
-    <script type="application/json" class="testlar">[{"in":"4\n16\n0 64 0 64 128 0 64 128","out":"1-way: 0 hit\n2-way: 2 hit\n4-way: 5 hit\nEng yaxshi: 4-way"},{"in":"4\n16\n0 16 32 48 0 16 32 48","out":"1-way: 4 hit\n2-way: 4 hit\n4-way: 4 hit\nEng yaxshi: 1-way","nom":"hammasi teng"},{"in":"2\n32\n0 64 0 64","out":"1-way: 0 hit\n2-way: 2 hit\nEng yaxshi: 2-way","nom":"2 qator, konflikt"},{"in":"8\n16\n0 128 256 0 128 256 16 144","out":"1-way: 0 hit\n2-way: 0 hit\n4-way: 3 hit\n8-way: 3 hit\nEng yaxshi: 4-way"}]</script>
+    <script type="application/json" class="testlar">[{"in":"4\n16\n0 64 0 64 128 0 64 128","out":"1-way: 0 hit\n2-way: 2 hit\n4-way: 5 hit\nEng yaxshi: 4-way"},{"in":"4\n16\n0 16 32 48 0 16 32 48","out":"1-way: 4 hit\n2-way: 4 hit\n4-way: 4 hit\nEng yaxshi: 1-way","nom":"全部相等"},{"in":"2\n32\n0 64 0 64","out":"1-way: 0 hit\n2-way: 2 hit\nEng yaxshi: 2-way","nom":"2 行，冲突"},{"in":"8\n16\n0 128 256 0 128 256 16 144","out":"1-way: 0 hit\n2-way: 0 hit\n4-way: 3 hit\n8-way: 3 hit\nEng yaxshi: 4-way"}]</script>
     <script type="text/plain" class="yechim">
 L = int(input())
 Q = int(input())
@@ -1163,18 +1163,18 @@ print(f"Eng yaxshi: {eng_w}-way")
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“计算机系统性能评估与基准测试技术”</b>（4 学时）。针对你题号对应的缓存配置和地址序列：(1) 手工把地址拆分为 tag/index/offset；(2) 列出命中/未命中表并用模拟器核对；(3) 比较同一序列在 1、2、4-way 下的结果；(4) 根据 AIDA64 结果计算自己电脑的 AMAT。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["8 qator × 16 B; oqim (hex): 00 10 80 00 90 10 80 A0 00 90",
-   "4 qator × 32 B; oqim: 00 20 40 60 80 00 20 40 60 80",
-   "8 qator × 16 B; oqim: 04 08 0C 40 44 80 84 04 40 80",
-   "4 qator × 16 B; oqim: 00 40 80 C0 00 40 80 C0 00 40",
-   "16 qator × 16 B; oqim: 00 100 200 00 100 200 10 110 210 10",
-   "8 qator × 32 B; oqim: 00 20 40 100 120 140 00 20 40 100",
-   "4 qator × 64 B; oqim: 00 08 10 40 48 80 C0 00 40 80",
-   "8 qator × 16 B; oqim: 30 70 B0 F0 30 70 B0 F0 130 30",
-   "4 qator × 16 B; oqim: 00 10 20 30 40 50 00 10 20 30",
-   "16 qator × 16 B; oqim: 00 40 80 C0 100 140 180 1C0 00 40",
-   "8 qator × 64 B; oqim: 000 200 400 000 200 400 040 240 440 040",
-   "2 qator × 16 B; oqim: 00 10 00 20 00 10 30 00 10 20"]
+  ["8 行 × 16 B；访问序列（hex）：00 10 80 00 90 10 80 A0 00 90",
+   "4 行 × 32 B；访问序列：00 20 40 60 80 00 20 40 60 80",
+   "8 行 × 16 B；访问序列：04 08 0C 40 44 80 84 04 40 80",
+   "4 行 × 16 B；访问序列：00 40 80 C0 00 40 80 C0 00 40",
+   "16 行 × 16 B；访问序列：00 100 200 00 100 200 10 110 210 10",
+   "8 行 × 32 B；访问序列：00 20 40 100 120 140 00 20 40 100",
+   "4 行 × 64 B；访问序列：00 08 10 40 48 80 C0 00 40 80",
+   "8 行 × 16 B；访问序列：30 70 B0 F0 30 70 B0 F0 130 30",
+   "4 行 × 16 B；访问序列：00 10 20 30 40 50 00 10 20 30",
+   "16 行 × 16 B；访问流：00 40 80 C0 100 140 180 1C0 00 40",
+   "8 行 × 64 B；访问流：000 200 400 000 200 400 040 240 440 040",
+   "2 行 × 16 B；访问流：00 10 00 20 00 10 30 00 10 20"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1395,7 +1395,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

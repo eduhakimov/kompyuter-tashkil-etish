@@ -675,9 +675,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"ISR (Interrupt Service Routine)","d":"A short routine that handles an interrupt (usually inside a driver). Also called an interrupt handler."},
    {"t":"Interrupt vector","d":"The number of the interrupt type (0–255 on x86). This number is used to find the ISR address in a table."},
    {"t":"IVT / IDT","d":"Interrupt vector table: in real mode the IVT (1 KB starting at address 0), in protected mode the IDT (its address is in the IDTR register)."},
-   {"t":"Maskalash (masking)","d":"Temporarily disabling interrupts: the IF flag in the processor (CLI/STI), the mask register (IMR) in the controller."},
+   {"t":"Masking","d":"Temporarily disabling interrupts: the IF flag in the processor (CLI/STI), the mask register (IMR) in the controller."},
    {"t":"NMI (Non-Maskable Interrupt)","d":"A non-maskable interrupt: for serious hardware errors (memory parity error, watchdog)."},
-   {"t":"Istisno (exception)","d":"An internal interrupt caused by the instruction the processor itself is executing: division by zero, page fault."},
+   {"t":"Exception","d":"An internal interrupt caused by the instruction the processor itself is executing: division by zero, page fault."},
    {"t":"EOI (End Of Interrupt)","d":"The “handling finished” message that an ISR sends to the interrupt controller. Without it the controller delivers no further interrupts."},
    {"t":"Interrupt latency","d":"The time from an interrupt request until the first instruction of the ISR is executed. Very important in audio and real-time systems."}
   ]
@@ -785,7 +785,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function init(){ S={mode:'main',pc:0,ifl:1,irq:0,stack:[],al:'00',fr:0,buf:[],phase:0,keys:['1E','30','2E']}; logEl.textContent='; jurnal'; render(); }
     function L(s){ logEl.textContent+='\n'+s; logEl.scrollTop=logEl.scrollHeight; }
     function render(){
-      var h='<div class="hd">; asosiy dastur: video pleyer</div>';
+      var h='<div class="hd">; main program: video player</div>';
       MAIN.forEach(function(r,i){ h+='<div class="'+(S.mode==='main'&&S.pc===i?'pc':'')+'">'+r[0]+'  '+r[1]+'</div>'; });
       h+='<div class="hd">; ISR (IVT[09h] → 0000:2000)</div>';
       ISR.forEach(function(r,i){ h+='<div class="isr '+(S.mode==='isr'&&S.pc===i?'pc':'')+'">'+r[0]+'  '+r[1]+'</div>'; });
@@ -826,8 +826,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       render();
     }
     w.querySelector('.m11-step').addEventListener('click',step);
-    w.querySelector('.m11-irq').addEventListener('click',function(){ if(S.irq){ L('! IRQ1 is already waiting'); return; } S.irq=1; L('** Klaviatura: tugma bosildi → IRQ1 liniyasi = 1'); render(); });
-    w.querySelector('.m11-cli').addEventListener('click',function(){ if(S.mode==='isr'){ L('! Inside an ISR, IF is already 0'); return; } S.ifl=S.ifl?0:1; L(S.ifl?'STI: uzilishlarga ruxsat (IF=1)':'CLI: interrupts disabled (IF=0) — critical section'); render(); if(S.ifl&&S.irq) L('   the waiting IRQ1 will be accepted after the next instruction'); });
+    w.querySelector('.m11-irq').addEventListener('click',function(){ if(S.irq){ L('! IRQ1 is already waiting'); return; } S.irq=1; L('** Keyboard: key pressed → IRQ1 line = 1'); render(); });
+    w.querySelector('.m11-cli').addEventListener('click',function(){ if(S.mode==='isr'){ L('! Inside an ISR, IF is already 0'); return; } S.ifl=S.ifl?0:1; L(S.ifl?'STI: interrupts enabled (IF=1)':'CLI: interrupts disabled (IF=0) — critical section'); render(); if(S.ifl&&S.irq) L('   the waiting IRQ1 will be accepted after the next instruction'); });
     w.querySelector('.m11-auto').addEventListener('click',function(){ if(timer){ clearInterval(timer); timer=null; return; } timer=setInterval(step,650); });
     w.querySelector('.m11-rst').addEventListener('click',function(){ if(timer){clearInterval(timer);timer=null;} init(); });
     init();
@@ -855,7 +855,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 n = int(input())
 # maslahat: f"{son:04X}" — 4 xonali katta harfli hex
   </script>
-  <script type="application/json" class="testlar">[{"in":"9","out":"0x0024","nom":"klaviatura (09h)"},{"in":"8","out":"0x0020","nom":"taymer (08h)"},{"in":"0","out":"0x0000","nom":"nolga bo‘lish"},{"in":"255","out":"0x03FC","nom":"oxirgi vektor"},{"in":"33","out":"0x0084","nom":"INT 21h"}]</script>
+  <script type="application/json" class="testlar">[{"in":"9","out":"0x0024","nom":"klaviatura (09h)"},{"in":"8","out":"0x0020","nom":"taymer (08h)"},{"in":"0","out":"0x0000","nom":"division by zero"},{"in":"255","out":"0x03FC","nom":"the last vector"},{"in":"33","out":"0x0084","nom":"INT 21h"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 print(f"0x{n * 4:04X}")
@@ -887,8 +887,8 @@ print(f"0x{n * 4:04X}")
   </tbody></table></div>
 
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
-  [{"t":"The mouse and processor load","task":"<p>A gaming mouse runs at 1000 Hz (1000 reports per second); servicing one interrupt takes 5 µs.</p>","predict":{"q":"What percentage of the processor goes to these interrupts?","o":["0,5 %","5 %","50 %","0,05 %"],"a":0},"result":"1000 × 5 µs = 5 ms sekundiga → 0,5 %","why":"Load = frequency × handling time. For a mouse this is very small — interrupts are a suitable method.","more":"With 8000 Hz “e-sport” mice this reaches 4 % — which is why it is noticeable in some games."},
-   {"t":"10 Gbit/s tarmoq","task":"<p>800,000 packets per second, a separate interrupt for each, service time 2 µs.</p>","predict":{"q":"The load on a single core?","o":["160 % — one core cannot keep up","16 %","1,6 %","0,16 %"],"a":0},"result":"800 000 × 2 µs = 1,6 s sekundiga → 160 %","why":"A single core physically cannot do this: packets will be lost. It must be spread across several cores using coalescing and MSI-X.","more":"That is why server network cards have 8–64 queues and separate interrupt vectors."},
+  [{"t":"The mouse and processor load","task":"<p>A gaming mouse runs at 1000 Hz (1000 reports per second); servicing one interrupt takes 5 µs.</p>","predict":{"q":"What percentage of the processor goes to these interrupts?","o":["0,5 %","5 %","50 %","0,05 %"],"a":0},"result":"1000 × 5 µs = 5 ms per second → 0.5 %","why":"Load = frequency × handling time. For a mouse this is very small — interrupts are a suitable method.","more":"With 8000 Hz “e-sport” mice this reaches 4 % — which is why it is noticeable in some games."},
+   {"t":"10 Gbit/s network","task":"<p>800,000 packets per second, a separate interrupt for each, service time 2 µs.</p>","predict":{"q":"The load on a single core?","o":["160 % — one core cannot keep up","16 %","1,6 %","0,16 %"],"a":0},"result":"800 000 × 2 µs = 1.6 s per second → 160 %","why":"A single core physically cannot do this: packets will be lost. It must be spread across several cores using coalescing and MSI-X.","more":"That is why server network cards have 8–64 queues and separate interrupt vectors."},
    {"t":"A key press during CLI","task":"<p>A driver executed <code>CLI</code> in a critical section and ran for 3 ms. A key was pressed during that time.</p>","predict":{"q":"What happens?","o":["The interrupt waits and is accepted after STI","The key press is lost completely","The processor jumps to the ISR at once","The computer restarts"],"a":0},"result":"The IRQ stays “pending” in the controller","why":"Masking does not delete a request; it only delays it. But if the delay is long, the controller’s buffer may fill up and events may be lost.","more":"That is why the rule is to disable interrupts with CLI for as short a time as possible."}]
   </script></div>
 
@@ -897,7 +897,7 @@ print(f"0x{n * 4:04X}")
 n = int(input())
 t_us = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1000\n5","out":"Yuklama: 0.5%\nMe’yorda","nom":"sichqoncha"},{"in":"800000\n2","out":"Yuklama: 160.0%\nBirlashtirish (coalescing) kerak","nom":"10G tarmoq"},{"in":"100000\n2","out":"Yuklama: 20.0%\nBirlashtirish (coalescing) kerak","nom":"chegara 20%"},{"in":"48000\n3","out":"Yuklama: 14.4%\nMe’yorda","nom":"har namunada audio uzilish"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1000\n5","out":"Yuklama: 0.5%\nMe’yorda","nom":"mouse"},{"in":"800000\n2","out":"Yuklama: 160.0%\nBirlashtirish (coalescing) kerak","nom":"10G network"},{"in":"100000\n2","out":"Yuklama: 20.0%\nBirlashtirish (coalescing) kerak","nom":"20% threshold"},{"in":"48000\n3","out":"Yuklama: 14.4%\nMe’yorda","nom":"audio dropout in every sample"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 t_us = int(input())
@@ -1275,7 +1275,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -689,7 +689,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Benchmark","d":"A standard test program for measuring performance: Cinebench, Geekbench, 3DMark, AIDA64, Blender Benchmark."},
    {"t":"TDP (Thermal Design Power)","d":"The heat output (W) the cooling system is designed for. It is not the maximum consumption: a processor can draw more than its TDP for short periods."},
    {"t":"DVFS","d":"Dynamic Voltage and Frequency Scaling — changing voltage and frequency dynamically according to the load. The main way to save energy."},
-   {"t":"Troting (throttling)","d":"The automatic lowering of a processor/GPU frequency when a temperature or power limit is reached — self-protection."},
+   {"t":"Throttling","d":"The automatic lowering of a processor/GPU frequency when a temperature or power limit is reached — self-protection."},
    {"t":"Thermal resistance","d":"Measured in °C/W: by how many degrees each watt of heat raises the temperature difference. The better the cooler, the lower the resistance."}
   ]
   </script></div>
@@ -715,7 +715,7 @@ fb = float(input()) * 1e9
 ipcb = float(input())
 # T = IC * CPI / f,  CPI = 1 / IPC
   </script>
-  <script type="application/json" class="testlar">[{"in":"600\n4.0\n2.5\n5.0\n1.6","out":"A: 60.0 s\nB: 75.0 s\nA tezroq 1.25 marta","nom":"misol"},{"in":"100\n3.0\n2.0\n4.5\n2.0","out":"A: 16.7 s\nB: 11.1 s\nB tezroq 1.50 marta","nom":"B tez"},{"in":"50\n4.0\n2.0\n2.0\n4.0","out":"A: 6.2 s\nB: 6.2 s\nTeng","nom":"teng"}]</script>
+  <script type="application/json" class="testlar">[{"in":"600\n4.0\n2.5\n5.0\n1.6","out":"A: 60.0 s\nB: 75.0 s\nA tezroq 1.25 marta","nom":"example"},{"in":"100\n3.0\n2.0\n4.5\n2.0","out":"A: 16.7 s\nB: 11.1 s\nB tezroq 1.50 marta","nom":"B is faster"},{"in":"50\n4.0\n2.0\n2.0\n4.0","out":"A: 6.2 s\nB: 6.2 s\nTeng","nom":"teng"}]</script>
   <script type="text/plain" class="yechim">
 ic = float(input()) * 1e9
 fa = float(input()) * 1e9
@@ -822,7 +822,7 @@ else:
       w.querySelector('.m14-t').textContent=(600*4.0/f).toFixed(0);
       var n=w.querySelector('.m14-n');
       if(e>=best*0.995){ n.innerHTML=':ik-ok: The most efficient point has been found: <b>'+f.toFixed(1)+' GHz</b>. Above this point each extra point of score gets ever more expensive.'; if(!got&&window.KG&&window.KG.setScore){got=true;window.KG.setScore('m14-dvfs',1,1,'DVFS simulator');} }
-      else if(f>=5.0) n.innerHTML=':ik-olov: '+f.toFixed(1)+' GHz: power '+p.toFixed(0)+' W. Compared with 4.0 GHz, speed '+(f/4*100-100).toFixed(0)+'% higher, while power '+(p/P(4)*100-100).toFixed(0)+'% oshdi.';
+      else if(f>=5.0) n.innerHTML=':ik-olov: '+f.toFixed(1)+' GHz: power '+p.toFixed(0)+' W. Compared with 4.0 GHz, speed '+(f/4*100-100).toFixed(0)+'% higher, while power '+(p/P(4)*100-100).toFixed(0)+'% higher.';
       else n.textContent='Voltage '+V(f).toFixed(2)+' V. Power is proportional to V² — and even at a low frequency, points per watt do not grow without limit, because of static power (leakage, cache and controllers — the “uncore”).';
       plot(f);
     }
@@ -993,7 +993,7 @@ print(f"Narx: {round(e * tarif)} so‘m")
   <div class="w-trials" data-title="Experiments in the thermal chamber"><script type="application/json">
   [{"t":"A boxed cooler and an Andijan summer","task":"<p>“Stock boxed cooler”, room at 40°C, “Clean” condition — start the render.</p>","predict":{"q":"What happens?","o":["Throttling: the frequency drops noticeably","The temperature does not exceed 70°C","The computer shuts off immediately","The frequency rises to 6 GHz"],"a":0},"result":"The temperature reaches 100°C, and the frequency is held around 4 GHz","why":"It should have been 40 + 230 W × 0.45 ≈ 143°C — far above T<sub>jmax</sub>. The processor cuts power until 40 + P × 0.45 ≈ 100, that is, P ≈ 130 W.","more":"Try the same at 25°C and write down the difference."},
    {"t":"A dusty tower cooler","task":"<p>“Tower cooler”, 30°C, “2 years: dust + dried-out paste”.</p>","predict":{"q":"Will there be throttling?","o":["Yes, because R rose from 0.22 to 0.47","No, a tower cooler is always enough","It happens only on the GPU","The temperature drops"],"a":0},"result":"Yes — throttling appears that was absent when clean","why":"Dust blocks the airflow between the fins, and dried paste worsens the contact — both raise the thermal resistance.","more":"That is why workstations are cleaned every 6–12 months."},
-   {"t":"AIO and a hot room","task":"<p>“AIO 360 mm”, 45°C, “Clean”.</p>","predict":{"q":"Around what will the maximum temperature be?","o":["≈ 79°C, no throttling","≈ 100°C, troting bor","≈ 45°C","≈ 120°C"],"a":0},"result":"≈ 79°C","why":"45 + ≈ 245 W × 0.14 ≈ 79°C. A good cooler reduces the effect of room heat but does not remove it: if the room warms by 1°C, the processor warms by ≈ 1°C too.","more":"An air-conditioned room is the cheapest “cooler upgrade”."}]
+   {"t":"AIO and a hot room","task":"<p>“AIO 360 mm”, 45°C, “Clean”.</p>","predict":{"q":"Around what will the maximum temperature be?","o":["≈ 79°C, no throttling","≈ 100°C, throttling occurs","≈ 45°C","≈ 120°C"],"a":0},"result":"≈ 79°C","why":"45 + ≈ 245 W × 0.14 ≈ 79°C. A good cooler reduces the effect of room heat but does not remove it: if the room warms by 1°C, the processor warms by ≈ 1°C too.","more":"An air-conditioned room is the cheapest “cooler upgrade”."}]
   </script></div>
 </section>
 
@@ -1090,8 +1090,8 @@ for nom, r in [("box", 0.45), ("tower", 0.22), ("AIO 360", 0.14)]:
    {"q":"If IPC = 2, what is CPI?","o":["0,5","2","4","1"],"a":0,"e":"CPI = 1 / IPC."},
    {"q":"How much time is there for one frame at 60 FPS?","o":["≈ 16,7 ms","60 ms","1,67 ms","6 ms"],"a":0,"e":"1000 / 60 ≈ 16,7 ms."},
    {"q":"Which is the dynamic power formula?","o":["P = α·C·V²·f","P = V·f²","P = C·V/f","P = α·f/V²"],"a":0,"e":"Proportional to the square of the voltage and to the frequency."},
-   {"q":"What does TDP indicate?","o":["The heat output the cooling system is designed for","The processor’s highest short-term consumption","The wattage of the power supply","Maksimal haroratni"],"a":0,"e":"Thermal Design Power is a figure for cooling."},
-   {"q":"Xona 30°C, protsessor 150 W, R = 0,3 °C/W. Barqaror kristall harorati?","o":["75°C","45°C","120°C","60°C"],"a":0,"e":"30 + 150 × 0,3 = 75°C."},
+   {"q":"What does TDP indicate?","o":["The heat output the cooling system is designed for","The processor’s highest short-term consumption","The wattage of the power supply","Maximum temperature"],"a":0,"e":"Thermal Design Power is a figure for cooling."},
+   {"q":"Room 30°C, processor 150 W, R = 0.3 °C/W. Steady-state die temperature?","o":["75°C","45°C","120°C","60°C"],"a":0,"e":"30 + 150 × 0,3 = 75°C."},
    {"q":"What happens when the processor temperature reaches T<sub>jmax</sub>?","o":["Frequency and voltage drop automatically (throttling)","The frequency rises","Nothing","The memory is erased"],"a":0,"e":"It is a self-protection mechanism."},
    {"q":"During a render the processor lowered its frequency even though it was not very hot. What is the most likely cause?","o":["Power limit (PL1/PPT) throttling","Thermal throttling","Running out of memory","Monitor refresh rate"],"a":0,"e":"The power limit applies even at a low temperature."},
    {"q":"Which test checks GPU stability and uses a 97% threshold?","o":["3DMark Stress Test","Prime95","CrystalDiskMark","CPU-Z"],"a":0,"e":"3DMark Stress Test rates frame stability as a percentage."},
@@ -1356,7 +1356,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -672,7 +672,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   [
    {"t":"Interface","d":"The set of a physical connector, electrical signals and exchange rules (protocol) for connecting devices."},
    {"t":"PCI Express (PCIe)","d":"A serial, point-to-point, packet-based high-speed internal interface for video cards, NVMe and network cards."},
-   {"t":"Liniya (lane)","d":"The smallest PCIe link unit: two differential pairs — one for transmitting (TX) and one for receiving (RX). Full duplex."},
+   {"t":"Lane","d":"The smallest PCIe link unit: two differential pairs — one for transmitting (TX) and one for receiving (RX). Full duplex."},
    {"t":"GT/s","d":"Gigatransfers per second — a billion transfers (symbols) each second. PCIe 4.0 does 16 GT/s on every lane."},
    {"t":"Root Complex","d":"The root of the PCIe hierarchy — a block inside the processor (or chipset) that connects PCIe with the memory and cores."},
    {"t":"TLP","d":"Transaction Layer Packet — a packet that carries read/write requests and responses in PCIe."},
@@ -704,7 +704,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Connector ≠ protocol</span><p>USB-C is only a <b>connector shape</b>. It can carry USB 2.0 (480 Mbit/s), USB4 (40 Gbit/s), DisplayPort video or 240 W of power: whatever the device and cable support. Likewise, an M.2 socket can be SATA or NVMe. Always check the <b>protocol and generation</b>.</p></div>
   <div class="w-match" data-title="Device and the matching interface"><script type="application/json">
-  [["RTX graphics card","PCIe x16"],["2.5-inch SSD","SATA III"],["Tez M.2 SSD (7000 MB/s)","PCIe 4.0 x4, NVMe"],["4K monitor 144 Gs","DisplayPort 1.4 / 2.1"],["Mouse, keyboard","USB 2.0"],["External eGPU enclosure","Thunderbolt 4 / USB4"]]
+  [["RTX graphics card","PCIe x16"],["2.5-inch SSD","SATA III"],["Fast M.2 SSD (7000 MB/s)","PCIe 4.0 x4, NVMe"],["4K monitor 144 Gs","DisplayPort 1.4 / 2.1"],["Mouse, keyboard","USB 2.0"],["External eGPU enclosure","Thunderbolt 4 / USB4"]]
   </script></div>
 </section>
 
@@ -798,7 +798,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       var t=10000/mb,lost=Math.round(100*(1-mb/best));
       q('.p-res').innerHTML='<span class="p-big">Negotiated link: Gen '+g+' x'+x+'</span>\n'+
         'One lane: '+lane(g).toFixed(0)+' MB/s × '+x+' = '+(mb>=1000?(mb/1000).toFixed(2)+' GB/s':mb.toFixed(0)+' MB/s')+' (in each direction; orange is the reverse flow)\n'+
-        '10 GB fayl: ≈ '+(t<60?t.toFixed(1)+' s':(t/60).toFixed(1)+' daqiqa')+' (if only the interface is the limit)\n'+
+        '10 GB file: ≈ '+(t<60?t.toFixed(1)+' s':(t/60).toFixed(1)+' min')+' (if only the interface is the limit)\n'+
         (lost>0?':ik-ogoh: Of the device’s capability '+lost+'% was lost: '+(dg>sg?'the slot’s generation is lower. ':'')+(dw>sw?'the slot’s width is narrower. ':''):':ik-ok: The device is working at full capability.')+(sw>dw||sg>dg?'\nThe slot is more capable than the device — the extra capacity goes unused.':'');
     }
     ['.p-dg','.p-dw','.p-sg','.p-sw'].forEach(function(c){q(c).addEventListener('change',upd);});
@@ -917,7 +917,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td>Sequential speed</td><td>MB/s, GB/s</td><td>Large files: video, archives, game installation</td></tr>
     <tr><td>Random speed (random 4K)</td><td>IOPS or MB/s</td><td>OS, opening programs, databases</td></tr>
     <tr><td>Latency</td><td>µs, ms</td><td>Response time to a single request: “responsiveness”</td></tr>
-    <tr><td>Queue depth (QD)</td><td>dona</td><td>Requests waiting at the same time; for an ordinary user QD is 1–4</td></tr>
+    <tr><td>Queue depth (QD)</td><td>pcs</td><td>Requests waiting at the same time; for an ordinary user QD is 1–4</td></tr>
     <tr><td>Stability</td><td>MB/s over time</td><td>SLC cache filling up, overheating (thermal throttling)</td></tr>
   </tbody></table></div>
   <div class="callout def"><span class="ct">Useful formulas</span><p>
@@ -990,12 +990,12 @@ else:
     <li>Performance: MB/s, IOPS, latency, QD; IOPS ≈ QD / latency.</li>
   </ol></div>
   <div class="w-match" data-title="Number and its meaning"><script type="application/json">
-  [["8b/10b","PCIe 1.0–2.0 and SATA encoding (80%)"],["128b/130b","PCIe 3.0–5.0 kodlashi (≈ 98,5%)"],["32","AHCI queue depth"],["16 GT/s","Speed of one PCIe 4.0 lane"],["2280","M.2 board size 22 × 80 mm"],["≈ 550 MB/s","Practical ceiling of a SATA SSD"]]
+  [["8b/10b","PCIe 1.0–2.0 and SATA encoding (80%)"],["128b/130b","PCIe 3.0–5.0 encoding (≈ 98.5%)"],["32","AHCI queue depth"],["16 GT/s","Speed of one PCIe 4.0 lane"],["2280","M.2 board size 22 × 80 mm"],["≈ 550 MB/s","Practical ceiling of a SATA SSD"]]
   </script></div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"NVMe exists only in the M.2 form factor.","a":false,"e":"PCIe add-in cards (AIC), U.2 and EDSFF can also be NVMe."},
    {"s":"The theoretical speed of PCIe 5.0 x4 is about equal to that of PCIe 4.0 x8.","a":true,"e":"Both are ≈ 15.75 GB/s."},
-   {"s":"In QD1 random reads NVMe is 10 times faster than a SATA SSD.","a":false,"e":"Odatda 1,5–2 barobar; asosiy cheklov — NAND kechikishi."},
+   {"s":"In QD1 random reads NVMe is 10 times faster than a SATA SSD.","a":false,"e":"Usually 1.5–2 times; the main limit is NAND latency."},
    {"s":"The TRIM command tells the SSD which blocks are no longer needed.","a":true,"e":"This improves garbage collection and write speed."}]
   </script></div>
 </section>
@@ -1006,7 +1006,7 @@ else:
   [{"q":"How many differential pairs does a PCIe lane consist of?","o":["2 (TX and RX)","1 ta","4 ta","16 ta"],"a":0,"e":"One transmit pair and one receive pair — 4 wires in total."},
    {"q":"What is the approximate one-way speed of PCIe 4.0 x4?","o":["≈ 7.9 GB/s","≈ 3,9 GB/s","≈ 16 GB/s","≈ 600 MB/s"],"a":0,"e":"≈ 1,97 GB/s × 4."},
    {"q":"A Gen 4 x16 video card is installed in a Gen 3 x8 slot. What will the link be?","o":["Gen 3 x8","Gen 4 x16","Gen 4 x8","Does not work"],"a":0,"e":"The common minimum on both parameters."},
-   {"q":"Which PCIe layer do ACK/NAK and LCRC belong to?","o":["Data Link","Tranzaksiya","Physical","App"],"a":0,"e":"The Data Link Layer guarantees that packets are delivered."},
+   {"q":"Which PCIe layer do ACK/NAK and LCRC belong to?","o":["Data Link","Transaction","Physical","App"],"a":0,"e":"The Data Link Layer guarantees that packets are delivered."},
    {"q":"How many queues does AHCI have, and how deep?","o":["1 queue × 32 commands","64K × 64K","4 × 256","8 × 32"],"a":0,"e":"AHCI was created for the HDD era."},
    {"q":"How does the driver tell the SSD about a new command in NVMe?","o":["By writing to the doorbell register","By sending an interrupt","With a SATA FIS packet","Through the BIOS"],"a":0,"e":"The SQ tail doorbell is a single register write."},
    {"q":"What kind of drive is an M.2 SSD with only an M key usually?","o":["NVMe (PCIe x4)","SATA","USB","Optical"],"a":0,"e":"The B+M key is mostly found on SATA M.2 drives."},
@@ -1041,16 +1041,16 @@ else:
     <li>Choose the most suitable storage device for the task in your variant and justify your choice.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Gen 4 x4 NVMe → Gen 3 x4 M.2 uyasi; vazifa: 4K video montaj.",
+  ["Gen 4 x4 NVMe → Gen 3 x4 M.2 slot; task: 4K video editing.",
    "Gen 5 x4 NVMe → Gen 4 x4 slot; task: a gaming computer.",
-   "Gen 3 x2 NVMe (arzon) → Gen 4 x4 uyasi; vazifa: ofis kompyuteri.",
-   "Gen 4 x16 videokarta → Gen 4 x8 slot (ikkinchi slot); vazifa: 3D render.",
-   "Gen 3 x4 NVMe chipset orqali (DMI 3.0) + 10 GbE tarmoq kartasi; vazifa: uy serveri.",
+   "Gen 3 x2 NVMe (cheap) → Gen 4 x4 slot; task: office computer.",
+   "Gen 4 x16 graphics card → Gen 4 x8 slot (second slot); task: 3D rendering.",
+   "Gen 3 x4 NVMe via the chipset (DMI 3.0) + 10 GbE network card; task: home server.",
    "M.2 SATA SSD (B+M) → an M.2 slot that supports only NVMe; what happens?",
-   "Gen 4 x4 capture-karta → Gen 3 x1 slot; vazifa: 4K60 striming.",
-   "Ikki Gen 4 x4 NVMe RAID 0, ikkalasi CPU liniyalarida; vazifa: 8K montaj.",
-   "Gen 2 x1 Wi-Fi 6 karta → Gen 4 x1 slot; vazifa: 2,4 Gbit/s Wi-Fi.",
-   "Noutbuk: Gen 4 x4 M.2 2280 uyasi, eski 2,5″ SATA SSD; yangilash rejasini tuzing.",
+   "Gen 4 x4 capture card → Gen 3 x1 slot; task: 4K60 streaming.",
+   "Two Gen 4 x4 NVMe in RAID 0, both on CPU lanes; task: 8K editing.",
+   "Gen 2 x1 Wi-Fi 6 card → Gen 4 x1 slot; task: 2.4 Gbit/s Wi-Fi.",
+   "Laptop: Gen 4 x4 M.2 2280 slot, old 2.5″ SATA SSD; draw up an upgrade plan.",
    "Gen 5 x16 video card → Gen 5 x16 slot, but if M.2_2 is used, the slot switches to x8; find the balance.",
    "Server: 8 Gen 4 x4 U.2 NVMe drives behind a Gen 4 x16 link via a PCIe switch; the overall bottleneck."]
   </script></div>
@@ -1273,7 +1273,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
