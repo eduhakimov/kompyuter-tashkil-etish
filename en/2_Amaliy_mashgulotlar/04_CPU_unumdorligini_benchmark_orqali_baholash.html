@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "amaliy", "num": 4, "prog": "kte", "title": "Evaluating CPU performance with benchmarks (using AIDA64 and Task Manager as examples)", "lead": "Your friend says “my processor is faster than yours”. How would you prove it? In lecture 4 we saw that comparing GHz is not enough. Today we act like real engineers: we test the processor with a <b>benchmark</b>, watch the result on Task Manager graphs and analyze the numbers in Python. You’ll practise in the browser with exact <b>replicas</b> of the AIDA64 and Task Manager windows, then repeat the same procedure on your own computer and submit a report.", "duration": "2 academic hours (80 minutes)", "goals": ["You can distinguish between the types of benchmarks (synthetic and real applications, single-stream and multi-stream).", "You can read and comment on each indicator in the Performance → CPU window of Task Manager", "Explain what AIDA64's CPU and FPU benchmarks measure, and compare the result to a reference processor", "You can organize the measurement correctly: repetition, mean, variance, control of external factors.", "You can analyze the benchmark results in Python: relative performance, geometric mean, output per watt, throttling", "You can create a report based on the measurement results"], "plan": ["Evaluating CPU performance with benchmarks (using AIDA64 and Task Manager as examples)"], "file": "04_CPU_unumdorligini_benchmark_orqali_baholash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "amaliy", "num": 4, "prog": "kte", "title": "Evaluating CPU performance with benchmarks (using AIDA64 and Task Manager as examples)", "lead": "Your friend says “my processor is faster than yours”. How would you prove it? In lecture 4 we saw that comparing GHz is not enough. Today we act like real engineers: we test the processor with a <b>benchmark</b>, watch the result on Task Manager graphs and analyze the numbers in Python. You’ll practise in the browser with exact <b>replicas</b> of the AIDA64 and Task Manager windows, then repeat the same procedure on your own computer and submit a report.", "duration": "2 academic hours (80 minutes)", "goals": ["distinguish the types of benchmarks (synthetic and real-application, single-threaded and multi-threaded)", "read and interpret every reading in Task Manager’s Performance → CPU window", "explain what AIDA64’s CPU and FPU benchmarks measure and compare the result with reference processors", "organise a measurement correctly: repetition, average, spread, control of external factors", "analyse benchmark results in Python: relative performance, geometric mean, performance per watt, throttling", "prepare a well-founded report based on the measurement results"], "plan": ["Evaluating CPU performance with benchmarks (using AIDA64 and Task Manager as examples)"], "file": "04_CPU_unumdorligini_benchmark_orqali_baholash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
@@ -662,8 +662,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">04</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can distinguish between the types of benchmarks (synthetic and real applications, single-stream and multi-stream).</li><li>You can read and comment on each indicator in the Performance → CPU window of Task Manager</li><li>Explain what AIDA64's CPU and FPU benchmarks measure, and compare the result to a reference processor</li><li>You can organize the measurement correctly: repetition, mean, variance, control of external factors.</li><li>You can analyze the benchmark results in Python: relative performance, geometric mean, output per watt, throttling</li><li>You can create a report based on the measurement results</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Evaluating CPU performance with benchmarks (using AIDA64 and Task Manager as examples)</li></ol></div></div><div class="pyto"><p>A good rule of thumb: one measurement is not a result! repeat each benchmark at least 3 times and take the average.</p></div></section>
-<div class="hook"><b class="q">Why are two laptops with the same CPU 30% different in the benchmark?</b><p>One is plugged into a socket and in "Peak Efficiency" mode, the other one is on battery power, Telegram is updating in the background, and the refrigerator is full of dust. <b>controlled experiment</b>Today, we're going to learn how to do this experiment properly and interpret the results correctly.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>distinguish the types of benchmarks (synthetic and real-application, single-threaded and multi-threaded)</li><li>read and interpret every reading in Task Manager’s Performance → CPU window</li><li>explain what AIDA64’s CPU and FPU benchmarks measure and compare the result with reference processors</li><li>organise a measurement correctly: repetition, average, spread, control of external factors</li><li>analyse benchmark results in Python: relative performance, geometric mean, performance per watt, throttling</li><li>prepare a well-founded report based on the measurement results</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Evaluating CPU performance with benchmarks (using AIDA64 and Task Manager as examples)</li></ol></div></div><div class="pyto"><p>Important rule: one measurement is not yet a result! Run each benchmark at least 3 times and take the average. The numbers in today’s replicas are approximate, for learning; in your report you will compare them with the real numbers from your own computer.</p></div></section>
+<div class="hook"><b class="q">Why do two laptops with the same processor differ by 30% in a benchmark?</b><p>One is plugged into the mains and in “Best performance” mode; the other runs on battery, Telegram is updating in the background and its cooler is clogged with dust. A benchmark is not just “pressing a button” but <b>a controlled experiment</b>. Today we learn to run such an experiment properly and interpret the result correctly.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -684,17 +684,17 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
   <p>From Lecture 4: <code>time = IC × CPI / f</code>. A benchmark measures the result of exactly this equation — real time or “work per second”. From Lecture 5: the multi-threaded score is not the single-threaded score multiplied by the number of cores (Amdahl, shared cache and memory, frequency drop).</p>
-  <div class="table-wrap"><div class="cap">Table 4.1: Key CPU/FPU benchmarks in AIDA64 and what they load</div>
+  <div class="table-wrap"><div class="cap">Table 4.1. The main CPU/FPU benchmarks in AIDA64 and what they load</div>
   <table><thead><tr><th>Benchmark</th><th>Problem</th><th>What it mainly tests</th><th>Unit</th></tr></thead><tbody>
-    <tr><td>The CPU Queen</td><td>Question of the Eight Horsemen</td><td>Whole number actions, predict transition</td><td>ball</td></tr>
-    <tr><td>The CPU is called PhotoWorxx</td><td>Processing actions for the image</td><td>The SIMD is capable of carrying integer operations and memory</td><td>MPixel/s</td></tr>
-    <tr><td>The CPU is ZLib</td><td>sliding compression</td><td>Integer actions, cache and memory</td><td>MB/s</td></tr>
-    <tr><td>AES of the CPU</td><td>AES-256 encryption</td><td>Apparat AES commands (NI of the AES)</td><td>MB/s</td></tr>
-    <tr><td>The CPU SHA3</td><td>SHA3-512 hashing</td><td>Integer and bit operations</td><td>MB/s</td></tr>
-    <tr><td>FPU by Julia</td><td>The Julia fraction</td><td>SIMD floating point of one resolution (FP32)</td><td>ball</td></tr>
-    <tr><td>FPU Mandel</td><td>The Mandelbrot fraction</td><td>Two-precision (FP64) SIMD floating point</td><td>ball</td></tr>
+    <tr><td>CPU Queen</td><td>The “eight queens” problem</td><td>Integer operations, branch prediction</td><td>ball</td></tr>
+    <tr><td>CPU PhotoWorxx</td><td>Image processing operations</td><td>SIMD integer operations and memory bandwidth</td><td>MPixel/s</td></tr>
+    <tr><td>CPU ZLib</td><td>zlib compression</td><td>Integer operations, cache and memory</td><td>MB/s</td></tr>
+    <tr><td>CPU AES</td><td>AES-256 encryption</td><td>Hardware AES instructions (AES-NI)</td><td>MB/s</td></tr>
+    <tr><td>CPU SHA3</td><td>SHA3-512 hashing</td><td>Integer and bit operations</td><td>MB/s</td></tr>
+    <tr><td>FPU Julia</td><td>Julia fractal</td><td>Single-precision (FP32) SIMD floating point</td><td>ball</td></tr>
+    <tr><td>FPU Mandel</td><td>Mandelbrot fractal</td><td>Double-precision (FP64) SIMD floating point</td><td>ball</td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">Culture of measurement</span><p>1) Shut down all unnecessary applications. 2) Plug the laptop into a socket, set power mode to Maximum performance. 3) Leave the computer quiet for 23 minutes. 4) Run each test at least 3 times. 5) Record room temperature, power mode and driver versions in your report.</p></div>
+  <div class="callout warn"><span class="ct">The culture of measuring</span><p>1) Close all unnecessary programs. 2) Plug the laptop in and set the power mode to “Best performance”. 3) Let the computer “settle down” for 2–3 minutes. 4) Run each test at least 3 times. 5) Record the room temperature, power mode and driver versions in the report.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"The output of AIDA64 CPU AES is strongly dependent on whether the processor has AES-NI commands.","a":true,"e":"Device commands can speed up encryption many times over."},
    {"s":"A benchmark that is measured once is enough a computer always gives the same result.","a":false,"e":"Fon jarayonlari, harorat, Turbo chastota sababli natija o‘zgaradi; takrorlash va o‘rtacha zarur."},
@@ -703,18 +703,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Benchmark: AIDA64, Task Manager , and other" data-sub="Practical 4">
+<section class="sec" data-toc="Benchmark: AIDA64, Task Manager" data-sub="Practical 4">
   <h2>Evaluating CPU performance with benchmarks (using AIDA64 and Task Manager as examples)</h2>
-  <p class="lead-p">It's a two-step process: first, you learn the order of replicas in your browser (the results are verified on this page), and then you do the same steps on your computer.</p>
+  <p class="lead-p">The work has two stages: first you master the procedure in browser replicas (the results are checked on this page), then you perform the same steps on your own computer.</p>
 
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>Purpose of work</h4><p>Measuring CPU performance with synthetic tests, monitoring the load and comparing results to benchmarks.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>Furnishings</h4><p>A computer or laptop with Windows 10/11 (connected to the printer), Internet (to download a trial version of AIDA64 from the official website).</p></div>
-    <div class="feature"><div class="ic">3</div><h4>The Programs</h4><p>Task Manager (installed on Windows), AIDA64 Extreme (30-day trial version), the Python blocks in this page.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>Aim of the work</h4><p>To measure processor performance with synthetic tests, watch the load and compare the result with reference processors.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Equipment</h4><p>A computer or laptop with Windows 10/11 (plugged into the mains) and internet access (to download the AIDA64 trial from the official site).</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Software</h4><p>Task Manager (built into Windows), AIDA64 Extreme (30-day trial), the Python blocks on this page.</p></div>
   </div>
 
-  <h3>Replica 1: Task Manager → Performance and the CPU</h3>
-  <p>The Real Task Manager <b>Ctrl + Shift + Esc</b> If you want to use the CPU, go to the Performance tab and select CPU.The following replica simulates the same window (example: a 6-core / 12-stream desktop processor). Load with keys and observe the graphic. You can right-click the graph to change it to Change graph to → Logical processors as in a real window (or the button below).</p>
+  <h3>Replica 1: Task Manager → Performance → CPU</h3>
+  <p>You open the real Task Manager with <b>Ctrl + Shift + Esc</b>, go to the “Performance” tab and select “CPU”. The replica below imitates exactly this window (sample: a 6-core / 12-thread desktop processor). Apply load with the buttons and watch the graph. As in the real window, you can right-click the graph and switch to “Change graph to → Logical processors” (or use the button below).</p>
 
   <div class="card" id="a04-tm">
     <style>
@@ -747,37 +747,37 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #a04-tm .tm-menu div:hover{background:#3C4A58}
     </style>
     <div class="tm" style="position:relative">
-      <div class="tm-top"><span>Task Manager replica of the</span><span>Performance is</span></div>
+      <div class="tm-top"><span>Task Manager — replica</span><span>Performance</span></div>
       <div class="tm-b">
         <div class="tm-side">
-          <div class="tm-it on">CPU<small class="a04-sc">3% of 3.70 GHz</small></div>
-          <div class="tm-it">The Memory<small>6.1/16.0 GB (38%) and</small></div>
-          <div class="tm-it">Disk 0 (C:)<small>SSD (NVMe) by 1%</small></div>
-          <div class="tm-it">The Ethernet<small>P: 0 R: 8.0 Kbps and</small></div>
-          <div class="tm-it">GPU is 0<small>NVIDIA GeForce RTX 3060 is not supported .</small></div>
+          <div class="tm-it on">CPU<small class="a04-sc">3% 3.70 GHz</small></div>
+          <div class="tm-it">Memory<small>6.1/16.0 GB (38%)</small></div>
+          <div class="tm-it">Disk 0 (C:)<small>SSD (NVMe) · 1%</small></div>
+          <div class="tm-it">Ethernet<small>S: 0 R: 8.0 Kbps</small></div>
+          <div class="tm-it">GPU 0<small>NVIDIA GeForce RTX 3060 · 2%</small></div>
         </div>
         <div class="tm-main">
-          <div class="tm-h"><b>CPU</b><span>It is powered by an AMD Ryzen 5 5600X 6-Core Processor</span></div>
+          <div class="tm-h"><b>CPU</b><span>AMD Ryzen 5 5600X 6-Core Processor</span></div>
           <div class="tm-cap"><span class="a04-cap">% Utilization over 60 seconds</span><span>100%</span></div>
           <div class="a04-gw"></div>
           <div class="tm-cap"><span>60 seconds</span><span>0</span></div>
           <div class="tm-st">
             <div class="tm-kv">
-              <div><small>Utilization</small><b class="a04-u">3%</b></div><div><small>Speed is</small><b class="a04-f">3.70 GHz or</b></div><div></div>
-              <div><small>The processes</small><b class="a04-p">142</b></div><div><small>Threads and threads</small><b class="a04-t">1874</b></div><div><small>The Handles</small><b>61 230</b></div>
+              <div><small>Utilization</small><b class="a04-u">3%</b></div><div><small>Speed</small><b class="a04-f">3.70 GHz</b></div><div></div>
+              <div><small>Processes</small><b class="a04-p">142</b></div><div><small>Threads</small><b class="a04-t">1874</b></div><div><small>Handles</small><b>61 230</b></div>
               <div><small>Up time</small><b class="a04-up">0:02:14:05</b></div>
             </div>
-            <div class="tm-sp"><span>Base speed:</span><span>3.70 GHz or</span><span>Sockets:</span><span>1</span><span>Cores:</span><span>6</span><span>Logical processors:</span><span>12</span><span>Virtualization:</span><span>Enabled</span><span>L1 cache:</span><span>384 KB by size</span><span>L2 cache:</span><span>3.0 MB or more</span><span>L3 cache:</span><span>32.0 MB is</span></div>
+            <div class="tm-sp"><span>Base speed:</span><span>3.70 GHz</span><span>Sockets:</span><span>1</span><span>Cores:</span><span>6</span><span>Logical processors:</span><span>12</span><span>Virtualization:</span><span>Enabled</span><span>L1 cache:</span><span>384 KB</span><span>L2 cache:</span><span>3.0 MB</span><span>L3 cache:</span><span>32.0 MB</span></div>
           </div>
         </div>
       </div>
       <div class="tm-menu"><div data-m="0">Change graph to → Overall utilization</div><div data-m="1">Change graph to → Logical processors</div></div>
     </div>
     <div class="tm-ctl">
-      <button class="btn sm primary a04-mt" type="button">Multi-stream uploading (AIDA64 / rendered)</button>
-      <button class="btn sm a04-st" type="button">One-stream load</button>
-      <button class="btn sm a04-idle" type="button">Stop loading</button>
-      <button class="btn sm a04-mode" type="button">Logical processors Overall</button>
+      <button class="btn sm primary a04-mt" type="button">Multi-threaded load (AIDA64 / render)</button>
+      <button class="btn sm a04-st" type="button">Single-threaded load</button>
+      <button class="btn sm a04-idle" type="button">Stop the load</button>
+      <button class="btn sm a04-mode" type="button">Logical processors ↔ Overall</button>
     </div>
   </div>
   <script>
@@ -836,16 +836,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   })();
   </script>
 
-  <div class="w-quiz" data-title="Read the Replica"><script type="application/json">
+  <div class="w-quiz" data-title="Read the replica"><script type="application/json">
   [{"q":"How many physical cores and how many logical processors are there in the replica CPU?","o":["6 cores, 12 logic processors and a","12 yadro, 6 oqim","6 yadro, 6 oqim","1 yadro, 12 oqim"],"a":0,"e":"Cores: 6, Logical processors: 12 SMT is turned on."},
    {"q":"Why is the total utilization around 10/12% given a single stream load?","o":["Only one of the 12 logical processors is fully occupied: 100/12 ≈ 8% + background","Processor is running slow","Task Manager is showing error","Chastota pasaygan"],"a":0,"e":"The common graph is the mean of all logical processors."},
    {"q":"Why is the speed of a single-stream upload slightly higher than that of a multi-stream?","o":["Boost algorithm gives a higher frequency when one core is busy","Bu tasodif","Kesh kattalashadi","Base speed changes"],"a":0,"e":"The power and heat budget is spent on a single core."},
    {"q":"Why does a stream load in logic processor mode move from one graph to another?","o":["The OT scheduler periodically transfers the stream to another logical processor","Dastur buzilgan","Each core turns off in turn","This only happens in a replica"],"a":0,"e":"A stream without an affinity can be executed in any logical processor."}]
   </script></div>
 
-  <h3>Replica 2 is AIDA64 → Benchmark</h3>
-  <p>AIDA64 Extreme from the left menu <b>Benchmark</b> open the test section, select a test and go to toolbar <b>Refreshed</b> When the test is complete, your result will appear in bold on the list of reference processors. In a replica it's like this: select the test and press Refresh.</p>
-  <div class="callout note"><span class="ct">Attention</span><p>All numbers in the replica <b>approximate values given for training purposes</b> The relative order of the processors reflects a general trend, and you get the real numbers in your computer.</p></div>
+  <h3>Replica 2: AIDA64 → Benchmark</h3>
+  <p>In AIDA64 Extreme open the <b>Benchmark</b> section in the left menu, choose a test and press the <b>Refresh</b> button on the toolbar (or F5). When the test ends, your result appears in bold in its place in the list of reference processors. The replica works the same way: choose a test and press “Refresh”.</p>
+  <div class="callout note"><span class="ct">Attention</span><p>All the numbers in the replica are <b>approximate values given for teaching purposes</b>: they are not taken from AIDA64’s official database. The relative order of the processors merely reflects the general trend. You will get real numbers on your own computer.</p></div>
 
   <div class="card" id="a04-aida">
     <style>
@@ -868,13 +868,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #a04-aida .ai-s{padding:4px 8px;border-top:1px solid #BBB;background:#E4E4E4;color:#333}
     </style>
     <div class="ai">
-      <div class="ai-t">AIDA64 Extreme replica · Benchmark</div>
-      <div class="ai-tb"><button type="button" class="a04-ref">Refreshed</button><span class="a04-bn" style="font-weight:600"></span></div>
+      <div class="ai-t">AIDA64 Extreme — replica · Benchmark</div>
+      <div class="ai-tb"><button type="button" class="a04-ref">Refresh</button><span class="a04-bn" style="font-weight:600"></span></div>
       <div class="ai-b">
         <div class="ai-tree"></div>
         <div class="ai-tw"><table class="a04-tbl"></table></div>
       </div>
-      <div class="ai-s a04-stat">Select a test and click Refresh.</div>
+      <div class="ai-s a04-stat">Choose a test and press the Refresh button.</div>
     </div>
   </div>
   <script>
@@ -922,35 +922,35 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   })();
   </script>
 
-  <div class="w-trials" data-title="Test in a replica: predict first"><script type="application/json">
+  <div class="w-trials" data-title="Try it in the replica: predict first"><script type="application/json">
   [{"t":"Triple click on refresh","task":"<p>Select CPU Queen, click Refresh three times and record the results.</p>","predict":{"q":"What will be the results?","o":["Exactly the same","Close, but slightly different (a few %)","Double the difference each time","Only the first one is correct"],"a":1},"result":"The three scores differ by 15%","why":"In a real system, the output fluctuates due to background processes, boost frequency and temperature.","more":"Write the mean and the distribution ((max − min) /mean) in your report That's Task 1."},
    {"t":"This is the system location","task":"<p>Compare the position of this system in the CPU AES and FPU Mandel tests.</p>","predict":{"q":"Does the Ryzen 5 5600X outperform two older 6 core processors (the Ryzen 5 3600, i7-8700K)?","o":["Yes, in both tests","Yo‘q, ortda","Only at the NPP","Mandel only"],"a":0},"result":"It was ahead of them in both tests, but behind the newer 8x16 core processors.","why":"With the same number of cores, a new microarchitecture (higher IPC) and higher frequency will prevail.","more":"Multi-core processors are much more advanced in high-throughput tests."},
    {"t":"Is multi-core always good?","task":"<p>Compare the Ryzen 7 7700X (8 cores) and Core i5-13600K (14 cores) on both the CPU Queen and the FPU Julia.</p>","predict":{"q":"Is i5 with 14 atoms always in front?","o":["Ha, doim","No, in some tests the 8-core is ahead of 7700X.","They are always equal","Results not dependent on number of cores"],"a":1},"result":"In the simulator approximation, Queen is in front of i5 and Julia is in front of 7700X.","why":"Natija test turiga bog‘liq: i5-13600K ning 8 ta yadrosi tejamkor E-yadro, 7700X esa AVX-512 ni qo‘llaydi; keng SIMD testlarida yadro kengligi yadro sonidan muhimroq bo‘lishi mumkin. Real natijalar BIOS, xotira va dastur versiyasiga qarab farq qiladi.","more":"So don ' t make conclusions based on one test Take the geometric mean of multiple tests (Boss level)."}]
   </script></div>
 
-  <h3>Sample assignment: on your computer</h3>
+  <h3>Sample task: on your own computer</h3>
   <ol class="steps">
-    <li><div class="st-title">Preparation</div><p>Close all apps (browser, Telegram, game launchers). Plug the laptop into the socket. <b>Settings → System and Power</b> Set the power mode to Best performance. Wait 23 minutes.</p></li>
-    <li><div class="st-title">Passport data from the Task Manager</div><p><b>Ctrl + Shift + Esc</b> → <b>Performance → CPU</b>Enter the processor name, base speed, cores, logical processors, L1/L2/L3 cache, virtualization values in the table. also enter Utilization and Speed as empty.</p></li>
-    <li><div class="st-title">How to install AIDA64</div><p>Download and install a trial version of AIDA64 Extreme from the official website (aida64.com). The trial version may have some performance limitations please note this in your report.</p></li>
-    <li><div class="st-title">Preparation of the graph</div><p>Move the Task Manager window to one side of the screen by right-clicking on a graphic <b>Change graph to → Logical processors</b> Select the number.</p></li>
-    <li><div class="st-title">Running Benchmarks</div><p>AIDA64 is → <b>Benchmark</b> → CPU Queen, CPU PhotoWorxx, CPU ZLib, CPU AES, CPU SHA3, FPU Julia, and FPU Mandel. Each of the following is a list of all known <b>Refreshed</b> Run F5 3 times, making sure that all logical processors are loaded in Task Manager during the test and see what Speed is.</p></li>
-    <li><div class="st-title">Logging the results</div><p>For each test, write down 3 scores, the mean value and the nearest reference processor in the list. Take a screenshot (Win + Shift + S) of each test.</p></li>
-    <li><div class="st-title">Analysis</div><p>Put your numbers into the codes in the following Python tasks, and calculate the relative performance and total geometric score.</p></li>
+    <li><div class="st-title">Preparation</div><p>Close all programs (browser, Telegram, game launchers). Plug the laptop in. In <b>Settings → System → Power</b> set the power mode to “Best performance”. Wait 2–3 minutes.</p></li>
+    <li><div class="st-title">Passport data from Task Manager</div><p><b>Ctrl + Shift + Esc</b> → <b>Performance → CPU</b>. Write the processor name and the Base speed, Cores, Logical processors, L1/L2/L3 cache and Virtualization values into the report table. Also write down Utilization and Speed at idle.</p></li>
+    <li><div class="st-title">Installing AIDA64</div><p>Download and install the trial version of AIDA64 Extreme from the official site (aida64.com). Some results may be limited in the trial version; note this in the report.</p></li>
+    <li><div class="st-title">Preparing the graph</div><p>Put the Task Manager window on one side of the screen, right-click the graph and choose <b>Change graph to → Logical processors</b>.</p></li>
+    <li><div class="st-title">Running the benchmarks</div><p>AIDA64 → <b>Benchmark</b> → CPU Queen, CPU PhotoWorxx, CPU ZLib, CPU AES, CPU SHA3, FPU Julia, FPU Mandel. Run each 3 times with <b>Refresh</b> (F5). During the test watch in Task Manager that all logical processors are loaded, and note the Speed value.</p></li>
+    <li><div class="st-title">Recording the results</div><p>For each test write into a table the 3 results, the average and the closest reference processor in the list. Take a screenshot of each test (Win + Shift + S).</p></li>
+    <li><div class="st-title">Analytics</div><p>Put your own numbers into the code of the Python tasks below and calculate relative performance and the overall geometric score. Write a conclusion: at what kinds of tasks is your processor strong and where is it weak?</p></li>
   </ol>
-  <div class="w-order" data-title="Benchmarking sequence" data-desc="Put the steps in the correct order."><script type="application/json">
+  <div class="w-order" data-title="Benchmarking procedure" data-desc="Put the steps in the correct order."><script type="application/json">
   ["Shut down unnecessary programs and adjust power mode","Download the processor settings in Task Manager","Select a benchmark page in AIDA64","Run the test 3 times with refresh","Calculating the mean value and comparing it with a reference","Writing of conclusion and report"]
   </script></div>
-  <div class="w-match" data-title="A benchmark and what it primarily tests"><script type="application/json">
+  <div class="w-match" data-title="The benchmark and what it mainly tests"><script type="application/json">
   [["CPU Queen","Predict integer actions and transitions"],["CPU AES","Appliance encryption commands (AES-NI)"],["CPU PhotoWorxx","The ability to carry SIMD actions and memory"],["FPU Julia","Calculating the FP32 floating-point SIMD"],["FPU Mandel","FP64 floating point calculator"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">7 tasks in easy → difficult order. <code>input()</code> In each case, the "Check" button tests different data and then you put your computer's results into those same codes to calculate for the report.</p>
+  <p class="lead-p">7 tasks, from easy to hard. Write <code>input()</code> without a prompt string. In each, the “Check” button tests with different data. Afterwards put your own computer’s results into the same code and do the calculations for the report.</p>
 
-  <div class="w-py" id="py-1" data-title="1.The mean and variance of three measures" data-desc="Enter 3 outcomes (whole numbers) of a test in separate rows. Eliminate: Mean: X (1 cell) and Disparity: Y% (max − min) /mean × 100 (1 cell). If the difference is greater than 5%, write Remessage! in the third row." data-stdin="80120\n79650\n80890">
+  <div class="w-py" id="py-1" data-title="1. Average and spread of three measurements" data-desc="3 results of one test (integers) are entered on separate lines. Print: «O‘rtacha: X» (1 decimal place) and «Tarqoqlik: Y%» — (max − min) / average × 100 (1 place). If the spread exceeds 5%, write «Qayta o‘lchang!» on a third line." data-stdin="80120\n79650\n80890">
   <script type="text/plain" class="kod">
 a = int(input())
 b = int(input())
@@ -969,7 +969,7 @@ if tarq > 5:
     print("Qayta o‘lchang!")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2 . Performance against the benchmark" data-desc="Your result and the reference result (whole numbers, upper is good) are entered. Ratio: X% (1 cell) and in the next row you can enter either Faster: Y%, Slower: Y% or Low (Y = X - 100 copies, 1 cell)." data-stdin="80000\n72000">
+  <div class="w-py" id="py-2" data-title="2. Performance relative to a reference" data-desc="Your result and the reference result are entered (integers, higher is better). Print «Nisbat: X%» (1 decimal place) and on the next line «Tezroq: Y%», «Sekinroq: Y%» or «Teng» (Y = |X − 100|, 1 place)." data-stdin="80000\n72000">
   <script type="text/plain" class="kod">
 siz = int(input())
 etalon = int(input())
@@ -988,7 +988,7 @@ else:
     print("Teng")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3 Analyzing the Task Manager log" data-desc="In the first row, enter n, and in the next n rows, enter total CPU Utilization (whole, %) per second. output: Average: X% (1 room), Peak: Y%, Above 90%: Z s." data-stdin="8\n4\n6\n97\n99\n100\n98\n12\n5">
+  <div class="w-py" id="py-3" data-title="3. Analysing a Task Manager log" data-desc="The first line holds n, the next n lines the total CPU Utilization for each second (an integer, %). Print: «O‘rtacha: X%» (1 decimal place), «Cho‘qqi: Y%», «90% dan yuqori: Z s»." data-stdin="8\n4\n6\n97\n99\n100\n98\n12\n5">
   <script type="text/plain" class="kod">
 n = int(input())
 qiymatlar = []
@@ -1006,7 +1006,7 @@ print(f"Cho‘qqi: {max(qiymatlar)}%")
 print(f"90% dan yuqori: {sum(1 for q in qiymatlar if q > 90)} s")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4. single-stream and multi-stream: scaling" data-desc="Enter the single-stream result, the multi-stream result and the number of logical processors. Scale: X times (2 rooms) and Effectiveness: Y% (X/flows × 100, 1 room)." data-stdin="650\n5200\n12">
+  <div class="w-py" id="py-4" data-title="4. One thread and many threads: scaling" data-desc="The single-thread result, the multi-thread result and the number of logical processors are entered. Print «Masshtab: X marta» (2 decimal places) and «Samaradorlik: Y%» (X / threads × 100, 1 place)." data-stdin="650\n5200\n12">
   <script type="text/plain" class="kod">
 bir = float(input())
 kop = float(input())
@@ -1022,7 +1022,7 @@ print(f"Masshtab: {m:.2f} marta")
 print(f"Samaradorlik: {m / oqim * 100:.1f}%")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5 . Throttling detector" data-desc="In the first row, multiply by n (four), then by n frequencies (GHz, fraction) every 30 seconds during a long-term stress test. Subtract the mean of the first quarter and the last quarter to two decimal places. If the latter is less than 95% of the former Throttling: yes otherwise Throtling: no" data-stdin="8\n4.45\n4.43\n4.40\n4.31\n4.12\n3.95\n3.90\n3.88">
+  <div class="w-py" id="py-5" data-title="5. Throttling detector" data-desc="The first line holds n (a multiple of 4), then n frequencies (GHz, decimal), one every 30 seconds during a long stress test. Print the averages of the first quarter and the last quarter with 2 decimal places. If the last is less than 95% of the first, «Throttling: ha», otherwise «Throttling: yo‘q»." data-stdin="8\n4.45\n4.43\n4.40\n4.31\n4.12\n3.95\n3.90\n3.88">
   <script type="text/plain" class="kod">
 n = int(input())
 f = [float(input()) for _ in range(n)]
@@ -1039,7 +1039,7 @@ print(f"Oxiri: {oxir:.2f} GHz")
 print("Throttling: ha" if oxir < 0.95 * bosh else "Throttling: yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6 . Capacity per watt (CSV) is the" data-desc="In the first row, write n, then n rows num;output;power_watt (output and power total). For each row, subtract num: X points/W (1 room), at the end of Most efficient: name." data-stdin="3\nRyzen 5 5600X;80000;76\nCore i5-12400;72000;65\nCore i9-13900K;175000;253">
+  <div class="w-py" id="py-6" data-title="6. Performance per watt (CSV)" data-desc="The first line holds n, then n lines of «nom;natija;quvvat_vatt» (natija and quvvat are integers). For each line print «nom: X ball/W» (1 decimal place), and at the end «Eng tejamkor: nom»." data-stdin="3\nRyzen 5 5600X;80000;76\nCore i5-12400;72000;65\nCore i9-13900K;175000;253">
   <script type="text/plain" class="kod">
 n = int(input())
 for _ in range(n):
@@ -1059,7 +1059,7 @@ for _ in range(n):
 print("Eng tejamkor:", eng_nom)
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="7 . General score with geometric mean" data-desc="The first row is n, followed by the next n rows test;siz;etalon. For each test test: X% (you/etalon×100, 1 room), and at the end Total score: Y Geometric mean of ratios × 100 (1 room)." data-stdin="3\nQueen;80000;72000\nAES;88000;68000\nMandel;50000;43000">
+  <div class="w-py" id="py-7" data-title="7. Overall score with the geometric mean" data-desc="The first line holds n, then n lines of «test;siz;etalon». For each test print «test: X%» (siz/etalon×100, 1 decimal place), and at the end «Umumiy ball: Y», the geometric mean of the ratios × 100 (1 place)." data-stdin="3\nQueen;80000;72000\nAES;88000;68000\nMandel;50000;43000">
   <script type="text/plain" class="kod">
 import math
 n = int(input())
@@ -1077,27 +1077,27 @@ for _ in range(n):
     kop *= r
 print(f"Umumiy ball: {kop ** (1 / n) * 100:.1f}")
   </script></div>
-  <div class="callout info"><span class="ct">Why the geometric mean?</span><p>See the second test of problem 7: in one test, twice as fast and in another twice as slow is equal to 100 (total), whereas an arithmetic mean would give 125% which leads to a false conclusion.</p></div>
+  <div class="callout info"><span class="ct">Why the geometric mean?</span><p>Look at the second test of task 7: twice as fast in one test and twice as slow in another comes out “equal” (100) overall. The arithmetic mean would give 125% and lead to a wrong conclusion. Industry benchmarks such as SPEC also combine ratios with the geometric mean.</p></div>
 </section>
 
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Laptop on battery, in saving mode</td><td>The result is 2040% lower</td><td>Badge + Best performance</td></tr>
-    <tr><td>Browser in the background, update and antivirus scanner</td><td>Results are fluctuating</td><td>Close them all, keep background loading below 5% in Task Manager</td></tr>
-    <tr><td>Only one test and one measurement</td><td>Random conclusion</td><td>Multiple test × 3 size, mean and variance</td></tr>
-    <tr><td>Add the arithmetic mean of results in various units</td><td>A large number of tests will overwhelm</td><td>Reference ratio → geometric mean</td></tr>
-    <tr><td>Disregard throttling</td><td>Short test is good, long work slow</td><td>Keep track of speed, keep track of temperature</td></tr>
-    <tr><td>Utilization 12% Think the processor is taking a break</td><td>Do not show a current upload</td><td>Switch to logical processor mode and view each stream</td></tr>
+    <tr><td>Laptop on battery, in power-saving mode</td><td>The result comes out 20–40% lower</td><td>Mains power + “Best performance”</td></tr>
+    <tr><td>A browser, updates or an antivirus scanner in the background</td><td>The results fluctuate</td><td>Close everything; background load in Task Manager should be below 5%</td></tr>
+    <tr><td>Just one test and one measurement</td><td>A random conclusion</td><td>Several tests × 3 measurements, average and spread</td></tr>
+    <tr><td>Adding results in different units with the arithmetic mean</td><td>The test with large numbers “swamps” all the others</td><td>Ratio to a reference → geometric mean</td></tr>
+    <tr><td>Not accounting for throttling</td><td>Good in a short test, slow in long work</td><td>Watch Speed for longer and record the temperature</td></tr>
+    <tr><td>Seeing Utilization 12% and thinking “the processor is resting”</td><td>Failing to notice a single-threaded load</td><td>Switch to the Logical processors mode and look at each thread</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: benchmark rating</h3>
-    <p>Entry: number of tests in the first row <code>t</code> and number of processors <code>n</code> (with spaces), then n rows: <code>nom;natija1;natija2;…;natija_t</code>. <b>The First</b> processor etalon (100 points). Geometric mean of the ratios for each processor , point = (outcome_i / etalon_i) × 100 . Processors in descending order of points (if equal to in inserted order) <code>1. nom — 118.7</code> output in the form (room 1). <span class="xp">+ 60 XP</span></p>
-    <div class="w-py" id="py-8" data-title="Rating table" data-stdin="3 3\nCore i5-12400;72000;68000;43000\nRyzen 5 5600X;80000;88000;50000\nRyzen 5 3600;62000;58000;34000" data-rows="14">
+    <h3>Boss level: benchmark ranking</h3>
+    <p>Input: the first line holds the number of tests <code>t</code> and of processors <code>n</code> (separated by a space), then n lines: <code>nom;natija1;natija2;…;natija_t</code>. The <b>first</b> processor is the reference (100 points). For each processor, score = geometric mean of the ratios (natija_i / etalon_i) × 100. Print the processors in descending order of score (ties in input order) in the form <code>1. nom — 118.7</code> (1 decimal place). <span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-8" data-title="Ranking table" data-stdin="3 3\nCore i5-12400;72000;68000;43000\nRyzen 5 5600X;80000;88000;50000\nRyzen 5 3600;62000;58000;34000" data-rows="14">
     <script type="text/plain" class="kod">
 t, n = map(int, input().split())
 # shu yerdan davom ettiring
@@ -1137,37 +1137,37 @@ for k, (_, _, nom, b) in enumerate(ballar, 1):
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What is a benchmark, and what are its uses?</summary><p>A method of measuring performance and comparing systems using a standard task: purchase decision, pre-tuning to post-tuning comparison, detection of malfunctions and throttling.</p></details>
-    <details class="qa"><summary>What's the difference between synthetic and real-world benchmarks?</summary><p>Synthetic loads a specific block of the processor with artificial matter; real-world application measures actual program performance (rendering, coding) and is closer to user experience.</p></details>
-    <details class="qa"><summary>What are the indicators in Task Manager's CPU window, and what do they mean?</summary><p>, and their meanings.</p></details>
-    <details class="qa"><summary>Why might Speed Base be higher than speed under load?</summary><p>Turbo Boost / Precision Boost technologies increase the frequency as power and temperature allow.</p></details>
-    <details class="qa"><summary>What does the AIDA64 CPU Queen, PhotoWorxx, AES and FPU Julia tests measure?</summary><p>Queen integer actions and predictions; PhotoWorxx SIMD and memory; AES hardware encryption; Julia FP32 calculation of the SIMD.</p></details>
-    <details class="qa"><summary>How do you increase the reliability of a benchmark result?</summary><p>Close the background programs, set power modes, run multiple iterations, calculate mean and variance, record conditions (temperature, mode).</p></details>
-    <details class="qa"><summary>What is throttling, and how do you detect it during a benchmark?</summary><p>A decrease in frequency due to drag or power restriction; determined by the decrease of speed over time on a long load and the resulting drop in repeated measurements.</p></details>
-    <details class="qa"><summary>Why is the total score a geometric mean?</summary><p>Fair to ratios: not dependent on units, order does not change according to the choice of reference, 2× and 0.5× balance each other.</p></details>
+    <details class="qa"><summary>What is a benchmark and what is it used for?</summary><p>A method of measuring performance and comparing systems with a standard task: for buying decisions, before-and-after comparison when tuning, and detecting faults and throttling.</p></details>
+    <details class="qa"><summary>What is the difference between synthetic and real-application benchmarks?</summary><p>A synthetic one loads a particular processor block with an artificial problem; a real-application one measures the work of an actual program (rendering, encoding) and is closer to the user’s experience.</p></details>
+    <details class="qa"><summary>What readings are in Task Manager’s CPU window and what do they mean?</summary><p>Utilization, Speed, Processes, Threads, Handles, Up time; Base speed, Sockets, Cores, Logical processors, Virtualization, L1/L2/L3 cache.</p></details>
+    <details class="qa"><summary>Why can Speed be higher than Base speed under load?</summary><p>Turbo Boost / Precision Boost technologies raise the frequency while power and temperature allow.</p></details>
+    <details class="qa"><summary>What do the AIDA64 CPU Queen, PhotoWorxx, AES and FPU Julia tests measure?</summary><p>Queen: integer operations and prediction; PhotoWorxx: SIMD and memory; AES: hardware encryption; Julia: FP32 SIMD computation.</p></details>
+    <details class="qa"><summary>How do you make a benchmark result more reliable?</summary><p>Close background programs, set the power mode, repeat several times, calculate the average and spread, record the conditions (temperature, mode).</p></details>
+    <details class="qa"><summary>What is throttling and how do you detect it during a benchmark?</summary><p>A drop in frequency caused by overheating or a power limit; it is detected by Speed decreasing over time under long load and the result falling in repeated measurements.</p></details>
+    <details class="qa"><summary>Why is the overall score calculated with the geometric mean?</summary><p>It is fair for ratios: independent of units, the ranking does not change with the choice of reference, and 2× and 0.5× balance each other.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Evaluation and benchmarking technologies of performance of computer systems</b> (4 hours) Perform a sample assignment on your computer (or in a computer classroom) and submit the form below, along with additional experience of your choice.</p>
+  <p>Independent study topic from the course syllabus: <b>“Evaluating computer system performance and benchmark technologies”</b> (4 hours). Carry out the sample task on your own computer (or in the computer lab) and submit a report in the following form. Also carry out the additional experiment in your variant.</p>
   <h3>Report format</h3>
   <ul class="checklist">
-    <li data-pts="1">Title: F.I.S., group, date, computer (laptop/desktop), power mode and room temperature</li>
-    <li data-pts="2">Task Manager passport: processor name, Base speed, Cores, Logical processors, caches, Utilization/Speed in the blank state (including screenshot)</li>
-    <li data-pts="3">AIDA64: 7 test × 3 measurement tables, mean and distribution, closest reference in the list (with screenshots)</li>
-    <li data-pts="2">Task Manager overview during testing: Logical processors graph and Speed value</li>
-    <li data-pts="2">Python analysis: ratio to reference and geometric mean total score</li>
-    <li data-pts="2">Result of additional experiment on the variant</li>
-    <li data-pts="2">Summary: Strengths and weaknesses of the processor, suitable for which multimedia tasks</li>
+    <li data-pts="1">Title page: full name, group, date, computer (laptop/desktop), power mode, room temperature</li>
+    <li data-pts="2">Task Manager passport: processor name, Base speed, Cores, Logical processors, caches, idle Utilization/Speed (with a screenshot)</li>
+    <li data-pts="3">AIDA64: a table of 7 tests × 3 measurements, average and spread, the closest reference in the list (with screenshots)</li>
+    <li data-pts="2">Task Manager observations during the test: the Logical processors graph and the Speed value</li>
+    <li data-pts="2">Python analysis: ratio to the reference and the overall geometric mean score</li>
+    <li data-pts="2">The result of the additional experiment for your variant</li>
+    <li data-pts="2">Conclusion: the processor’s strengths and weaknesses and which multimedia tasks it suits</li>
   </ul>
-  <div class="w-variant" data-title="Individual assignment (additional experience)"><script type="application/json">
+  <div class="w-variant" data-title="Individual assignment (additional experiment)"><script type="application/json">
   ["Test the laptop on a socket and battery: compare CPU Queen to FPU Julia.","Compare the CPU ZLib result in Balanced and Best performance power modes.","Measure how much CPU Queen will cost when playing 4K video in the background browser.","Compare the results of CPU AES and CPU SHA3 with the benchmarks and draw conclusions about encryption.","Record the speed every 30 seconds for 5 minutes of continuous load (AIDA64 → Tools → System Stability Test) and determine throttling.","Compare three computers in a computer class with the same tests, and then compute a geometric mean.","Calculate and explain the ratio of FPU Julia (FP32) to FPU Mandel (FP64).","In Task Manager, observe and describe which logical processors are occupied during a stream load for 1 minute.","Compare the output of PhotoWorxx CPU to that of dual-channel and (if possible) single-channel RAM.","Compare the CPU Queen score immediately after powering down and 10 minutes later.","Draw a graph showing the percentage difference between your processor and the nearest reference in the list for each test.","Find the official TDP values of the 3 processors on this list and compute their efficiency rating in terms of ball/W."]
   </script></div>
   <div class="table-wrap"><div class="cap">Evaluation criteria</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Reporting form items (listed above)</td><td>14</td></tr>
-    <tr><td>Autonomous tasks (automatically checking the page)</td><td>4</td></tr>
+    <tr><td>Report form items (the list above)</td><td>14</td></tr>
+    <tr><td>Independent tasks (automatic checking on the page)</td><td>4</td></tr>
     <tr><td>Boss level</td><td>2</td></tr>
   </tbody></table></div>
 </section>
@@ -1175,13 +1175,13 @@ for k, (_, _, nom, b) in enumerate(ballar, 1):
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Benchmark experience</b>Control the environment: socket, power mode, background apps, temperature -- and you can control it.</div>
-    <div><b>The Task Manager</b>Utilization, Speed, Cores, Logical processors, caches The processor passport and the live monitor are also included.</div>
-    <div><b>Logical processors</b>A total of 10% one stream can be 100%; see each stream.</div>
-    <div><b>AIDA64</b>Queen, PhotoWorxx, ZLib, AES, SHA3, Julia, Mandel are all different blocks of the CPU.</div>
-    <div><b>Repeat after</b>3 measurements, mean and variance; vibration greater than 5% Re-measure.</div>
-    <div><b>Compared to</b>Reference ratio and geometric mean; points for savings/W.</div>
-    <div><b>Throttling is</b>Check the cooling and power limits if it drops frequently on long loads.</div>
+    <div><b>A benchmark is an experiment</b>Control the conditions: mains power, power mode, background programs, temperature.</div>
+    <div><b>Task Manager</b>Utilization, Speed, Cores, Logical processors, caches: the processor’s passport and a live monitor.</div>
+    <div><b>Logical processors</b>10% overall may mean one thread at 100%; look at each thread.</div>
+    <div><b>AIDA64</b>Queen, PhotoWorxx, ZLib, AES, SHA3, Julia, Mandel: different blocks of the processor.</div>
+    <div><b>Repetition</b>3 measurements, average and spread; if it varies by more than 5%, measure again.</div>
+    <div><b>Comparison</b>Ratio to a reference and the geometric mean; score/W for economy.</div>
+    <div><b>Throttling</b>If the frequency drops under long load, check the cooling and power limits.</div>
   </div>
 </section>
 <section class="final" id="natija">

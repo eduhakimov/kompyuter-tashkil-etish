@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>实践课 8. 通过 benchmark 分析缓存的运行 — 计算机组成原理</title>
-<meta name="description" content="在本次演讲中，我们从理论上看到了缓存是如何工作的.今天我们将测量它： AIDA64 Cache &amp;我们将学习如何读取和分析Memory Benchmark的结果，在浏览器中运行一个真正的延迟测试，从图表上找到计算机上的L1，L2，L3边界，然后用Python">
+<meta name="description" content="我们在讲座中从理论上了解了缓存的工作原理。今天来实际测量它：学习阅读和分析 AIDA64“Cache &amp;amp; Memory Benchmark”的结果，直接在浏览器里运行真实的延迟测试，从图表中找出你电脑的 L1、L2、L3 边界，然后用 Python">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html">
 <meta name="theme-color" content="#050A14">
@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A08", "kind": "amaliy", "num": 8, "prog": "kte", "title": "通过 benchmark 分析缓存的运行", "lead": "在讲座中我们从理论上了解了缓存的工作方式。今天我们来<b>测量</b>它：学习阅读和分析AIDA64“Cache &amp; Memory Benchmark”的结果，直接在浏览器中运行真实的<b>延迟测试</b>，从曲线图上找出你电脑的L1、L2、L3边界，然后用Python编写自己的缓存模拟器。", "duration": "2 个学时（80 分钟）", "goals": ["您可以在 AIDA64 Cache & Memory Benchmark 中阅读，写入，拷贝和延迟指标", "您可以在自己的计算机 （任务管理器，CPU-Z，PowerShell） 上定义缓存设置", "延迟 你可以从工作集图中查找缓冲位数容量", "您可以编写Python程序，将地址分成tag/index/offset并计算hit/miss", "您可以将直线和整体关联分数放在一个流中", "可以根据基准结果编制报告"], "plan": ["通过 benchmark 分析缓存的运行"], "file": "08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A08", "kind": "amaliy", "num": 8, "prog": "kte", "title": "通过 benchmark 分析缓存的运行", "lead": "在讲座中我们从理论上了解了缓存的工作方式。今天我们来<b>测量</b>它：学习阅读和分析AIDA64“Cache &amp; Memory Benchmark”的结果，直接在浏览器中运行真实的<b>延迟测试</b>，从曲线图上找出你电脑的L1、L2、L3边界，然后用Python编写自己的缓存模拟器。", "duration": "2 个学时（80 分钟）", "goals": ["读懂并解释 AIDA64 Cache & Memory Benchmark 窗口中的 Read、Write、Copy 和 Latency 指标", "查明自己电脑的缓存参数（Task Manager、CPU-Z、PowerShell）", "根据“延迟 – 工作集”曲线找出各级缓存的容量", "编写 Python 程序，将地址拆分为 tag/index/offset 并统计命中与未命中", "在同一访问序列上比较直接映射缓存与组相联缓存", "根据基准测试结果撰写报告"], "plan": ["通过 benchmark 分析缓存的运行"], "file": "08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -662,12 +662,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">08</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以在 AIDA64 Cache & Memory Benchmark 中阅读，写入，拷贝和延迟指标</li><li>您可以在自己的计算机 （任务管理器，CPU-Z，PowerShell） 上定义缓存设置</li><li>延迟 你可以从工作集图中查找缓冲位数容量</li><li>您可以编写Python程序，将地址分成tag/index/offset并计算hit/miss</li><li>您可以将直线和整体关联分数放在一个流中</li><li>可以根据基准结果编制报告</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>通过 benchmark 分析缓存的运行</li></ol></div></div><div class="pyto"><p>基准测试法则：<b>只测一次等于没测</b>。至少重复测试3次，关闭其他程序，笔记本接上电源，取结果的平均值 :ik-grafik:</p></div></section>
-<div class="hook"><b class="q">缓存速度是2000GB/s，而RAM为50GB/s. 这些数字来自哪里？</b><p>在 AIDA64 应用程序中按下 "Start Benchmark" 的学生第一次惊： CPU 内的 L1 缓存 <b>40 倍的</b> 速度很快，而延迟 <b>80 倍以上</b> 今天，你不仅可以读出这些数字，而且还能测量它们 - - 这一页上的实验计算机实际上正在"摸索".</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>读懂并解释 AIDA64 Cache & Memory Benchmark 窗口中的 Read、Write、Copy 和 Latency 指标</li><li>查明自己电脑的缓存参数（Task Manager、CPU-Z、PowerShell）</li><li>根据“延迟 – 工作集”曲线找出各级缓存的容量</li><li>编写 Python 程序，将地址拆分为 tag/index/offset 并统计命中与未命中</li><li>在同一访问序列上比较直接映射缓存与组相联缓存</li><li>根据基准测试结果撰写报告</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>通过 benchmark 分析缓存的运行</li></ol></div></div><div class="pyto"><p>基准测试法则：<b>只测一次等于没测</b>。至少重复测试3次，关闭其他程序，笔记本接上电源，取结果的平均值 :ik-grafik:</p></div></section>
+<div class="hook"><b class="q">缓存速度 2000 GB/s，而 RAM 只有 50 GB/s。这些数字是从哪里来的？</b><p>第一次在 AIDA64 中点击“Start Benchmark”的同学往往会大吃一惊：处理器内部的 L1 缓存比内存快 <b>40 倍</b>，延迟则低到只有其 <b>1/80</b>。今天你不仅要读懂这些数字，还要亲手测量它们——本页的测试会真正去“摸一摸”你电脑的缓存。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Benchmark","d":"一个测试软件，可以在标准条件下测量系统或设备的性能，并与其它进行比较."},
    {"t":"阅读 / 写入","d":"从内存读取，写入和从一个位置到另一个位置复制的速度 （GB/s 或 MB/s）."},
@@ -683,12 +683,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <div class="table-wrap"><div class="cap">表8.1. 缓存级别和预期的基准结果 （桌面PC，概算）</div>
-  <table><thead><tr><th>度</th><th>容量 （单核 / 总）</th><th>延迟</th><th>AIDA64 阅读 （整个处理器）</th></tr></thead><tbody>
-    <tr><td>在L1-D</td><td>3248 KB / 核心</td><td>≈ 0.81.2纳秒</td><td>13 TB/s 的速度</td></tr>
-    <tr><td>L2</td><td>0.52 MB / 核心</td><td>≈ 2.54纳</td><td>0.31 TB/s 时间</td></tr>
-    <tr><td>L3</td><td>总共 864 MB</td><td>≈ 915 ns</td><td>0.150.6 TB/s 没有</td></tr>
-    <tr><td>RAM</td><td>864 GB 的</td><td>≈ 60110 ns</td><td>20100 GB/s 时间</td></tr>
+  <div class="table-wrap"><div class="cap">表 8.1 缓存层级与预期基准测试结果（台式机，近似值）</div>
+  <table><thead><tr><th>度</th><th>容量（单核 / 共享）</th><th>延迟</th><th>AIDA64 Read（整个处理器）</th></tr></thead><tbody>
+    <tr><td>L1-D</td><td>32–48 KB / 核心</td><td>≈ 0.8–1.2 ns</td><td>1–3 TB/s</td></tr>
+    <tr><td>L2</td><td>0.5–2 MB / 核心</td><td>≈ 2.5–4 ns</td><td>0.3–1 TB/s</td></tr>
+    <tr><td>L3</td><td>8–64 MB 共享</td><td>≈ 9–15 ns</td><td>0.15–0.6 TB/s</td></tr>
+    <tr><td>RAM</td><td>8–64 GB</td><td>≈ 60–110 ns</td><td>20–100 GB/s</td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">公式</span>offset_bit = log2(qator)                <span class="tc"># 64 B -> 6</span>
 setlar     = kesh / (qator * ways)      <span class="tc"># 32 KB, 8-way -> 64</span>
@@ -707,29 +707,29 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
 </section>
 
 <section class="sec" data-toc="操作步骤" data-sub="准备">
-  <h2>工作目的，计划和执行程序</h2>
+  <h2>实验目的、所用程序与操作步骤</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p>通过基准测量缓存级别的速度和延迟，将结果与理论值进行比较，并对缓存结构对性能的影响进行软件建模.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 软件</h4><ul><li><b>在 AIDA64 Extreme</b> （试用版本是足够的 ，可能会关闭一些）  Tools → Cache &amp; 记忆基准</li><li><b>在CPU-Z</b> 缓存标签</li><li><b>任务管理器</b> 和第 <b>在 PowerShell 中</b></li><li>另一个免费工具： Intel Memory Latency Checker （命令行）</li><li>本页面的浏览器测试</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p>用基准测试测量各级缓存的速度和延迟，将结果与理论值进行比较，并编程模拟缓存结构对性能的影响。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 软件</h4><ul><li><b>AIDA64 Extreme</b>（试用版即可；其中部分单元格可能不显示）——Tools → Cache &amp; Memory Benchmark</li><li><b>CPU-Z</b>——Caches 选项卡</li><li><b>Task Manager</b> 和 <b>PowerShell</b></li><li>免费替代工具：Intel Memory Latency Checker（命令行）</li><li>本页的浏览器测试</li></ul></div>
   </div>
-  <h3>在您的计算机上执行</h3>
+  <h3>在自己电脑上的操作步骤</h3>
   <ol class="steps">
-    <li><div class="st-title">准备工作</div><p>关闭所有重量级的应用程序 （浏览器标签，游戏，torrent）. 将笔记本电脑充电并将其设置为"最佳性能". 等待23分钟，让背景进程停止.</p></li>
-    <li><div class="st-title">下载缓存设置</div><p><b>任务管理器 → 性能 → CPU</b>：L1，L2，L3的尺寸. <b>CPU-Z → 缓存</b>： 每个级别的体积，核心数量，关联性 （way） 和行大小. 在 PowerShell 中： <code>Get-CimInstance Win32_Processor | Select-Object Name, L2CacheSize, L3CacheSize</code> （在KB中）</p></li>
-    <li><div class="st-title">运行基准</div><p>在 AIDA64 → <b>工具 → 缓存 &amp; 记忆基准</b> → <b>启动标记</b>测试持续3060秒; 在此期间，请不要移动鼠标.</p></li>
-    <li><div class="st-title">重复三次</div><p>每个结果 <b>保存一个</b> 保存图像或截图. 每个单元格的3项平均值.</p></li>
-    <li><div class="st-title">浏览器测试</div><p>运行下面的"缓存阶梯"测试，并记录这些级别的大小. 并将它们与 CPU-Z 的缓存大小进行比较.</p></li>
-    <li><div class="st-title">分析</div><p>使用独立任务的 Python 程序，计算和报告您的结果 （AMAT，比率，边界）.</p></li>
+    <li><div class="st-title">准备工作</div><p>关闭所有占用资源多的程序（浏览器标签页、游戏、BT 下载）。给笔记本电脑接上充电器，把电源模式设为“最佳性能”（Best performance）。等待 2–3 分钟，让后台进程安静下来。</p></li>
+    <li><div class="st-title">记录缓存参数</div><p><b>Task Manager → Performance → CPU</b>：L1、L2、L3 的容量。<b>CPU-Z → Caches</b>：每一级的容量、核心数、相联度（way）和缓存行大小（Line Size）。在 PowerShell 中：<code>Get-CimInstance Win32_Processor | Select-Object Name, L2CacheSize, L3CacheSize</code>（单位 KB）。</p></li>
+    <li><div class="st-title">运行基准测试</div><p>AIDA64 → <b>Tools → Cache &amp; Memory Benchmark</b> → <b>Start Benchmark</b>。测试持续 30–60 秒，期间不要移动鼠标。</p></li>
+    <li><div class="st-title">重复三次</div><p>用 <b>Save</b>（保存为图片）保存每次结果，或直接截图。对每个单元格求 3 个数值的平均值。</p></li>
+    <li><div class="st-title">浏览器测试</div><p>运行下面的“缓存阶梯”测试，记录台阶出现在哪些容量处，并与 CPU-Z 中的缓存容量进行比较。</p></li>
+    <li><div class="st-title">分析</div><p>用自主练习中的 Python 程序处理你自己的结果（AMAT、比值、边界），并写入报告。</p></li>
   </ol>
-  <div class="callout warn"><span class="ct">注意</span><p>在测试时，处理器会变热和频率 （轮） 发生变化.结果的波动为±510%.当笔记本电脑在电池上运行时，结果可能要低得多.请务必在报告中说明这一点.</p></div>
+  <div class="callout warn"><span class="ct">注意</span><p>基准测试期间处理器会发热，频率随之变化（turbo、降频）。结果有 ±5–10% 的波动属于正常现象。笔记本电脑用电池供电时结果可能低得多——务必在报告中注明。</p></div>
 </section>
 
-<section class="sec" data-toc="缓存基准" data-sub="实践课 8">
+<section class="sec" data-toc="缓存基准测试" data-sub="实践课 8">
   <h2>通过 benchmark 分析缓存的运行</h2>
-  <p class="lead-p">三个示例任务： （1） 读取基准窗口， （2） 在您的计算机上测量延迟阶梯， （3） 用Python构建缓存模拟器.</p>
+  <p class="lead-p">三个示范任务：(1) 读懂基准测试窗口；(2) 在自己的电脑上测量延迟阶梯；(3) 用 Python 编写缓存模拟器。</p>
 
-  <h3>样本任务 1 ，读取基准结果</h3>
-  <p>下面是 AIDA64 缓存 &amp; Memory Benchmark窗口的学习复制品. 对于三个实例计算机来说 <b>样本数据</b> 选择一个系统，然后点击"开始测量".</p>
+  <h3>示范任务 1：读懂基准测试结果</h3>
+  <p>下面是 AIDA64“Cache &amp; Memory Benchmark”窗口的教学仿真界面。其中给出了三台示例电脑的仿真<b>样例数据</b>（并非真实结果，只为让你对数量级有个感觉）。选择一个系统，然后点击“Start Benchmark”。</p>
   <div class="card" id="a08-aida">
     <style>
       #a08-aida .ai-win{border:1px solid #6b7c93;border-radius:6px;background:#f0f0f0;color:#111;font:13px Segoe UI,Tahoma,sans-serif;max-width:720px;overflow:hidden}
@@ -747,14 +747,14 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
     </style>
     <h4 style="margin-top:0">:ik-kompyuter: 基准测试复刻版（教学用）</h4>
     <div class="ai-win">
-      <div class="ai-tb"><span>AIDA64 的缓存 &amp; 记忆基准</span><span>–&nbsp;&nbsp;✕</span></div>
+      <div class="ai-tb"><span>AIDA64 Cache &amp; Memory Benchmark</span><span>–&nbsp;&nbsp;✕</span></div>
       <div class="ai-body">
-        <table><thead><tr><th></th><th>Read</th><th>Write</th><th>复制</th><th>延迟时间</th></tr></thead><tbody class="ai-t"></tbody></table>
+        <table><thead><tr><th></th><th>Read</th><th>Write</th><th>Copy</th><th>Latency</th></tr></thead><tbody class="ai-t"></tbody></table>
         <div class="ai-info"></div>
-        <div class="ai-btns"><select class="ai-sys" aria-label="系统"><option value="0">桌面：6核心 / 12流，DDR4-3200×2 （样本）</option><option value="1">笔记本电脑： 4 核 / 8 流，LPDDR5 （样品）</option><option value="2">旧的办公电脑：2核，DDR3-1333×1 （样本）</option></select><button class="ai-go" type="button">启动标记</button><button class="ai-clr" type="button">清除</button></div>
+        <div class="ai-btns"><select class="ai-sys" aria-label="系统"><option value="0">台式机：6 核 / 12 线程，DDR4-3200 ×2（样例）</option><option value="1">笔记本电脑：4 核 / 8 线程，LPDDR5（样例）</option><option value="2">老旧办公电脑：2 核，DDR3-1333 ×1（样例）</option></select><button class="ai-go" type="button">Start Benchmark</button><button class="ai-clr" type="button">Clear</button></div>
       </div>
     </div>
-    <div class="ai-note">答案是"我不相信你会这么做.</div>
+    <div class="ai-note">结果填完后，回答下面的问题。</div>
   </div>
   <script>
   (function(){
@@ -780,20 +780,20 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
         cell.className='run';cell.textContent=fmt(v,q[0],q[1]);k++;
       },220);
     });
-    w.querySelector('.ai-clr').addEventListener('click',function(){if(timer){clearInterval(timer);timer=null;}blank();w.querySelector('.ai-note').textContent='答案是"我不相信你会这么做.';});
+    w.querySelector('.ai-clr').addEventListener('click',function(){if(timer){clearInterval(timer);timer=null;}blank();w.querySelector('.ai-note').textContent='结果填完后，回答下面的问题。';});
     w.querySelector('.ai-sys').addEventListener('change',function(){if(!timer)blank();});
     blank();
   })();
   </script>
-  <div class="w-quiz" data-title="读取基准窗口 （按照桌面样式）"><script type="application/json">
+  <div class="w-quiz" data-title="读懂基准测试窗口（以台式机样例为准）"><script type="application/json">
   [{"q":"在桌面样本中，RAM延迟大约是L1延迟的多少倍？","o":["≈ 80 marta","≈ 8 marta","≈ 800 marta","Teng"],"a":0,"e":"74,3 / 0,9 ≈ 83."},
    {"q":"为什么旧的办公电脑内存读数 （9，800 MB/s） 比桌面 （47，850） 低5倍？","o":["一个通道和旧的DDR3-1333： 8 B × 1333 MT/s ≈ 10.7 GB/s 理论","为了缓存小","由于处理器是双核的 ， RAM 会变慢","AIDA64 的测量错误"],"a":0,"e":"Xotira o‘tkazuvchanligi kanal soni va MT/s ga bog‘liq; 2 kanal DDR4-3200 — 51,2 GB/s nazariy."},
    {"q":"笔记本电脑的RAM速度很高 （68GB/s），但延迟很大 （108nS）.这意味着什么？","o":["O‘tkazuvchanlik va kechikish — alohida ko‘rsatkichlar; LPDDR5 keng, lekin kechikishi katta","Test xato","笔记本电脑比桌面更快","Kesh o‘chirilgan"],"a":0,"e":"对于大文件来说，带宽很重要，而对于随机访问来说，延迟非常重要."},
    {"q":"什么是所有原子的共享度，所以当原子增加时，Read不会增大？","o":["L3","L1","L2","Registrlar"],"a":0,"e":"如果在每个核中加上一个单独的核，L1和L2的总和会增加."}]
   </script></div>
 
-  <h3>示例任务 2. 自行测量缓存阶梯</h3>
-  <p>这是测试 <b>是真的</b>：浏览器创建不同大小的，每个在64字节的随机链中 （指针追逐） 处理200万个访问. L1 的延迟很小，L2 的稍大，L3 的更大，当它落到 RAM 中时，它会跳跃起来.结果是这样的：zinapoya.</p>
+  <h3>示范任务 2：亲手测量缓存阶梯</h3>
+  <p>这个测试是<b>真实的</b>：浏览器会创建不同大小的数组，并在每个数组中沿随机链访问 200 万次（pointer chasing，步长 64 字节）。数组装得进 L1 时延迟很小，装进 L2 时稍大，装进 L3 时更大，一旦落到 RAM 就会陡然跃升。结果呈“阶梯”形状。</p>
   <div class="card" id="a08-zina">
     <style>
       #a08-zina .z-plot{display:flex;align-items:flex-end;gap:4px;height:220px;margin-top:12px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
@@ -804,9 +804,9 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
       #a08-zina .z-res{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--surface-2);font:.9rem var(--f-mono);white-space:pre-wrap}
     </style>
     <h4 style="margin-top:0">:ik-osish: 缓存阶梯（浏览器中的真实测试）</h4>
-    <div class="row"><button class="btn sm primary z-go" type="button">:ik-ijro: 开始测试</button><label><input type="checkbox" class="z-seq"> 连续读取 （prefetcher可以帮助）</label></div>
+    <div class="row"><button class="btn sm primary z-go" type="button">:ik-ijro: 开始测试</button><label><input type="checkbox" class="z-seq"> 顺序读取（有 prefetcher 帮忙）</label></div>
     <div class="z-plot"></div>
-    <div class="z-res">开始测试 （515秒）. 关闭其他选项表可以更清晰.</div>
+    <div class="z-res">开始测试（5–15 秒）。关闭其他标签页，结果会更准确。</div>
   </div>
   <script>
   (function(){
@@ -854,16 +854,16 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
     }
   })();
   </script>
-  <div class="callout note"><span class="ct">如何读取结果？</span><p>梯子中的每个位都相当于一个缓存级.例如，在32K之前≈12ns （L1），在64K1M期间≈35ns （L2），在2M16M期间≈1020 ns （L3），在32M之后≈70120 ns （RAM + TLB值）.该边界通常接近缓存大小，但不完全等同： 而L3是所有核心的共享数据.</p></div>
+  <div class="callout note"><span class="ct">怎样解读结果？</span><p>阶梯的每一级对应一级缓存。例如，32K 以内 ≈ 1–2 ns（L1），64K–1M 之间 ≈ 3–5 ns（L2），2M–16M 之间 ≈ 10–20 ns（L3），超过 32M ≈ 70–120 ns（RAM + TLB 未命中）。台阶的边界通常接近缓存容量，但并不完全相等：缓存里还有其他程序的数据，而且 L3 由所有核心共享。</p></div>
 
-  <h3>模拟任务 3. Python 的缓存模拟器</h3>
+  <h3>示范任务 3：用 Python 编写缓存模拟器</h3>
   <ol class="steps">
-    <li><div class="st-title">选择缓存结构</div><p>每个集合 （set） 是Python列表;标签以LRU的顺序存储：最后一个元素是最近使用过的.</p></li>
-    <li><div class="st-title">分离地址</div><p><code>blok = manzil // qator</code>, <code>s = blok % setlar</code>, <code>tag = blok // setlar</code>.</p></li>
-    <li><div class="st-title">取得或错过</div><p>如果标签在集合中  hit： 将其移动到列表的末尾.否则  miss： 如果集合已满，请删除第一个 （最古老） 元素并将新标签添加到最后.</p></li>
-    <li><div class="st-title">日期和提取</div><p>计算命中率，失误率和命中率.改变电流，预测结果，然后检查.</p></li>
+    <li><div class="st-title">选择缓存结构</div><p>每个组（set）是一个 Python 列表，其中的标记（tag）按 LRU 顺序存放：最后一个元素是最近使用过的。</p></li>
+    <li><div class="st-title">拆分地址</div><p><code>blok = manzil // qator</code>, <code>s = blok % setlar</code>, <code>tag = blok // setlar</code>.</p></li>
+    <li><div class="st-title">命中还是未命中</div><p>如果标记在组中，就是命中：把它移到列表末尾。否则是未命中：如果组已满，先移除第一个（最旧的）元素，再把新标记添加到末尾。</p></li>
+    <li><div class="st-title">统计并输出</div><p>计算命中数、未命中数和命中率。修改访问序列，先预测结果，再验证。</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="样本： LRU 的缓冲模拟器" data-trace data-desc="尝试改变set和ways： 4×1 （直接映射）， 2×2， 1×4 （完全关联）. 总行数相同的 4.">
+  <div class="w-py" id="py-1" data-title="样例：LRU 缓存模拟器" data-trace data-desc="试着改变组数和路数（ways）：4×1（直接映射）、2×2、1×4（全相联）。缓存行总数相同，都是 4。">
   <script type="text/plain" class="kod">
 setlar, ways, qator = 2, 2, 16
 oqim = [0x00, 0x40, 0x00, 0x80, 0x40, 0x00, 0xC0, 0x80]
@@ -899,9 +899,9 @@ print(f"Hit: {hit}, Miss: {miss}, Hit rate: {100 * hit / len(oqim):.1f}%")
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">七个任务，按顺序轻易→难. <code>input()</code> 没有邀请文本. <b>检查时间</b> 按可以让你测试你的应用程序.</p>
+  <p class="lead-p">7 道练习，按由易 → 难排列。<code>input()</code> 不要带提示文字。每道题的<b>检查</b>按钮会用多组测试来检验你的程序。</p>
 
-  <div class="w-py" id="py-2" data-title="1. 拆分地址" data-desc="输入：缓存大小 （KB），行 （B），方式，地址位，地址 （hex，0x）.输出 （3 行）： Setlar： S， Tag： T bit， Index： I bit， Offset： O bit， tag=0x..， index=N， offset=N （标签是小写的 hex）." data-stdin="32\n64\n8\n48\n0x7ffe12345678">
+  <div class="w-py" id="py-2" data-title="1. 拆分地址" data-desc="输入：缓存容量（KB）、缓存行（B）、路数、地址位数、地址（十六进制，带 0x）。输出（3 行）：“Setlar: S”“Tag: T bit, Index: I bit, Offset: O bit”“tag=0x.., index=N, offset=N”（tag 用小写十六进制）。" data-stdin="32\n64\n8\n48\n0x7ffe12345678">
   <script type="text/plain" class="kod">
 import math
 kb = int(input())
@@ -927,7 +927,7 @@ print(f"Tag: {t} bit, Index: {i} bit, Offset: {o} bit")
 print(f"tag={hex(manzil >> (o + i))}, index={(manzil >> o) % setlar}, offset={manzil % qator}")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="2 ， 步调和小腿" data-desc="在一个数组中，N个元素，每个元素为E字节;i=0，S，2S，... （i &lt; 索引的元素是N. 数组从0开始，行L字节，缓存足够大 （只有必填小姐）.  引用：A，小姐：M，命中率：X% （1位）" data-stdin="1024\n4\n1\n64">
+  <div class="w-py" id="py-3" data-title="2. 步长（stride）与未命中" data-desc="数组有 N 个元素，每个 E 字节；访问下标为 i = 0, S, 2S, …（i &lt; N）的元素。数组从地址 0 开始，缓存行为 L 字节，缓存足够大（只有强制性未命中）。输出“Murojaatlar: A, Miss: M, Hit rate: X%”（1 位小数）。" data-stdin="1024\n4\n1\n64">
   <script type="text/plain" class="kod">
 n = int(input())
 e = int(input())
@@ -949,7 +949,7 @@ m = len(qatorlar)
 print(f"Murojaatlar: {a}, Miss: {m}, Hit rate: {100 * (a - m) / a:.1f}%")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="3 ， 直接映射缓存" data-desc="输入：行数，行大小 （B） 和每行分隔的十进制地址. 1 行： H 或 M （没有问题）， 2 行： Hit rate： X% （1 位）." data-stdin="4\n16\n0 4 64 0 128 64 8">
+  <div class="w-py" id="py-4" data-title="3. 直接映射缓存" data-desc="输入：缓存行数、缓存行大小（B），以及一行用空格分隔的十进制地址。第 1 行输出：每次访问对应 H 或 M（不带空格）；第 2 行输出：“Hit rate: X%”（1 位小数）。" data-stdin="4\n16\n0 4 64 0 128 64 8">
   <script type="text/plain" class="kod">
 qatorlar = int(input())
 q = int(input())
@@ -975,7 +975,7 @@ print(natija)
 print(f"Hit rate: {100 * natija.count('H') / len(natija):.1f}%")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="4. 总的关联性 LRU" data-desc="输入：集合，方式，行 （B） 和在一行中分隔的十六进制位点 （0x你）." data-stdin="2\n2\n16\n00 40 00 80 40 00 c0 80">
+  <div class="w-py" id="py-5" data-title="4. 组相联 LRU 缓存" data-desc="输入：组数、路数、缓存行（B），以及一行用空格分隔的十六进制地址（不带 0x）。输出“Hit: H, Miss: M”。" data-stdin="2\n2\n16\n00 40 00 80 40 00 c0 80">
   <script type="text/plain" class="kod">
 setlar = int(input())
 ways = int(input())
@@ -1005,7 +1005,7 @@ for a in oqim:
 print(f"Hit: {hit}, Miss: {miss}")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="5 ， 基准的 AMAT" data-desc="在第1行有4次延迟 （ns）：L1 L2 L3 RAM.在第2行有3次局部命中率 （%）：L1 L2L3.输出： AMAT = X.XX ns和缓存效果： Y.Y 次 （RAM延迟 / AMAT）." data-stdin="0.9 2.9 11.6 74.3\n95 80 70">
+  <div class="w-py" id="py-6" data-title="5. 根据基准测试求 AMAT" data-desc="第 1 行：4 个延迟（ns）：L1 L2 L3 RAM。第 2 行：3 个局部命中率（%）：L1 L2 L3。输出：“AMAT = X.XX ns”和“Kesh yutug‘i: Y.Y marta”（RAM 延迟 / AMAT）。" data-stdin="0.9 2.9 11.6 74.3\n95 80 70">
   <script type="text/plain" class="kod">
 t1, t2, t3, tr = map(float, input().split())
 h1, h2, h3 = map(float, input().split())
@@ -1020,7 +1020,7 @@ print(f"AMAT = {amat:.2f} ns")
 print(f"Kesh yutug‘i: {tr / amat:.1f} marta")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="6. 找到从梯子上取出的边界" data-desc="首先在n行，然后是体积_KB的延迟_ns （按增量顺序）. 如果下一个延迟大于该数列至少1.5倍，则当前体积为边界. 将每个边界设置为边界：X KB;如果没有找到，那么无边界." data-stdin="8\n16 1.0\n32 1.0\n64 3.1\n256 3.3\n1024 3.6\n4096 11.8\n16384 12.5\n65536 85.0">
+  <div class="w-py" id="py-7" data-title="6. 从阶梯中找出缓存边界" data-desc="先输入 n，接着是 n 行“hajm_KB kechikish_ns”（按容量递增）。如果下一个延迟至少是当前值的 1.5 倍，则当前容量就是一个边界。每个边界按“Chegara: X KB”输出；如果没有找到，输出“Chegara yo‘q”。" data-stdin="8\n16 1.0\n32 1.0\n64 3.1\n256 3.3\n1024 3.6\n4096 11.8\n16384 12.5\n65536 85.0">
   <script type="text/plain" class="kod">
 n = int(input())
 data = []
@@ -1044,7 +1044,7 @@ if not topildi:
     print("Chegara yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="7. L1 的传导效率" data-desc="输入：核数，频率 （GHz），每个核可以读取的字节，以AIDA64测量的L1阅读量 （GB/s）. 理论上：X.X GB/s和效率：Y.Y% （1 GB = 109 B）." data-stdin="6\n4.4\n128\n1868.5">
+  <div class="w-py" id="py-8" data-title="7. L1 带宽效率" data-desc="输入：核心数、频率（GHz）、单个核心每个时钟周期可读取的字节数、AIDA64 测得的 L1 Read（GB/s）。输出“Nazariy: X.X GB/s”和“Samaradorlik: Y.Y%”（1 GB = 10⁹ B）。" data-stdin="6\n4.4\n128\n1868.5">
   <script type="text/plain" class="kod">
 yadro = int(input())
 ghz = float(input())
@@ -1066,22 +1066,22 @@ print(f"Samaradorlik: {100 * olchangan / nazariy:.1f}%")
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>在比较MB/s和GB/s时，不等同单位</td><td>这是一个荒谬的结论 ，比L1 RAM快0.04倍</td><td>首先将其缩小到一个单位： 47 850 MB/s = 47，85 GB/s</td></tr>
-    <tr><td>一次测试，并打开背景应用程序</td><td>一个随机的，不重复的结果</td><td>在一个干净的系统中，平均值是3倍.</td></tr>
-    <tr><td>测试笔记本电池</td><td>频率受限，结果较低</td><td>充电，高效模式</td></tr>
-    <tr><td>读取 L3 的大小为 每个核心</td><td>错误的边界预期</td><td>L3 总; 在 CPU-Z 中 ， 1 x 18 MBytes</td></tr>
-    <tr><td>在模拟器上 <code>blok % setlar</code> 取代了 <code>manzil % setlar</code></td><td>偏移位干扰索引</td><td>首先以行大小划分： <code>blok = manzil // qator</code></td></tr>
-    <tr><td>在LRU中遇到成功时 ，不要将底部移至末端</td><td>实际上是FIFO</td><td><code>remove(tag)</code> + <code>append(tag)</code></td></tr>
+    <tr><td>比较 MB/s 和 GB/s 时不统一单位</td><td>得出“L1 比 RAM 快 0.04 倍”之类的荒谬结论</td><td>先换算成同一单位：47 850 MB/s = 47.85 GB/s</td></tr>
+    <tr><td>开着后台程序只测一次</td><td>结果带有偶然性，无法复现</td><td>在干净的系统上测 3 次，取平均值</td></tr>
+    <tr><td>用电池供电测试笔记本电脑</td><td>频率受限，结果偏低</td><td>接上充电器，使用高性能模式</td></tr>
+    <tr><td>把 L3 容量理解成“每个核心”的容量</td><td>对边界的预期出错</td><td>L3 是共享的；CPU-Z 中显示为“1 x 18 MBytes”</td></tr>
+    <tr><td>在模拟器中用 <code>manzil % setlar</code> 代替了 <code>blok % setlar</code></td><td>offset 位混进了 index</td><td>先除以缓存行大小：<code>blok = manzil // qator</code></td></tr>
+    <tr><td>LRU 中命中时没有把标记移到末尾</td><td>实际上变成了 FIFO</td><td><code>remove(tag)</code> + <code>append(tag)</code></td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>主持人：哪个关联性赢了？</h3>
-    <p>缓存总数 <b>L</b> 一个层 （一行大小） <b>Q</b> 用L-way （二级） 配置对一个流进行LRU测试. <code>N-way: H hit</code> 删除一行，在最后 <code>Eng yaxshi: N-way</code> 输入：L，Q 和一行中的十位数. <span class="xp">+ 50 XP 的时间</span></p>
+    <h3>Boss level：哪种相联度胜出？</h3>
+    <p>缓存共有 <b>L</b> 个缓存行（行大小 <b>Q</b> 字节）。对同一访问序列，分别在 1-way、2-way、4-way……L-way（2 的幂）配置下用 LRU 测试。每种配置输出一行 <code>N-way: H hit</code>，最后输出 <code>Eng yaxshi: N-way</code>（相同时取最小的 N）。输入：L、Q，以及一行十进制地址。<span class="xp">+50 XP</span></p>
     <p><b>提示：</b>把任务4中的模拟器改写成函数：<code>def sinov(setlar, ways): … return hit</code>，然后对<code>ways = 1, 2, 4 …</code>做循环。</p>
-    <div class="w-py" id="py-9" data-title="协会锦标赛" data-stdin="4\n16\n0 64 0 64 128 0 64 128" data-rows="16">
+    <div class="w-py" id="py-9" data-title="相联度锦标赛" data-stdin="4\n16\n0 64 0 64 128 0 64 128" data-rows="16">
     <script type="text/plain" class="kod">
 L = int(input())
 Q = int(input())
@@ -1123,7 +1123,7 @@ print(f"Eng yaxshi: {eng_w}-way")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"为什么在延迟测试中使用指针追逐？","o":["阻止Prefetcher预测下一个位置","为了更快地完成测试","为了节省RAM","由于缓存已被删除"],"a":0,"e":"每个下一个位置都取决于前一个值， 是纯延迟的测量."},
    {"q":"在Zinapoya图中，1M→2M之间的延迟从3.5nS跳跃到11nS. 这意味着什么？","o":["L2大小≈12MB，然后使用L3.","L1 hajmi 2 MB","RAM 2 MB","Xato o‘lchov"],"a":0,"e":"工作量超过了L2."},
    {"q":"在 AIDA64 中，L1 Write 的频率几乎是 L1 Read 的两倍. 原因？","o":["核心可以在一个节拍中读更多，写少.","L1 yozishni qo‘llamaydi","写入内存","Test xatosi"],"a":0,"e":"许多微架构每次有23的读取端口和12的写入端口."},
@@ -1135,33 +1135,33 @@ print(f"Eng yaxshi: {eng_w}-way")
 <section class="sec" data-toc="报告" data-sub="提交">
   <h2>报告格式</h2>
   <ul class="checklist">
-    <li data-pts="1">标题：学科，实习号码和主题，个人资料，团队，计算机 （处理器模型，RAM类型和通道）</li>
-    <li data-pts="1">任务管理器和CPU-Z （Caches） 的截图; L1/L2/L3设置表</li>
-    <li data-pts="2">AIDA64 的缓存 &amp; 内存基准： 3 个测量截图和平均值表</li>
-    <li data-pts="2">浏览器的缓存阶梯结果和发现边界与 CPU-Z 的比较</li>
-    <li data-pts="2">独立任务17：代码和检查结果 （所有测试为绿色）</li>
-    <li data-pts="1">管理层解决方案</li>
-    <li data-pts="1">结论：切实水平如何影响生产力 （以AMAT计算）</li>
+    <li data-pts="1">封面：课程名称、实践课编号和题目、姓名、班级、电脑（处理器型号、RAM 类型和通道数）</li>
+    <li data-pts="1">Task Manager 和 CPU-Z（Caches）截图；L1/L2/L3 参数表</li>
+    <li data-pts="2">AIDA64 Cache &amp; Memory Benchmark：3 次测量的截图和平均值表</li>
+    <li data-pts="2">浏览器“缓存阶梯”测试结果，以及所找边界与 CPU-Z 的对比</li>
+    <li data-pts="2">自主练习 1–7：代码和检查结果（全部测试通过，显示绿色）</li>
+    <li data-pts="1">Boss level 解答</li>
+    <li data-pts="1">结论：各级缓存如何影响性能（附 AMAT 计算）</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>AIDA64 的缓存 &amp; 什么是Memory Benchmark测量的指标？</summary><p>对于L1，L2，L3的RAM，我们需要读取，写入，拷贝和延迟.</p></details>
-    <details class="qa"><summary>您如何在您的计算机中设置缓存？</summary><p>任务管理器 → 性能 → CPU; CPU-Z → 缓存 （大小，方式，行）; PowerShell： Get-CimInstance Win32_Processor.</p></details>
-    <details class="qa"><summary>为什么要用指针追逐来测试延迟？</summary><p>每个地址都是从前一个读取的结果中知道的，所以 prefetcher 和并行运行是没有帮助的 纯延迟被测量.</p></details>
-    <details class="qa"><summary>如何从一个子图中计算出切片大小？</summary><p>延迟的突破点是工作量超过了下一个级别容量的点;跳跃前的体积是估计容量.</p></details>
-    <details class="qa"><summary>为什么Write比Read要小？</summary><p>核心有较少的写入端口; write-allocate 策略要求在写入之前先读取行; RAM 写入时存在额外的延迟.</p></details>
-    <details class="qa"><summary>在缓存模拟器中，LRU是如何实现的？</summary><p>每个集合都是列表;如果是hit，则移到底部，如果是miss，则删除第一个 （最古老的） 元素.</p></details>
-    <details class="qa"><summary>如何在模拟器中显示冲突的信息？</summary><p>在直接映射的缓存中，如果我们顺序访问两个相同索引的块 （0x00和0x40， 4set×16B）  hit 0;在2way上消失.</p></details>
-    <details class="qa"><summary>为了使基准结果可靠，需要什么条件？</summary><p>背景程序关闭，电源模式高，笔记本电脑充电，至少有3次重复和平均温度和频率的控制.</p></details>
+    <details class="qa"><summary>AIDA64 Cache &amp; Memory Benchmark 测量哪些指标？</summary><p>RAM、L1、L2、L3 的 Read、Write、Copy（带宽）和 Latency（延迟）。</p></details>
+    <details class="qa"><summary>如何查明自己电脑的缓存参数？</summary><p>Task Manager → Performance → CPU；CPU-Z → Caches（容量、way、缓存行）；PowerShell：Get-CimInstance Win32_Processor。</p></details>
+    <details class="qa"><summary>为什么延迟测试要用 pointer chasing 方法？</summary><p>每个地址都要等上一次读取的结果才能知道，因此 prefetcher 和并行执行都帮不上忙——测到的是纯粹的延迟。</p></details>
+    <details class="qa"><summary>如何从阶梯图判断缓存容量？</summary><p>延迟陡增处就是工作集超出当前级容量的位置；跳变前的大小即为该级的大致容量。</p></details>
+    <details class="qa"><summary>为什么 Write 指标比 Read 低？</summary><p>核心的写端口较少；采用写分配（write-allocate）策略时，写入前要先读入缓存行；写 RAM 还有额外延迟。</p></details>
+    <details class="qa"><summary>缓存模拟器中 LRU 是怎样实现的？</summary><p>每个组是一个列表；命中时把标记移到末尾，未命中且组已满时删除第一个（最旧的）元素。</p></details>
+    <details class="qa"><summary>怎样在模拟器中展示冲突未命中？</summary><p>在直接映射缓存中交替访问映射到同一 index 的两个块（0x00 和 0x40，4 组 × 16 B）——命中数为 0；换成 2-way 后这一现象消失。</p></details>
+    <details class="qa"><summary>要使基准测试结果可靠，需要哪些条件？</summary><p>关闭后台程序、使用高性能电源模式、笔记本接通电源、至少重复 3 次并取平均值、监控温度和频率。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>计算机系统性能评估和基准技术</b> （4小时）. 对于你选择的缓存配置和地址流： （1） 手动将地址分为tag/index/offset; （2） 创建一个hit/miss表并使用模拟器检查; （3） 将该流与1，2和4way进行比较; （4） 以AIDA64结果计算你的计算机的AMAT.</p>
+  <p>课程大纲中的自主学习题目：<b>“计算机系统性能评估与基准测试技术”</b>（4 学时）。针对你题号对应的缓存配置和地址序列：(1) 手工把地址拆分为 tag/index/offset；(2) 列出命中/未命中表并用模拟器核对；(3) 比较同一序列在 1、2、4-way 下的结果；(4) 根据 AIDA64 结果计算自己电脑的 AMAT。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["8 qator × 16 B; oqim (hex): 00 10 80 00 90 10 80 A0 00 90",
    "4 qator × 32 B; oqim: 00 20 40 60 80 00 20 40 60 80",
@@ -1177,25 +1177,25 @@ print(f"Eng yaxshi: {eng_w}-way")
    "2 qator × 16 B; oqim: 00 10 00 20 00 10 30 00 10 20"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>地址是直线分类的 （含公式）</td><td>1</td></tr>
-    <tr><td>顺序表是正确的并且与模拟器兼容</td><td>1</td></tr>
-    <tr><td>1/2/4-way的比较和 miss 的种类 （3C） 解释</td><td>1</td></tr>
-    <tr><td>您自己的计算机的基准结果和 AMAT 数据</td><td>1</td></tr>
-    <tr><td>总结：什么配置是最好的</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>地址拆分正确（附公式）</td><td>1</td></tr>
+    <tr><td>命中/未命中表正确，且与模拟器一致</td><td>1</td></tr>
+    <tr><td>说明了 1/2/4-way 的对比和未命中类型（3C）</td><td>1</td></tr>
+    <tr><td>自己电脑的基准测试结果和 AMAT 计算</td><td>1</td></tr>
+    <tr><td>结论：哪种配置更好，原因是什么</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>基准值</b>AIDA64： 读，写，复制，延迟  RAM，L1，L2，L3</div>
-    <div><b>单位</b>缓存GB/s，RAMMB/s 在进行比较之前等同.</div>
-    <div><b>西那波亚</b>延迟大小图中的跳跃显示了缓冲边界.</div>
-    <div><b>追踪指针</b>随机链误导了预测器，从而计算出纯的延迟.</div>
-    <div><b>模拟器</b>区块 = 地址 // 行; 集合 = 区块 % 的集合; LRU 列表.</div>
-    <div><b>关联性</b>冲突可以减少损失，而不是降低容量.</div>
-    <div><b>正确的测量</b>三次，清洁系统，电荷，平均值和条件都在报表中.</div>
+    <div><b>基准测试</b>AIDA64：Read、Write、Copy、Latency——针对 RAM、L1、L2、L3。</div>
+    <div><b>单位</b>缓存用 GB/s，RAM 用 MB/s——比较前要先统一。</div>
+    <div><b>阶梯</b>延迟–容量曲线上的跳变显示缓存边界。</div>
+    <div><b>Pointer chasing</b>随机链能“骗过”prefetcher，测出纯延迟。</div>
+    <div><b>模拟器</b>blok = manzil // qator；set = blok % setlar；LRU——用列表实现。</div>
+    <div><b>相联度</b>减少冲突未命中，而非容量未命中。</div>
+    <div><b>正确测量</b>测 3 次、系统干净、接通电源，报告中写明平均值和测试条件。</div>
   </div>
 </section>
 <section class="final" id="natija">

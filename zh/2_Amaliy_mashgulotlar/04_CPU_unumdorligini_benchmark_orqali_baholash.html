@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "amaliy", "num": 4, "prog": "kte", "title": "通过 benchmark 评估 CPU 性能。（以 AIDA64、Task Manager 程序为例）", "lead": "你的朋友说“我的处理器比你的快”。你怎么证明？我们在第4讲中看到，只比较GHz是不够的。今天像真正的工程师那样做事：用<b>基准测试</b>检验处理器，用Task Manager的曲线图观察结果，再用Python分析数据。你先在浏览器中用AIDA64和Task Manager窗口的精确<b>复刻版</b>练习，然后在自己的电脑上按同样步骤操作并提交报告。", "duration": "2 个学时（80 分钟）", "goals": ["您可以区分各种基准 （合成和真实应用，单流和多流）", "您可以在任务管理器的性能 → CPU 窗口中阅读和解释每个指标", "解释 AIDA64 的 CPU 和 FPU 基准测量，并与参考处理器进行比较.", "您可以正确地进行测量：重复，平均值，差异化和外部因素控制.", "你可以在Python中分析基准结果：比率，几何平均值，每瓦功率，压力.", "您可以根据测量结果创建一个报告"], "plan": ["通过 benchmark 评估 CPU 性能。（以 AIDA64、Task Manager 程序为例）"], "file": "04_CPU_unumdorligini_benchmark_orqali_baholash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "amaliy", "num": 4, "prog": "kte", "title": "通过 benchmark 评估 CPU 性能。（以 AIDA64、Task Manager 程序为例）", "lead": "你的朋友说“我的处理器比你的快”。你怎么证明？我们在第4讲中看到，只比较GHz是不够的。今天像真正的工程师那样做事：用<b>基准测试</b>检验处理器，用Task Manager的曲线图观察结果，再用Python分析数据。你先在浏览器中用AIDA64和Task Manager窗口的精确<b>复刻版</b>练习，然后在自己的电脑上按同样步骤操作并提交报告。", "duration": "2 个学时（80 分钟）", "goals": ["区分基准测试的类型（合成与真实应用、单线程与多线程）", "读懂并解释任务管理器 Performance → CPU 窗口中的每项指标", "说明 AIDA64 的 CPU 和 FPU 基准测试测量什么，并将结果与参照处理器比较", "正确组织测量：重复、求平均、离散度、控制外部因素", "用 Python 分析基准测试结果：相对性能、几何平均数、每瓦性能、降频", "根据测量结果撰写有理有据的报告"], "plan": ["通过 benchmark 评估 CPU 性能。（以 AIDA64、Task Manager 程序为例）"], "file": "04_CPU_unumdorligini_benchmark_orqali_baholash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -662,12 +662,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">04</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以区分各种基准 （合成和真实应用，单流和多流）</li><li>您可以在任务管理器的性能 → CPU 窗口中阅读和解释每个指标</li><li>解释 AIDA64 的 CPU 和 FPU 基准测量，并与参考处理器进行比较.</li><li>您可以正确地进行测量：重复，平均值，差异化和外部因素控制.</li><li>你可以在Python中分析基准结果：比率，几何平均值，每瓦功率，压力.</li><li>您可以根据测量结果创建一个报告</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>通过 benchmark 评估 CPU 性能。（以 AIDA64、Task Manager 程序为例）</li></ol></div></div><div class="pyto"><p>重要规则：一个测量还不是结果！每一个基准值至少3次，然后得到平均值.今天的复制品中的数字是你在报告中与计算机上的真实数据进行比较的估计.</p></div></section>
-<div class="hook"><b class="q">为什么两个相同处理器的笔记本电脑在基准测试中的差异只有30%？</b><p>一个是电源插座上，在"最高效率"模式下，另一个是电池上，Telegram正在背景更新，冰箱里充满了灰尘. <b>监督实验</b>今天我们将学习如何正确地进行这种实验，并正确地解释结果.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>区分基准测试的类型（合成与真实应用、单线程与多线程）</li><li>读懂并解释任务管理器 Performance → CPU 窗口中的每项指标</li><li>说明 AIDA64 的 CPU 和 FPU 基准测试测量什么，并将结果与参照处理器比较</li><li>正确组织测量：重复、求平均、离散度、控制外部因素</li><li>用 Python 分析基准测试结果：相对性能、几何平均数、每瓦性能、降频</li><li>根据测量结果撰写有理有据的报告</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>通过 benchmark 评估 CPU 性能。（以 AIDA64、Task Manager 程序为例）</li></ol></div></div><div class="pyto"><p>重要规则：测一次还不算结果！每个基准测试至少运行 3 次取平均值。今天仿真界面中的数字是教学用的近似值——在报告中你要把它们与自己电脑上的真实数字进行比较。</p></div></section>
+<div class="hook"><b class="q">为什么处理器相同的两台笔记本，基准测试成绩相差 30%？</b><p>一台接着电源、处于“最佳性能”模式；另一台用电池供电，后台 Telegram 正在更新，散热器还积满了灰。基准测试不只是“按一下按钮”，而是一次<b>受控实验</b>。今天我们学习如何正确地做这样的实验、正确地解读结果。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Benchmark (test-sinov)","d":"一个程序或方法可以通过标准任务来测量系统的性能，并与其他系统进行比较."},
    {"t":"Sintetik benchmark","d":"负载了处理器的特定部分 （整数ALU，FPU，SIMD，缓存） 的人工问题： AIDA64 CPU Queen，FPU Julia."},
@@ -683,18 +683,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <p>来自第4讲：<code>时间 = IC × CPI / f</code>。基准测试测量的正是这个公式的结果——实际时间或“每秒工作量”。来自第5讲：多线程成绩并不会恰好是单线程成绩的核心数倍（阿姆达尔定律、共享缓存和内存、降频）。</p>
-  <div class="table-wrap"><div class="cap">表4.1. AIDA64的主要CPU/FPU基准和它们的负载</div>
-  <table><thead><tr><th>基准值</th><th>习题</th><th>主要测试的是什么</th><th>单位</th></tr></thead><tbody>
-    <tr><td>CPU 女王</td><td>八个假设问题</td><td>整数动作，预测传递</td><td>ball</td></tr>
-    <tr><td>CPU PhotoWorxx 的一个</td><td>图像处理过程</td><td>SIMD 能够执行整数操作和存储</td><td>MPixel/s</td></tr>
-    <tr><td>CPU 的 ZLib</td><td>移动压缩</td><td>整数动作，缓存和内存</td><td>MB/s</td></tr>
-    <tr><td>处理器 AES</td><td>AES-256 加密</td><td>机器AES命令 （AES-NI）</td><td>MB/s</td></tr>
-    <tr><td>在CPU SHA3中</td><td>标记 SHA3-512</td><td>整数和比特操作</td><td>MB/s</td></tr>
-    <tr><td>在FPU Julia</td><td>朱莉亚分数</td><td>一个精度 （FP32） 的 SIMD 浮点</td><td>ball</td></tr>
-    <tr><td>曼德尔的FPU</td><td>曼德尔布罗特分数</td><td>双精度 （FP64） SIMD浮点</td><td>ball</td></tr>
+  <p>来自第4讲：<code>vaqt = IC × CPI / f</code>。基准测试测量的正是这个公式的结果——实际时间或“每秒工作量”。来自第5讲：多线程成绩并不会恰好是单线程成绩的核心数倍（阿姆达尔定律、共享缓存和内存、降频）。</p>
+  <div class="table-wrap"><div class="cap">表 4.1 AIDA64 中主要的 CPU/FPU 基准测试及其负载对象</div>
+  <table><thead><tr><th>基准测试</th><th>习题</th><th>主要考察内容</th><th>单位</th></tr></thead><tbody>
+    <tr><td>CPU Queen</td><td>“八皇后”问题</td><td>整数运算、分支预测</td><td>ball</td></tr>
+    <tr><td>CPU PhotoWorxx</td><td>图像处理操作</td><td>SIMD 整数运算和内存带宽</td><td>MPixel/s</td></tr>
+    <tr><td>CPU ZLib</td><td>zlib 压缩</td><td>整数运算、缓存与内存</td><td>MB/s</td></tr>
+    <tr><td>CPU AES</td><td>AES-256 加密</td><td>硬件 AES 指令（AES-NI）</td><td>MB/s</td></tr>
+    <tr><td>CPU SHA3</td><td>SHA3-512 哈希</td><td>整数与位运算</td><td>MB/s</td></tr>
+    <tr><td>FPU Julia</td><td>Julia 分形</td><td>单精度（FP32）SIMD 浮点运算</td><td>ball</td></tr>
+    <tr><td>FPU Mandel</td><td>Mandelbrot 分形</td><td>双精度（FP64）SIMD 浮点运算</td><td>ball</td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">测量文化</span><p>1） 关闭所有不需要的程序. 2） 将笔记本电脑连接到插座，将功率模式设置为"最大效能". 3） 让计算机停顿23分钟. 4） 每次测试至少进行三次. 5） 在报告中记录室温，功率模式和驱动器版本.</p></div>
+  <div class="callout warn"><span class="ct">测量的素养</span><p>1）关闭所有不需要的程序。2）给笔记本接上电源，把电源模式设为“最佳性能”。3）让电脑“静一静”2–3 分钟。4）每项测试至少运行 3 次。5）在报告中记录室温、电源模式和驱动版本。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"在 AIDA64 CPU 中，AES 的效果取决于处理器是否有 AES-NI 命令.","a":true,"e":"机器命令可以加快密码的速度."},
    {"s":"一次测量的基准结果就足够了，计算机总是给出相同的结果.","a":false,"e":"Fon jarayonlari, harorat, Turbo chastota sababli natija o‘zgaradi; takrorlash va o‘rtacha zarur."},
@@ -703,18 +703,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="基准： AIDA64 ，任务管理器" data-sub="实践课 4">
+<section class="sec" data-toc="基准测试：AIDA64、任务管理器" data-sub="实践课 4">
   <h2>通过 benchmark 评估 CPU 性能。（以 AIDA64、Task Manager 程序为例）</h2>
-  <p class="lead-p">这是一个双阶段的过程：你首先在浏览器中学习模拟的顺序 （结果可以在这页上查看），然后在你自己的计算机上执行相同的步骤.</p>
+  <p class="lead-p">本次实验分两个阶段：先在浏览器仿真界面上掌握操作步骤（结果在本页检查），然后在自己的电脑上执行同样的步骤。</p>
 
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>工作目的</h4><p>通过合成测试来衡量处理器的性能，监控负载并将结果与基准进行比较.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>设备</h4><p>有Windows 10/11的电脑或笔记本 （连接到插件），互联网 （从官方网站下载AIDA64试用版）.</p></div>
-    <div class="feature"><div class="ic">3</div><h4>应用程序</h4><p>任务管理器 （安装在 Windows 上）， AIDA64 Extreme （30 天的试用版）， 在此页面上的 Python 块.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>实验目的</h4><p>用合成测试测量处理器性能，观察负载情况，并将结果与参照处理器比较。</p></div>
+    <div class="feature"><div class="ic">2</div><h4>设备</h4><p>装有 Windows 10/11 的台式机或笔记本（接电源），联网（用于从官网下载 AIDA64 试用版）。</p></div>
+    <div class="feature"><div class="ic">3</div><h4>软件</h4><p>任务管理器（Windows 自带）、AIDA64 Extreme（30 天试用版）、本页面上的 Python 代码块。</p></div>
   </div>
 
-  <h3>副本 1： 任务管理器 → 性能 → CPU</h3>
-  <p>启动真实任务管理器 <b>Ctrl + Shift + Esc 进行更换</b> 打开"性能"标签，选择"CPU". 下面的复制品模拟了同一个窗口 （例如： 6 核/12 流式桌面处理器）. 用键加载并观察图表. 您可以按右键将图形转换为现实窗口中的模式 （或下面的按）.</p>
+  <h3>仿真界面 1：Task Manager → Performance → CPU</h3>
+  <p>真实的任务管理器用 <b>Ctrl + Shift + Esc</b> 打开，切到“Performance”（性能）选项卡，选择“CPU”。下面的仿真界面模拟的正是这个窗口（示例：6 核 / 12 线程的台式机处理器）。用按钮施加负载并观察曲线。和真实窗口一样，可以右键点击曲线图切换到“Change graph to → Logical processors”模式（或点击下方按钮）。</p>
 
   <div class="card" id="a04-tm">
     <style>
@@ -747,37 +747,37 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #a04-tm .tm-menu div:hover{background:#3C4A58}
     </style>
     <div class="tm" style="position:relative">
-      <div class="tm-top"><span>任务管理器</span><span>在 Performance</span></div>
+      <div class="tm-top"><span>Task Manager — 仿真界面</span><span>Performance</span></div>
       <div class="tm-b">
         <div class="tm-side">
-          <div class="tm-it on">CPU<small class="a04-sc">3% 3.70GHz 时间</small></div>
-          <div class="tm-it">存储器<small>6.1/16.0 GB （38%） 没有</small></div>
-          <div class="tm-it">磁盘 0 （C：）<small>SSD (NVM) · 1%</small></div>
-          <div class="tm-it">在线网络<small>问： 0 答： 8.0 Kbps</small></div>
-          <div class="tm-it">GPU 的值为 0<small>NVIDIA GeForce RTX 3060 · 2% 提供</small></div>
+          <div class="tm-it on">CPU<small class="a04-sc">3% 3.70 GHz</small></div>
+          <div class="tm-it">Memory<small>6.1/16.0 GB (38%)</small></div>
+          <div class="tm-it">Disk 0 (C:)<small>SSD (NVMe) · 1%</small></div>
+          <div class="tm-it">Ethernet<small>S: 0 R: 8.0 Kbps</small></div>
+          <div class="tm-it">GPU 0<small>NVIDIA GeForce RTX 3060 · 2%</small></div>
         </div>
         <div class="tm-main">
-          <div class="tm-h"><b>CPU</b><span>AMD Ryzen 5 5600X 6 核心处理器</span></div>
-          <div class="tm-cap"><span class="a04-cap">在 60 秒内使用 %</span><span>100%</span></div>
+          <div class="tm-h"><b>CPU</b><span>AMD Ryzen 5 5600X 6-Core Processor</span></div>
+          <div class="tm-cap"><span class="a04-cap">% Utilization over 60 seconds</span><span>100%</span></div>
           <div class="a04-gw"></div>
-          <div class="tm-cap"><span>60 秒钟</span><span>0</span></div>
+          <div class="tm-cap"><span>60 seconds</span><span>0</span></div>
           <div class="tm-st">
             <div class="tm-kv">
-              <div><small>使用情况</small><b class="a04-u">3%</b></div><div><small>速度：</small><b class="a04-f">3.70 GHz 的时间</b></div><div></div>
-              <div><small>进程</small><b class="a04-p">142</b></div><div><small>线程：</small><b class="a04-t">1874</b></div><div><small>处理器</small><b>61 230</b></div>
-              <div><small>上班时间</small><b class="a04-up">0:02:14:05</b></div>
+              <div><small>Utilization</small><b class="a04-u">3%</b></div><div><small>Speed</small><b class="a04-f">3.70 GHz</b></div><div></div>
+              <div><small>Processes</small><b class="a04-p">142</b></div><div><small>Threads</small><b class="a04-t">1874</b></div><div><small>Handles</small><b>61 230</b></div>
+              <div><small>Up time</small><b class="a04-up">0:02:14:05</b></div>
             </div>
-            <div class="tm-sp"><span>基础速度：</span><span>3.70 GHz 的时间</span><span>插座：</span><span>1</span><span>在Cores：</span><span>6</span><span>逻辑处理器：</span><span>12</span><span>虚拟化：</span><span>已启用</span><span>L1 缓存：</span><span>384 KB 的</span><span>L2 缓存：</span><span>3.0 MB 的</span><span>L3 缓存：</span><span>32.0 MB 的</span></div>
+            <div class="tm-sp"><span>Base speed:</span><span>3.70 GHz</span><span>Sockets:</span><span>1</span><span>Cores:</span><span>6</span><span>Logical processors:</span><span>12</span><span>Virtualization:</span><span>Enabled</span><span>L1 cache:</span><span>384 KB</span><span>L2 cache:</span><span>3.0 MB</span><span>L3 cache:</span><span>32.0 MB</span></div>
           </div>
         </div>
       </div>
-      <div class="tm-menu"><div data-m="0">将图形更改为 → 整体利用率</div><div data-m="1">将图形更改为逻辑处理器</div></div>
+      <div class="tm-menu"><div data-m="0">Change graph to → Overall utilization</div><div data-m="1">Change graph to → Logical processors</div></div>
     </div>
     <div class="tm-ctl">
-      <button class="btn sm primary a04-mt" type="button">多流加载 （AIDA64 / 染）</button>
-      <button class="btn sm a04-st" type="button">单流加载</button>
-      <button class="btn sm a04-idle" type="button">暂停下载</button>
-      <button class="btn sm a04-mode" type="button">逻辑处理器</button>
+      <button class="btn sm primary a04-mt" type="button">多线程负载（AIDA64 / 渲染）</button>
+      <button class="btn sm a04-st" type="button">单线程负载</button>
+      <button class="btn sm a04-idle" type="button">停止负载</button>
+      <button class="btn sm a04-mode" type="button">Logical processors ↔ Overall</button>
     </div>
   </div>
   <script>
@@ -836,16 +836,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   })();
   </script>
 
-  <div class="w-quiz" data-title="读取副本"><script type="application/json">
+  <div class="w-quiz" data-title="读懂仿真界面"><script type="application/json">
   [{"q":"这一个复制品有多少物理核心和逻辑处理器？","o":["6个核心，12个逻辑处理器","12 yadro, 6 oqim","6 yadro, 6 oqim","1 yadro, 12 oqim"],"a":0,"e":"核心：6，逻辑处理器：12，启用SMT."},
    {"q":"为什么总利用率大约在10%到12%左右？","o":["在12个逻辑处理器中 ，只有一个是完全忙碌的： 100/12 ≈ 8% + 背景","处理器运行缓慢","任务管理器显示错误","Chastota pasaygan"],"a":0,"e":"整体图形是所有逻辑处理器的平均值."},
    {"q":"为什么单流加载的速度比多流加载要高一些？","o":["当一个核心忙的时候 ，Boost算法会给它更高的频率","Bu tasodif","Kesh kattalashadi","基本速度变化"],"a":0,"e":"电力和热量预算都花在一个核心上."},
    {"q":"为什么在逻辑处理器模式下，一个数据流会从一个图表转移到另一个？","o":["OT 调度器会定期将流传给另一个逻辑处理器","Dastur buzilgan","关闭每个核心","这只适用于副本"],"a":0,"e":"任何逻辑处理器都可以执行没有关联的流."}]
   </script></div>
 
-  <h3>副本 2： AIDA64 → 基准</h3>
-  <p>在 AIDA64 Extreme 中从左侧菜单 <b>基准值</b> 打开测试页面，选择一个测试，然后在工具板上 <b>更新时间</b> 测试结束后，您的结果将显示在参考处理器列表中. 在模拟中，类似于：选择测试并点击"刷新".</p>
-  <div class="callout note"><span class="ct">注意</span><p>复制品中的所有数字 <b>学习目的的估计值</b> 它们并非来自AIDA64的官方数据库. CPU的相对排序只是反映了整体趋势. 你在自己的计算机上得到真实数字.</p></div>
+  <h3>仿真界面 2：AIDA64 → Benchmark</h3>
+  <p>在 AIDA64 Extreme 左侧菜单中打开 <b>Benchmark</b> 部分，选择一项测试，点击工具栏上的 <b>Refresh</b>（或按 F5）。测试结束后，你的成绩会以粗体显示在参照处理器列表中的相应位置。仿真界面中也一样：选择测试后点击“Refresh”。</p>
+  <div class="callout note"><span class="ct">注意</span><p>仿真界面中的所有数字都是<b>为教学给出的近似值</b>——并非来自 AIDA64 的官方数据库。处理器之间的相对排序只反映大致趋势。真实数字要在你自己的电脑上获得。</p></div>
 
   <div class="card" id="a04-aida">
     <style>
@@ -868,13 +868,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #a04-aida .ai-s{padding:4px 8px;border-top:1px solid #BBB;background:#E4E4E4;color:#333}
     </style>
     <div class="ai">
-      <div class="ai-t">AIDA64 Extreme 复制品 · 基准</div>
-      <div class="ai-tb"><button type="button" class="a04-ref">更新时间</button><span class="a04-bn" style="font-weight:600"></span></div>
+      <div class="ai-t">AIDA64 Extreme — 仿真界面 · Benchmark</div>
+      <div class="ai-tb"><button type="button" class="a04-ref">Refresh</button><span class="a04-bn" style="font-weight:600"></span></div>
       <div class="ai-b">
         <div class="ai-tree"></div>
         <div class="ai-tw"><table class="a04-tbl"></table></div>
       </div>
-      <div class="ai-s a04-stat">选择一个测试并点击 Refresh .</div>
+      <div class="ai-s a04-stat">选择一项测试，然后点击 Refresh 按钮。</div>
     </div>
   </div>
   <script>
@@ -922,35 +922,35 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   })();
   </script>
 
-  <div class="w-trials" data-title="在复制品中测试： 先预测"><script type="application/json">
+  <div class="w-trials" data-title="在仿真界面上试一试：先预测"><script type="application/json">
   [{"t":"三次点击刷新","task":"<p>选择CPU女王，点击三次刷新并记录结果.</p>","predict":{"q":"结果会是什么？","o":["完全相同","接近，但有点不同 （几个%）","每次的两倍差","只有第一个是正确的"],"a":1},"result":"这三种结果的差异为15%","why":"在现实系统中，结果会因背景变化，增压频率和温度而波动.","more":"在表格中写出平均值和差异 （（max − min） / average）.  第一个任务就是这样."},
    {"t":"这个系统的位置","task":"<p>在CPU AES和FPU Mandel测试中，请比较这个系统的位置.</p>","predict":{"q":"瑞5 5600X是否会超过两个旧的6核处理器 （瑞5 3600，i7-8700K）？","o":["是的，在这两项测试中","Yo‘q, ortda","仅在核电站","仅限曼德勒"],"a":0},"result":"在这两次测试中，它领先于它们，但却落后于最新的8x16核心处理器.","why":"在相同的核心数量下，新的微架构 （高IPC） 和高频率优势.","more":"多核处理器在多流测试中会得到很大的提升."},
    {"t":"多核总是好的吗？","task":"<p>在 CPU Queen 和 FPU Julia 中比较Ryzen 7 7700X （8 核） 与Core i5-13600K （14 核）.</p>","predict":{"q":"十四个核心的i5一直在前面吗？","o":["Ha, doim","不，在某些测试中，8核的7700X已经超过了","它们始终相等","结果不取决于核数"],"a":1},"result":"在模拟器的数据中，女王在i5前面，朱莉亚在7700X.","why":"Natija test turiga bog‘liq: i5-13600K ning 8 ta yadrosi tejamkor E-yadro, 7700X esa AVX-512 ni qo‘llaydi; keng SIMD testlarida yadro kengligi yadro sonidan muhimroq bo‘lishi mumkin. Real natijalar BIOS, xotira va dastur versiyasiga qarab farq qiladi.","more":"因此 ，不要仅根据一个测试做出结论 取多个测试的几何平均值 （boss level）."}]
   </script></div>
 
-  <h3>样本任务： 在您的计算机上</h3>
+  <h3>示例任务：在自己的电脑上</h3>
   <ol class="steps">
-    <li><div class="st-title">准备</div><p>关闭所有应用程序 （浏览器， Telegram，游戏启动器）. 将笔记本电脑连接到插座上. <b>设置 → 系统 → 电源</b> 设置电源模式为"最佳性能"，等待2分钟.</p></li>
-    <li><div class="st-title">从任务管理器获取护照数据</div><p><b>Ctrl + Shift + Esc 进行更换</b> → <b>性能 → CPU</b>在表中输入处理器名称，Base speed，Cores，Logical processors，L1/L2/L3缓存和虚拟化值.同时还要输入空白的Utilization和Speed值.</p></li>
-    <li><div class="st-title">安装 AIDA64 文件</div><p>请从官方网站 （aida64.com） 下载AIDA64 Extreme的试用版. 试用版本可能会限制某些结果，请在报告中注明此情况.</p></li>
-    <li><div class="st-title">准备图表</div><p>将任务管理器窗口放到屏幕的一侧，右键按下图形 <b>将图形更改为逻辑处理器</b> 选择一个.</p></li>
-    <li><div class="st-title">运行基准</div><p>在 AIDA64 → <b>基准值</b> → CPU Queen，CPU PhotoWorxx，CPU ZLib，CPU AES，CPU SHA3，FPU Julia，FPU Mandel. 它们中的每一个 <b>更新时间</b> 在测试过程中，请确保任务管理器中的所有逻辑处理器都已加载并检查速度.</p></li>
-    <li><div class="st-title">记录结果</div><p>输入每个测试的3个结果，平均值和列表中的最近一个参考处理器. 从每项测试中获取屏幕截图 （Win + Shift + S）.</p></li>
-    <li><div class="st-title">分析</div><p>在下面的Python任务中，把你的数字写进代码里，然后计算出相对性能和整体几何分数. 总结一下：在哪些类型的任务中，你的处理器强大而弱小？</p></li>
+    <li><div class="st-title">准备</div><p>关闭所有程序（浏览器、Telegram、游戏启动器）。给笔记本接上电源。在 <b>Settings → System → Power</b> 中把电源模式设为“Best performance”。等待 2–3 分钟。</p></li>
+    <li><div class="st-title">从任务管理器获取“身份”数据</div><p><b>Ctrl + Shift + Esc</b> → <b>Performance → CPU</b>。把处理器名称以及 Base speed、Cores、Logical processors、L1/L2/L3 cache、Virtualization 的值记入报告表格。同时记下空闲时的 Utilization 和 Speed。</p></li>
+    <li><div class="st-title">安装 AIDA64</div><p>从官网（aida64.com）下载并安装 AIDA64 Extreme 试用版。试用版中部分结果可能受限——请在报告中注明。</p></li>
+    <li><div class="st-title">准备曲线图</div><p>把任务管理器窗口放在屏幕一侧，右键点击曲线图，选择 <b>Change graph to → Logical processors</b>。</p></li>
+    <li><div class="st-title">运行基准测试</div><p>AIDA64 → <b>Benchmark</b> → CPU Queen、CPU PhotoWorxx、CPU ZLib、CPU AES、CPU SHA3、FPU Julia、FPU Mandel。每项用 <b>Refresh</b>（F5）运行 3 次。测试时在任务管理器中观察所有逻辑处理器是否都被占满，并留意 Speed 值。</p></li>
+    <li><div class="st-title">记录结果</div><p>把每项测试的 3 次结果、平均值以及列表中最接近的参照处理器记入表格。每项测试都截图（Win + Shift + S）。</p></li>
+    <li><div class="st-title">分析</div><p>把自己的数字代入下面 Python 任务的代码中，计算相对性能和综合几何得分。写出结论：你的处理器擅长哪类任务，哪里较弱？</p></li>
   </ol>
-  <div class="w-order" data-title="进行基准的顺序" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
+  <div class="w-order" data-title="基准测试步骤" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
   ["关闭不需要的程序并调整电源模式","在任务管理器下载处理器设置","在 AIDA64 中选择基准页面","运行3次的测试","计算平均值并与标准进行比较","总结和报告"]
   </script></div>
-  <div class="w-match" data-title="基准和它主要测试的内容"><script type="application/json">
+  <div class="w-match" data-title="基准测试及其主要考察内容"><script type="application/json">
   [["CPU Queen","预测整数动作和转换"],["CPU AES","设备加密命令 （AES-NI）"],["CPU PhotoWorxx","能够传输 SIMD 的操作和内存"],["FPU Julia","计算 FP32 浮点 SIMD"],["FPU Mandel","FP64 浮点计算"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">七个任务，按顺序轻易→难. <code>input()</code> 每个报告中，一个"检查"按会对不同的数据进行测试. 然后你将自己的计算机输入到同样的代码中来计算该报告的结果.</p>
+  <p class="lead-p">7 个任务，由易到难。<code>input()</code> 不要带提示文字。每题的“检查”按钮会用不同数据测试。之后把自己电脑的结果代入同样的代码，为报告做计算。</p>
 
-  <div class="w-py" id="py-1" data-title="1. 三个尺寸的平均值和分布" data-desc="输入一个测试的3个结果 （整数） 在单独的行. 输出： 平均值： X （1位） 和 差异： Y%  （max − min） /平均 × 100 （1位）. 如果差距超过5%，在第三行写下： 重新测量！" data-stdin="80120\n79650\n80890">
+  <div class="w-py" id="py-1" data-title="1. 三次测量的平均值与离散度" data-desc="在不同行输入同一测试的 3 个结果（整数）。输出：“O‘rtacha: X”（1 位小数）和“Tarqoqlik: Y%”——即 (max − min) / 平均值 × 100（1 位小数）。若离散度超过 5%，在第三行输出“Qayta o‘lchang!”。" data-stdin="80120\n79650\n80890">
   <script type="text/plain" class="kod">
 a = int(input())
 b = int(input())
@@ -969,7 +969,7 @@ if tarq > 5:
     print("Qayta o‘lchang!")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2. 与基准相比的生产率" data-desc="输入您的结果和基准结果 （整数，大更好）. 比率：X% （1位），然后在下一行写出&quot;快&quot;：Y%， &quot;慢：&quot;Y%&quot;，或&quot;轻&quot;." data-stdin="80000\n72000">
+  <div class="w-py" id="py-2" data-title="2. 相对参照的性能" data-desc="输入你的结果和参照结果（整数，越大越好）。输出“Nisbat: X%”（1 位小数），下一行输出“Tezroq: Y%”“Sekinroq: Y%”或“Teng”（Y = |X − 100|，1 位小数）。" data-stdin="80000\n72000">
   <script type="text/plain" class="kod">
 siz = int(input())
 etalon = int(input())
@@ -988,7 +988,7 @@ else:
     print("Teng")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3 ， 分析任务管理器日志" data-desc="输入第一个行是n，接下来的n行是每秒的CPU总利用率 （整体，%） 输出： 平均值： X% （1位）， 高点： Y%， 90%以上： Z s." data-stdin="8\n4\n6\n97\n99\n100\n98\n12\n5">
+  <div class="w-py" id="py-3" data-title="3. 分析任务管理器日志" data-desc="第一行是 n，随后 n 行是每一秒的 CPU Utilization 总值（整数，%）。输出：“O‘rtacha: X%”（1 位小数）、“Cho‘qqi: Y%”、“90% dan yuqori: Z s”。" data-stdin="8\n4\n6\n97\n99\n100\n98\n12\n5">
   <script type="text/plain" class="kod">
 n = int(input())
 qiymatlar = []
@@ -1006,7 +1006,7 @@ print(f"Cho‘qqi: {max(qiymatlar)}%")
 print(f"90% dan yuqori: {sum(1 for q in qiymatlar if q > 90)} s")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4. 单流和多流：分级" data-desc="输入单流结果，多流结果和逻辑处理器的数量. 规模：X次 （2位） 和 效率：Y% （X/流 × 100， 1位）." data-stdin="650\n5200\n12">
+  <div class="w-py" id="py-4" data-title="4. 单线程与多线程：扩展性" data-desc="输入单线程成绩、多线程成绩和逻辑处理器数。输出“Masshtab: X marta”（2 位小数）和“Samaradorlik: Y%”（X / 线程数 × 100，1 位小数）。" data-stdin="650\n5200\n12">
   <script type="text/plain" class="kod">
 bir = float(input())
 kop = float(input())
@@ -1022,7 +1022,7 @@ print(f"Masshtab: {m:.2f} marta")
 print(f"Samaradorlik: {m / oqim * 100:.1f}%")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5 ， 压力控制检测器" data-desc="在第一个行中，n （乘以4），然后在长时间压力测试期间每30秒一次 n 个频率 （GHz，分数） . 将第一个季度和最后一个季度的平均值计算出精确度为 2 位室. 如果后者小于前者的95%，那么：" data-stdin="8\n4.45\n4.43\n4.40\n4.31\n4.12\n3.95\n3.90\n3.88">
+  <div class="w-py" id="py-5" data-title="5. 降频检测器" data-desc="第一行是 n（4 的倍数），随后是 n 个频率值（GHz，小数）——长时间压力测试中每 30 秒记录一次。以 2 位小数输出第一个四分之一段和最后四分之一段的平均值。若后者小于前者的 95%，输出“Throttling: ha”，否则输出“Throttling: yo‘q”。" data-stdin="8\n4.45\n4.43\n4.40\n4.31\n4.12\n3.95\n3.90\n3.88">
   <script type="text/plain" class="kod">
 n = int(input())
 f = [float(input()) for _ in range(n)]
@@ -1039,7 +1039,7 @@ print(f"Oxiri: {oxir:.2f} GHz")
 print("Throttling: ha" if oxir < 0.95 * bosh else "Throttling: yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6 ， 每瓦功率 （CSV）" data-desc="在第一个行中，列出n个字母，然后在第一个行里写一行 号;产量;功率_瓦 （输出和功率是整数）.每行的数字：X分/W （1位），最后写一行 最节约：名称." data-stdin="3\nRyzen 5 5600X;80000;76\nCore i5-12400;72000;65\nCore i9-13900K;175000;253">
+  <div class="w-py" id="py-6" data-title="6. 每瓦性能（CSV）" data-desc="第一行是 n，随后 n 行“nom;natija;quvvat_vatt”（natija 和 quvvat 为整数）。每行输出“nom: X ball/W”（1 位小数），最后输出“Eng tejamkor: nom”。" data-stdin="3\nRyzen 5 5600X;80000;76\nCore i5-12400;72000;65\nCore i9-13900K;175000;253">
   <script type="text/plain" class="kod">
 n = int(input())
 for _ in range(n):
@@ -1059,7 +1059,7 @@ for _ in range(n):
 print("Eng tejamkor:", eng_nom)
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="7 ， 几何平均和总分" data-desc="在第一行是n，接着是n行test;siz;etalon.每个测试的test： X% （you/etalon×100，1个房间），最后是总分： Y 比例的几何平均数 × 100 （1个房间）." data-stdin="3\nQueen;80000;72000\nAES;88000;68000\nMandel;50000;43000">
+  <div class="w-py" id="py-7" data-title="7. 用几何平均数计算总分" data-desc="第一行是 n，随后 n 行“test;siz;etalon”。每个测试输出“test: X%”（siz/etalon×100，1 位小数），最后输出“Umumiy ball: Y”——各比值的几何平均数 × 100（1 位小数）。" data-stdin="3\nQueen;80000;72000\nAES;88000;68000\nMandel;50000;43000">
   <script type="text/plain" class="kod">
 import math
 n = int(input())
@@ -1077,27 +1077,27 @@ for _ in range(n):
     kop *= r
 print(f"Umumiy ball: {kop ** (1 / n) * 100:.1f}")
   </script></div>
-  <div class="callout info"><span class="ct">为什么是几何平均线？</span><p>看第7题的第二个测试：在一个测试中，速度是2倍快，而在另一个测试中，它是2倍慢. 总计为等于 （100）. 而算法平均值给出了125%，导致错误的结论. SPEC 等工业基准也将比例与几何平均值相结合.</p></div>
+  <div class="callout info"><span class="ct">为什么用几何平均数？</span><p>看第 7 题的第二组测试数据：一项快 2 倍、另一项慢 2 倍，综合结果是“持平”（100）。而算术平均数会给出 125%，导致错误结论。SPEC 这类行业基准测试也用几何平均数合并比值。</p></div>
 </section>
 
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>笔记本电脑在电池上，节能模式</td><td>结果下降了2040%</td><td>标签 + 最佳表现</td></tr>
-    <tr><td>后台浏览器，更新和防病毒扫描</td><td>结果可能会波动</td><td>关闭所有，在任务管理器中保持背景加载率低于5%</td></tr>
-    <tr><td>只有一个测试和一个测量</td><td>随机结论</td><td>多个测试×3 尺寸，平均值和差异</td></tr>
-    <tr><td>将不同单位的结果与算术平均数相加</td><td>大量测试会覆所有</td><td>基准比 → 几何平均</td></tr>
-    <tr><td>忽略加速率</td><td>短时间的测试是好的，长时间的工作缓慢</td><td>远距离观察速度，记录温度</td></tr>
-    <tr><td>使用率 12%  假设处理器正在休息</td><td>不显示一个流的文件</td><td>切换到逻辑处理器模式，查看每个流</td></tr>
+    <tr><td>笔记本用电池供电、处于节能模式</td><td>成绩会低 20–40%</td><td>接电源 + “Best performance”</td></tr>
+    <tr><td>后台有浏览器、更新、杀毒扫描</td><td>结果上下波动</td><td>全部关闭；任务管理器中的后台负载应低于 5%</td></tr>
+    <tr><td>只做一项测试、只测一次</td><td>结论带有偶然性</td><td>多项测试 × 3 次测量，取平均值并计算离散度</td></tr>
+    <tr><td>用算术平均数合并单位不同的结果</td><td>数值大的测试会“压倒”其他所有项</td><td>与参照的比值 → 几何平均数</td></tr>
+    <tr><td>忽视降频</td><td>短测试表现好，长时间工作时变慢</td><td>更长时间地观察 Speed，记录温度</td></tr>
+    <tr><td>看到 Utilization 12% 就以为“处理器在休息”</td><td>忽略了单线程负载</td><td>切换到 Logical processors 模式，查看每个线程</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>管理层级别：基准评分</h3>
-    <p>输入：第一行测试数 <code>t</code> 和处理器数量 <code>n</code> （含空格），然后 n 行： <code>nom;natija1;natija2;…;natija_t</code>. <b>第一个</b> 处理器标 （100分）. 每个处理器的比率的几何平均值 = （output_i / etalon_i） × 100 . 将处理器按积分递减顺序排列 （如果等于 ，则按输入顺序排列） <code>1. nom — 118.7</code> 查看详情 . <span class="xp">+ 60 XP 的时间</span></p>
-    <div class="w-py" id="py-8" data-title="排名表" data-stdin="3 3\nCore i5-12400;72000;68000;43000\nRyzen 5 5600X;80000;88000;50000\nRyzen 5 3600;62000;58000;34000" data-rows="14">
+    <h3>Boss 关卡：基准测试排行榜</h3>
+    <p>输入：第一行是测试数 <code>t</code> 和处理器数 <code>n</code>（空格分隔），随后 n 行：<code>nom;natija1;natija2;…;natija_t</code>。<b>第一个</b>处理器是参照（100 分）。每个处理器的得分 = 各比值 (natija_i / etalon_i) 的几何平均数 × 100。按得分从高到低输出处理器（并列时按输入顺序），格式为 <code>1. nom — 118.7</code>（1 位小数）。<span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-8" data-title="排行榜" data-stdin="3 3\nCore i5-12400;72000;68000;43000\nRyzen 5 5600X;80000;88000;50000\nRyzen 5 3600;62000;58000;34000" data-rows="14">
     <script type="text/plain" class="kod">
 t, n = map(int, input().split())
 # shu yerdan davom ettiring
@@ -1125,7 +1125,7 @@ for k, (_, _, nom, b) in enumerate(ballar, 1):
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"如何在任务管理器中查看每个逻辑处理器的进程图？","o":["按右键查看图表Changing graph to → Logical processors","打开详细标签","Ctrl + Alt + Del 在线","进入BIOS"],"a":0,"e":"在上下文菜单中，选择\"更改图表\"."},
    {"q":"在 AIDA64 中，重启测试需要使用哪个按？","o":["Refresh (F5)","Start","Report","Compare"],"a":0,"e":"在基准页面上，Refresh 将重新执行测试."},
    {"q":"哪个AIDA64测试最依赖于硬件加密命令？","o":["CPU AES","FPU Mandel","CPU Queen","CPU PhotoWorxx"],"a":0,"e":"有了 AES-NI 命令，结果会大大提高."},
@@ -1137,37 +1137,37 @@ for k, (_, _, nom, b) in enumerate(ballar, 1):
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>什么是基准，它可以用来做什么？</summary><p>通过标准任务来测量效率和比较系统：购买决策，调整前后对比，发现故障和压缩.</p></details>
-    <details class="qa"><summary>有什么区别在合成基准和真实基准之间？</summary><p>合成的将特定块的处理器加载到一个人工问题中;实用的可以测量实际应用程序的工作 （染，编码） 并更接近用户体验.</p></details>
-    <details class="qa"><summary>在任务管理器的 CPU 窗口中，有哪些标记，它们意味着什么？</summary><p>使用，速度，进程，线程，处理器，上传时间; 基础速度，套接头，核心，逻辑处理器，虚拟化，L1/L2/L3缓存.</p></details>
-    <details class="qa"><summary>为什么负载下的速度可能高于基础速度？</summary><p>轮增压/精密提升技术可以在功率和温度允许的情况下提高频率.</p></details>
-    <details class="qa"><summary>在 AIDA64 CPU Queen，PhotoWorxx，AES 和 FPU Julia 测试中我们得到了什么？</summary><p>女王 整数操作和预测; PhotoWorxx  SIMD 和内存; AES 硬件加密; Julia  FP32 SIMD计算.</p></details>
-    <details class="qa"><summary>如何提高基准结果的可靠性？</summary><p>关闭背景程序，调整功率模式，重复多次，计算平均值和差异，记录条件 （温度，模式）.</p></details>
-    <details class="qa"><summary>什么是压缩，你如何在基准时确定它？</summary><p>频率下降是由于负载或功率限制;在长时间的负载中，速度随着时间的推移而下降，结果会在重复测量时出现.</p></details>
-    <details class="qa"><summary>为什么总分是几何平均值？</summary><p>对于比率来说是公平的：不依赖于单位，在选择基准时不会改变顺序，2×和0.5×相互平衡.</p></details>
+    <details class="qa"><summary>什么是基准测试？它有什么用途？</summary><p>用标准任务测量性能、比较系统的方法：用于购买决策、调优前后对比、发现故障和降频。</p></details>
+    <details class="qa"><summary>合成基准测试与真实应用基准测试有什么区别？</summary><p>合成测试用人为设计的任务给处理器的某个部件加压；真实应用测试测量实际软件的工作（渲染、编码），更接近用户体验。</p></details>
+    <details class="qa"><summary>任务管理器的 CPU 窗口里有哪些指标，分别代表什么？</summary><p>Utilization、Speed、Processes、Threads、Handles、Up time；Base speed、Sockets、Cores、Logical processors、Virtualization、L1/L2/L3 cache。</p></details>
+    <details class="qa"><summary>为什么负载下 Speed 可能高于 Base speed？</summary><p>Turbo Boost / Precision Boost 技术在功耗和温度允许时提高频率。</p></details>
+    <details class="qa"><summary>AIDA64 的 CPU Queen、PhotoWorxx、AES 和 FPU Julia 测试分别测量什么？</summary><p>Queen：整数运算与分支预测；PhotoWorxx：SIMD 与内存；AES：硬件加密；Julia：FP32 SIMD 计算。</p></details>
+    <details class="qa"><summary>如何提高基准测试结果的可靠性？</summary><p>关闭后台程序、设置电源模式、重复多次、计算平均值和离散度、记录测试条件（温度、模式）。</p></details>
+    <details class="qa"><summary>什么是降频？在基准测试中如何发现它？</summary><p>因过热或功耗限制导致的频率下降；表现为长时间负载下 Speed 随时间降低、重复测量时成绩下滑。</p></details>
+    <details class="qa"><summary>为什么总分用几何平均数计算？</summary><p>它对比值是公平的：与单位无关，排名不随参照的选择而改变，2× 与 0.5× 相互抵消。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>计算机系统性能评估和基准技术</b> （4小时）. 在您的计算机上 （或计算机课堂） 执行一个示例任务，并按照下面的表格提交报告. 并完成你选择的附加实验.</p>
+  <p>课程大纲中的自主学习题目：<b>“计算机系统性能评估与基准测试技术”</b>（4 学时）。在自己的电脑上（或机房里）完成示例任务，并按以下格式提交报告。同时完成你题号对应的附加实验。</p>
   <h3>报告格式</h3>
   <ul class="checklist">
-    <li data-pts="1">标题：姓名，组，日期，电脑 （笔记本/桌面），功率模式，室温</li>
-    <li data-pts="2">任务管理器护照：处理器名称，Base speed，Cores，Logical processors，缓存，空格中的Utilization/Speed （带屏幕截图）</li>
-    <li data-pts="3">AIDA64： 7 个测试 × 3 尺度表，平均值和差异，列表中最近的基准 （带屏幕图）</li>
-    <li data-pts="2">在测试时观察任务管理器： 逻辑处理器图表和速度值</li>
-    <li data-pts="2">分析Python：基准比和几何平均的总分</li>
-    <li data-pts="2">根据变量进行额外实验的结果</li>
-    <li data-pts="2">总结：处理器的优缺点，适合哪些多媒体任务</li>
+    <li data-pts="1">封面：姓名、班级、日期、电脑（笔记本/台式机）、电源模式、室温</li>
+    <li data-pts="2">任务管理器“身份”数据：处理器名称、Base speed、Cores、Logical processors、缓存、空闲时的 Utilization/Speed（附截图）</li>
+    <li data-pts="3">AIDA64：7 项测试 × 3 次测量的表格、平均值与离散度、列表中最接近的参照（附截图）</li>
+    <li data-pts="2">测试期间的任务管理器观察：Logical processors 曲线和 Speed 值</li>
+    <li data-pts="2">Python 分析：与参照的比值和几何平均综合得分</li>
+    <li data-pts="2">题号对应的附加实验结果</li>
+    <li data-pts="2">结论：处理器的强项与弱项，适合哪些多媒体任务</li>
   </ul>
-  <div class="w-variant" data-title="个人任务 （额外的实践）"><script type="application/json">
+  <div class="w-variant" data-title="个人任务（附加实验）"><script type="application/json">
   ["试着用插座和电池测试笔记本电脑：比较CPU女王与FPU朱莉亚.","在Balanced和Best performance功率模式下，比较CPU ZLib的结果.","在浏览器中播放 4K 视频时，测量 CPU Queen 的成本.","通过对比CPU AES和CPU SHA3的结果与基准来判断加密.","在5分钟的连续加载 （AIDA64 → Tools → System Stability Test） 中，每30秒记录出速度并测量压力.","在计算机课堂上，对比3台相同的测试机器，然后计算几何平均值.","计算和解释FPU Julia （FP32） 与FPU Mandel （FP64） 的比值.","在任务管理器中，观察并描述哪些逻辑处理器在一个流的加载时被占用了1分钟.","比较CPU PhotoWorxx的效果与双通道和 （如果可能的话） 单通道RAM.","让我们比较一下CPU Queen的性能，即便电脑已经启动和关机，10分钟后.","绘制出一个图表，显示您的处理器和列表中最近的一个标杆之间的差异，以每项测试的百分比.","找出列表中的3个处理器的官方TDP值，并以球/W计算它们的节约性排名."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>报告表单项 （上列）</td><td>14</td></tr>
-    <tr><td>独立任务 （自动检查页面）</td><td>4</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>报告格式各项（见上方列表）</td><td>14</td></tr>
+    <tr><td>自主练习（页面自动检查）</td><td>4</td></tr>
     <tr><td>Boss level</td><td>2</td></tr>
   </tbody></table></div>
 </section>
@@ -1175,13 +1175,13 @@ for k, (_, _, nom, b) in enumerate(ballar, 1):
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>基准测试</b>监控环境：电源插座，功率调节，背景应用程序和温度.</div>
-    <div><b>任务管理器</b>使用，速度，核心，逻辑处理器，缓存 处理器护照和实时显示器.</div>
-    <div><b>逻辑处理器</b>总的10%，一个流可以是100%.</div>
-    <div><b>AIDA64</b>Queen，PhotoWorxx，ZLib，AES，SHA3，Julia，Mandel 它们是不同的处理器组.</div>
-    <div><b>进行重复</b>3次测量，平均值和差异;振动超过5% 再测量.</div>
-    <div><b>进行比较</b>基准比和几何平均值;为节约，分数/W.</div>
-    <div><b>压缩方式</b>检查冷却和功率限制，如果长距离负载下降频繁.</div>
+    <div><b>基准测试就是实验</b>控制条件：接电源、电源模式、后台程序、温度。</div>
+    <div><b>Task Manager</b>Utilization、Speed、Cores、Logical processors、缓存——处理器的“身份证”和实时监视器。</div>
+    <div><b>Logical processors</b>总占用 10% 可能意味着某个线程已达 100%；要逐个线程查看。</div>
+    <div><b>AIDA64</b>Queen、PhotoWorxx、ZLib、AES、SHA3、Julia、Mandel——考察处理器的不同部件。</div>
+    <div><b>重复测量</b>测 3 次，算平均值和离散度；波动超过 5% 就重测。</div>
+    <div><b>比较</b>与参照的比值加几何平均数；衡量能效看分数/W。</div>
+    <div><b>降频</b>长时间负载下频率下降时，检查散热和功耗限制。</div>
   </div>
 </section>
 <section class="final" id="natija">

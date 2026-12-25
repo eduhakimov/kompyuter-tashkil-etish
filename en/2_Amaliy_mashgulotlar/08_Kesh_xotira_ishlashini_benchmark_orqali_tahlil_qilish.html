@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Practical class 8. Analyzing cache memory performance with benchmarks — Computer Organization</title>
-<meta name="description" content="We've seen how caching works in theory in this talk, and today we're going to measure it: AIDA64 Cache &amp;Let's learn how to read and analyze the results of Memory Benchmark, run a real latency test in the browser itself, find the L1, L2, L3 boundaries on your computer from a graph, then use Python">
+<meta name="description" content="In the lecture we saw how a cache works in theory. Today we will measure it: we will learn to read and analyse the results of AIDA64 “Cache &amp;amp; Memory Benchmark”, run a real latency test right in the browser, find the L1, L2 and L3 boundaries of your computer on a graph, and then in Python">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html">
 <meta name="theme-color" content="#050A14">
@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A08", "kind": "amaliy", "num": 8, "prog": "kte", "title": "Analyzing cache memory performance with benchmarks", "lead": "In the lecture we saw how cache works in theory. Today we <b>measure</b> it: we learn to read and analyze the results of AIDA64 “Cache &amp; Memory Benchmark”, run a real <b>latency test</b> right in the browser, find your computer’s L1, L2 and L3 boundaries on the graph, and then you write your own cache simulator in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["You can read and comment on Read, Write, Copy and Latency metrics in the AIDA64 Cache & Memory Benchmark window", "you can define cache settings on your computer (Task Manager, CPU-Z, PowerShell)", "delay You can find the cache level capacity in the working set graph", "You can write Python programs that split the address into tags/index/offset and count hits/misses", "you can compare direct and total associative fractions in a single stream", "You can prepare a report based on the benchmark results"], "plan": ["Analyzing cache memory performance with benchmarks"], "file": "08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A08", "kind": "amaliy", "num": 8, "prog": "kte", "title": "Analyzing cache memory performance with benchmarks", "lead": "In the lecture we saw how cache works in theory. Today we <b>measure</b> it: we learn to read and analyze the results of AIDA64 “Cache &amp; Memory Benchmark”, run a real <b>latency test</b> right in the browser, find your computer’s L1, L2 and L3 boundaries on the graph, and then you write your own cache simulator in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["read and explain the Read, Write, Copy and Latency figures in the AIDA64 Cache & Memory Benchmark window", "determine the cache parameters of your own computer (Task Manager, CPU-Z, PowerShell)", "find the capacities of the cache levels from a latency vs working set graph", "write Python programs that split an address into tag/index/offset and count hits and misses", "compare a direct-mapped and a set-associative cache on the same stream", "prepare a report based on benchmark results"], "plan": ["Analyzing cache memory performance with benchmarks"], "file": "08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
@@ -662,8 +662,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">08</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can read and comment on Read, Write, Copy and Latency metrics in the AIDA64 Cache & Memory Benchmark window</li><li>you can define cache settings on your computer (Task Manager, CPU-Z, PowerShell)</li><li>delay You can find the cache level capacity in the working set graph</li><li>You can write Python programs that split the address into tags/index/offset and count hits/misses</li><li>you can compare direct and total associative fractions in a single stream</li><li>You can prepare a report based on the benchmark results</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analyzing cache memory performance with benchmarks</li></ol></div></div><div class="pyto"><p>The benchmarking rule: <b>measuring once is not measuring</b>. Repeat the test at least 3 times, close other programs, plug in the laptop and take the average of the results :ik-grafik:</p></div></section>
-<div class="hook"><b class="q">The cache is 2,000 GB/s, and the RAM is 50 GB/s.</b><p>A student who clicks on the Start Benchmark button in an AIDA64 program is surprised for the first time: L1 cache inside a CPU <b>40 times</b> fast, while the delay <b>80 times</b> Today, you're not just reading these numbers, but measuring them yourself.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>read and explain the Read, Write, Copy and Latency figures in the AIDA64 Cache & Memory Benchmark window</li><li>determine the cache parameters of your own computer (Task Manager, CPU-Z, PowerShell)</li><li>find the capacities of the cache levels from a latency vs working set graph</li><li>write Python programs that split an address into tag/index/offset and count hits and misses</li><li>compare a direct-mapped and a set-associative cache on the same stream</li><li>prepare a report based on benchmark results</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analyzing cache memory performance with benchmarks</li></ol></div></div><div class="pyto"><p>The benchmarking rule: <b>measuring once is not measuring</b>. Repeat the test at least 3 times, close other programs, plug in the laptop and take the average of the results :ik-grafik:</p></div></section>
+<div class="hook"><b class="q">The cache runs at 2000 GB/s, while RAM does 50 GB/s. Where do these numbers come from?</b><p>A student who clicks “Start Benchmark” in AIDA64 is surprised the first time: the L1 cache inside the processor is <b>40 times</b> faster than main memory, and its latency is <b>80 times</b> lower. Today you will not only read these numbers but measure them yourself — the test on this page really does probe your computer's cache.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -683,12 +683,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 8.1 Cache levels and expected benchmark results (desktop PC, approximate)</div>
-  <table><thead><tr><th>Degree</th><th>Capacity (single core / total)</th><th>Latency</th><th>AIDA64 Read (whole processor)</th></tr></thead><tbody>
-    <tr><td>L1 to D</td><td>32 by 48 KB / core</td><td>≈ 0.81.2 ns</td><td>13 TB/s</td></tr>
-    <tr><td>L2</td><td>0.52 MB / core</td><td>≈ 2.54 ns</td><td>0.31 TB/s</td></tr>
-    <tr><td>L3</td><td>864 MB overall</td><td>≈ 915 ns</td><td>0,15 to 0,6 TB/s</td></tr>
-    <tr><td>RAM</td><td>8 by 64 GB</td><td>≈ 60110 ns</td><td>20 to 100 GB/s</td></tr>
+  <div class="table-wrap"><div class="cap">Table 8.1. Cache levels and expected benchmark results (desktop PC, approximate)</div>
+  <table><thead><tr><th>Degree</th><th>Capacity (per core / shared)</th><th>Latency</th><th>AIDA64 Read (whole processor)</th></tr></thead><tbody>
+    <tr><td>L1-D</td><td>32–48 KB / core</td><td>≈ 0.8–1.2 ns</td><td>1–3 TB/s</td></tr>
+    <tr><td>L2</td><td>0.5–2 MB / core</td><td>≈ 2.5–4 ns</td><td>0.3–1 TB/s</td></tr>
+    <tr><td>L3</td><td>8–64 MB shared</td><td>≈ 9–15 ns</td><td>0.15–0.6 TB/s</td></tr>
+    <tr><td>RAM</td><td>8–64 GB</td><td>≈ 60–110 ns</td><td>20–100 GB/s</td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">formulas</span>offset_bit = log2(qator)                <span class="tc"># 64 B -> 6</span>
 setlar     = kesh / (qator * ways)      <span class="tc"># 32 KB, 8-way -> 64</span>
@@ -707,29 +707,29 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
 </section>
 
 <section class="sec" data-toc="Work procedure" data-sub="Preparation">
-  <h2>Purpose of work, programs and procedure</h2>
+  <h2>Purpose of the work, programs and procedure</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p>Measuring the speed and latency of cache levels using benchmarks, comparing results to theoretical values, and software modeling the effect of cache structure on performance.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Programs</h4><ul><li><b>AIDA64 Extreme is</b> (test version is sufficient; some cells may be closed) Tools → Cache &amp; Memory Benchmark</li><li><b>The CPU-Z</b> Caches label</li><li><b>The Task Manager</b> and <b>Powered by:</b></li><li>Alternative free tool is Intel Memory Latency Checker (command line)</li><li>Browser test on this page</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p>To measure the speed and latency of the cache memory levels with a benchmark, compare the results with theoretical values and model in software how cache organization affects performance.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Programs</h4><ul><li><b>AIDA64 Extreme</b> (the trial version is enough; some cells may be hidden in it) — Tools → Cache &amp; Memory Benchmark</li><li><b>CPU-Z</b> — the Caches tab</li><li><b>Task Manager</b> and <b>PowerShell</b></li><li>Free alternative tool: Intel Memory Latency Checker (command line)</li><li>The browser test on this page</li></ul></div>
   </div>
-  <h3>How to play on your computer</h3>
+  <h3>Procedure on your own computer</h3>
   <ol class="steps">
-    <li><div class="st-title">Preparation</div><p>Close all heavy software (browser tabs, games, torrents). Charge the laptop and set power mode to Best performance. Wait 23 minutes Let background processes be silent.</p></li>
-    <li><div class="st-title">Download the cache settings</div><p><b>Task Manager → Performance and CPU</b>: the volumes of L1, L2, and L3. <b>CPU-Z → Caches</b>: the size, number of cores, way and line size for each level. In PowerShell: <code>Get-CimInstance Win32_Processor | Select-Object Name, L2CacheSize, L3CacheSize</code> (in KB)</p></li>
-    <li><div class="st-title">Run the benchmark</div><p>AIDA64 is → <b>Tools → Cache &amp; Memory Benchmark</b> → <b>Start Benchmark</b>The test lasts 30 to 60 seconds; don't move the mouse during this time.</p></li>
-    <li><div class="st-title">Repeat three times</div><p>Each result <b>Save as</b> Calculate the average of each cell's three values.</p></li>
-    <li><div class="st-title">Browser testing</div><p>Run the Cache ladder test below and write down what the stages are in terms of cache size, comparing them to CPU-Z's cache size.</p></li>
-    <li><div class="st-title">Analysis</div><p>Calculate and report your results (AMAT, ratios, bounds) with Python programs on standalone tasks.</p></li>
+    <li><div class="st-title">Preparation</div><p>Close all heavy programs (browser tabs, games, torrents). Plug in the laptop and set the power mode to “Best performance”. Wait 2–3 minutes for background processes to settle down.</p></li>
+    <li><div class="st-title">Write down the cache parameters</div><p><b>Task Manager → Performance → CPU</b>: L1, L2 and L3 sizes. <b>CPU-Z → Caches</b>: for each level, the size, number of cores, associativity (way) and line size (Line Size). In PowerShell: <code>Get-CimInstance Win32_Processor | Select-Object Name, L2CacheSize, L3CacheSize</code> (in KB).</p></li>
+    <li><div class="st-title">Run the benchmark</div><p>AIDA64 → <b>Tools → Cache &amp; Memory Benchmark</b> → <b>Start Benchmark</b>. The test takes 30–60 seconds; do not move the mouse during this time.</p></li>
+    <li><div class="st-title">Repeat three times</div><p>Save each result with <b>Save</b> (as an image) or take a screenshot. For each cell, calculate the average of the 3 values.</p></li>
+    <li><div class="st-title">Browser test</div><p>Run the “Cache staircase” test below and note at which sizes the steps occur. Compare them with the cache sizes in CPU-Z.</p></li>
+    <li><div class="st-title">Analytics</div><p>Calculate your own results (AMAT, ratios, boundaries) with the Python programs from the independent tasks and include them in the report.</p></li>
   </ol>
-  <div class="callout warn"><span class="ct">Attention</span><p>During benchmarking, the processor is heated and its frequency varies (turbo, throttling). ±510% fluctuation in results is normal. When running on a laptop battery, results may be much lower Be sure to indicate this in your report.</p></div>
+  <div class="callout warn"><span class="ct">Attention</span><p>During the benchmark the processor heats up and its frequency changes (turbo, throttling). A variation of ±5–10% in the results is normal. On a laptop running on battery the results may be much lower — be sure to state this in the report.</p></div>
 </section>
 
 <section class="sec" data-toc="Cache benchmark" data-sub="Practical 8">
   <h2>Analyzing cache memory performance with benchmarks</h2>
-  <p class="lead-p">Three sample tasks: (1) reading a benchmark window, (2) measuring the latency ladder on your own computer, and (3) building a cache simulator in Python.</p>
+  <p class="lead-p">Three worked tasks: (1) reading the benchmark window, (2) measuring the latency staircase on your own computer, (3) building a cache simulator in Python.</p>
 
-  <h3>Sample task 1 - Read the benchmark results</h3>
-  <p>AIDA64 Cache is shown below &amp; Memory Benchmark training replica. Realistic for three sample computers <b>sample data</b> Select the system and click Start Benchmark.</p>
+  <h3>Worked task 1. Reading benchmark results</h3>
+  <p>Below is a teaching replica of the AIDA64 “Cache &amp; Memory Benchmark” window. It contains realistic <b>sample data</b> for three example computers (not real results, just to give a feel for the orders of magnitude). Select a system and click “Start Benchmark”.</p>
   <div class="card" id="a08-aida">
     <style>
       #a08-aida .ai-win{border:1px solid #6b7c93;border-radius:6px;background:#f0f0f0;color:#111;font:13px Segoe UI,Tahoma,sans-serif;max-width:720px;overflow:hidden}
@@ -747,14 +747,14 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
     </style>
     <h4 style="margin-top:0">:ik-kompyuter: Benchmark replica (for learning)</h4>
     <div class="ai-win">
-      <div class="ai-tb"><span>The AIDA64 Cache &amp; Memory Benchmark</span><span>–&nbsp;&nbsp;✕</span></div>
+      <div class="ai-tb"><span>AIDA64 Cache &amp; Memory Benchmark</span><span>–&nbsp;&nbsp;✕</span></div>
       <div class="ai-body">
-        <table><thead><tr><th></th><th>Read</th><th>Write</th><th>Copy from ...</th><th>Latency is</th></tr></thead><tbody class="ai-t"></tbody></table>
+        <table><thead><tr><th></th><th>Read</th><th>Write</th><th>Copy</th><th>Latency</th></tr></thead><tbody class="ai-t"></tbody></table>
         <div class="ai-info"></div>
-        <div class="ai-btns"><select class="ai-sys" aria-label="System"><option value="0">Desktop: 6 cores / 12 currents, DDR4-3200 ×2 (sample) This is the current</option><option value="1">Laptop: 4 cores / 8 currents, LPDDR5 (sample)</option><option value="2">Old office PC: 2 cores, DDR3-1333 × 1 (sample) and the following</option></select><button class="ai-go" type="button">Start Benchmark</button><button class="ai-clr" type="button">Clear the ...</button></div>
+        <div class="ai-btns"><select class="ai-sys" aria-label="System"><option value="0">Desktop: 6 cores / 12 threads, DDR4-3200 ×2 (sample)</option><option value="1">Laptop: 4 cores / 8 threads, LPDDR5 (sample)</option><option value="2">Old office PC: 2 cores, DDR3-1333 ×1 (sample)</option></select><button class="ai-go" type="button">Start Benchmark</button><button class="ai-clr" type="button">Clear</button></div>
       </div>
     </div>
-    <div class="ai-note">When you have the results, answer the questions below.</div>
+    <div class="ai-note">When the results have filled in, answer the questions below.</div>
   </div>
   <script>
   (function(){
@@ -780,20 +780,20 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
         cell.className='run';cell.textContent=fmt(v,q[0],q[1]);k++;
       },220);
     });
-    w.querySelector('.ai-clr').addEventListener('click',function(){if(timer){clearInterval(timer);timer=null;}blank();w.querySelector('.ai-note').textContent='When you have the results, answer the questions below.';});
+    w.querySelector('.ai-clr').addEventListener('click',function(){if(timer){clearInterval(timer);timer=null;}blank();w.querySelector('.ai-note').textContent='When the results have filled in, answer the questions below.';});
     w.querySelector('.ai-sys').addEventListener('change',function(){if(!timer)blank();});
     blank();
   })();
   </script>
-  <div class="w-quiz" data-title="Read benchmark window (following desktop pattern)"><script type="application/json">
+  <div class="w-quiz" data-title="Read the benchmark window (using the desktop sample)"><script type="application/json">
   [{"q":"In a desktop sample, how many times is the RAM delay approximately greater than the L1 delay?","o":["≈ 80 marta","≈ 8 marta","≈ 800 marta","Teng"],"a":0,"e":"74,3 / 0,9 ≈ 83."},
    {"q":"Why is the Memory Read of an old office PC (9,800 MB/s) ~5 times lower than that of a desktop (47,850)?","o":["One channel and old DDR3-1333: 8 B × 1333 MT/s ≈ 10.7 GB/s theoretically","For small cache","RAM slows down because the processor is 2-core","AIDA64 is measured incorrectly"],"a":0,"e":"Xotira o‘tkazuvchanligi kanal soni va MT/s ga bog‘liq; 2 kanal DDR4-3200 — 51,2 GB/s nazariy."},
    {"q":"The laptop has a high RAM rate (68 GB/s), but a large latency (108 ns).","o":["O‘tkazuvchanlik va kechikish — alohida ko‘rsatkichlar; LPDDR5 keng, lekin kechikishi katta","Test xato","The laptop is faster than the desktop","Kesh o‘chirilgan"],"a":0,"e":"Bandwidth is important for large files, latency is important for random accesses."},
    {"q":"What is the degree that is common to all nuclei so that even if there are more nuclei, Read doesn't grow as much?","o":["L3","L1","L2","Registrlar"],"a":0,"e":"The sum of L1 and L2 grows by adding separate nuclei in each nucleus."}]
   </script></div>
 
-  <h3>Example task 2 Measure the cache ladder yourself</h3>
-  <p>This is a test <b>is valid</b>: the browser creates arrays of different sizes, each containing 2 million references along a random chain (pointer chasing, 64-byte steps). The array has a small delay for L1, a slightly larger one for L2, an even bigger one for L3, and a sharp jump when it goes into RAM.</p>
+  <h3>Worked task 2. Measure the cache staircase yourself</h3>
+  <p>This test is <b>real</b>: the browser creates arrays of different sizes and makes 2 million accesses in each along a random chain (pointer chasing, in 64-byte steps). If the array fits in L1, the latency is small; in L2, a little higher; in L3, higher still; and once it spills into RAM, it jumps sharply. The result has the shape of a “staircase”.</p>
   <div class="card" id="a08-zina">
     <style>
       #a08-zina .z-plot{display:flex;align-items:flex-end;gap:4px;height:220px;margin-top:12px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
@@ -804,9 +804,9 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
       #a08-zina .z-res{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--surface-2);font:.9rem var(--f-mono);white-space:pre-wrap}
     </style>
     <h4 style="margin-top:0">:ik-osish: The cache staircase (a real test in the browser)</h4>
-    <div class="row"><button class="btn sm primary z-go" type="button">:ik-ijro: Start the test</button><label><input type="checkbox" class="z-seq"> read sequentially (prefetcher helps)</label></div>
+    <div class="row"><button class="btn sm primary z-go" type="button">:ik-ijro: Start the test</button><label><input type="checkbox" class="z-seq"> sequential reading (the prefetcher helps)</label></div>
     <div class="z-plot"></div>
-    <div class="z-res">Start the test (515 seconds). Close other tabs to get a clearer result.</div>
+    <div class="z-res">Start the test (5–15 seconds). The result will be more accurate if you close other tabs.</div>
   </div>
   <script>
   (function(){
@@ -854,16 +854,16 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
     }
   })();
   </script>
-  <div class="callout note"><span class="ct">How should the result be read?</span><p>For example, ≈ 12 ns (L1) for up to 32K, ≈ 35 ns (L2) for 64K1M, ≈ 1020 ns (L3) for 2M16M, and ≈ 70120 ns (RAM + TLB mission) after 32M. The edge of the step is usually close to the cache size but not exactly equal: The cache also contains data from other applications, and L3 is common to all cores.</p></div>
+  <div class="callout note"><span class="ct">How should you read the result?</span><p>Each “step” of the staircase corresponds to one cache level. For example, up to 32K ≈ 1–2 ns (L1), from 64K to 1M ≈ 3–5 ns (L2), from 2M to 16M ≈ 10–20 ns (L3), beyond 32M ≈ 70–120 ns (RAM + TLB miss). A step boundary is usually close to the cache size but not exactly equal to it: the cache also holds other programs' data, and L3 is shared by all cores.</p></div>
 
-  <h3>Example task 3 Cache simulator in Python</h3>
+  <h3>Worked task 3. A cache simulator in Python</h3>
   <ol class="steps">
-    <li><div class="st-title">Select the cache structure</div><p>Each set is a Python list; the tags are stored in LRU order: last used element .</p></li>
-    <li><div class="st-title">Split the Location</div><p><code>blok = manzil // qator</code>, <code>s = blok % setlar</code>, <code>tag = blok // setlar</code>.</p></li>
-    <li><div class="st-title">Hit or miss</div><p>If the tag is in a collection, hit: move it to the end of the list. Alternatively, miss: remove the first (oldest) element and add the new tag at the end if the collection is full.</p></li>
-    <li><div class="st-title">Date and subtract</div><p>Calculate the hit, miss, and hit rate. Turn the current, predict the result, then check.</p></li>
+    <li><div class="st-title">Choose the cache organization</div><p>Each set is a Python list in which the tags are kept in LRU order: the last element is the most recently used.</p></li>
+    <li><div class="st-title">Split the address</div><p><code>blok = manzil // qator</code>, <code>s = blok % setlar</code>, <code>tag = blok // setlar</code>.</p></li>
+    <li><div class="st-title">Hit or miss</div><p>If the tag is in the set, it is a hit: move it to the end of the list. If not, it is a miss: if the set is full, remove the first (oldest) element, then append the new tag to the end.</p></li>
+    <li><div class="st-title">Count and print</div><p>Calculate the hits, misses and hit rate. Change the access stream, predict the result, then check it.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Example: LRU cache simulator" data-trace data-desc="Change the sets and ways: 4×1 (direct-mapped), 2×2, 1×4 (fully associative). The total number of rows is 4.">
+  <div class="w-py" id="py-1" data-title="Sample: LRU cache simulator" data-trace data-desc="Try changing sets and ways: 4×1 (direct-mapped), 2×2, 1×4 (fully associative). The total number of lines is the same — 4.">
   <script type="text/plain" class="kod">
 setlar, ways, qator = 2, 2, 16
 oqim = [0x00, 0x40, 0x00, 0x80, 0x40, 0x00, 0xC0, 0x80]
@@ -899,9 +899,9 @@ print(f"Hit: {hit}, Miss: {miss}, Hit rate: {100 * hit / len(oqim):.1f}%")
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">7 tasks in easy → difficult order. <code>input()</code> Write the number without an invitation. <b>Checking out</b> This button will test your application with a series of tests.</p>
+  <p class="lead-p">7 tasks ordered from easy → hard. Write <code>input()</code> without a prompt text. In each, the <b>Check</b> button tests your program with several tests.</p>
 
-  <div class="w-py" id="py-2" data-title="1. Splitting the address" data-desc="Input: cache size (KB), row (B), ways, address bits, address (with hex, 0x). Output (3 rows): Sets: S, Tag: T bit, Index: I bit, Offset: O bit, tag=0x.., index=N, offset=N (tag is a lowercase hex.)" data-stdin="32\n64\n8\n48\n0x7ffe12345678">
+  <div class="w-py" id="py-2" data-title="1. Splitting the address" data-desc="Input: cache size (KB), line (B), ways, address bits, address (hex, with 0x). Output (3 lines): “Setlar: S”, “Tag: T bit, Index: I bit, Offset: O bit”, “tag=0x.., index=N, offset=N” (tag in lowercase hex)." data-stdin="32\n64\n8\n48\n0x7ffe12345678">
   <script type="text/plain" class="kod">
 import math
 kb = int(input())
@@ -927,7 +927,7 @@ print(f"Tag: {t} bit, Index: {i} bit, Offset: {o} bit")
 print(f"tag={hex(manzil >> (o + i))}, index={(manzil >> o) % setlar}, offset={manzil % qator}")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="2 . Stride and misses" data-desc="There are N elements in the array, each with E bytes; i = 0, S, 2S, ... (i &lt; The array starts at 0, the row is L bytes, and the cache is large enough (only mandatory misses). Addresses: A, Miss: M, Hit rate: X% (1 room)" data-stdin="1024\n4\n1\n64">
+  <div class="w-py" id="py-3" data-title="2. Stride and misses" data-desc="An array has N elements of E bytes each; the elements with indices i = 0, S, 2S, … (i &lt; N) are accessed. The array starts at address 0, the line is L bytes, and the cache is large enough (only compulsory misses). Print “Murojaatlar: A, Miss: M, Hit rate: X%” (1 decimal)." data-stdin="1024\n4\n1\n64">
   <script type="text/plain" class="kod">
 n = int(input())
 e = int(input())
@@ -949,7 +949,7 @@ m = len(qatorlar)
 print(f"Murojaatlar: {a}, Miss: {m}, Hit rate: {100 * (a - m) / a:.1f}%")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="Direct-mapped cache" data-desc="Includes: number of rows, row size (B), and decimal addresses separated by a probel in one row. Row 1: H or M for each reference (without probels), Row 2: Hit rate: X% (1 room)." data-stdin="4\n16\n0 4 64 0 128 64 8">
+  <div class="w-py" id="py-4" data-title="3. Direct-mapped cache" data-desc="Input: the number of lines, the line size (B), and on one line decimal addresses separated by spaces. Line 1: H or M for each access (without spaces); line 2: “Hit rate: X%” (1 decimal)." data-stdin="4\n16\n0 4 64 0 128 64 8">
   <script type="text/plain" class="kod">
 qatorlar = int(input())
 q = int(input())
@@ -975,7 +975,7 @@ print(natija)
 print(f"Hit rate: {100 * natija.count('H') / len(natija):.1f}%")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="4 . The set of associative LRU cache" data-desc="Enter: sets, ways, row (B), and hexadecimal locations (0x you) separated by a comma in one row. Hit: H, Miss: M Extract" data-stdin="2\n2\n16\n00 40 00 80 40 00 c0 80">
+  <div class="w-py" id="py-5" data-title="4. Set-associative LRU cache" data-desc="Input: sets, ways, line (B), and on one line hex addresses separated by spaces (without 0x). Print “Hit: H, Miss: M”." data-stdin="2\n2\n16\n00 40 00 80 40 00 c0 80">
   <script type="text/plain" class="kod">
 setlar = int(input())
 ways = int(input())
@@ -1005,7 +1005,7 @@ for a in oqim:
 print(f"Hit: {hit}, Miss: {miss}")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="5 AMAT from benchmark" data-desc="4 latencies (ns) in row 1: L1 L2 L3 RAM. 3 local hit rates (%) in row 2: L1 L2 L3. Output: AMAT = X.XX ns and the cache success is Y.Y times (RAM delay / AMAT)." data-stdin="0.9 2.9 11.6 74.3\n95 80 70">
+  <div class="w-py" id="py-6" data-title="5. AMAT from a benchmark" data-desc="Line 1: 4 latencies (ns): L1 L2 L3 RAM. Line 2: 3 local hit rates (%): L1 L2 L3. Output: “AMAT = X.XX ns” and “Kesh yutug‘i: Y.Y marta” (RAM latency / AMAT)." data-stdin="0.9 2.9 11.6 74.3\n95 80 70">
   <script type="text/plain" class="kod">
 t1, t2, t3, tr = map(float, input().split())
 h1, h2, h3 = map(float, input().split())
@@ -1020,7 +1020,7 @@ print(f"AMAT = {amat:.2f} ns")
 print(f"Kesh yutug‘i: {tr / amat:.1f} marta")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="6 Finding the boundaries of a sine wave" data-desc="First n, then Volume_KB delay_ns (in order of increasing volume) in row n. If the next delay is at least 1.5 times larger than the series, the current volume limit. Output each limit as Limit: X KB; otherwise No limit" data-stdin="8\n16 1.0\n32 1.0\n64 3.1\n256 3.3\n1024 3.6\n4096 11.8\n16384 12.5\n65536 85.0">
+  <div class="w-py" id="py-7" data-title="6. Finding cache boundaries from the staircase" data-desc="First n, then n lines of “hajm_KB kechikish_ns” (in increasing order of size). If the next latency is at least 1.5 times the current one, the current size is a boundary. Print each boundary as “Chegara: X KB”; if none is found, print “Chegara yo‘q”." data-stdin="8\n16 1.0\n32 1.0\n64 3.1\n256 3.3\n1024 3.6\n4096 11.8\n16384 12.5\n65536 85.0">
   <script type="text/plain" class="kod">
 n = int(input())
 data = []
@@ -1044,7 +1044,7 @@ if not topildi:
     print("Chegara yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="7 . Efficiency of L1 conductivity" data-desc="Enter: number of cores, frequency (GHz), bytes a core can read per beat, L1 Read as measured in AIDA64 (GB/s). Natural: X.X GB/s and Effectiveness: Y.Y% Extract (1 GB = 109 B)." data-stdin="6\n4.4\n128\n1868.5">
+  <div class="w-py" id="py-8" data-title="7. L1 bandwidth efficiency" data-desc="Input: number of cores, frequency (GHz), bytes one core can read per clock, and the L1 Read measured in AIDA64 (GB/s). Print “Nazariy: X.X GB/s” and “Samaradorlik: Y.Y%” (1 GB = 10⁹ B)." data-stdin="6\n4.4\n128\n1868.5">
   <script type="text/plain" class="kod">
 yadro = int(input())
 ghz = float(input())
@@ -1066,22 +1066,22 @@ print(f"Samaradorlik: {100 * olchangan / nazariy:.1f}%")
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Not equating units when comparing MB/s and GB/s</td><td>An absurd conclusion such as L1 is 0.04 times faster than RAM</td><td>Bring it to a unit first: 47 850 MB/s = 47,85 GB/s</td></tr>
-    <tr><td>Run the test once, with background applications open</td><td>Random, non-repeating result</td><td>3 times, in a clean system, the mean</td></tr>
-    <tr><td>Testing the laptop on battery</td><td>Frequency is limited, output low</td><td>Charge up, high performance mode</td></tr>
-    <tr><td>Reading the volume of L3 as per nucleus</td><td>Waiting for incorrect boundary</td><td>L3 common; CPU-Z has 1 x 18 MBytes</td></tr>
-    <tr><td>In the Simulator <code>blok % setlar</code> instead of <code>manzil % setlar</code></td><td>Offset bits interfere with the index</td><td>Divide by row size first: <code>blok = manzil // qator</code></td></tr>
-    <tr><td>Do not move the footer to the end when there is a hit in LRU</td><td>Actually becomes FIFO</td><td><code>remove(tag)</code> + <code>append(tag)</code></td></tr>
+    <tr><td>Comparing MB/s and GB/s without converting to the same unit</td><td>An absurd conclusion such as “L1 is 0.04 times faster than RAM”</td><td>First convert to one unit: 47 850 MB/s = 47.85 GB/s</td></tr>
+    <tr><td>Running the test once, with background programs open</td><td>A random result that cannot be reproduced</td><td>3 times, on a clean system, take the average</td></tr>
+    <tr><td>Testing a laptop on battery</td><td>The frequency is limited, so the result is low</td><td>Plug in the charger and use high-performance mode</td></tr>
+    <tr><td>Reading the L3 size as “per core”</td><td>Expecting the wrong boundary</td><td>L3 is shared; in CPU-Z it shows “1 x 18 MBytes”</td></tr>
+    <tr><td>Using <code>manzil % setlar</code> instead of <code>blok % setlar</code> in the simulator</td><td>The offset bits get mixed into the index</td><td>First divide by the line size: <code>blok = manzil // qator</code></td></tr>
+    <tr><td>Not moving the tag to the end on a hit in LRU</td><td>It actually turns into FIFO</td><td><code>remove(tag)</code> + <code>append(tag)</code></td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: Which associativity is the winner?</h3>
-    <p>Total of the cache <b>L</b> of rows (row size <b>Q</b> Test one stream with an LRU in 1-way, 2-way, 4-way, ... L-way (levels of two) configurations. <code>N-way: H hit</code> subtract the row, at the end <code>Eng yaxshi: N-way</code> Input: L, Q and the decimal places in a row. <span class="xp">+ 50 of XP</span></p>
+    <h3>Boss level: which associativity wins?</h3>
+    <p>The cache consists of <b>L</b> lines in total (line size <b>Q</b> bytes). Test one stream with LRU in 1-way, 2-way, 4-way, … L-way (powers of two) configurations. For each, print the line <code>N-way: H hit</code>, and at the end <code>Eng yaxshi: N-way</code> (on a tie, the smallest N). Input: L, Q and decimal addresses on one line. <span class="xp">+50 XP</span></p>
     <p><b>Tip:</b> turn the simulator from task 4 into a function: <code>def sinov(setlar, ways): … return hit</code>, then loop over <code>ways = 1, 2, 4 …</code>.</p>
-    <div class="w-py" id="py-9" data-title="The tournament of associativity" data-stdin="4\n16\n0 64 0 64 128 0 64 128" data-rows="16">
+    <div class="w-py" id="py-9" data-title="Associativity tournament" data-stdin="4\n16\n0 64 0 64 128 0 64 128" data-rows="16">
     <script type="text/plain" class="kod">
 L = int(input())
 Q = int(input())
@@ -1135,33 +1135,33 @@ print(f"Eng yaxshi: {eng_w}-way")
 <section class="sec" data-toc="Report" data-sub="Submit">
   <h2>Report format</h2>
   <ul class="checklist">
-    <li data-pts="1">Title: subject, number and topic of practical training, F.I.S., group, computer (processor model, RAM type and channels)</li>
-    <li data-pts="1">Task Manager and CPU-Z (Caches) screenshots; L1/L2/L3 table of settings</li>
-    <li data-pts="2">The AIDA64 Cache &amp; Memory Benchmark: 3 screenshots of measurements and a table of averages</li>
-    <li data-pts="2">Browser Cache step result and found bounds compared to CPU-Z</li>
-    <li data-pts="2">Independent tasks 17: code and test result (all tests are green)</li>
-    <li data-pts="1">Boss level resolution</li>
-    <li data-pts="1">Conclusion: How does the cut-off level affect productivity (with an AMAT calculation)</li>
+    <li data-pts="1">Title page: course, number and topic of the practical class, full name, group, computer (processor model, RAM type and channels)</li>
+    <li data-pts="1">Screenshots of Task Manager and CPU-Z (Caches); a table of L1/L2/L3 parameters</li>
+    <li data-pts="2">AIDA64 Cache &amp; Memory Benchmark: screenshots of 3 measurements and a table of average values</li>
+    <li data-pts="2">The browser “Cache staircase” result and a comparison of the boundaries found with CPU-Z</li>
+    <li data-pts="2">Independent tasks 1–7: code and Check result (all tests green)</li>
+    <li data-pts="1">Boss level solution</li>
+    <li data-pts="1">Conclusion: how the cache levels affect performance (with an AMAT calculation)</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>The AIDA64 Cache &amp; What does Memory Benchmark measure?</summary><p>RAM, L1, L2, and L3 for Read, Write, Copy (transmittance) and Latency.</p></details>
-    <details class="qa"><summary>How do you determine the cache settings on your computer?</summary><p>Task Manager → Performance → CPU; CPU-Z → Caches (size, way, row); PowerShell: Get-CimInstance Win32_Processor.  and their descriptions.</p></details>
-    <details class="qa"><summary>Why do we use the pointer chasing delay test?</summary><p>Each address is known from the previous read result, so prefetcher and parallel execution can't help pure latency is measured.</p></details>
-    <details class="qa"><summary>How do you tell the cache size from a Zinapoya graph?</summary><p>Delay is the point at which the workpiece exceeds its next level capacity; volume before jump approximate capacity.</p></details>
-    <details class="qa"><summary>Why is Write lower than Read?</summary><p>The kernel has fewer write ports; the write-allocate policy requires reading a line before writing; there are additional delays in writing RAM.</p></details>
-    <details class="qa"><summary>How is LRU implemented in a cache simulator?</summary><p>Each set is the list; if it's a hit, it moves to the bottom end, and if it's a miss, it deletes the first (oldest) element.</p></details>
-    <details class="qa"><summary>How do I display the conflict message in a simulator?</summary><p>In a direct-mapped cache, the sequential access to two blocks that have the same index (0x00 and 0x40, 4 set × 16 B) hit is 0; it vanishes in way 2.</p></details>
-    <details class="qa"><summary>What are the conditions for reliable benchmark results?</summary><p>Background apps are off, power mode is on high, laptop is charged, at least 3 reps and average temperature and frequency control.</p></details>
+    <details class="qa"><summary>What metrics does AIDA64 Cache &amp; Memory Benchmark measure?</summary><p>Read, Write, Copy (bandwidth) and Latency for RAM, L1, L2 and L3.</p></details>
+    <details class="qa"><summary>How do you find the cache parameters of your own computer?</summary><p>Task Manager → Performance → CPU; CPU-Z → Caches (size, way, line); PowerShell: Get-CimInstance Win32_Processor.</p></details>
+    <details class="qa"><summary>Why is the latency test done with pointer chasing?</summary><p>Each address is known only from the result of the previous read, so neither the prefetcher nor parallel execution can help — pure latency is measured.</p></details>
+    <details class="qa"><summary>How do you determine cache size from the staircase graph?</summary><p>Where latency jumps sharply, the working set has exceeded the capacity of the current level; the size just before the jump is the approximate capacity.</p></details>
+    <details class="qa"><summary>Why is the Write figure lower than the Read figure?</summary><p>A core has fewer write ports; with a write-allocate policy the line has to be read before it is written; writing to RAM involves extra delays.</p></details>
+    <details class="qa"><summary>How is LRU implemented in the cache simulator?</summary><p>Each set is a list; on a hit the tag is moved to the end; on a miss with a full set, the first (oldest) element is removed.</p></details>
+    <details class="qa"><summary>How can a conflict miss be shown in the simulator?</summary><p>Access, in turn, two blocks that map to the same index in a direct-mapped cache (0x00 and 0x40, 4 sets × 16 B) — the hit count is 0; with 2-way it disappears.</p></details>
+    <details class="qa"><summary>What conditions are needed for benchmark results to be reliable?</summary><p>Background programs closed, a high-performance power mode, the laptop plugged in, at least 3 repetitions and the average, temperature and frequency monitoring.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Evaluation and benchmarking technologies of performance of computer systems</b> (4 hours) For your version of the cache configuration and address stream: (1) manually allocate addresses to tag/index/offset; (2) create a hit/miss table and check it with the simulator; (3) compare this flow in way 1, 2 and 4; (4) calculate AMAT for your computer based on AIDA64 results.</p>
+  <p>Independent work topic from the course syllabus: <b>“Evaluating computer system performance and benchmark technologies”</b> (4 hours). For the cache configuration and address stream of your variant: (1) split the addresses into tag/index/offset by hand; (2) build a hit/miss table and check it with the simulator; (3) compare the same stream in 1, 2 and 4-way; (4) calculate AMAT for your own computer from the AIDA64 results.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["8 qator × 16 B; oqim (hex): 00 10 80 00 90 10 80 A0 00 90",
    "4 qator × 32 B; oqim: 00 20 40 60 80 00 20 40 60 80",
@@ -1178,24 +1178,24 @@ print(f"Eng yaxshi: {eng_w}-way")
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Addresses are linearly segmented (with formulas)</td><td>1</td></tr>
-    <tr><td>The hit/miss table is correct and compatible with the simulator</td><td>1</td></tr>
-    <tr><td>1/2/4-way comparison and types of misses (3C) explained</td><td>1</td></tr>
-    <tr><td>Benchmark results and AMAT account of your computer</td><td>1</td></tr>
-    <tr><td>Summary: which configuration is better and why</td><td>1</td></tr>
+    <tr><td>Addresses are split correctly (with formulas)</td><td>1</td></tr>
+    <tr><td>The hit/miss table is correct and matches the simulator</td><td>1</td></tr>
+    <tr><td>The 1/2/4-way comparison and the miss types (3C) are explained</td><td>1</td></tr>
+    <tr><td>Benchmark results of your own computer and the AMAT calculation</td><td>1</td></tr>
+    <tr><td>Conclusion: which configuration is better and why</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Benchmark</b>AIDA64: Read, Write, Copy, Latency for RAM, L1, L2, and L3.</div>
-    <div><b>Units of</b>GB/s of cache, MB/s of RAM before comparing.</div>
-    <div><b>Zinedine</b>Delay The jumps in the volume graph represent the cache boundaries.</div>
-    <div><b>Chasing Pointer</b>A random string tricks the prefetcher into measuring pure latency.</div>
-    <div><b>Simulated</b>block = address // row; set = block % of sets; LRU list</div>
-    <div><b>Associativeness</b>Conflict reduces the loss, not the capacity loss.</div>
-    <div><b>Correct size</b>3 times, clean system, charge, mean value and condition in the report.</div>
+    <div><b>Benchmark</b>AIDA64: Read, Write, Copy, Latency — for RAM, L1, L2, L3.</div>
+    <div><b>Units</b>Caches in GB/s, RAM in MB/s — convert to one unit before comparing.</div>
+    <div><b>Staircase</b>Jumps in the latency vs size graph show the cache boundaries.</div>
+    <div><b>Pointer chasing</b>A random chain “fools” the prefetcher and measures pure latency.</div>
+    <div><b>Simulator</b>blok = manzil // qator; set = blok % setlar; LRU — a list.</div>
+    <div><b>Associativity</b>Reduces conflict misses, not capacity misses.</div>
+    <div><b>Measuring correctly</b>3 times, a clean system, plugged in; report the average and the conditions.</div>
   </div>
 </section>
 <section class="final" id="natija">

@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "amaliy", "num": 6, "prog": "kte", "title": "观察多核处理器上的并行运行", "lead": "在第5讲中，我们把阿姆达尔定律当作公式来认识。今天我们来<b>测量</b>它。用1、2、4、6、8和12个线程执行同一项工作并记录时间，在Task Manager中观察各核心如何亮起，再由测量结果反推程序的可并行部分（p）。你先在浏览器的“并行启动观测台”模拟器中练习，然后用7-Zip和Python脚本在自己的电脑上重复同样的实验。", "duration": "2 个学时（80 分钟）", "goals": ["您可以通过任务管理器的逻辑处理器图表来观察并解释并行执行", "你可以在不同的流量数目中测量时间，并绘制加速和效率的图表.", "从测量结果中 ，你可以根据阿姆达尔模型计算平行部分和卡普弗拉特指数", "能解释计算和内存负载的分级差异", "通过对比静态和动态的劳动分配，您可以评估负载不平衡.", "您可以在自己的电脑上进行并行实验，然后创建一个报告."], "plan": ["观察多核处理器上的并行运行"], "file": "06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "amaliy", "num": 6, "prog": "kte", "title": "观察多核处理器上的并行运行", "lead": "在第5讲中，我们把阿姆达尔定律当作公式来认识。今天我们来<b>测量</b>它。用1、2、4、6、8和12个线程执行同一项工作并记录时间，在Task Manager中观察各核心如何亮起，再由测量结果反推程序的可并行部分（p）。你先在浏览器的“并行启动观测台”模拟器中练习，然后用7-Zip和Python脚本在自己的电脑上重复同样的实验。", "duration": "2 个学时（80 分钟）", "goals": ["通过 Task Manager 的 Logical processors 图表观察并解释并行执行", "测量不同线程数下的运行时间，并制作加速比和效率表", "根据实测数据计算 Amdahl 模型中的并行部分和 Karp–Flatt 指标", "解释计算密集型与内存密集型负载在可扩展性上的差异", "比较静态与动态任务分配，评估负载不均衡程度", "在自己的电脑上进行并行实验并撰写报告"], "plan": ["观察多核处理器上的并行运行"], "file": "06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -662,12 +662,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">06</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以通过任务管理器的逻辑处理器图表来观察并解释并行执行</li><li>你可以在不同的流量数目中测量时间，并绘制加速和效率的图表.</li><li>从测量结果中 ，你可以根据阿姆达尔模型计算平行部分和卡普弗拉特指数</li><li>能解释计算和内存负载的分级差异</li><li>通过对比静态和动态的劳动分配，您可以评估负载不平衡.</li><li>您可以在自己的电脑上进行并行实验，然后创建一个报告.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>观察多核处理器上的并行运行</li></ol></div></div><div class="pyto"><p>实践规则：每次只 <b>一个</b> 设置变量是流的数量. 所有其他的东西 （文件，设置，电源模式） 都保持不变. 不然你永远不会知道它会影响到什么.</p></div></section>
-<div class="hook"><b class="q">为什么12个流在一个6核的处理器中只比6个流快一点？</b><p>为什么有些程序在四个流之后根本没有加速呢？答案就在于负载的性质：计算工作与核心相处得很好，而记忆的工作则与存储能力相关.今天我们将测量两者并显示图表中.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>通过 Task Manager 的 Logical processors 图表观察并解释并行执行</li><li>测量不同线程数下的运行时间，并制作加速比和效率表</li><li>根据实测数据计算 Amdahl 模型中的并行部分和 Karp–Flatt 指标</li><li>解释计算密集型与内存密集型负载在可扩展性上的差异</li><li>比较静态与动态任务分配，评估负载不均衡程度</li><li>在自己的电脑上进行并行实验并撰写报告</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>观察多核处理器上的并行运行</li></ol></div></div><div class="pyto"><p>实验规则：每次只改变<b>一个</b>参数——线程数。其他条件（文件、设置、电源模式）保持不变。否则你永远无法知道是什么起了作用。</p></div></section>
+<div class="hook"><b class="q">为什么在 6 核处理器上，12 个线程只比 6 个线程快一点点？</b><p>又为什么有些程序超过 4 个线程后就完全不再加速？答案在于负载的性质：计算密集型任务能随核心数很好地提速，而内存密集型任务会被内存带宽“卡住”。今天我们把两者都测一测，并在图表上看个明白。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Tezlanish (speedup)","d":"S(n) = T(1) / T(n): bir oqimdagi vaqtning n oqimdagi vaqtga nisbati."},
    {"t":"Samaradorlik (efficiency)","d":"E(n) = S(n) / n. 100% — ideal; 50% — har bir oqim vaqtining yarmini kutish yoki ortiqcha ishga sarflaydi."},
@@ -683,15 +683,15 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <div class="table-wrap"><div class="cap">表6.1. 在并行实验中使用的公式</div>
-  <table><thead><tr><th>指标</th><th>公式</th><th>例如 （T1 = 60 秒，T6 = 12 秒）</th></tr></thead><tbody>
-    <tr><td>加速时间</td><td><code>S = T(1) / T(n)</code></td><td>5,0</td></tr>
+  <div class="table-wrap"><div class="cap">表 6.1 并行实验中使用的公式</div>
+  <table><thead><tr><th>指标</th><th>公式</th><th>示例（T1 = 60 s，T6 = 12 s）</th></tr></thead><tbody>
+    <tr><td>加速比</td><td><code>S = T(1) / T(n)</code></td><td>5,0</td></tr>
     <tr><td>效率</td><td><code>E = S / n</code></td><td>0,83 (83%)</td></tr>
-    <tr><td>操作 （模型）</td><td><code>S = 1 / ((1 − p) + p/n)</code></td><td>—</td></tr>
-    <tr><td>平行部分 （一个尺寸）</td><td><code>p = (1 − 1/S) / (1 − 1/n)</code></td><td>0,96</td></tr>
-    <tr><td>KarpFlatt （连续的分数）</td><td><code>e = (1/S − 1/n) / (1 − 1/n)</code></td><td>0,04</td></tr>
+    <tr><td>Amdahl（模型）</td><td><code>S = 1 / ((1 − p) + p/n)</code></td><td>—</td></tr>
+    <tr><td>并行部分（由单次测量求得）</td><td><code>p = (1 − 1/S) / (1 − 1/n)</code></td><td>0,96</td></tr>
+    <tr><td>Karp–Flatt（串行占比）</td><td><code>e = (1/S − 1/n) / (1 − 1/n)</code></td><td>0,04</td></tr>
   </tbody></table></div>
-  <p>注意： KarpFlatt 指数 <code>e = 1 − p</code> 的利是 <b>不同的</b> 计算的结果是： <i>这里</i> 随着n的增长，加速不是一个连续的过程. <b>平行成本</b> 时间同步，记忆和SMT都会受到限制.</p>
+  <p>注意：Karp–Flatt 指标等于 <code>e = 1 − p</code>。它的价值要在对<b>不同的 n</b> 分别计算时才能体现：如果 <i>e</i> 随 n 增大而上升，说明限制加速比的不是串行部分，而是<b>并行开销</b>（同步、内存、SMT）。</p>
   <div class="w-tf" data-title="热身"><script type="application/json">
   [{"s":"T(1) = 40 s, T(4) = 10 s bo‘lsa, samaradorlik 100%.","a":true,"e":"S = 4, E = 4/4 = 1."},
    {"s":"在微弱的梯度中，随着流量增加，物质的大小不会变化.","a":false,"e":"这是一种强度的缩放.在弱度上，物质随着流动而变大."},
@@ -700,17 +700,17 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="监控并行运行" data-sub="实践课 6">
+<section class="sec" data-toc="观察并行执行" data-sub="实践课 6">
   <h2>观察多核处理器上的并行运行</h2>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>工作目的</h4><p>随着流量数量的增加，观察并模拟执行时间，核负荷和加速的变化.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>设备</h4><p>至少有一台四核计算机，一台连接到插座的笔记本电脑和最佳性能模式.</p></div>
-    <div class="feature"><div class="ic">3</div><h4>应用程序</h4><p>任务管理器， 7-Zip （Tools → Benchmark）， Python 3 （已安装在计算机上）， 在此页面上的模拟器.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>实验目的</h4><p>观察并建模：随着线程数增加，执行时间、核心占用率和加速比如何变化。</p></div>
+    <div class="feature"><div class="ic">2</div><h4>设备</h4><p>至少 4 核的电脑；笔记本电脑需接通电源，并设为“Best performance”模式。</p></div>
+    <div class="feature"><div class="ic">3</div><h4>软件</h4><p>Task Manager、7-Zip（Tools → Benchmark）、Python 3（已安装在电脑上）、本页的模拟器。</p></div>
   </div>
 
-  <h3>实验室：平行运行观测站</h3>
-  <p>在模拟器中，一个6核/12流处理器. <b>启动</b> 在12个任务管理器图表中，查看哪些逻辑处理器正在运行，以及计时器和分数表. 每次加载，测量一，二，四，六，八，十二个流程.</p>
-  <div class="callout note"><span class="ct">模拟器模型</span><p>时间 = T1 × （（1 − p） + p / n<sub>没有</sub>） 在n ≤ 6<sub>没有</sub> = n; 每个接下来的 6 个 SMT 流都会增加 0.25 个核心. 在内存负载中，n<sub>没有</sub> 简单的学习模式;实际结果可能会波动.</p></div>
+  <h3>实验室：并行运行观测台</h3>
+  <p>模拟器中是一颗 6 核 / 12 线程的处理器。选择负载类型和线程数，然后点击<b>运行</b>。在 12 个 Task Manager 风格的图表中观察哪些逻辑处理器在工作，同时关注计时器和结果表。对每种负载分别测量 1、2、4、6、8、12 个线程。</p>
+  <div class="callout note"><span class="ct">模拟器模型</span><p>时间 = T₁ × ((1 − p) + p / n<sub>eff</sub>)。当 n ≤ 6 时，n<sub>eff</sub> = n；超过 6 之后，每个 SMT 线程只增加 0.25 个核心。对于内存密集型负载，n<sub>eff</sub> 受 RAM 带宽限制，上限为 3.5。这是简化的教学模型，实际结果可能有波动。</p></div>
 
   <div class="card" id="a06-obs">
     <style>
@@ -730,22 +730,22 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     </style>
     <h4 style="margin-top:0">:ik-koz: 观测台 · 6核 / 12线程</h4>
     <div class="ctl">
-      <span>上传时间：</span><select class="a06-w" aria-label="负载">
-        <option value="0">3D染 （计算，p = 0.97）</option>
-        <option value="1">归档 7-Zip （计算，p = 0.93）</option>
-        <option value="2">复制大质量 （内存，p = 0.95）</option>
-        <option value="3">游戏时间 （p = 0.60）</option>
+      <span>负载：</span><select class="a06-w" aria-label="负载">
+        <option value="0">3D 渲染（计算型，p = 0.97）</option>
+        <option value="1">7-Zip 压缩（计算型，p = 0.93）</option>
+        <option value="2">复制大型数组（内存型，p = 0.95）</option>
+        <option value="3">游戏帧（p = 0.60）</option>
       </select>
-      <span>流量：</span><select class="a06-n" aria-label="流量"><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option><option selected>12</option></select>
-      <button class="btn sm primary a06-run" type="button">启动 ▶</button>
-      <button class="btn sm a06-all" type="button">测量所有n</button>
+      <span>线程数：</span><select class="a06-n" aria-label="线程数"><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option><option selected>12</option></select>
+      <button class="btn sm primary a06-run" type="button">运行 ▶</button>
+      <button class="btn sm a06-all" type="button">测量所有 n</button>
       <button class="btn sm a06-clr" type="button">清空表格</button>
     </div>
     <div class="lps"></div>
     <div class="prog"><i></i></div>
-    <div class="clock">0.0 秒</div>
+    <div class="clock">0.0 s</div>
     <table class="a06-t"></table>
-    <svg viewBox="0 0 640 220" class="a06-g" role="img" aria-label="加速图表"></svg>
+    <svg viewBox="0 0 640 220" class="a06-g" role="img" aria-label="加速比曲线"></svg>
   </div>
   <script>
   (function(){
@@ -787,23 +787,23 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   })();
   </script>
 
-  <div class="w-quiz" data-title="关于天文台结果的问题"><script type="application/json">
+  <div class="w-quiz" data-title="关于观测结果的问题"><script type="application/json">
   [{"q":"在3D染中，当我们从6个流转到12个流时，加速度大约会增加多少？","o":["大约1.21.25倍 （SMT奖金）","2 marta","Umuman oshmaydi","Kamayadi"],"a":0,"e":"新流量现有核的 SMT 流量：n_eff从6增加到7.5."},
    {"q":"在大规模复制中，四个流之后会发生什么？","o":["加速几乎没有变化  RAM容量充足","加速线性增长","应用程序返回错误","Yadrolar o‘chadi"],"a":0,"e":"Xotiraga bog‘liq yuklama umumiy resursga tiraladi; grafiklarda yadrolar ham to‘liq yuklanmaydi (kutish)."},
    {"q":"«O‘yin kadri» (p = 0,6) uchun 12 oqimdagi maksimal tezlanish taxminan:","o":["≈ 2,1","≈ 7","≈ 12","≈ 1"],"a":0,"e":"1 / (0,4 + 0,6/7,5) = 1 / 0,48 ≈ 2,08. Ketma-ket qism 40% — chegara 2,5."},
    {"q":"在哪个负载上，E12流的效率最高？","o":["3D render","O‘yin kadri","Massiv nusxalash","全部相同"],"a":0,"e":"没有最大p和内存限制."}]
   </script></div>
 
-  <h3>在您的计算机上： 实验1 （Zip 7）</h3>
+  <h3>在你自己的电脑上：实验 1（7-Zip）</h3>
   <ol class="steps">
-    <li><div class="st-title">准备</div><p>关闭所有应用程序，将笔记本电脑连接到插座上，使用功率模式 Best performance. Task Manager → Performance → CPU → 图表 <b>逻辑处理器</b> 转换到一个新的</p></li>
-    <li><div class="st-title">7Zip 基准值</div><p>文件管理器 → <b>工具 → 基准</b>在窗口中的 CPU 线程数列表中，选择 1，等待结果稳定 （10-15秒），然后输入"总评分 （MIPS） ".</p></li>
-    <li><div class="st-title">增加流量</div><p>2，4，... 对于相同数量的逻辑处理器，重复. 在任务管理器的图表上每次记录多少逻辑处理器被点燃.</p></li>
-    <li><div class="st-title">表格和分析</div><p>MIPS 评级是速度 （大好），因此 <code>S(n) = R(n) / R(1)</code>请在下面的 13 任务代码中输入您的数字.</p></li>
+    <li><div class="st-title">准备</div><p>关闭所有程序，给笔记本电脑接通电源，电源模式设为“Best performance”。在 Task Manager → Performance → CPU 中把图表切换为 <b>Logical processors</b>。</p></li>
+    <li><div class="st-title">7-Zip 基准测试</div><p>7-Zip File Manager → <b>Tools → Benchmark</b>。在窗口的“Number of CPU threads”列表中选择 1，等结果稳定下来（10–15 秒），记下“Total Rating”（MIPS）。</p></li>
+    <li><div class="st-title">增加线程数</div><p>依次对 2、4……直到等于逻辑处理器总数的线程数重复测试。每次记下 Task Manager 图表中有多少个逻辑处理器被点亮。</p></li>
+    <li><div class="st-title">表格与分析</div><p>MIPS 评分表示速度（越大越好），因此 <code>S(n) = R(n) / R(1)</code>。把你测得的数值代入下面练习 1–3 的代码中。</p></li>
   </ol>
 
-  <h3>在您的计算机上：实验二 （Python，真实的并行进程）</h3>
-  <p>在浏览器中，Python不能运行并行进程，但在您的计算机上它可以. <code>parallel_test.py</code> 在命令行中保存 <code>python parallel_test.py</code> 您可以同时使用任务管理器.</p>
+  <h3>在你自己的电脑上：实验 2（Python，真正的并行进程）</h3>
+  <p>浏览器中的 Python 无法启动并行进程，但你电脑上的 Python 可以。把下面的脚本保存为 <code>parallel_test.py</code>，在命令行中用 <code>python parallel_test.py</code> 运行，同时观察 Task Manager。</p>
   <pre class="code"><span class="code-cap">parallel_test.py — 请在自己的电脑上运行</span><span class="tk">import</span> time, os
 <span class="tk">import</span> multiprocessing <span class="tk">as</span> mp
 
@@ -824,7 +824,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         dt = time.perf_counter() - t
         t1 = t1 <span class="tk">or</span> dt
         <span class="tb">print</span>(<span class="ts">f"{p:2d} jarayon: {dt:6.2f} s  S = {t1 / dt:4.2f}  E = {t1 / dt / p:4.0%}"</span>)</pre>
-  <div class="callout tip"><span class="ct">为什么不是流动，而是过程？</span><p>在CPython中，由于GIL的存在，Python代码不能并行运行. <code>multiprocessing</code> 每个工作者都需要一个独立的进程，它们在不同的核心上实际上是并行运行的. 启动这个过程也需要时间 - - 这是一个很小的"并行成本"，可以从卡普·弗拉特指数中看到.</p></div>
+  <div class="callout tip"><span class="ct">为什么用进程而不是线程？</span><p>在标准 Python（CPython）中，由于 GIL 的限制，线程无法并行执行 Python 代码——第5讲中提到过这一点。<code>multiprocessing</code> 为每个工作单元开启独立的进程，它们确实能在不同核心上并行运行。启动进程也要花时间——这一小笔“并行开销”会体现在 Karp–Flatt 指标上。</p></div>
 
   <div class="w-trials" data-title="请预测"><script type="application/json">
   [{"t":"Pool(1) va oddiy sikl","task":"<p>在脚本中使用单进程池和简单 <code>for</code> 现在我们可以比较</p>","predict":{"q":"哪个更快？","o":["简单循环稍快一些","Pool(1) 2 marta tez","一样精确","Pool(1) ishlamaydi"],"a":0},"result":"简单循环稍快一些","why":"波尔花费了更多的时间来启动这个过程，传输数据并收集结果.","more":"因此，平行处理非常微小的任务通常是没有效果的."},
@@ -834,9 +834,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">七个任务.使用观测室的数据或你自己的电脑上的数据. <code>input()</code> 没有邀请.</p>
+  <p class="lead-p">7 道练习。也可以用观测台或自己电脑上的实测数据来运行。<code>input()</code> 不带提示语。</p>
 
-  <div class="w-py" id="py-1" data-title="1. 加速和效率表" data-desc="在第一个行，k 测量数，在下一条 k 行，n 时间 （前者始终为 n = 1）.以每条行的形式n=4 S=3.75 E=94% （S  2位，E 整个百分比）." data-stdin="4\n1 120\n2 61.8\n4 32\n6 22.3">
+  <div class="w-py" id="py-1" data-title="1. 加速比与效率表" data-desc="第一行是测量次数 k，接下来 k 行是“n 时间”（第一行总是 n = 1）。每行按“n=4 S=3.75 E=94%”的形式输出（S 保留 2 位小数，E 为整数百分比）。" data-stdin="4\n1 120\n2 61.8\n4 32\n6 22.3">
   <script type="text/plain" class="kod">
 k = int(input())
 for _ in range(k):
@@ -855,7 +855,7 @@ for _ in range(k):
     print(f"n={n} S={s:.2f} E={s / n * 100:.0f}%")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2. 测量并行部分" data-desc="输入n个流量和测量的加速度S.根据Amdahl的模型，以3次精度取p = （1 − 1/S） / （1 − 1/n），然后用这个p在16个流中的预测加速减去2次精度：p = 0.960，S（16） = 10.00." data-stdin="6\n5">
+  <div class="w-py" id="py-2" data-title="2. 由测量值求并行部分" data-desc="输入线程数 n 和实测加速比 S。按 Amdahl 模型计算 p = (1 − 1/S) / (1 − 1/n) 并保留 3 位小数输出，再用该 p 输出 16 线程时的预测加速比（保留 2 位小数）：“p = 0.960”“S(16) = 10.00”。" data-stdin="6\n5">
   <script type="text/plain" class="kod">
 n = int(input())
 s = float(input())
@@ -870,7 +870,7 @@ print(f"p = {p:.3f}")
 print(f"S(16) = {s16:.2f}")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3. 卡尔普·弗拉特分析" data-desc="在第一个行，T{\displaystyle T} ，接着是n：T{\displaystyle T_{\text {n}}） 个空格对.每一对，取出n=2 e=0.030 （3位）.最后：如果e在最后的对中大于前者，则平行成本增加了，否则连续部分是主要限制." data-stdin="120\n2:61.8 4:32 6:22.3">
+  <div class="w-py" id="py-3" data-title="3. Karp–Flatt 分析" data-desc="第一行是 T(1)，下一行是用空格分隔的“n:T(n)”数对。对每个数对输出“n=2 e=0.030”（保留 3 位小数）。最后，如果最后一个数对的 e 大于第一个，输出“Parallellik xarajatlari o‘smoqda”，否则输出“Ketma-ket qism asosiy cheklov”。" data-stdin="120\n2:61.8 4:32 6:22.3">
   <script type="text/plain" class="kod">
 t1 = float(input())
 juftlar = input().split()
@@ -893,7 +893,7 @@ else:
     print("Ketma-ket qism asosiy cheklov")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4. 最好的流量数" data-desc="在第一个行中，k，然后 k 行n 时间 （第一个是 n = 1）. 最快：n=X （最小的时间;小于n） 和 最有效：n=Y E ≥70%，求最大的n." data-stdin="5\n1 90\n2 46\n4 24.5\n8 16.2\n12 15.8">
+  <div class="w-py" id="py-4" data-title="4. 最佳线程数" data-desc="第一行是 k，接着是 k 行“n 时间”（第一行 n = 1）。输出“Eng tez: n=X”（时间最短者；相同时取较小的 n）和“Eng ko‘p samarali: n=Y”——即 E ≥ 70% 的最大 n。" data-stdin="5\n1 90\n2 46\n4 24.5\n8 16.2\n12 15.8">
   <script type="text/plain" class="kod">
 k = int(input())
 olchov = []
@@ -915,7 +915,7 @@ yaxshi = [n for n, t in olchov if t1 / t / n >= 0.7]
 print(f"Eng ko‘p samarali: n={max(yaxshi)}")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5 ， 静态分配：切片边界" data-desc="输入大规模的长度L和k个流量. 将工作分成连续部分：第一个L % k个流将接收多于一个元素. 为每个流，以Flow 0： [0， 4） ] （半开放间隔） 的形式输出." data-stdin="10\n3">
+  <div class="w-py" id="py-5" data-title="5. 静态划分：各块的边界" data-desc="输入数组长度 L 和线程数 k。任务按连续的块划分：前 L % k 个线程各多分一个元素。对每个线程按“Oqim 0: [0, 4)”的形式输出（左闭右开区间）。" data-stdin="10\n3">
   <script type="text/plain" class="kod">
 L = int(input())
 k = int(input())
@@ -931,7 +931,7 @@ for i in range(k):
     bosh += hajm
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6. 静态和动态分配" data-desc="第一个行是k （流量），第二个行是任务时间. 静态：将任务分成连续的块，如在第5题中所示. 动态：把下一个任务分为第一条空白的流 （小号）. 取出两个交叉点和结果：X% （（静态-动态） /静态×100，1房间）." data-stdin="3\n9 8 7 1 1 1">
+  <div class="w-py" id="py-6" data-title="6. 静态分配与动态分配" data-desc="第一行是 k（线程数），第二行是各任务的耗时。静态方式：按练习 5 的方法把任务分成连续的块。动态方式：下一个任务交给最先空闲的线程（相同时取编号小者）。输出两种方式的 makespan，以及“Yutuq: X%”（(静态 − 动态) / 静态 × 100，保留 1 位小数）。" data-stdin="3\n9 8 7 1 1 1">
   <script type="text/plain" class="kod">
 k = int(input())
 vaqt = list(map(int, input().split()))
@@ -957,7 +957,7 @@ print("Dinamik:", d)
 print(f"Yutuq: {(s - d) / s * 100:.1f}%")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="7 ，并行归纳" data-desc="输入n和k. 1到N的数字在k个流量静态块中计算出二次数的总和 （第5题），以每一个流量的部分总和为流量i：S，然后总值X和检查：正确 （如果连续算等于）." data-stdin="10\n3">
+  <div class="w-py" id="py-7" data-title="7. 并行求和（归约）" data-desc="输入 N 和 k。假设由 k 个线程按静态分块（练习 5）计算 1 到 N 各数的平方和，按“Oqim i: S”的形式输出每个线程的部分和，然后输出“Jami: X”和“Tekshiruv: to‘g‘ri”（当结果与串行计算一致时）。" data-stdin="10\n3">
   <script type="text/plain" class="kod">
 N = int(input())
 k = int(input())
@@ -986,21 +986,21 @@ print("Tekshiruv:", "to‘g‘ri" if jami == sum(x * x for x in sonlar) else "xa
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>将MIPS/球 （频率） 和时间放在相同的公式中</td><td>加速可以反转</td><td>时间的 S = T1/Tn，速度的 S = Rn/R1</td></tr>
-    <tr><td>在不测量T（1） 时开始</td><td>无法计算加速</td><td>始终从n = 1开始</td></tr>
-    <tr><td>同时调整流数和文件大小</td><td>不知道是什么影响</td><td>仅更改一个设置</td></tr>
-    <tr><td>在Python中 <code>threading</code> 测量计算速度</td><td>没有GIL加速度</td><td><code>multiprocessing</code> 或 C 库</td></tr>
-    <tr><td>在Windows中 <code>if __name__ == "__main__":</code> 没有写</td><td>multiprocessing 返回错误或启动无限进程</td><td>仅在此块内创建池</td></tr>
-    <tr><td>结果在12个流中比6更差 电脑故障</td><td>错误结论</td><td>分析 SMT 的竞争，内存充或压缩</td></tr>
+    <tr><td>把 MIPS/跑分（速度）和时间套用同一个公式</td><td>加速比算反了</td><td>用时间时 S = T1/Tn，用速度时 S = Rn/R1</td></tr>
+    <tr><td>没测 T(1) 就开始实验</td><td>无法计算加速比</td><td>始终从 n = 1 开始</td></tr>
+    <tr><td>同时改变线程数和文件大小</td><td>无法判断是哪个因素起了作用</td><td>只改变一个参数</td></tr>
+    <tr><td>在 Python 中用 <code>threading</code> 测计算速度</td><td>受 GIL 限制，没有加速</td><td><code>multiprocessing</code> 或 C 语言库</td></tr>
+    <tr><td>在 Windows 上不写 <code>if __name__ == "__main__":</code></td><td>multiprocessing 报错，或无限创建进程</td><td>只在这个代码块内创建 Pool</td></tr>
+    <tr><td>12 线程的结果比 6 线程还差——以为“电脑坏了”</td><td>错误结论</td><td>可能是 SMT 争用、内存饱和或降频——用 Karp–Flatt 分析</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>管理层： 将操作模型调整为尺寸</h3>
-    <p>在一个尺寸中找到p是有误差的.在多个尺寸中找出最合适的p：尝试从0.000到1.000进行0.001步，然后选择测量和模型加速度的分数平方之和最小 （等于小 p）.输入：第一个行k，接下来是k行n S. 输出： <code>p = 0.930</code>, <code>Xato = 0.0177</code> （四个房间） <code>Bashorat S(32) = 10.09</code> （2 房） <span class="xp">+ 60 XP 的时间</span></p>
-    <div class="w-py" id="py-8" data-title="操作设置" data-stdin="4\n2 1.9\n4 3.4\n6 4.5\n8 5.3" data-rows="14">
+    <h3>Boss level：用实测数据拟合 Amdahl 模型</h3>
+    <p>由单次测量求 p 容易出错。请找出与多组测量最吻合的 p：让 p 从 0.000 到 1.000 以 0.001 为步长逐一尝试，选取实测加速比与模型加速比之差的平方和最小的那个（相同时取较小的 p）。输入：第一行为 k，接着 k 行“n S”。输出：<code>p = 0.930</code>、<code>Xato = 0.0177</code>（4 位小数）、<code>Bashorat S(32) = 10.09</code>（2 位小数）。<span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-8" data-title="Amdahl 拟合" data-stdin="4\n2 1.9\n4 3.4\n6 4.5\n8 5.3" data-rows="14">
     <script type="text/plain" class="kod">
 k = int(input())
 olchov = []
@@ -1035,7 +1035,7 @@ print(f"Bashorat S(32) = {model(eng_p, 32):.2f}")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"T(1) = 80 s, T(8) = 16 s. Samaradorlik:","o":["62,5%","50%","80%","20%"],"a":0,"e":"S = 5; E = 5/8 = 0,625."},
    {"q":"7-Zip reytingi: R(1) = 5000 MIPS, R(6) = 27000 MIPS. Tezlanish:","o":["5,4","0,19","6","27"],"a":0,"e":"Reyting — tezlik: S = 27000 / 5000 = 5,4."},
    {"q":"n = 4, S = 3,2. Parallel qism p = ?","o":["≈ 0,917","0,8","0,75","0,96"],"a":0,"e":"(1 − 1/3,2) / (1 − 1/4) = 0,6875 / 0,75 ≈ 0,917."},
@@ -1047,36 +1047,36 @@ print(f"Bashorat S(32) = {model(eng_p, 32):.2f}")
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>如何在任务管理器中监控并行工作？</summary><p>传输性能 → CPU → 图形到逻辑处理器，以监控每个逻辑处理器的负载和总体利用率.</p></details>
-    <details class="qa"><summary>如何计算加速和效率？</summary><p>S = T（1）/T（n） （时间） 或 R（n） /R（1） （频率/评级）;E = S/n.</p></details>
-    <details class="qa"><summary>什么是强度和弱度的分别？</summary><p>强物质的体积不变 （Amdahl）;弱物质随着流量增加而变化.</p></details>
-    <details class="qa"><summary>如何在尺度上找到平行部分p？</summary><p>一个维度：p = （1 − 1/S） /（1 − 1/n）.如果有多个维度，则以最小二次方程调整模型.</p></details>
-    <details class="qa"><summary>卡尔普拉特指数表示什么？</summary><p>随着测量中估计的序列数量的增加，像同步，内存或 SMT 这样的并行性成本也会增加.</p></details>
-    <details class="qa"><summary>为什么在一个六核的处理器中，12个流只是比6个流快一点？</summary><p>另外6个流是SMT流，它们不添加新的执行块，而是填充空资源.</p></details>
-    <details class="qa"><summary>记忆负载为什么排序不好？</summary><p>所有的核心共享一个内存控制器和RAM传输容量;当它充满了，额外的流只能等待.</p></details>
-    <details class="qa"><summary>静态和动态分布的优缺点？</summary><p>静态是平衡的，没有附加成本，但任务不均衡时会出现失衡.动态是平衡，但是需要管理排队的费用.</p></details>
+    <details class="qa"><summary>如何在 Task Manager 中观察并行执行？</summary><p>进入 Performance → CPU，把图表切换为“Logical processors”，观察每个逻辑处理器的占用率，以及总体的 Utilization 和 Speed。</p></details>
+    <details class="qa"><summary>加速比和效率怎样计算？</summary><p>S = T(1)/T(n)（用时间）或 R(n)/R(1)（用速度/评分）；E = S/n。</p></details>
+    <details class="qa"><summary>强可扩展性与弱可扩展性有什么区别？</summary><p>强可扩展性：问题规模固定（Amdahl）；弱可扩展性：每个线程的工作量固定，问题规模随线程数增长（Gustafson）。</p></details>
+    <details class="qa"><summary>如何根据测量结果求并行部分 p？</summary><p>单次测量：p = (1 − 1/S)/(1 − 1/n)。若有多次测量，则用最小二乘法拟合模型。</p></details>
+    <details class="qa"><summary>Karp–Flatt 指标说明什么？</summary><p>它显示根据实测估算出的串行占比。如果它随 n 增大而上升，说明同步、内存或 SMT 等并行开销在增加。</p></details>
+    <details class="qa"><summary>为什么在 6 核处理器上，12 个线程只比 6 个线程快一点点？</summary><p>多出的 6 个线程是 SMT 线程，它们不会增加新的执行单元，只是填补空闲资源。</p></details>
+    <details class="qa"><summary>为什么内存密集型负载的可扩展性很差？</summary><p>所有核心共享同一个内存控制器和 RAM 带宽；带宽一旦饱和，多出的线程除了等待什么也做不了。</p></details>
+    <details class="qa"><summary>静态分配和动态分配各有什么优缺点？</summary><p>静态分配简单、没有额外开销，但任务不均匀时会失衡。动态分配负载均衡，但管理队列需要开销。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>现代CPU架构，多核计算和并行处理技术的综合分析</b> （2小时） 在您的计算机上执行这两项实验，并提交一份报告.</p>
+  <p>课程大纲中的自主学习题目：<b>“现代 CPU 架构、多核计算与并行处理技术的综合分析”</b>（2 学时）。在自己的电脑上完成两个实验，并提交包含你题号对应的附加分析的报告。</p>
   <h3>报告格式</h3>
   <ul class="checklist">
-    <li data-pts="2">计算机护照：处理器，核心，逻辑处理器，RAM，电源模式</li>
-    <li data-pts="3">7-Zip实验： 流数 MIPS  S  E 表和任务管理器屏幕截图 （1，半个和所有流）</li>
-    <li data-pts="3">尝试Python多处理：表和脚本输出</li>
-    <li data-pts="2">加速图 （包括理想线）</li>
-    <li data-pts="2">配置p （Boss level代码） 和分析 KarpFlatt</li>
-    <li data-pts="2">摘要： SMT奖金，充满点，多媒体任务推</li>
+    <li data-pts="2">电脑配置清单：处理器、核心、逻辑处理器、RAM、电源模式</li>
+    <li data-pts="3">7-Zip 实验：线程数 – MIPS – S – E 表格，以及 Task Manager 截图（1 个、一半和全部线程）</li>
+    <li data-pts="3">Python multiprocessing 实验：表格和脚本输出</li>
+    <li data-pts="2">加速比曲线（附理想直线）</li>
+    <li data-pts="2">拟合 p（Boss level 代码）与 Karp–Flatt 分析</li>
+    <li data-pts="2">结论：SMT 增益、饱和点、针对多媒体任务的建议</li>
   </ul>
-  <div class="w-variant" data-title="个人任务 （附加分析）"><script type="application/json">
+  <div class="w-variant" data-title="个人任务（附加分析）"><script type="application/json">
   ["在Python脚本中，减少 10 倍的 JVM：在小任务中的效率如何变化？","VAZIFA = 7 va VAZIFA = 24 holatlarini solishtirib, yuk nomutanosibligini tushuntiring.","在Zip 7中，仅对\"压缩\"和\"解压\"的分级进行比较.","在电池和插座上测试笔记本电脑，并比较一个流与所有流的结果.","测量和解释逻辑处理器的流数 （例如24） 的两倍.","在任务管理器中，使用Details → Set affinity将Zip 7连接到偶数处理器，以确定 SMT 奖励.","在Python脚本中，将工作函数转换为大列表复制器 （内存依赖），并比较缩放.","在观测站的4个负载中，用Boss级代码找出p并与给出的值进行比较.","测量7-Zip在 4K 视频播放的背景下，所有流量的输出值会减少多少.","通过HandBrake （或其他视频转换器） 在标准和1流设置下对比1分钟的视频编码时间.","Ikki xil kompyuterda (uy va kompyuter sinfi) tajribani bajarib, S(n) grafiklarini bitta diagrammada solishtiring.","根据古斯塔夫森的说法，当你增加流量两倍时，你也可以将HEMI增加一倍，然后检查时间是否保持不变."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>报告表单的项目</td><td>14</td></tr>
-    <tr><td>独立任务 （自动检查）</td><td>4</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>报告内容要求</td><td>14</td></tr>
+    <tr><td>自主练习（自动评测）</td><td>4</td></tr>
     <tr><td>Boss level</td><td>2</td></tr>
   </tbody></table></div>
 </section>
@@ -1084,13 +1084,13 @@ print(f"Bashorat S(32) = {model(eng_p, 32):.2f}")
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>监视时间</b>逻辑处理器的图表可以用视觉来表示并行.</div>
-    <div><b>测量</b>从T（1） 开始;只改变流量数.</div>
-    <div><b>C 和 E</b>这就是为什么它是E.</div>
-    <div><b>找到 p</b>（1 − 1/S） /（1 − 1/n）;在多个尺度上调整模型.</div>
-    <div><b>在 KarpFlatt</b>平行成本是最大的问题.</div>
-    <div><b>上传类型</b>计算工作的成绩很好，但记忆的工作不太好.</div>
-    <div><b>分享时间</b>动态分发在不平衡的任务中获胜.</div>
+    <div><b>观察</b>Logical processors 图表可以直观地展示并行。</div>
+    <div><b>测量</b>从 T(1) 开始；只改变线程数。</div>
+    <div><b>S 和 E</b>S = T1/Tn 或 Rn/R1；E = S/n。</div>
+    <div><b>求 p</b>(1 − 1/S)/(1 − 1/n)；有多次测量时进行模型拟合。</div>
+    <div><b>Karp–Flatt</b>如果 e 随 n 增大，主要问题就是并行开销。</div>
+    <div><b>负载类型</b>计算密集型任务可扩展性好，内存密集型任务可扩展性差。</div>
+    <div><b>任务分配</b>任务不均匀时，动态分配更占优。</div>
   </div>
 </section>
 <section class="final" id="natija">

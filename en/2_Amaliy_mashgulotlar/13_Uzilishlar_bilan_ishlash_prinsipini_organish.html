@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/13_Uzilishlar_bilan_ishlash_prinsipini_organish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "amaliy", "num": 13, "prog": "kte", "title": "Studying the principle of working with interrupts", "lead": "In the lecture you saw step by step how an interrupt is handled. Today you sit at the interrupt controller’s “console”: you control the 8259 PIC registers (IRR, IMR, ISR) yourself, watch priorities and nested interrupts in a simulator, learn ways to measure interrupt load in Windows and calculate it all with Python.", "duration": "2 academic hours (80 minutes)", "goals": ["You can read and write the IRR, IMR, and ISR registers in binary and hexadecimal form by explaining the function of the 8259 disconnect controller", "You can predict the outcome by observing how strict prioritization and nested interrupts work in a simulator", "You can calculate the CPU time for polling, disconnection and DMA methods to select a suitable method", "In Windows, you can use System interrupts, msinfo32 and LatencyMon to detect the load of interrupts and problematic drivers", "You can write a Python program that models how to service priority outages"], "plan": ["Studying the principle of working with interrupts"], "file": "13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "amaliy", "num": 13, "prog": "kte", "title": "Studying the principle of working with interrupts", "lead": "In the lecture you saw step by step how an interrupt is handled. Today you sit at the interrupt controller’s “console”: you control the 8259 PIC registers (IRR, IMR, ISR) yourself, watch priorities and nested interrupts in a simulator, learn ways to measure interrupt load in Windows and calculate it all with Python.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the roles of the IRR, IMR and ISR registers of the 8259 interrupt controller and read and write them in binary and hexadecimal", "observe in the simulator how fixed priority and nested interrupts work and predict the outcome", "calculate processor time for polling, interrupts and DMA and choose the suitable method", "identify the interrupt load and problem drivers in Windows with “System interrupts”, msinfo32 and LatencyMon", "write a Python program that models the order in which prioritized interrupts are serviced"], "plan": ["Studying the principle of working with interrupts"], "file": "13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
@@ -662,8 +662,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can read and write the IRR, IMR, and ISR registers in binary and hexadecimal form by explaining the function of the 8259 disconnect controller</li><li>You can predict the outcome by observing how strict prioritization and nested interrupts work in a simulator</li><li>You can calculate the CPU time for polling, disconnection and DMA methods to select a suitable method</li><li>In Windows, you can use System interrupts, msinfo32 and LatencyMon to detect the load of interrupts and problematic drivers</li><li>You can write a Python program that models how to service priority outages</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Studying the principle of working with interrupts</li></ol></div></div><div class="pyto"><p>Today, we'll need a binary count again: each bit in the IMR register is the of one IRQ line. 1 closed (masked), 0 open. Count bits from right to left: 0-bit IRQ0.</p></div></section>
-<div class="hook"><b class="q">Why does the music go down, why does the mouse go up?</b><p>The computer is new, the processor is powerful, but there's an occasional chirt in the earpiece and a momentary mouse click in the game. If you understand the queue of breaks, who can stop whom, you're going to be able to find those problems.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the roles of the IRR, IMR and ISR registers of the 8259 interrupt controller and read and write them in binary and hexadecimal</li><li>observe in the simulator how fixed priority and nested interrupts work and predict the outcome</li><li>calculate processor time for polling, interrupts and DMA and choose the suitable method</li><li>identify the interrupt load and problem drivers in Windows with “System interrupts”, msinfo32 and LatencyMon</li><li>write a Python program that models the order in which prioritized interrupts are serviced</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Studying the principle of working with interrupts</li></ol></div></div><div class="pyto"><p>Today you will need binary numbers again: each bit of the IMR register is the “door” of one IRQ line. 1 means closed (masked), 0 means open. Count the bits from right to left: bit 0 is IRQ0.</p></div></section>
+<div class="hook"><b class="q">Why does the music “crackle” and the mouse “jump”?</b><p>The computer is new and the processor powerful, yet every now and then there is a “click” in the headphones, or the mouse freezes for an instant in a game. Often the culprit is not the processor but a single driver that “sits” too long in the interrupt queue (often a Wi-Fi or outdated video driver). If you understand how interrupts queue up and who can stop whom, you will be able to find such problems yourself.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -684,46 +684,46 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
   <figure class="fig">
-    <svg viewBox="0 0 760 220" role="img" aria-label="8259 Internal structure of the PIC">
+    <svg viewBox="0 0 760 220" role="img" aria-label="Internal structure of the 8259 PIC">
       <defs><marker id="a13a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#22D3EE"/></marker></defs>
       <g font-family="Share Tech Mono, monospace" font-size="12">
-        <text x="40" y="24" fill="#9FC3D6">IRQ0...IRQ7 is</text>
+        <text x="40" y="24" fill="#9FC3D6">IRQ0…IRQ7</text>
         <g stroke="#FB923C" stroke-width="2"><line x1="20" y1="40" x2="110" y2="40"/><line x1="20" y1="60" x2="110" y2="60"/><line x1="20" y1="80" x2="110" y2="80"/><line x1="20" y1="100" x2="110" y2="100"/><line x1="20" y1="120" x2="110" y2="120"/><line x1="20" y1="140" x2="110" y2="140"/><line x1="20" y1="160" x2="110" y2="160"/><line x1="20" y1="180" x2="110" y2="180"/></g>
         <rect x="112" y="30" width="120" height="160" rx="10" fill="rgba(251,146,60,.15)" stroke="#FB923C" stroke-width="2"/><text x="172" y="105" text-anchor="middle" fill="#FB923C">IRR</text><text x="172" y="124" text-anchor="middle" fill="#9FC3D6" font-size="11">requests</text>
         <rect x="290" y="30" width="150" height="70" rx="10" fill="rgba(167,139,250,.15)" stroke="#A78BFA" stroke-width="2"/><text x="365" y="62" text-anchor="middle" fill="#A78BFA">IMR</text><text x="365" y="82" text-anchor="middle" fill="#9FC3D6" font-size="11">mask (1 = closed)</text>
-        <rect x="290" y="120" width="150" height="70" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="365" y="150" text-anchor="middle" fill="#22D3EE">Priority</text><text x="365" y="170" text-anchor="middle" fill="#22D3EE">the solver</text>
+        <rect x="290" y="120" width="150" height="70" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="365" y="150" text-anchor="middle" fill="#22D3EE">Priority</text><text x="365" y="170" text-anchor="middle" fill="#22D3EE">resolver</text>
         <rect x="500" y="120" width="120" height="70" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"/><text x="560" y="150" text-anchor="middle" fill="#34D399">ISR</text><text x="560" y="170" text-anchor="middle" fill="#9FC3D6" font-size="11">xizmatda</text>
-        <rect x="660" y="60" width="90" height="100" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="705" y="105" text-anchor="middle" fill="#22D3EE">CPU</text><text x="705" y="125" text-anchor="middle" fill="#9FC3D6" font-size="11">This is INTR / INTA</text>
+        <rect x="660" y="60" width="90" height="100" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="705" y="105" text-anchor="middle" fill="#22D3EE">CPU</text><text x="705" y="125" text-anchor="middle" fill="#9FC3D6" font-size="11">INTR / INTA</text>
         <g stroke="#22D3EE" stroke-width="2" marker-end="url(#a13a1)"><line x1="234" y1="150" x2="286" y2="150"/><line x1="365" y1="102" x2="365" y2="116"/><line x1="442" y1="155" x2="496" y2="155"/><line x1="622" y1="140" x2="656" y2="125"/></g>
-        <text x="560" y="210" text-anchor="middle" fill="#5F8196" font-size="11">EOI → ISR bit is cleared</text>
+        <text x="560" y="210" text-anchor="middle" fill="#5F8196" font-size="11">EOI → the ISR bit is cleared</text>
       </g>
     </svg>
-    <figcaption><b>Figure 13.1 is shown below.</b> 8259 PIC: the query is written to IRR, IMR filters, a priority resolver selects, and ISR determines the IRQ in service</figcaption>
+    <figcaption><b>Figure 13.1.</b> 8259 PIC: a request is recorded in IRR, IMR filters it, the priority resolver selects, ISR marks the IRQ being serviced</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">Table 13.1 . The main registers and ports of 8259 PIC (master)</div>
-  <table><thead><tr><th>Register</th><th>Who writes</th><th>How to read/write</th></tr></thead><tbody>
-    <tr><td>IRR</td><td>equipment (IRC lines)</td><td>OCW3 command (0x0A) port 0x20, then read from 0x20</td></tr>
-    <tr><td>ISR</td><td>controllers (INTA has 1 , EOI has 0)</td><td>OCW3 (0x0B) port to 0x20, then read from 0x20</td></tr>
-    <tr><td>IMR</td><td>the program (OT, driver)</td><td>read and write from port 0x21</td></tr>
-    <tr><td>EOI command</td><td>Program at the end of ISR</td><td><code>MOV AL, 20h</code> / <code>OUT 20h, AL</code></td></tr>
+  <div class="table-wrap"><div class="cap">Table 13.1. Main registers and ports of the 8259 PIC (master)</div>
+  <table><thead><tr><th>Register</th><th>Who writes it</th><th>How it is read/written</th></tr></thead><tbody>
+    <tr><td>IRR</td><td>devices (IRQ lines)</td><td>write the OCW3 command (0x0A) to port 0x20, then read from 0x20</td></tr>
+    <tr><td>ISR</td><td>the controller (1 on INTA, 0 on EOI)</td><td>write OCW3 (0x0B) to port 0x20, then read from 0x20</td></tr>
+    <tr><td>IMR</td><td>software (OS, driver)</td><td>read from and write to port 0x21</td></tr>
+    <tr><td>EOI command</td><td>software at the end of the ISR</td><td><code>MOV AL, 20h</code> / <code>OUT 20h, AL</code></td></tr>
   </tbody></table></div>
-  <p><b>Rules:</b> (1) masked IRC (IMR bit = 1) does not reach the processor, but remains in the IRR; (2) small digit high priority in hard mode; (3) new request only from the highest service in the ISR <b>higher</b> (4) The ISR bit is not cleared until the EOI arrives.</p>
+  <p><b>Rules:</b> (1) a masked IRQ (IMR bit = 1) does not reach the processor but remains in IRR; (2) in fixed mode a smaller number means higher priority; (3) a new request interrupts the processor only if it is <b>higher</b> than the highest one in service in ISR; (4) the ISR bit is not cleared until EOI arrives.</p>
   <pre class="code"><span class="code-cap">Setting the mask: only IRQ0 (timer) and IRQ1 (keyboard) are enabled</span><span class="tk">MOV</span> AL, <span class="tn">11111100b is</span>   <span class="tc">; 1 = closed: IRQ2.IRQ7 is blocked</span>
 <span class="tk">OUT</span> <span class="tn">21 hours</span>, AL          <span class="tc">; write to IMR (= 0xFC)</span></pre>
 </section>
 
-<section class="sec" data-toc="Working with Extensions" data-sub="Practical 13">
+<section class="sec" data-toc="Working with interrupts" data-sub="Practical 13">
   <h2>Studying the principle of working with interrupts</h2>
-  <p class="lead-p"><b>Purpose of the job:</b> Learn the registries, prioritization and masking mechanisms of a disconnection controller; calculate and measure the load of disconnections in Windows. <b>Necessary tools:</b> This page contains the PIC simulator and Python; on a Windows PC, there is Task Manager, msinfo32, a free LatencyMon utility.</p>
+  <p class="lead-p"><b>Purpose of the work:</b> to study in practice the registers of the interrupt controller and its priority and masking mechanisms; to calculate the interrupt load and measure it in Windows. <b>Tools required:</b> the PIC simulator on this page and Python; on a Windows computer — Task Manager, msinfo32 and the free LatencyMon utility.</p>
 
-  <h3>Model assignment 1 . Calculate the value of RMI</h3>
+  <h3>Worked task 1. Calculating the IMR value</h3>
   <ol class="steps">
-    <li><div class="st-title">Task</div><p>Only the timer (IRQ0), keyboard (IRQ1), and cascade (IRQ2) are on, all others are off.</p></li>
-    <li><div class="st-title">Write bits (7 → 0)</div><p>IRQ7..IRQ3 = 1 (closed), and IRQ2..IRQ0 = 0 (open): <code>1111 1000</code>.</p></li>
-    <li><div class="st-title">Switch to sixteen</div><p>1111 is equal to F, 1000 is equal to 8 → <b>0xF8</b>. The command: <code>MOV AL, 0F8h</code> / <code>OUT 21h, AL</code>.</p></li>
-    <li><div class="st-title">Check</div><p>The reverse path is 0xF8 → 11111000 → 0 bits are 0, 1, 2 → open IRQs: 0, 1, 2. ✓</p></li>
+    <li><div class="st-title">Task</div><p>Let only the timer (IRQ0), keyboard (IRQ1) and cascade (IRQ2) be open, with the rest closed.</p></li>
+    <li><div class="st-title">Write down the bits (7 → 0)</div><p>IRQ7..IRQ3 = 1 (closed), IRQ2..IRQ0 = 0 (open): <code>1111 1000</code>.</p></li>
+    <li><div class="st-title">Convert to hexadecimal</div><p>1111 = F, 1000 = 8 → <b>0xF8</b>. Instruction: <code>MOV AL, 0F8h</code> / <code>OUT 21h, AL</code>.</p></li>
+    <li><div class="st-title">Check</div><p>The reverse: 0xF8 → 11111000 → the bits that are 0 are 0, 1, 2 → open IRQs: 0, 1, 2. ✓</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Example: mask calculator" data-desc="Modify the list of open IRCs to monitor your IMR.">
+  <div class="w-py" id="py-1" data-title="Sample: mask calculator" data-desc="Change the list of IRQs that stay open and watch the IMR value.">
   <script type="text/plain" class="kod">
 ochiq = [0, 1, 2]           # ruxsat etilgan IRQ’lar
 imr = 0
@@ -736,8 +736,8 @@ for irq in range(8):
     print(f"IRQ{irq}: {holat}")
   </script></div>
 
-  <h3>Simulator: 8259 PIC Control Panel from the computer</h3>
-  <p>There is a query button for each IRQ. Press the bits below to change the IMR. Each time you press Takt, the time moves forward by 1 unit. The duration of each IRR: IRQ0 2, IRQ1 3, IRQ3 4, IRQ5 5, and the rest 3 units. First run Scenario to see who stops whom?</p>
+  <h3>Simulator: 8259 PIC control panel</h3>
+  <p>Each IRQ has a “request” button. Click the bits below to change IMR. Each click on “Tick” moves time forward by 1 unit. Duration of each ISR: IRQ0 — 2, IRQ1 — 3, IRQ3 — 4, IRQ5 — 5, the rest — 3 units. First run the “Scenario” and watch: who interrupts whom?</p>
   <div class="card" id="a13-pic">
     <style>
       #a13-pic .a13-regs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
@@ -761,13 +761,13 @@ for irq in range(8):
     <div class="row a13-req"></div>
     <div class="a13-regs">
       <div class="a13-reg"><h5>IRR (requests)</h5><div class="a13-bits a13-irr"></div><div class="a13-hex a13-hirr"></div></div>
-      <div class="a13-reg"><h5>IMR (mask) is selected</h5><div class="a13-bits a13-imr"></div><div class="a13-hex a13-himr"></div></div>
-      <div class="a13-reg"><h5>ISR (currently in service)</h5><div class="a13-bits a13-isr"></div><div class="a13-hex a13-hisr"></div></div>
+      <div class="a13-reg"><h5>IMR (mask) — click</h5><div class="a13-bits a13-imr"></div><div class="a13-hex a13-himr"></div></div>
+      <div class="a13-reg"><h5>ISR (in service)</h5><div class="a13-bits a13-isr"></div><div class="a13-hex a13-hisr"></div></div>
     </div>
-    <div class="a13-cpu">Date and time: <b class="a13-t">0</b> The CPU: <b class="a13-run">main program</b> This is Stack: <b class="a13-stk">—</b></div>
+    <div class="a13-cpu">Time: <b class="a13-t">0</b> | CPU: <b class="a13-run">main program</b> | Stack: <b class="a13-stk">—</b></div>
     <div class="a13-gantt"></div>
     <div class="row"><button class="btn sm primary a13-tick" type="button">:ik-oldinga: Clock cycle</button><button class="btn sm a13-sc" type="button">:ik-ijro: Scenario</button><button class="btn sm a13-rs" type="button">:ik-takror: Again</button></div>
-    <div class="a13-log" style="margin-top:8px">the journal;</div>
+    <div class="a13-log" style="margin-top:8px">; log</div>
   </div>
   <script>
   (function(){
@@ -817,16 +817,16 @@ for irq in range(8):
   })();
   </script>
 
-  <h3>Sample task 2 . Monitoring for outages in Windows</h3>
+  <h3>Worked task 2. Observing interrupts in Windows</h3>
   <ol class="steps">
-    <li><div class="st-title">Task Manager: System interrupts</div><p><code>Ctrl + Shift + Esc</code> → Processes → at the bottom is System interrupts. It's not processes, but hardware interrupts and processor time spent on DPCs. Typically 01%. Constantly above 35% indicates a driver problem.</p></li>
-    <li><div class="st-title">msinfo32: List of IRCs</div><p>Hardware Resources → IRQs which device is in which IRQ; Conflicts/Sharing Common IRQs.</p></li>
-    <li><div class="st-title">Measure with LatencyMon</div><p>Launch the app and do your normal work (browser, music, Wi-Fi downloads) for 510 minutes.</p></li>
-    <li><div class="st-title">Evaluate the result</div><p>For real-time audio, the ISR/DPC execution should preferably not exceed a few hundred μs; any driver greater than 1000 μs (1 ms) is considered to be a source of delay.</p></li>
+    <li><div class="st-title">Task Manager: “System interrupts”</div><p><code>Ctrl + Shift + Esc</code> → “Processes” → “System interrupts” at the bottom. This is not a process but the processor time spent on hardware interrupts and DPCs. It is usually 0–1%. A constant level above 3–5% is a sign of a driver problem.</p></li>
+    <li><div class="st-title">msinfo32: the IRQ list</div><p>“Hardware Resources → IRQs” — which device is on which IRQ; “Conflicts/Sharing” — shared IRQs.</p></li>
+    <li><div class="st-title">Measuring with LatencyMon</div><p>Start the program and do ordinary work for 5–10 minutes (browser, music, downloading over Wi-Fi). On the “Drivers” tab, sort by “Highest execution (µs)”.</p></li>
+    <li><div class="st-title">Evaluate the result</div><p>For real-time audio, ISR/DPC execution should preferably not exceed a few hundred µs; a driver above 1000 µs (1 ms) is a source of “crackling” and latency.</p></li>
   </ol>
 
-  <h3>Simulator: Delay report of drivers (learning copy)</h3>
-  <p>A table (sample values) similar to LatencyMon's Drivers tab. Click through the column heading and find the problematic driver.</p>
+  <h3>Simulator: driver latency report (teaching copy)</h3>
+  <p>A table like the “Drivers” tab of LatencyMon (sample values). Click a column header to sort and find the problem driver.</p>
   <div class="card" id="a13-lat">
     <style>
       #a13-lat table{width:100%;border-collapse:collapse;font:.84rem var(--f-mono)}
@@ -838,8 +838,8 @@ for irq in range(8):
       #a13-lat .a13l-wrap{overflow-x:auto}
     </style>
     <h4 style="margin-top:0">:ik-grafik: Drivers — ISR / DPC execution</h4>
-    <div class="a13l-wrap"><table><thead><tr><th data-c="0">Driver</th><th data-c="1">Purpose</th><th data-c="2">The number of ISR</th><th data-c="3">RSI max, μs</th><th data-c="4">Number of DPCs</th><th data-c="5">DPC max, μs</th></tr></thead><tbody></tbody></table></div>
-    <div class="a13l-v">Click around the title.</div>
+    <div class="a13l-wrap"><table><thead><tr><th data-c="0">Driver</th><th data-c="1">Purpose</th><th data-c="2">ISR count</th><th data-c="3">ISR max, µs</th><th data-c="4">DPC count</th><th data-c="5">DPC max, µs</th></tr></thead><tbody></tbody></table></div>
+    <div class="a13l-v">Click a header to sort.</div>
   </div>
   <script>
   (function(){
@@ -866,9 +866,9 @@ for irq in range(8):
   </script></div>
 
   <h3>Independent tasks</h3>
-  <p class="lead-p">7 tasks in easy → difficult order. <code>input()</code> Write it without the invitation text.</p>
+  <p class="lead-p">7 tasks ordered from easy → hard. In Python, write <code>input()</code> without a prompt text.</p>
 
-  <div class="w-py" id="py-2" data-title="1 . Calculate the IMR" data-desc="The closing (masking) IRC numbers are entered with a blank in one row (07; the blank does not close any). Eliminate IMR: IMR = 0xFA (11111010)" data-stdin="1 3 4 5 6 7">
+  <div class="w-py" id="py-2" data-title="1. Calculating IMR" data-desc="The IRQ numbers to be closed (masked) are entered on one line separated by spaces (0–7; an empty line means none is closed). Print IMR: “IMR = 0xFA (11111010)”." data-stdin="1 3 4 5 6 7">
   <script type="text/plain" class="kod">
 s = input()
   </script>
@@ -881,7 +881,7 @@ for x in s.split():
 print(f"IMR = 0x{imr:02X} ({imr:08b})")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="2.Which IRCs are open?" data-desc="The IMR value is entered in hexadecimal form (e.g., 0xB8). Extract the open IRQ numbers in ascending order: Open: 0 1 2 6. If all are closed, then Open: none." data-stdin="0xB8">
+  <div class="w-py" id="py-3" data-title="2. Which IRQs are open?" data-desc="The IMR value is entered in hexadecimal (for example, 0xB8). Print the open IRQ numbers in ascending order: “Ochiq: 0 1 2 6”. If all are closed, print “Ochiq: yo‘q”." data-stdin="0xB8">
   <script type="text/plain" class="kod">
 imr = int(input(), 16)
   </script>
@@ -895,7 +895,7 @@ else:
     print("Ochiq: yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="3. who is served?" data-desc="The three hexadecimal values are in separate rows: IRR, IMR and ISR. Find the IRC to be sent to the processor by strict priority: it must exist in IRR, open in IMR, and be higher than the highest (lowest number) service in ISR. Service: IRQ k or Wait: no interrupt to be sent" data-stdin="0x2A\n0x02\n0x00">
+  <div class="w-py" id="py-4" data-title="3. Who gets serviced?" data-desc="Three hexadecimal values on separate lines: IRR, IMR and ISR. By fixed priority, find the IRQ to be sent to the processor: it must be in IRR, open in IMR and higher than the highest (lowest-numbered) one in service in ISR. Print “Xizmat: IRQ k” or “Kutish: yuboriladigan uzilish yo‘q”." data-stdin="0x2A\n0x02\n0x00">
   <script type="text/plain" class="kod">
 irr = int(input(), 16)
 imr = int(input(), 16)
@@ -922,7 +922,7 @@ else:
     print("Xizmat: IRQ", javob)
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="4. Polling, disconnection or DMA?" data-desc="Sequentially: N (byte), v (device rate, byte/s), w (word, byte), t_int (single disconnect, μs), and t_set (DMA setup, μs). For all three methods, specify the processor latency in 3 quarters of ms and say best. Model: polling = N/v; disconnect = (N/w) ·t_int; DMA = t_set + t_int" data-stdin="1000000\n100000000\n4\n2\n5">
+  <div class="w-py" id="py-5" data-title="4. Polling, interrupts or DMA?" data-desc="In sequence: N (bytes), v (device speed, bytes/s), w (word, bytes), t_int (one interrupt, µs), t_set (DMA setup, µs). For all three methods print the processor busy time in ms with 3 decimals and name the best one. Model: polling = N/v; interrupt = (N/w)·t_int; DMA = t_set + t_int." data-stdin="1000000\n100000000\n4\n2\n5">
   <script type="text/plain" class="kod">
 N = int(input())
 v = int(input())
@@ -947,7 +947,7 @@ eng = min([(p, "Polling"), (u, "Uzilish"), (d, "DMA")])
 print("Eng yaxshi:", eng[1])
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="5 Analyzing the LatencyMon report" data-desc="The number of drivers in the first row is n, followed by each row: name, ISR max (μs), and DPC max (μs) with space. Find the worst driver for maximum runtime (ISR or DPC, whichever is greater): Slowest: name (X μs). Then: If X > 1000 Audio hazardous, if X > 500 Borderline, otherwise Good." data-stdin="3\nndis.sys 0 312\nrtwlane.sys 96 2156\nnvlddmkm.sys 58 486">
+  <div class="w-py" id="py-6" data-title="5. Analysing a LatencyMon report" data-desc="The first line holds the number of drivers n, then each line holds: name, ISR max (µs) and DPC max (µs) separated by spaces. Find the worst driver by its longest execution time (ISR or DPC, whichever is larger): “Eng sekin: nom (X µs)”. Then: if X > 1000, “Audio uchun xavfli”; if X > 500, “Chegarada”; otherwise “Yaxshi”." data-stdin="3\nndis.sys 0 312\nrtwlane.sys 96 2156\nnvlddmkm.sys 58 486">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -969,49 +969,49 @@ else:
     print("Yaxshi")
   </script></div>
 
-  <div class="w-order" data-title="6. sequence within 8259" data-desc="Arrange the path of a single query inside the controller."><script type="application/json">
+  <div class="w-order" data-title="6. The sequence inside the 8259" data-desc="Put the path of one request inside the controller in order."><script type="application/json">
   ["The device activates the IRQ line Bit 1 at the IRR","Checking IMR: if bit is 0 the query will pass","Priority decider compares with current service in the IDF","The controller gives the processor an INTR signal","The processor responds with an INTA: IRR bit is 0, ISR bit is 1","The controller puts the vector number on the tire","The application sends an EOI at the end of a runtime A bit of the runtime is cleared"]
   </script></div>
 
-  <div class="w-match" data-title="7.Register, order and meaning"><script type="application/json">
+  <div class="w-match" data-title="7. Register, command and meaning"><script type="application/json">
   [["IRR","Kutayotgan so‘rovlar"],["IMR","Taqiqlangan liniyalar (1 = yopiq)"],["ISR (registr)","Currently serviced IRCs"],["OUT 20h, 20h","EOI processed"],["OUT 21h, AL","Maskani o‘rnatish"],["CLI","Block all masked interrupts on the processor"]]
   </script></div>
 
-  <h3>On your computer: execution and reporting</h3>
+  <h3>On your own computer: procedure and report</h3>
   <ol class="steps">
-    <li><div class="st-title">Empty state</div><p>Close all applications. In Task Manager, write the average value of System interrupts in 1 minute.</p></li>
-    <li><div class="st-title">Under the upload</div><p>Simultaneously: upload a video to YouTube, download a large file (Wi-Fi or Ethernet), copy it to flash drive.</p></li>
-    <li><div class="st-title">LatentMon is</div><p>Measure under the load above for 5 minutes. Write your conclusion in Main and the 3 slowest drivers (ISR/DPC max) in Drivers</p></li>
-    <li><div class="st-title">Analysis</div><p>Which device has the slowest driver? in which IRQ (line or MSI) is it at the controller? does updating the driver or turning off power-saving mode change the outcome?</p></li>
+    <li><div class="st-title">Idle state</div><p>Close all programs. Write down the 1-minute average of “System interrupts” in Task Manager.</p></li>
+    <li><div class="st-title">Under load</div><p>At the same time: a video on YouTube, a large file download (Wi-Fi or Ethernet), a copy to a flash drive. Write down the “System interrupts” value again.</p></li>
+    <li><div class="st-title">LatencyMon</div><p>Measure for 5 minutes under the load above. Write down the summary on the “Main” tab and the 3 slowest drivers on “Drivers” (ISR/DPC max).</p></li>
+    <li><div class="st-title">Analytics</div><p>Which device does the slowest driver belong to? Which IRQ is it on in Device Manager (line-based or MSI)? Did updating the driver or turning off power saving change the result?</p></li>
   </ol>
   <ul class="checklist">
-    <li data-pts="2">IMR calculations: values of binary and hexadecimal for 3 tasks, with reverse checking</li>
-    <li data-pts="2">PIC simulator scenario table: when each IRQ arrived, when it started, when it ended, who stopped whom</li>
-    <li data-pts="2">Values of System interrupts: idle and under load (screenshots)</li>
-    <li data-pts="2">LatencyMon results: the 3 slowest drivers, their devices and type of IRC</li>
-    <li data-pts="1">Polling / disconnection / DMA account for a single real device (with formulas)</li>
-    <li data-pts="1">Summary: Is your computer good for real-time audio and why</li>
+    <li data-pts="2">IMR calculations: binary and hexadecimal values for 3 tasks, with a reverse check</li>
+    <li data-pts="2">A table for the PIC simulator scenario: when each IRQ arrived, started and finished, and who interrupted whom</li>
+    <li data-pts="2">“System interrupts” values: idle and under load (screenshots)</li>
+    <li data-pts="2">LatencyMon results: the 3 slowest drivers, their devices and IRQ type</li>
+    <li data-pts="1">Polling / interrupt / DMA calculation for one real device (with formulas)</li>
+    <li data-pts="1">Conclusion: is your computer suitable for real-time audio, and why</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Think 1 = open in the IMR</td><td>the mask is reversed</td><td>1 closed (masked), 0 open</td></tr>
-    <tr><td>Counting bits from left</td><td>IRQ0 and IRQ7 are exchanged</td><td>0-bit rightmost, corresponding to IRQ0</td></tr>
-    <tr><td>Confusing the ISR registry and the ISR program</td><td>confusion in the explanation</td><td>In-Service Register is the controller register; Interrupt Service Routine is the program</td></tr>
-    <tr><td>Calculate that equal precedence extends</td><td>the simulation result is incorrect</td><td>only sends a strictly uppercase query</td></tr>
-    <tr><td>Attempt to delete System interrupts as a virus</td><td>wasting time</td><td>this is the OT account; look for drivers</td></tr>
-    <tr><td>confusing μs and ms</td><td>LatencyMon result is misinterpreted 1000 times</td><td>1 ms = 1000 μs; the limit for audio is ~1000 μs</td></tr>
+    <tr><td>Thinking that 1 in IMR means “open”</td><td>the mask comes out inverted</td><td>1 — closed (masked), 0 — open</td></tr>
+    <tr><td>Counting bits from the left</td><td>IRQ0 and IRQ7 get swapped</td><td>Bit 0 is the rightmost one and corresponds to IRQ0</td></tr>
+    <tr><td>Confusing the ISR register with the ISR program</td><td>muddled explanations</td><td>In-Service Register is a controller register; Interrupt Service Routine is a program</td></tr>
+    <tr><td>Assuming that equal priority also interrupts</td><td>the simulation result is wrong</td><td>only a strictly higher (lower-numbered) request interrupts</td></tr>
+    <tr><td>Trying to remove “System interrupts” as a virus</td><td>wasted time</td><td>it is the OS's accounting entry; look for the cause among the drivers</td></tr>
+    <tr><td>Confusing µs with ms</td><td>the LatencyMon result is misread by a factor of 1000</td><td>1 ms = 1000 µs; the limit for audio is ~1000 µs</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: scheduler of prioritized outages</h3>
-    <p>The number of occurrences in the first row is n, then each row: <code>kelish_vaqti IRQ davomiylik</code> (integer numbers). The processor is used for each time unit <b>Arrived and Unfinished</b> The processor executes the highest priority (lowest IRQ number; equal to first) of all interrupts. is a model for internal interrupts. If no interrupt occurs, the processor executes the main program. <code>IRQk: vaqt</code> (in order of closure), at the end <code>Basic program: X units</code> The time remaining for the main program until the last interrupt is over. <span class="xp">+ 60 XP</span></p>
-    <div class="w-py" id="py-7" data-title="Disconnect scheduler" data-stdin="3\n0 3 4\n1 1 2\n2 0 1" data-rows="16">
+    <h3>Boss level: a priority interrupt scheduler</h3>
+    <p>The first line holds the number of events n, then each line holds: <code>kelish_vaqti IRQ davomiylik</code> (integers). In each time unit the processor executes, among the interrupts that <b>have arrived and not finished</b>, the one with the highest priority (the smallest IRQ number; on a tie, the one that arrived first) — this is a model of nested interrupts. If there is no interrupt, the processor runs the main program. As each interrupt finishes, print <code>IRQk: vaqt</code> (in order of completion), and at the end <code>Asosiy dastur: X birlik</code> — the time left to the main program until the last interrupt finishes. <span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-7" data-title="Interrupt scheduler" data-stdin="3\n0 3 4\n1 1 2\n2 0 1" data-rows="16">
     <script type="text/plain" class="kod">
 n = int(input())
 hodisalar = []
@@ -1061,42 +1061,42 @@ print(f"Asosiy dastur: {bosh} birlik")
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What does the 8259 controller's IRR, IMR and ISR registers store?</summary><p>IRR Pending requests; IMR Restricted lines (1 = closed); ISR Currently served LCIs (up to EI).</p></details>
-    <details class="qa"><summary>How do we calculate the IMR?</summary><p>Closed lines have 1 bits: IRQ3IRQ7 is closed and 11111000 = 0xF8.</p></details>
-    <details class="qa"><summary>Who can beat who in a strict priority system?</summary><p>Only a request strictly higher than the highest service in ISR (a lower-case number); equal or pastrogi waits until EOI.</p></details>
-    <details class="qa"><summary>How is context preserved in an internal outage?</summary><p>The return address and flags of the aborted ISR are written to the stack; IRET returns with them after a high-priority ISR is completed.</p></details>
-    <details class="qa"><summary>What happens if the EOI is not sent?</summary><p>The ISR bit is not cleared: all disconnections of this and lower priority are blocked.</p></details>
-    <details class="qa"><summary>What does System interrupts mean in Task Manager?</summary><p>Device outages and CPU time spent on DPCs; a constant high value indicates a driver or hardware problem.</p></details>
-    <details class="qa"><summary>How are the LatencyMon results interpreted?</summary><p>The ISR and DPC are the maximum execution times of each driver; exceeding ~1000 μs is dangerous for real-time audio.</p></details>
-    <details class="qa"><summary>When is polling, disconnection and DMA used?</summary><p>Polling short action on a device that responds very quickly; outage slow and rare events; DMA large blocks of data.</p></details>
+    <details class="qa"><summary>What do the IRR, IMR and ISR registers of the 8259 controller store?</summary><p>IRR — pending requests; IMR — disabled lines (1 = closed); ISR — the IRQs currently being serviced (until EOI).</p></details>
+    <details class="qa"><summary>How is the IMR value calculated? Give an example.</summary><p>The bits of closed lines are set to 1: if IRQ3–IRQ7 are closed, 11111000 = 0xF8.</p></details>
+    <details class="qa"><summary>Who can interrupt whom in fixed priority mode?</summary><p>Only a request strictly higher (lower-numbered) than the highest one in service in ISR; an equal or lower one waits until EOI.</p></details>
+    <details class="qa"><summary>How is the context saved during a nested interrupt?</summary><p>The return address and flags of the interrupted ISR are pushed onto the stack; when the higher-priority ISR finishes, IRET uses them to return.</p></details>
+    <details class="qa"><summary>What happens if EOI is not sent?</summary><p>The ISR bit is not cleared: all interrupts of this and lower priority are blocked.</p></details>
+    <details class="qa"><summary>What does “System interrupts” in Task Manager show?</summary><p>The processor time spent on hardware interrupts and DPCs; a constantly high value is a sign of a driver or hardware problem.</p></details>
+    <details class="qa"><summary>How are LatencyMon results interpreted?</summary><p>It gives the maximum ISR and DPC execution time of each driver; those above ~1000 µs are a risk for real-time audio.</p></details>
+    <details class="qa"><summary>When are polling, interrupts and DMA used?</summary><p>Polling — a short operation on a device that responds very quickly; interrupts — slow and infrequent events; DMA — large blocks of data.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>DMA technology and transmission of large data volumes</b> (2 hours) Calculate the polling, disconnection and DMA methods in terms of processor time for your scenario (use the model from task 4), describe how to handle a disconnection that signals the end of DMA transmission, and make a final recommendation.</p>
+  <p>Independent work topic from the course syllabus: <b>“DMA technology and the transfer of large volumes of data”</b> (2 hours). For the scenario of your variant, calculate polling, interrupt and DMA methods by processor time (use the model from task 4), describe how the interrupt signalling the end of a DMA transfer is handled and give a final recommendation.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Reading a 2 GB video file from an NVMe SSD (3500 MB/s)","Receiving 700 MB of files over Gigabit Ethernet","USB 2.0 fleshkadan 4 GB nusxalash (35 MB/s)","Audio interface: 48 kHz, 24 bit, stereo, one hour of recording","Web camera 1080p30 MJPEG (10 MB/s), 10 minutes of class","Keyboard: 3000 keystrokes in 1 hour","The image card is 4K30 (300 MB / s), 1 minute","50 GB of backup from the SATA HDD (150 MB/s)","1.5 GB of game updates through Wi-Fi 6 (100 MB/s)","Sending a 20 page PDF to the printer (5 MB)","Touch screen: each report at 120 Hz 16 bytes, 1 hour","Videokartaga 8 GB teksturalarni yuklash (PCIe 4.0 x16, 25 GB/s)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Calculation correct in three ways (formula, units)</td><td>2</td></tr>
-    <tr><td>DMA stages and final break processing are correctly described</td><td>1</td></tr>
-    <tr><td>The recommendation is justified (device speed, block size, delay requirement)</td><td>1</td></tr>
-    <tr><td>Formalisation and sources</td><td>1</td></tr>
+    <tr><td>The calculations for the three methods are correct (formula, units)</td><td>2</td></tr>
+    <tr><td>The DMA stages and the handling of the final interrupt are described correctly</td><td>1</td></tr>
+    <tr><td>The recommendation is well founded (device speed, block size, latency requirement)</td><td>1</td></tr>
+    <tr><td>Presentation and sources</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Three registers</b>IRR waiting, IMR banned, ISR on the job.</div>
-    <div><b>The Mask</b>1 = closed, 0 = open; 0-bit IRQ0; port is 0x21.</div>
-    <div><b>Priority is</b>The lowercase is high; only the strictly higher-up query passes (inside-out).</div>
-    <div><b>EOI</b>Without it, the ISR bits remain and those with a lower priority are blocked.</div>
-    <div><b>Select mode</b>Polling is short; disconnection is slow events; DMA is large blocks.</div>
-    <div><b>In the Windows</b>This is a list of system interrupts, msinfo32, &gt; 1000 μs is the problem.</div>
-    <div><b>The next step</b>The technical parameters of the GPU Practice 14.</div>
+    <div><b>Three registers</b>IRR — waiting, IMR — disabled, ISR — in service.</div>
+    <div><b>Mask</b>1 = closed, 0 = open; bit 0 — IRQ0; port 0x21.</div>
+    <div><b>Priority</b>Smaller number — higher; only a strictly higher request interrupts (nesting).</div>
+    <div><b>EOI</b>Without it the ISR bit stays set and lower priorities are blocked.</div>
+    <div><b>Choosing a method</b>Polling — short operations; interrupts — slow events; DMA — large blocks.</div>
+    <div><b>In Windows</b>System interrupts, msinfo32, LatencyMon: ISR/DPC &gt; 1000 µs is a problem.</div>
+    <div><b>Next step</b>GPU technical parameters — Practical class 14.</div>
   </div>
 </section>
 <section class="final" id="natija">

@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "kte", "title": "Cache and virtual memory, memory access mechanisms", "lead": "In one clock cycle a processor works in hundreds of picoseconds, while RAM “thinks” for 60–100 nanoseconds before answering. Two engineering tricks hide this huge gap: <b>cache memory</b> (keeping the needed data next to the processor) and <b>virtual memory</b> (giving every program its own “imaginary” address space). In this lesson you will watch with your own hands in simulators how the cache makes decisions, how an address is split into <b>tag | index | offset</b> and how a virtual address turns into a physical one.", "duration": "2 academic hours (80 minutes)", "goals": ["Explain the role of cache memory, the concept of hit/miss and the principle of locality.", "You can compare the L1, L2, and L3 cache levels in terms of capacity, speed, and location.", "you can distinguish between direct, full associative and aggregate associative placement by separating the addresses into tag/index/offset", "You can use a page table and TLB to step-by-step convert the virtual address into a physical one", "you can tell how a page fault is handled in order", "You can use the AMAT formula to calculate how cache and virtual memory affect productivity"], "plan": ["Function and operation principle of cache memory", "Cache memory levels and data storage mechanisms", "Principle of organization and operation of virtual memory", "Effects of cache and virtual memory on computer system performance"], "file": "07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "kte", "title": "Cache and virtual memory, memory access mechanisms", "lead": "In one clock cycle a processor works in hundreds of picoseconds, while RAM “thinks” for 60–100 nanoseconds before answering. Two engineering tricks hide this huge gap: <b>cache memory</b> (keeping the needed data next to the processor) and <b>virtual memory</b> (giving every program its own “imaginary” address space). In this lesson you will watch with your own hands in simulators how the cache makes decisions, how an address is split into <b>tag | index | offset</b> and how a virtual address turns into a physical one.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the role of cache memory, the concepts of hit and miss and the principle of locality with examples", "compare the L1, L2 and L3 cache levels by capacity, speed and location", "distinguish direct-mapped, fully associative and set-associative placement and split an address into tag/index/offset", "translate a virtual address into a physical address step by step using the page table and the TLB", "describe in order how a page fault is handled", "calculate the impact of cache and virtual memory on performance using the AMAT formula"], "plan": ["The role and operating principle of cache memory", "Cache memory levels and data placement mechanisms", "Organization and operating principle of virtual memory", "The impact of cache and virtual memory on computer system performance"], "file": "07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
@@ -662,12 +662,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">07</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>Explain the role of cache memory, the concept of hit/miss and the principle of locality.</li><li>You can compare the L1, L2, and L3 cache levels in terms of capacity, speed, and location.</li><li>you can distinguish between direct, full associative and aggregate associative placement by separating the addresses into tag/index/offset</li><li>You can use a page table and TLB to step-by-step convert the virtual address into a physical one</li><li>you can tell how a page fault is handled in order</li><li>You can use the AMAT formula to calculate how cache and virtual memory affect productivity</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Function and operation principle of cache memory</li><li>Cache memory levels and data storage mechanisms</li><li>Principle of organization and operation of virtual memory</li><li>Effects of cache and virtual memory on computer system performance</li></ol></div></div><div class="pyto"><p>The most important thing about caches: a processor fetches data <b>not byte by byte but in 64-byte lines</b>. That is why reading an array sequentially is fast and jumping around at random is slow. You will see this yourself in the simulators :ik-koz:</p></div></section>
-<div class="hook"><b class="q">Why does Telegram open instantly the second time you open it?</b><p>First, an application is downloaded from the disk, its code and data are loaded into RAM, then it's sent to a tiny but very fast processor inside of the CPU. <b>the cache</b>The second time around, a lot of stuff is already at your fingertips. Similarly, if you have 8 GB RAM on your PC and 40 tabs in Chrome, Photoshop, and a game all running at the same time, it's not going to crash. <b>virtual memory</b> Today, we're going to go inside these two "secrets".</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the role of cache memory, the concepts of hit and miss and the principle of locality with examples</li><li>compare the L1, L2 and L3 cache levels by capacity, speed and location</li><li>distinguish direct-mapped, fully associative and set-associative placement and split an address into tag/index/offset</li><li>translate a virtual address into a physical address step by step using the page table and the TLB</li><li>describe in order how a page fault is handled</li><li>calculate the impact of cache and virtual memory on performance using the AMAT formula</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>The role and operating principle of cache memory</li><li>Cache memory levels and data placement mechanisms</li><li>Organization and operating principle of virtual memory</li><li>The impact of cache and virtual memory on computer system performance</li></ol></div></div><div class="pyto"><p>The most important thing about caches: a processor fetches data <b>not byte by byte but in 64-byte lines</b>. That is why reading an array sequentially is fast and jumping around at random is slow. You will see this yourself in the simulators :ik-koz:</p></div></section>
+<div class="hook"><b class="q">Why does Telegram open instantly when you launch it a second time?</b><p>The first time, the app is loaded from the disk: its code and data move into RAM and then into the <b>cache</b>, small but very fast memory inside the processor. The second time, much of it is already “at hand”. In the same way, even with 8 GB of RAM, if you open 40 Chrome tabs, Photoshop and a game at once, the system does not “collapse”: using <b>virtual memory</b>, it treats part of the disk as an extension of RAM. Today we will look inside these two bits of “magic”.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
-  <p class="lead-p">First, try to memorize the meaning of a term and then click on it to check.</p>
+  <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
    {"t":"Cache memory","d":"A small, super-fast SRAM memory between the CPU and RAM that stores a copy of frequently used data and commands."},
@@ -684,67 +684,67 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Cache function" data-sub="Topic 7.1">
-  <h2>Function and operation principle of cache memory</h2>
-  <p class="lead-p">Imagine you're in a library writing an essay, and for every citation, if you go to the bookstore and get a book, it takes about a week. <b>on the table</b> A desk is the cache, a storage unit is the RAM, and you are the CPU.</p>
+<section class="sec" data-toc="The role of the cache" data-sub="Topic 7.1">
+  <h2>The role and operating principle of cache memory</h2>
+  <p class="lead-p">Imagine you are writing an essay in a library. If you walked to the storeroom for a book every time you needed a quotation, the work would drag on for a week. A clever student puts the 5–6 books they need <b>on the desk</b>. The desk is the cache, the storeroom is RAM, and you are the processor.</p>
 
-  <div class="callout def"><span class="ct">Definition</span><p><strong>Cache memory</strong> A small-capacity, but very fast memory built on top of static RAM (SRAM) that sits between the CPU and RAM. <b>and copies</b> It's a way of reducing the average time it takes to access memory.</p></div>
+  <div class="callout def"><span class="ct">Definition</span><p><strong>Cache memory</strong> is small but very fast memory built from static RAM (SRAM) and located between the central processor and main memory (RAM). It stores <b>copies</b> of the data and instructions the processor is likely to need soon, reducing the average memory access time.</p></div>
 
-  <h3>Problem: Frequency gap between processor and memory</h3>
-  <p>Since the 1980s, CPU performance has grown much faster than memory. <b>memory wall</b> Today, a 5 GHz processor takes about 0.2 nanoseconds to process one beat of data while waiting for hundreds of beats from DRAM.</p>
-  <div class="table-wrap"><div class="cap">Table 7.1: Reference times on a modern desktop computer (estimated, typical values)</div>
-  <table><thead><tr><th>Where to read from</th><th>Time</th><th>In beats (≈ 45 GGs)</th><th>If 1 beat = 1 second</th></tr></thead><tbody>
-    <tr><td>Register</td><td>&lt; 0,3 ns</td><td>≈ 1</td><td>1 second</td></tr>
-    <tr><td>L1 cache</td><td>≈ 1 ns</td><td>≈ 4–5</td><td>5 seconds handshake</td></tr>
-    <tr><td>L2 cache</td><td>≈ 3 ns</td><td>≈ 12–16</td><td>15 seconds Go to the tokcha</td></tr>
-    <tr><td>L3 cache</td><td>≈ 10 ns</td><td>≈ 40–60</td><td>1 minute to the next room</td></tr>
-    <tr><td>RAM (DDR4/DDR5)</td><td>≈ 70100 ns</td><td>≈ 300–450</td><td>≈ 6 minutes to the store</td></tr>
-    <tr><td>NVMe SSD</td><td>≈ 50100 μs</td><td>≈ 250 000+</td><td>≈ 3 days</td></tr>
-    <tr><td>Hard drive (HDD)</td><td>≈ 510 ms</td><td>≈ 25 000 000+</td><td>≈ 10 months</td></tr>
+  <h3>The problem: the “speed gap” between processor and memory</h3>
+  <p>Since the 1980s, processor performance has grown much faster than memory performance. In English literature this gap is called the <b>memory wall</b>. Today one cycle of a 5 GHz processor lasts 0.2 ns, while waiting for data from DRAM takes hundreds of cycles.</p>
+  <div class="table-wrap"><div class="cap">Table 7.1. Access times in a modern desktop computer (approximate, typical values)</div>
+  <table><thead><tr><th>Read from</th><th>Time</th><th>In cycles (≈ 4–5 GHz)</th><th>If 1 cycle = 1 second</th></tr></thead><tbody>
+    <tr><td>Register</td><td>&lt; 0.3 ns</td><td>≈ 1</td><td>1 second</td></tr>
+    <tr><td>L1 cache</td><td>≈ 1 ns</td><td>≈ 4–5</td><td>5 seconds: reaching out your hand</td></tr>
+    <tr><td>L2 cache</td><td>≈ 3 ns</td><td>≈ 12–16</td><td>15 seconds: walking to the shelf</td></tr>
+    <tr><td>L3 cache</td><td>≈ 10 ns</td><td>≈ 40–60</td><td>1 minute: going to the next room</td></tr>
+    <tr><td>RAM (DDR4/DDR5)</td><td>≈ 70–100 ns</td><td>≈ 300–450</td><td>≈ 6 minutes: going to the shop</td></tr>
+    <tr><td>NVMe SSD</td><td>≈ 50–100 µs</td><td>≈ 250 000+</td><td>≈ 3 days</td></tr>
+    <tr><td>HDD (hard disk drive)</td><td>≈ 5–10 ms</td><td>≈ 25 000 000+</td><td>≈ 10 months</td></tr>
   </tbody></table></div>
 
-  <h3>Why does cache work?</h3>
-  <p>The cache is a thousand times smaller than the RAM, and yet 90 to 99 percent of all requests are found in the cache. <b>known patterns</b> addresses:</p>
+  <h3>Why does a cache work? The principle of locality</h3>
+  <p>A cache is thousands of times smaller than RAM, yet 90–99 percent of requests are still found in the cache. The reason is that programs access memory not at random but <b>following certain patterns</b>:</p>
   <div class="grid c2">
-    <div class="feature"><div class="ic">T by</div><h4>Temporary locality</h4><p>Recently used data will be used again soon. Example: cycle counter <code>i</code>, sum of the variables <code>s</code>, the cycle's own instructions must be repeated in each loop.</p></div>
-    <div class="feature"><div class="ic">and F</div><h4>Spatial locality</h4><p>The addresses next to the address you're addressing will also be needed soon. <code>a[0], a[1], a[2]…</code> They sit side-by-side in memory; the commands are executed sequentially.</p></div>
+    <div class="feature"><div class="ic">T by</div><h4>Temporal locality</h4><p>Recently used data will be used again soon. Example: the loop counter <code>i</code>, the sum variable <code>s</code> and the loop’s own instructions are needed again on every iteration.</p></div>
+    <div class="feature"><div class="ic">and F</div><h4>Spatial locality</h4><p>Addresses next to an accessed address will soon be needed too. Example: the array elements <code>a[0], a[1], a[2]…</code> sit side by side in memory; instructions are also executed one after another.</p></div>
   </div>
   <pre class="code"><span class="code-cap">In C — both kinds of locality in one loop</span><span class="tk">int</span> s = <span class="tn">0</span>;
 <span class="tk">for</span> (<span class="tk">int</span> i = <span class="tn">0</span>; i &lt; <span class="tn">1000000</span>; i++)
     s += a[i];      <span class="tc">// s, i — vaqt bo‘yicha; a[i], a[i+1] — fazo bo‘yicha lokallik</span></pre>
 
-  <h3>How the cache works: query path</h3>
+  <h3>How a cache works: the path of a request</h3>
   <figure class="fig">
-    <svg viewBox="0 0 720 210" role="img" aria-label="Hit and miss cache paths">
+    <svg viewBox="0 0 720 210" role="img" aria-label="The cache hit and miss path">
       <defs><marker id="m07a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22D3EE"/></marker>
       <marker id="m07a2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#FB923C"/></marker></defs>
       <g font-size="14" text-anchor="middle">
         <rect x="20" y="70" width="130" height="70" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/>
-        <text x="85" y="102" class="svg-text" font-weight="700">Core of the CPU</text><text x="85" y="122" class="svg-muted" font-size="12">asks for an address</text>
+        <text x="85" y="102" class="svg-text" font-weight="700">CPU core</text><text x="85" y="122" class="svg-muted" font-size="12">requests an address</text>
         <rect x="270" y="70" width="160" height="70" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"/>
-        <text x="350" y="100" class="svg-text" font-weight="700">The cache (SRAM)</text><text x="350" y="120" class="svg-muted" font-size="12">the bottom is lightened</text>
+        <text x="350" y="100" class="svg-text" font-weight="700">Cache (SRAM)</text><text x="350" y="120" class="svg-muted" font-size="12">tag is compared</text>
         <rect x="560" y="70" width="140" height="70" rx="10" fill="rgba(251,146,60,.12)" stroke="#FB923C" stroke-width="2"/>
-        <text x="630" y="100" class="svg-text" font-weight="700">RAM (DRAM) is</text><text x="630" y="120" class="svg-muted" font-size="12">slow, high</text>
+        <text x="630" y="100" class="svg-text" font-weight="700">RAM (DRAM)</text><text x="630" y="120" class="svg-muted" font-size="12">slow, large</text>
         <line x1="150" y1="90" x2="266" y2="90" stroke="#22D3EE" stroke-width="2" marker-end="url(#m07a1)"/>
         <text x="208" y="80" class="svg-muted" font-size="12">1. Request</text>
         <line x1="268" y1="125" x2="154" y2="125" stroke="#34D399" stroke-width="2" marker-end="url(#m07a1)"/>
         <text x="208" y="150" fill="#34D399" font-size="12">HIT: ≈ 1 ns</text>
         <line x1="430" y1="90" x2="556" y2="90" stroke="#FB923C" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m07a2)"/>
-        <text x="493" y="80" fill="#FB923C" font-size="12">2 . MISS → the query</text>
+        <text x="493" y="80" fill="#FB923C" font-size="12">2. MISS → request</text>
         <line x1="558" y1="125" x2="434" y2="125" stroke="#FB923C" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m07a2)"/>
-        <text x="493" y="150" fill="#FB923C" font-size="12">3. line 64 B comes up</text>
-        <text x="360" y="190" class="svg-muted" font-size="12">If it's Miss, the entire string is written to cache, and then the requested byte is sent to the CPU</text>
+        <text x="493" y="150" fill="#FB923C" font-size="12">3. A 64 B line arrives</text>
+        <text x="360" y="190" class="svg-muted" font-size="12">On a miss the whole line is written into the cache, then the requested byte is given to the CPU</text>
       </g>
     </svg>
-    <figcaption><b>Figure 7.1 is shown below.</b> Cache hit and cache miss: In the miss state, a whole cache row is retrieved from RAM instead of just one byte</figcaption>
+    <figcaption><b>Figure 7.1.</b> Cache hit and cache miss: on a miss, not a single byte but a whole cache line is brought from RAM</figcaption>
   </figure>
   <ol class="num-list">
-    <li>The processor asks for location information.</li>
-    <li>The cache controller separates the set number from the address, and calculates the number of rows in that <b>foot</b>And then it compares them to the requested subtitle at the same time.</li>
-    <li>There are matches and rows <b>is valid</b> (relevant) is <b>hit</b>: the data returns in a few beats.</li>
-    <li>If there is no compatibility <b>and miss</b>: the query goes to a lower level (L2 → L3 → RAM), the resulting row is cached (removes the old one if necessary), and then the information is fed back to the processor.</li>
+    <li>The processor requests data at an address.</li>
+    <li>The cache controller extracts the set number from the address and compares the <b>tags</b> of the lines in that set with the requested tag, all at the same time.</li>
+    <li>If there is a match and the line is <b>valid</b>, it is a <b>hit</b>: the data comes back within a few cycles.</li>
+    <li>If there is no match, it is a <b>miss</b>: the request goes down to the next level (L2 → L3 → RAM), the line that arrives is placed in the cache (evicting an old line if necessary), and then the data is given to the processor.</li>
   </ol>
-  <div class="callout info"><span class="ct">Key performance indicators</span><p><b>Hit rate</b> (share of earnings) = hit / (hit + miss). <b>Miss rate</b> = 1 − hit rate. <b>Miss penalty</b> These three are the building blocks of the AMAT formula in topic 7.4.</p></div>
+  <div class="callout info"><span class="ct">Key metrics</span><p><b>Hit rate</b> = hit / (hit + miss). <b>Miss rate</b> = 1 − hit rate. <b>Miss penalty</b> is the extra waiting time on a miss. These three are the “building blocks” of the AMAT formula in topic 7.4.</p></div>
 
   <div class="w-tf" data-title="Quick check: Topic 7.1"><script type="application/json">
   [{"s":"Cache memory is typically built on DRAM.","a":false,"e":"Cache SRAM (static RAM): each bit is stored in a 6-transistor trigger, requires no refresh and is very fast."},
@@ -754,93 +754,93 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Levels and Placement" data-sub="Topic 7.2">
-  <h2>Cache memory levels and data storage mechanisms</h2>
-  <p class="lead-p">You can't build one big, fast cache: the bigger the cache is, the longer it takes to search and the more space it will take on a chip. <b>to the platforms</b> It's like the delivery point of Uzum in a neighbourhood, or the city warehouse and the central warehouse of the republic.</p>
+<section class="sec" data-toc="Levels and placement" data-sub="Topic 7.2">
+  <h2>Cache memory levels and data placement mechanisms</h2>
+  <p class="lead-p">It is impossible to build one cache that is both large and fast: the larger the cache, the longer it takes to search and the more chip area it occupies. So engineers split the cache into <b>levels</b>, much like Uzum’s neighbourhood pickup point, city warehouse and national central warehouse.</p>
 
-  <h3>L1, L2, L3 three steps</h3>
+  <h3>L1, L2, L3: three levels</h3>
   <figure class="fig">
     <svg viewBox="0 0 720 230" role="img" aria-label="Cache levels in a multi-core processor">
       <g font-size="13" text-anchor="middle">
         <rect x="10" y="10" width="700" height="210" rx="14" fill="none" class="svg-stroke" stroke-dasharray="5 5"/>
-        <text x="360" y="30" class="svg-muted">The processor crystal (die)</text>
+        <text x="360" y="30" class="svg-muted">Processor die</text>
         <g>
           <rect x="30" y="42" width="150" height="110" rx="10" fill="rgba(34,211,238,.10)" stroke="#22D3EE"/>
           <text x="105" y="62" class="svg-text" font-weight="700">Core 0</text>
-          <rect x="42" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="72" y="92" class="svg-text" font-size="11">L1 to I</text>
-          <rect x="108" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="138" y="92" class="svg-text" font-size="11">L1 to D</text>
-          <rect x="42" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="105" y="131" class="svg-text" font-size="12">L2 (personal)</text>
+          <rect x="42" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="72" y="92" class="svg-text" font-size="11">L1-I</text>
+          <rect x="108" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="138" y="92" class="svg-text" font-size="11">L1-D</text>
+          <rect x="42" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="105" y="131" class="svg-text" font-size="12">L2 (private)</text>
         </g>
         <g>
           <rect x="200" y="42" width="150" height="110" rx="10" fill="rgba(34,211,238,.10)" stroke="#22D3EE"/>
           <text x="275" y="62" class="svg-text" font-weight="700">Core 1</text>
-          <rect x="212" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="242" y="92" class="svg-text" font-size="11">L1 to I</text>
-          <rect x="278" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="308" y="92" class="svg-text" font-size="11">L1 to D</text>
-          <rect x="212" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="275" y="131" class="svg-text" font-size="12">L2 (personal)</text>
+          <rect x="212" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="242" y="92" class="svg-text" font-size="11">L1-I</text>
+          <rect x="278" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="308" y="92" class="svg-text" font-size="11">L1-D</text>
+          <rect x="212" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="275" y="131" class="svg-text" font-size="12">L2 (private)</text>
         </g>
         <g>
           <rect x="370" y="42" width="150" height="110" rx="10" fill="rgba(34,211,238,.10)" stroke="#22D3EE"/>
           <text x="445" y="62" class="svg-text" font-weight="700">Core 2</text>
-          <rect x="382" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="412" y="92" class="svg-text" font-size="11">L1 to I</text>
-          <rect x="448" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="478" y="92" class="svg-text" font-size="11">L1 to D</text>
-          <rect x="382" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="445" y="131" class="svg-text" font-size="12">L2 (personal)</text>
+          <rect x="382" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="412" y="92" class="svg-text" font-size="11">L1-I</text>
+          <rect x="448" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="478" y="92" class="svg-text" font-size="11">L1-D</text>
+          <rect x="382" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="445" y="131" class="svg-text" font-size="12">L2 (private)</text>
         </g>
         <g>
           <rect x="540" y="42" width="150" height="110" rx="10" fill="rgba(34,211,238,.10)" stroke="#22D3EE"/>
           <text x="615" y="62" class="svg-text" font-weight="700">Core 3</text>
-          <rect x="552" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="582" y="92" class="svg-text" font-size="11">L1 to I</text>
-          <rect x="618" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="648" y="92" class="svg-text" font-size="11">L1 to D</text>
-          <rect x="552" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="615" y="131" class="svg-text" font-size="12">L2 (personal)</text>
+          <rect x="552" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="582" y="92" class="svg-text" font-size="11">L1-I</text>
+          <rect x="618" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="648" y="92" class="svg-text" font-size="11">L1-D</text>
+          <rect x="552" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="615" y="131" class="svg-text" font-size="12">L2 (private)</text>
         </g>
         <rect x="30" y="165" width="660" height="40" rx="10" fill="rgba(251,146,60,.16)" stroke="#FB923C"/>
-        <text x="360" y="190" class="svg-text" font-weight="700">L3 common to all cores (LLC, Last Level Cache)</text>
+        <text x="360" y="190" class="svg-text" font-weight="700">L3: shared by all cores (LLC, Last Level Cache)</text>
       </g>
     </svg>
-    <figcaption><b>Figure 7.2 is shown below.</b> The typical organization of cache in a four-core processor: L1 is separate for command (I) and data (D), L2 is personal to each core, L3 is general</figcaption>
+    <figcaption><b>Figure 7.2.</b> Typical cache organization in a four-core processor: L1 is split into instruction (I) and data (D) parts, L2 is private to each core, L3 is shared</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">Table 7.2.Typical cache levels (for modern desktop processors with a single core)</div>
-  <table><thead><tr><th>Degree</th><th>Capacity</th><th>Latency</th><th>Who it belongs to</th><th>Purpose</th></tr></thead><tbody>
-    <tr><td><b>L1</b> (I + D)</td><td>32 64 KB (command) + 32 48 KB (data) is the size of this file .</td><td>≈ 45 strokes</td><td>to each core</td><td>fastest; Harvard idea command and data separately</td></tr>
-    <tr><td><b>L2</b></td><td>512 KB or 3 MB</td><td>≈ 1216 ct</td><td>to each core (sometimes cluster)</td><td>Catches those who fall out of L1</td></tr>
-    <tr><td><b>L3</b> (LLC)</td><td>8 96 MB or more</td><td>≈ 4060 ct</td><td>common to all nuclei</td><td>Exchange data between cores, minimizing access to RAM</td></tr>
+  <div class="table-wrap"><div class="cap">Table 7.2. Typical figures for cache levels (modern desktop processors, per core)</div>
+  <table><thead><tr><th>Degree</th><th>Capacity</th><th>Latency</th><th>Belongs to</th><th>Purpose</th></tr></thead><tbody>
+    <tr><td><b>L1</b> (I + D)</td><td>32–64 KB (instructions) + 32–48 KB (data)</td><td>≈ 4–5 cycles</td><td>each core</td><td>fastest; the Harvard idea: instructions and data are separate</td></tr>
+    <tr><td><b>L2</b></td><td>512 KB – 3 MB</td><td>≈ 12–16 cycles</td><td>each core (sometimes a cluster)</td><td>catches what misses in L1</td></tr>
+    <tr><td><b>L3</b> (LLC)</td><td>8 – 96 MB and more</td><td>≈ 40–60 cycles</td><td>shared by all cores</td><td>exchanging data between cores, reducing accesses to RAM</td></tr>
   </tbody></table></div>
-  <div class="callout tip"><span class="ct">Check on your computer</span><p>Windows is disabled <b>Task Manager → Performance and CPU</b> the cache, L2 cache, and L3 cache. Details can be found in the <b>Caches</b> gives the label: e.g., L1 Data 6 x 48 KBytes 12-way 6 cores, each containing 48 KB, with 12 associative paths.</p></div>
-  <p><b>Inclusive and exclusive cache.</b> In an inclusive policy, each row in L1 is also present in L3 It's easy to check for coherence. In an exclusive policy, the row is only maintained at one level The total useful capacity is larger. Different approaches (and a mixture of them NINE, non-inclusive non-exclusive) are used in different generations of processors.</p>
+  <div class="callout tip"><span class="ct">Check on your computer</span><p>Windows: at the bottom of the <b>Task Manager → Performance → CPU</b> view you can see the “L1 cache”, “L2 cache” and “L3 cache” values. The <b>Caches</b> tab of CPU-Z gives more detail: for example, “L1 Data 6 x 48 KBytes 12-way” means 6 cores with 48 KB each, 12-way set-associative.</p></div>
+  <p><b>Inclusive and exclusive caches.</b> Under an inclusive policy, every line in L1 is also present in L3, which makes checking coherence (consistency between cores) easy. Under an exclusive policy, a line is stored at only one level, so the total useful capacity is larger. Different processor generations use different approaches (and a mix of them, NINE, “non-inclusive non-exclusive”).</p>
 
-  <h3>Location: where does the block fall into the cache?</h3>
-  <p>Determine which of the millions of RAM blocks are stored in which cache row <b>mapping mode</b> There are three main approaches:</p>
+  <h3>Placement: where in the cache does a block go?</h3>
+  <p>Which of the millions of blocks in RAM goes into which cache line is determined by the <b>placement (mapping) method</b>. There are three main methods:</p>
   <div class="grid c3">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Directly mapped</h4><p>Each block is only <b>one specific</b> is set to: <code>qator = blok raqami mod qatorlar soni</code>. Simple and fast, but two rival blocks are always pushing each other out (conflict).</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Fully associative</h4><p>The block <b>any other</b> There's no conflict, but searching requires comparing all the tags at once expensive.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">The N-way set-associative</h4><p>The cache is divided into sets, each with N rows. <b>to set</b>And in this case, it's going to be the same as if you had a modern L1 / L2 / L3 that looks like this.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Direct-mapped</h4><p>Each block goes to only <b>one specific</b> line: <code>line = block number mod number of lines</code>. It is simple and fast, but two “rival” blocks keep evicting each other (conflict).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Fully associative</h4><p>A block can go to <b>any</b> line. There are no conflicts, but a search must compare all tags at once, which is expensive. It is used in small structures such as the TLB.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">N-way set-associative</h4><p>The cache is divided into sets of N lines each. A block goes to one specific <b>set</b>, and within it to any of the N places. This is exactly how modern L1/L2/L3 caches work (8–16 way).</p></div>
   </div>
 
-  <h3>Location sorted by tag index offset</h3>
+  <h3>Splitting an address: tag | index | offset</h3>
   <div class="callout def"><span class="ct">Formulas</span><p>
   <b>offset bits</b> = log₂(line size in bytes)<br>
   <b>number of sets</b> = cache capacity / (line size × ways)<br>
   <b>index bits</b> = log₂(number of sets)<br>
   <b>tag bits</b> = address bits − index − offset</p></div>
-  <p><b>Example.</b> L1-D cache: 32 KB, row 64 B, 8-way, address is 48 bits. Offset = log264 = <b>6 bits</b>. Sets are 32768 / (64 × 8) = 64 → index = <b>6 bits</b>. Tag = 48 − 6 − 6 = <b>36 bits</b>.</p>
+  <p><b>Example.</b> L1-D cache: 32 KB, 64 B line, 8-way, 48-bit address. Offset = log₂64 = <b>6 bits</b>. Sets = 32768 / (64 × 8) = 64 → index = <b>6 bits</b>. Tag = 48 − 6 − 6 = <b>36 bits</b>.</p>
   <figure class="fig">
-    <svg viewBox="0 0 720 120" role="img" aria-label="Offset portions of the address tag index">
+    <svg viewBox="0 0 720 120" role="img" aria-label="The tag, index and offset parts of an address">
       <g font-size="13" text-anchor="middle">
         <rect x="20" y="30" width="430" height="44" rx="8" fill="rgba(251,146,60,.16)" stroke="#FB923C"/>
         <rect x="450" y="30" width="130" height="44" rx="8" fill="rgba(167,139,250,.18)" stroke="#A78BFA"/>
         <rect x="580" y="30" width="120" height="44" rx="8" fill="rgba(34,211,238,.16)" stroke="#22D3EE"/>
-        <text x="235" y="57" class="svg-text" font-weight="700">TAG 36 bytes</text>
-        <text x="515" y="57" class="svg-text" font-weight="700">INDEX — 6</text>
-        <text x="640" y="57" class="svg-text" font-weight="700">OFFSET 6 is</text>
-        <text x="235" y="98" class="svg-muted" font-size="12">What block is this? It's stored in the tab</text>
-        <text x="515" y="98" class="svg-muted" font-size="12">Which of 64 sets</text>
-        <text x="640" y="98" class="svg-muted" font-size="12">Which of 64 bytes</text>
-        <text x="20" y="20" class="svg-muted" font-size="11" text-anchor="start">bit number 47</text>
-        <text x="700" y="20" class="svg-muted" font-size="11" text-anchor="end">bit of 0</text>
+        <text x="235" y="57" class="svg-text" font-weight="700">TAG: 36 bits</text>
+        <text x="515" y="57" class="svg-text" font-weight="700">INDEX: 6</text>
+        <text x="640" y="57" class="svg-text" font-weight="700">OFFSET: 6</text>
+        <text x="235" y="98" class="svg-muted" font-size="12">“which block is this?” — stored in the tag memory</text>
+        <text x="515" y="98" class="svg-muted" font-size="12">which of the 64 sets</text>
+        <text x="640" y="98" class="svg-muted" font-size="12">which of the 64 bytes</text>
+        <text x="20" y="20" class="svg-muted" font-size="11" text-anchor="start">bit 47</text>
+        <text x="700" y="20" class="svg-muted" font-size="11" text-anchor="end">bit 0</text>
       </g>
     </svg>
-    <figcaption><b>Figure 7.3 is shown below.</b> A 48-bit address partition for a 32 KB, 8-way, 64 B line cache</figcaption>
+    <figcaption><b>Figure 7.3.</b> Splitting a 48-bit address for a 32 KB, 8-way cache with 64 B lines</figcaption>
   </figure>
-  <div class="w-py" id="py-1" data-title="Address separator" data-desc="Change the cache settings and location to see how the tag, index, and offset change.">
+  <div class="w-py" id="py-1" data-title="Address splitter" data-desc="Change the cache parameters and the address and watch how the tag, index and offset change.">
   <script type="text/plain" class="kod">
 import math
 
@@ -864,8 +864,8 @@ print(f"Bitlar: tag={tag_bit}, index={index_bit}, offset={offset_bit}")
 print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
   </script></div>
 
-  <h3>Simulator: an animation of the cache hit/miss</h3>
-  <p>The following study cache consists of 8 rows, each row <b>16 bytes</b>Choose the placement method, provide a stream of addresses and follow step by step. Conflict <b>direct-mapped</b>, then <b>2nd road</b> You can see the difference.</p>
+  <h3>Simulator: cache hit/miss animation</h3>
+  <p>The teaching cache below has 8 lines of <b>16 bytes</b> each, and addresses are 8-bit (00–FF). Choose a placement method, give an address stream and watch step by step. Run the “Conflict” stream first with <b>direct-mapped</b> and then with <b>2-way</b>: you will see the difference.</p>
   <div class="card" id="m07-kesh">
     <style>
       #m07-kesh .k-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -892,12 +892,12 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
     <h4 style="margin-top:0">:ik-kubik: Cache hit/miss simulator</h4>
     <div class="k-top">
       <label>Method: <select class="k-map"><option value="1">Direct-mapped (8 sets × 1)</option><option value="2">2-way (4 sets × 2)</option><option value="4">4-way (2 sets × 4)</option><option value="8">Fully associative (1 × 8)</option></select></label>
-      <label>Flow: <select class="k-pre"><option value="0">Across the array (space locality)</option><option value="1">Conflict (00 and 80 respectively)</option><option value="2">Re-apply within a cycle</option><option value="3">Large massif (not enough water)</option></select></label>
+      <label>Stream: <select class="k-pre"><option value="0">Along an array (spatial locality)</option><option value="1">Conflict (00 and 80 alternating)</option><option value="2">Repeated access inside a loop</option><option value="3">Large array (does not fit)</option></select></label>
     </div>
-    <div class="k-top" style="margin-top:8px"><input type="text" class="k-str" aria-label="Flow of addresses (hex)"></div>
+    <div class="k-top" style="margin-top:8px"><input type="text" class="k-str" aria-label="Address stream (hex)"></div>
     <div class="k-addr"></div>
     <div class="k-grid"></div>
-    <div class="k-stat"><span>Hit by: <b class="k-h" style="color:var(--ok)">0</b></span><span>Miss: <b class="k-m" style="color:var(--bad)">0</b></span><span>Hit rate: <b class="k-r">—</b></span><span>Step by step: <b class="k-n">0</b></span></div>
+    <div class="k-stat"><span>Hit: <b class="k-h" style="color:var(--ok)">0</b></span><span>Miss: <b class="k-m" style="color:var(--bad)">0</b></span><span>Hit rate: <b class="k-r">—</b></span><span>Step: <b class="k-n">0</b></span></div>
     <div class="k-log">Click the “Step” button.</div>
     <div class="k-hist"></div>
     <div class="row" style="margin-top:10px"><button class="btn sm primary k-step" type="button">:ik-oldinga: Step</button><button class="btn sm k-auto" type="button">:ik-ijro: Avto</button><button class="btn sm k-reset" type="button">:ik-takror: Again</button></div>
@@ -958,18 +958,18 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
     str.value=PRE[0];reset();
   })();
   </script>
-  <div class="callout note"><span class="ct">Takeaways from the simulator</span><p>1) In a Massive stream, one out of every 4 references misses the other 3 from this 16-byte block. 2) In a Conflict stream, direct-mapped cache works at about 0%: blocks 00 and 80 claim a single row; in a 2-way it holds both. 3) In a Large massive stream, 10 blocks don't hold 8 rows. <b>capacity (s)</b> It's not the associativity that treats it, but just a big cough.</p></div>
+  <div class="callout note"><span class="ct">Takeaways from the simulator</span><p>1) In the “Along an array” stream, one access in every 4 is a miss; the other 3 hit in the same 16-byte block (spatial locality). 2) In the “Conflict” stream, a direct-mapped cache runs at close to 0%: blocks 00 and 80 both claim the same line. With 2-way, both fit. 3) In the “Large array” stream, 10 blocks do not fit into 8 lines. This is a <b>capacity</b> miss; associativity cannot cure it, only a larger cache can.</p></div>
 
-  <h3>Exchange and write policies</h3>
-  <div class="table-wrap"><div class="cap">Table 7.3 Cache policies</div>
+  <h3>Replacement and write policies</h3>
+  <div class="table-wrap"><div class="cap">Table 7.3. Cache policies</div>
   <table><thead><tr><th>Question</th><th>Options</th><th>Note</th></tr></thead><tbody>
-    <tr><td>When the stack is full, who do we take out?</td><td><b>LRU</b>, pseudo-LRU, FIFO and Random</td><td>Real processors are expensive, so they use a simplified version of the LRU (a pseudo-LRU).</td></tr>
-    <tr><td>When is RAM refreshed during writing?</td><td><b>Write-through</b> immediately; <b>write-back</b> with row extraction</td><td>Change of row in write-back <b>dirty bit</b> remember; traffic is low, so L1/L2/L3 usually write-back</td></tr>
-    <tr><td>What if you miss writing?</td><td><b>Write-allocate</b> Cache the line and write it; <b>no-write-allocate</b> Directly to RAM</td><td>Write-back is usually paired with write-allocate</td></tr>
+    <tr><td>If the set is full, which line do we evict?</td><td><b>LRU</b>, pseudo-LRU, FIFO, Random</td><td>Exact LRU is expensive in real processors, so simplified (pseudo-LRU) variants of it are used</td></tr>
+    <tr><td>When is RAM updated on a write?</td><td><b>Write-through</b>: immediately; <b>write-back</b>: when the line is evicted</td><td>In write-back, a <b>dirty bit</b> remembers that a line has been modified; traffic is low, so L1/L2/L3 are usually write-back</td></tr>
+    <tr><td>What if a write misses?</td><td><b>Write-allocate</b>: bring the line into the cache and write there; <b>no-write-allocate</b>: write straight to RAM</td><td>Write-back is usually paired with write-allocate</td></tr>
   </tbody></table></div>
-  <p><b>Three types of copper (model 3C):</b> <b>Compulsory to use</b> (mandatory, cold) the first reference to block ; <b>Capacity</b> (square) the working set does not contain a cache; <b>Conflict</b> (Collision) There's room, but the blocks are all going to fall into one pile and squeeze each other. <b>coherence</b> (Cogerency) mission: the copy is discarded because it modifies another row of cores.</p>
+  <p><b>Three types of misses (the 3C model):</b> <b>Compulsory</b> (“cold”): the first access to a block; <b>Capacity</b>: the working set does not fit in the cache; <b>Conflict</b>: there is room, but blocks map to the same set and keep evicting each other. Multi-core systems also have a fourth, the <b>coherence</b> miss: a copy is invalidated because another core modified the line.</p>
 
-  <div class="w-quiz" data-title="Questions about placement"><script type="application/json">
+  <div class="w-quiz" data-title="Questions on placement"><script type="application/json">
   [{"q":"How many sets are there in a cache with 64 KB, 4 way, row 64 B?","o":["256","1024","64","16"],"a":0,"e":"65536 / (64 × 4) = 256 to‘plam → index 8 bit."},
    {"q":"What is the bit offset in a 32-byte cache?","o":["5","6","4","32"],"a":0,"e":"log₂32 = 5."},
    {"q":"What's one of the most effective ways to reduce conflict losses?","o":["Assotsiativlikni oshirish","Reduce row size to 1 byte","Switch to write-through","Keshni o‘chirish"],"a":0,"e":"More way more space for blocks in a stack."},
@@ -978,22 +978,22 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
 </section>
 
 <section class="sec" data-toc="Virtual memory" data-sub="Topic 7.3">
-  <h2>Principle of organization and operation of virtual memory</h2>
-  <p class="lead-p">Imagine a hotel: each guest's key may have room 101 written on it, but according to the administration schedule, the first guest actually lives in room 312 on the 3rd floor and the second one in room 517 on the 5th.</p>
+  <h2>Organization and operating principle of virtual memory</h2>
+  <p class="lead-p">Imagine a hotel: every guest’s key may say “room 101”, but according to the management’s register the first guest actually lives in room 312 on the 3rd floor and the second in room 517 on the 5th floor. Programs are like that too: each one “thinks” it is alone in memory, while the operating system and the hardware decide where it really is.</p>
 
-  <div class="callout def"><span class="ct">Definition</span><p><strong>Virtual memory</strong> Provides a continuous and large virtual address space for each process, which is stored in memory and disk space (in Windows <code>pagefile.sys</code>A hardware-software mechanism that converts a virtual address to a physical one via the processor's <b>MMU</b> It's a memory management unit.</p></div>
+  <div class="callout def"><span class="ct">Definition</span><p><strong>Virtual memory</strong> is a hardware–software mechanism that gives each process a large, contiguous logical (virtual) address space and implements it using RAM and space on disk (<code>pagefile.sys</code> in Windows, swap in Linux). A virtual address is translated into a physical one by the <b>MMU</b> (Memory Management Unit) in the processor.</p></div>
 
-  <h3>What does virtual memory do?</h3>
+  <h3>What does virtual memory give us?</h3>
   <div class="grid c3">
-    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>Protection and isolation</h4><p>One application cannot read or corrupt the memory of another: each has its own page table.</p></div>
-    <div class="feature"><div class="ic">:ik-quti:</div><h4>More space than RAM</h4><p>Pages that are rarely used will be removed to disk, and returned when needed.</p></div>
-    <div class="feature"><div class="ic">:ik-pazl:</div><h4>The illusion of continuity</h4><p>Pages that are "sliced and diced" in physical memory appear to the program as a solid array.</p></div>
+    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>Protection and isolation</h4><p>One program cannot read or corrupt another’s memory: each has its own page table.</p></div>
+    <div class="feature"><div class="ic">:ik-quti:</div><h4>A space larger than RAM</h4><p>Rarely used pages are moved out to disk and brought back when needed.</p></div>
+    <div class="feature"><div class="ic">:ik-pazl:</div><h4>The illusion of contiguity</h4><p>Pages scattered in pieces across physical memory look like one solid array to the program.</p></div>
   </div>
 
   <h3>Paging</h3>
-  <p>Divide the virtual address space into equal-sized chunks <b>to pages</b> (page), physical memory is the same . <b>to frames</b> (page frame) is split. x86-64 and the standard page in ARM <b>4 KB or more</b> (2<sup>12</sup> bytes); there are also 2 MB and 1 GB big pages (huge pages) for large data. A virtual address is divided into two parts:</p>
+  <p>The virtual address space is divided into equal-sized pieces called <b>pages</b>, and physical memory into <b>page frames</b> of the same size. The standard page on x86-64 and ARM is <b>4 KB</b> (2<sup>12</sup> bytes); there are also 2 MB and 1 GB “huge pages” for large data. A virtual address splits into two parts:</p>
   <figure class="fig">
-    <svg viewBox="0 0 720 210" role="img" aria-label="Convert a virtual address to a physical one">
+    <svg viewBox="0 0 720 210" role="img" aria-label="Translating a virtual address into a physical address">
       <defs><marker id="m07a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22D3EE"/></marker></defs>
       <g font-size="13" text-anchor="middle">
         <text x="160" y="22" class="svg-muted">Virtual address (VA)</text>
@@ -1001,44 +1001,44 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
         <rect x="190" y="32" width="120" height="40" rx="8" fill="rgba(34,211,238,.16)" stroke="#22D3EE"/><text x="250" y="57" class="svg-text" font-weight="700">offset (12 bits)</text>
         <rect x="250" y="110" width="210" height="80" rx="10" fill="rgba(167,139,250,.14)" stroke="#A78BFA"/>
         <text x="355" y="135" class="svg-text" font-weight="700">TLB → page table</text>
-        <text x="355" y="157" class="svg-muted" font-size="12">VPN → PFN, V, R/W, U/S, D, A and NX</text>
-        <text x="355" y="177" class="svg-muted" font-size="12">Performed by the CMI apparatus</text>
+        <text x="355" y="157" class="svg-muted" font-size="12">VPN → PFN, V, R/W, U/S, D, A, NX</text>
+        <text x="355" y="177" class="svg-muted" font-size="12">done by the MMU hardware</text>
         <path d="M105,72 C105,140 200,150 246,150" fill="none" stroke="#FB923C" stroke-width="2" marker-end="url(#m07a3)"/>
-        <text x="560" y="22" class="svg-muted">Physical location (PA)</text>
-        <rect x="470" y="32" width="120" height="40" rx="8" fill="rgba(52,211,153,.16)" stroke="#34D399"/><text x="530" y="57" class="svg-text" font-weight="700">PFN (frame) is</text>
+        <text x="560" y="22" class="svg-muted">Physical address (PA)</text>
+        <rect x="470" y="32" width="120" height="40" rx="8" fill="rgba(52,211,153,.16)" stroke="#34D399"/><text x="530" y="57" class="svg-text" font-weight="700">PFN (frame)</text>
         <rect x="590" y="32" width="120" height="40" rx="8" fill="rgba(34,211,238,.16)" stroke="#22D3EE"/><text x="650" y="57" class="svg-text" font-weight="700">offset (12 bits)</text>
         <path d="M460,150 C520,150 530,110 530,76" fill="none" stroke="#34D399" stroke-width="2" marker-end="url(#m07a3)"/>
         <path d="M250,72 C260,95 600,95 646,76" fill="none" stroke="#22D3EE" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#m07a3)"/>
-        <text x="450" y="92" fill="#22D3EE" font-size="12">move offset unchanged</text>
+        <text x="450" y="92" fill="#22D3EE" font-size="12">offset is copied unchanged</text>
       </g>
     </svg>
-    <figcaption><b>Figure 7.4 is shown below.</b> Translate: page number (VPN) is replaced by frame number (PFN), while the offset inside the page remains unchanged</figcaption>
+    <figcaption><b>Figure 7.4.</b> Translation: the page number (VPN) is replaced by the frame number (PFN), while the offset within the page stays the same</figcaption>
   </figure>
-  <p><b>Example (4 KB page).</b> VA = <code>0x00403A7C</code>. Offset last 12 bits = the last 3 hex digits: <code>A7C</code>. VPN = <code>0x00403</code>. The entry 0x403 in the page table: PFN = <code>0x1F2B6</code> then PA = <code>0x1F2B6A7C</code>.</p>
+  <p><b>Example (4 KB page).</b> VA = <code>0x00403A7C</code>. The offset is the last 12 bits, i.e. the last 3 hex digits: <code>A7C</code>. VPN = <code>0x00403</code>. If entry 0x403 of the page table holds PFN = <code>0x1F2B6</code>, then PA = <code>0x1F2B6A7C</code>.</p>
 
   <h3>Page table entry (PTE)</h3>
-  <div class="table-wrap"><div class="cap">Table 7.4 - The main fields of the page table entry (in x86-64)</div>
+  <div class="table-wrap"><div class="cap">Table 7.4. The main fields of a page table entry (x86-64 example)</div>
   <table><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody>
-    <tr><td><b>P / V</b> (current, valid)</td><td>Is the page now in RAM? 0 means is in a directory <b>page error</b> (page fault)</td></tr>
+    <tr><td><b>P / V</b> (present, valid)</td><td>Is the page in RAM right now? If 0, an access causes a <b>page fault</b></td></tr>
     <tr><td><b>PFN</b></td><td>Physical frame number</td></tr>
-    <tr><td><b>R/W</b></td><td>Whether write is allowed (read-only code pages)</td></tr>
-    <tr><td><b>U / S</b></td><td>Whether access is enabled from user mode or only kernel</td></tr>
-    <tr><td><b>A</b> (accessed), <b>D</b> (dirty)</td><td>Whether the page has been accessed / modified for replacement algorithms</td></tr>
-    <tr><td><b>NX / XD</b></td><td>Bytes on this page are not allowed to be executed as code (security)</td></tr>
+    <tr><td><b>R/W</b></td><td>Whether writing is allowed (code pages are read-only)</td></tr>
+    <tr><td><b>U / S</b></td><td>Whether it can be accessed from user mode or only by the kernel</td></tr>
+    <tr><td><b>A</b> (accessed), <b>D</b> (dirty)</td><td>Whether the page has been accessed / modified: used by replacement algorithms</td></tr>
+    <tr><td><b>NX / XD</b></td><td>The bytes in this page may not be executed as code (security)</td></tr>
   </tbody></table></div>
-  <p><b>Multilevel tables are used.</b> One flat table for a 48-bit virtual address and 4 KB page 2<sup>36</sup> So x86-64 would be the same thing as x86-64, which is very large. <b>4 degree</b> uses a table: 48 = 9 + 9 + 9 +9 + 12 (a table with 512 entries per level). New servers also have a 5-level option for 57-bit addresses. Only usable portions of the table are created.</p>
+  <p><b>Multi-level tables.</b> For a 48-bit virtual address and 4 KB pages, a single flat table would have 2<sup>36</sup> entries, which is far too large. So x86-64 uses a <b>4-level</b> table: 48 = 9 + 9 + 9 + 9 + 12 (each level is a table of 512 entries). Newer servers also have a 5-level variant for 57-bit addresses. Only the parts of the table that are actually used get created.</p>
 
-  <h3>TLB translation cache</h3>
-  <p>page walk 4 additional references to memory. This is unacceptable, so the MMU will not allow you to see recent translations <b>TLB</b> The L1 TLB typically has a few dozen records, while the second-level TLB can have up to 1,300 records.</p>
+  <h3>TLB: a cache of translations</h3>
+  <p>“Walking” a 4-level table (page walk) on every access would mean 4 extra memory accesses. That is unacceptable, so the MMU keeps recently used translations in the <b>TLB</b>. The L1 TLB usually has a few dozen entries, and the second-level TLB up to 1–3 thousand. Thanks to locality, the TLB hit rate is usually above 99%.</p>
 
-  <h3>How is page fault recycled?</h3>
-  <div class="w-order" data-title="The procedure for reworking page errors" data-desc="Put the steps in the correct order."><script type="application/json">
+  <h3>How is a page fault handled?</h3>
+  <div class="w-order" data-title="Page fault handling procedure" data-desc="Put the steps in the correct order."><script type="application/json">
   ["Processor accesses the virtual address, record cannot be found in TLB","MMU sahifa jadvalini o‘qiydi va P (present) = 0 ekanini ko‘radi","The device creates an page fault exception, with control transferred to the OT kernel","The OT finds a free frame or uses an override algorithm to select the victim page (if dirty , writes it to disk)","Read the required page from disk (pagefile/swap or file) to frame","Sahifa jadvali yangilanadi: PFN yoziladi, P = 1","Re-run the linked command now successfully translated"]
   </script></div>
-  <div class="callout info"><span class="ct">Minor and major fault</span><p>If the page is already in RAM (for example, a library page shared with another process) and only needs to be written to the table <b>soft (minor) fault</b>, in microseconds. <b>hard (major) fault</b>Tens to hundreds of microseconds on an SSD, milliseconds on a HDD. The Hard Faults/sec column in the Windows Resource Monitor is counting down exactly to the second.</p></div>
+  <div class="callout info"><span class="ct">Minor and major faults</span><p>If the page is already in RAM (for example, a library page shared with another process) and only the table needs updating, it is a <b>soft (minor) fault</b>, resolved in microseconds. If it has to be read from disk, it is a <b>hard (major) fault</b>: tens to hundreds of microseconds on an SSD, milliseconds on an HDD. The “Hard Faults/sec” column in Windows Resource Monitor counts exactly the latter.</p></div>
 
-  <h3>Simulator: from a virtual to a physical location</h3>
-  <p>Educational system: 16-bit virtual address, page <b>4 KB or more</b> (so the first hex is VPN, and the other 3 are offset), only RAM <b>4 frames</b>, TLB 2 record. Enter the address or click one of the buttons. Go back to the same page and see a TLB hit; go to a new page and watch for page faults and overwriting.</p>
+  <h3>Simulator: from virtual address to physical address</h3>
+  <p>Teaching system: 16-bit virtual address, <b>4 KB</b> pages (so the first hex digit is the VPN and the other 3 are the offset), only <b>4 frames</b> of RAM, a 2-entry TLB. Enter an address or press one of the buttons. Access the same page again to see a TLB hit; access new pages to see page faults and replacement.</p>
   <div class="card" id="m07-vm">
     <style>
       #m07-vm .v-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:10px}
@@ -1054,13 +1054,13 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
       #m07-vm h5{margin:0 0 4px;font-size:.9rem;color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-kalit: MMU translator</h4>
-    <div class="row"><span>VA = 0x</span><input class="v-in" value="2A7C" maxlength="4" aria-label="Virtual address hex"><button class="btn sm primary v-go" type="button">Translate</button><button class="btn sm v-rnd" type="button">Random</button><button class="btn sm v-same" type="button">Same page, other offset</button><button class="btn sm v-reset" type="button">:ik-takror: Again</button></div>
+    <div class="row"><span>VA = 0x</span><input class="v-in" value="2A7C" maxlength="4" aria-label="Virtual address, hex"><button class="btn sm primary v-go" type="button">Translate</button><button class="btn sm v-rnd" type="button">Random</button><button class="btn sm v-same" type="button">Same page, different offset</button><button class="btn sm v-reset" type="button">:ik-takror: Again</button></div>
     <div class="v-g">
-      <div><h5>TLB (2 records, LRU)</h5><table class="v-tlb"></table></div>
-      <div><h5>Table of pages (16 entries)</h5><table class="v-pt"></table></div>
+      <div><h5>TLB (2 entries, LRU)</h5><table class="v-tlb"></table></div>
+      <div><h5>Page table (16 entries)</h5><table class="v-pt"></table></div>
       <div><h5>Physical memory (4 frames)</h5><table class="v-ram"></table></div>
     </div>
-    <div class="v-steps">Enter the location and click on Translate.</div>
+    <div class="v-steps">Enter an address and press “Translate”.</div>
     <div class="v-stat"><span>TLB hit: <b class="v-th" style="color:var(--ok)">0</b></span><span>TLB miss: <b class="v-tm" style="color:var(--warn)">0</b></span><span>Page fault: <b class="v-pf" style="color:var(--bad)">0</b></span></div>
   </div>
   <script>
@@ -1072,7 +1072,7 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
       pt=[];for(var i=0;i<16;i++)pt.push({v:false,f:0});
       pt[0]={v:true,f:2};pt[2]={v:true,f:0};pt[5]={v:true,f:3};pt[9]={v:true,f:1};
       ram=[2,9,0,5];fifo=[2,9,0,5];tlb=[{v:true,p:2,f:0,t:0},{v:false,p:0,f:0,t:0}];clk=1;th=tm=pf=0;draw(-1,'');
-      w.querySelector('.v-steps').textContent='Enter the location and click on Translate.';
+      w.querySelector('.v-steps').textContent='Enter an address and press “Translate”.';
     }
     function draw(vp,cls){
       var h='<tr><th>VPN</th><th>PFN</th></tr>';
@@ -1124,30 +1124,30 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
   </script></div>
 </section>
 
-<section class="sec" data-toc="Effect on productivity" data-sub="Topic 7.4">
-  <h2>Effects of cache and virtual memory on computer system performance</h2>
-  <p class="lead-p">My CPU is 5 GGs, why is it so slow? The answer often isn't in clock speeds, but in memory.</p>
-  <div class="callout def"><span class="ct">The formula of AMAT</span><p><strong>AMAT</strong> (Average Memory Access Time mean time to memory) = <b>Hit time + Miss rate × Miss penalty</b>.<br>For a multi-level cache: AMAT = t<sub>L1</sub> + m<sub>L1</sub> × (t)<sub>L2</sub> + m<sub>L2</sub> × (t)<sub>L3</sub> + m<sub>L3</sub> × t of<sub>RAM</sub>)), where m is the same as <b>local name</b> The miss share.</p></div>
-  <p><b>Example.</b> L1: 1 ns, miss 5%; L2: 4 ns, miss 20%; RAM: 80 ns. AMAT is equal to 1 + 0.05 × (4 + 0.2 × 80) = 1 + 0.05 × 20 = <b>2 ns</b>If it wasn't for the cache, each reference would be 80 ns 40 times slower!</p>
-  <div class="table-wrap"><div class="cap">Table 7.5: A small change in the Miss Rate makes a big difference (t<sub>L1</sub> = 1 ns, miss penalty = 80 ns)</div>
-  <table><thead><tr><th>L1 hit rate</th><th>AMAT</th><th>compared to 99%</th></tr></thead><tbody>
+<section class="sec" data-toc="Impact on performance" data-sub="Topic 7.4">
+  <h2>The impact of cache and virtual memory on computer system performance</h2>
+  <p class="lead-p">“My processor runs at 5 GHz, so why is the program slow?” Often the answer lies not in the clock frequency but in memory accesses. The effectiveness of the cache and virtual memory can be measured with a single number.</p>
+  <div class="callout def"><span class="ct">The AMAT formula</span><p><strong>AMAT</strong> (Average Memory Access Time) = <b>Hit time + Miss rate × Miss penalty</b>.<br>For a multi-level cache: AMAT = t<sub>L1</sub> + m<sub>L1</sub> × (t<sub>L2</sub> + m<sub>L2</sub> × (t<sub>L3</sub> + m<sub>L3</sub> × t<sub>RAM</sub>)), where m is the <b>local</b> miss rate of that level.</p></div>
+  <p><b>Example.</b> L1: 1 ns, miss 5%; L2: 4 ns, miss 20%; RAM: 80 ns. AMAT = 1 + 0.05 × (4 + 0.2 × 80) = 1 + 0.05 × 20 = <b>2 ns</b>. Without a cache every access would take 80 ns, 40 times slower!</p>
+  <div class="table-wrap"><div class="cap">Table 7.5. A small change in the miss rate makes a big difference (t<sub>L1</sub> = 1 ns, miss penalty = 80 ns)</div>
+  <table><thead><tr><th>L1 hit rate</th><th>AMAT</th><th>Compared with 99%</th></tr></thead><tbody>
     <tr><td>99%</td><td>1 + 0.01 × 80 = 1.8 ns</td><td>1×</td></tr>
-    <tr><td>97%</td><td>1 + 0.03 × 80 = 3,4 ns</td><td>≈ 1.9 × slow</td></tr>
-    <tr><td>90%</td><td>1 + 0.10 × 80 = 9 ns</td><td>5x slow</td></tr>
+    <tr><td>97%</td><td>1 + 0.03 × 80 = 3.4 ns</td><td>≈ 1.9× slower</td></tr>
+    <tr><td>90%</td><td>1 + 0.10 × 80 = 9 ns</td><td>5× slower</td></tr>
   </tbody></table></div>
-  <h3>Cost of virtual memory</h3>
-  <p><b>Effective appeal time</b> (EAT) with TLB: EAT ≈ TLB hit rate × t<sub>and mem</sub> + TLB miss rate × (t)<sub>walk</sub> + t<sub>and mem</sub>) and with page errors: EAT = (1 − p) × t<sub>and mem</sub> + p × t<sub>fault is</sub>. If t<sub>and mem</sub> = 100 ns, even if the hard fault is 8 ms (HDD) <b>p = 0.001</b> (one in a thousand) and EAT ≈ 8.1 μs <b>80 times</b> SSDs are cheaper to fault, but they're still thousands of times slower than RAM.</p>
-  <div class="callout warn"><span class="ct">Thrashing ( flashed)</span><p>If the workbook of processes does not contain RAM, most of the system time is spent moving pages between disk and RAM: disk cursor burns continuously, mouse misses. The issue is adding RAM, closing applications or reducing the workbook. Enlarging a pagefile only prevents failure, it doesn't give speed.</p></div>
+  <h3>The “price” of virtual memory</h3>
+  <p><b>Effective access time</b> (EAT) with a TLB: EAT ≈ TLB hit rate × t<sub>mem</sub> + TLB miss rate × (t<sub>walk</sub> + t<sub>mem</sub>). With page faults: EAT = (1 − p) × t<sub>mem</sub> + p × t<sub>fault</sub>. If t<sub>mem</sub> = 100 ns and a hard fault takes 8 ms (HDD), then even <b>p = 0.001</b> (one in a thousand) slows EAT to ≈ 8.1 µs, <b>80 times</b> slower. On an SSD a fault is cheaper, but still thousands of times slower than RAM.</p>
+  <div class="callout warn"><span class="ct">Thrashing</span><p>If the working sets of the processes do not fit in RAM, the system spends most of its time shuffling pages between disk and RAM: the disk light stays on constantly and the mouse “freezes”. The cure is to add RAM, close programs or shrink the working set. Enlarging the pagefile only prevents crashes; it does not add speed.</p></div>
 
-  <h3>The programmer can also help cache</h3>
-  <p>In two-dimensional array memory in C/C++ <b>row by row</b> These two cycles calculate the same sum, but on larger scales, the first one is several times faster:</p>
+  <h3>Programmers can help the cache too</h3>
+  <p>In C/C++ a two-dimensional array is laid out in memory <b>row by row</b> (row-major). The two loops below compute the same sum, but on large arrays the first runs several times faster:</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Row by row (for caching)</h4><pre class="code"><span class="tk">for</span> (i = <span class="tn">0</span>; i &lt; N; i++)
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Row by row (cache-friendly)</h4><pre class="code"><span class="tk">for</span> (i = <span class="tn">0</span>; i &lt; N; i++)
   <span class="tk">for</span> (j = <span class="tn">0</span>; j &lt; N; j++)
-    s += a[i][j];  <span class="tc">// qo‘shni manzillar</span></pre><p style="margin:0">16 bytes from one 64-byte row <code>int</code> And then you have a sequence.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--bad)">Column by column (slow)</h4><pre class="code"><span class="tk">for</span> (j = <span class="tn">0</span>; j &lt; N; j++)
+    s += a[i][j];  <span class="tc">// qo‘shni manzillar</span></pre><p style="margin:0">16 <code>int</code> values are taken one after another from a single 64-byte line.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ Column by column (slow)</h4><pre class="code"><span class="tk">for</span> (j = <span class="tn">0</span>; j &lt; N; j++)
   <span class="tk">for</span> (i = <span class="tn">0</span>; i &lt; N; i++)
-    s += a[i][j];  <span class="tc">// har safar N×4 bayt sakrash</span></pre><p style="margin:0">Each reference falls into a new row, more misses; the larger N also adds TLB misses.</p></div>
+    s += a[i][j];  <span class="tc">// har safar N×4 bayt sakrash</span></pre><p style="margin:0">Every access lands in a new line, causing many misses; with large N, TLB misses grow too.</p></div>
   </div>
   <div class="hayot">
     <div><span class="e">:ik-video:</span><b>4K video editing</b>In Premiere Pro, if the frame buffer fits in cache and RAM, the timeline is smooth; if it doesn’t, paging begins and the preview stutters.</div>
@@ -1156,9 +1156,9 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
   </div>
 
   <div class="boss">
-    <h3>Mini-task: Calculator of the AMAT</h3>
-    <p>The program enters 5 numbers (each in a separate row): L1 hit time (ns), L1 miss rate (%), L2 hit time (ns), and L2 local miss rate (%). <b>AMAT is X.XX ns</b> in view (with 2 room accuracy). <span class="xp">+ 30 of XP</span></p>
-    <div class="w-py" id="py-2" data-title="Calculator of the AMAT" data-stdin="1\n5\n4\n20\n80">
+    <h3>Mini-task: AMAT calculator</h3>
+    <p>The program reads 5 numbers (each on its own line): L1 hit time (ns), L1 miss rate (%), L2 hit time (ns), L2 local miss rate (%), RAM access time (ns). Print the result in the form <b>AMAT = X.XX ns</b> (2 decimal places). <span class="xp">+30 XP</span></p>
+    <div class="w-py" id="py-2" data-title="AMAT calculator" data-stdin="1\n5\n4\n20\n80">
     <script type="text/plain" class="kod">
 t1 = float(input())
 m1 = float(input())
@@ -1183,24 +1183,24 @@ print(f"AMAT = {amat:.2f} ns")
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Misconception</th><th>In fact</th></tr></thead><tbody>
-    <tr><td>Cache Part of the RAM</td><td>The cache is the separate SRAM memory inside the processor crystal; RAM is the DRAM in the separate modules.</td></tr>
-    <tr><td>The bigger the L3, the faster the processor is going to be</td><td>Only the workload is larger than L2, but it's noticeable in tasks that have capacity for L3.</td></tr>
-    <tr><td>Calculating offset bits from cache capacity</td><td>Offset <b>row</b> size: log2(64) = 6. The term indicates the number of sets (index).</td></tr>
-    <tr><td>Forgetting to divide the number of sets by ways</td><td>Sets = capacity / (row × ways). 32 KB, 64 B, 8-way → 64 set, not 512.</td></tr>
-    <tr><td>virtual memory = pagefile.sys</td><td>Pagefile is a place where only pages are extracted. Virtual memory the entire translation mechanism (MMU, tables, TLB, protection).</td></tr>
-    <tr><td>Speed up the computer by deleting Pagefile</td><td>When enough RAM is available, there's almost no difference, and when it isn't, applications will close with the error Not enough memory. Windows recommendation System manageable size.</td></tr>
-    <tr><td>Confusing TLB and L1 cache</td><td>TLB address <b>and the</b>, and L1 <b>information and commands</b> It's going to save you.</td></tr>
+    <tr><td>“The cache is a part of RAM”</td><td>The cache is separate SRAM inside the processor die; RAM is DRAM on separate modules.</td></tr>
+    <tr><td>“The larger the L3, the faster the processor”</td><td>It is noticeable only in tasks whose working set is larger than L2 but fits into L3. As capacity grows, latency also rises slightly.</td></tr>
+    <tr><td>Calculating the offset bits from the cache capacity</td><td>The offset comes from the <b>line</b> size: log₂(64) = 6. The capacity determines the number of sets (index).</td></tr>
+    <tr><td>Forgetting to divide by ways when finding the number of sets</td><td>Sets = capacity / (line × ways). 32 KB, 64 B, 8-way → 64 sets, not 512.</td></tr>
+    <tr><td>“Virtual memory = pagefile.sys”</td><td>The pagefile is only the place pages are moved out to. Virtual memory is the whole translation mechanism (MMU, tables, TLB, protection).</td></tr>
+    <tr><td>“If I turn off the pagefile, the computer will get faster”</td><td>When there is enough RAM there is almost no difference, and when there is not, programs close with an “out of memory” error. Windows recommends a system-managed size.</td></tr>
+    <tr><td>Confusing the TLB with the L1 cache</td><td>The TLB stores address <b>translations</b>, while L1 stores <b>data and instructions</b>.</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>Cache Fast SRAM between CPU and RAM; due to locality, 9099% of requests are found in cache.</li>
-    <li>Row = 64 B; location = tag index offset; sets = capacity / (row × ways).</li>
-    <li>Direct-mapped → highly conflicted; N-way → conciliatory; fully associative → expensive.</li>
-    <li>The virtual address is the VPN offset; MMU, page table and TLB converts it to a physical address.</li>
-    <li>AMAT = hit time + miss rate × miss penalty; page fault is the most expensive miss.</li>
+    <li>The cache is fast SRAM between the CPU and RAM; thanks to locality, 90–99% of requests are found in the cache.</li>
+    <li>Line = 64 B; address = tag | index | offset; sets = capacity / (line × ways).</li>
+    <li>Direct-mapped → many conflicts; N-way → a compromise; fully associative → expensive.</li>
+    <li>Virtual address = VPN | offset; the MMU, page table and TLB turn it into a physical address.</li>
+    <li>AMAT = hit time + miss rate × miss penalty; a page fault is the most expensive miss.</li>
   </ol></div>
   <div class="w-match" data-title="Concept and its description"><script type="application/json">
   [["Compulsory miss","First time access to the block"],["Capacity miss","The workbook does not contain cache"],["Conflict miss","Blocks fall into a single heap, squeezing each other out."],["Write-back","Update when RAM is removed"],["TLB","Cache of address translations"],["Hard page fault","The page is read from disk"]]
@@ -1232,26 +1232,26 @@ print(f"AMAT = {amat:.2f} ns")
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Why do we need caches, and what technology builds them?</summary><p>It is built on top of SRAM, the processor crystal, to hide the difference between CPU and RAM speeds; it often stores a copy of needed data next to the CPU.</p></details>
-    <details class="qa"><summary>Give examples of locality in time and space.</summary><p>In time, is the cycle counter, reusing the cycle commands. in space, are the adjacent elements of the array, sequential commands.</p></details>
-    <details class="qa"><summary>How do L1, L2, and L3 caches differ?</summary><p>L1 is the smallest (tens of KB) and fastest (≈ 45 clock), separate for command/data, per core. L2 hundreds of KB several MB, ≈ 1216 clock, typically per core. L3 tens of MB, ≈ 4060 clock, common to all cores.</p></details>
-    <details class="qa"><summary>Compare direct-mapped, fully associative and aggregate associative cache.</summary><p>Direct-mapped: block to one specific row simple, conflict abundant. Fully associative: no conflict to any row but expensive to compare all tags. N-way: block is a compromise solution to one of the N rows in a set.</p></details>
-    <details class="qa"><summary>How does an address break down into a footer, index, and offset?</summary><p>Offset = log2 ((row size), index = log2 ((width / (row × ways)), tag = the remaining upper bits.</p></details>
-    <details class="qa"><summary>What's the difference between write-through and write-back policies?</summary><p>Write-through Each write also instantly updates RAM (simple, high traffic). Write-back only updates cache, dirty bits are inserted, and RAM is updated when a row is removed.</p></details>
-    <details class="qa"><summary>What are the benefits of virtual memory?</summary><p>Protecting processes from each other, larger address space than RAM, the illusion of continuous memory, sharing shared libraries.</p></details>
-    <details class="qa"><summary>How do you convert a virtual address to a physical one?</summary><p>VA is divided into VPN and offset; MMU first finds the corresponding PFN to VPN from TLB, if not found in the page table; PA = PFN and unchanged offset.</p></details>
-    <details class="qa"><summary>How is a page fault handled?</summary><p>The MMU sees P = 0 and creates an exception; the OT allocates a frame (removes the victim page if necessary), loads the page from disk, refreshes the table, and executes the command again.</p></details>
-    <details class="qa"><summary>What is AML and how can it be reduced?</summary><p>Average response time = hit time + miss rate × miss penalty. Reduce: increase or decrease the missed rate, multiple miss penalties, write code that is convenient for the cache.</p></details>
+    <details class="qa"><summary>What is cache memory for, and what technology is it built with?</summary><p>To hide the speed gap between the processor and RAM; it keeps a copy of frequently needed data next to the processor. It is built from SRAM, inside the processor die.</p></details>
+    <details class="qa"><summary>Explain temporal and spatial locality with examples.</summary><p>Temporal: the loop counter and the loop’s instructions are reused. Spatial: neighbouring array elements and sequential instructions.</p></details>
+    <details class="qa"><summary>How do the L1, L2 and L3 caches differ?</summary><p>L1 is the smallest (tens of KB) and fastest (≈ 4–5 cycles), separate for instructions and data, one per core. L2: hundreds of KB to a few MB, ≈ 12–16 cycles, usually one per core. L3: tens of MB, ≈ 40–60 cycles, shared by all cores.</p></details>
+    <details class="qa"><summary>Compare direct-mapped, fully associative and set-associative caches.</summary><p>Direct-mapped: a block goes to one specific line; simple, many conflicts. Fully associative: to any line; no conflicts, but comparing all the tags is expensive. N-way: a block goes to one of the N lines of one set; a compromise solution.</p></details>
+    <details class="qa"><summary>How is an address split into tag, index and offset?</summary><p>Offset = log₂(line size), index = log₂(capacity / (line × ways)), tag = the remaining upper bits.</p></details>
+    <details class="qa"><summary>What is the difference between the write-through and write-back policies?</summary><p>Write-through: on every write RAM is updated immediately too (simple, much traffic). Write-back: only the cache is updated and the dirty bit is set; RAM is updated when the line is evicted.</p></details>
+    <details class="qa"><summary>What advantages does virtual memory provide?</summary><p>Protecting processes from one another, an address space larger than RAM, the illusion of contiguous memory, sharing of common libraries.</p></details>
+    <details class="qa"><summary>How is a virtual address translated into a physical address?</summary><p>The VA is split into a VPN and an offset; the MMU looks up the PFN for that VPN first in the TLB and, if it is not there, in the page table; PA = PFN plus the unchanged offset.</p></details>
+    <details class="qa"><summary>How is a page fault handled?</summary><p>The MMU sees P = 0 and raises an exception; the OS allocates a frame (evicting a victim page if necessary), loads the page from disk, updates the table, and the instruction is executed again.</p></details>
+    <details class="qa"><summary>What is AMAT and how can it be reduced?</summary><p>Average access time = hit time + miss rate × miss penalty. To reduce it: enlarge the cache or raise associativity (miss rate), use a multi-level cache (miss penalty), write cache-friendly code.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subjects of independent education in the science program are: <b>L1, L2, and L3 levels of cache memory</b> (2 hours) and <b>Principle of organization and operation of virtual memory</b> (2 hours)</p>
+  <p>Independent study topics from the course syllabus: <b>“The L1, L2 and L3 levels of cache memory”</b> (2 hours) and <b>“Organization and operating principle of virtual memory”</b> (2 hours).</p>
   <ol class="num-list">
-    <li>Determine the L1, L2, and L3 cache settings of the processor on your PC (or lab computer) using Task Manager and CPU-Z: capacity, ways, row size.</li>
-    <li>Split the address for your variant cache into tag/index/offset and manually create a hit/miss table (check in the simulator) for the stream of 8 addresses.</li>
-    <li>Convert your virtual memory system's VA to a PA, and plot the result in bits.</li>
+    <li>Find the L1, L2 and L3 cache parameters of the processor in your own computer (or a lab computer) using Task Manager and CPU-Z: capacity, ways, line size. Attach screenshots.</li>
+    <li>For the cache in your variant, split the address into tag/index/offset and build by hand a hit/miss table for a stream of 8 addresses (check it in the simulator).</li>
+    <li>For the virtual memory system in your variant, translate the given VA into a PA and show the result with a bit diagram.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["The cache is 32 KB, 8-way, row 64 B, address is 32 bits. VA 0x0040A3F4, page 4 KB, VPN 0x0040A → PFN 0x1C3.",
@@ -1269,25 +1269,25 @@ print(f"AMAT = {amat:.2f} ns")
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Cache settings for your computer are defined and explained</td><td>1</td></tr>
-    <tr><td>Tag/index/offset calculated correctly (with formulas)</td><td>1</td></tr>
-    <tr><td>Hit/miss table is correct, miss types (3C) are shown</td><td>1</td></tr>
-    <tr><td>VA → PA translation is correct, with a bit pattern</td><td>1</td></tr>
-    <tr><td>Conclusion: Effect of cache and virtual memory on productivity (with the example of AMAT)</td><td>1</td></tr>
+    <tr><td>The cache parameters of your own computer are determined and explained</td><td>1</td></tr>
+    <tr><td>Tag/index/offset are calculated correctly (with formulas)</td><td>1</td></tr>
+    <tr><td>The hit/miss table is correct and the miss types (3C) are indicated</td><td>1</td></tr>
+    <tr><td>The VA → PA translation is correct and the bit diagram is drawn</td><td>1</td></tr>
+    <tr><td>Conclusion: the impact of cache and virtual memory on performance (with an AMAT example)</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>The Cache</b>Fast SRAM between CPU and RAM; hides the latency of RAM.</div>
-    <div><b>Locality</b>The basis for how cache works in time and space.</div>
-    <div><b>L1 / L2 / L3</b>From small and fast to large and slow; L3 common.</div>
-    <div><b>Location</b>Direct-mapped, fully associative, N-way; location = tag. index offset.</div>
-    <div><b>Policies</b>LRU replacement; write-back + dirty bit; 3C miss model</div>
-    <div><b>Virtual memory</b>VA = VPN; offset; MMU, page table, TLB; protection and large area.</div>
-    <div><b>Page fault</b>The page is not in RAM → Loads OT → Re-execute command.</div>
-    <div><b>AMAT</b>Hit time + miss rate × miss penalty A small difference in the miss rate is a big difference in speed.</div>
+    <div><b>Cache</b>Fast SRAM between the CPU and RAM; it hides RAM latency.</div>
+    <div><b>Locality</b>Temporal and spatial: the basis of how a cache works.</div>
+    <div><b>L1 / L2 / L3</b>From small and fast to larger and slower; L3 is shared.</div>
+    <div><b>Placement</b>Direct-mapped, fully associative, N-way; address = tag | index | offset.</div>
+    <div><b>Policies</b>LRU replacement; write-back + dirty bit; the 3C miss model.</div>
+    <div><b>Virtual memory</b>VA = VPN | offset; MMU, page table, TLB; protection and a large address space.</div>
+    <div><b>Page fault</b>The page is not in RAM → the OS loads it → the instruction is executed again.</div>
+    <div><b>AMAT</b>Hit time + miss rate × miss penalty: a small difference in miss rate means a big difference in speed.</div>
   </div>
 </section>
 <section class="final" id="natija">

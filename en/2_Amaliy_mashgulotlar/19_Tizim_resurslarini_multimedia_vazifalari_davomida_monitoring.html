@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/19_Tizim_resurslarini_multimedia_vazifalari_davomida_monitoring.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/19_Tizim_resurslarini_multimedia_vazifalari_davomida_monitoring.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/19_Tizim_resurslarini_multimedia_vazifalari_davomida_monitoring.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/19_Tizim_resurslarini_multimedia_vazifalari_davomida_monitoring.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/19_Tizim_resurslarini_multimedia_vazifalari_davomida_monitoring.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "amaliy", "num": 19, "prog": "kte", "title": "Monitoring system resources during multimedia tasks", "lead": "A video export took 40 minutes — who is to blame: the processor, graphics card, memory or disk? Today we work with the computer’s “engineering panel” — <b>Task Manager</b>, <b>Resource Monitor</b>, <b>Performance Monitor</b> and <b>nvidia-smi</b>: we watch resources during a multimedia task, record a log and automatically determine the average, peak, p95 and the <b>bottleneck</b> (bottleneck) in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["You can read and comment on CPU, memory, disk, and GPU performance in Task Manager, Resource Monitor, and Performance Monitor", "You can distinguish between GPU engines (3D, Copy, Video Encode, Video Decode, Compute) to determine which block the video is exported from.", "typeperf, Get-Counter and nvidia-smi allow you to write the monitoring log into a file", "You can calculate the average, peak, p95, and maximum loading intervals per journal in Python", "You can then determine the CPU, single-threaded, GPU, RAM, disk and make a recommendation based on these characteristics.", "You will receive a practical report on the results of monitoring"], "plan": ["Monitoring system resources during multimedia tasks"], "file": "19_Tizim_resurslarini_multimedia_vazifalari_davomida_monitoring.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "amaliy", "num": 19, "prog": "kte", "title": "Monitoring system resources during multimedia tasks", "lead": "A video export took 40 minutes — who is to blame: the processor, graphics card, memory or disk? Today we work with the computer’s “engineering panel” — <b>Task Manager</b>, <b>Resource Monitor</b>, <b>Performance Monitor</b> and <b>nvidia-smi</b>: we watch resources during a multimedia task, record a log and automatically determine the average, peak, p95 and the <b>bottleneck</b> (bottleneck) in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["read and interpret CPU, memory, disk and GPU figures in Task Manager, Resource Monitor and Performance Monitor", "distinguish the GPU engines (3D, Copy, Video Encode, Video Decode, Compute) and determine which block a video export is running on", "write a monitoring log to a file with typeperf, Get-Counter and nvidia-smi", "calculate the average, peak, p95 and high-load intervals from a log in Python", "identify the bottleneck (CPU, a single thread, GPU, RAM, disk) from the symptoms and give a well-grounded recommendation", "prepare a practical report from the monitoring results"], "plan": ["Monitoring system resources during multimedia tasks"], "file": "19_Tizim_resurslarini_multimedia_vazifalari_davomida_monitoring.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
@@ -662,8 +662,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">19</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can read and comment on CPU, memory, disk, and GPU performance in Task Manager, Resource Monitor, and Performance Monitor</li><li>You can distinguish between GPU engines (3D, Copy, Video Encode, Video Decode, Compute) to determine which block the video is exported from.</li><li>typeperf, Get-Counter and nvidia-smi allow you to write the monitoring log into a file</li><li>You can calculate the average, peak, p95, and maximum loading intervals per journal in Python</li><li>You can then determine the CPU, single-threaded, GPU, RAM, disk and make a recommendation based on these characteristics.</li><li>You will receive a practical report on the results of monitoring</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Monitoring system resources during multimedia tasks</li></ol></div></div><div class="pyto"><p>The golden rule of monitoring is: <b>don ' t rely on one number</b>. CPU may lie 25% even if one core is 100% occupied. Always look at the overall graph + cores + time log together.</p></div></section>
-<div class="hook"><b class="q">Why did it take 40 minutes for a wedding video to be exported, and almost an hour for the VCR?</b><p>Sardor, a video editor from Andijan, exported 15 minutes of 4K wedding footage. <b>The CPU 100%</b>, all the nuclei are red, <b>GPU is 8%</b>It turned out that when Software Encoding was selected in the export settings, only the processor did the encoding. When Hardware Encoding (NVENC) was enabled, the same video could be produced several times faster and the CPU was drained. No expensive software was needed to find the problem just <b>look in the right place</b> And that's what we're going to talk about today.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>read and interpret CPU, memory, disk and GPU figures in Task Manager, Resource Monitor and Performance Monitor</li><li>distinguish the GPU engines (3D, Copy, Video Encode, Video Decode, Compute) and determine which block a video export is running on</li><li>write a monitoring log to a file with typeperf, Get-Counter and nvidia-smi</li><li>calculate the average, peak, p95 and high-load intervals from a log in Python</li><li>identify the bottleneck (CPU, a single thread, GPU, RAM, disk) from the symptoms and give a well-grounded recommendation</li><li>prepare a practical report from the monitoring results</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Monitoring system resources during multimedia tasks</li></ol></div></div><div class="pyto"><p>The golden rule of monitoring: <b>never trust a single number</b>. “CPU 25%” can lie, even while one core is 100% busy. Always look at the overall graph, the cores and the log over time together.</p></div></section>
+<div class="hook"><b class="q">Why did exporting a wedding video take 40 minutes while the graphics card was almost “resting”?</b><p>Sardor, a video editor from Andijan, was exporting a 15-minute 4K wedding video. He waited and waited… Then he opened Task Manager: <b>CPU at 100%</b>, all cores deep red, <b>GPU at 8%</b>. It turned out that “Software Encoding” was selected in the export settings, so only the processor was doing the encoding. Once “Hardware Encoding” (NVENC) was enabled, the same video was ready several times faster and the CPU was freed up. No expensive software was needed to find the problem, just <b>looking in the right place</b>. That is exactly what we will learn today.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -685,19 +685,19 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <p>In lesson 14, you learned about productivity metrics, and in practice 17 over 18, you learned about multimedia processing on a GPU and hardware coding. <b>real time tracking</b>A multimedia task (editing, exporting, rendering, streaming) loads four resources at the same time - whichever one is loaded first determines that rate.</p>
-  <div class="table-wrap"><div class="cap">Table 19.1: Key indicators: where to look and when to worry</div>
-  <table><thead><tr><th>Resource</th><th>Indicator</th><th>Where</th><th>Warning sign</th></tr></thead><tbody>
-    <tr><td><b>CPU</b></td><td>total %, each logical processor %, frequency (GHz)</td><td>Task Manager → Performance → CPU (right button → Logical processors)</td><td>90100% over a long period of time; or low overall, but <b>one core</b> 100%</td></tr>
-    <tr><td><b>RAM</b></td><td>In use, Committed, Cached, Available</td><td>Task Manager → Memory; Resource Monitor is also included</td><td>Over 90%, lots of Hard Faults/sec, the disk is occupied</td></tr>
-    <tr><td><b>The Disk</b></td><td>Active time %, read/write MB/s, response time</td><td>The task manager is the disk; the resource monitor is the disk .</td><td>active time ~ 100% , response time tens to hundreds of ms</td></tr>
-    <tr><td><b>GPU</b></td><td>engines % (3D, Copy, Video Encode/Decode, Compute), the memory allocated (VRAM) and the temperature</td><td>Task Manager → GPU; <code>nvidia-smi</code>and GPU-Z</td><td>3D/Compute ~ 99% (render) or full VRAM</td></tr>
+  <p>In Lecture 14 you met performance metrics, and in Practical classes 17–18 multimedia processing on the GPU and hardware encoding. Today we learn to <b>observe them in real time</b>. A multimedia task (editing, export, rendering, streaming) loads four resources at once: whichever “fills up” first sets the speed.</p>
+  <div class="table-wrap"><div class="cap">Table 19.1. Key metrics: where to look and when to worry</div>
+  <table><thead><tr><th>Resource</th><th>Characteristic</th><th>Where</th><th>Warning sign</th></tr></thead><tbody>
+    <tr><td><b>CPU</b></td><td>overall %, % of each logical processor, clock (GHz)</td><td>Task Manager → Performance → CPU (right-click → “Logical processors”)</td><td>90–100% for a long time; or a low total but <b>one core</b> at 100%</td></tr>
+    <tr><td><b>RAM</b></td><td>In use, Committed, Cached, Available</td><td>Task Manager → Memory; Resource Monitor → Memory</td><td>above 90%, many “Hard Faults/sec”, the disk suddenly becomes busy</td></tr>
+    <tr><td><b>Disk</b></td><td>Active time %, read/write MB/s, response time</td><td>Task Manager → Disk; Resource Monitor → Disk</td><td>active time ~100%, response time of tens to hundreds of ms</td></tr>
+    <tr><td><b>GPU</b></td><td>engine % (3D, Copy, Video Encode/Decode, Compute), dedicated memory (VRAM), temperature</td><td>Task Manager → GPU; <code>nvidia-smi</code>; GPU-Z</td><td>3D/Compute ~99% (rendering) or VRAM full</td></tr>
   </tbody></table></div>
-  <div class="callout info"><span class="ct">Important detail: Percentage of GPU in the Task Manager</span><p>The GPU column in the Processes tab indicates that <b>maximum engine load</b> Video encoding is 80%, and 3D is 5%. The GPU column comes up with about 80% of the output. <b>Encode the video</b> or <b>Cuda is</b>Select otherwise you won't be able to see that NVENC is running.</p></div>
+  <div class="callout info"><span class="ct">An important subtlety: the GPU percentage in Task Manager</span><p>The GPU column on the “Processes” tab shows the percentage of the process's <b>busiest engine</b>. If Video Encode is at 80% and 3D at 5%, the GPU column shows about 80%. So in the Performance → GPU window click a graph title and choose the engine you need (for example, <b>Video Encode</b> or <b>Cuda</b>); otherwise you will “miss” that NVENC is working.</p></div>
   <div class="grid c3">
-    <div class="card"><h4>Mean</h4><p>The total load on the entire process is how much of a resource was consumed during export.</p></div>
-    <div class="card"><h4>Peak (maximum)</h4><p>Maximum value. Crucial for VRAM and RAM: even if a moment is full, an application can still fail.</p></div>
-    <div class="card"><h4>p95</h4><p>Normal high load, not fooled by short peaks, indicates a prolonged heavy regime.</p></div>
+    <div class="card"><h4>Moderately often</h4><p>The overall load across the whole process. It answers the question “how hard did the resource work during the export?”</p></div>
+    <div class="card"><h4>Peak (maximum)</h4><p>The highest value. It is decisive for VRAM and RAM: even if they fill up for a moment, the program may fail.</p></div>
+    <div class="card"><h4>p95</h4><p>The “typical high” load. It shows the sustained heavy regime without being misled by short spikes.</p></div>
   </div>
   <div class="w-tf" data-title="Warm-up: 5 ideas"><script type="application/json">
   [{"s":"If Task Manager uses 25% of the total CPU, it's not necessarily that thin.","a":false,"e":"A single-threaded application occupies 100% of a single logical processor, while on a 20-threaded CPU it appears to be ~5% of the total."},
@@ -710,21 +710,21 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Resource Monitor" data-sub="Topic 19.1">
   <h2>Monitoring system resources during multimedia tasks</h2>
-  <p class="lead-p">We'll do it in three steps: (1) practice reading Task Manager and Resource Monitor on the simulator, (2) keep a journal during a real multimedia task on your PC, (3) analyze the journal in Python to identify the bottleneck.</p>
+  <p class="lead-p">We will do the work in three stages: (1) practise “reading” Task Manager and Resource Monitor in a simulator, (2) record a log on your own computer during a real multimedia task, (3) analyse the log in Python and identify the bottleneck.</p>
 
   <div class="grid c2">
-    <div class="card"><h4>:ik-maqsad: Aim of the work</h4><p>Monitor CPU, RAM, disk and GPU load during multimedia tasks (video export, 3D rendering, audio processing, streaming), write and analyze a monitoring log, identify system bottlenecks and provide reasoned recommendations on how to overcome them.</p></div>
+    <div class="card"><h4>:ik-maqsad: Aim of the work</h4><p>Monitor CPU, RAM, disk and GPU load during multimedia tasks (video export, 3D rendering, audio processing, streaming), record and analyse a monitoring log, identify the system's bottleneck and give a well-grounded recommendation for removing it.</p></div>
     <div class="card"><h4>:ik-asbob: Equipment and software</h4><ul>
-      <li>Windows 10/11 computer (includes laptop)</li>
-      <li>This is the Task Manager, Resource Monitor (<code>resmon</code>), Performance Monitor (including<code>perfmon</code>), <code>typeperf</code> Included in Windows</li>
-      <li>If this is a NVIDIA GPU: <code>nvidia-smi</code> (to be installed with the driver); optional HWiNFO, GPU-Z</li>
-      <li>Multimedia software: DaVinci Resolve, Premiere Pro, Shotcut, HandBrake, Blender or OBS Studio (which is free)</li>
-      <li>Python editor for this page (for log analysis)</li>
+      <li>A Windows 10/11 computer (a laptop is fine)</li>
+      <li>Task Manager, Resource Monitor (<code>resmon</code>), Performance Monitor (<code>perfmon</code>), <code>typeperf</code>: all included in Windows</li>
+      <li>If you have an NVIDIA GPU: <code>nvidia-smi</code> (installed with the driver); optionally HWiNFO, GPU-Z</li>
+      <li>A multimedia program: DaVinci Resolve, Premiere Pro, Shotcut, HandBrake, Blender or OBS Studio (the free ones are enough)</li>
+      <li>The Python editor on this page (for analysing the log)</li>
     </ul></div>
   </div>
 
-  <h3>A copy of the Task Manager and Resource Monitor from Simulator 1</h3>
-  <p>Below is a simplified, but legal version of the actual Windows tools. <b>Intel Core i7-12700 is not supported</b> (12 cores, 20 logic processors) and <b>32 GB of DDR4</b>, <b>NVIDIA GeForce RTX 3060 12 GB is included</b>, NVMe SSD + HDD for data. Select a scenario and watch how the graphs change with 1-second intervals. Click on the small graphs in the left column to replace the large graph; Journal button will record measurements as CSV you can use them in Python tasks below.</p>
+  <h3>Simulator 1: a copy of Task Manager and Resource Monitor</h3>
+  <p>Below is a simplified but “honest” copy of the real Windows tools. The sample system: <b>Intel Core i7-12700</b> (12 cores, 20 logical processors), <b>32 GB DDR4</b>, <b>NVIDIA GeForce RTX 3060 12 GB</b>, an NVMe SSD + an HDD for data. Choose a scenario and watch how the graphs change at 1-second intervals. Click the small graphs in the left column to switch the large graph; the “Log” button records the measurements as CSV, which you can use in the Python tasks below.</p>
 
   <div class="card" id="a19-tm">
     <style>
@@ -780,9 +780,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     </div>
     <div class="a19-desc"></div>
     <div class="a19-tabs">
-      <button class="a19-tab on" type="button" data-p="perf">Performance (Performance) is the</button>
-      <button class="a19-tab" type="button" data-p="proc">Processes are</button>
-      <button class="a19-tab" type="button" data-p="disk">This is a resource monitor .</button>
+      <button class="a19-tab on" type="button" data-p="perf">Performance</button>
+      <button class="a19-tab" type="button" data-p="proc">Processes</button>
+      <button class="a19-tab" type="button" data-p="disk">Resource Monitor: Disk</button>
     </div>
     <div class="a19-pane on" data-p="perf">
       <div class="a19-perf">
@@ -795,16 +795,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         </div>
       </div>
     </div>
-    <div class="a19-pane" data-p="proc"><div class="a19-tw"><table><thead><tr><th>Name</th><th>CPU</th><th>Memory</th><th>Disk</th><th>GPU</th><th>GPU engine</th></tr></thead><tbody class="a19-pt"></tbody></table></div><p style="font-size:.85rem;color:var(--text-2);margin:6px 0 0">The table is sorted by CPU.Colored cell Highly resource-intensive process (like in Task Manager).</p></div>
-    <div class="a19-pane" data-p="disk"><div class="a19-tw"><table><thead><tr><th>Process</th><th>File</th><th>Reading (MB/s)</th><th>Recorded (MB/s)</th><th>Response time (ms)</th></tr></thead><tbody class="a19-dt"></tbody></table></div><div class="a19-dq" style="font-size:.9rem;margin-top:6px"></div></div>
+    <div class="a19-pane" data-p="proc"><div class="a19-tw"><table><thead><tr><th>Name</th><th>CPU</th><th>Memory</th><th>Disk</th><th>GPU</th><th>GPU engine</th></tr></thead><tbody class="a19-pt"></tbody></table></div><p style="font-size:.85rem;color:var(--text-2);margin:6px 0 0">The table is sorted by CPU. A coloured cell marks a process that uses a lot of a resource (as in Task Manager).</p></div>
+    <div class="a19-pane" data-p="disk"><div class="a19-tw"><table><thead><tr><th>Process</th><th>File</th><th>Read (MB/s)</th><th>Write (MB/s)</th><th>Response time (ms)</th></tr></thead><tbody class="a19-dt"></tbody></table></div><div class="a19-dq" style="font-size:.9rem;margin-top:6px"></div></div>
     <div class="a19-verd"></div>
     <div class="a19-log">
       <button class="btn sm primary a19-rec" type="button">:ik-ijro: Record the log</button>
-      <button class="btn sm a19-boss" type="button">Copy in the Boss format</button>
+      <button class="btn sm a19-boss" type="button">Copy in Boss format</button>
       <button class="btn sm a19-clr" type="button">:ik-axlat: Clear</button>
-      <span class="a19-cnt" style="font-family:var(--f-mono);font-size:.85rem;color:var(--text-2)">0 sizes</span>
+      <span class="a19-cnt" style="font-family:var(--f-mono);font-size:.85rem;color:var(--text-2)">0 measurements</span>
     </div>
-    <textarea class="a19-ta" readonly aria-label="Monitoring magazine" placeholder="t,cpu,gpu,ram,disk Click the write to journal button"></textarea>
+    <textarea class="a19-ta" readonly aria-label="Monitoring log" placeholder="t,cpu,gpu,ram,disk: click the “Record log” button"></textarea>
   </div>
   <script>
   (function(){
@@ -921,28 +921,28 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   })();
   </script>
 
-  <h3>Sample assignment 1 Diagnosis in the simulator</h3>
-  <p><b>Condition:</b> Compare Scenario 2 and 3 (software versus hardware coding): Which is resource-intensive, why did the percentage of GPUs go up in the second case while CPUs went down?</p>
+  <h3>Sample task 1. “Diagnosing” in the simulator</h3>
+  <p><b>Problem:</b> compare scenarios 2 and 3 (software and hardware encoding). Which resource is the bottleneck, and why did the GPU percentage rise and the CPU fall in the second case?</p>
   <ol class="steps">
-    <li><div class="st-title">Write the zero point</div><p>Scenario 1: CPU ~4%, RAM ~9.6 GB, GPU ~3%. This is the background load that you're thinking about subtracting from the next measurement.</p></li>
-    <li><div class="st-title">Start from the general graph</div><p>In Scenario 2, the CPU is ~97%. <b>sated</b>Find the distance plato above 90% as the first suspect.</p></li>
-    <li><div class="st-title">See the cores</div><p>The 20 cells under the big CPU graph are all red, so the load is evenly distributed across all of the cores.</p></li>
-    <li><div class="st-title">Check the GPU drives</div><p>Select the GPU 0 graph: Video Encode 0%, Video Decode ~22%. This means that the GPU is only decoding the source file, and the encoding is in the processor.</p></li>
-    <li><div class="st-title">Validate disks and processes</div><p>Premiere Pro is first in the CPU column under Projects. Resource Monitor: Disk Source file reading 30100 MB/s, response time ~1 ms: disk not narrow</p></li>
-    <li><div class="st-title">Conclusion and recommendation</div><p>The second case: <b>CPU bottleneck</b> recommendation: turn on hardware encoding when exporting. Scenario 3: no resources are saturated, CPU is lightweight, GPU's custom coding block is running.</p></li>
+    <li><div class="st-title">Record the “zero point”</div><p>Scenario 1 (idle): CPU ~4%, RAM ~9.6 GB, GPU ~3%. This is the background load: subtract it in your head from later measurements.</p></li>
+    <li><div class="st-title">Start with the overall graph</div><p>In scenario 2 the CPU is at ~97%. First find which resource is <b>saturated</b>: a long “plateau” above 90% is the first suspect.</p></li>
+    <li><div class="st-title">Look at the cores</div><p>All 20 cells under the large CPU graph are red: the load is spread evenly over all cores. So this is multithreaded encoding, not a “single thread” problem.</p></li>
+    <li><div class="st-title">Check the GPU engines</div><p>Choose the GPU 0 graph: Video Encode 0%, Video Decode ~22%. So the GPU is only decoding the source file, and the encoding is done on the processor. In scenario 3 Video Encode is ~84%: NVENC has kicked in.</p></li>
+    <li><div class="st-title">Confirm with the disk and processes</div><p>On the “Processes” tab Premiere Pro is first in the CPU column. “Resource Monitor: Disk”: the source file is being read at 30–100 MB/s with a response time of ~1 ms, so the disk is not the bottleneck.</p></li>
+    <li><div class="st-title">Conclusion and recommendation</div><p>Case 2: <b>the CPU is the bottleneck</b>; recommendation: enable hardware encoding for export. Case 3: no resource is saturated, the CPU is relieved, and the GPU's dedicated encoding block is working.</p></li>
   </ol>
 
-  <h3>Sample assignment 2.Write a monitoring log on your computer</h3>
-  <p>Now we're going to do the same thing in a real-world environment, so as a multimedia task, select something that takes at least 2⁄3 minutes: exporting 1080p/4K video with HandBrake or DaVinci Resolve, rendering it in Blender, recording it on OBS.</p>
+  <h3>Sample task 2. Recording a monitoring log on your own computer</h3>
+  <p>Now we do the same work on a real system. As the multimedia task, choose a job that lasts at least 2–3 minutes: exporting a 1080p/4K video in HandBrake or DaVinci Resolve, rendering in Blender, recording in OBS.</p>
   <ol class="steps">
-    <li><div class="st-title">Preparation</div><p>Close unnecessary applications, connect the laptop to a charger and set power mode to High performance (battery frequency decreases processor speed result is corrupted). Open Task Manager: <code>Ctrl+Shift+Esc</code> → Подробнее / More details → Performance.</p></li>
-    <li><div class="st-title">Measure the background (1 minute)</div><p>Do nothing, write a 60-second log. Zero point is the background load of your system.</p></li>
-    <li><div class="st-title">Start the journal</div><p>Run one of the following commands in PowerShell or CMD, <b>then</b> Start export/render. Calculator names depend on the language of Windows: in Russian-language Windows, they are Russian (e.g., <code>\Процессор(_Total)\% загруженности процессора</code>) specific names <code>typeperf -q</code> or from the Add counters window on the performer.</p></li>
-    <li><div class="st-title">Monitor during the task</div><p>Take screenshots of the CPU (logical processor view), Memory, Disk and GPU (Video Encode/Decode, 3D, Cuda) graphics in Task Manager. Screenshot also the Resource Monitor (<code>resmon</code>) Record the file being read and its response time from the disk tab.</p></li>
-    <li><div class="st-title">Pause and save</div><p>When the task is done, <code>Ctrl+C</code> Note the duration of the task (seconds) and the size of the result file.</p></li>
-    <li><div class="st-title">Analyze</div><p>Open the CSV file and put the values into the following Python tasks: mean, peak, p95, narrow. Then change a single setting (such as enabling hardware encoding), repeat the experiment, and compare.</p></li>
+    <li><div class="st-title">Preparation</div><p>Close unnecessary programs, plug the laptop into its charger and set the power mode to “High performance” (on battery the processor clock drops and the result is distorted). Open Task Manager: <code>Ctrl+Shift+Esc</code> → “More details” → Performance.</p></li>
+    <li><div class="st-title">Measure the background (1 minute)</div><p>Record a log for 60 seconds without doing anything. This is the “zero point”: your system's background load.</p></li>
+    <li><div class="st-title">Start the log</div><p>Run one of the commands below in PowerShell or CMD, <b>then</b> start the export/render. Counter names depend on the Windows language: on a Russian Windows they are in Russian (for example, <code>\Процессор(_Total)\% загруженности процессора</code>); get the exact names from <code>typeperf -q</code> or the “Add counters” window in perfmon.</p></li>
+    <li><div class="st-title">Observe during the task</div><p>Take screenshots of the CPU (logical processors view), Memory, Disk and GPU (Video Encode/Decode, 3D, Cuda) graphs in Task Manager. In Resource Monitor (<code>resmon</code>), on the Disk tab, note which file is being read and the response time.</p></li>
+    <li><div class="st-title">Stop and save</div><p>When the task finishes, stop the log with <code>Ctrl+C</code>. Record the duration of the task (seconds) and the size of the output file.</p></li>
+    <li><div class="st-title">Analyze</div><p>Open the CSV file and put the values into the Python tasks below: average, peak, p95, bottleneck. Then change one setting (for example, enable hardware encoding), repeat the experiment and compare.</p></li>
   </ol>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>CMD / PowerShell Monitoring log is</span></div><pre><span class="tc"># 1) typeperf: every 1 second, 300 samples (5 minutes), to a CSV file</span>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>CMD / PowerShell: monitoring log</span></div><pre><span class="tc"># 1) typeperf: every 1 second, 300 samples (5 minutes), to a CSV file</span>
 typeperf "\Processor(_Total)\% Processor Time" "\Memory\Available MBytes" "\PhysicalDisk(_Total)\% Disk Time" -si 1 -sc 300 -f CSV -o monitoring.csv
 
 <span class="tc"># 2) PowerShell: GPU Video Encode dvigateli yuklamasi (barcha jarayonlar bo‘yicha)</span>
@@ -953,10 +953,10 @@ nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used,temperature.gpu,pow
 
 <span class="tc"># 4) NVIDIA: SM (hisoblash), xotira, enc (NVENC) va dec (NVDEC) yuklamasi</span>
 nvidia-smi dmon -s u</pre></div>
-  <div class="callout tip"><span class="ct">Graphical log with performance (Data Collector Set)</span><p><code>Win+R → perfmon</code> → Data Collector Sets → User Defined → right-click → New → Data Collector Set → Create manually → Performance counter → Add the required counters (Processor, Memory, PhysicalDisk, GPU Engine), with an interval of 1 s → Finish. Then Start/Stop the collection: the result is saved as a .blg file and will open as a graphic in the Performance Monitor Alternatives on Linux include: <code>htop</code>, <code>vmstat 1</code>, <code>iostat -x 1</code>, <code>nvtop</code>.</p></div>
+  <div class="callout tip"><span class="ct">Graphical log with Perfmon (Data Collector Set)</span><p><code>Win+R → perfmon</code> → Data Collector Sets → User Defined → right-click → New → Data Collector Set → “Create manually” → Performance counter → add the counters you need (Processor, Memory, PhysicalDisk, GPU Engine), interval 1 s → Finish. Then Start/Stop the set: the result is saved as a .blg file and opens as a graph in Performance Monitor. Alternatives on Linux: <code>htop</code>, <code>vmstat 1</code>, <code>iostat -x 1</code>, <code>nvtop</code>.</p></div>
 
-  <p>typeperf writes a CSV file that looks like this and reads it in Python example below. The data is read from the row, not the file (the browser doesn't have a filesystem), but the code can be read on your computer <code>open("monitoring.csv")</code> And that's how it works.</p>
-  <div class="w-py" id="py-1" data-title="Sample typeperf CSV log read" data-desc="Run: The code extracts the name of the calculator from the CSV header, separates the values from the rows, and returns a mean and peak for each.">
+  <p>The sample below shows what a CSV file written by typeperf looks like and how to read it in Python. The data is read from a string rather than a file (there is no file system in the browser), but the code works the same way on your computer with <code>open("monitoring.csv")</code>.</p>
+  <div class="w-py" id="py-1" data-title="Example: reading a typeperf CSV log" data-desc="Run it: the code extracts the counter names from the CSV header and the values from the rows, then prints the average and peak for each.">
   <script type="text/plain" class="kod">
 import csv, io
 
@@ -978,8 +978,8 @@ for j, nom in enumerate(nomlar, start=1):
 print("\nDiqqat: 'Available MBytes' — BO‘SH xotira. Uning eng kichik qiymati muhim!")
   </script></div>
 
-  <h3>Simulator 2: The Narrow Neck Detective</h3>
-  <p>Each of the following is a list of monitoring metrics for each task. Diagnosis: Which resource is limiting your speed? Note: Sometimes the answer isn't in the graph itself, it's what you see on the screen. <b>and cores</b> or <b>GPU engines</b> It's all in the details.</p>
+  <h3>Simulator 2: bottleneck detective</h3>
+  <p>Each “case” gives you monitoring figures. Make a diagnosis: which resource is limiting the speed? Note: sometimes the answer is hidden not in the graph itself but in the details of the <b>cores</b> or the <b>GPU engines</b>.</p>
   <div class="card" id="a19-det">
     <style>
       #a19-det{padding:14px}
@@ -1030,7 +1030,7 @@ print("\nDiqqat: 'Available MBytes' — BO‘SH xotira. Uning eng kichik qiymati
   })();
   </script>
 
-  <div class="w-match" data-title="The sign → diagnosis"><script type="application/json">
+  <div class="w-match" data-title="Symptom → diagnosis"><script type="application/json">
   [["CPU 100%, all cores are occupied, GPU Video Encode 0%","Hardware encoding: enable hardware encoding"],
    ["Total CPU 6%, one logical processor is 100%","One-stream restriction"],
    ["RAM 97%, disk birdan 90% band, pagefile.sys faol","Xotira yetishmovchiligi"],
@@ -1055,24 +1055,24 @@ print("\nDiqqat: 'Available MBytes' — BO‘SH xotira. Uning eng kichik qiymati
   </div>
 
   <h3>Report format</h3>
-  <p>The practical work report (PDF or Word, 35 pages) will consist of the following items.</p>
+  <p>The practical work report (PDF or Word, 3–5 pages) consists of the following items. Complete each one and tick it off:</p>
   <ul class="checklist">
-    <li data-pts="1">System description: CPU (core/flow), size and type of RAM, model of GPU and VRAM, types of disks (Task Manager → Performance screenshots) The following are the most commonly used operating systems.</li>
-    <li data-pts="1">Background load (zero point): the results of a 60 second measurement.</li>
-    <li data-pts="2">A description of the multimedia task (application, file, settings) and a monitoring log of at least 2 minutes (CSV or .blg).</li>
-    <li data-pts="2">Average, peak and p95 table (calculated in Python or Excel) for each resource.</li>
-    <li data-pts="1">Screenshots of the CPU logic processors and GPU engines (Video Encode/Decode, 3D, Cuda) are shown.</li>
-    <li data-pts="1">Disk activity from the Resource Monitor: file, speed and response time.</li>
-    <li data-pts="2">Diagnosis of a narrow neck, reasoned recommendation and comparison with repeat measurement after changing one setting.</li>
+    <li data-pts="1">System description: CPU (cores/threads), RAM size and type, GPU model and VRAM, disk types (screenshots of Task Manager → Performance).</li>
+    <li data-pts="1">Background load (“zero point”): the results of a 60-second measurement.</li>
+    <li data-pts="2">Description of the multimedia task (program, file, settings) and a monitoring log of at least 2 minutes (CSV or .blg).</li>
+    <li data-pts="2">A table of the average, peak and p95 for each resource (calculated with Python or Excel).</li>
+    <li data-pts="1">Screenshots of the CPU logical processors and GPU engines (Video Encode/Decode, 3D, Cuda).</li>
+    <li data-pts="1">Disk activity from Resource Monitor: file, speed, response time.</li>
+    <li data-pts="2">Bottleneck diagnosis, a well-grounded recommendation and a comparison with a repeated measurement after changing one setting.</li>
   </ul>
 
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>Monitoring Timeline: first the background, then the task, and finally comparison.</li>
-    <li>Even if the total CPU is low, check the kernel graph where a single-threaded constraint is hidden.</li>
-    <li>The GPU is powered by several engines: 3D, Compute (Cuda), Copy, Video Encode, and Video Decode.</li>
-    <li>When RAM is full, disk becomes busy (pagefile). Differentiate cause from symptom.</li>
-    <li>Disk: uptime + response time. 100% HDD activity is also possible with lower MB/s.</li>
-    <li>Statistics: mean (general), peak (hazard), p95 (typically severe).</li>
+    <li>Monitoring is a time series: first the background, then the task, and finally the comparison.</li>
+    <li>Even if the total CPU load is low, check the core graphs: a single-thread limit may be hiding.</li>
+    <li>A GPU has several engines: 3D, Compute (Cuda), Copy, Video Encode, Video Decode.</li>
+    <li>When RAM fills up, the disk gets busy (pagefile). Tell the cause apart from the symptom.</li>
+    <li>Disk: active time + response time. On an HDD, 100% activity can occur even at low MB/s.</li>
+    <li>Statistics: average (overall), peak (risk), p95 (typical heavy regime).</li>
   </ol></div>
 </section>
 
@@ -1080,7 +1080,7 @@ print("\nDiqqat: 'Available MBytes' — BO‘SH xotira. Uning eng kichik qiymati
   <h2>Independent tasks</h2>
   <p class="lead-p">7 tasks from easy → hard: small programs that analyze monitoring logs. Write <code>input()</code> without a prompt text. In each one, :ik-tekshir: Check runs automatic tests.</p>
 
-  <div class="w-py" id="py-2" data-title="1. mean, peak and minimum" data-desc="The number of measurements in the first row is n, while the second row has n integers CPU load per second (%). Extract: Mean: X.X%, Peak: Y% (k-seconds) (k peak was the first metric number encountered, starting at 1), Minimum: Z%." data-stdin="10\n12 35 60 88 98 97 71 55 40 78">
+  <div class="w-py" id="py-2" data-title="1. Average, peak and minimum" data-desc="The first line holds the number of measurements n, the second n integers: the CPU load (%) for each second. Print «O‘rtacha: X.X%», «Cho‘qqi: Y% (k-soniya)» (k is the number, starting from 1, of the measurement where the peak first occurred), «Minimum: Z%»." data-stdin="10\n12 35 60 88 98 97 71 55 40 78">
   <script type="text/plain" class="kod">
 n = int(input())
 q = list(map(int, input().split()))
@@ -1095,7 +1095,7 @@ print(f"Cho‘qqi: {m}% ({q.index(m) + 1}-soniya)")
 print(f"Minimum: {min(q)}%")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="2 . High load ranges" data-desc="Input: boundary T, number of measurements n, then n values in a row (%). Values that are strictly greater than T higher load. Output: Above the boundary: k measures (p%) (p = k·100 // n, whole part) and Longest sequence: m s (longest chain of consecutive upper measurements, each measure 1 s)." data-stdin="90\n10\n50 92 95 91 60 97 98 99 93 40">
+  <div class="w-py" id="py-3" data-title="2. High-load intervals" data-desc="Input: the threshold T, the number of measurements n, then n values (%) on one line. Values strictly greater than T count as “high load”. Print «Chegaradan yuqori: k ta o‘lchov (p%)» (p = k·100 // n, the integer part) and «Eng uzun ketma-ket: m s» (the longest unbroken run of high measurements, each measurement being 1 s)." data-stdin="90\n10\n50 92 95 91 60 97 98 99 93 40">
   <script type="text/plain" class="kod">
 t = int(input())
 n = int(input())
@@ -1120,7 +1120,7 @@ print(f"Chegaradan yuqori: {k} ta o‘lchov ({k * 100 // n}%)")
 print(f"Eng uzun ketma-ket: {eng} s")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="3 . The RAM pressure" data-desc="Input: total RAM (GB, which can be a fraction), number of dimensions n, then the value of memory in an array of n items (GB). Output: Highest: X.X GB (Y.Y%) . Last state: Y &lt; 80 Condition: sufficient, where 80 ≤ Y &lt; 90 Condition: borderline, Y ≥ 90 Condition is critical (page file used)" data-stdin="32\n6\n14.2 18.5 22.1 25.9 24.0 19.3">
+  <div class="w-py" id="py-4" data-title="3. RAM pressure" data-desc="Input: total RAM (GB, may be fractional), the number of measurements n, then n used-memory values (GB) on one line. Print «Cho‘qqi: X.X GB (Y.Y%)». Then the status: Y &lt; 80: «Holat: yetarli»; 80 ≤ Y &lt; 90: «Holat: chegarada»; Y ≥ 90: «Holat: tanqis (sahifa fayli ishlatiladi)»." data-stdin="32\n6\n14.2 18.5 22.1 25.9 24.0 19.3">
   <script type="text/plain" class="kod">
 jami = float(input())
 n = int(input())
@@ -1142,7 +1142,7 @@ else:
     print("Holat: tanqis (sahifa fayli ishlatiladi)")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="4.Export speed and real-time coefficient" data-desc="Input: video duration (s, whole), frame rate fps (whole), encoding speed measured at export (frame/s, may be fractional). Output: Frames: N, Encoding time: D seconds S s (rounded by the total second round)), Speed: X.XXx real-time (encoding rate / fps)." data-stdin="600\n30\n72">
+  <div class="w-py" id="py-5" data-title="4. Export speed and real-time factor" data-desc="Input: video duration (s, integer), frame rate fps (integer), the encoding speed measured during export (frames/s, may be fractional). Print «Kadrlar: N», «Kodlash vaqti: D daq S s» (the total seconds are rounded with round()), «Tezlik: X.XXx real vaqt» (encoding speed / fps)." data-stdin="600\n30\n72">
   <script type="text/plain" class="kod">
 dav = int(input())
 fps = int(input())
@@ -1160,7 +1160,7 @@ print(f"Kodlash vaqti: {vaqt // 60} daq {vaqt % 60} s")
 print(f"Tezlik: {tez / fps:.2f}x real vaqt")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="5 . Narrow band detector" data-desc="Input: n, followed by n rows of cpu gpu ram disk (all %, with blank space). Each dimension is classified in this ORDER: gpu ≥ 95 → GPU; otherwise cpu ≥ 90 → CPU; otherwise ram ≥ 90 → RAM; otherwise disk ≥ 90 → Disk; otherwise Balance. Output GPU: a, CPU: b, RAM: c, Disk: d, Balance: e and Main grid: X is the most common among GPU/CPU/RAM/Disk (equal first in that order); all 0's are not." data-stdin="5\n97 40 55 10\n99 35 60 12\n60 98 70 20\n50 50 92 40\n30 20 40 95">
+  <div class="w-py" id="py-6" data-title="5. Bottleneck detector" data-desc="Input: n, then n lines «cpu gpu ram disk» (integer %, separated by spaces). Classify each measurement in this ORDER: gpu ≥ 95 → GPU; otherwise cpu ≥ 90 → CPU; otherwise ram ≥ 90 → RAM; otherwise disk ≥ 90 → Disk; otherwise Muvozanat. Print «GPU: a», «CPU: b», «RAM: c», «Disk: d», «Muvozanat: e» and «Asosiy tor bo‘g‘iz: X»: the most frequent of GPU/CPU/RAM/Disk (in a tie, the first in this order); if all are 0, «yo‘q»." data-stdin="5\n97 40 55 10\n99 35 60 12\n60 98 70 20\n50 50 92 40\n30 20 40 95">
   <script type="text/plain" class="kod">
 n = int(input())
 for _ in range(n):
@@ -1192,7 +1192,7 @@ for k in ["GPU", "CPU", "RAM", "Disk"]:
 print("Asosiy tor bo‘g‘iz:", eng if eng else "yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="6 Analyzing logical processors" data-desc="The logical processor load for each row (% of the whole, number is optional). Output: Cores: n, Mean: X.X%, Lowest load: CPU i (v%) (i index starting from 0, first occurring maximum). Conclusion: max ≥ 90 and mean &lt; 50 Conclusion: one-stream restriction; otherwise the average is ≥ 85 Conclusion, all cores are busy; otherwise there is CPU backup." data-stdin="5 3 100 4 6 2 8 4">
+  <div class="w-py" id="py-7" data-title="6. Logical processor analysis" data-desc="One line holds the load of each logical processor (integer %, any number of them). Print «Yadrolar: n», «O‘rtacha: X.X%», «Eng band: CPU i (v%)» (i is a 0-based index, the first occurrence of the maximum). Conclusion: max ≥ 90 and average &lt; 50: «Xulosa: bir oqimli cheklov»; otherwise average ≥ 85: «Xulosa: barcha yadrolar band»; otherwise «Xulosa: CPU zaxirasi bor»." data-stdin="5 3 100 4 6 2 8 4">
   <script type="text/plain" class="kod">
 q = list(map(int, input().split()))
   </script>
@@ -1213,7 +1213,7 @@ else:
     print("Xulosa: CPU zaxirasi bor")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="Analysis of the nvidia-smi magazine" data-desc="Input: n, followed by n rows of nvidia-smi in CSV format: time, load %, memory MiB, temperature, power W (fields separated by commas and spaces, units with a space after the value). Output: GPU load (average): X.X%, VRAM peak: M MiB, Temperature peak: T °C, Power (average): P.P W." data-stdin="4\n2026/11/28 10:00:01.120, 87 %, 5321 MiB, 71, 182.35 W\n2026/11/28 10:00:02.121, 92 %, 5410 MiB, 73, 190.10 W\n2026/11/28 10:00:03.122, 95 %, 5502 MiB, 74, 195.75 W\n2026/11/28 10:00:04.124, 90 %, 5498 MiB, 74, 188.20 W">
+  <div class="w-py" id="py-8" data-title="7. Analysing an nvidia-smi log" data-desc="Input: n, then n lines in nvidia-smi CSV format: «vaqt, yuklama %, xotira MiB, harorat, quvvat W» (fields separated by a comma and a space, units after the value separated by a space). Print «GPU yuklama (o‘rtacha): X.X%», «VRAM cho‘qqisi: M MiB», «Harorat cho‘qqisi: T °C», «Quvvat (o‘rtacha): P.P W»." data-stdin="4\n2026/11/28 10:00:01.120, 87 %, 5321 MiB, 71, 182.35 W\n2026/11/28 10:00:02.121, 92 %, 5410 MiB, 73, 190.10 W\n2026/11/28 10:00:03.122, 95 %, 5502 MiB, 74, 195.75 W\n2026/11/28 10:00:04.124, 90 %, 5498 MiB, 74, 188.20 W">
   <script type="text/plain" class="kod">
 n = int(input())
 for _ in range(n):
@@ -1240,14 +1240,14 @@ print(f"Quvvat (o‘rtacha): {sum(quv) / n:.1f} W")
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Looking only at the total CPU percentage</td><td>single-stream restriction does not appear (5% on a 20-stream CPU)</td><td>Logical processors CPU by appearance and process</td></tr>
-    <tr><td>Tracking GPU only in 3D</td><td>NVENC/Cuda load not detected, error conclusion GPU not working</td><td>Select the video to encode, decode, or Cuda graphics <code>nvidia-smi dmon</code></td></tr>
-    <tr><td>Measure battery life on laptop</td><td>decreased frequency results are different from those in other conditions</td><td>connection to the charger, same power mode</td></tr>
-    <tr><td>Do not write the background upload</td><td>add the antivirus or update effects to the task</td><td>first 60 s zero point measure</td></tr>
-    <tr><td>Disk 100% immediately disk bad</td><td>the root cause (RAM deficiency) is ignored</td><td>first check the RAM and pagefile</td></tr>
-    <tr><td>Conclusion based on one measurement (screenshot)</td><td>a random peak or descent violates the conclusion</td><td>1 s interval journal, mean + p95 + peak</td></tr>
+    <tr><td>Looking only at the total CPU percentage</td><td>a single-thread limit is “invisible” (5% on a CPU with 20 threads)</td><td>The “Logical processors” view and CPU per process</td></tr>
+    <tr><td>Watching the GPU only on the “3D” graph</td><td>NVENC/Cuda load goes unnoticed, leading to the wrong conclusion that “the GPU is not working”</td><td>Selecting the Video Encode, Video Decode and Cuda graphs, or <code>nvidia-smi dmon</code></td></tr>
+    <tr><td>Measuring a laptop on battery</td><td>the clock is lowered: the results differ from those under other conditions</td><td>plug into the charger, use the same power mode</td></tr>
+    <tr><td>Not recording the background load</td><td>you “add” the effect of an antivirus or an update to the task</td><td>first a 60 s “zero point” measurement</td></tr>
+    <tr><td>Disk at 100%: immediately saying “the disk is bad”</td><td>the real cause (lack of RAM) goes unnoticed</td><td>check the RAM and pagefile first</td></tr>
+    <tr><td>Drawing a conclusion from a single measurement (screenshot)</td><td>a random spike or dip distorts the conclusion</td><td>a log at 1 s intervals, average + p95 + peak</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-9" data-bug data-title="Steam Hunt: Medium and Peak" data-desc="Enter n CPU values in each row. The program should output Mean: X.X% and Highest: Y%. There are 3 errors in the program (one only appears on certain inputs!)." data-stdin="4\n50 100 98 72">
+  <div class="w-py" id="py-9" data-bug data-title="Bug hunt: average and peak" data-desc="The input is n and n CPU values on one line. The program must print «O‘rtacha: X.X%» and «Cho‘qqi: Y%». There are 3 errors in the program (one of them shows up only on certain inputs!)." data-stdin="4\n50 100 98 72">
   <script type="text/plain" class="kod">
 n = int(input())
 q = input().split()
@@ -1273,14 +1273,14 @@ print(f"Cho‘qqi: {max(q)}%")
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: automating the monitoring report</h3>
-    <p>The Studio Administrator sends a CSV log after each export, and your application should generate a short report from it. <span class="xp">+ 60 XP</span></p>
-    <p><b>The input:</b> number of measurements in the first row n, title in the second row <code>t,cpu,gpu,ram,disk</code>In the Boss format in Simulator 1, the copy button provides exactly that format.</p>
-    <p><b>The output:</b> for each column (cpu, gpu, ram, disk in that order) <code>name: mean X.X, p95 P, max M</code>. p95 The k-element of the values sorted in ascending order from 1 , where <code>k = (95·n + 99) // 100</code>. Then with the rule in assignment 5: <code>Tor bo‘g‘iz: X (k/n o‘lchov)</code> or <code>Narrow node: not</code>. Finally , the recommendation is to:</p>
-    <div class="table-wrap"><table><thead><tr><th>Narrow neck</th><th>Recommended row (mirror)</th></tr></thead><tbody>
-      <tr><td>GPU</td><td><code>Recommended: more powerful GPU or lighter export settings</code></td></tr>
-      <tr><td>CPU</td><td><code>Recommendation: Enable hardware encoding or select a multi-core CPU</code></td></tr>
-      <tr><td>RAM</td><td><code>Recommend: Increase the RAM</code></td></tr>
-      <tr><td>Disk</td><td><code>Recommended: Move media files to an NVMe SSD</code></td></tr>
+    <p>A studio administrator sends a CSV log after every export. Your program has to build a short report from it. <span class="xp">+60 XP</span></p>
+    <p><b>Input:</b> the first line holds the number of measurements n, the second the header <code>t,cpu,gpu,ram,disk</code>, then n CSV lines (integers). The “Copy in Boss format” button in Simulator 1 produces exactly this format.</p>
+    <p><b>Output:</b> for each column (cpu, gpu, ram, disk, in this order): <code>nom: o‘rtacha X.X, p95 P, maks M</code>. p95 is the k-th element (counting from 1) of the values sorted in ascending order, where <code>k = (95·n + 99) // 100</code>. Then, by the rule from task 5: <code>Tor bo‘g‘iz: X (k/n o‘lchov)</code> or <code>Tor bo‘g‘iz: yo‘q</code>. Finally, the recommendation:</p>
+    <div class="table-wrap"><table><thead><tr><th>Bottleneck</th><th>Recommendation line (exactly)</th></tr></thead><tbody>
+      <tr><td>GPU</td><td><code>Tavsiya: kuchliroq GPU yoki yengilroq eksport sozlamalari</code></td></tr>
+      <tr><td>CPU</td><td><code>Tavsiya: apparat kodlashni yoqing yoki ko‘proq yadroli CPU tanlang</code></td></tr>
+      <tr><td>RAM</td><td><code>Tavsiya: RAM hajmini oshiring</code></td></tr>
+      <tr><td>Disk</td><td><code>Tavsiya: media fayllarni NVMe SSD ga ko‘chiring</code></td></tr>
       <tr><td>no</td><td><code>Tavsiya: tizim muvozanatli</code></td></tr>
     </tbody></table></div>
     <div class="w-py" id="py-10" data-title="Monitoring report" data-stdin="6\nt,cpu,gpu,ram,disk\n1,96,12,55,20\n2,99,10,56,22\n3,98,15,57,18\n4,97,11,57,25\n5,60,40,58,30\n6,30,8,50,10" data-rows="18">
@@ -1331,7 +1331,7 @@ else:
     print("Tor bo‘g‘iz: yo‘q")
     print("Tavsiya: tizim muvozanatli")
     </script></div>
-    <p><b>Additional (+ 20 XP):</b> configure the application to typeperf on your computer: Remove the time column from CSV, convert Available MBytes to percent of memory used (knowing total RAM) and export the report for your own use.</p>
+    <p><b>Extra (+20 XP):</b> adapt the program to a typeperf log from your own computer: drop the time column from the CSV, convert “Available MBytes” into the percentage of used memory (knowing the total RAM) and produce the report for your own export.</p>
   </div>
 </section>
 
@@ -1349,20 +1349,20 @@ else:
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>How does monitoring differ from a single screenshot?</summary><p>Monitoring A log of measurements over time that shows background load, peaks, long-duration heavy mode and task stages; a screenshot is just one moment.</p></details>
-    <details class="qa"><summary>What is the difference between Task Manager, Resource Monitor and Performance Monitor?</summary><p>Task Manager quick overview and processes; Resource Monitor in-depth details (files, disk response time, queue, network connections); Performance Monitor graphical and long term logs by any counter (Data Collector Set, .blg)</p></details>
-    <details class="qa"><summary>How do you determine the constraint of a flow?</summary><p>The overall CPU is low (e.g., 515%), but in the case of Logical processors, a single processor is ~100% occupied.</p></details>
-    <details class="qa"><summary>What GPU engines do you know, and what are they loaded for?</summary><p>3D graphics and games; Compute/Cuda rendering, AI, computing; Copy copying to memory; Video Encode hardware coding (NVENC, Quick Sync, AMF); Video Decode hardware decoding (execution, assembly timeline) This is a list of notable companies in the video game industry.</p></details>
-    <details class="qa"><summary>Why is the disk busy when there isn't enough RAM?</summary><p>Windows writes unused memory pages to a page file (pagefile.sys) and reads them when needed. This dramatically increases disk activity and slows down the application.</p></details>
-    <details class="qa"><summary>What are the signs of a herniated disc?</summary><p>Active time ~100%, high response time (tens of thousands of ms), disk queue is greater than 1, and CPU and GPU are relatively idle.</p></details>
-    <details class="qa"><summary>What question does each of the mean, peak, and p95 answer?</summary><p>Average total load; peak dangerous moments (e.g., VRAM or RAM overflow); p95 typical heavy mode, not fooled by a random single jump.</p></details>
-    <details class="qa"><summary>What factors affect the accuracy of a monitoring measurement?</summary><p>The range of measurements, the background processes (antivirus, update), the power source and power mode of the laptop, the temperature (throttling), the number of repeat measurements.</p></details>
+    <details class="qa"><summary>How does monitoring differ from a single screenshot?</summary><p>Monitoring is a series of measurements over time (a log). It shows the background load, the peaks, the sustained heavy regime and the stages of a task, while a screenshot shows only one moment.</p></details>
+    <details class="qa"><summary>How do Task Manager, Resource Monitor and Performance Monitor differ?</summary><p>Task Manager: a quick overview and processes; Resource Monitor: deep detail (files, disk response time, queue, network connections); Performance Monitor: graphs of any counter and long-term logging (Data Collector Set, .blg).</p></details>
+    <details class="qa"><summary>How do you identify a single-thread limit?</summary><p>The total CPU load is low (say 5–15%), but in the “Logical processors” view one processor is ~100% busy. The program is slow while the other cores are idle.</p></details>
+    <details class="qa"><summary>Which GPU engines do you know, and which tasks load them?</summary><p>3D: graphics and games; Compute/Cuda: rendering, AI, computation; Copy: copying memory; Video Encode: hardware encoding (NVENC, Quick Sync, AMF); Video Decode: hardware decoding (playback, the editing timeline).</p></details>
+    <details class="qa"><summary>Why does the disk get busy when RAM runs short?</summary><p>Windows writes unused memory pages to the page file (pagefile.sys) and reads them back when needed. This sharply increases disk activity and slows the program down.</p></details>
+    <details class="qa"><summary>Which metrics confirm that the disk is the bottleneck?</summary><p>Active time ~100%, a long response time (tens to hundreds of ms), a disk queue above 1, while the CPU and GPU are relatively idle. Resource Monitor shows which file and process are keeping the disk busy.</p></details>
+    <details class="qa"><summary>Which question does each of the average, the peak and p95 answer?</summary><p>The average: the overall load; the peak: dangerous moments (for example, VRAM or RAM filling up); p95: the typical heavy regime, not fooled by a single random spike.</p></details>
+    <details class="qa"><summary>What affects the accuracy of a monitoring measurement?</summary><p>The sampling interval, background processes (antivirus, updates), the laptop's power source and power mode, temperature (throttling) and the number of repeated measurements. That is why the conditions must be kept the same and the experiment repeated.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Evaluation and benchmarking technologies of performance of computer systems</b> (4 hours). The multimedia task in your variant can be run on your computer (or computer classroom) for at least <b>3 minutes</b> Monitor the logs, analyze them with Python and compare two different configurations.</p>
+  <p>Independent work topic from the course syllabus: <b>“Evaluating the performance of computer systems and benchmarking technologies”</b> (4 hours). Monitor the multimedia task in your variant on your own computer (or in the computer lab) for at least <b>3 minutes</b>, analyse the log with Python and compare two different settings.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["HandBrake: 1080p videoni H.264 ga kodlash — x264 (CPU) va NVENC/Quick Sync/AMF (GPU) rejimlarini solishtiring. CPU va Video Encode yuklamasi, eksport vaqti.",
    "DaVinci Resolve: Playback of 4K timeline with original files and proxy files. Video Decode, CPU and discarded frames.",
@@ -1379,24 +1379,24 @@ else:
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Description of the system, background measurement and two-mode monitoring logs (CSV/.blg + screenshots)</td><td>1</td></tr>
-    <tr><td>Statistics calculated in Python: mean, peak, p95 (code attached)</td><td>1</td></tr>
-    <tr><td>GPU engines, cores and disk details correctly interpreted</td><td>1</td></tr>
-    <tr><td>Diagnosis of a narrow neck and comparison of two regimens (table or graph)</td><td>1</td></tr>
-    <tr><td>Reasoned recommendation and conclusion (percentage of similarity)</td><td>1</td></tr>
+    <tr><td>System description, background measurement and monitoring logs in two modes (CSV/.blg + screenshots)</td><td>1</td></tr>
+    <tr><td>Statistics calculated with Python: average, peak, p95 (code attached)</td><td>1</td></tr>
+    <tr><td>GPU engines, cores and disk details interpreted correctly</td><td>1</td></tr>
+    <tr><td>Bottleneck diagnosis and comparison of the two modes (table or graph)</td><td>1</td></tr>
+    <tr><td>A well-grounded recommendation and conclusion (improvement in percent)</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Measure, Then Judge</b>We don't guess the lattice, we write a journal and figure it out.</div>
-    <div><b>Three tools</b>Task Manager is the quick view, Resource Monitor is the detail, Performance Monitor/typeperf is the journal.</div>
-    <div><b>See the cores</b>Even if the total CPU is low, a single stream can slow down the whole thing.</div>
-    <div><b>GPU multi-engine</b>3D, Cuda, Copy, Video Encode, Video Decode are loaded separately; they do not appear in the NVENC 3D graph.</div>
-    <div><b>Cause and symptom</b>When the RAM is full, disk is busy. First find the root cause.</div>
-    <div><b>Statistically correct</b>Mean + peak + p95, 1 second interval, background measurement and repeated experiment.</div>
-    <div><b>The next step</b>As the load increases, so does power consumption and temperature In exercise 20, we analyze these with HWiNFO.</div>
+    <div><b>Measure, then judge</b>We do not guess the bottleneck: we record a log and determine it from the numbers.</div>
+    <div><b>Three tools</b>Task Manager for a quick view, Resource Monitor for details, Performance Monitor/typeperf for logs.</div>
+    <div><b>Look at the cores</b>Even when the total CPU load is low, a single thread can slow down the whole job.</div>
+    <div><b>A GPU has many engines</b>3D, Cuda, Copy, Video Encode and Video Decode are loaded separately; NVENC does not show on the “3D” graph.</div>
+    <div><b>Cause and symptom</b>When RAM fills up, the disk gets busy. Find the real cause first.</div>
+    <div><b>Proper statistics</b>Average + peak + p95, 1 s interval, a background measurement and a repeated experiment.</div>
+    <div><b>Next step</b>As the load grows, power consumption and temperature rise too: in Practical class 20 we analyse them with HWiNFO.</div>
   </div>
 </section>
 <section class="final" id="natija">

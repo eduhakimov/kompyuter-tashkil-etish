@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "amaliy", "num": 15, "prog": "kte", "title": "通过 benchmark 评估 GPU 性能", "lead": "上节课你读了显卡的“档案”并计算了TFLOPS。但对玩家来说只有一个问题重要：<b>游戏里能有多少帧，流畅吗？</b>只有<b>基准测试</b>能回答。今天我们学习正确地进行基准测试，读懂结果窗口中的平均FPS、1% low和帧时间曲线图，然后用Python分析结果。", "duration": "2 个学时（80 分钟）", "goals": ["解释合成和实体基准的区别，以及它们的优点和局限性.", "在可重复的条件下进行基准测试 （驱动器，温度，功率模式，反复测量）", "您可以正确计算FPS和时间之间的关系，平均FPS和1%的low", "根据结果，您可以确定限制因素 （GPU，CPU，视频存储器，热量耗尽）", "你可以在性能，能效和价格上比较不同的GPU.", "您可以编写Python程序来分析时间列表"], "plan": ["通过 benchmark 评估 GPU 性能"], "file": "15_GPU_unumdorligini_benchmark_orqali_baholash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "amaliy", "num": 15, "prog": "kte", "title": "通过 benchmark 评估 GPU 性能", "lead": "上节课你读了显卡的“档案”并计算了TFLOPS。但对玩家来说只有一个问题重要：<b>游戏里能有多少帧，流畅吗？</b>只有<b>基准测试</b>能回答。今天我们学习正确地进行基准测试，读懂结果窗口中的平均FPS、1% low和帧时间曲线图，然后用Python分析结果。", "duration": "2 个学时（80 分钟）", "goals": ["解释合成基准测试与实际（游戏内置）基准测试的区别及各自的优点和局限", "在可重复的条件下运行基准测试（驱动程序、温度、电源模式、多次测量）", "理解 FPS 与帧时间的关系，并正确计算平均 FPS 和 1% low 指标", "根据结果找出限制因素（GPU、CPU、显存、过热）", "从性能、能效和价格方面比较不同的 GPU", "编写分析帧时间列表的 Python 程序"], "plan": ["通过 benchmark 评估 GPU 性能"], "file": "15_GPU_unumdorligini_benchmark_orqali_baholash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -662,12 +662,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">15</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>解释合成和实体基准的区别，以及它们的优点和局限性.</li><li>在可重复的条件下进行基准测试 （驱动器，温度，功率模式，反复测量）</li><li>您可以正确计算FPS和时间之间的关系，平均FPS和1%的low</li><li>根据结果，您可以确定限制因素 （GPU，CPU，视频存储器，热量耗尽）</li><li>你可以在性能，能效和价格上比较不同的GPU.</li><li>您可以编写Python程序来分析时间列表</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>通过 benchmark 评估 GPU 性能</li></ol></div></div><div class="pyto"><p>一个规则： <b>一个尺寸  不是尺寸</b>在相同的条件下，做每个基准测试至少三次，然后得到平均值.在模拟器上也一样，你会发现结果有点不同.</p></div></section>
-<div class="hook"><b class="q">60 FPS 和60 FPS 总是相同的吗？</b><p>你的两个朋友说，一个月我玩的是60fps. 一个人的游戏很顺，另一个人每隔几秒钟就会失败. <b>在人事时间内</b>虽然平均FPS为60，但有些镜头可能会在50毫秒内拍摄而不是16毫秒. <b>1% 低</b> 这样一来，你就能看到图表中的时间.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解释合成基准测试与实际（游戏内置）基准测试的区别及各自的优点和局限</li><li>在可重复的条件下运行基准测试（驱动程序、温度、电源模式、多次测量）</li><li>理解 FPS 与帧时间的关系，并正确计算平均 FPS 和 1% low 指标</li><li>根据结果找出限制因素（GPU、CPU、显存、过热）</li><li>从性能、能效和价格方面比较不同的 GPU</li><li>编写分析帧时间列表的 Python 程序</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>通过 benchmark 评估 GPU 性能</li></ol></div></div><div class="pyto"><p>一条规则：<b>只测一次等于没测</b>。每个基准测试都要在相同条件下至少运行 3 次，再取平均值。在模拟器中也要这样做，你会看到各次结果略有差异。</p></div></section>
+<div class="hook"><b class="q">60 FPS 和 60 FPS 永远是一回事吗？</b><p>你的两位朋友玩同一款游戏，都说“我有 60 FPS”。一个人的画面丝般顺滑，另一个人每隔几秒就“卡”一下。秘密就在<b>帧时间</b>里：即使平均为 60 FPS，有些帧也可能要花 50 ms 而不是 16 ms 才能绘制完成。因此，现代基准测试不仅显示平均 FPS，还会显示 <b>1% low</b> 和帧时间曲线图。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Benchmark","d":"在标准条件下测量系统或组件的性能，通过重复测试并用数字表示结果."},
    {"t":"Sintetik benchmark","d":"测试场景： 3DMark Time Spy，UniGine Superposition，Blender Benchmark. 结果是分数 （score） 或FPS."},
@@ -683,41 +683,41 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <div class="table-wrap"><div class="cap">表15.1 . GPU 基准的类型</div>
-  <table><thead><tr><th>类型</th><th>示例</th><th>测量什么</th><th>请注意</th></tr></thead><tbody>
-    <tr><td>合成图形</td><td>3DMark 时间间 / 钢铁游牧者，独特的超级位置 / 天堂</td><td>DirectX/ Vulcan 场景的绘制速度，分数</td><td>仅与该测试的其他结果进行比较</td></tr>
-    <tr><td>真实游戏</td><td>游戏中的基准模式，可重复的路线</td><td>平均FPS，低1%，时间</td><td>设置和权限是完全相同的</td></tr>
-    <tr><td>计算 （compute）</td><td>混合器基准，Geekbench （OpenCL/Vulkan），人工智能基准</td><td>染，CUDA/OpenCL 的性能</td><td>对于多媒体工作站来说重要</td></tr>
-    <tr><td>压力测试</td><td>在FurMark，OCCT</td><td>稳定性，温度和功率</td><td>这不是生产率测试 ， 用于检查冷却</td></tr>
+  <div class="table-wrap"><div class="cap">表 15.1 GPU 基准测试的类型</div>
+  <table><thead><tr><th>类型</th><th>示例</th><th>度量内容</th><th>请注意</th></tr></thead><tbody>
+    <tr><td>合成图形测试</td><td>3DMark Time Spy / Steel Nomad, Unigine Superposition / Heaven</td><td>DirectX/Vulkan 场景渲染速度，得分</td><td>得分只能与同一测试的其他结果比较</td></tr>
+    <tr><td>实际游戏</td><td>游戏内置基准测试模式、可重复的固定路线</td><td>平均 FPS、1% low、帧时间</td><td>画质设置和分辨率必须完全相同</td></tr>
+    <tr><td>计算（compute）测试</td><td>Blender Benchmark、Geekbench（OpenCL/Vulkan）、AI 基准测试</td><td>渲染、CUDA/OpenCL 性能</td><td>对多媒体工作站很重要</td></tr>
+    <tr><td>压力测试</td><td>FurMark、OCCT</td><td>稳定性、温度、功耗</td><td>这不是性能测试，而是用来检查散热的</td></tr>
   </tbody></table></div>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-kalkulyator: 平均FPS——正确算法</h4><p><b>平均FPS = 人数 / 总时间 （s）</b>. 计算每个员工的FPS，并得到他们的平均值 <b>错误的</b>快速的招聘会使得工作效率上升.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-pasayish: 1% low</h4><p>按逐渐减少的时间排序，选择最慢的1% （至少一个），然后从它们的平均镜头时间中计算FPS. 1% low越接近平均 FPS，游戏就越顺利.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-kalkulyator: 平均FPS——正确算法</h4><p><b>平均 FPS = 帧数 / 总时间（s）</b>。先算出每一帧的 FPS 再求平均是<b>错误的</b>：快帧会人为抬高结果。</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-pasayish: 1% low</h4><p>将帧时间按从大到小排序，取最慢的 1%（至少一帧），用它们的平均帧时间计算 FPS。1% low 越接近平均 FPS，游戏就越流畅。</p></div>
   </div>
-  <div class="table-wrap"><div class="cap">表15.2 根据结果确定限制因素</div>
-  <table><thead><tr><th>标记 （监控）</th><th>可能的限制</th></tr></thead><tbody>
-    <tr><td>GPU 负载为 9599%，当 FPS 的容量增加时会下降</td><td>GPU （游戏中的常态）</td></tr>
-    <tr><td>GPU负载为5070%，单个处理器核心为100%，减少容量不会增加FPS</td><td>CPU</td></tr>
-    <tr><td>满载VRAM，1%低 极低的频繁结</td><td>视频内存容量</td></tr>
-    <tr><td>FPS随着时间的推移而下降，温度为8387°C，频率下降</td><td>冷却 （制）</td></tr>
+  <div class="table-wrap"><div class="cap">表 15.2 根据结果判断限制因素</div>
+  <table><thead><tr><th>现象（监控数据）</th><th>可能的限制因素</th></tr></thead><tbody>
+    <tr><td>GPU 占用率 95–99%，提高分辨率后 FPS 下降</td><td>GPU（游戏中的正常情况）</td></tr>
+    <tr><td>GPU 占用率 50–70%，某个处理器核心达到 100%，降低分辨率也不能提高 FPS</td><td>CPU</td></tr>
+    <tr><td>显存占满，1% low 明显偏低，频繁卡顿</td><td>显存容量</td></tr>
+    <tr><td>FPS 随时间下降，温度 83–87 °C，频率降低</td><td>散热（降频）</td></tr>
   </tbody></table></div>
 </section>
 
-<section class="sec" data-toc="GPU 的基准值" data-sub="实践课 15">
+<section class="sec" data-toc="GPU 基准测试" data-sub="实践课 15">
   <h2>通过 benchmark 评估 GPU 性能</h2>
-  <p class="lead-p"><b>工作目的：</b> 通过合成和真实基准来测量视频卡的性能，分析结果 （FPS平均值，1%，低，时间，分数） 并确定限制因素. <b>需要的工具：</b> 提供Windows电脑，免费的基准测试 （Unique Superposition或3DMark的免费版本），监控 （GPU-Z或MSI Afterburner），可选的游戏内基准;浏览器中的模拟器和Python.</p>
+  <p class="lead-p"><b>实验目的：</b>用合成基准测试和实际基准测试测量显卡的实际性能，分析结果（平均 FPS、1% low、帧时间、得分）并找出限制因素。<b>所需工具：</b>一台 Windows 电脑、免费的基准测试软件（Unigine Superposition 或 3DMark 免费版）、监控工具（GPU-Z 或 MSI Afterburner），可选游戏内置基准测试；浏览器中使用模拟器和 Python。</p>
 
-  <h3>样本任务 1.准备和进行基准测试</h3>
+  <h3>示例任务 1：基准测试的准备与运行</h3>
   <ol class="steps">
-    <li><div class="st-title">准备环境</div><p>更新视频驱动器，关闭不需要的程序 （浏览器， torrents，更新）. Windows 电源模式  高效率;笔记本电脑连接到充电器.</p></li>
-    <li><div class="st-title">启动监控</div><p>GPU-Z Sensors或MSI Afterburner：记录了GPU的频率，温度，负载，VRAM使用量和功率.</p></li>
-    <li><div class="st-title">记住设置</div><p>允许 （1080p/1440p/4K），质量预设，V-Sync打开，窗口模式全屏. 这些必须在报告中：没有调整的结果是无意义的.</p></li>
-    <li><div class="st-title">加热和3个测量</div><p>第一次运行是为了加热 （不考虑结果）.然后进行3次，并取平均值.如果结果之间的差异超过3%，请查找原因.</p></li>
-    <li><div class="st-title">记录结果</div><p>平均/最小/最大 FPS，1%低，最高温度和平均频率. 请保存屏幕图片.</p></li>
+    <li><div class="st-title">准备测试环境</div><p>更新显卡驱动，关闭不需要的程序（浏览器、下载工具、系统更新）。Windows 电源模式设为“高性能”；笔记本电脑要接通电源适配器。</p></li>
+    <li><div class="st-title">开启监控</div><p>用 GPU-Z 的“Sensors”页或 MSI Afterburner 记录 GPU 的频率、温度、占用率、显存用量和功耗（“Log to file”）。</p></li>
+    <li><div class="st-title">记录设置</div><p>分辨率（1080p/1440p/4K）、画质预设、关闭 V-Sync、窗口模式为全屏。这些都必须写进报告：没有设置信息的结果毫无意义。</p></li>
+    <li><div class="st-title">“预热”和 3 次测量</div><p>第一次运行用于预热（结果不计入）。然后运行 3 次并取平均值。如果各次结果相差超过 3%，要查找原因。</p></li>
+    <li><div class="st-title">记录结果</div><p>得分、平均/最低/最高 FPS、1% low、最高温度和平均频率。保存屏幕截图。</p></li>
   </ol>
 
-  <h3>模拟器：GPU基准 （学习版）</h3>
-  <p>选择卡，权限和质量，然后点击"启动".测试持续6秒钟，结果窗口和图像时间图表会显示.结果来自模型 （模拟），但它们的 <b>相关性</b> 答案是：试试坏的东西.</p>
+  <h3>模拟器：GPU 基准测试（教学版）</h3>
+  <p>选择显卡、分辨率和画质，然后点击“运行”。测试持续 6 秒，随后显示结果窗口和帧时间曲线图。结果由模型给出（仅为示例），但它们<b>彼此之间的关系</b>与真实基准测试一致。也请试一试“散热：差”。</p>
   <div class="card" id="a15-bm">
     <style>
       #a15-bm .a15-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -737,19 +737,19 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     </style>
     <h4 style="margin-top:0">:ik-tez: HUD Mark——GPU基准测试</h4>
     <div class="a15-ctl">
-      <select class="a15-c" aria-label="卡"><option value="0">RTX 3060 12 GB 的文件</option><option value="1" selected>RTX 4060 8 GB 的版本</option><option value="2">GTX 1650 4 GB 的版本</option></select>
+      <select class="a15-c" aria-label="卡"><option value="0">RTX 3060 12 GB</option><option value="1" selected>RTX 4060 8 GB</option><option value="2">GTX 1650 4 GB</option></select>
       <select class="a15-r" aria-label="分辨率"><option value="0">1920×1080</option><option value="1">2560×1440</option><option value="2">3840×2160</option></select>
-      <select class="a15-q" aria-label="质量"><option value="0">中间</option><option value="1">超级的</option></select>
-      <select class="a15-k" aria-label="进行调整"><option value="0">匹配： 好</option><option value="1">匹配： 不好</option></select>
+      <select class="a15-q" aria-label="质量"><option value="0">Medium</option><option value="1">Ultra</option></select>
+      <select class="a15-k" aria-label="散热"><option value="0">散热：良好</option><option value="1">散热：差</option></select>
       <button class="btn sm primary a15-go" type="button">:ik-ijro: 运行</button>
     </div>
     <canvas class="a15-cv" width="760" height="230"></canvas>
     <div class="a15-res">
-      <div class="a15-hd"><div><small>标签： HUD MARK</small><div class="a15-score">—</div></div><div class="a15-cfg" style="font-family:var(--f-mono);font-size:.85rem;align-self:center"></div></div>
-      <div class="a15-kp"><div><small>平均FPS</small><b class="k0">—</b></div><div><small>1% 低</small><b class="k1">—</b></div><div><small>最小 / 最大 FPS</small><b class="k2">—</b></div><div><small>最大温度 / 频率</small><b class="k3">—</b></div></div>
+      <div class="a15-hd"><div><small>HUD MARK 得分</small><div class="a15-score">—</div></div><div class="a15-cfg" style="font-family:var(--f-mono);font-size:.85rem;align-self:center"></div></div>
+      <div class="a15-kp"><div><small>平均 FPS</small><b class="k0">—</b></div><div><small>1% low</small><b class="k1">—</b></div><div><small>最低 / 最高 FPS</small><b class="k2">—</b></div><div><small>最高温度 / 频率</small><b class="k3">—</b></div></div>
       <canvas class="a15-ft" width="760" height="150" style="margin:0 14px;width:calc(100% - 28px)"></canvas>
       <div class="a15-ver"></div>
-      <div style="padding:0 14px 12px"><small>您可以复制前60个Python任务的框架时间 （ms）：</small><textarea class="a15-csv" rows="3" readonly></textarea></div>
+      <div style="padding:0 14px 12px"><small>帧时间（ms），前 60 个——可复制用于 Python 练习：</small><textarea class="a15-csv" rows="3" readonly></textarea></div>
     </div>
   </div>
   <script>
@@ -824,9 +824,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 
   <h3>自主任务</h3>
-  <p class="lead-p">8个任务，按顺序轻易→难. 在 Python 中 <code>input()</code> 没有邀请文本.</p>
+  <p class="lead-p">8 道题，由易到难。在 Python 中，<code>input()</code> 不要写提示文字。</p>
 
-  <div class="w-py" id="py-1" data-title="1 ， FPS和人力时间" data-desc="输入单元和值： 16.7 （图像时间 → FPS） 或 144 （FPS → 镜头时间）. 精确度为 1 位的结果： 59.9 FPS或6.9 ms." data-stdin="ms 16.7">
+  <div class="w-py" id="py-1" data-title="1. FPS 与帧时间" data-desc="在一行中输入单位和数值：“ms 16.7”（帧时间 → FPS）或“fps 144”（FPS → 帧时间）。结果保留 1 位小数输出：“59.9 FPS”或“6.9 ms”。" data-stdin="ms 16.7">
   <script type="text/plain" class="kod">
 birlik, qiymat = input().split()
 x = float(qiymat)
@@ -841,7 +841,7 @@ else:
     print(f"{1000 / x:.1f} ms")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2. 平均FPS：正确和错误" data-desc="图像时间 （ms） 在一行中，包括空格.以1位数的精度计算出正确的平均FPS （图像/总时间），以及错误的方法 （每个图像的 FPS 的平均值）." data-stdin="10 10 10 50">
+  <div class="w-py" id="py-2" data-title="2. 平均 FPS：正确与错误的算法" data-desc="一行中给出以空格分隔的帧时间（ms）。输出正确的平均 FPS（帧数 / 总时间）和错误算法的结果（各帧 FPS 的平均值），均保留 1 位小数。" data-stdin="10 10 10 50">
   <script type="text/plain" class="kod">
 ft = list(map(float, input().split()))
 # To‘g‘ri: ...
@@ -856,7 +856,7 @@ print(f"To‘g‘ri: {togri:.1f} FPS")
 print(f"Noto‘g‘ri: {notogri:.1f} FPS")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3. 1% 低" data-desc="图像时间 （ms） 一行.取最慢1%的图像 （数 = max（1，n // 100），从它们的平均图像时间中计算FPS，减去1% low： X FPS （1房间）.也可以试用模拟器上的列表." data-stdin="16.5 16.8 16.2 41.0 16.6 16.9 16.4">
+  <div class="w-py" id="py-3" data-title="3. 1% low" data-desc="一行中给出帧时间（ms）。取最慢的 1% 帧（数量 = max(1, n // 100)），用它们的平均帧时间计算 FPS，并输出“1% low: X FPS”（保留 1 位小数）。也可以用模拟器给出的列表试一试。" data-stdin="16.5 16.8 16.2 41.0 16.6 16.9 16.4">
   <script type="text/plain" class="kod">
 ft = list(map(float, input().split()))
   </script>
@@ -868,7 +868,7 @@ eng_sekin = sorted(ft, reverse=True)[:k]
 print(f"1% low: {1000 / (sum(eng_sekin) / k):.1f} FPS")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4. 谁有多快？" data-desc="两个卡的分数 （球或FPS） 在单独的行中：A和B. 将 B 与 A 的差异计算在百分比精度为1位：B 比 A 快23.5%，或者B 比 A 慢10.0%，等于金." data-stdin="8500\n10500">
+  <div class="w-py" id="py-4" data-title="4. 谁更快，快多少？" data-desc="两张显卡的结果（得分或 FPS）分两行给出：A 和 B。以百分比输出 B 相对于 A 的差距，保留 1 位小数：“B kartasi A dan 23.5% tez”或“B kartasi A dan 10.0% sekin”，相等时输出“Teng”。" data-stdin="8500\n10500">
   <script type="text/plain" class="kod">
 a = float(input())
 b = float(input())
@@ -886,7 +886,7 @@ else:
     print("Teng")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5. 能源和成本效益" data-desc="输入平均FPS，卡的功率 （W） 和价格 （千苏姆）. FPS/W： 1.23 （2房间） 和FPS / 万苏姆：35.2 （1房间）." data-stdin="141\n115\n4000">
+  <div class="w-py" id="py-5" data-title="5. 能效与性价比" data-desc="输入平均 FPS、显卡功耗（W）和价格（单位为千苏姆）。输出“FPS/W: 1.23”（2 位小数）和“FPS / mln so‘m: 35.2”（1 位小数）。" data-stdin="141\n115\n4000">
   <script type="text/plain" class="kod">
 fps = float(input())
 w = float(input())
@@ -901,7 +901,7 @@ print(f"FPS/W: {fps / w:.2f}")
 print(f"FPS / mln so‘m: {fps / (narx / 1000):.1f}")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6. 结果是不是很稳定？" data-desc="三个测量结果 （球） 在一行. 取出中位数 （整体，圆形） 和差值 （最大-最小） /平均 × 100 （1位）. 如果差值为3%，则稳定;否则重新测量." data-stdin="10420 10510 10390">
+  <div class="w-py" id="py-6" data-title="6. 结果稳定吗？" data-desc="一行中给出三次测量结果（得分）。输出平均值（整数，用 round）和离散度 (max − min) / 平均值 × 100（1 位小数）。若离散度不超过 3%（含 3），输出“Barqaror”，否则输出“Qayta o‘lchang”。" data-stdin="10420 10510 10390">
   <script type="text/plain" class="kod">
 r = list(map(float, input().split()))
   </script>
@@ -918,60 +918,60 @@ else:
     print("Qayta o‘lchang")
   </script></div>
 
-  <div class="w-quiz" data-title="7 ， 读取结果窗口"><script type="application/json">
+  <div class="w-quiz" data-title="7. 读懂结果窗口"><script type="application/json">
   [{"q":"平均图像速度92 FPS，1%低31 FPS，VRAM 7.9 / 8GB. 主要问题是？","o":["缺少视频内存 错误","处理器速度过快","显示频率低","Hammasi ideal"],"a":0,"e":"1% low 是平均值的 3 倍，且 VRAM 充满."},
    {"q":"GPU 负载为 58%，而单个 CPU 内核为 100%. 将 1080p 的容量降低到 720p 并没有提高 FPS. 有限制吗？","o":["CPU","GPU","Videoxotira","Quvvat bloki"],"a":0,"e":"没有完全加载 GPU 它正在等待 CPU."},
    {"q":"测试开始时120 FPS，10分钟后95 FPS，温度为87°C. 为什么？","o":["压缩  冷却不足","Drayver yangilandi","Ruxsat oshdi","Benchmark xatosi"],"a":0,"e":"在极端温度下，它会经常被降低."},
    {"q":"在同一张卡上，A测试得到10，000分，B测试获得60 FPS.","o":["不能直接比较不同测试的结果","结果A比B更好","B比A更好","两者相同"],"a":0,"e":"只有在测试本身的尺度上得分才有意义."}]
   </script></div>
 
-  <div class="w-order" data-title="8. 正确的基准模式"><script type="application/json">
+  <div class="w-order" data-title="8. 正确的基准测试步骤"><script type="application/json">
   ["更新驱动程序并关闭背景应用","配置电源模式和监控 （GPU-Z / Afterburner）","记录设置 （允许，预设，打开V-Sync）","一次启动用于加热 （不计）","测量三次，记录结果和传感器","分析平均值，差异和限制因素"]
   </script></div>
 
-  <h3>在您的计算机上： 执行顺序和报告</h3>
+  <h3>在自己的电脑上：操作步骤与报告</h3>
   <ol class="steps">
-    <li><div class="st-title">合成测试</div><p>免费的Unique Superposition中等1080p和极端1080p预设，或3DMark免费版的时光间. 每一个有3个结果.</p></li>
-    <li><div class="st-title">真实游戏 （可选）</div><p>游戏中的基准或常规路径 （60秒）. 使用MSI Afterburner + RTSS或CapFrameX记录平均FPS和1%低.</p></li>
-    <li><div class="st-title">两个权限</div><p>测量至少两个权限：FPS的变化是多少？这表明它是GPU-bound还是CPU-bound.</p></li>
-    <li><div class="st-title">传感器</div><p>在每次测试中，请记录最高温度，平均频率，功耗和VRAM.</p></li>
+    <li><div class="st-title">合成测试</div><p>Unigine Superposition（免费）的“1080p Medium”和“1080p Extreme”预设，或 3DMark 免费版中的 Time Spy。每项记录 3 个结果。</p></li>
+    <li><div class="st-title">实际游戏（可选）</div><p>使用游戏内置基准测试或固定路线（60 秒）。用 MSI Afterburner + RTSS 或 CapFrameX 记录平均 FPS 和 1% low。</p></li>
+    <li><div class="st-title">两种分辨率</div><p>至少在两种分辨率下测量：FPS 变化了多少？这能说明是 GPU 瓶颈（GPU-bound）还是 CPU 瓶颈（CPU-bound）。</p></li>
+    <li><div class="st-title">传感器</div><p>每次测试都记录最高温度、平均频率、功耗和显存用量。</p></li>
   </ol>
   <ul class="checklist">
-    <li data-pts="1">系统配置：GPU，CPU，RAM，驱动程序版本，电源模式</li>
-    <li data-pts="2">合成基准： 2个预设 × 3个尺寸，平均值和差异 （屏幕图）</li>
-    <li data-pts="2">实时游戏或第二次测试：FPS平均，1%低</li>
-    <li data-pts="2">传感器表：温度，频率，功耗，每个测试中的VRAM</li>
-    <li data-pts="2">分析：限制因素 （GPU/CPU/VRAM/调整），FPS/W和上课的TFLOPS相比</li>
-    <li data-pts="1">摘要： 卡在哪些权限和设置下工作</li>
+    <li data-pts="1">系统配置：GPU、CPU、内存、驱动版本、电源模式</li>
+    <li data-pts="2">合成基准测试：2 个预设 × 3 次测量，平均值和离散度（屏幕截图）</li>
+    <li data-pts="2">实际游戏或第二项测试：平均 FPS、1% low、帧时间曲线图</li>
+    <li data-pts="2">传感器数据表：每次测试的温度、频率、功耗、显存用量</li>
+    <li data-pts="2">分析：限制因素（GPU/CPU/显存/散热）、FPS/W，并与上节课的 TFLOPS 对比</li>
+    <li data-pts="1">结论：显卡在什么分辨率和设置下能流畅运行</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>用一个尺寸做结论</td><td>这是一个随机的结果，不会重复</td><td>加热 + 3 大小，平均值和差异</td></tr>
-    <tr><td>测量V-Sync没有</td><td>在FPS监控频率 （60/144） 切断</td><td>在基准值中关闭V-Sync和FPS限制</td></tr>
-    <tr><td>获得每个员工FPS的平均值</td><td>平均 FPS 的人工增长</td><td>人员数 / 总时间</td></tr>
-    <tr><td>不同测试分数的比较</td><td>没有意义的结论</td><td>只有在相同的测试，版本和设置中</td></tr>
-    <tr><td>测试笔记本电池</td><td>结果低于2050%</td><td>连接到充电器，选择功率模式</td></tr>
-    <tr><td>将FurMark的分数视为游戏成绩</td><td>错误的评级</td><td>FurMark 压力和温度测试，而不是生产率</td></tr>
+    <tr><td>只测一次就下结论</td><td>结果带有偶然性，无法复现</td><td>预热 + 3 次测量，取平均值和离散度</td></tr>
+    <tr><td>开着 V-Sync 进行测量</td><td>FPS 被“锁”在显示器刷新率上（60/144）</td><td>在基准测试中关闭 V-Sync 和帧率限制</td></tr>
+    <tr><td>把各帧的 FPS 直接求平均</td><td>平均 FPS 被人为抬高</td><td>帧数 / 总时间</td></tr>
+    <tr><td>比较不同测试的得分</td><td>结论毫无意义</td><td>只在同一测试、同一版本和同一设置内比较</td></tr>
+    <tr><td>用电池供电测试笔记本电脑</td><td>结果偏低 20–50%</td><td>接通电源适配器并选择高性能模式</td></tr>
+    <tr><td>把 FurMark 得分当作游戏性能</td><td>排名错误</td><td>FurMark 是压力和温度测试，不能用来衡量性能</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>管理层： 人员时间分析师</h3>
-    <p>一行图像时间 （ms） 包含空格.让程序输出： <span class="xp">+ 60 XP 的时间</span></p>
+    <h3>终极关卡：帧时间分析器</h3>
+    <p>一行中给出以空格分隔的帧时间（ms）。程序需输出以下内容：<span class="xp">+60 XP</span></p>
     <ol class="num-list">
       <li><code>Kadrlar: N</code></li>
-      <li><code>O‘rtacha FPS: X.X</code> 人员 / 总时间</li>
-      <li><code>1% low: X.X FPS</code> 最慢的max （（1，N // 100） 在人数上</li>
-      <li><code>Mediana: X.X ms</code> 精选列表的中间值 （两个偶数 N 的中位数）</li>
-      <li><code>Qotishlar: K</code> 人数超过中位数的2倍</li>
-      <li><code>Baho: Silliq</code> (K = 0), <code>Baho: Sezilarli qotishlar</code> （K人数的2%以上） 或 <code>Baho: Yakka qotishlar</code> （剩余情况）</li>
+      <li><code>O‘rtacha FPS: X.X</code>——帧数 / 总时间</li>
+      <li><code>1% low: X.X FPS</code>——按最慢的 max(1, N // 100) 帧计算</li>
+      <li><code>Mediana: X.X ms</code>——排序后列表的中间值（N 为偶数时取中间两个值的平均）</li>
+      <li><code>Qotishlar: K</code>——时长超过中位数 2 倍的帧数</li>
+      <li><code>Baho: Silliq</code>（K = 0）、<code>Baho: Sezilarli qotishlar</code>（K 超过总帧数的 2%）或 <code>Baho: Yakka qotishlar</code>（其余情况）</li>
     </ol>
-    <div class="w-py" id="py-7" data-title="时间分析器" data-stdin="16.5 16.8 16.2 41.0 16.6 16.9 16.4" data-rows="16">
+    <div class="w-py" id="py-7" data-title="帧时间分析器" data-stdin="16.5 16.8 16.2 41.0 16.6 16.9 16.4" data-rows="16">
     <script type="text/plain" class="kod">
 ft = list(map(float, input().split()))
 # tahlilni yozing
@@ -1005,7 +1005,7 @@ else:
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"镜头时间是8.3毫秒.","o":["120","83","60","240"],"a":0,"e":"1000 / 8,3 ≈ 120."},
    {"q":"低于1%表示什么？","o":["根据最慢的图像来实现光滑","最快的","仅使用平均FPS","GPU haroratini"],"a":0,"e":"隐藏在FPS的平均值，显示在1%以下."},
    {"q":"为什么要在基准之前启动加热？","o":["卡片和影像存储器稳定，结果重复","为了人工增加蜂蜜","删除驱动程序","Shart emas"],"a":0,"e":"第一个通道通常是由于阴影编译和冷卡而有所不同."},
@@ -1017,43 +1017,43 @@ else:
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>合成基准与真实的基准有什么区别？</summary><p>合成的是定制的标准场景，得分很高;不同的计算机可以轻松地进行比较.真实的是在游戏或应用程序中，类似于用户体验，但取决于设置和场景.</p></details>
-    <details class="qa"><summary>为了使基准具有可重复性，我们需要注意什么？</summary><p>驱动器，背景程序，电源模式，设置 （授权，预设，V-Sync），加热，至少3个测量和传感器的记录.</p></details>
-    <details class="qa"><summary>FPS和时间是如何联系在一起的？</summary><p>FPS = 1000 / 时间 （秒）; 60 FPS ≈ 16.7 分钟， 144 FPS ≈ 6.9 分钟.</p></details>
-    <details class="qa"><summary>如何计算FPS的平均值？</summary><p>图像的数量是总时间 （秒）. FPS值的简单平均值将结果夸大.</p></details>
-    <details class="qa"><summary>什么是1%低，为什么这很重要？</summary><p>最慢1%的镜头是FPS，它表示的是流度更取决于平均FPS.</p></details>
-    <details class="qa"><summary>如何确定一个限制因素？</summary><p>通过监测GPU负载，CPU核心负载，VRAM消耗，温度和频率以及调整容量以观察FPS的反应.</p></details>
-    <details class="qa"><summary>制的基准结果是什么？</summary><p>随着时间的推移，FPS降低了，频率下降了，温度接近极限;时间图表上升了0.</p></details>
-    <details class="qa"><summary>在能源效率和成本效益方面，你如何对比？</summary><p>在相同的测试和设置中，使用FPS/W （平均FPS/功率） 和FPS/价格 （例如百万）.</p></details>
+    <details class="qa"><summary>合成基准测试和实际基准测试有什么区别？</summary><p>合成测试使用专门的标准场景，结果以分数表示，便于比较不同电脑。实际测试在游戏或软件内部进行，更接近用户体验，但取决于设置和场景。</p></details>
+    <details class="qa"><summary>要让基准测试可重复，需要注意什么？</summary><p>驱动程序、后台程序、电源模式、设置（分辨率、预设、V-Sync）、预热、至少 3 次测量以及记录传感器数据。</p></details>
+    <details class="qa"><summary>FPS 和帧时间有什么关系？</summary><p>FPS = 1000 / 帧时间（ms）；60 FPS ≈ 16.7 ms，144 FPS ≈ 6.9 ms。</p></details>
+    <details class="qa"><summary>怎样正确计算平均 FPS？</summary><p>用帧数除以总时间（秒）。对 FPS 值做简单平均会高估结果。</p></details>
+    <details class="qa"><summary>1% low 是怎样计算的？它为什么重要？</summary><p>用最慢的 1% 帧的平均帧时间计算出 FPS；它能反映卡顿，流畅度更多取决于它而不是平均 FPS。</p></details>
+    <details class="qa"><summary>怎样找出限制因素？</summary><p>监控 GPU 占用率、CPU 各核心占用率、显存用量、温度和频率，并改变分辨率观察 FPS 的反应。</p></details>
+    <details class="qa"><summary>降频在基准测试结果中有什么表现？</summary><p>随着时间推移，FPS 下降、频率降低、温度接近上限；帧时间曲线呈“阶梯状”上升。</p></details>
+    <details class="qa"><summary>怎样从能效和性价比方面比较显卡？</summary><p>在相同的测试和设置下，用 FPS/W（平均 FPS / 功耗）和 FPS / 价格（例如每百万苏姆）两个指标来比较。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>计算机系统性能评估和基准技术</b> （4小时）. 创建一个基准计划为您的场景：哪些测试，什么设置，什么指标将被记录;如果有，在你的计算机上运行 （否则使用模拟器结果），并用Python分析结果.</p>
+  <p>课程大纲中的自主学习题目：<b>《计算机系统性能评估与基准测试技术》</b>（4 学时）。针对你所在组别的场景制定基准测试方案：做哪些测试、采用哪些设置、记录哪些指标；如条件允许，请在自己的电脑上运行（否则使用模拟器结果），并用 Python 分析结果。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["网络体育： 1080p，高 FPS （144+） 和 1% 的低关键","AAA游戏：比较1440p超级，RTX 3060和RTX 4060","4K 视频编辑：使用 DaVinci Resolve 的 GPU 效果","3D 染：Blender Benchmark （CUDA/OptiX） 在线提供","笔记本电脑GPU： 电池和充电器的区别","将集成GPU与离散GPU进行比较","流：游戏 + OBS （NVENC） 的同时 FPS","压缩效率：在20分钟的压力测试中进行制","放大： 1080p → 1440p → 4K 的 FPS 变化","进行旧版本与新版本的比较","人工智能图像生成：使用张量核的效率","能源效率： 在降低功率限值70%的FPS/W"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>基准计划是正确的 （测试，设置，指标）</td><td>1</td></tr>
-    <tr><td>在重复性环境下测量，至少3次</td><td>1</td></tr>
-    <tr><td>平均FPS低于1%，差距是正确的</td><td>1</td></tr>
-    <tr><td>分析了限制因素和效率 （FPS/W，价格）</td><td>1</td></tr>
-    <tr><td>图表 ， 表格和有理由的结论</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>基准测试方案制定正确（测试项目、设置、指标）</td><td>1</td></tr>
+    <tr><td>在可重复的条件下测量至少 3 次</td><td>1</td></tr>
+    <tr><td>平均 FPS、1% low 和离散度计算正确</td><td>1</td></tr>
+    <tr><td>分析了限制因素和效率（FPS/W、价格）</td><td>1</td></tr>
+    <tr><td>图表、表格和有依据的结论</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>基准类型</b>合成 （球），真实游戏 （FPS），计算 （染），压力 .</div>
-    <div><b>准备工作</b>驱动器，背景应用程序，电源模式，记录设置，加热和三维.</div>
-    <div><b>FPS  分钟</b>FPS = 1000 / 时间;平均FPS = / 时间.</div>
-    <div><b>流动性</b>1%的低率和时间图比平均FPS更重要.</div>
-    <div><b>限制器</b>GPU，CPU，VRAM或冷却将通过监控和许可经验来确定.</div>
-    <div><b>有效性</b>FPS/W和FPS/价格是选择的决定因素.</div>
-    <div><b>下一步：</b>比较CPU和GPU的计算性能  第16练习</div>
+    <div><b>基准测试类型</b>合成测试（得分）、实际游戏（FPS）、计算测试（渲染）、压力测试（稳定性）。</div>
+    <div><b>准备工作</b>驱动程序、后台程序、电源模式、记录设置、预热、测量 3 次。</div>
+    <div><b>FPS ↔ ms</b>FPS = 1000 / 帧时间；平均 FPS = 帧数 / 时间。</div>
+    <div><b>流畅度</b>1% low 和帧时间曲线比平均 FPS 更重要。</div>
+    <div><b>限制因素</b>GPU、CPU、显存或散热——通过监控和改变分辨率的实验来确定。</div>
+    <div><b>效率</b>FPS/W 和 FPS / 价格是选购时的决定性因素。</div>
+    <div><b>下一步</b>比较 CPU 与 GPU 的计算性能——实践课 16。</div>
   </div>
 </section>
 <section class="final" id="natija">

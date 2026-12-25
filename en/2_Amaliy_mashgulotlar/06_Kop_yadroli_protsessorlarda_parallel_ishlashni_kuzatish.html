@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "amaliy", "num": 6, "prog": "kte", "title": "Observing parallel operation in multi-core processors", "lead": "In lecture 5 we saw Amdahl’s law as a formula. Today we <b>measure</b> it. Running the same work with 1, 2, 4, 6, 8 and 12 threads, we record the time, watch the cores light up in Task Manager and work backwards from the measurements to the program’s parallel fraction (p). You practise in the browser’s “parallel launch observatory” simulator, then repeat the same experiment on your own computer with 7-Zip and a Python script.", "duration": "2 academic hours (80 minutes)", "goals": ["You can track and comment on parallel execution through Task Manager's logical processor graphics", "You can measure time in a number of different streams, and you can plot the acceleration and efficiency.", "from the measurements , you can calculate the parallel part and KarpFlatt index using Amdahl model", "you can explain the difference between computational and memory load scaling", "You can evaluate the load imbalance by comparing the static and dynamic distribution of work.", "You can run parallel experiments on your computer and get a report."], "plan": ["Observing parallel operation in multi-core processors"], "file": "06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "amaliy", "num": 6, "prog": "kte", "title": "Observing parallel operation in multi-core processors", "lead": "In lecture 5 we saw Amdahl’s law as a formula. Today we <b>measure</b> it. Running the same work with 1, 2, 4, 6, 8 and 12 threads, we record the time, watch the cores light up in Task Manager and work backwards from the measurements to the program’s parallel fraction (p). You practise in the browser’s “parallel launch observatory” simulator, then repeat the same experiment on your own computer with 7-Zip and a Python script.", "duration": "2 academic hours (80 minutes)", "goals": ["observe parallel execution on the Logical processors graphs in Task Manager and interpret it", "measure the time with different numbers of threads and build a table of speedup and efficiency", "calculate the parallel fraction with Amdahl's model and the Karp–Flatt metric from measurements", "explain how compute-bound and memory-bound workloads differ in scaling", "compare static and dynamic work distribution and assess load imbalance", "run a parallel experiment on your own computer and write a report"], "plan": ["Observing parallel operation in multi-core processors"], "file": "06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
@@ -662,8 +662,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">06</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can track and comment on parallel execution through Task Manager's logical processor graphics</li><li>You can measure time in a number of different streams, and you can plot the acceleration and efficiency.</li><li>from the measurements , you can calculate the parallel part and KarpFlatt index using Amdahl model</li><li>you can explain the difference between computational and memory load scaling</li><li>You can evaluate the load imbalance by comparing the static and dynamic distribution of work.</li><li>You can run parallel experiments on your computer and get a report.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Observing parallel operation in multi-core processors</li></ol></div></div><div class="pyto"><p>Rule of thumb: only <b>one</b> Change the parameter number of streams. Keep everything else (file, settings, power mode) the same. Otherwise you never know what's affecting it.</p></div></section>
-<div class="hook"><b class="q">Why is 12 threads in a 6-core processor only slightly faster than 6 threads?</b><p>And why is it that some programs don't accelerate at all after the 4th stream? The answer lies in the nature of the load: computational work gets better with cores, while memory work gets worse with storage. Today we will measure both and show you on a graph.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>observe parallel execution on the Logical processors graphs in Task Manager and interpret it</li><li>measure the time with different numbers of threads and build a table of speedup and efficiency</li><li>calculate the parallel fraction with Amdahl's model and the Karp–Flatt metric from measurements</li><li>explain how compute-bound and memory-bound workloads differ in scaling</li><li>compare static and dynamic work distribution and assess load imbalance</li><li>run a parallel experiment on your own computer and write a report</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Observing parallel operation in multi-core processors</li></ol></div></div><div class="pyto"><p>Experiment rule: each time change only <b>one</b> parameter — the number of threads. Keep everything else (file, settings, power mode) the same. Otherwise you will never know what caused the effect.</p></div></section>
+<div class="hook"><b class="q">Why are 12 threads only slightly faster than 6 threads on a 6-core processor?</b><p>And why do some programs stop speeding up altogether after 4 threads? The answer lies in the nature of the workload: compute-bound work scales well with cores, while memory-bound work hits the ceiling of memory bandwidth. Today we will measure both and see them on a graph.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -683,15 +683,15 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 6.1 - Formulas used in parallel experiments</div>
-  <table><thead><tr><th>Indicator</th><th>Formula</th><th>Example (T1 = 60 s, T6 = 12 s)</th></tr></thead><tbody>
-    <tr><td>Accelerated</td><td><code>S = T(1) / T(n)</code></td><td>5,0</td></tr>
+  <div class="table-wrap"><div class="cap">Table 6.1. Formulas used in the parallel experiment</div>
+  <table><thead><tr><th>Characteristic</th><th>Formula</th><th>Example (T1 = 60 s, T6 = 12 s)</th></tr></thead><tbody>
+    <tr><td>Speedup</td><td><code>S = T(1) / T(n)</code></td><td>5,0</td></tr>
     <tr><td>Efficiency</td><td><code>E = S / n</code></td><td>0,83 (83%)</td></tr>
-    <tr><td>The procedure (model)</td><td><code>S = 1 / ((1 − p) + p/n)</code></td><td>—</td></tr>
-    <tr><td>Parallel section (from one size)</td><td><code>p = (1 − 1/S) / (1 − 1/n)</code></td><td>0,96</td></tr>
-    <tr><td>KarpFlatt (sequential share)</td><td><code>e = (1/S − 1/n) / (1 − 1/n)</code></td><td>0,04</td></tr>
+    <tr><td>Amdahl (model)</td><td><code>S = 1 / ((1 − p) + p/n)</code></td><td>—</td></tr>
+    <tr><td>Parallel fraction (from a single measurement)</td><td><code>p = (1 − 1/S) / (1 − 1/n)</code></td><td>0,96</td></tr>
+    <tr><td>Karp–Flatt (serial fraction)</td><td><code>e = (1/S − 1/n) / (1 − 1/n)</code></td><td>0,04</td></tr>
   </tbody></table></div>
-  <p>Warning: KarpFlatt is <code>e = 1 − p</code> It's going to be <b>different n</b> is calculated for: if <i>and e</i> As n increases, the acceleration is not a sequential component. <b>costs of parallelism</b> And it's not just that we have a limited amount of memory.</p>
+  <p>Note: the Karp–Flatt metric equals <code>e = 1 − p</code>. Its value shows when you calculate it for <b>different n</b>: if <i>e</i> grows as n increases, then speedup is being limited not by the serial part but by <b>parallelization overhead</b> (synchronization, memory, SMT).</p>
   <div class="w-tf" data-title="Warm-up"><script type="application/json">
   [{"s":"T(1) = 40 s, T(4) = 10 s bo‘lsa, samaradorlik 100%.","a":true,"e":"S = 4, E = 4/4 = 1."},
    {"s":"In a weak scaling, the volume of matter does not change as flows increase.","a":false,"e":"This is a strong scaling, where matter grows larger with the currents."},
@@ -700,17 +700,17 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Monitoring of parallel running" data-sub="Practical 6">
+<section class="sec" data-toc="Observing parallel execution" data-sub="Practical 6">
   <h2>Observing parallel operation in multi-core processors</h2>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>Purpose of work</h4><p>Observe and model how the execution time, core loads, and acceleration change as the number of flows increases.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>Furnishings</h4><p>A computer with at least four cores, a laptop plugged into the socket, and "Best Performance" mode.</p></div>
-    <div class="feature"><div class="ic">3</div><h4>The Programs</h4><p>Task Manager, 7-Zip (Tools → Benchmark), Python 3 (installed on your PC), the simulator in this page.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>Aim of the work</h4><p>To observe and model how execution time, core load and speedup change as the number of threads grows.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Equipment</h4><p>A computer with at least 4 cores, a laptop plugged into the mains, “Best performance” mode.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Software</h4><p>Task Manager, 7-Zip (Tools → Benchmark), Python 3 (installed on your computer), the simulator on this page.</p></div>
   </div>
 
-  <h3>Laboratory: the observatory of parallel launch</h3>
-  <p>In the simulator, a processor with 6 cores / 12 threads. <b>Launching</b> In the Task Manager-style graphs, you can see which logical processors are running and what timers and scorecards they have. Measure 1, 2, 4, 6, 8, 12 flows for each load.</p>
-  <div class="callout note"><span class="ct">Simulated model</span><p>The time = T1 × ((1 − p) + p / n<sub>and eff</sub>) n ≤ 6 at n<sub>and eff</sub> = n; each SMT stream after 6 adds 0.25 cores. for a memory-dependent load of n<sub>and eff</sub> This is a simplified learning model; the actual results may fluctuate.</p></div>
+  <h3>Lab: the parallel execution observatory</h3>
+  <p>The simulator has a 6-core / 12-thread processor. Choose the workload type and the number of threads, then click <b>Run</b>. In the 12 Task Manager-style graphs, watch which logical processors are working, along with the timer and the results table. For each workload, measure 1, 2, 4, 6, 8 and 12 threads.</p>
+  <div class="callout note"><span class="ct">Simulator model</span><p>Time = T₁ × ((1 − p) + p / n<sub>eff</sub>). For n ≤ 6, n<sub>eff</sub> = n; each SMT thread beyond 6 adds 0.25 of a core. For the memory-bound workload, n<sub>eff</sub> is capped at 3.5 by RAM bandwidth. This is a simplified teaching model; real results may fluctuate.</p></div>
 
   <div class="card" id="a06-obs">
     <style>
@@ -730,22 +730,22 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     </style>
     <h4 style="margin-top:0">:ik-koz: OBSERVATORY · 6 cores / 12 threads</h4>
     <div class="ctl">
-      <span>Loaded:</span><select class="a06-w" aria-label="Load">
-        <option value="0">3D rendering (calculated p = 0.97)</option>
-        <option value="1">Archiving 7-Zip (calculated with p = 0.93)</option>
-        <option value="2">Copying the large array (memory, p = 0.95)</option>
-        <option value="3">The game frame (p = 0.60)</option>
+      <span>Workload:</span><select class="a06-w" aria-label="Load">
+        <option value="0">3D rendering (compute, p = 0.97)</option>
+        <option value="1">7-Zip archiving (compute, p = 0.93)</option>
+        <option value="2">Copying a large array (memory, p = 0.95)</option>
+        <option value="3">Game frame (p = 0.60)</option>
       </select>
-      <span>Streams:</span><select class="a06-n" aria-label="Streams"><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option><option selected>12</option></select>
-      <button class="btn sm primary a06-run" type="button">Launched ▶</button>
+      <span>Threads:</span><select class="a06-n" aria-label="Threads"><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option><option selected>12</option></select>
+      <button class="btn sm primary a06-run" type="button">Run ▶</button>
       <button class="btn sm a06-all" type="button">Measure all n</button>
       <button class="btn sm a06-clr" type="button">Clear the table</button>
     </div>
     <div class="lps"></div>
     <div class="prog"><i></i></div>
-    <div class="clock">0.0 seconds</div>
+    <div class="clock">0.0 s</div>
     <table class="a06-t"></table>
-    <svg viewBox="0 0 640 220" class="a06-g" role="img" aria-label="Acceleration chart"></svg>
+    <svg viewBox="0 0 640 220" class="a06-g" role="img" aria-label="Speedup graph"></svg>
   </div>
   <script>
   (function(){
@@ -787,23 +787,23 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   })();
   </script>
 
-  <div class="w-quiz" data-title="Questions about the results of the observatory"><script type="application/json">
+  <div class="w-quiz" data-title="Questions on the observatory results"><script type="application/json">
   [{"q":"How much does the acceleration increase when you go from 6 to 12 streams in a 3D render?","o":["Approximately 1.2 to 1.25 times (SMT bonus)","2 marta","Umuman oshmaydi","Kamayadi"],"a":0,"e":"New currents SMT currents of existing nuclei: n_eff increases from 6 to 7.5."},
    {"q":"What happens after four streams in mass replication?","o":["Acceleration almost constant RAM capacity is saturated","Acceleration increases linearly","The program gives error","Yadrolar o‘chadi"],"a":0,"e":"Xotiraga bog‘liq yuklama umumiy resursga tiraladi; grafiklarda yadrolar ham to‘liq yuklanmaydi (kutish)."},
    {"q":"«O‘yin kadri» (p = 0,6) uchun 12 oqimdagi maksimal tezlanish taxminan:","o":["≈ 2,1","≈ 7","≈ 12","≈ 1"],"a":0,"e":"1 / (0,4 + 0,6/7,5) = 1 / 0,48 ≈ 2,08. Ketma-ket qism 40% — chegara 2,5."},
    {"q":"Which load has the highest efficiency in an E12 stream?","o":["3D render","O‘yin kadri","Massiv nusxalash","The same in all"],"a":0,"e":"Maximum p and no memory limit."}]
   </script></div>
 
-  <h3>On your computer: Experiment 1 (Zip 7)</h3>
+  <h3>On your own computer: Experiment 1 (7-Zip)</h3>
   <ol class="steps">
-    <li><div class="st-title">Preparation</div><p>Close all applications, connect the laptop to the socket, power mode Best performance. <b>Logical processors</b> to the left.</p></li>
-    <li><div class="st-title">7-Zip benchmark</div><p>7-Zip File Manager is installed → <b>Tools → Benchmark</b>Select 1 from the Number of CPU threads list in the window, wait for the result to stabilize (1015 seconds) and enter Total Rating (MIPS).</p></li>
-    <li><div class="st-title">Increase streams</div><p>2, 4, ... and repeat for streams equal to the number of logical processors. Write down how many logical processors are burned each time in Task Manager graphs.</p></li>
-    <li><div class="st-title">Table and analysis</div><p>MIPS rating speed (bigger is better), so <code>S(n) = R(n) / R(1)</code>Enter your numbers in the 13 assignment codes below.</p></li>
+    <li><div class="st-title">Preparation</div><p>Close all programs, plug the laptop into the mains and set the power mode to “Best performance”. In Task Manager → Performance → CPU, switch the graph to <b>Logical processors</b>.</p></li>
+    <li><div class="st-title">7-Zip benchmark</div><p>7-Zip File Manager → <b>Tools → Benchmark</b>. In the “Number of CPU threads” list in the window, choose 1, wait until the result settles (10–15 seconds) and write down the “Total Rating” (MIPS).</p></li>
+    <li><div class="st-title">Increase the number of threads</div><p>Repeat for 2, 4, … and for a thread count equal to the number of logical processors. Each time, note how many logical processors lit up on the Task Manager graphs.</p></li>
+    <li><div class="st-title">Table and analysis</div><p>The MIPS rating is a speed (higher is better), so <code>S(n) = R(n) / R(1)</code>. Put your own numbers into the code of tasks 1–3 below.</p></li>
   </ol>
 
-  <h3>On your own computer: experiment 2 (Python, true parallel processes)</h3>
-  <p>Python in the browser can't run parallel processes, but Python on your computer can. <code>parallel_test.py</code> name and save in the command line <code>python parallel_test.py</code> Run the Task Manager at the same time.</p>
+  <h3>On your own computer: Experiment 2 (Python, real parallel processes)</h3>
+  <p>Python in the browser cannot start parallel processes, but Python on your computer can. Save the following script as <code>parallel_test.py</code> and run it from the command line with <code>python parallel_test.py</code>. Watch Task Manager at the same time.</p>
   <pre class="code"><span class="code-cap">parallel_test.py — run it on your own computer</span><span class="tk">import</span> time, os
 <span class="tk">import</span> multiprocessing <span class="tk">as</span> mp
 
@@ -824,7 +824,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         dt = time.perf_counter() - t
         t1 = t1 <span class="tk">or</span> dt
         <span class="tb">print</span>(<span class="ts">f"{p:2d} jarayon: {dt:6.2f} s  S = {t1 / dt:4.2f}  E = {t1 / dt / p:4.0%}"</span>)</pre>
-  <div class="callout tip"><span class="ct">Why is it a process, not a flow?</span><p>In standard Python (CPython), GIL prevents threads from executing Python code in parallel. We mentioned this in lesson 5. <code>multiprocessing</code> It's a process that takes time to open, and it's also a small cost of parallelism as shown by the Karp Flatt index.</p></div>
+  <div class="callout tip"><span class="ct">Why processes rather than threads?</span><p>In standard Python (CPython), the GIL prevents threads from running Python code in parallel — we mentioned this in Lecture 5. <code>multiprocessing</code> starts a separate process for each worker, and these really do run in parallel on different cores. Starting a process also takes time — this small “parallelization overhead” shows up in the Karp–Flatt metric.</p></div>
 
   <div class="w-trials" data-title="Predict"><script type="application/json">
   [{"t":"Pool(1) va oddiy sikl","task":"<p>Pool with 1 process and plain in the script <code>for</code> And that's why we need to do a little bit of comparison.</p>","predict":{"q":"Which is faster?","o":["Normal cycle is slightly faster","Pool(1) 2 marta tez","Identical specific","Pool(1) ishlamaydi"],"a":0},"result":"Normal cycle is slightly faster","why":"Pool spends extra time opening the process, transferring data and collecting results.","more":"That's why it doesn't often work to parallel very small tasks."},
@@ -834,9 +834,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">7 tasks, using the measurements from your observatory or on your computer. <code>input()</code> You're not invited.</p>
+  <p class="lead-p">7 tasks. Also run them with measurements from the observatory or from your own computer. <code>input()</code> without a prompt.</p>
 
-  <div class="w-py" id="py-1" data-title="1 . Acceleration and efficiency chart" data-desc="In the first row, k is the number of measurements; in the next k rows, it's n time (the first one is always n = 1). For each row, output as n=4 S=3.75 E=94% (S 2 rooms, E whole percent)." data-stdin="4\n1 120\n2 61.8\n4 32\n6 22.3">
+  <div class="w-py" id="py-1" data-title="1. Table of speedup and efficiency" data-desc="The first line holds k, the number of measurements; the next k lines hold “n time” (the first is always n = 1). For each line print a result of the form “n=4 S=3.75 E=94%” (S with 2 decimals, E as a whole percentage)." data-stdin="4\n1 120\n2 61.8\n4 32\n6 22.3">
   <script type="text/plain" class="kod">
 k = int(input())
 for _ in range(k):
@@ -855,7 +855,7 @@ for _ in range(k):
     print(f"n={n} S={s:.2f} E={s / n * 100:.0f}%")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2.Finding the parallel part by dimension" data-desc="Enter the number of flows n and the measured acceleration S. Subtract p = (1 − 1/S) / (1 − 1/n) from Amdahl's model to three orders of magnitude, then subtract the predicted acceleration in 16 flows by this p to two orders of magnitude: p = 0.960, S(16) = 10.00." data-stdin="6\n5">
+  <div class="w-py" id="py-2" data-title="2. Finding the parallel fraction from a measurement" data-desc="The number of threads n and the measured speedup S are entered. Using Amdahl's model, print p = (1 − 1/S) / (1 − 1/n) with 3 decimals, then use this p to print the predicted speedup at 16 threads with 2 decimals: “p = 0.960”, “S(16) = 10.00”." data-stdin="6\n5">
   <script type="text/plain" class="kod">
 n = int(input())
 s = float(input())
@@ -870,7 +870,7 @@ print(f"p = {p:.3f}")
 print(f"S(16) = {s16:.2f}")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3 . Analysis of the KarpFlatt" data-desc="In the first row, T(1), followed by pairs of n:T(n) in a row with empty space. For each pair, subtract n=2 e=0.030 (3 cells). Finally: if e is greater than the first one in the last pair, then Parallelism costs are increasing, otherwise The sequence part is the main constraint." data-stdin="120\n2:61.8 4:32 6:22.3">
+  <div class="w-py" id="py-3" data-title="3. Karp–Flatt analysis" data-desc="The first line holds T(1), the next line holds “n:T(n)” pairs separated by spaces. For each pair print “n=2 e=0.030” (3 decimals). At the end, if e of the last pair is greater than that of the first, print “Parallellik xarajatlari o‘smoqda”, otherwise “Ketma-ket qism asosiy cheklov”." data-stdin="120\n2:61.8 4:32 6:22.3">
   <script type="text/plain" class="kod">
 t1 = float(input())
 juftlar = input().split()
@@ -893,7 +893,7 @@ else:
     print("Ketma-ket qism asosiy cheklov")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4 . Number of best flows" data-desc="First row k, then row k n time (first n = 1). Fastest: n=X (smallest time; smallest n when equal) and Most efficient: n=Y Find the largest n for which E ≥ 70%." data-stdin="5\n1 90\n2 46\n4 24.5\n8 16.2\n12 15.8">
+  <div class="w-py" id="py-4" data-title="4. The best number of threads" data-desc="The first line holds k, then k lines of “n time” (the first is n = 1). Print “Eng tez: n=X” (the smallest time; on a tie, the smaller n) and “Eng ko‘p samarali: n=Y” — the largest n with E ≥ 70%." data-stdin="5\n1 90\n2 46\n4 24.5\n8 16.2\n12 15.8">
   <script type="text/plain" class="kod">
 k = int(input())
 olchov = []
@@ -915,7 +915,7 @@ yaxshi = [n for n, t in olchov if t1 / t / n >= 0.7]
 print(f"Eng ko‘p samarali: n={max(yaxshi)}")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5 . Static distribution: boundary of chunks" data-desc="Enter a massive length L and the number of streams k. The work is divided into continuous chunks: the first L % k streams take more than one element. For each stream, output Flow 0: [0, 4) (a semi-open interval)." data-stdin="10\n3">
+  <div class="w-py" id="py-5" data-title="5. Static partitioning: chunk boundaries" data-desc="The array length L and the number of threads k are entered. The work is split into contiguous chunks: the first L % k threads get one element more. For each thread print “Oqim 0: [0, 4)” (a half-open interval)." data-stdin="10\n3">
   <script type="text/plain" class="kod">
 L = int(input())
 k = int(input())
@@ -931,7 +931,7 @@ for i in range(k):
     bosh += hajm
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6 . Static and dynamic distribution" data-desc="In the first row, you have k (flows), and in the second row, you have task times. Static: tasks into continuous chunks like in problem 5. Dynamic: next task into the first unbroken stream (with a lowercase ). Subtract both span and Output: X% ((static − dynamic) / static × 100, 1 room)." data-stdin="3\n9 8 7 1 1 1">
+  <div class="w-py" id="py-6" data-title="6. Static and dynamic distribution" data-desc="The first line holds k (threads), the second the task durations. Static: tasks go into contiguous chunks as in task 5. Dynamic: the next task goes to the first thread that becomes free (on a tie, the lower-numbered one). Print both makespans and “Yutuq: X%” ((static − dynamic) / static × 100, 1 decimal)." data-stdin="3\n9 8 7 1 1 1">
   <script type="text/plain" class="kod">
 k = int(input())
 vaqt = list(map(int, input().split()))
@@ -957,7 +957,7 @@ print("Dinamik:", d)
 print(f"Yutuq: {(s - d) / s * 100:.1f}%")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="7 . Parallel sum (reduction)" data-desc="Enter N and k. Assuming that the sum of squares of numbers 1 through N is calculated in k streams of static pieces (Task 5), subtract the partial sum of each stream as Stream i: C, then Total: X and Check: True (if equal to sequential counting)." data-stdin="10\n3">
+  <div class="w-py" id="py-7" data-title="7. Parallel sum (reduction)" data-desc="N and k are entered. Assume k threads compute the sum of the squares of the numbers from 1 to N in static chunks (task 5). Print each thread's partial sum as “Oqim i: S”, then “Jami: X” and “Tekshiruv: to‘g‘ri” (if it equals the sequential calculation)." data-stdin="10\n3">
   <script type="text/plain" class="kod">
 N = int(input())
 k = int(input())
@@ -986,21 +986,21 @@ print("Tekshiruv:", "to‘g‘ri" if jami == sum(x * x for x in sonlar) else "xa
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Putting MIPS/ball (frequency) and time in the same formula</td><td>Acceleration is reversed</td><td>S = T1/Tn for time, S = Rn/R1 for velocity</td></tr>
-    <tr><td>Start without measuring T(1)</td><td>Acceleration cannot be calculated</td><td>Always start at n = 1</td></tr>
-    <tr><td>Change the number of streams and file sizes at once</td><td>Unknown cause</td><td>Change only one setting</td></tr>
-    <tr><td>In Python <code>threading</code> to measure the computational speed with</td><td>No acceleration due to GIL</td><td><code>multiprocessing</code> or C libraries</td></tr>
-    <tr><td>In the Windows <code>if __name__ == "__main__":</code> not writing</td><td>multiprocessing returns an error or opens an infinite process</td><td>Create a pool only within this block</td></tr>
-    <tr><td>The result is worse than 6 in 12 streams Computer corrupted</td><td>Incorrect conclusion</td><td>Analyze with SMT competition, memory saturation or throttling KarpFlatt</td></tr>
+    <tr><td>Putting MIPS/score (speed) and time into the same formula</td><td>The speedup comes out inverted</td><td>For time S = T1/Tn, for speed S = Rn/R1</td></tr>
+    <tr><td>Starting without measuring T(1)</td><td>The speedup cannot be calculated</td><td>Always start from n = 1</td></tr>
+    <tr><td>Changing the number of threads and the file size at the same time</td><td>You cannot tell what caused the effect</td><td>Only one parameter should change</td></tr>
+    <tr><td>Measuring computation speed with <code>threading</code> in Python</td><td>No speedup because of the GIL</td><td><code>multiprocessing</code> or C libraries</td></tr>
+    <tr><td>Not writing <code>if __name__ == "__main__":</code> on Windows</td><td>multiprocessing raises an error or spawns processes endlessly</td><td>Create the Pool only inside this block</td></tr>
+    <tr><td>The result at 12 threads is worse than at 6 — “the computer is broken”</td><td>Incorrect conclusion</td><td>SMT contention, memory saturation or throttling — analyse it with Karp–Flatt</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: Setting the transaction model to scale</h3>
-    <p>Finding p from a single dimension is error-prone. Find the best fit for p in multiple dimensions: test p with 0.001 steps from 0.000 to 1.000, and choose the one where the sum of the squares of the differences between the measured and model accelerations are the smallest (if is less than p). Input: first row k, then row k n S. Output: <code>p = 0.930</code>, <code>Xato = 0.0177</code> (4 rooms), <code>Bashorat S(32) = 10.09</code> (2 room). <span class="xp">+ 60 XP</span></p>
-    <div class="w-py" id="py-8" data-title="Configuring the procedure" data-stdin="4\n2 1.9\n4 3.4\n6 4.5\n8 5.3" data-rows="14">
+    <h3>Boss level: fitting Amdahl's model to measurements</h3>
+    <p>Finding p from a single measurement is prone to error. Find the p that best fits several measurements: try p from 0.000 to 1.000 in steps of 0.001 and choose the one with the smallest sum of squared differences between the measured and model speedups (on a tie, the smaller p). Input: k on the first line, then k lines of “n S”. Output: <code>p = 0.930</code>, <code>Xato = 0.0177</code> (4 decimals), <code>Bashorat S(32) = 10.09</code> (2 decimals). <span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-8" data-title="Amdahl fitting" data-stdin="4\n2 1.9\n4 3.4\n6 4.5\n8 5.3" data-rows="14">
     <script type="text/plain" class="kod">
 k = int(input())
 olchov = []
@@ -1047,36 +1047,36 @@ print(f"Bashorat S(32) = {model(eng_p, 32):.2f}")
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>How do you track parallel work in Task Manager?</summary><p>Transfer the Performance → CPU → graph to Logical processors and monitor each logical processor load, overall Utilization and Speed.</p></details>
-    <details class="qa"><summary>How do you calculate acceleration and efficiency?</summary><p>S = T(1)/T(n) (for time) or R(n)/R(1) (for frequency/rating); E = S/n.</p></details>
-    <details class="qa"><summary>What's the difference between a strong and weak alignment?</summary><p>Strong matter volume is constant (Amdahl); weak work remains the same for each current, and matter increases with currents (Gustafson).</p></details>
-    <details class="qa"><summary>How do you find the parallel part p of the measure?</summary><p>From one dimension: p = (1 − 1/S) /(1 − 1/n). If there are multiple dimensions, match the model to the least squares method.</p></details>
-    <details class="qa"><summary>What does the KarpFlatt indicator show?</summary><p>The higher the proportion of measured sequences, n and , the greater the cost of parallelism such as synchronization, memory or SMT.</p></details>
-    <details class="qa"><summary>Why is 12 threads in a 6-core processor only slightly faster than 6 threads?</summary><p>The additional 6 streams are SMT streams, which do not add new execution blocks, but only fill the empty resource.</p></details>
-    <details class="qa"><summary>Why is the memory-dependent load poorly calibrated?</summary><p>All cores share a single memory controller and RAM capacity; once it is full, additional flows do nothing but wait.</p></details>
-    <details class="qa"><summary>What are the advantages and disadvantages of a static vs. dynamic distribution?</summary><p>Static is simple, there's no overhead, but it's unbalanced when the tasks are uneven.</p></details>
+    <details class="qa"><summary>How do you observe parallel execution in Task Manager?</summary><p>Performance → CPU → switch the graph to “Logical processors” and watch the load of each logical processor, the overall Utilization and Speed.</p></details>
+    <details class="qa"><summary>How are speedup and efficiency calculated?</summary><p>S = T(1)/T(n) (for time) or R(n)/R(1) (for speed/rating); E = S/n.</p></details>
+    <details class="qa"><summary>What is the difference between strong and weak scaling?</summary><p>Strong — the problem size is fixed (Amdahl); weak — the work per thread is fixed and the problem grows with the number of threads (Gustafson).</p></details>
+    <details class="qa"><summary>How do you find the parallel fraction p from measurements?</summary><p>From a single measurement: p = (1 − 1/S)/(1 − 1/n). With several measurements, fit the model by the least-squares method.</p></details>
+    <details class="qa"><summary>What does the Karp–Flatt metric show?</summary><p>The serial fraction estimated from measurements. If it grows with n, parallelization overhead such as synchronization, memory or SMT is increasing.</p></details>
+    <details class="qa"><summary>Why are 12 threads only slightly faster than 6 threads on a 6-core processor?</summary><p>The extra 6 threads are SMT threads: they add no new execution units and only fill idle resources.</p></details>
+    <details class="qa"><summary>Why does a memory-bound workload scale poorly?</summary><p>All cores share a single memory controller and the RAM bandwidth; once it is saturated, extra threads do nothing but wait.</p></details>
+    <details class="qa"><summary>What are the advantages and disadvantages of static and dynamic distribution?</summary><p>Static is simple and has no extra cost, but it becomes unbalanced if the tasks are uneven. Dynamic is balanced, but managing the queue has a cost.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>A complex analysis of modern CPU architectures, multi-core computing and parallel processing technologies</b> Run both experiments on your own computer and report back with any additional analysis of your choice.</p>
+  <p>Independent work topic from the course syllabus: <b>“A comprehensive analysis of modern CPU architectures, multi-core computing and parallel processing technologies”</b> (2 hours). Run both experiments on your own computer and submit a report with the additional analysis for your variant.</p>
   <h3>Report format</h3>
   <ul class="checklist">
-    <li data-pts="2">Computer passport: processor, cores, logical processors, RAM, and power mode</li>
-    <li data-pts="3">7-Zip experience: number of streams MIPS S E table and Task Manager screenshots (1, half and all streams)</li>
-    <li data-pts="3">Python multiprocessing experience: table and script output</li>
-    <li data-pts="2">Acceleration graph (along with the ideal line)</li>
-    <li data-pts="2">Configure p (Boss level code) and analyze KarpFlatt</li>
-    <li data-pts="2">Summary: SMT bonus, saturation point and recommendations for multimedia tasks</li>
+    <li data-pts="2">Computer fact sheet: processor, cores, logical processors, RAM, power mode</li>
+    <li data-pts="3">7-Zip experiment: a table of number of threads – MIPS – S – E and Task Manager screenshots (1, half and all threads)</li>
+    <li data-pts="3">Python multiprocessing experiment: a table and the script output</li>
+    <li data-pts="2">Speedup graph (with the ideal line)</li>
+    <li data-pts="2">Fitting p (Boss level code) and Karp–Flatt analysis</li>
+    <li data-pts="2">Conclusion: SMT bonus, saturation point, recommendation for multimedia tasks</li>
   </ul>
   <div class="w-variant" data-title="Individual assignment (additional analysis)"><script type="application/json">
   ["In a Python script, decrease the FAST by 10: how does that change performance on smaller tasks?","VAZIFA = 7 va VAZIFA = 24 holatlarini solishtirib, yuk nomutanosibligini tushuntiring.","Compare the scaling of only Compressing and only Decompressing ratings in 7-Zip.","Test the laptop on a battery and socket, compare the results of one current versus all currents.","Measure and explain the number of flows by twice as many logical processors (e.g., 24)","In the Task Manager, use Details → Set affinity to bind 7-Zip only to even-numbered processors and determine the SMT bonus.","In a Python script, change the job function to a large list copying (memory-dependent) and compare scaling.","Find p with the Boss level code for 4 loads in the observatory and compare it to the given values.","Measure how much 7-Zip decreases the result of all streams when playing 4K video in the background.","Compare the encoding time of a 1-minute video with HandBrake (or another video converter) at standard and 1 stream settings.","Ikki xil kompyuterda (uy va kompyuter sinfi) tajribani bajarib, S(n) grafiklarini bitta diagrammada solishtiring.","In Gustafson's equation, if you double the number of flows and then double the HGPM, see how much time remains constant."]
   </script></div>
   <div class="table-wrap"><div class="cap">Evaluation criteria</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Items of the report form</td><td>14</td></tr>
-    <tr><td>Independent assignments (automatically checked)</td><td>4</td></tr>
+    <tr><td>Report form items</td><td>14</td></tr>
+    <tr><td>Independent tasks (checked automatically)</td><td>4</td></tr>
     <tr><td>Boss level</td><td>2</td></tr>
   </tbody></table></div>
 </section>
@@ -1084,13 +1084,13 @@ print(f"Bashorat S(32) = {model(eng_p, 32):.2f}")
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Watching</b>Graphs of logical processors visually represent parallelism.</div>
-    <div><b>Measuring</b>Start at T(1); just change the number of streams.</div>
+    <div><b>Observation</b>The Logical processors graphs show parallelism visually.</div>
+    <div><b>Measurement</b>Start from T(1); change only the number of threads.</div>
     <div><b>S and E</b>S = T1/Tn or Rn/R1; E = S/n.</div>
-    <div><b>finding p</b>(1 − 1/S) /(1 − 1/n); matching the model in several dimensions.</div>
-    <div><b>Carp Flat</b>The cost of parallelism with e n is a major problem.</div>
-    <div><b>Type of upload</b>Computational work is good, memory work is bad.</div>
-    <div><b>Distribute</b>Dynamic allocations win out in the odd jobs.</div>
+    <div><b>Finding p</b>(1 − 1/S)/(1 − 1/n); with several measurements, fit the model.</div>
+    <div><b>Karp–Flatt</b>If e grows with n, parallelization overhead is the main problem.</div>
+    <div><b>Workload type</b>Compute-bound work scales well, memory-bound work poorly.</div>
+    <div><b>Distribution</b>With uneven tasks, dynamic distribution wins.</div>
   </div>
 </section>
 <section class="final" id="natija">

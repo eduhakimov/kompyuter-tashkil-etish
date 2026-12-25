@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "kte", "title": "GPU 架构与并行图形计算", "lead": "处理器好比几位“教授”：个个聪明又快，但总共只有8–16位。显卡（GPU）则好比成千上万名“学生”：每个简单一些，但大家同时干活。要每秒60–144次绘制4K屏幕上800多万个像素，需要的正是这样一支“大军”。今天我们打开GPU内部：SM单元、数千个核心、warp和显存——并在模拟器中检验哪些工作该交给CPU、哪些交给GPU。", "duration": "2 个学时（80 分钟）", "goals": ["解释GPC，SM/CU，CUDA核心，张量和RT核心，TMU，ROP，缓存，视频内存，NVENC/NVDEC等 GPU的基本组件及其功能", "您可以使用 SIMT模型，流块电网等级结构和 32 个流的曲线来解释", "你可以计算 GPU 的理论 FP32 性能 （核心 × 频率 × 2） 和内存容量", "通过比较CPU和GPU架构，你可以根据Amdahl定律判断哪一个更有价值.", "能够解释图形传输阶段和视频数据并行处理的原理"], "plan": ["GPU 架构及其主要组件", "在GPU中组织并行计算", "在CPU和GPU之间分配计算任务", "平行处理图形和视频数据"], "file": "12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "kte", "title": "GPU 架构与并行图形计算", "lead": "处理器好比几位“教授”：个个聪明又快，但总共只有8–16位。显卡（GPU）则好比成千上万名“学生”：每个简单一些，但大家同时干活。要每秒60–144次绘制4K屏幕上800多万个像素，需要的正是这样一支“大军”。今天我们打开GPU内部：SM单元、数千个核心、warp和显存——并在模拟器中检验哪些工作该交给CPU、哪些交给GPU。", "duration": "2 个学时（80 分钟）", "goals": ["解释 GPU 的主要组成部分（GPC、SM/CU、CUDA 核心、张量核心与 RT 核心、TMU、ROP、缓存、显存、NVENC/NVDEC）及其功能", "举例说明 SIMT 模型、线程–块–网格层次结构以及 32 线程 warp 的概念", "计算 GPU 的理论 FP32 性能（核心数 × 频率 × 2）和显存带宽", "比较 CPU 与 GPU 架构，并结合传输开销和阿姆达尔定律论证任务交给谁更划算", "解释图形流水线的各个阶段以及视频数据并行处理的原理"], "plan": ["GPU 架构及其主要组成部分", "GPU 上并行计算的组织方式", "CPU 与 GPU 之间的计算任务分配", "图形与视频数据的并行处理"], "file": "12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -662,13 +662,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">12</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>解释GPC，SM/CU，CUDA核心，张量和RT核心，TMU，ROP，缓存，视频内存，NVENC/NVDEC等 GPU的基本组件及其功能</li><li>您可以使用 SIMT模型，流块电网等级结构和 32 个流的曲线来解释</li><li>你可以计算 GPU 的理论 FP32 性能 （核心 × 频率 × 2） 和内存容量</li><li>通过比较CPU和GPU架构，你可以根据Amdahl定律判断哪一个更有价值.</li><li>能够解释图形传输阶段和视频数据并行处理的原理</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>GPU 架构及其主要组件</li><li>在GPU中组织并行计算</li><li>在CPU和GPU之间分配计算任务</li><li>平行处理图形和视频数据</li></ol></div></div><div class="pyto"><p>了解GPU的关键就是一个问题： <b>这件事可以分成千上万的部分，同时完成吗？</b> 如果是  GPU，如果不是  CPU. 在模拟器中尝试这两种情况.</p></div></section>
-<div class="hook"><b class="q">为什么当你在处理器内运行游戏时，它会变成一个幻灯片？</b><p>在 4K 镜头中 ， 3840 × 2160 = <b>8 294 400</b> 每个像素都需要几十万次的光线，影子和纹理处理，每秒60次. 强大的16个CPU核心无法完成这一点. 而视频卡上有数千个计算机核，它们可以在每个小时内进行数以百计的计算. <b>每个像素都使用相同的程序</b> 这就是整个 GPU 架构的哲学.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解释 GPU 的主要组成部分（GPC、SM/CU、CUDA 核心、张量核心与 RT 核心、TMU、ROP、缓存、显存、NVENC/NVDEC）及其功能</li><li>举例说明 SIMT 模型、线程–块–网格层次结构以及 32 线程 warp 的概念</li><li>计算 GPU 的理论 FP32 性能（核心数 × 频率 × 2）和显存带宽</li><li>比较 CPU 与 GPU 架构，并结合传输开销和阿姆达尔定律论证任务交给谁更划算</li><li>解释图形流水线的各个阶段以及视频数据并行处理的原理</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>GPU 架构及其主要组成部分</li><li>GPU 上并行计算的组织方式</li><li>CPU 与 GPU 之间的计算任务分配</li><li>图形与视频数据的并行处理</li></ol></div></div><div class="pyto"><p>理解 GPU 的钥匙是一个问题：<b>“这项工作能不能分成一千份，同时完成？”</b>能，就用 GPU；不能，就用 CPU。请在模拟器中把两种情况都试一试。</p></div></section>
+<div class="hook"><b class="q">为什么只靠处理器（没有显卡）运行游戏，画面会变成幻灯片？</b><p>一帧 4K 画面有 3840 × 2160 = <b>8 294 400</b> 个像素。每个像素的光照、阴影、纹理都需要几十到几百次运算，而且每秒要做 60 次。高性能处理器的 16 个核心根本忙不过来。显卡则拥有几千个计算核心，它们同时<b>对每个像素执行同一段程序</b>。这就是 GPU 架构的全部理念。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <p class="lead-p">首先，请记住这个词的意思，然后点击查看.</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"图形处理单元 （GPU）","d":"图形处理器 （GPU）：一个由成千上万个简化的计算核心组成的处理器，专门用于并行执行相同操作对大量数据."},
    {"t":"SM / CU","d":"流式多处理器 （NVIDIA） 或计算单元 （AMD） 是 GPU 的基本构件：它有自己的核心，调度器，注册表和区块."},
@@ -684,22 +684,22 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="GPU 结构" data-sub="主题 12.1">
-  <h2>GPU 架构及其主要组件</h2>
-  <p class="lead-p">如果CPU是多个通用工厂，GPU则是一个输送式工厂：数百个相同的机关执行同样的操作. <b>SM</b>，它们 <b>GPC</b> 整合到一个集成的图形处理系统， <b>在L2缓存中</b> 和第 <b>存储控制器</b> orqali videoxotiraga ulangan.</p>
+<section class="sec" data-toc="GPU 的结构" data-sub="主题 12.1">
+  <h2>GPU 架构及其主要组成部分</h2>
+  <p class="lead-p">如果说 CPU 是几间万能作坊，那么 GPU 就是一座流水线工厂：几百个一模一样的车间做着同样的操作。每个“车间”是一个 <b>SM</b>，它们组成若干 <b>GPC</b>（Graphics Processing Cluster），并通过共享的 <b>L2 缓存</b>和<b>内存控制器</b>与显存相连。</p>
 
   <figure class="fig">
-    <svg viewBox="0 0 760 360" role="img" aria-label="GPU 块图">
+    <svg viewBox="0 0 760 360" role="img" aria-label="GPU 框图">
       <g font-family="Share Tech Mono, monospace" font-size="12">
         <rect x="10" y="10" width="740" height="340" rx="14" fill="rgba(255,255,255,.02)" stroke="#22D3EE" stroke-width="2"/>
-        <rect x="30" y="24" width="160" height="34" rx="8" fill="rgba(34,211,238,.15)" stroke="#22D3EE"/><text x="110" y="46" text-anchor="middle" fill="#22D3EE">使用PCIe 4.0接口</text>
-        <rect x="210" y="24" width="190" height="34" rx="8" fill="rgba(251,146,60,.15)" stroke="#FB923C"/><text x="305" y="46" text-anchor="middle" fill="#FB923C">GigaThread （预定时间）</text>
+        <rect x="30" y="24" width="160" height="34" rx="8" fill="rgba(34,211,238,.15)" stroke="#22D3EE"/><text x="110" y="46" text-anchor="middle" fill="#22D3EE">PCIe 4.0 接口</text>
+        <rect x="210" y="24" width="190" height="34" rx="8" fill="rgba(251,146,60,.15)" stroke="#FB923C"/><text x="305" y="46" text-anchor="middle" fill="#FB923C">GigaThread（调度）</text>
         <rect x="420" y="24" width="150" height="34" rx="8" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="495" y="46" text-anchor="middle" fill="#34D399">NVENC / NVDEC</text>
-        <rect x="590" y="24" width="140" height="34" rx="8" fill="rgba(167,139,250,.15)" stroke="#A78BFA"/><text x="660" y="46" text-anchor="middle" fill="#A78BFA">显示器 （HDMI/DP）</text>
+        <rect x="590" y="24" width="140" height="34" rx="8" fill="rgba(167,139,250,.15)" stroke="#A78BFA"/><text x="660" y="46" text-anchor="middle" fill="#A78BFA">显示输出（HDMI/DP）</text>
         <g>
-          <rect x="30" y="74" width="225" height="150" rx="10" fill="rgba(34,211,238,.05)" stroke="#5F8196"/><text x="142" y="92" text-anchor="middle" fill="#9FC3D6">GPC 的值为 0</text>
-          <rect x="268" y="74" width="225" height="150" rx="10" fill="rgba(34,211,238,.05)" stroke="#5F8196"/><text x="380" y="92" text-anchor="middle" fill="#9FC3D6">GPC 1 没有</text>
-          <rect x="506" y="74" width="225" height="150" rx="10" fill="rgba(34,211,238,.05)" stroke="#5F8196"/><text x="618" y="92" text-anchor="middle" fill="#9FC3D6">GPC 2 没有</text>
+          <rect x="30" y="74" width="225" height="150" rx="10" fill="rgba(34,211,238,.05)" stroke="#5F8196"/><text x="142" y="92" text-anchor="middle" fill="#9FC3D6">GPC 0</text>
+          <rect x="268" y="74" width="225" height="150" rx="10" fill="rgba(34,211,238,.05)" stroke="#5F8196"/><text x="380" y="92" text-anchor="middle" fill="#9FC3D6">GPC 1</text>
+          <rect x="506" y="74" width="225" height="150" rx="10" fill="rgba(34,211,238,.05)" stroke="#5F8196"/><text x="618" y="92" text-anchor="middle" fill="#9FC3D6">GPC 2</text>
         </g>
         <g fill="rgba(34,211,238,.2)" stroke="#22D3EE">
           <rect x="42" y="102" width="62" height="52" rx="6"/><rect x="112" y="102" width="62" height="52" rx="6"/><rect x="182" y="102" width="62" height="52" rx="6"/>
@@ -714,50 +714,50 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
           <text x="311" y="133">SM</text><text x="381" y="133">SM</text><text x="451" y="133">SM</text><text x="311" y="193">SM</text><text x="381" y="193">SM</text><text x="451" y="193">SM</text>
           <text x="549" y="133">SM</text><text x="619" y="133">SM</text><text x="689" y="133">SM</text><text x="549" y="193">SM</text><text x="619" y="193">SM</text><text x="689" y="193">SM</text>
         </g>
-        <rect x="30" y="236" width="700" height="34" rx="8" fill="rgba(251,191,36,.12)" stroke="#FBBF24"/><text x="380" y="258" text-anchor="middle" fill="#FBBF24">L2缓存 （总量，兆字节）</text>
+        <rect x="30" y="236" width="700" height="34" rx="8" fill="rgba(251,191,36,.12)" stroke="#FBBF24"/><text x="380" y="258" text-anchor="middle" fill="#FBBF24">L2 缓存（共享，数兆字节）</text>
         <g fill="rgba(167,139,250,.15)" stroke="#A78BFA">
           <rect x="30" y="282" width="160" height="26" rx="6"/><rect x="210" y="282" width="160" height="26" rx="6"/><rect x="390" y="282" width="160" height="26" rx="6"/><rect x="570" y="282" width="160" height="26" rx="6"/>
         </g>
-        <g fill="#A78BFA" text-anchor="middle" font-size="11"><text x="110" y="299">内存对应器. 32位</text><text x="290" y="299">内存对应器. 32位</text><text x="470" y="299">内存对应器. 32位</text><text x="650" y="299">内存对应器. 32位</text></g>
-        <text x="380" y="334" text-anchor="middle" fill="#9FC3D6">↓ GDDR6视频内存微图 （宽度 = 控制器 × 32位）</text>
+        <g fill="#A78BFA" text-anchor="middle" font-size="11"><text x="110" y="299">内存控制器 32 位</text><text x="290" y="299">内存控制器 32 位</text><text x="470" y="299">内存控制器 32 位</text><text x="650" y="299">内存控制器 32 位</text></g>
+        <text x="380" y="334" text-anchor="middle" fill="#9FC3D6">↓ GDDR6 显存芯片（总线宽度 = 控制器数 × 32 位）</text>
       </g>
     </svg>
-    <figcaption><b>图 12.1 这里</b> 简化的现代GPU块图 （图中是3 GPC × 6 SM;实际芯片的数量不同）</figcaption>
+    <figcaption><b>图 12.1</b> 现代 GPU 的简化框图（图中为 3 个 GPC × 6 个 SM；实际芯片中数量各不相同）</figcaption>
   </figure>
 
-  <h3>什么是SM的内部？</h3>
-  <p>在NVIDIA的Ada Lovelace （RTX 40系列; 2026新一代Blackwell， RTX 50） 架构中，每个SM被分为4个区块. 每一个区块都有自己的形规划器，注册表文件和32个FP32核心. 一个SM总共有：</p>
-  <div class="table-wrap"><div class="cap">表12.1. 一个SM的组成 （Ada Lovelace，RTX 40）</div>
+  <h3>SM 内部有什么？</h3>
+  <p>在 NVIDIA 的 Ada Lovelace 架构（RTX 40 系列；仅作教学示例，截至 2026 年，新一代架构是 Blackwell，即 RTX 50）中，每个 SM 分为 4 个分区（partition）。每个分区有自己的 warp 调度器、寄存器文件和 32 个 FP32 核心。一个 SM 中共有：</p>
+  <div class="table-wrap"><div class="cap">表 12.1 一个 SM 的组成（Ada Lovelace，RTX 40）</div>
   <table><thead><tr><th>电源</th><th>数量</th><th>作用</th></tr></thead><tbody>
-    <tr><td>FP32 （CUDA） 的核心</td><td>128</td><td>浮点和整数计算</td></tr>
-    <tr><td>曲线规划器</td><td>4</td><td>在每次拍子中选择准备好的曲调并发出命令</td></tr>
-    <tr><td>Tensor yadrolari</td><td>4</td><td>矩阵操作 （AI，DLSS）</td></tr>
-    <tr><td>RT 核心</td><td>1</td><td>射线跟踪 （ray tracing）</td></tr>
-    <tr><td>TMU</td><td>4</td><td>取样和过纹理</td></tr>
-    <tr><td>注册表文件</td><td>256 KB 的文件</td><td>数千个流程的注册表同时存储</td></tr>
-    <tr><td>L1 缓存 / 共享内存</td><td>128 KB 的</td><td>区块内流可以交换数据</td></tr>
+    <tr><td>FP32（CUDA）核心</td><td>128</td><td>浮点和整数运算</td></tr>
+    <tr><td>warp 调度器</td><td>4</td><td>每个时钟周期挑选一个就绪的 warp 并发出指令</td></tr>
+    <tr><td>Tensor yadrolari</td><td>4</td><td>矩阵运算（AI、DLSS）</td></tr>
+    <tr><td>RT 核心</td><td>1</td><td>光线与三角形求交（光线追踪）</td></tr>
+    <tr><td>TMU</td><td>4</td><td>纹理采样与过滤</td></tr>
+    <tr><td>寄存器文件</td><td>256 KB</td><td>同时保存数千个线程的寄存器</td></tr>
+    <tr><td>L1 缓存 / 共享（shared）内存</td><td>128 KB</td><td>块内线程在此交换数据</td></tr>
   </tbody></table></div>
 
-  <h3>实时视频卡： 数字化</h3>
-  <div class="table-wrap"><div class="cap">表12.2. 两个GPU的技术参数 （根据制造商提供的数据，大约）</div>
-  <table><thead><tr><th>参数</th><th>在GeForce RTX 4060中</th><th>在GeForce RTX 4090中</th></tr></thead><tbody>
+  <h3>用数字看真实显卡</h3>
+  <div class="table-wrap"><div class="cap">表 12.2 两款 GPU 的技术参数（依据厂商数据，近似值）</div>
+  <table><thead><tr><th>参数</th><th>GeForce RTX 4060</th><th>GeForce RTX 4090</th></tr></thead><tbody>
     <tr><td>图形处理器</td><td>AD107</td><td>AD102</td></tr>
-    <tr><td>SM 的数量</td><td>24</td><td>128</td></tr>
+    <tr><td>SM 数量</td><td>24</td><td>128</td></tr>
     <tr><td>CUDA 核心</td><td>3 072</td><td>16 384</td></tr>
-    <tr><td>提升频率</td><td>2 460 兆赫 的</td><td>2 520 MHz 时间</td></tr>
-    <tr><td>视频记忆</td><td>8GB GDDR6，128位，17Gbit/s 速度</td><td>24GB GDDR6X，384位，21Gbit/s 速度</td></tr>
-    <tr><td>存储传输能力</td><td>272 GB/s 的速度</td><td>1 008 GB/s 的速度</td></tr>
-    <tr><td>在L2缓存中</td><td>24 MB 的</td><td>72 MB 的</td></tr>
-    <tr><td>接口</td><td>PCIe 4.0 x8 连接方式</td><td>PCIe 4.0 x16</td></tr>
-    <tr><td>电量 （TGP）</td><td>115 W 的</td><td>450 瓦 的</td></tr>
+    <tr><td>加速频率（Boost）</td><td>2460 MHz</td><td>2520 MHz</td></tr>
+    <tr><td>显存</td><td>8 GB GDDR6，128 位，17 Gbit/s</td><td>24 GB GDDR6X，384 位，21 Gbit/s</td></tr>
+    <tr><td>显存带宽</td><td>272 GB/s</td><td>1008 GB/s</td></tr>
+    <tr><td>L2 缓存</td><td>24 MB</td><td>72 MB</td></tr>
+    <tr><td>接口</td><td>PCIe 4.0 x8</td><td>PCIe 4.0 x16</td></tr>
+    <tr><td>功耗（TGP）</td><td>115 W</td><td>450 W</td></tr>
   </tbody></table></div>
 
   <h3>两个基本公式</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-kalkulyator: FP32理论性能</h4><p><b>FLOPS = 核心 × 频率 × 2</b></p><p>×2因为每个原子核每次都会有一个. <b>FMA</b> 这就是 2 个动作. RTX 4060： 3072 × 2.46 GHz × 2 ≈ <b>15.1 失败时间</b>. RTX 4090: 16 384 × 2,52 × 2 ≈ <b>82.6 个 TFLOPS</b>.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-tez: 内存带宽</h4><p><b>B = （光宽 / 8） × 有效速度</b></p><p>RTX 4060： 128 / 8 = 16 字节 × 17 Gbit/s = <b>272 GB/s 的速度</b>. RTX 4090： 384 / 8 = 48 × 21 = 在 <b>1008 GB/s 的速度</b>. 比较：DDR5-6000双通道 ≈96 GB/s.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-kalkulyator: FP32理论性能</h4><p><b>FLOPS = 核心数 × 频率 × 2</b></p><p>“× 2”是因为每个核心每个时钟周期执行一次 <b>FMA</b>（a × b + c），相当于 2 次运算。RTX 4060：3072 × 2.46 GHz × 2 ≈ <b>15.1 TFLOPS</b>。RTX 4090：16 384 × 2.52 × 2 ≈ <b>82.6 TFLOPS</b>。</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-tez: 内存带宽</h4><p><b>B =（总线位宽 / 8）× 等效速率</b></p><p>RTX 4060：128 / 8 = 16 字节 × 17 Gbit/s = <b>272 GB/s</b>。RTX 4090：384 / 8 = 48 × 21 = <b>1008 GB/s</b>。对比一下：双通道 DDR5-6000 ≈ 96 GB/s。</p></div>
   </div>
-  <div class="w-py" id="py-1" data-title="计算： TFLOPS 和 GB/s" data-desc="计算其他视频卡 （例如，RTX 3060： 3584 核心，1777 MHz，192位，15 Gbit/s） 的数据.">
+  <div class="w-py" id="py-1" data-title="动手算一算：TFLOPS 和 GB/s" data-desc="修改数据，计算其他显卡（例如 RTX 3060：3584 个核心，1777 MHz，192 位，15 Gbit/s）。">
   <script type="text/plain" class="kod">
 kartalar = [
     ("RTX 4060", 3072, 2460, 128, 17),
@@ -769,22 +769,22 @@ for nom, yadro, mhz, bit, gbps in kartalar:
     gbs = bit / 8 * gbps
     print(f"{nom}: {tflops:5.1f} TFLOPS, {gbs:6.0f} GB/s, 1 GB/s ga {tflops*1000/gbs:4.0f} GFLOPS")
   </script></div>
-  <div class="callout info"><span class="ct">你知道吗？</span><p>最后一列是计算能力与存储容量之间的比较： GPU 能执行多少个字节. 如果程序每位元件处理的次数低于此，它将被归为 <b>基于内存</b> 这就是 Roofline 模型的理念.</p></div>
+  <div class="callout info"><span class="ct">你知道吗？</span><p>最后一列是“相对于显存带宽的计算能力”：GPU 对每个字节“能够”执行多少次运算。如果程序对每个字节的运算少于这个值，它就是<b>内存受限</b>（memory-bound）的，TFLOPS 的全部算力就发挥不出来。这就是 Roofline 模型的思想。</p></div>
 
-  <div class="w-match" data-title="组件和功能"><script type="application/json">
+  <div class="w-match" data-title="部件及其作用"><script type="application/json">
   [["SM / CU","核心，调度器和缓存组成的主块"],["Tensor yadrolari","矩阵操作， AI 加速"],["RT yadrolari","射线跟踪 （ray tracing）"],["TMU","取样并过纹理"],["ROP","将已成像素写入"],["NVENC / NVDEC","设备编码和解码视频"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="并行计算" data-sub="主题 12.2">
-  <h2>在GPU中组织并行计算</h2>
-  <p class="lead-p">GPU 程序可以为单个像素或单个元素设置函数 （<b>核心 （kernel）</b>编写一个程序，然后将其运行在数百万个版本中. <b>流动情况</b> 线程是指一个三层的结构.</p>
+  <h2>GPU 上并行计算的组织方式</h2>
+  <p class="lead-p">GPU 程序员为单个像素或单个元素编写一个函数（<b>kernel</b>），然后一次启动数百万个副本。这些副本就是<b>线程</b>（threads）。管理它们使用三层层次结构。</p>
 
-  <h3>流 → 块 → 网格</h3>
+  <h3>线程 → 块 → grid</h3>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>线程（thread）</h4><p>只有一个内核副本，它有自己的注册表和索引. 比如512-pixel.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>线程区块</h4><p>通常是1281024流，在一个SM中运行，可以通过共享存储来交换和同步.</p></div>
-    <div class="feature"><div class="ic">3</div><h4>Grid</h4><p>一个内核启动时所创建的所有块. 区块可以在任意的 SM 中以任何顺序独立地执行.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>线程（thread）</h4><p>kernel 的一个副本，有自己的寄存器和索引。例如“第 512 号像素”。</p></div>
+    <div class="feature"><div class="ic">2</div><h4>块（thread block）</h4><p>通常包含 128–1024 个线程。它在一个 SM 上执行，可以通过共享（shared）内存交换数据和同步。</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Grid</h4><p>启动一个 kernel 时创建的所有块。块与块之间相互独立，可以以任意顺序在任意 SM 上执行。</p></div>
   </div>
   <pre class="code"><span class="code-cap">CUDA C：提高每个像素亮度的内核函数</span><span class="tk">__global__</span> <span class="tk">void</span> <span class="tb">yorqinlik</span>(<span class="tk">unsigned char</span>* img, <span class="tk">int</span> n, <span class="tk">int</span> delta) {
     <span class="tk">int</span> i = blockIdx.x * blockDim.x + threadIdx.x;   <span class="tc">// global oqim raqami</span>
@@ -795,26 +795,26 @@ for nom, yadro, mhz, bit, gbps in kartalar:
 }
 <span class="tc">// ishga tushirish: 256 oqimli bloklar, n ta element uchun yetarli bloklar</span>
 yorqinlik&lt;&lt;&lt;(n + <span class="tn">255</span>) / <span class="tn">256</span>, <span class="tn">256</span>&gt;&gt;&gt;(d_img, n, <span class="tn">40</span>);</pre>
-  <p>注意： 在内核中 <b>没有循环</b>，每一个流动都不一样. <code>i</code> 通过数字. 全球数公式是： <b>i = 区块Idx × 区块Dim + 线程Idx</b>.</p>
+  <p>注意：kernel 里<b>没有循环</b>！代替循环的是一百万个线程，每个线程都有自己的编号 <code>i</code>。全局编号公式：<b>i = blockIdx × blockDim + threadIdx</b>。</p>
 
-  <h3>32 个流一个命令</h3>
-  <p>在32个小时的时间内 <b>在线</b>这样一来，所有32个形电流都会同时发生. <b>使用相同的命令</b> 这有两个重要的结果：</p>
+  <h3>warp：32 个线程，一条指令</h3>
+  <p>SM 把块中的线程按每 32 个分成一个 <b>warp</b>。warp 中的全部 32 个线程同时执行<b>同一条指令</b>（SIMT）。这带来两个重要后果：</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-ogoh: 分支发散</h4><p>如果在形中 <code>if</code> 如果条件为 true 对于半个流，false 对半个流，则形 <b>连续两条线路</b> 一个小组开始工作，另一个小组等待，然后反过来.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-vaqt: 隐藏延迟</h4><p>读取视频存储器需要几百个字节，CPU用大量缓存处理这一切，而GPU则使用更少的缓存. <b>转换为另一个形</b>：在SM上有几十个等待的波量，它们总是记录在SM上的变换成本几乎为零.所以GPU需要数千个电流.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-ogoh: 分支发散</h4><p>如果 warp 内的 <code>if</code> 条件对一半线程为真、对另一半为假，warp 就会<b>依次执行两个分支</b>：先是一组工作、另一组等待，然后反过来。性能下降一半。</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-vaqt: 隐藏延迟</h4><p>从显存读取数据需要数百个时钟周期。CPU 靠大容量缓存解决这个问题，而 GPU 则<b>切换到另一个 warp</b>：SM 中有几十个 warp“随时待命”，它们的寄存器一直保存在 SM 中，切换代价几乎为零。因此 GPU 需要数千个线程。</p></div>
   </div>
 
-  <h3>存储层次和统一的应用</h3>
-  <div class="table-wrap"><div class="cap">表12.3. GPU内存等级 （从上到下慢，更大）</div>
-  <table><thead><tr><th>度</th><th>谁来观察</th><th>容量 （顺序）</th></tr></thead><tbody>
-    <tr><td>寄存器</td><td>一个流</td><td>在 SM 中 256 KB</td></tr>
-    <tr><td>共享存储 / L1</td><td>区块内流量</td><td>在 SM ~ 100228 KB</td></tr>
-    <tr><td>在L2缓存中</td><td>整个GPU</td><td>一些  100 MB 的</td></tr>
-    <tr><td>全球内存 （VRAM）</td><td>所有流和CPU （通过PCIe）</td><td>824 GB 或以上</td></tr>
+  <h3>存储层次与合并访问</h3>
+  <div class="table-wrap"><div class="cap">表 12.3 GPU 存储层次（自上而下：更慢、更大）</div>
+  <table><thead><tr><th>度</th><th>谁来观察</th><th>容量（数量级）</th></tr></thead><tbody>
+    <tr><td>寄存器</td><td>单个线程</td><td>每个 SM 256 KB</td></tr>
+    <tr><td>共享（shared）内存 / L1</td><td>块内线程</td><td>每个 SM 约 100–228 KB</td></tr>
+    <tr><td>L2 缓存</td><td>整个 GPU</td><td>几 MB 到 100 MB</td></tr>
+    <tr><td>全局内存（VRAM）</td><td>所有线程和 CPU（经由 PCIe）</td><td>8–24 GB 或更大</td></tr>
   </tbody></table></div>
-  <p><b>联合申请 （coalescing）：</b> 如果 32 个形流存储 <b>连续使用</b> 读取了 （0，1，2，... 31 元素） 的地址，GPU将它们合并为一个大交易. 如果它需要 32 次单独的访问，那么它的速度就会下降一倍.</p>
+  <p><b>合并访问（coalescing）：</b>如果 warp 中的 32 个线程读取<b>连续的</b>内存地址（第 0、1、2、…… 31 个元素），GPU 会把它们合并成一个大事务。若地址分散，则需要 32 次单独访问，速度会下降数倍。</p>
 
-  <div class="w-py" id="py-2" data-title="小任务： 网格大小" data-desc="输入元素的数量n和块中的流量的数量b. 将所需的块数 （圆上），总流量，多余 （空） 的流量以及一个块中的曲线数 （32个，圆上）. 格式与示例相同." data-stdin="1000000\n256">
+  <div class="w-py" id="py-2" data-title="小任务：grid 大小" data-desc="输入元素个数 n 和每个块的线程数 b。输出所需的块数（向上取整）、线程总数、多余（空闲）线程数，以及一个块中的 warp 数（每个 32 线程，向上取整）。格式与样例一致。" data-stdin="1000000\n256">
   <script type="text/plain" class="kod">
 n = int(input())
 b = int(input())
@@ -834,26 +834,26 @@ print("Oqimlar:", oqimlar)
 print("Ortiqcha:", oqimlar - n)
 print("Warp/blok:", (b + 31) // 32)
   </script></div>
-  <div class="callout tip"><span class="ct">提示</span><p>始终保持块大小 <b>32 的倍数</b> 选择 （128，256，512）. 40流块占用了2个形，但在第二个32个形中只有8个运行，剩下的24个形是空的.</p></div>
+  <div class="callout tip"><span class="ct">提示</span><p>块大小请始终选择 <b>32 的倍数</b>（128、256、512）。40 个线程的块占用 2 个 warp，但第二个 warp 的 32 条通道中只有 8 条在工作，其余 24 条“通道”闲置。</p></div>
 </section>
 
-<section class="sec" data-toc="CPU 和 GPU" data-sub="主题 12.3">
-  <h2>在CPU和GPU之间分配计算任务</h2>
-  <p class="lead-p">CPU 和 GPU 不是对手，而是合作伙伴. <b>延迟时间</b> 优化为 （尽可能快地完成单个任务）， GPU <b>运输能力</b> 工程师的任务是如何在两者之间分配正确的工作.</p>
+<section class="sec" data-toc="CPU 与 GPU" data-sub="主题 12.3">
+  <h2>CPU 与 GPU 之间的计算任务分配</h2>
+  <p class="lead-p">CPU 和 GPU 不是对手，而是伙伴。CPU 针对<b>延迟</b>优化（尽可能快地完成一个任务），GPU 针对<b>吞吐量</b>优化（同时处理许多任务，即使每个都慢一些）。工程师的任务是在两者之间合理分配工作。</p>
 
-  <div class="table-wrap"><div class="cap">表12.4 CPU和GPU架构的比较</div>
-  <table><thead><tr><th>标准</th><th>CPU</th><th>GPU</th></tr></thead><tbody>
-    <tr><td>核心数量</td><td>424 （在消费计算机上）</td><td>从几千到数万</td></tr>
-    <tr><td>一个核心</td><td>复杂：超级执行，网络预测，超级扩展</td><td>简单：有序执行，没有复杂预测</td></tr>
-    <tr><td>频数</td><td>46 GHz 的</td><td>1，52，8 GHz 的时间</td></tr>
-    <tr><td>水晶面积的大部分</td><td>缓存和控制逻辑</td><td>算法块</td></tr>
-    <tr><td>应对延迟问题</td><td>预言中的大</td><td>千个形之间的交换</td></tr>
-    <tr><td>存储传输能力</td><td>~50100 GB/s （DDR5） 在</td><td>~2501000+ GB/s （GDDR6 / X， HBM） 在</td></tr>
-    <tr><td>最好的作品</td><td>连续逻辑，网络化，OT，小任务</td><td>像素，矩阵，视频.</td></tr>
+  <div class="table-wrap"><div class="cap">表 12.4 CPU 与 GPU 架构对比</div>
+  <table><thead><tr><th>评分标准</th><th>CPU</th><th>GPU</th></tr></thead><tbody>
+    <tr><td>核心数量</td><td>4–24（消费级计算机）</td><td>数千到上万个</td></tr>
+    <tr><td>单个核心</td><td>复杂：乱序执行、分支预测、超标量</td><td>简单：顺序执行，没有复杂预测</td></tr>
+    <tr><td>词频</td><td>4–6 GHz</td><td>1.5–2.8 GHz</td></tr>
+    <tr><td>芯片面积的大部分</td><td>缓存和控制逻辑</td><td>算术单元</td></tr>
+    <tr><td>应对延迟的方法</td><td>大缓存、预测</td><td>在数千个 warp 之间切换</td></tr>
+    <tr><td>显存带宽</td><td>约 50–100 GB/s（DDR5）</td><td>约 250–1000+ GB/s（GDDR6/X、HBM）</td></tr>
+    <tr><td>最擅长的工作</td><td>串行逻辑、分支、操作系统、小任务</td><td>对大数组执行同一运算：像素、矩阵、视频帧</td></tr>
   </tbody></table></div>
 
-  <h3>模拟器：8个教授，还是192名学生？</h3>
-  <p>在屏幕上， 32 × 18 = 576 像素. CPU 中有 8 个核心，每一个为 <b>在 1 个时间单位</b> 简单的GPU有192个核心，每一个都比较慢. <b>3 个单位</b>通过PCIe传输数据的额外时间.尝试两个任务：独立的像素和每个像素与前一个相关联的"链".</p>
+  <h3>模拟器：8 位教授还是 192 名学生？</h3>
+  <p>屏幕上是一幅 32 × 18 = 576 像素的图像。CPU 有 8 个核心，每个核心计算一个像素需 <b>1 个时间单位</b>。GPU（简化模型）有 192 个核心，每个更慢，需 <b>3 个单位</b>，另外还要花时间经 PCIe 传输数据。试试两个任务：相互独立的像素，以及每个像素依赖前一个像素的“链式”计算。</p>
   <div class="card" id="m12-par">
     <style>
       #m12-par .m12-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -866,15 +866,15 @@ print("Warp/blok:", (b + 31) // 32)
     </style>
     <h4 style="margin-top:0">:ik-rasm: CPU与GPU：并行绘制图像</h4>
     <div class="row">
-      <button class="btn sm m12-w on" type="button" data-w="par">独立像素 （过）</button>
-      <button class="btn sm m12-w" type="button" data-w="seq">链式计算 （每一个都与前一个相关）</button>
+      <button class="btn sm m12-w on" type="button" data-w="par">独立像素（滤镜）</button>
+      <button class="btn sm m12-w" type="button" data-w="seq">链式计算（每一步依赖前一步）</button>
       <button class="btn sm primary m12-go" type="button">:ik-ijro: 运行</button>
     </div>
     <div class="m12-g" style="margin-top:10px">
-      <div><h5>CPU： 8 个核心 × 1 个</h5><canvas class="m12-cv m12-c1" width="32" height="18"></canvas><div class="m12-t">时间： <span class="m12-tc">0</span></div></div>
-      <div><h5>GPU： 192 核心 × 3 个 + 传输 12</h5><canvas class="m12-cv m12-c2" width="32" height="18"></canvas><div class="m12-t">时间： <span class="m12-tg">0</span></div></div>
+      <div><h5>CPU：8 核 × 1 单位</h5><canvas class="m12-cv m12-c1" width="32" height="18"></canvas><div class="m12-t">时间：<span class="m12-tc">0</span></div></div>
+      <div><h5>GPU：192 核 × 3 单位 + 传输 12</h5><canvas class="m12-cv m12-c2" width="32" height="18"></canvas><div class="m12-t">时间：<span class="m12-tg">0</span></div></div>
     </div>
-    <div class="m12-res">选择一个任务，然后点击"启动".</div>
+    <div class="m12-res">选择任务，然后点击“运行”。</div>
   </div>
   <script>
   (function(){
@@ -906,13 +906,13 @@ print("Warp/blok:", (b + 31) // 32)
   })();
   </script>
 
-  <h3>什么时候给GPU一个机会？三个问题</h3>
+  <h3>何时值得交给 GPU？三个问题</h3>
   <ol class="steps">
-    <li><div class="st-title">这有什么相似之处吗？</div><p>工作是否会被分成千上万个独立的块？像素，矩阵元素，神经元是.文本文件行对行分析，数据库交易往往没有.</p></li>
-    <li><div class="st-title">换代价是否合理？</div><p>数据通过PCIe传输到离散 GPU （PCIe 4.0 x16 ≈ 32 GB/s，比VRAM要慢得多）. <b>这<sub>CPU</sub> &gt; 这<sub>转发</sub> + t 的值<sub>GPU</sub></b>对于小规模的数据，传输本身可能远远超过了CPU.</p></li>
-    <li><div class="st-title">现在我们来看一下Amdahl的定律.</div><p>如果应用程序的 <b>时间</b> 部分加速度 （s倍），总加速为： <b>S = 1 / （（1 − p） + p / s） 在</b>虽然p=0.9，GPU速度是100倍，但S≈9.2连续限制了所有内容的10%.</p></li>
+    <li><div class="st-title">是否存在并行性？</div><p>工作能否分成数千个相互独立的部分？像素、矩阵元素、神经元：可以。逐行分析文本文件、数据库事务：通常不行。</p></li>
+    <li><div class="st-title">传输开销划算吗？</div><p>数据经 PCIe 传到独立 GPU（PCIe 4.0 x16 ≈ 32 GB/s，远慢于 VRAM）。条件：<b>t<sub>CPU</sub> &gt; t<sub>传输</sub> + t<sub>GPU</sub></b>。对于小数组，仅传输本身就可能比 CPU 计算耗时更长。</p></li>
+    <li><div class="st-title">串行部分占多少？（阿姆达尔定律）</div><p>如果程序中占比 <b>p</b> 的部分被加速（s 倍），总加速比为 <b>S = 1 / ((1 − p) + p / s)</b>。即使 p = 0.9 且 GPU 快 100 倍，S ≈ 9.2：那 10% 的串行部分限制了一切。</p></li>
   </ol>
-  <div class="w-py" id="py-3" data-title="小任务：把它交给 GPU 吗？" data-desc="输入数据容量 （MB），CPU计算时间 （ms），GPU计算时间 （ms） 和PCIe速度 （GB/s）. 数据传到 GPU，结果返回相同的容量 （2次传输;1 GB = 1000 MB）. 将 GPU 的总时间以 2 位精度为GPU 总值： X ms，然后将它交给GPU 有利或留在CPU上 （等于是 CPU）." data-stdin="400\n120\n6\n25">
+  <div class="w-py" id="py-3" data-title="小任务：要交给 GPU 吗？" data-desc="输入数据量（MB）、CPU 计算时间（ms）、GPU 计算时间（ms）和 PCIe 速度（GB/s）。数据传到 GPU，同样大小的结果再传回来（传输 2 次；1 GB = 1000 MB）。以保留 2 位小数的格式输出 GPU 总时间“GPU jami: X ms”，然后输出“GPU’ga berish foydali”或“CPU’da qoldiring”（相等时为 CPU）。" data-stdin="400\n120\n6\n25">
   <script type="text/plain" class="kod">
 mb = float(input())
 t_cpu = float(input())
@@ -934,45 +934,45 @@ else:
     print("CPU’da qoldiring")
   </script></div>
 
-  <div class="callout info"><span class="ct">集成的 GPU 和共享内存</span><p>在笔记本电脑中使用的Intel Iris Xe / Arc，AMD Radeon 780M / 890M，Apple M系列GPU <b>一个内存</b> 不需要通过 PCIe （统一内存） 进行复制. 但它们的总内存传输能力有限 （~100 GB/s）. GPU计算软件平台： <b>CUDA</b> （仅限NVIDIA） <b>在 OpenCL</b> （大批生产商） <b>在 DirectCompute / Vulkan Compute 中</b>, <b>金属的</b> （果公司） <b>没有ROCm / HIP</b> （美国）</p></div>
+  <div class="callout info"><span class="ct">集成 GPU 与统一内存</span><p>笔记本电脑中的 Intel Iris Xe / Arc、AMD Radeon 780M / 890M、Apple M 系列 GPU 与 CPU 共享<b>同一块内存</b>：无需经 PCIe 复制（unified memory，统一内存）。但它们受限于共享内存带宽（约 100 GB/s）。GPU 计算的软件平台有：<b>CUDA</b>（仅 NVIDIA）、<b>OpenCL</b>（多家厂商）、<b>DirectCompute / Vulkan Compute</b>、<b>Metal</b>（Apple）、<b>ROCm / HIP</b>（AMD）。</p></div>
 </section>
 
-<section class="sec" data-toc="图表和视频" data-sub="主题 12.4">
-  <h2>平行处理图形和视频数据</h2>
-  <p class="lead-p">虽然GPU最初是专门用于图形，即将游戏场景中的数百万个三角形转换为屏幕上的数百万个像素，但如今同样的平行机器也适用于视频编辑，特效，升级和人工智能.</p>
+<section class="sec" data-toc="图形与视频" data-sub="主题 12.4">
+  <h2>图形与视频数据的并行处理</h2>
+  <p class="lead-p">GPU 最初正是为图形而生：把游戏场景中的数百万个三角形变成屏幕上的数百万个像素。如今，这台并行机器同样用于视频剪辑、特效、超分辨率和 AI。</p>
 
-  <h3>图形输送 （染管道）</h3>
+  <h3>图形流水线（rendering pipeline）</h3>
   <figure class="fig">
-    <svg viewBox="0 0 760 150" role="img" aria-label="图表输送器阶段">
+    <svg viewBox="0 0 760 150" role="img" aria-label="图形流水线的阶段">
       <defs><marker id="m12a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#22D3EE"/></marker></defs>
       <g font-family="Share Tech Mono, monospace" font-size="12" text-anchor="middle">
-        <rect x="10" y="40" width="125" height="60" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE"/><text x="72" y="66" fill="#22D3EE">顶点</text><text x="72" y="84" fill="#9FC3D6" font-size="11">（垂直分类器）</text>
-        <rect x="160" y="40" width="125" height="60" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE"/><text x="222" y="66" fill="#22D3EE">原始字</text><text x="222" y="84" fill="#9FC3D6" font-size="11">（三角形）</text>
-        <rect x="310" y="40" width="125" height="60" rx="10" fill="rgba(251,146,60,.15)" stroke="#FB923C"/><text x="372" y="66" fill="#FB923C">进行分离</text><text x="372" y="84" fill="#9FC3D6" font-size="11">（有多少像素？）</text>
-        <rect x="460" y="40" width="125" height="60" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="522" y="66" fill="#34D399">像素剪裁器</text><text x="522" y="84" fill="#9FC3D6" font-size="11">（颜色，亮度）</text>
-        <rect x="610" y="40" width="140" height="60" rx="10" fill="rgba(167,139,250,.15)" stroke="#A78BFA"/><text x="680" y="66" fill="#A78BFA">ROP</text><text x="680" y="84" fill="#9FC3D6" font-size="11">（用于图形缓冲区）</text>
+        <rect x="10" y="40" width="125" height="60" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE"/><text x="72" y="66" fill="#22D3EE">顶点</text><text x="72" y="84" fill="#9FC3D6" font-size="11">（vertex shader）</text>
+        <rect x="160" y="40" width="125" height="60" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE"/><text x="222" y="66" fill="#22D3EE">图元</text><text x="222" y="84" fill="#9FC3D6" font-size="11">（三角形）</text>
+        <rect x="310" y="40" width="125" height="60" rx="10" fill="rgba(251,146,60,.15)" stroke="#FB923C"/><text x="372" y="66" fill="#FB923C">光栅化</text><text x="372" y="84" fill="#9FC3D6" font-size="11">（哪些像素？）</text>
+        <rect x="460" y="40" width="125" height="60" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="522" y="66" fill="#34D399">像素着色器</text><text x="522" y="84" fill="#9FC3D6" font-size="11">（颜色、光照）</text>
+        <rect x="610" y="40" width="140" height="60" rx="10" fill="rgba(167,139,250,.15)" stroke="#A78BFA"/><text x="680" y="66" fill="#A78BFA">ROP</text><text x="680" y="84" fill="#9FC3D6" font-size="11">（写入帧缓冲）</text>
         <g stroke="#22D3EE" stroke-width="2" marker-end="url(#m12a1)"><line x1="137" y1="70" x2="156" y2="70"/><line x1="287" y1="70" x2="306" y2="70"/><line x1="437" y1="70" x2="456" y2="70"/><line x1="587" y1="70" x2="606" y2="70"/></g>
-        <text x="380" y="130" fill="#5F8196" font-size="11">在每一个阶段上千个三 / 像素同时在SM平行</text>
+        <text x="380" y="130" fill="#5F8196" font-size="11">每个阶段同时处理数千个顶点 / 像素，在各 SM 中并行</text>
       </g>
     </svg>
-    <figcaption><b>图 12.2 这里</b> 图形输送机的主要阶段</figcaption>
+    <figcaption><b>图 12.2</b> 图形流水线的主要阶段</figcaption>
   </figure>
-  <div class="w-order" data-title="排序输送器的阶段"><script type="application/json">
+  <div class="w-order" data-title="将流水线阶段按顺序排列"><script type="application/json">
   ["三 （vertex） 阴影： 将3D坐标转换为屏幕坐标","将三角形组合成原始数","排列：确定三角形覆盖的像素","像素分片遮光器：计算每个像素的颜色，纹理 （TMU）","ROP：深度测试，混合和编写到工作人员缓冲区","显示控制器将放到屏幕上"]
   </script></div>
 
-  <h3>视频数据处理：为什么要使用GPU？</h3>
-  <p>视频是图像的序列，而图像则是像素. <b>独立于每个像素</b> 应用：亮度，对比度，色彩校正 （LUT），模糊化，调整尺寸. 这对于GPU来说是理想的操作. DaVinci Resolve，Premiere Pro，CapCut等程序在 GPU上计算效果 （CUDA，OpenCL，Metal）.</p>
-  <div class="table-wrap"><div class="cap">表12.5 视频处理任务和GPU块</div>
-  <table><thead><tr><th>任务</th><th>哪个GPU部件</th><th>平行类型</th></tr></thead><tbody>
-    <tr><td>颜色纠正，过器</td><td>CUDA 核心 （shader）</td><td>每个像素都是独立的</td></tr>
-    <tr><td>放大，转换</td><td>TMU （纹理过）</td><td>每个输出像素都是独立的</td></tr>
-    <tr><td>AI升级 （DLSS），降低噪音，删除背景</td><td>张数核</td><td>矩阵操作</td></tr>
-    <tr><td>编码和解码 H.264 / HEVC / AV1</td><td>在NVENC / NVDEC （单独的设备区块）</td><td>专用方案，根据人事区块</td></tr>
+  <h3>视频数据处理：为什么用 GPU？</h3>
+  <p>视频是一连串的帧，而帧是像素数组。大多数效果都是<b>对每个像素独立</b>施加的：亮度、对比度、色彩校正（LUT）、模糊、缩放。这对 GPU 来说是理想的工作。DaVinci Resolve、Premiere Pro、CapCut 等软件在 GPU 上（CUDA、OpenCL、Metal）计算效果。</p>
+  <div class="table-wrap"><div class="cap">表 12.5 视频处理任务与 GPU 单元</div>
+  <table><thead><tr><th>任务</th><th>使用 GPU 的哪部分</th><th>并行类型</th></tr></thead><tbody>
+    <tr><td>色彩校正、滤镜</td><td>CUDA 核心（着色器）</td><td>每个像素相互独立</td></tr>
+    <tr><td>缩放、旋转</td><td>TMU（纹理过滤）</td><td>每个输出像素相互独立</td></tr>
+    <tr><td>AI 超分辨率（DLSS）、降噪、去除背景</td><td>张量核心</td><td>矩阵运算</td></tr>
+    <tr><td>H.264 / HEVC / AV1 编码与解码</td><td>NVENC / NVDEC（独立硬件单元）</td><td>按帧内的块处理，专用电路</td></tr>
   </tbody></table></div>
-  <p>而不是使用编码和解码的通用核心. <b>单独的设备</b> 它们使用的能量很低，可以让CUDA内核无需用于游戏或特效. 这在第13节中将详细介绍.</p>
+  <p>编码和解码使用的不是通用核心，而是<b>独立的硬件单元</b>：它们耗电少，让 CUDA 核心空出来用于游戏或特效。这一主题将在第13讲中详细介绍。</p>
 
-  <div class="w-py" id="py-4" data-title="小任务： 像素预算" data-desc="输入宽度，高度，fps和GPU效率 （TFLOPS，分数）. 将每秒的像素数和每个像素所占的操作预算 （FLOP，整体） 提取. 格式： Pixel/s： 497664000 和 Budget： 30341 FLOP/pixel" data-stdin="3840\n2160\n60\n15.1">
+  <div class="w-py" id="py-4" data-title="小任务：像素预算" data-desc="输入宽度、高度、每秒帧数和 GPU 性能（TFLOPS，小数）。输出每秒像素数和每个像素的运算预算（FLOP，取整数部分）。格式：“Piksel/s: 497664000”和“Byudjet: 30341 FLOP/piksel”。" data-stdin="3840\n2160\n60\n15.1">
   <script type="text/plain" class="kod">
 w = int(input())
 h = int(input())
@@ -994,29 +994,29 @@ print(f"Byudjet: {int(tflops * 1e12 / ps)} FLOP/piksel")
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误观念</th><th>实际上</th></tr></thead><tbody>
-    <tr><td>GPU核心等于CPU核心，只是更多</td><td>CUDA 核心是一个简单的算法路径;它没有独立的命令流，而是在形结构中运行. 它不能直接与 CPU 内核相比较.</td></tr>
-    <tr><td>任何应用程序在GPU上运行更快</td><td>只有那些具有良好的并行性和足够大的任务. 在GPU上，串联逻辑，小容量和多网是缓慢的.</td></tr>
-    <tr><td>更多VRAM 更快的显卡</td><td>VRAM 容量是容量;速度取决于核心，频率和内存传输能力. 16 GB 的弱卡可能比 8 GB 的强卡慢.</td></tr>
-    <tr><td>TFLOPS 游戏中FPS的确切指数</td><td>TFLOPS是理论上的极限. 实际的结果取决于内存，缓存，驱动器和游戏优化，这是基准测试 （15实践）.</td></tr>
-    <tr><td>免费的PCIe传输</td><td>PCIe是VRAM的几十倍慢.反复地运输数据 CPU  GPU会破坏效率.</td></tr>
-    <tr><td>不定块大小</td><td>如果没有32的倍数，那么子就会充满，核也将无用.</td></tr>
+    <tr><td>“GPU 核心和 CPU 核心一样，只是数量更多”</td><td>CUDA 核心只是一条简单的算术通道，没有独立的指令流，作为 warp 的一部分工作。不能把它与 CPU 核心直接比较。</td></tr>
+    <tr><td>“任何程序在 GPU 上都运行得更快”</td><td>只有易于并行且规模足够大的任务才如此。串行逻辑、小数据量和大量分支在 GPU 上很慢。</td></tr>
+    <tr><td>“显存越大，显卡越快”</td><td>显存大小指的是容量；速度取决于核心、频率和显存带宽。16 GB 的弱卡可能比 8 GB 的强卡慢。</td></tr>
+    <tr><td>“TFLOPS 能准确反映游戏帧率（FPS）”</td><td>TFLOPS 是理论上限。实际成绩取决于内存、缓存、驱动和游戏优化，这要靠基准测试来体现（第15次实践课）。</td></tr>
+    <tr><td>“PCIe 传输是免费的”</td><td>PCIe 比 VRAM 慢几十倍。在 CPU ↔ GPU 之间反复搬运数据会彻底毁掉性能。</td></tr>
+    <tr><td>“块大小可以随意设置”</td><td>如果不是 32 的倍数，warp 就填不满，核心会闲置。</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
-    <li>GPU = GPC → SM （CUDA，张量器，RT核心，TMU，L1） → L2 → 存储控制器 → VRAM; + NVENC/NVDEC，显示.</li>
-    <li>FLOPS = 核心 × 频率 × 2;传输能力 = 轮子/8 × Gbit/s.</li>
-    <li>流 → 块 → 网格;全球索引 = blockIdx × blockDim + threadIdx;线 = 32 的流， SIMT.</li>
-    <li>偏差减缓了形;延迟被形交换所掩盖;转向必须合并.</li>
-    <li>给GPU的条件是：平行性 + t<sub>CPU</sub> &gt; 这<sub>转发</sub> + t 的值<sub>GPU</sub>; 速度：S = 1/（（1−p） + p/s）.</li>
-    <li>图形输送器：三角形 → 原始值 → 光 → 像素剪切 → ROP.</li>
+    <li>GPU = GPC → SM（CUDA 核心、张量核心、RT 核心、TMU、寄存器、L1）→ L2 → 内存控制器 → VRAM；另有 NVENC/NVDEC、显示控制器。</li>
+    <li>FLOPS = 核心数 × 频率 × 2；带宽 = 总线位宽/8 × Gbit/s。</li>
+    <li>线程 → 块 → grid；全局索引 = blockIdx × blockDim + threadIdx；warp = 32 个线程，SIMT。</li>
+    <li>分支发散会拖慢 warp；延迟靠 warp 切换来隐藏；访问应当合并。</li>
+    <li>交给 GPU 的条件：并行性 + t<sub>CPU</sub> &gt; t<sub>传输</sub> + t<sub>GPU</sub>；阿姆达尔：S = 1/((1−p)+p/s)。</li>
+    <li>图形流水线：顶点 → 图元 → 光栅化 → 像素着色器 → ROP。</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-oyin:</span><b>游戏</b>每一帧都有数百万个像素着色器实例，以warp为单位并行执行。</div>
     <div><span class="e">:ik-video:</span><b>CapCut / Premiere</b>滤镜和特效在CUDA核心上运行，导出在NVENC上完成。</div>
-    <div><span class="e">:ik-miya:</span><b>人工智能</b>ChatGPT这类模型在数千块GPU的张量核心上训练。</div>
+    <div><span class="e">:ik-miya:</span><b>人工智能</b>ChatGPT 这类模型的训练，运行在数千块 GPU 的张量核心上。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
   [{"s":"在NVIDIA GPU上，形是32个流.","a":true,"e":"是SIMT执行的基本单位."},
@@ -1046,51 +1046,51 @@ print(f"Byudjet: {int(tflops * 1e12 / ps)} FLOP/piksel")
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>什么是GPU的主要组成部分？</summary><p>PCIe接口，规划器，GPC集群中的SM （CUDA，tensor，RT核心，TMU，L1/shared），共享的L2缓存，内存控制器和VRAM，ROP，显示控制器，NVENC/NVDEC.</p></details>
-    <details class="qa"><summary>什么是体，它们在做什么？</summary><p>FP32 核算; 战列计划器指挥; 张量核矩阵; RT 核光观测; TMU 纹理; 注册表文件和 L1/共享内存数据流.</p></details>
-    <details class="qa"><summary>如何计算 GPU 的理论性能和内存容量？</summary><p>FLOPS = 核心 × 频率 × 2;传输能力 = 带宽 （比特） / 8 × 有效速度 （Gbit/s）.</p></details>
-    <details class="qa"><summary>解释一下流，块，网格和的概念.</summary><p>流是内核的副本;区块是一组可以在一个SM中执行，共享存储的流;网格是内核的所有块;warp是32个一起执行单一命令的流.</p></details>
-    <details class="qa"><summary>什么是SIMT，为什么网络分歧可能会带来危害？</summary><p>许多流体都执行同样的命令.如果在一个线中，流体进入不同的分支，那么分支会被连续完成，使部分路径无效.</p></details>
-    <details class="qa"><summary>如何隐藏 GPU 的内存延迟？</summary><p>在SM中，多个warp可以同时存;当一个等待内存时，调度器会立即切换到另一个. 交换几乎是免费的，因为注册表被保存在SM中.</p></details>
-    <details class="qa"><summary>如何区分CPU和GPU架构？</summary><p>CPU 少，复杂的高频内核，大量缓存，以延迟为主; GPU 数千个简单的核心，多晶体管算法，传输能力为主，超高速 VRAM.</p></details>
-    <details class="qa"><summary>你认为把任务交给 GPU 有什么好处？</summary><p>存在的平行，t<sub>CPU</sub> &gt; 这<sub>转发</sub> + t 的值<sub>GPU</sub> 根据第3条和阿姆达尔法则，分数是连续的.</p></details>
-    <details class="qa"><summary>给出一个输送的阶段图.</summary><p>垂直分光器 → 原始集成 → 分光器 → 像素 （片段） 分光器 → ROP → 镜头缓冲器 → Display.</p></details>
-    <details class="qa"><summary>在视频处理中使用哪些GPU块？</summary><p>过器和颜色校正：CUDA核心;扩展：TMU;AI效果：tensor核心;编码/解码：NVENC/NVDEC.</p></details>
+    <details class="qa"><summary>GPU 由哪些主要部件组成？</summary><p>PCIe 接口、调度器、GPC 簇内的 SM（CUDA 核心、张量核心、RT 核心、TMU、寄存器、L1/shared）、共享 L2 缓存、内存控制器与 VRAM、ROP、显示控制器、NVENC/NVDEC。</p></details>
+    <details class="qa"><summary>SM 内部有哪些单元，各自做什么？</summary><p>FP32 核心负责算术；warp 调度器负责发出指令；张量核心处理矩阵；RT 核心做光线追踪；TMU 处理纹理；寄存器文件和 L1/shared 内存存放线程数据。</p></details>
+    <details class="qa"><summary>如何计算 GPU 的理论性能和显存带宽？</summary><p>FLOPS = 核心数 × 频率 × 2；带宽 = 总线位宽（位）/ 8 × 等效速率（Gbit/s）。</p></details>
+    <details class="qa"><summary>解释线程、块、grid 和 warp 这几个概念。</summary><p>线程是 kernel 的一个副本；块是在同一个 SM 上执行、共享 shared 内存的一组线程；grid 是 kernel 的全部块；warp 是一起执行同一条指令的 32 个线程。</p></details>
+    <details class="qa"><summary>什么是 SIMT？分支发散为什么有害？</summary><p>一条指令由多个线程执行。如果 warp 内的线程走向不同分支，这些分支就要依次执行，部分通道会闲置。</p></details>
+    <details class="qa"><summary>GPU 如何隐藏内存延迟？</summary><p>一个 SM 中同时“驻留”着许多 warp；当某个 warp 等待内存时，调度器立即转到另一个。由于寄存器保存在 SM 中，切换几乎没有代价。</p></details>
+    <details class="qa"><summary>CPU 与 GPU 架构有何区别？</summary><p>CPU：少量复杂的高频核心、大缓存，面向延迟；GPU：数千个简单核心、更多晶体管用于算术，面向吞吐量，配有极快的 VRAM。</p></details>
+    <details class="qa"><summary>如何判断把任务交给 GPU 是否划算？</summary><p>看是否存在并行性、是否满足条件 t<sub>CPU</sub> &gt; t<sub>传输</sub> + t<sub>GPU</sub>，以及按阿姆达尔定律得出的串行部分占比。</p></details>
+    <details class="qa"><summary>说出图形流水线的各个阶段。</summary><p>顶点着色器 → 图元装配 → 光栅化 → 像素（片元）着色器 → ROP → 帧缓冲 → 显示器。</p></details>
+    <details class="qa"><summary>视频处理中会用到 GPU 的哪些单元？</summary><p>滤镜和色彩校正用 CUDA 核心；缩放用 TMU；AI 特效用张量核心；编码/解码用 NVENC/NVDEC。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>GPU架构的发展和现代图形处理器</b> （2 小时）</p>
+  <p>课程大纲中的自主学习题目：<b>“GPU 架构的发展与现代图形处理器”</b>（2 学时）。</p>
   <ol class="num-list">
-    <li>创建您选择的 GPU （或架构代） 的规格表：CPU数量，核心，频率，VRAM类型，轮宽度，功率，发布年份.</li>
-    <li>用公式计算理论FP32TFLOPS和内存传输能力;并将结果与制造商的数据进行比较.</li>
-    <li>在57句中，写出这一代人对其前一代的架构创新 （例如张量/RT核，大L2缓存，AV1编码）.</li>
+    <li>为你所选题号的 GPU（或架构世代）编制技术参数表：SM/CU 数量、核心数、频率、显存类型、总线位宽、功耗、发布年份。</li>
+    <li>用公式计算理论 FP32 TFLOPS 和显存带宽，并将结果与厂商数据对比。</li>
+    <li>用 5–7 句话说明这一代相对上一代出现了哪些架构创新（例如张量/RT 核心、大容量 L2 缓存、AV1 编码）。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["NVIDIA GeForce GTX 1060 （帕斯卡尔版） 的版本","NVIDIA GeForce GTX 1650 （图灵） 提供一个","NVIDIA GeForce RTX 2060 （巡回） 提供一个","在 NVIDIA GeForce RTX 3060 （Ampere） 中","在 NVIDIA GeForce RTX 3080 （Ampere） 中","NVIDIA GeForce RTX 4060 （Ada Lovelace） 提供了一个","NVIDIA GeForce RTX 4070 （Ada Lovelace） 提供了一个","AMD Radeon RX 580 （Polaris， GCN） 提供一个","AMD Radeon RX 6600 （RDNA 2） 提供了","AMD Radeon RX 7600 （RDNA 3） 提供一个","英特尔Arc A750 （炼金术士）","集成的GPU： AMD Radeon 780M或Intel Iris Xe"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>技术参数表是完整的，有来源</td><td>1</td></tr>
-    <tr><td>正确计算的TFLOPS （公式和单位）</td><td>1</td></tr>
-    <tr><td>正确计算的存储容量</td><td>1</td></tr>
-    <tr><td>建筑的新事物得到了明确和准确的报道</td><td>1</td></tr>
-    <tr><td>摘要：基于GPU的多媒体任务适用性</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>技术参数表完整，并注明来源</td><td>1</td></tr>
+    <tr><td>TFLOPS 计算正确（公式和单位）</td><td>1</td></tr>
+    <tr><td>显存带宽计算正确</td><td>1</td></tr>
+    <tr><td>清楚准确地阐述了架构创新</td><td>1</td></tr>
+    <tr><td>结论：论证该 GPU 适合哪些多媒体任务</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>GPU 的哲学</b>多个简单的核心+一个指令=大量数据传输能力.</div>
-    <div><b>编辑</b>GPC → SM → CUDA/tensor/RT 核心，TMU，L1;共用 L2，内存控制器，VRAM.</div>
-    <div><b>公式：</b>TFLOPS = 核心 × GHz × 2 / 1000; GB/s = 线路/8 × Gbit/s.</div>
-    <div><b>SIMT</b>流量 → 块 → 格子;形 = 32 流量;避免分歧.</div>
-    <div><b>延迟时间</b>隐藏在千万个曲线之间的交换中.</div>
-    <div><b>分享时间</b>平行和大工作GPU; 连续和小的工作CPU; PCIe的成本和计算功率.</div>
-    <div><b>图形和视频</b>传送器：三角形 → 光 → 像素剪切 → ROP;过器在核心，编解码器NVENC/NVDEC.</div>
-    <div><b>下一步：</b>CPU，GPU和硬件加速度  第13讲</div>
+    <div><b>GPU 的理念</b>大量简单核心 + 一条指令处理多份数据 = 巨大的吞吐量。</div>
+    <div><b>结构</b>GPC → SM → CUDA/张量/RT 核心、TMU、L1；共享 L2、内存控制器、VRAM。</div>
+    <div><b>公式</b>TFLOPS = 核心数 × GHz × 2 / 1000；GB/s = 总线位宽/8 × Gbit/s。</div>
+    <div><b>SIMT</b>线程 → 块 → grid；warp = 32 个线程；避免分支发散。</div>
+    <div><b>延迟</b>不是靠缓存，而是靠在数千个 warp 之间切换来隐藏。</div>
+    <div><b>任务分配</b>并行的大任务交给 GPU，串行的小任务交给 CPU；要计算 PCIe 开销和阿姆达尔定律。</div>
+    <div><b>图形与视频</b>流水线：顶点 → 光栅化 → 像素着色器 → ROP；滤镜用核心，编解码用 NVENC/NVDEC。</div>
+    <div><b>下一步</b>CPU、GPU 与硬件加速协同工作：第13讲。</div>
   </div>
 </section>
 <section class="final" id="natija">

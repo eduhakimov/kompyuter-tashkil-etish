@@ -662,13 +662,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">04</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>借助时序图解释流水线计算的原理及其与顺序执行的区别</li><li>说出经典 5 级流水线（IF、ID、EX、MEM、WB）各级的作用</li><li>区分结构冒险、数据冒险和控制冒险，并解释转发（forwarding）和分支预测如何减少它们</li><li>解释超标量处理器如何在一个时钟周期内发射多条指令，以及 ILP 的限制</li><li>计算流水线执行时间、加速比、CPI 和 IPC</li><li>用 CPU 时间基本方程（指令数 × CPI × 时钟周期）比较处理器</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>流水线计算的概念及其工作原理</li><li>处理器流水线的主要级</li><li>超标量体系结构与多条指令的并行执行</li><li>流水线与超标量计算对处理器性能的影响</li></ol></div></div><div class="pyto"><p>工程师，请注意！今天的课有两个控制面板：<b>5 级流水线</b>和<b>超标量发射单元</b>。试着把它们“弄坏”：关闭转发，让分支不做预测，然后观察周期数如何增长。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>借助时序图解释流水线计算的原理及其与顺序执行的区别</li><li>说出经典 5 级流水线（IF、ID、EX、MEM、WB）各级的作用</li><li>区分结构冒险、数据冒险和控制冒险，并解释转发（forwarding）和分支预测如何减少它们</li><li>解释超标量处理器如何在一个时钟周期内发射多条指令，以及 ILP 的限制</li><li>计算流水线执行时间、加速比、CPI 和 IPC</li><li>用 CPU 时间基本方程（指令数 × CPI × 时钟周期）比较处理器</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>流水线计算的概念及其工作原理</li><li>处理器流水线的主要级</li><li>超标量体系结构与多条指令的并行执行</li><li>流水线与超标量计算对处理器性能的影响</li></ol></div></div><div class="pyto"><p>工程师，请注意！今天的课有两个控制面板：<b>5 级流水线</b>和<b>超标量发射单元</b>。试着把它们“弄坏”：关闭转发，让分支不做预测，然后观察周期数如何增长。</p></div></section>
 <div class="hook"><b class="q">为什么一个 5 GHz 的处理器每秒能执行超过 50 亿条指令？</b><p>乍看之下逻辑很简单：1 个周期执行 1 条指令，50 亿个周期就是 50 亿条指令。但实际上，现代核心执行一条指令要花<b>几十个周期</b>，却依然每秒完成<b>超过</b> 50 亿条指令。秘密在于两个思想：像工厂流水线那样把指令分成若干级，以及在一个周期内并行启动多条指令。今天我们就来深入了解这两者。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
   <p class="lead-p">先自己回想术语的含义，再点击卡片核对。</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"流水线（pipeline）","d":"把指令的执行拆分为连续的若干级，使每一级同时处理不同指令的方法。"},
    {"t":"Bosqich (stage)","d":"流水线的一个组成部分：例如 IF 为取指，EX 为执行。每一级通常占用 1 个周期。"},
@@ -716,7 +716,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <figcaption><b>图 4.1.</b> 同样的 4 条指令：顺序执行需要 20 个周期，5 级流水线只需 8 个周期</figcaption>
   </figure>
 
-  <h3>基本公式</h3>
+  <h3>主要公式</h3>
   <p>设流水线有 <i>k</i> 级，共有 <i>n</i> 条指令，每级时长为 <i>τ</i>（无冒险的理想情形）：</p>
   <div class="table-wrap"><div class="cap">表 4.1. 流水线的理想指标</div>
   <table><thead><tr><th>指标</th><th>公式</th><th>示例：k = 5，n = 100</th></tr></thead><tbody>
@@ -816,8 +816,8 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
     <div class="row" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn sm primary m04-step" type="button">单步 ▶</button>
       <button class="btn sm m04-play" type="button">Ijro ▶▶</button>
-      <button class="btn sm m04-all" type="button">直到结束</button>
-      <button class="btn sm m04-reset" type="button">从头开始</button>
+      <button class="btn sm m04-all" type="button">执行到底</button>
+      <button class="btn sm m04-reset" type="button">重新开始</button>
     </div>
   </div>
   <script>
@@ -906,7 +906,7 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
 <section class="sec" data-toc="超标量体系结构" data-sub="主题 4.3">
   <h2>超标量体系结构与多条指令的并行执行</h2>
   <p class="lead-p">理想的流水线每个周期完成一条指令（IPC = 1）。想要更快，就必须把流水线<b>加宽</b>：每个周期取指、译码并发射 2、4、6 条甚至更多指令。这样的处理器称为<b>超标量</b>处理器。</p>
-  <div class="callout def"><span class="ct">定义</span><p><strong>超标量处理器</strong>拥有多个执行部件（ALU、FPU、LOAD/STORE 部件），并能动态地（由硬件自己判断）在每个周期发射多条<b>相互独立</b>的指令。每个周期发射的指令数称为<b>发射宽度</b>（issue width）。</p></div>
+  <div class="callout def"><span class="ct">定义</span><p><strong>超标量处理器</strong>是指具有多个执行部件（ALU、FPU、LOAD/STORE 部件），并能在一个时钟周期内动态地（由硬件自行判断）发射多条<b>相互独立</b>的指令去执行的处理器。每个周期发射的指令数称为发射<b>宽度</b>（issue width）。</p></div>
 
   <figure class="fig">
     <svg viewBox="0 0 680 210" role="img" aria-label="超标量核心示意图">
@@ -934,7 +934,7 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
     <li><b>推测执行</b>：提前执行预测路径上的指令，如果预测错误则丢弃结果。</li>
     <li><b>重排序缓冲区（ROB）</b>：按程序顺序“提交”指令的结果，因此程序永远不会察觉乱序。</li>
   </ul>
-  <div class="callout info"><span class="ct">超标量与 VLIW</span><p>在超标量处理器中，并行指令由<b>硬件</b>自己找出。而在 VLIW（Very Long Instruction Word，超长指令字）体系结构中，这项工作由<b>编译器</b>完成，并把多个操作打包进一条“长指令”。VLIW 思想广泛应用于数字信号处理器（DSP）。</p></div>
+  <div class="callout info"><span class="ct">超标量与 VLIW</span><p>在超标量处理器中，可并行的指令由<b>硬件</b>自己找出。而在 VLIW（Very Long Instruction Word，超长指令字）架构中，这项工作由<b>编译器</b>完成，它把多个操作打包进一条“长指令”。VLIW 思想广泛应用于数字信号处理器（DSP）。</p></div>
 
   <h3>实验：超标量发射（issue）单元</h3>
   <p>下面是一个包含 8 条指令的程序。LOAD 占 2 个周期，MUL 占 3 个周期，其余占 1 个周期。选择宽度（1、2、4）和模式：在<b>顺序</b>（in-order）模式下，如果当前指令未就绪，它后面的指令也要等待；在<b>乱序</b>（out-of-order）模式下，已就绪的指令可以越过前面的指令。</p>
@@ -1010,10 +1010,10 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
 <section class="sec" data-toc="对性能的影响" data-sub="主题 4.4">
   <h2>流水线与超标量计算对处理器性能的影响</h2>
   <p class="lead-p">比较处理器性能时，仅看时钟频率是不够的，必须同时考虑三个因素，这就是<b>CPU 时间基本方程</b>（Hennessy 和 Patterson 的“铁律”）。</p>
-  <div class="callout def"><span class="ct">公式</span><p><code>CPU 时间 = IC × CPI × T = IC × CPI / f</code><br>其中 <b>IC</b> 是执行的指令数（instruction count），<b>CPI</b> 是每条指令平均所需的周期数，<b>T</b> 是时钟周期，<b>f</b> 是时钟频率。流水线和超标量<b>降低 CPI</b>（提高 IPC），而深流水线则能够<b>提高 f</b>。</p></div>
+  <div class="callout def"><span class="ct">公式</span><p><code>CPU vaqti = IC × CPI × T = IC × CPI / f</code><br>其中 <b>IC</b> 是执行的指令数（instruction count），<b>CPI</b> 是每条指令平均所需的周期数，<b>T</b> 是时钟周期，<b>f</b> 是时钟频率。流水线和超标量<b>降低 CPI</b>（提高 IPC），而深流水线则能够<b>提高 f</b>。</p></div>
 
   <div class="table-wrap"><div class="cap">表 4.3. 哪种技术影响哪个因素</div>
-  <table><thead><tr><th>技术</th><th>影响</th><th>代价 / 风险</th></tr></thead><tbody>
+  <table><thead><tr><th>技术</th><th>作用</th><th>代价 / 风险</th></tr></thead><tbody>
     <tr><td>流水线（5 级）</td><td>CPI 趋近于 1</td><td>冒险、额外的寄存器</td></tr>
     <tr><td>深流水线（15 级以上）</td><td>可以提高时钟频率</td><td>预测错误的代价大</td></tr>
     <tr><td>转发（Forwarding）</td><td>RAW 停顿减少</td><td>额外的多路选择器</td></tr>
@@ -1023,7 +1023,7 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
   </tbody></table></div>
 
   <h3>一次预测错误要付出多大代价？</h3>
-  <p>一个简单的模型：<code>CPI = CPI₀ + (分支所占比例) × (预测错误的比例) × (惩罚周期数)</code>。例如，若 20% 的指令是分支，预测正确率为 95%，惩罚为 15 个周期：CPI = 1 + 0.2 × 0.05 × 15 = <b>1.15</b>，性能下降 13%。如果预测正确率降到 90%，CPI = 1.30。运行代码，改动参数试一试。</p>
+  <p>一个简单模型：<code>CPI = CPI₀ +（分支指令比例）×（预测错误率）×（惩罚周期）</code>。例如，若分支指令占 20%，预测正确率 95%，惩罚为 15 个周期，则 CPI = 1 + 0.2 × 0.05 × 15 = <b>1.15</b>——性能下降 13%。如果正确率降到 90%，CPI = 1.30。运行代码，改一改参数试试。</p>
   <div class="w-py" id="py-2" data-title="预测准确率与 CPI" data-desc="试试 acc = 0.80、0.95、0.99。比较 penalty = 5（短流水线）与 20（长流水线）。">
   <script type="text/plain" class="kod">
 cpi0 = 1.0      # ideal konveyer
@@ -1083,12 +1083,12 @@ print(f"Vaqt: {t * 1000:.3f} ms")
     <li>5 级：<b>IF → ID → EX → MEM → WB</b>。</li>
     <li>冒险：结构冒险、数据冒险（RAW）、控制冒险。对策：分离的缓存、转发、预测。</li>
     <li>超标量：每周期 W 条指令；ILP、乱序执行、重命名、ROB。</li>
-    <li>铁律：<code>时间 = IC × CPI / f</code>；IPC = 1 / CPI。</li>
+    <li>铁律：<code>vaqt = IC × CPI / f</code>；IPC = 1 / CPI。</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">:ik-telefon:</span><b>智能手机</b>你手机里的 ARM 核心同样采用流水线和超标量技术：“大”核宽而且乱序执行，“小”核省电而且按顺序执行。</div>
+    <div><span class="e">:ik-telefon:</span><b>智能手机</b>你手机里的 ARM 核心同样是流水线和超标量的：“大”核宽度大、乱序执行，“小”核省电、按序执行。</div>
     <div><span class="e">:ik-video:</span><b>视频剪辑</b>编解码器内部的循环中有大量相互独立的像素运算，ILP 很高，超标量核心被充分利用。</div>
-    <div><span class="e">:ik-oyin:</span><b>游戏</b>游戏逻辑中有大量条件分支，预测准确率会直接影响 FPS。</div>
+    <div><span class="e">:ik-oyin:</span><b>游戏</b>游戏逻辑中条件分支很多——预测准确率直接影响 FPS。</div>
   </div>
   <div class="w-match" data-title="级及其作用"><script type="application/json">
   [["IF","从缓存读取指令并使 PC 递增"],["ID","译码指令并读取寄存器"],["EX","执行 ALU 运算或计算地址"],["MEM","为 LOAD/STORE 访问存储器"],["WB","把结果写入寄存器堆"]]
@@ -1128,7 +1128,7 @@ print(f"Vaqt: {t * 1000:.3f} ms")
     <details class="qa"><summary>为什么需要分支预测？</summary><p>条件分支的结果要很晚才能知道；有了预测，流水线可以不停顿地继续运行，只有在预测错误时才需要作废已取的指令（即惩罚）。</p></details>
     <details class="qa"><summary>超标量处理器与普通流水线处理器有何不同？</summary><p>它有多个执行部件，每个周期发射多条相互独立的指令；理论上 IPC > 1。</p></details>
     <details class="qa"><summary>什么是 ILP？哪些技术可以提高它？</summary><p>指令级并行，即可以同时执行的相互独立的指令。相关技术有：乱序执行、寄存器重命名、推测执行，以及编译器对指令的重新排序。</p></details>
-    <details class="qa"><summary>写出 CPU 时间基本方程，并解释其中的每一项。</summary><p><code>时间 = IC × CPI × T</code>：IC 为指令数，CPI 为每条指令的平均周期数，T 为时钟周期（1/f）。</p></details>
+    <details class="qa"><summary>写出 CPU 时间基本方程，并解释其中的每一项。</summary><p><code>vaqt = IC × CPI × T</code>：IC 为指令数，CPI 为每条指令的平均周期数，T 为时钟周期（1/f）。</p></details>
     <details class="qa"><summary>为什么不能无限加深流水线？</summary><p>流水线寄存器延迟所占的比例增大，冒险和预测错误的代价变大，功耗也随之上升。</p></details>
   </div>
 </section>
@@ -1145,7 +1145,7 @@ print(f"Vaqt: {t * 1000:.3f} ms")
   ["ADD R1,R2,R3 / SUB R4,R1,R5 / AND R6,R4,R7 / OR R8,R1,R9","LW R1,0(R2) / ADD R3,R1,R1 / SW R3,0(R2) / ADD R4,R5,R6","ADD R1,R2,R3 / ADD R4,R5,R6 / SUB R7,R1,R4 / OR R8,R7,R1","LW R1,0(R5) / LW R2,4(R5) / ADD R3,R1,R2 / SW R3,8(R5)","SUB R2,R3,R4 / AND R5,R2,R6 / OR R7,R5,R2 / ADD R8,R7,R7","LW R4,0(R1) / SUB R5,R4,R2 / LW R6,4(R1) / ADD R7,R6,R5","ADD R1,R1,R2 / ADD R1,R1,R3 / ADD R1,R1,R4 / SW R1,0(R9)","MUL R3,R1,R2（EX — 3 个周期） / ADD R4,R3,R5 / SUB R6,R7,R8 / OR R9,R4,R6","LW R1,0(R2) / LW R3,0(R1) / ADD R4,R3,R1 / SW R4,4(R2)","ADD R2,R3,R4 / BEQ R2,R0,L / SUB R5,R6,R7 / L: OR R8,R2,R5（分支跳转）","AND R1,R2,R3 / OR R4,R5,R6 / ADD R7,R1,R4 / SUB R8,R7,R1 / SW R8,0(R9)","LW R1,0(R3) / ADD R2,R4,R5 / ADD R6,R1,R2 / LW R7,4(R3) / SUB R8,R7,R6"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>时序图正确，停顿标注正确</td><td>2</td></tr>
     <tr><td>周期数、CPI 和 IPC 计算正确</td><td>1</td></tr>
     <tr><td>超标量执行表与相关性分析</td><td>1</td></tr>
@@ -1163,7 +1163,7 @@ print(f"Vaqt: {t * 1000:.3f} ms")
     <div><b>超标量</b>每个周期多条指令；只有 ILP 足够时 IPC &gt; 1。</div>
     <div><b>乱序执行</b>就绪的指令提前执行；ROB 按顺序完成结果。</div>
     <div><b>铁律</b>时间 = IC × CPI / f，仅凭 GHz 说明不了任何问题。</div>
-    <div><b>下一步</b>单个核心的能力有限，在讲座 5 中我们将转向多核与线程。</div>
+    <div><b>下一步</b>单个核心的能力有限——第5讲我们转向多核与多线程。</div>
   </div>
 </section>
 <section class="final" id="natija">

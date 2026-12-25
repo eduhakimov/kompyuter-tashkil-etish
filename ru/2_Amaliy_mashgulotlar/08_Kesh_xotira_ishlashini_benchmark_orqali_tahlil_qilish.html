@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Практическое занятие 8. Анализ работы кэш-памяти с помощью бенчмарков — Организация компьютера</title>
-<meta name="description" content="В лекции мы рассмотрели, как работает кэш в теории. &amp;Учимся читать и анализировать результаты Memory Benchmark, запуская настоящий тест задержки в браузере, находя границы L1, L2, L3 на вашем компьютере с помощью графика, а затем используем Python">
+<meta name="description" content="На лекции мы теоретически разобрали, как работает кэш. Сегодня мы его измерим: научимся читать и анализировать результаты AIDA64 «Cache &amp;amp; Memory Benchmark», запустим настоящий тест задержки прямо в браузере, найдём по графику границы L1, L2, L3 вашего компьютера, а затем на Python">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html">
 <meta name="theme-color" content="#050A14">
@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A08", "kind": "amaliy", "num": 8, "prog": "kte", "title": "Анализ работы кэш-памяти с помощью бенчмарков", "lead": "На лекции мы рассмотрели работу кэша теоретически. Сегодня мы его <b>измерим</b>: научимся читать и анализировать результаты AIDA64 «Cache &amp; Memory Benchmark», запустим прямо в браузере настоящий <b>тест задержки</b>, найдём на графике границы L1, L2, L3 вашего компьютера, а затем вы напишете на Python собственный симулятор кэша.", "duration": "2 академических часа (80 минут)", "goals": ["Читать и комментировать показатели чтения, записи, копирования и задержки в окне AIDA64 Cache & Memory Benchmark", "вы можете настроить параметры кэша (Task Manager, CPU-Z, PowerShell) на своем компьютере", "задержка Вы можете найти емкость уровней кеша на графике рабочей группы", "Вы можете написать программу Python, которая разделяет адрес на теги/индекс/оффсет и подсчитывает хит/мисс", "вы можете сравнить прямую и совокупную ассоциативные деления в одном потоке", "можете подготовить отчет на основе результатов бенчмарка"], "plan": ["Анализ работы кэш-памяти с помощью бенчмарков"], "file": "08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A08", "kind": "amaliy", "num": 8, "prog": "kte", "title": "Анализ работы кэш-памяти с помощью бенчмарков", "lead": "На лекции мы рассмотрели работу кэша теоретически. Сегодня мы его <b>измерим</b>: научимся читать и анализировать результаты AIDA64 «Cache &amp; Memory Benchmark», запустим прямо в браузере настоящий <b>тест задержки</b>, найдём на графике границы L1, L2, L3 вашего компьютера, а затем вы напишете на Python собственный симулятор кэша.", "duration": "2 академических часа (80 минут)", "goals": ["читать и объяснять показатели Read, Write, Copy и Latency в окне AIDA64 Cache & Memory Benchmark", "определять параметры кэша своего компьютера (Task Manager, CPU-Z, PowerShell)", "находить объёмы уровней кэша по графику «задержка – рабочий набор»", "писать на Python программы, разделяющие адрес на tag/index/offset и считающие hit/miss", "сравнивать кэш с прямым отображением и наборно-ассоциативный кэш на одном потоке", "готовить отчёт на основе результатов бенчмарка"], "plan": ["Анализ работы кэш-памяти с помощью бенчмарков"], "file": "08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Организация компьютера</span></a>
@@ -662,8 +662,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">08</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Читать и комментировать показатели чтения, записи, копирования и задержки в окне AIDA64 Cache & Memory Benchmark</li><li>вы можете настроить параметры кэша (Task Manager, CPU-Z, PowerShell) на своем компьютере</li><li>задержка Вы можете найти емкость уровней кеша на графике рабочей группы</li><li>Вы можете написать программу Python, которая разделяет адрес на теги/индекс/оффсет и подсчитывает хит/мисс</li><li>вы можете сравнить прямую и совокупную ассоциативные деления в одном потоке</li><li>можете подготовить отчет на основе результатов бенчмарка</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Анализ работы кэш-памяти с помощью бенчмарков</li></ol></div></div><div class="pyto"><p>Правило бенчмарка: <b>измерить один раз — значит не измерить</b>. Повторите тест не менее 3 раз, закройте другие программы, подключите ноутбук к зарядке и возьмите среднее результатов :ik-grafik:</p></div></section>
-<div class="hook"><b class="q">Кэш-память 2000 ГБ/с, а оперативная память 50 ГБ/с. Откуда взялись эти цифры?</b><p>Студент , нажавший кнопку Start Benchmark в программе AIDA64 впервые удивляется: из оперативной памяти L1 внутри процессора <b>в 40 раз</b> быстро, а задержка <b>в 80 раз</b> Сегодня вы не только читаете эти цифры, но и измеряете их сами.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>читать и объяснять показатели Read, Write, Copy и Latency в окне AIDA64 Cache & Memory Benchmark</li><li>определять параметры кэша своего компьютера (Task Manager, CPU-Z, PowerShell)</li><li>находить объёмы уровней кэша по графику «задержка – рабочий набор»</li><li>писать на Python программы, разделяющие адрес на tag/index/offset и считающие hit/miss</li><li>сравнивать кэш с прямым отображением и наборно-ассоциативный кэш на одном потоке</li><li>готовить отчёт на основе результатов бенчмарка</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Анализ работы кэш-памяти с помощью бенчмарков</li></ol></div></div><div class="pyto"><p>Правило бенчмарка: <b>измерить один раз — значит не измерить</b>. Повторите тест не менее 3 раз, закройте другие программы, подключите ноутбук к зарядке и возьмите среднее результатов :ik-grafik:</p></div></section>
+<div class="hook"><b class="q">Скорость кэша — 2000 GB/s, а RAM — 50 GB/s. Откуда берутся эти числа?</b><p>Студент, впервые нажавший «Start Benchmark» в AIDA64, удивляется: кэш L1 внутри процессора в <b>40 раз</b> быстрее оперативной памяти, а задержка у него в <b>80 раз</b> меньше. Сегодня вы не только прочитаете эти числа, но и сами их измерите — тест на этой странице действительно «прощупывает» кэш вашего компьютера.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -683,12 +683,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
-  <div class="table-wrap"><div class="cap">Таблица 8.1.Уровни кеша и ожидаемые результаты бенчмарка (настольный ПК, приблизительно)</div>
-  <table><thead><tr><th>Степень</th><th>Вместимость (одно ядро / общая)</th><th>Задержка</th><th>AIDA64 Read (полноценный процессор)</th></tr></thead><tbody>
-    <tr><td>L1-D</td><td>3248 КБ / ядро</td><td>≈ 0,81,2 нс</td><td>13 ТБ/с</td></tr>
-    <tr><td>L2</td><td>0,52 МБ / ядро</td><td>≈ 2,54 нс</td><td>0,31 ТБ/с</td></tr>
-    <tr><td>L3</td><td>864 МБ в общем</td><td>≈ 915 нс</td><td>0,150,6 ТБ/с</td></tr>
-    <tr><td>RAM</td><td>8 64 ГБ</td><td>≈ 60110 нс</td><td>20100 ГБ/с</td></tr>
+  <div class="table-wrap"><div class="cap">Таблица 8.1. Уровни кэша и ожидаемые результаты бенчмарка (настольный ПК, приблизительно)</div>
+  <table><thead><tr><th>Степень</th><th>Объём (на ядро / общий)</th><th>Задержка</th><th>AIDA64 Read (весь процессор)</th></tr></thead><tbody>
+    <tr><td>L1-D</td><td>32–48 KB / ядро</td><td>≈ 0,8–1,2 ns</td><td>1–3 TB/s</td></tr>
+    <tr><td>L2</td><td>0,5–2 MB / ядро</td><td>≈ 2,5–4 ns</td><td>0,3–1 TB/s</td></tr>
+    <tr><td>L3</td><td>8–64 MB общий</td><td>≈ 9–15 ns</td><td>0,15–0,6 TB/s</td></tr>
+    <tr><td>RAM</td><td>8–64 GB</td><td>≈ 60–110 ns</td><td>20–100 GB/s</td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">формулы</span>offset_bit = log2(qator)                <span class="tc"># 64 B -> 6</span>
 setlar     = kesh / (qator * ways)      <span class="tc"># 32 KB, 8-way -> 64</span>
@@ -707,29 +707,29 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
 </section>
 
 <section class="sec" data-toc="Порядок работы" data-sub="Подготовка">
-  <h2>Цель работы , программы и порядок выполнения</h2>
+  <h2>Цель работы, программы и порядок выполнения</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p>Измерение скорости и задержки уровней кеша с помощью бенчмарков, сравнение результатов с теоретическими значениями и программное моделирование влияния структуры кеша на производительность.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Программы</h4><ul><li><b>AIDA64 Extreme</b> (достаточно пробной версии , в которой некоторые ячейки могут быть закрыты) Tools → Cache &amp; Показатель памяти</li><li><b>Процессор Z</b> Вкладка Caches</li><li><b>Менеджер задач</b> и <b>С помощью PowerShell</b></li><li>Альтернативный бесплатный инструмент: Intel Memory Latency Checker (командная строка)</li><li>Тестирование браузера на этой странице</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p>Измерить скорость и задержку уровней кэш-памяти с помощью бенчмарка, сравнить результаты с теоретическими значениями и программно смоделировать влияние организации кэша на производительность.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Программы</h4><ul><li><b>AIDA64 Extreme</b> (достаточно пробной версии; некоторые ячейки в ней могут быть скрыты) — Tools → Cache &amp; Memory Benchmark</li><li><b>CPU-Z</b> — вкладка Caches</li><li><b>Task Manager</b> и <b>PowerShell</b></li><li>Альтернативный бесплатный инструмент: Intel Memory Latency Checker (командная строка)</li><li>Браузерный тест на этой странице</li></ul></div>
   </div>
-  <h3>Порядок выполнения на вашем компьютере</h3>
+  <h3>Порядок выполнения на своём компьютере</h3>
   <ol class="steps">
-    <li><div class="st-title">Подготовка</div><p>Закройте все тяжелые приложения (вкладки браузера, игры, торренты). Подключите ноутбук к заряду и установите режим питания на "Лучшая производительность". Подождите 23 минуты чтобы фоновые процессы прекратились.</p></li>
-    <li><div class="st-title">Загрузить параметры кэша</div><p><b>Менеджер задач → производительность → процессор</b>: объемы L1, L2, L3. <b>CPU- Z → Кэширование</b>: объем, количество ячеек, ассоциативность (way) и размер строки для каждого уровня. В PowerShell: <code>Get-CimInstance Win32_Processor | Select-Object Name, L2CacheSize, L3CacheSize</code> (в КБ).</p></li>
-    <li><div class="st-title">Запустить бенчмарк</div><p>AIDA64 → <b>Инструменты → Кэш &amp; Показатель памяти</b> → <b>Начало Benchmark</b>Тест длится 30 на 60 секунд; не шевелите мышью в это время.</p></li>
-    <li><div class="st-title">Повторить три раза</div><p>Каждый результат <b>Сохранить</b> Запишите среднее значение для каждой ячейки из трех.</p></li>
-    <li><div class="st-title">Тестирование браузера</div><p>Запустите тест Cache ladder внизу и запишите размеры ступеней. Сравните их с размерами кэша в CPU-Z.</p></li>
-    <li><div class="st-title">Анализ</div><p>Используя программы Python для самостоятельных заданий, вычислите свои результаты (AMAT, соотношения, границы) и внесете их в отчет.</p></li>
+    <li><div class="st-title">Подготовка</div><p>Закройте все тяжёлые программы (вкладки браузера, игры, торрент). Подключите ноутбук к зарядке и установите режим питания «Наилучшая производительность» (Best performance). Подождите 2–3 минуты, пока успокоятся фоновые процессы.</p></li>
+    <li><div class="st-title">Запишите параметры кэша</div><p><b>Task Manager → Performance → CPU</b>: объёмы L1, L2, L3. <b>CPU-Z → Caches</b>: для каждого уровня объём, число ядер, ассоциативность (way) и размер строки (Line Size). В PowerShell: <code>Get-CimInstance Win32_Processor | Select-Object Name, L2CacheSize, L3CacheSize</code> (в KB).</p></li>
+    <li><div class="st-title">Запустите бенчмарк</div><p>AIDA64 → <b>Tools → Cache &amp; Memory Benchmark</b> → <b>Start Benchmark</b>. Тест длится 30–60 секунд; в это время не двигайте мышь.</p></li>
+    <li><div class="st-title">Повторите три раза</div><p>Сохраните каждый результат через <b>Save</b> (в виде картинки) или сделайте снимок экрана. Для каждой ячейки вычислите среднее из 3 значений.</p></li>
+    <li><div class="st-title">Браузерный тест</div><p>Запустите тест «Лестница кэша» ниже и запишите, на каких объёмах находятся ступени. Сравните их с объёмами кэша в CPU-Z.</p></li>
+    <li><div class="st-title">Анализ</div><p>Обработайте свои результаты (AMAT, соотношения, границы) программами на Python из самостоятельных заданий и включите их в отчёт.</p></li>
   </ol>
-  <div class="callout warn"><span class="ct">Внимание</span><p>Процессор нагревается и частота меняется во время бенчмарка (турбо, дросселирование). Результаты колеблются в пределах ±510%. При работе с ноутбуком от батареи результаты могут быть намного ниже обязательно укажите это в отчете.</p></div>
+  <div class="callout warn"><span class="ct">Внимание</span><p>Во время бенчмарка процессор нагревается и его частота меняется (turbo, throttling). Колебания результатов на ±5–10% нормальны. На ноутбуке при работе от батареи результаты могут быть намного ниже — обязательно укажите это в отчёте.</p></div>
 </section>
 
 <section class="sec" data-toc="Бенчмарк кэша" data-sub="Практическое занятие 8">
   <h2>Анализ работы кэш-памяти с помощью бенчмарков</h2>
-  <p class="lead-p">Три типовых задания: (1) чтение эталонного окна, (2) измерение задержки на вашем компьютере и (3) создание симулятора кэша в Python.</p>
+  <p class="lead-p">Три примера заданий: (1) чтение окна бенчмарка, (2) измерение «лестницы задержек» на своём компьютере, (3) построение симулятора кэша на Python.</p>
 
-  <h3>Типовое задание 1 . Читать результаты бенчмарков</h3>
-  <p>Ниже находится AIDA64 Cache &amp; Учебная реплика окна Memory Benchmark . Реалистичная для трех типовых компьютеров <b>данные образца</b> Выберите систему и нажмите Start Benchmark.</p>
+  <h3>Пример задания 1. Чтение результатов бенчмарка</h3>
+  <p>Ниже — учебная реплика окна AIDA64 «Cache &amp; Memory Benchmark». Для трёх компьютеров-примеров даны реалистичные <b>демонстрационные данные</b> (не настоящие результаты, а чтобы почувствовать порядок величин). Выберите систему и нажмите «Start Benchmark».</p>
   <div class="card" id="a08-aida">
     <style>
       #a08-aida .ai-win{border:1px solid #6b7c93;border-radius:6px;background:#f0f0f0;color:#111;font:13px Segoe UI,Tahoma,sans-serif;max-width:720px;overflow:hidden}
@@ -747,14 +747,14 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
     </style>
     <h4 style="margin-top:0">:ik-kompyuter: Реплика бенчмарка (учебная)</h4>
     <div class="ai-win">
-      <div class="ai-tb"><span>Кэширование AIDA64 &amp; Показатель памяти</span><span>–&nbsp;&nbsp;✕</span></div>
+      <div class="ai-tb"><span>AIDA64 Cache &amp; Memory Benchmark</span><span>–&nbsp;&nbsp;✕</span></div>
       <div class="ai-body">
-        <table><thead><tr><th></th><th>Read</th><th>Write</th><th>Копировать</th><th>Задержка</th></tr></thead><tbody class="ai-t"></tbody></table>
+        <table><thead><tr><th></th><th>Read</th><th>Write</th><th>Copy</th><th>Latency</th></tr></thead><tbody class="ai-t"></tbody></table>
         <div class="ai-info"></div>
-        <div class="ai-btns"><select class="ai-sys" aria-label="Система"><option value="0">Стол: 6 ядер / 12 потоков, DDR4-3200 ×2 (образец)</option><option value="1">Ноутбук: 4 ядра / 8 потоков, LPDDR5 (образец)</option><option value="2">Старый офисный ПК: 2 ядра, DDR3-1333 ×1 (образец)</option></select><button class="ai-go" type="button">Начало Benchmark</button><button class="ai-clr" type="button">Удалить</button></div>
+        <div class="ai-btns"><select class="ai-sys" aria-label="Система"><option value="0">Настольный ПК: 6 ядер / 12 потоков, DDR4-3200 ×2 (пример)</option><option value="1">Ноутбук: 4 ядра / 8 потоков, LPDDR5 (пример)</option><option value="2">Старый офисный ПК: 2 ядра, DDR3-1333 ×1 (пример)</option></select><button class="ai-go" type="button">Start Benchmark</button><button class="ai-clr" type="button">Clear</button></div>
       </div>
     </div>
-    <div class="ai-note">Ответьте на вопросы ниже, когда получите результаты.</div>
+    <div class="ai-note">Когда результаты заполнятся, ответьте на вопросы ниже.</div>
   </div>
   <script>
   (function(){
@@ -780,20 +780,20 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
         cell.className='run';cell.textContent=fmt(v,q[0],q[1]);k++;
       },220);
     });
-    w.querySelector('.ai-clr').addEventListener('click',function(){if(timer){clearInterval(timer);timer=null;}blank();w.querySelector('.ai-note').textContent='Ответьте на вопросы ниже, когда получите результаты.';});
+    w.querySelector('.ai-clr').addEventListener('click',function(){if(timer){clearInterval(timer);timer=null;}blank();w.querySelector('.ai-note').textContent='Когда результаты заполнятся, ответьте на вопросы ниже.';});
     w.querySelector('.ai-sys').addEventListener('change',function(){if(!timer)blank();});
     blank();
   })();
   </script>
-  <div class="w-quiz" data-title="Читать окно бенчмарков (по шаблону рабочего стола)"><script type="application/json">
+  <div class="w-quiz" data-title="Прочитайте окно бенчмарка (по примеру настольного ПК)"><script type="application/json">
   [{"q":"Сколько раз задержка оперативной памяти на рабочем столе больше, чем задержка L1?","o":["≈ 80 marta","≈ 8 marta","≈ 800 marta","Teng"],"a":0,"e":"74,3 / 0,9 ≈ 83."},
    {"q":"Почему Memory Read (9 800 МБ/с) на старом офисном ПК ~5 раз ниже, чем на рабочем столе (47 850)?","o":["Один канал и старый DDR3-1333: 8 B × 1333 Мт/с ≈ 10,7 ГБ/с теоретический","Для меньшего размера кэша","Процессор с двумя ядрами замедляет оперативную память","Ошибка измерения AIDA64"],"a":0,"e":"Xotira o‘tkazuvchanligi kanal soni va MT/s ga bog‘liq; 2 kanal DDR4-3200 — 51,2 GB/s nazariy."},
    {"q":"У ноутбука высокая скорость оперативной памяти (68 ГБ/с), но большая задержка (108 нс).","o":["O‘tkazuvchanlik va kechikish — alohida ko‘rsatkichlar; LPDDR5 keng, lekin kechikishi katta","Test xato","Ноутбук всесторонне быстрее рабочего стола","Kesh o‘chirilgan"],"a":0,"e":"Для больших файлов важна пропускная способность, а для случайных подключений - задержка."},
    {"q":"Какая степень является общей для всех ядров, так что если количество ядра увеличивается, то число Read не растет?","o":["L3","L1","L2","Registrlar"],"a":0,"e":"L1 и L2 увеличиваются, если в каждом ядре прибавить отдельное ядро."}]
   </script></div>
 
-  <h3>Типовое задание 2 . Измерьте шаг кэша самостоятельно</h3>
-  <p>Это тест <b>действительный</b>: браузер создает массивы разного размера и в каждом из них по 2 миллиона обращений по случайной цепочке (перегонка указателями, шаги 64 байта). Массив имеет небольшую задержку для L1, немного большую - для L2, еще больше - для L3, резко скачет при заходе в оперативную память. Результатом является форма zinapoya .</p>
+  <h3>Пример задания 2. Измерьте «лестницу кэша» сами</h3>
+  <p>Этот тест — <b>настоящий</b>: браузер создаёт массивы разного объёма и в каждом делает по 2 миллиона обращений по случайной цепочке (pointer chasing, с шагом 64 байта). Если массив помещается в L1 — задержка мала, в L2 — чуть больше, в L3 — ещё больше, а при выходе в RAM — резкий скачок. Результат имеет форму «лестницы».</p>
   <div class="card" id="a08-zina">
     <style>
       #a08-zina .z-plot{display:flex;align-items:flex-end;gap:4px;height:220px;margin-top:12px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
@@ -804,9 +804,9 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
       #a08-zina .z-res{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--surface-2);font:.9rem var(--f-mono);white-space:pre-wrap}
     </style>
     <h4 style="margin-top:0">:ik-osish: Лестница кэша (настоящий тест в браузере)</h4>
-    <div class="row"><button class="btn sm primary z-go" type="button">:ik-ijro: Начать тест</button><label><input type="checkbox" class="z-seq"> последовательное чтение (prefetcher поможет)</label></div>
+    <div class="row"><button class="btn sm primary z-go" type="button">:ik-ijro: Начать тест</button><label><input type="checkbox" class="z-seq"> последовательное чтение (помогает prefetcher)</label></div>
     <div class="z-plot"></div>
-    <div class="z-res">Начните тестирование (515 секунд). Закройте другие вкладки, чтобы получить более точный результат.</div>
+    <div class="z-res">Запустите тест (5–15 секунд). Если закрыть другие вкладки, результат будет точнее.</div>
   </div>
   <script>
   (function(){
@@ -854,16 +854,16 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
     }
   })();
   </script>
-  <div class="callout note"><span class="ct">Как следует читать результат?</span><p>Каждый порог лестницы соответствует одному уровню кеша. Например, до 32K ≈ 12 ns (L1), в диапазоне 64K1M ≈ 35 ns (L2), в диапазоне 2M16M ≈ 1020 ns (L3), после 32M ≈ 70120 ns (RAM + TLB mission). Граница порога обычно близка к размеру кеша, но не точна: В L3 хранится информация о других программах, и L3 является общим для всех ядра.</p></div>
+  <div class="callout note"><span class="ct">Как читать результат?</span><p>Каждая «ступень» лестницы соответствует одному уровню кэша. Например, до 32K ≈ 1–2 ns (L1), в диапазоне 64K–1M ≈ 3–5 ns (L2), в диапазоне 2M–16M ≈ 10–20 ns (L3), после 32M ≈ 70–120 ns (RAM + промах TLB). Граница ступени обычно близка к объёму кэша, но не равна ему точно: в кэше есть и данные других программ, а L3 общий для всех ядер.</p></div>
 
-  <h3>Типовое задание 3. Симулятор кэша в Python</h3>
+  <h3>Пример задания 3. Симулятор кэша на Python</h3>
   <ol class="steps">
-    <li><div class="st-title">Выбрать структуру кэша</div><p>Каждый набор представляет собой список Python, в котором теги хранятся в порядке LRU: последний элемент является самым недавно использованным.</p></li>
-    <li><div class="st-title">Разделить адрес</div><p><code>blok = manzil // qator</code>, <code>s = blok % setlar</code>, <code>tag = blok // setlar</code>.</p></li>
-    <li><div class="st-title">Победа или поражение</div><p>Если тег находится в наборе hit: переместите его в конец списка. Или miss: если набор заполнен, удалите первый (самый старый) элемент и добавьте новый тег в конец.</p></li>
-    <li><div class="st-title">Дата и вычитание</div><p>Подсчитайте количество ударов, промахов и частоту выстрелов, переключите ток, предскажите результат, а затем проверьте.</p></li>
+    <li><div class="st-title">Выберите организацию кэша</div><p>Каждый набор (set) — это список Python, в котором теги хранятся в порядке LRU: последний элемент — использованный позже всех.</p></li>
+    <li><div class="st-title">Разбейте адрес на части</div><p><code>blok = manzil // qator</code>, <code>s = blok % setlar</code>, <code>tag = blok // setlar</code>.</p></li>
+    <li><div class="st-title">Hit или miss</div><p>Если тег есть в наборе — это hit: переместите его в конец списка. Если нет — miss: при заполненном наборе удалите первый (самый старый) элемент и добавьте новый тег в конец.</p></li>
+    <li><div class="st-title">Подсчитайте и выведите</div><p>Вычислите hit, miss и hit rate. Измените поток обращений, предскажите результат, затем проверьте.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Образец: Кэш-симулятор LRU" data-trace data-desc="Попробуйте изменить множества и способы: 4×1 (прямое отображение), 2×2, 1×4 (полностью ассоциативное). Общее количество строк равно 4.">
+  <div class="w-py" id="py-1" data-title="Пример: симулятор кэша с LRU" data-trace data-desc="Попробуйте менять число наборов и ways: 4×1 (прямое отображение), 2×2, 1×4 (полностью ассоциативный). Общее число строк одинаково — 4.">
   <script type="text/plain" class="kod">
 setlar, ways, qator = 2, 2, 16
 oqim = [0x00, 0x40, 0x00, 0x80, 0x40, 0x00, 0xC0, 0x80]
@@ -899,9 +899,9 @@ print(f"Hit: {hit}, Miss: {miss}, Hit rate: {100 * hit / len(oqim):.1f}%")
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">Семь заданий в порядке от простого до сложного. <code>input()</code> В каждой из них напишите <b>Проверка</b> Это позволит вам проверить ваше приложение на несколько тестов.</p>
+  <p class="lead-p">7 заданий в порядке от простого → к сложному. <code>input()</code> пишите без текста приглашения. В каждом кнопка <b>Проверить</b> испытывает вашу программу несколькими тестами.</p>
 
-  <div class="w-py" id="py-2" data-title="1. Разбиение адреса" data-desc="Ввод: размер кэша (KB), строка (B), ways, биты адреса, адрес (с hex, 0x). Выход (3 строки): Setlar: S, Tag: T bit, Index: I bit, Offset: O bit, tag=0x.., index=N, offset=N (таг с маленькой буквой hex)." data-stdin="32\n64\n8\n48\n0x7ffe12345678">
+  <div class="w-py" id="py-2" data-title="1. Разбиение адреса" data-desc="Ввод: объём кэша (KB), строка (B), ways, число бит адреса, адрес (hex, с 0x). Вывод (3 строки): «Setlar: S», «Tag: T bit, Index: I bit, Offset: O bit», «tag=0x.., index=N, offset=N» (tag — hex строчными буквами)." data-stdin="32\n64\n8\n48\n0x7ffe12345678">
   <script type="text/plain" class="kod">
 import math
 kb = int(input())
@@ -927,7 +927,7 @@ print(f"Tag: {t} bit, Index: {i} bit, Offset: {o} bit")
 print(f"tag={hex(manzil >> (o + i))}, index={(manzil >> o) % setlar}, offset={manzil % qator}")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="2 . Стрид и мисс" data-desc="В массиве N элементов, каждый из которых имеет E байт; i = 0, S, 2S,... (i &lt; Массив начинается с 0-го адреса, строка L - байт, кеш достаточно большой (только обязательные мисс). Аресты: A, Miss: M, Hit rate: X% (1 комната)" data-stdin="1024\n4\n1\n64">
+  <div class="w-py" id="py-3" data-title="2. Шаг (stride) и промахи" data-desc="В массиве N элементов по E байт; выполняются обращения к элементам с индексами i = 0, S, 2S, … (i &lt; N). Массив начинается с адреса 0, строка — L байт, кэш достаточно велик (только обязательные промахи). Выведите «Murojaatlar: A, Miss: M, Hit rate: X%» (1 знак)." data-stdin="1024\n4\n1\n64">
   <script type="text/plain" class="kod">
 n = int(input())
 e = int(input())
@@ -949,7 +949,7 @@ m = len(qatorlar)
 print(f"Murojaatlar: {a}, Miss: {m}, Hit rate: {100 * (a - m) / a:.1f}%")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="3 . Кэш с прямой маппировкой" data-desc="Вводятся: количество строк, размер строки (B) и десятичные адреса в каждом ряду с пробелами. Строка 1: H или M для каждого обращения (без пробелов), строка 2: Hit rate: X% (1 комната)." data-stdin="4\n16\n0 4 64 0 128 64 8">
+  <div class="w-py" id="py-4" data-title="3. Кэш с прямым отображением" data-desc="Ввод: число строк, размер строки (B) и в одной строке десятичные адреса через пробел. 1-я строка: H или M для каждого обращения (без пробелов), 2-я строка: «Hit rate: X%» (1 знак)." data-stdin="4\n16\n0 4 64 0 128 64 8">
   <script type="text/plain" class="kod">
 qatorlar = int(input())
 q = int(input())
@@ -975,7 +975,7 @@ print(natija)
 print(f"Hit rate: {100 * natija.count('H') / len(natija):.1f}%")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="4 . Совокупный ассоциативный LRU кеш" data-desc="Введите: множества, пути, строку (B) и гексадолевые адреса (0x вы), разделенные пробелом в одном ряду. Hit: H, Miss: M" data-stdin="2\n2\n16\n00 40 00 80 40 00 c0 80">
+  <div class="w-py" id="py-5" data-title="4. Наборно-ассоциативный кэш с LRU" data-desc="Ввод: число наборов, ways, строка (B) и в одной строке hex-адреса через пробел (без 0x). Выведите «Hit: H, Miss: M»." data-stdin="2\n2\n16\n00 40 00 80 40 00 c0 80">
   <script type="text/plain" class="kod">
 setlar = int(input())
 ways = int(input())
@@ -1005,7 +1005,7 @@ for a in oqim:
 print(f"Hit: {hit}, Miss: {miss}")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="5 . АМАТ из бенчмарка" data-desc="4 задержки (нс) в строке 1: L1 L2 L3 RAM. 3 локальные частоты попаданий (%) в строке 2: L1 L2 L3. Выход: AMAT = X.XX ns и Cache success: Y.Y times (RAM delay / AMAT)." data-stdin="0.9 2.9 11.6 74.3\n95 80 70">
+  <div class="w-py" id="py-6" data-title="5. AMAT по бенчмарку" data-desc="В 1-й строке 4 задержки (ns): L1 L2 L3 RAM. Во 2-й строке 3 локальных hit rate (%): L1 L2 L3. Вывод: «AMAT = X.XX ns» и «Kesh yutug‘i: Y.Y marta» (задержка RAM / AMAT)." data-stdin="0.9 2.9 11.6 74.3\n95 80 70">
   <script type="text/plain" class="kod">
 t1, t2, t3, tr = map(float, input().split())
 h1, h2, h3 = map(float, input().split())
@@ -1020,7 +1020,7 @@ print(f"AMAT = {amat:.2f} ns")
 print(f"Kesh yutug‘i: {tr / amat:.1f} marta")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="6.Найти границы кэша из зинапоя" data-desc="Сначала n, затем в порядке возрастания задержка_нс (объем_КБ) в ряду n. Если следующая задержка больше или равна 1,5 раз числу, то текущий объем предел. Выберите каждый предел как Предел: X КБ; если нет, выберите Без предела" data-stdin="8\n16 1.0\n32 1.0\n64 3.1\n256 3.3\n1024 3.6\n4096 11.8\n16384 12.5\n65536 85.0">
+  <div class="w-py" id="py-7" data-title="6. Поиск границ кэша по лестнице" data-desc="Сначала n, затем в n строках «hajm_KB kechikish_ns» (по возрастанию объёма). Если следующая задержка больше текущей минимум в 1.5 раза, текущий объём — граница. Выведите каждую границу в виде «Chegara: X KB»; если не найдено — «Chegara yo‘q»." data-stdin="8\n16 1.0\n32 1.0\n64 3.1\n256 3.3\n1024 3.6\n4096 11.8\n16384 12.5\n65536 85.0">
   <script type="text/plain" class="kod">
 n = int(input())
 data = []
@@ -1044,7 +1044,7 @@ if not topildi:
     print("Chegara yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="7.Эффективность пропускной способности L1" data-desc="Вводим: количество ядер, частоту (GHz), прочитанные байты на один ядро за такт, L1 Read (GB/s) измеренный в AIDA64. Натуральный: X.X GB/s и Эффективность: Y.Y% вычитаем (1 GB = 109 B)." data-stdin="6\n4.4\n128\n1868.5">
+  <div class="w-py" id="py-8" data-title="7. Эффективность пропускной способности L1" data-desc="Ввод: число ядер, частота (GHz), сколько байт одно ядро может прочитать за такт, измеренный в AIDA64 L1 Read (GB/s). Выведите «Nazariy: X.X GB/s» и «Samaradorlik: Y.Y%» (1 GB = 10⁹ B)." data-stdin="6\n4.4\n128\n1868.5">
   <script type="text/plain" class="kod">
 yadro = int(input())
 ghz = float(input())
@@ -1066,20 +1066,20 @@ print(f"Samaradorlik: {100 * olchangan / nazariy:.1f}%")
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td>Неравенство единиц при сравнении МБ/с и Гб/с</td><td>Абсурдный вывод , что L1 в 0,04 раза быстрее RAM</td><td>Сначала приведите по единице: 47 850 МБ/с = 47,85 ГБ/с</td></tr>
-    <tr><td>Осуществлять тестирование один раз с открытыми фоновыми программами</td><td>Случайный, неповторимый результат</td><td>3 раза, в чистой системе, среднее значение</td></tr>
-    <tr><td>Тестирование ноутбука на батарее</td><td>Ограничение частоты, низкий результат</td><td>Подключение, режим высокой производительности</td></tr>
-    <tr><td>Читать величину L3 как на ядро</td><td>Ожидание неправильной границы</td><td>L3 общее; в CPU-Z 1 x 18 Мбайт</td></tr>
-    <tr><td>В симуляторе <code>blok % setlar</code> замены <code>manzil % setlar</code></td><td>Оффсетные биты вписываются в индекс</td><td>Сначала разделить по размеру строки: <code>blok = manzil // qator</code></td></tr>
-    <tr><td>Не переносить нижний колонтитул после попадания в LRU</td><td>Фактически FIFO</td><td><code>remove(tag)</code> + <code>append(tag)</code></td></tr>
+    <tr><td>Сравнивать MB/s и GB/s, не приведя к одной единице</td><td>Абсурдный вывод вроде «L1 быстрее RAM в 0,04 раза»</td><td>Сначала приведите к одной единице: 47 850 MB/s = 47,85 GB/s</td></tr>
+    <tr><td>Провести тест один раз при открытых фоновых программах</td><td>Случайный, невоспроизводимый результат</td><td>3 раза, на чистой системе, среднее значение</td></tr>
+    <tr><td>Тестировать ноутбук от батареи</td><td>Частота ограничивается, результат низкий</td><td>Подключите зарядку, включите режим высокой производительности</td></tr>
+    <tr><td>Считать объём L3 «на каждое ядро»</td><td>Ожидать неверную границу</td><td>L3 — общий; в CPU-Z — «1 x 18 MBytes»</td></tr>
+    <tr><td>В симуляторе <code>manzil % setlar</code> вместо <code>blok % setlar</code></td><td>Биты offset смешиваются с index</td><td>Сначала разделите на размер строки: <code>blok = manzil // qator</code></td></tr>
+    <tr><td>Не переносить тег в конец при hit в LRU</td><td>Фактически получается FIFO</td><td><code>remove(tag)</code> + <code>append(tag)</code></td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: Какая ассоциативность побеждает?</h3>
-    <p>Всего кэш <b>L</b> (размер строки) <b>Q</b> Испытайте один поток с LRU в конфигурации 1-way, 2-way, 4-way, ... L-way (уровней двух). <code>N-way: H hit</code> вычеркнуть строку, в конце <code>Eng yaxshi: N-way</code> Ввод: L, Q и десятки в ряду. <span class="xp">+ 50 очко</span></p>
+    <h3>Boss level: какая ассоциативность победит?</h3>
+    <p>Кэш состоит всего из <b>L</b> строк (размер строки — <b>Q</b> байт). Проверьте один поток в конфигурациях 1-way, 2-way, 4-way, … L-way (степени двойки) с LRU. Для каждой выведите строку <code>N-way: H hit</code>, в конце — <code>Eng yaxshi: N-way</code> (при равенстве — наименьшее N). Ввод: L, Q и десятичные адреса в одной строке. <span class="xp">+50 XP</span></p>
     <p><b>Совет:</b> превратите симулятор из задания 4 в функцию: <code>def sinov(setlar, ways): … return hit</code>, а затем сделайте цикл по <code>ways = 1, 2, 4 …</code>.</p>
     <div class="w-py" id="py-9" data-title="Турнир ассоциативности" data-stdin="4\n16\n0 64 0 64 128 0 64 128" data-rows="16">
     <script type="text/plain" class="kod">
@@ -1135,33 +1135,33 @@ print(f"Eng yaxshi: {eng_w}-way")
 <section class="sec" data-toc="Отчёт" data-sub="Сдать">
   <h2>Форма отчёта</h2>
   <ul class="checklist">
-    <li data-pts="1">Название: предмет, номер и тема практического занятия, Ф.И.О., группа, компьютер (модель процессора, тип RAM и каналы)</li>
-    <li data-pts="1">Скриншоты Task Manager и CPU-Z (Caches); таблица параметров L1/L2/L3</li>
-    <li data-pts="2">Кэширование AIDA64 &amp; Memory Benchmark: 3 экранных снимка измерений и таблица средних значений</li>
-    <li data-pts="2">Результат браузера Кэша и сравнение обнаруженных границ с CPU-Z</li>
-    <li data-pts="2">Независимые задания 17: код и результат проверки (все тесты зеленые)</li>
-    <li data-pts="1">Решение на уровне босса</li>
-    <li data-pts="1">Вывод: как уровни кеша влияют на производительность (с учетом АМАТ)</li>
+    <li data-pts="1">Титульный лист: дисциплина, номер и тема практического занятия, Ф.И.О., группа, компьютер (модель процессора, тип и каналы RAM)</li>
+    <li data-pts="1">Снимки экрана Task Manager и CPU-Z (Caches); таблица параметров L1/L2/L3</li>
+    <li data-pts="2">AIDA64 Cache &amp; Memory Benchmark: снимки экрана 3 измерений и таблица средних значений</li>
+    <li data-pts="2">Результат браузерной «Лестницы кэша» и сравнение найденных границ с CPU-Z</li>
+    <li data-pts="2">Самостоятельные задания 1–7: код и результат проверки (все тесты зелёные)</li>
+    <li data-pts="1">Решение Boss level</li>
+    <li data-pts="1">Вывод: как уровни кэша влияют на производительность (с расчётом AMAT)</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Кэширование AIDA64 &amp; Какие показатели измеряет Memory Benchmark?</summary><p>RAM, L1, L2, L3 для чтения, записи, копирования (пропускная способность) и задержки.</p></details>
-    <details class="qa"><summary>Как вы определяете параметры кэша на вашем компьютере?</summary><p>Task Manager → Performance → CPU; CPU-Z → Caches (размер, путь, строка); PowerShell: Get-CimInstance Win32_Processor. По умолчанию используется только один из этих способов.</p></details>
-    <details class="qa"><summary>Почему мы используем метод "поиска указателя" для тестирования задержки?</summary><p>Каждый адрес известен по результатам предыдущего чтения, поэтому выполнение prefetcher и параллели не поможет измеряется чистая задержка.</p></details>
-    <details class="qa"><summary>Как определить размер кеша из графика Цинапои?</summary><p>Место резкого скачка задержки точка, где рабочий набор превышает емкость очередного уровня; объем перед скачком приблизительная емкость.</p></details>
-    <details class="qa"><summary>Почему индекс Write ниже показателя Read?</summary><p>В ядре меньше портов для записи; политика write-allocate требует прочтения строки перед записью; есть дополнительные задержки при написании в оперативной памяти.</p></details>
-    <details class="qa"><summary>Как реализовать LRU в кэшовом симуляторе?</summary><p>Каждый набор является списком; если он хит, то переносится в нижний конец, а если полный - первое (самое старое) элемент удаляется.</p></details>
-    <details class="qa"><summary>Как показать конфликтную мысль в симуляторе?</summary><p>В Direct-mapped кэше два последовательных обращения к блокам с одинаковым индексом (0x00 и 0x40, 4 set × 16 B) hit будет 0, а 2-й путь исчезнет.</p></details>
-    <details class="qa"><summary>Какие условия необходимы для того, чтобы результаты бенчмарка были достоверными?</summary><p>Фонные программы закрыты, режим питания высок, ноутбук заряжен, минимум 3 повторения и средний контроль температуры и частоты.</p></details>
+    <details class="qa"><summary>Какие показатели измеряет AIDA64 Cache &amp; Memory Benchmark?</summary><p>Read, Write, Copy (пропускная способность) и Latency (задержка) для RAM, L1, L2, L3.</p></details>
+    <details class="qa"><summary>Как определить параметры кэша своего компьютера?</summary><p>Task Manager → Performance → CPU; CPU-Z → Caches (объём, way, строка); PowerShell: Get-CimInstance Win32_Processor.</p></details>
+    <details class="qa"><summary>Почему тест задержки выполняется методом pointer chasing?</summary><p>Каждый следующий адрес становится известен только из результата предыдущего чтения, поэтому ни prefetcher, ни параллельное выполнение помочь не могут — измеряется чистая задержка.</p></details>
+    <details class="qa"><summary>Как определить объём кэша по графику-лестнице?</summary><p>Место резкого скачка задержки — точка, где рабочий набор превысил ёмкость очередного уровня; объём перед скачком — приблизительная ёмкость.</p></details>
+    <details class="qa"><summary>Почему показатель Write ниже, чем Read?</summary><p>У ядра меньше портов записи; при политике write-allocate перед записью нужно прочитать строку; при записи в RAM есть дополнительные задержки.</p></details>
+    <details class="qa"><summary>Как реализуется LRU в симуляторе кэша?</summary><p>Каждый набор — список; при hit тег переносится в конец, при miss и заполненном наборе удаляется первый (самый старый) элемент.</p></details>
+    <details class="qa"><summary>Как показать конфликтный промах в симуляторе?</summary><p>Поочерёдно обращаться в кэше с прямым отображением к двум блокам с одним index (0x00 и 0x40, 4 набора × 16 B) — hit будет 0; при 2-way это исчезает.</p></details>
+    <details class="qa"><summary>Какие условия нужны, чтобы результаты бенчмарка были достоверными?</summary><p>Фоновые программы закрыты, режим высокой производительности, ноутбук на зарядке, минимум 3 повтора и среднее значение, контроль температуры и частоты.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Технологии оценки и бенчмарка производительности компьютерных систем</b> (4 часа). Для настройки кэша и потока адресов в вашем варианте: (1) ручно выделите адреса по тегу/индексу/офсету; (2) составьте таблицу hits/miss и проверьте ее с помощью симулятора; (3) сравните этот поток в 1, 2 и 4-х путях; (4) рассчитайте AMAT для вашего компьютера по результатам AIDA64.</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Оценка производительности компьютерных систем и технологии бенчмаркинга»</b> (4 часа). Для конфигурации кэша и потока адресов вашего варианта: (1) вручную разделите адреса на tag/index/offset; (2) составьте таблицу hit/miss и проверьте симулятором; (3) сравните этот поток при 1, 2 и 4-way; (4) вычислите AMAT для своего компьютера по результатам AIDA64.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["8 qator × 16 B; oqim (hex): 00 10 80 00 90 10 80 A0 00 90",
    "4 qator × 32 B; oqim: 00 20 40 60 80 00 20 40 60 80",
@@ -1178,24 +1178,24 @@ print(f"Eng yaxshi: {eng_w}-way")
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Адреса расположены по вертикали (с формулами)</td><td>1</td></tr>
-    <tr><td>Таблица хит/мисс верна и совместима с симулятором</td><td>1</td></tr>
-    <tr><td>Сравнение 1/2/4-way и разновидности мисс (3C) с пояснениями</td><td>1</td></tr>
-    <tr><td>Результаты бенчмарка и учет АМТ вашего компьютера</td><td>1</td></tr>
-    <tr><td>Заключение: какая конфигурация лучше</td><td>1</td></tr>
+    <tr><td>Адреса разделены верно (с формулами)</td><td>1</td></tr>
+    <tr><td>Таблица hit/miss верна и совпадает с симулятором</td><td>1</td></tr>
+    <tr><td>Сравнение 1/2/4-way и типы промахов (3C) объяснены</td><td>1</td></tr>
+    <tr><td>Результаты бенчмарка своего компьютера и расчёт AMAT</td><td>1</td></tr>
+    <tr><td>Вывод: какая конфигурация лучше и почему</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Бенчмарк</b>AIDA64: Читать, писать, копировать с задержкой RAM для L1, L2, L3.</div>
-    <div><b>Единицы</b>Кэши GB/s, RAM MB/s сравните перед сравнением.</div>
-    <div><b>Зинапоя</b>Задержка скачки на диаграмме объема показывают границы кеша.</div>
-    <div><b>Поиск указателя</b>Случайная цепь обманывает префектора и измеряет чистую задержку.</div>
-    <div><b>Симулятор</b>блок = адрес // строка; set = блок % наборов; LRU список.</div>
-    <div><b>Ассоциативность</b>Конфликт уменьшает потерю, а не потерю емкости.</div>
-    <div><b>Правильный размер</b>3 раза, чистая система, заряд, среднее значение и условия в отчёте.</div>
+    <div><b>Бенчмарк</b>AIDA64: Read, Write, Copy, Latency — для RAM, L1, L2, L3.</div>
+    <div><b>Единицы</b>Кэши — в GB/s, RAM — в MB/s: перед сравнением приведите к одной.</div>
+    <div><b>Лестница</b>Скачки на графике «задержка – объём» показывают границы кэша.</div>
+    <div><b>Pointer chasing</b>Случайная цепочка «обманывает» prefetcher и измеряет чистую задержку.</div>
+    <div><b>Симулятор</b>blok = manzil // qator; set = blok % setlar; LRU — список.</div>
+    <div><b>Ассоциативность</b>Уменьшает конфликтные промахи, но не промахи из-за ёмкости.</div>
+    <div><b>Правильное измерение</b>3 раза, чистая система, зарядка, в отчёте — среднее значение и условия.</div>
   </div>
 </section>
 <section class="final" id="natija">

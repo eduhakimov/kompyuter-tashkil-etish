@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A12", "kind": "amaliy", "num": 12, "prog": "kte", "title": "Analyzing the operation of input/output devices, ports and controllers", "lead": "In the lecture you saw the controller, port and DMA in theory. Today is “detective” day: using Windows’ <b>Device Manager</b>, <b>msinfo32</b> and the USB tree, you’ll find which IRQ, which port and which memory address each device inside your computer occupies, calculate the real speed of the USB ports and analyze the results with Python.", "duration": "2 academic hours (80 minutes)", "goals": ["In the Device Manager, you can view and read devices by type and resources (IRC, I/O, Memory, DMA)", "You can distinguish between old ISA and MSI interrupts, I/O port ranges, and MMIO windows", "You can determine the speed mode, transmission type (interrupt, bulk, isochronous) and power consumption of a USB device", "You can calculate the effective throughput of USB and other interfaces by factoring in encoding costs", "You can use Python to analyze the list of resources and automatically find shared IRCs", "you can delete the I/O system report on your computer"], "plan": ["Analyzing the operation of input/output devices, ports and controllers"], "file": "12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A12", "kind": "amaliy", "num": 12, "prog": "kte", "title": "Analyzing the operation of input/output devices, ports and controllers", "lead": "In the lecture you saw the controller, port and DMA in theory. Today is “detective” day: using Windows’ <b>Device Manager</b>, <b>msinfo32</b> and the USB tree, you’ll find which IRQ, which port and which memory address each device inside your computer occupies, calculate the real speed of the USB ports and analyze the results with Python.", "duration": "2 academic hours (80 minutes)", "goals": ["view devices in Device Manager by type and by resource (IRQ, I/O, Memory, DMA) and read them", "tell apart legacy (ISA) and MSI interrupts, I/O port ranges and MMIO windows", "determine a USB device's speed mode, transfer type (interrupt, bulk, isochronous) and current draw", "calculate the effective bandwidth of USB and other interfaces, taking encoding overhead into account", "analyse a resource list with Python and find shared IRQs automatically", "write a report on the I/O system of your own computer"], "plan": ["Analyzing the operation of input/output devices, ports and controllers"], "file": "12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
@@ -662,8 +662,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">12</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>In the Device Manager, you can view and read devices by type and resources (IRC, I/O, Memory, DMA)</li><li>You can distinguish between old ISA and MSI interrupts, I/O port ranges, and MMIO windows</li><li>You can determine the speed mode, transmission type (interrupt, bulk, isochronous) and power consumption of a USB device</li><li>You can calculate the effective throughput of USB and other interfaces by factoring in encoding costs</li><li>You can use Python to analyze the list of resources and automatically find shared IRCs</li><li>you can delete the I/O system report on your computer</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analyzing the operation of input/output devices, ports and controllers</li></ol></div></div><div class="pyto"><p>Today's simulators are a training copy of Windows windows: the data is sample, but the structure is real. Practice here first, then repeat the same steps on your computer and write the actual values to the report.</p></div></section>
-<div class="hook"><b class="q">Do you know how many addresses are occupied on your computer?</b><p>In the memory address space of your video card <b>gigabyte by</b> A network card, an NVMe drive, a USB controller - each with its own disconnect vector and location. all of this can be viewed from within Windows without any additional software. today you will learn how to read this secret map.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>view devices in Device Manager by type and by resource (IRQ, I/O, Memory, DMA) and read them</li><li>tell apart legacy (ISA) and MSI interrupts, I/O port ranges and MMIO windows</li><li>determine a USB device's speed mode, transfer type (interrupt, bulk, isochronous) and current draw</li><li>calculate the effective bandwidth of USB and other interfaces, taking encoding overhead into account</li><li>analyse a resource list with Python and find shared IRQs automatically</li><li>write a report on the I/O system of your own computer</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analyzing the operation of input/output devices, ports and controllers</li></ol></div></div><div class="pyto"><p>Today's simulators are teaching copies of Windows windows: the data is sample data, but the structure matches the real thing. Practise here first, then repeat the same steps on your own computer and write the real values in your report.</p></div></section>
+<div class="hook"><b class="q">Do you know how many “addresses” in your computer are taken?</b><p>Your graphics card occupies a window of <b>gigabytes</b> in the memory address space, while the keyboard controller takes just two ports (0x60 and 0x64). The network card, the NVMe drive, the USB controller — each has its own interrupt vector and addresses. All of this can be seen in Windows itself, without any extra programs. Today you will learn to read this “hidden map”.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -683,38 +683,38 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 12.1: Four types of resources in the facility dispatcher</div>
+  <div class="table-wrap"><div class="cap">Table 12.1. The four kinds of resources in Device Manager</div>
   <table><thead><tr><th>Resource</th><th>Appearance</th><th>What it means</th></tr></thead><tbody>
-    <tr><td>Interrupt request (IRQ)</td><td><code>(ISA) 0x00000001 (01)</code> or <code>(PCI) 0xFFFFFFE6 (-26)</code></td><td>ISA is the classical IRQ line; PCI negative is the MSI message</td></tr>
-    <tr><td>Input and output (IO)</td><td><code>[00000060 - 00000060]</code></td><td>port-mapped I/O address range</td></tr>
-    <tr><td>Memory</td><td><code>[00000000A0000000 - 00000000A0FFFFFF]</code></td><td>MMIO window: device registers or video memory part</td></tr>
-    <tr><td>Direct memory access (DMA)</td><td><code>4</code></td><td>classic 8237 DMA channel (not used in modern PCIe devices they do bus mastering)</td></tr>
+    <tr><td>Interrupt request (IRQ)</td><td><code>(ISA) 0x00000001 (01)</code> or <code>(PCI) 0xFFFFFFE6 (-26)</code></td><td>ISA — a classic IRQ line; PCI negative — an MSI message-signaled interrupt</td></tr>
+    <tr><td>Input/output (IO)</td><td><code>[00000060 - 00000060]</code></td><td>port-mapped I/O address range</td></tr>
+    <tr><td>Memory</td><td><code>[00000000A0000000 - 00000000A0FFFFFF]</code></td><td>MMIO window: device registers or part of video memory</td></tr>
+    <tr><td>Direct memory access (DMA)</td><td><code>4</code></td><td>a classic 8237 DMA channel (not used by modern PCIe devices — they use bus mastering)</td></tr>
   </tbody></table></div>
-  <div class="table-wrap"><div class="cap">Table 12.2 USB and other interfaces: nominal and effective speeds</div>
-  <table><thead><tr><th>Interface</th><th>Nominally</th><th>Line coding</th><th>After encoding</th><th>In practice (approximately)</th></tr></thead><tbody>
-    <tr><td>USB 2.0 High-Speed</td><td>480 Mbit/s</td><td>NRZI + bit-filling</td><td>—</td><td>35–40 MB/s</td></tr>
-    <tr><td>USB 3.2 Gen 1 (5 Gbit/s) is not supported</td><td>5 Gbit/s</td><td>8b / 10b</td><td>500 MB/s</td><td>350 to 450 MB/s</td></tr>
-    <tr><td>USB 3.2 Gen 2 (10 Gbit/s) is not supported</td><td>10 Gbit/s</td><td>128b / 132b</td><td>≈1212 MB/s</td><td>900 to 1050 MB/s</td></tr>
-    <tr><td>SATA III</td><td>6 Gbit/s</td><td>8b / 10b</td><td>600 MB / s or more</td><td>~ 550 MB/s</td></tr>
+  <div class="table-wrap"><div class="cap">Table 12.2. USB and other interfaces: nominal and effective speed</div>
+  <table><thead><tr><th>Interface</th><th>Nominally</th><th>Line encoding</th><th>After encoding</th><th>In practice (approx.)</th></tr></thead><tbody>
+    <tr><td>USB 2.0 High-Speed</td><td>480 Mbit/s</td><td>NRZI + bit stuffing</td><td>—</td><td>35–40 MB/s</td></tr>
+    <tr><td>USB 3.2 Gen 1 (5 Gbit/s)</td><td>5 Gbit/s</td><td>8b/10b</td><td>500 MB/s</td><td>350–450 MB/s</td></tr>
+    <tr><td>USB 3.2 Gen 2 (10 Gbit/s)</td><td>10 Gbit/s</td><td>128b/132b</td><td>≈1212 MB/s</td><td>900–1050 MB/s</td></tr>
+    <tr><td>SATA III</td><td>6 Gbit/s</td><td>8b/10b</td><td>600 MB/s</td><td>~550 MB/s</td></tr>
   </tbody></table></div>
-  <p><b>The formula is:</b> the effective rate (MB/s) = nominal (Gbit/s) × 10<sup>9</sup> × coding share / 8 / 10<sup>6</sup>. For 8b/10b the fraction = 0.8; for 128b/132b = 128/132. Protocol headers and device speed itself further reduce the value in column Amalda.</p>
+  <p><b>Formula:</b> effective speed (MB/s) = nominal (Gbit/s) × 10<sup>9</sup> × encoding ratio / 8 / 10<sup>6</sup>. For 8b/10b the ratio = 0.8; for 128b/132b = 128/132. Protocol headers and the device's own speed reduce the value in the “In practice” column even further.</p>
 </section>
 
-<section class="sec" data-toc="I/O analyzed" data-sub="Practical 12">
+<section class="sec" data-toc="I/O analysis" data-sub="Practical 12">
   <h2>Analyzing the operation of input/output devices, ports and controllers</h2>
-  <p class="lead-p"><b>Purpose of the job:</b> Identification of input/output devices, their controllers and the resources they occupy; analysis of speed modes and throughput capacity of USB ports. <b>Necessary tools:</b> Windows 10/11 computer, Device dispatcher, msinfo32, (optional) free USB device tree viewer, flash drive; in the browser simulators on this page and Python.</p>
+  <p class="lead-p"><b>Purpose of the work:</b> to identify the computer's input/output devices, their controllers and the resources they occupy; to analyse the speed modes and bandwidth of the USB ports. <b>Tools required:</b> a Windows 10/11 computer, Device Manager, msinfo32, the free USB Device Tree Viewer (optional), a flash drive; in the browser — the simulators on this page and Python.</p>
 
-  <h3>Example task 1 . Read resources in the facility dispatcher</h3>
+  <h3>Worked task 1. Reading resources in Device Manager</h3>
   <ol class="steps">
-    <li><div class="st-title">Open the Dispatcher</div><p><code>Win + X</code> → Device Manager or <code>Win + R</code> → <code>devmgmt.msc</code>. Installations by volume <b>by type</b> (Devices by type)</p></li>
-    <li><div class="st-title">Switch to the Resources view</div><p>View → Resources by type. You will see four groups: DMA, Input/output (IO), Interrupt request (IRQ), Memory. Open each one.</p></li>
-    <li><div class="st-title">Locate classic devices</div><p>At the top of IRQ list <code>(ISA)</code> Find the following entries: 0 System timer, 8 System CMOS/real time clock. <code>0060</code>, <code>0064</code> (keyboard), <code>03F8–03FF</code> (COM1, if there is one).</p></li>
-    <li><div class="st-title">Separate the MSI devices</div><p><code>(PCI) 0xFFFF…</code> And in parentheses, the negative number is an MSI -- a video card, NVMe, network adapter, USB controller usually sits there.</p></li>
-    <li><div class="st-title">Detailed view of one device</div><p>Double-click on the device → The Resources tab: all of its IRQ, IO and Memory ranges. Locate the Hardware Ids (VEN/DEV or VID/PID) in the Details tab.</p></li>
+    <li><div class="st-title">Open Device Manager</div><p><code>Win + X</code> → “Device Manager” or <code>Win + R</code> → <code>devmgmt.msc</code>. By default, devices are grouped <b>by type</b> (Devices by type).</p></li>
+    <li><div class="st-title">Switch to the resource view</div><p>“View → Resources by type”. Four groups appear: DMA, Input/output (IO), Interrupt request (IRQ), Memory. Expand each of them.</p></li>
+    <li><div class="st-title">Find the classic devices</div><p>At the top of the IRQ list, find the <code>(ISA)</code> entries: 0 — System timer, 8 — System CMOS/real time clock. In the IO list, <code>0060</code>, <code>0064</code> (keyboard), <code>03F8–03FF</code> (COM1, if present).</p></li>
+    <li><div class="st-title">Pick out the MSI devices</div><p><code>(PCI) 0xFFFF…</code> with a negative number in brackets — that is MSI. The graphics card, NVMe drive, network card and USB controller are usually here.</p></li>
+    <li><div class="st-title">Look at one device in detail</div><p>Double-click the device → the “Resources” tab: all its IRQ, IO and Memory ranges. On the “Details” tab, find “Hardware Ids” (VEN/DEV or VID/PID).</p></li>
   </ol>
 
-  <h3>Simulator: Device dispatcher and USB tree (learn how to use it)</h3>
-  <p>A typical computer: Intel 12th generation processor, RTX 3060 video card, NVMe and HDD disks. Switch views and click any device to the right to see its specifications. You will find the answers to the following tasks in this simulator.</p>
+  <h3>Simulator: Device Manager and USB tree (teaching copy)</h3>
+  <p>Sample computer: a 12th-generation Intel processor, an RTX 3060 graphics card, NVMe and HDD drives. Switch the view and click any device — its properties appear on the right. You will find the answers to the tasks below in this simulator.</p>
   <div class="card" id="a12-dm">
     <style>
       #a12-dm{padding:0;overflow:hidden}
@@ -739,7 +739,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #a12-dm .a12-note{margin-top:8px;padding:6px 8px;border-radius:8px;background:rgba(251,191,36,.1);font-size:.86rem}
     </style>
     <div class="a12-ttl"><span>:ik-kompyuter: Device Manager — DESKTOP-ADU2026</span><span style="color:var(--muted)">learning copy</span></div>
-    <div class="a12-bar"><button class="btn sm on" type="button" data-v="type">View: Devices by type</button><button class="btn sm" type="button" data-v="res">View: Resources by type</button><button class="btn sm" type="button" data-v="usb">USB device tree</button></div>
+    <div class="a12-bar"><button class="btn sm on" type="button" data-v="type">View: Devices by type</button><button class="btn sm" type="button" data-v="res">View: Resources by type</button><button class="btn sm" type="button" data-v="usb">USB Device Tree</button></div>
     <div class="a12-g"><div class="a12-tree"></div><div class="a12-pr"><h5>Properties</h5><p style="color:var(--muted)">Select a device on the left.</p></div></div>
   </div>
   <script>
@@ -797,7 +797,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         var cats={}; Object.keys(D).forEach(function(k){ (cats[D[k].c]=cats[D[k].c]||[]).push(k); });
         Object.keys(cats).sort().forEach(function(c){ h+='<div class="grp">'+esc(c)+'</div><div class="kids">'+cats[c].map(function(k){return '<div class="it" data-k="'+k+'">'+esc(D[k].n)+'</div>';}).join('')+'</div>'; });
       } else if(view==='res'){
-        var G={'Direct memory access (DMA)':'DMA','Input and output (IO)':'IO','Interrupt request (IRQ)':'IRQ','Memory':'Memory'};
+        var G={'Direct memory access (DMA)':'DMA','Input/output (IO)':'IO','Interrupt request (IRQ)':'IRQ','Memory':'Memory'};
         Object.keys(G).forEach(function(g){ var rows=[]; Object.keys(D).forEach(function(k){ (D[k].r[G[g]]||[]).forEach(function(v){ rows.push([v,k]); }); });
           rows.sort(function(a,b){ return a[0]<b[0]?-1:1; });
           h+='<div class="grp">'+g+'</div><div class="kids">'+rows.map(function(r){return '<div class="it" data-k="'+r[1]+'">'+esc(r[0])+'  '+esc(D[r[1]].n)+'</div>';}).join('')+'</div>'; });
@@ -811,12 +811,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   })();
   </script>
 
-  <h3>Example task 2 Analyzing USB devices</h3>
+  <h3>Worked task 2. Analysing USB devices</h3>
   <ol class="steps">
-    <li><div class="st-title">Open the USB tree</div><p>Select USB Device Tree in the simulator. On your PC: free <b>USB device tree viewer</b> View → Devices by connection.</p></li>
-    <li><div class="st-title">Write 4 things for each device</div><p>Speed mode, bcdUSB (which standard it supports), maximum current and endpoint type.</p></li>
-    <li><div class="st-title">Find inconsistencies</div><p>bcdUSB 3.20, but if the speed is High-Speed, then device is connected to the wrong port (the USB 3 device on the USB 2 port). This is the most common cause of slow flash.</p></li>
-    <li><div class="st-title">Measure the actual speed</div><p>Copy the 14 GB file to flash drive and record the speed in Task Manager → Performance → Disk chart; compare with theoretical value.</p></li>
+    <li><div class="st-title">Open the USB tree</div><p>In the simulator, choose “USB Device Tree”. On your own computer: the free <b>USB Device Tree Viewer</b> program, or “View → Devices by connection” in Device Manager.</p></li>
+    <li><div class="st-title">Write down 4 things for each device</div><p>Speed mode, bcdUSB (which standard it supports), maximum current and endpoint (transfer) type.</p></li>
+    <li><div class="st-title">Find the mismatches</div><p>If bcdUSB is 3.20 but the speed is High-Speed, the device is plugged into the wrong port (a USB 3 device in a USB 2 port). This is the most common cause of a “slow flash drive”.</p></li>
+    <li><div class="st-title">Measure the real speed</div><p>Copy a 1–4 GB file to a flash drive and note the speed on the Task Manager → Performance → Disk graph; compare it with the theoretical value.</p></li>
   </ol>
 
   <h3>Test cases: predict first, then check</h3>
@@ -828,9 +828,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 
   <h3>Independent tasks</h3>
-  <p class="lead-p">7 tasks in easy → difficult order. Get the answers to the first one from a simulator; Python tasks <code>input()</code> write the invitation without text and <b>Checking out</b> and click the button.</p>
+  <p class="lead-p">7 tasks ordered from easy → hard. Take the answers to the first from the simulator; in the Python tasks, write <code>input()</code> without a prompt text and click the <b>Check</b> button.</p>
 
-  <div class="w-quiz" data-title="1.Find the answer from the simulator"><script type="application/json">
+  <div class="w-quiz" data-title="1. Find the answer in the simulator"><script type="application/json">
   [{"q":"What IRQ does the system timer run on?","o":["IRQ 0 (ISA)","IRQ 8 (ISA)","IRQ 16 (PCI)","MSI -26"],"a":0,"e":"Resources by type → IRQ: (ISA) 0x00000000 (00) System timer is used to calculate the time of day."},
    {"q":"Which device does port 0x0060 and 0x0064 belong to?","o":["Standard PS/2 Keyboard","Port of communications (COM1)","System CMOS / real time clock","NVIDIA GeForce RTX 3060"],"a":0,"e":"8042 Ports for keyboard controllers."},
    {"q":"What device has no I/O port at all, just Memory and MSI?","o":["Standard NVM Express Controller is also available .","The standard SATA AHCI controller is","Realtek PCIe GbE Family Controller","Programmable interrupt controller by default"],"a":0,"e":"NVMe is a pure MMIO and MSI-X device."},
@@ -839,7 +839,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"q":"Which channel is the DMA resource showing?","o":["4","0","1","16"],"a":0,"e":"8237 The cascade channel of the DMA controller."}]
   </script></div>
 
-  <div class="w-py" id="py-1" data-title="2 , Read the IRQ number of the MSI" data-desc="The PCI IRQ value in the dispatcher is entered as a 32-bit hexadecimal number (e.g., 0xFFFFFFDA). Convert it to a 32-bit sign integer (−38). If the result is negative, use MSI in the next line; otherwise, use Linear IRQ." data-stdin="0xFFFFFFDA">
+  <div class="w-py" id="py-1" data-title="2. Reading an MSI IRQ number" data-desc="The PCI IRQ value from Device Manager is entered as a 32-bit hexadecimal number (for example, 0xFFFFFFDA). Convert it into a 32-bit signed integer and print it (−38). If the result is negative, print “MSI” on the next line, otherwise “Liniya IRQ”." data-stdin="0xFFFFFFDA">
   <script type="text/plain" class="kod">
 s = input()
 # maslahat: int(s, 16) va 2**32
@@ -857,7 +857,7 @@ else:
     print("Liniya IRQ")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="3 . Port range" data-desc="Enter the I/O range in the form 03F8-03FF (sixteen, no 0x). Subtract the beginning and end of the decimal point and the number of ports: Beginning: 1016, ending: 1023, ports: 8." data-stdin="03F8-03FF">
+  <div class="w-py" id="py-2" data-title="3. Port range" data-desc="An I/O range is entered in the form “03F8-03FF” (hexadecimal, without 0x). Print the start and end in decimal and the number of ports: “Boshi: 1016, oxiri: 1023, portlar: 8”." data-stdin="03F8-03FF">
   <script type="text/plain" class="kod">
 s = input()
   </script>
@@ -870,7 +870,7 @@ oxir = int(b, 16)
 print(f"Boshi: {bosh}, oxiri: {oxir}, portlar: {oxir - bosh + 1}")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="4 . Efficient speed" data-desc="Enter the nominal rate (Gbit/s, which may be a fraction) and type of encoding (8b10b or 128b132b). Extract the effective post-encoding speed in MB/s (1 MB = 106 bytes) with 1-room accuracy:" data-stdin="5\n8b10b">
+  <div class="w-py" id="py-3" data-title="4. Effective speed" data-desc="The nominal speed (Gbit/s, may be a decimal) and the encoding type (“8b10b” or “128b132b”) are entered. Print the effective speed after encoding in MB/s (1 MB = 10⁶ bytes) with 1 decimal: “Samarali: 500.0 MB/s”." data-stdin="5\n8b10b">
   <script type="text/plain" class="kod">
 g = float(input())
 kod = input()
@@ -887,7 +887,7 @@ mbs = g * 1e9 * k / 8 / 1e6
 print(f"Samarali: {mbs:.1f} MB/s")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="5. time of copying" data-desc="Enter the file size (GB, 1 GB = 1000 MB) and actual speed (MB/s). Round out time to seconds as Time: 1 minute 40 seconds." data-stdin="4\n40">
+  <div class="w-py" id="py-4" data-title="5. Copy time" data-desc="The file size (GB, 1 GB = 1000 MB) and the real speed (MB/s) are entered. Round the time to whole seconds (round) and print it in the form “Vaqt: 1 daqiqa 40 soniya”." data-stdin="4\n40">
   <script type="text/plain" class="kod">
 gb = float(input())
 v = float(input())
@@ -900,7 +900,7 @@ s = round(gb * 1000 / v)
 print(f"Vaqt: {s // 60} daqiqa {s % 60} soniya")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="6 - Budget of one USB 2.0 hub" data-desc="The number of devices connected to the hub is n, followed by the throughput (MB/s, fraction) for each in a separate row. The practical limit of USB 2.0 is 35 MB/s. Total: X MB/s (1 room) and Enough or Not Enough: Y MB/s excess (1 room)." data-stdin="3\n24.6\n0.3\n2.5">
+  <div class="w-py" id="py-5" data-title="6. The budget of one USB 2.0 hub" data-desc="The number of devices n connected to the hub is entered, then each one's data stream (MB/s, decimal) on a separate line. The practical limit of USB 2.0 is 35 MB/s. Print “Jami: X MB/s” (1 decimal) and “Yetadi” or “Yetmaydi: Y MB/s ortiqcha” (1 decimal)." data-stdin="3\n24.6\n0.3\n2.5">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -917,47 +917,47 @@ else:
     print(f"Yetmaydi: {jami - 35:.1f} MB/s ortiqcha")
   </script></div>
 
-  <div class="w-match" data-title="7 . Port and its nominal speed"><script type="application/json">
+  <div class="w-match" data-title="7. A port and its nominal speed"><script type="application/json">
   [["USB 2.0 High-Speed","480 Mbit/s"],["USB 3.2 Gen 1","5 Gbit/s"],["USB 3.2 Gen 2","10 Gbit/s"],["Thunderbolt 4 / USB4","40 Gbit/s"],["HDMI 2.1","48 Gbit/s"],["SATA III","6 Gbit/s"]]
   </script></div>
 
-  <h3>On your computer: execution and reporting</h3>
-  <div class="w-order" data-title="Restore working order" data-desc="Organize the steps for collecting data for your report in an orderly fashion."><script type="application/json">
+  <h3>On your own computer: procedure and report</h3>
+  <div class="w-order" data-title="Restore the order of work" data-desc="Put the steps for collecting information for the report in the correct order."><script type="application/json">
   ["devmgmt.msc orqali Qurilmalar dispetcherini ochish","View → Devices by type: Download list of controllers","View → Resources by type: Move at least 10 records from IRQ, IO, Memory, DMA","msinfo32 → Hardware Resources → Conflicts / Checking for sharing","Record the speed and transfer type of each USB device in a USB Device Tree Viewer","Copy a 14 GB file to the flash drive, measure actual speed and compare it with theoretical value"]
   </script></div>
   <ul class="checklist">
     <li data-pts="2">Brief information about the computer (processor, motherboard/chipset, OS version) and a list of controllers (USB, SATA/NVMe, audio, network)</li>
-    <li data-pts="2">Resource table: at least 10 records (device, type and number of IRC, I/O range, Memory range) with screenshots</li>
-    <li data-pts="1">Separate the ISI and line (ISA/PCI) disconnects, whether or not there is a common IRQ (mclass32 Conflicts/Sharing)</li>
-    <li data-pts="2">Table of USB devices: rate mode, bcdUSB, current, transmission type; incompatibilities detected (USB 3 device on a USB 2 port)</li>
-    <li data-pts="2">Flash copying experiment: measured rate, theoretical effective rate (with formula), and reason for difference</li>
-    <li data-pts="1">Conclusion: which devices use the MMIO, which ones use the I/O port and why</li>
+    <li data-pts="2">Resource table: at least 10 entries (device, IRQ type and number, I/O range, Memory range) with screenshots</li>
+    <li data-pts="1">Telling MSI and line-based (ISA/PCI) interrupts apart, and whether there are shared IRQs (msinfo32 Conflicts/Sharing)</li>
+    <li data-pts="2">Table of USB devices: speed mode, bcdUSB, current, transfer type; mismatches (a USB 3 device in a USB 2 port) identified</li>
+    <li data-pts="2">Flash drive copying experiment: the measured speed, the theoretical effective speed (with the formula) and the reason for the difference</li>
+    <li data-pts="1">Conclusion: which devices use MMIO and which use I/O ports, and why</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Thinking negative IRQ is error</td><td>incorrect inference, unnecessary driver change</td><td>negative value MSI message-breaking, normal state</td></tr>
-    <tr><td>Confusing Mbit/s and MB/s</td><td>8 times incorrect</td><td>MB/s = Mbit/s / 8 (decreases again after encoding)</td></tr>
-    <tr><td>Calculating memory range as RAM consumption</td><td>video card has consumed 12 GB of RAM</td><td>MMIO window in the address space, not RAM</td></tr>
-    <tr><td>Write only nominal speed into account</td><td>The difference between theory and practice is not explained</td><td>also take into account the encoding, protocol and device speed</td></tr>
-    <tr><td>Connect all devices to a single USB 2.0 hub</td><td>The camera is rolling, the flash is slowing down.</td><td>calculate the channel budget, and transfer fast devices to a separate port</td></tr>
-    <tr><td>Reading hex range as a decimal</td><td>port number is incorrect (03FF − 03F8 = 7?)</td><td>read at sixteen: 0x3FF − 0x3F8 + 1 = 8</td></tr>
+    <tr><td>Thinking a negative IRQ is an “error”</td><td>a wrong conclusion, needless driver changes</td><td>a negative value is an MSI message-signaled interrupt, a normal state</td></tr>
+    <tr><td>Confusing Mbit/s with MB/s</td><td>the calculation is off by a factor of 8</td><td>MB/s = Mbit/s / 8 (and lower still after encoding)</td></tr>
+    <tr><td>Counting a Memory range as RAM consumption</td><td>the mistake “the graphics card ate up 12 GB of RAM”</td><td>MMIO is a window in the address space, not RAM</td></tr>
+    <tr><td>Writing only the nominal speed in the report</td><td>the difference between theory and practice is not explained</td><td>take encoding, protocol and device speed into account too</td></tr>
+    <tr><td>Connecting all devices to one USB 2.0 hub</td><td>the camera drops frames, the flash drive slows down</td><td>calculate the channel budget and give fast devices their own ports</td></tr>
+    <tr><td>Reading a hex range as decimal numbers</td><td>wrong number of ports (03FF − 03F8 = “7”?)</td><td>read it in hexadecimal: 0x3FF − 0x3F8 + 1 = 8</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: msinfo32 Export analyst of the IRQ</h3>
-    <p>msinfo32 → File → When exported , the IRQ partition looks like this: <code>IRQ raqam</code>MSI breaks where a large positive number (e.g., <code>4294967258</code> is 2<sup>32</sup> −38). The number of rows in the first row, followed by that many rows (number and name may be tabulated or spaced) <code>split()</code> separates both). Let the program output: <span class="xp">+ 50 of XP</span></p>
+    <h3>Boss level: an analyser for the msinfo32 IRQ export</h3>
+    <p>When you export via msinfo32 → File → Export, the IRQ section looks like this: each line holds <code>IRQ raqam</code>, a tab and the device name. MSI interrupts are written here as a large positive number (for example, <code>4294967258</code> — that is 2<sup>32</sup> − 38). The first line holds the number of lines, then that many lines are entered (there may be a tab or a space between the number and the name — <code>split()</code> handles both). The program must print the following: <span class="xp">+50 XP</span></p>
     <ol class="num-list">
-      <li><code>Qurilmalar: N</code> total number of rows;</li>
-      <li><code>MSI: M</code> number 2<sup>31</sup> and the number of rows that are larger;</li>
-      <li><code>Umumiy IRQ: 16 (2 ta), 17 (3 ta)</code> IRCs with multiple installations (non-MSI) in ascending order; without such an IRC <code>Umumiy IRQ: yo‘q</code>.</li>
+      <li><code>Qurilmalar: N</code> — the total number of lines;</li>
+      <li><code>MSI: M</code> — the number of lines whose number is 2<sup>31</sup> or greater;</li>
+      <li><code>Umumiy IRQ: 16 (2 ta), 17 (3 ta)</code> — the IRQs (non-MSI) shared by several devices, in ascending order; if there are none, <code>Umumiy IRQ: yo‘q</code>.</li>
     </ol>
-    <div class="w-py" id="py-6" data-title="Analyst of the IRC" data-stdin="6\nIRQ 0 System timer\nIRQ 8 System CMOS/real time clock\nIRQ 16 Intel(R) SMBus\nIRQ 16 PCI Express Root Port\nIRQ 4294967258 NVIDIA GeForce RTX 3060\nIRQ 4294967270 Intel(R) USB 3.20 eXtensible Host Controller" data-rows="14">
+    <div class="w-py" id="py-6" data-title="IRQ analyser" data-stdin="6\nIRQ 0 System timer\nIRQ 8 System CMOS/real time clock\nIRQ 16 Intel(R) SMBus\nIRQ 16 PCI Express Root Port\nIRQ 4294967258 NVIDIA GeForce RTX 3060\nIRQ 4294967270 Intel(R) USB 3.20 eXtensible Host Controller" data-rows="14">
     <script type="text/plain" class="kod">
 n = int(input())
 qatorlar = [input() for _ in range(n)]
@@ -1000,43 +1000,43 @@ else:
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What are the four types of resources that appear in Device Manager?</summary><p>DMA channels, I/O port ranges, IRQ (breaks) and Memory (MMIO) ranges are also included.</p></details>
-    <details class="qa"><summary>How do ISA and PCI (MSI) IRQ records differ from each other?</summary><p>ISA is the classical line number (015), PCI is positive is a PCI line break (shared), and PCI is negative is an MSI message-break.</p></details>
-    <details class="qa"><summary>Why doesn't the NVMe controller have an I/O port?</summary><p>NVMe is a modern PCIe device: registers only over MMIO, connections through MSI-X no need for the old port space.</p></details>
-    <details class="qa"><summary>What does the large memory range of a graphics card mean?</summary><p>The MMIO window (BAR) that displays video memory to the processor; when Resizable BAR is enabled, it equals the entire amount of VRAM.</p></details>
-    <details class="qa"><summary>Specify the types of USB drives and the devices that support them.</summary><p>Control setting; Interrupt keyboard, mouse; Bulk flash drive, printer; Isochronous camera, microphone and audio interface.</p></details>
-    <details class="qa"><summary>How do you determine the speed mode of a USB device?</summary><p>Through the USB Device Tree Viewer or similar tool: the Speed field (Low/Full/High/SuperSpeed) and the bcdUSB value.</p></details>
-    <details class="qa"><summary>How is the effective velocity calculated, and why is it less than nominal?</summary><p>Nominal × coding ratio / 8.In addition, protocol headers, retransmissions and the device's own speed reduce the actual result.</p></details>
-    <details class="qa"><summary>When does shared IRC become a problem?</summary><p>On older ISA devices (which don't support sharing), or if the driver checks for disconnection incorrectly. In PCI/PCIe, this is normal; in MSI it isn't at all.</p></details>
+    <details class="qa"><summary>Which four types of resources are shown in Device Manager?</summary><p>DMA channels, I/O port ranges, IRQs (interrupts) and Memory (MMIO) ranges.</p></details>
+    <details class="qa"><summary>How do ISA and PCI (MSI) IRQ entries differ?</summary><p>ISA — a classic line number (0–15); PCI positive — a PCI line interrupt (may be shared); PCI negative — an MSI message-signaled interrupt.</p></details>
+    <details class="qa"><summary>Why does an NVMe controller have no I/O ports?</summary><p>NVMe is a modern PCIe device: its registers are accessed only through MMIO and its interrupts go through MSI-X — there is no need for the old port space.</p></details>
+    <details class="qa"><summary>What does a graphics card's large Memory range mean?</summary><p>It is the MMIO window (BAR) that exposes video memory to the processor; with Resizable BAR enabled, it equals the whole VRAM size.</p></details>
+    <details class="qa"><summary>Name the USB transfer types and the devices that use them.</summary><p>Control — configuration; Interrupt — keyboard, mouse; Bulk — flash drive, printer; Isochronous — camera, microphone, audio interface.</p></details>
+    <details class="qa"><summary>How do you determine the speed mode of a USB device?</summary><p>With USB Device Tree Viewer or a similar tool: the “Speed” field (Low/Full/High/SuperSpeed) and the bcdUSB value.</p></details>
+    <details class="qa"><summary>How is effective speed calculated and why is it lower than the nominal speed?</summary><p>Nominal × encoding ratio / 8. In addition, protocol headers, retransmissions and the device's own speed reduce the real result.</p></details>
+    <details class="qa"><summary>When does a shared IRQ become a problem?</summary><p>With old ISA devices (which do not support sharing) or if a driver checks the interrupt incorrectly. On PCI/PCIe it is normal; with MSI there is no sharing at all.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>USB, HDMI, DisplayPort and Thunderbolt interface capabilities</b> Select the interfaces you want for your work scenario, calculate the nominal and effective speeds for each of them, specify cable/port requirements, and indicate Power Delivery capability.</p>
+  <p>Independent work topic from the course syllabus: <b>“Capabilities of the USB, HDMI, DisplayPort and Thunderbolt interfaces”</b> (2 hours). Choose the interfaces needed for the working scenario of your variant, calculate the nominal and effective speed of each, and state the cable/port requirements and power (Power Delivery) capability.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Streamer: 1080p60 web camera, USB microphone, and a 1440p 165 Hz monitor is included","Video editor: 4K 60 Hz monitor (10 bit), with an external 2 TB NVMe SSD included","Docking station for the laptop: 2 monitors, Ethernet, charging at 100 W","Music recording studio: USB audio interface (8 channels, 96 kHz, 24 bits)","Cyber sports player: 360 Hz 1080p monitor, and an 8000 Hz mouse","Photographer: SD card reader (UHS-II), a 5K monitor , and was photographed by","Ofis: 3 ta USB 2.0 qurilma bitta hub’da, 1080p monitor","Image card: 4K30 HDMI recording from console","External video card (eGPU) through Thunderbolt","Educational auditorium: projector (HDMI, 15 m range) and a documentary camera","VR shell: connect through DisplayPort / USB-C","Zaxira nusxa: 4 TB tashqi HDD va USB 3.2 Gen 2 SSD ni solishtirish"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Interfaces correctly selected and justified</td><td>1</td></tr>
-    <tr><td>Calculated required velocity for each stream</td><td>1</td></tr>
-    <tr><td>Nominal and effective speeds (with encoding) correct</td><td>1</td></tr>
-    <tr><td>Cable, port version and power requirements are indicated</td><td>1</td></tr>
-    <tr><td>Table and summary order, citing sources</td><td>1</td></tr>
+    <tr><td>The interfaces are chosen correctly and justified</td><td>1</td></tr>
+    <tr><td>The required speed for each stream is calculated</td><td>1</td></tr>
+    <tr><td>Nominal and effective speeds (with encoding) are correct</td><td>1</td></tr>
+    <tr><td>Cable, port version and power requirements are stated</td><td>1</td></tr>
+    <tr><td>The table and conclusion are tidy and sources are cited</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Dispatcher is</b>Devices by type who's there; Resources by type where are they (IRQ, IO, Memory, DMA).</div>
-    <div><b>IRQ reading</b>ISA is the classical line; PCI is the line that becomes positive ; MSI is negative .</div>
-    <div><b>Addresses</b>I/O port small registers (0x60); Memory MMIO windows (video card BAR, NVMe) and so on.</div>
-    <div><b>USB</b>Speed mode + bcdUSB + transmission type + current; matches the slowest side of the connection.</div>
-    <div><b>Account name</b>Efficiency = nominal × encoding / 8; copying time = size / actual speed</div>
-    <div><b>Automated</b>The list of exported resources can be parsed using Python.</div>
-    <div><b>The next step</b>Practical work with breaks Practice 13.</div>
+    <div><b>Device Manager</b>Devices by type — who is there; Resources by type — who is where (IRQ, IO, Memory, DMA).</div>
+    <div><b>Reading IRQs</b>ISA — a classic line; PCI positive — a shareable line; negative — MSI.</div>
+    <div><b>Addresses</b>I/O port — small registers (0x60); Memory — MMIO windows (graphics card BAR, NVMe).</div>
+    <div><b>USB</b>Speed mode + bcdUSB + transfer type + current; the connection adapts to the slowest side.</div>
+    <div><b>Calculation</b>Effective = nominal × encoding / 8; copy time = size / real speed.</div>
+    <div><b>Automation</b>An exported resource list can be analysed with Python.</div>
+    <div><b>Next step</b>Hands-on work with interrupts — Practical class 13.</div>
   </div>
 </section>
 <section class="final" id="natija">

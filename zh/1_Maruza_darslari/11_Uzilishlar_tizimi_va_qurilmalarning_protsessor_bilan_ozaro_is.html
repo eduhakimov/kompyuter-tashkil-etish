@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M11", "kind": "maruza", "num": 11, "prog": "kte", "title": "中断系统及设备与处理器的交互", "lead": "你的手机并不会每分钟向服务器询问“Telegram有新消息吗？”——消息到达时会弹出<b>通知</b>。电脑内部也有一模一样的机制：<b>中断</b>（interrupt）。今天你将一步步观察从按下键盘按键到字母出现在屏幕上，处理器内部发生了什么，并学习中断优先级、中断处理程序和音视频同步。", "duration": "2 个学时（80 分钟）", "goals": ["能够讲解中断的概念、作用和类型（硬件中断、软件中断、异常；可屏蔽中断和NMI）", "您可以按顺序说明切断的处理步骤 （查询，验证，保存上下文，矢量表，ISR，EOI，IRET）", "您可以解释 PIC，APIC 和 MSI/MSI-X 断开控制器的区别", "您可以从故障频率和处理时间计算出处理器负载", "在多媒体设备中，您可以解释如何使用缓冲器，停顿和时间标记来同步音频和视频."], "plan": ["连接的概念及其在计算机系统中的作用", "断裂处理机制", "输出设备与处理器的交互", "在多媒体设备上处理和同步数据"], "file": "11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M11", "kind": "maruza", "num": 11, "prog": "kte", "title": "中断系统及设备与处理器的交互", "lead": "你的手机并不会每分钟向服务器询问“Telegram有新消息吗？”——消息到达时会弹出<b>通知</b>。电脑内部也有一模一样的机制：<b>中断</b>（interrupt）。今天你将一步步观察从按下键盘按键到字母出现在屏幕上，处理器内部发生了什么，并学习中断优先级、中断处理程序和音视频同步。", "duration": "2 个学时（80 分钟）", "goals": ["讲解中断的概念、作用和类型（硬件中断、软件中断、异常；可屏蔽中断和NMI）", "按顺序说出中断处理的各个阶段（请求、响应、保存现场、向量表、ISR、EOI、IRET）", "解释 PIC、APIC 和 MSI/MSI-X 中断控制器之间的区别", "根据中断频率和处理时间计算处理器负载", "解释多媒体设备中如何利用缓冲区、周期性中断和时间戳实现音视频同步"], "plan": ["中断的概念及其在计算机系统中的作用", "中断处理机制", "输入/输出设备与处理器的交互", "多媒体设备中的数据处理与同步"], "file": "11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -662,13 +662,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">11</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够讲解中断的概念、作用和类型（硬件中断、软件中断、异常；可屏蔽中断和NMI）</li><li>您可以按顺序说明切断的处理步骤 （查询，验证，保存上下文，矢量表，ISR，EOI，IRET）</li><li>您可以解释 PIC，APIC 和 MSI/MSI-X 断开控制器的区别</li><li>您可以从故障频率和处理时间计算出处理器负载</li><li>在多媒体设备中，您可以解释如何使用缓冲器，停顿和时间标记来同步音频和视频.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>连接的概念及其在计算机系统中的作用</li><li>断裂处理机制</li><li>输出设备与处理器的交互</li><li>在多媒体设备上处理和同步数据</li></ol></div></div><div class="pyto"><p>在今天的模拟中，你将进入处理器幕.在每一步都问自己： <b>我需要记住什么才能回来？</b> 整個解約的秘訣在於正確的保存和修復.</p></div></section>
-<div class="hook"><b class="q">你按下了"A". 处理器是怎么知道的？</b><p>处理器正在绘制浏览器，解码音乐和运行杀毒软件. 他根本没有看键盘，但在几毫秒内，字母就出现在屏幕上了. 为了实现这一点，键盘控制器启动了处理器 <b>切断请求</b> 处理器停顿了一会儿，读取一个按，然后像什么都没发生一样重启. 这是一个十分精确的时刻.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>讲解中断的概念、作用和类型（硬件中断、软件中断、异常；可屏蔽中断和NMI）</li><li>按顺序说出中断处理的各个阶段（请求、响应、保存现场、向量表、ISR、EOI、IRET）</li><li>解释 PIC、APIC 和 MSI/MSI-X 中断控制器之间的区别</li><li>根据中断频率和处理时间计算处理器负载</li><li>解释多媒体设备中如何利用缓冲区、周期性中断和时间戳实现音视频同步</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>中断的概念及其在计算机系统中的作用</li><li>中断处理机制</li><li>输入/输出设备与处理器的交互</li><li>多媒体设备中的数据处理与同步</li></ol></div></div><div class="pyto"><p>在今天的模拟器中，你要“设身处地”扮演处理器。每一步都问自己：<b>为了能回来，我必须记住什么？</b>中断的全部奥秘就在于正确保存和正确恢复。</p></div></section>
+<div class="hook"><b class="q">你按下了“A”键。处理器是怎么知道的？</b><p>当时处理器正在绘制浏览器页面、解码音乐、运行杀毒软件，根本没有盯着键盘。可这个字母还是在几毫秒内出现在屏幕上。原因是键盘控制器“捅”了处理器一下——发出了<b>中断请求</b>。处理器把手头的工作暂停一瞬间，读取按键，然后像什么都没发生一样回到原来的工作。这“一瞬间”里包含十多个精确的步骤。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <p class="lead-p">首先，请记住这个词的意思，然后点击查看.</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"Uzilish (interrupt)","d":"一个信号或事件，暂停处理器的当前程序以处理特定事件."},
    {"t":"IRQ (Interrupt Request)","d":"设备的断开请求线和号码. 在经典PC上，IRQ0 定时器，IRQ1 键盘."},
@@ -684,44 +684,44 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="脱机的概念" data-sub="主题 11.1">
-  <h2>连接的概念及其在计算机系统中的作用</h2>
-  <p class="lead-p">你在厨房里放了一个火，有两种选择：每分钟打开盖子 （polling） 或设置计时器，然后做其他事情.</p>
+<section class="sec" data-toc="中断的概念" data-sub="主题 11.1">
+  <h2>中断的概念及其在计算机系统中的作用</h2>
+  <p class="lead-p">你在厨房里焖上了抓饭。有两种办法：每分钟揭开锅盖看一看（polling），或者定个闹钟去干别的事——闹钟响了再过来（中断）。在计算机里，“闹钟响”就是中断请求。</p>
 
-  <div class="callout def"><span class="ct">定义</span><p><strong>脱机时间</strong> 是由外部设备，程序或处理器本身发送给处理器的信号，暂时停止当前命令序列并强制执行特定处理程序 （ISR）. <b>在停留的地方</b> 现在，我们可以</p></div>
+  <div class="callout def"><span class="ct">定义</span><p><strong>中断</strong>是由外部设备、程序或处理器自身向处理器发出的信号，它迫使处理器暂时停止当前的指令序列，转去执行专门的处理程序（ISR）。处理完毕后，被中断的程序<b>从刚才停下的地方</b>继续执行。</p></div>
 
-  <h3>为什么要分手？</h3>
+  <h3>为什么需要中断？</h3>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>有效使用设备</h4><p>处理器不会等待设备：当数据准备好时 ，它会收到通知 （第10讲）.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>多功能性</h4><p>每隔115毫秒，计时器会触发 OT 调度员：应用程序可以轮流运行.</p></div>
-    <div class="feature"><div class="ic">3</div><h4>响应错误</h4><p>分为零，无权访问内存 通过异常将会停止OT程序，而计算机继续运行.</p></div>
-    <div class="feature"><div class="ic">4</div><h4>系统调用</h4><p>连接到OT内核以打开或显示应用程序文件 （或者 <code>syscall</code>） 通过申请.</p></div>
-    <div class="feature"><div class="ic">5</div><h4>实时事件</h4><p>音频缓冲器空了，显示器转换为新的 （VBlank） 所有这些都会在实时中得到报道.</p></div>
-    <div class="feature"><div class="ic">6</div><h4>节省能源</h4><p>处理器如果没有工作 <code>HLT</code> 只有切断电源才能唤醒它.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>高效地与设备协作</h4><p>处理器不会等待设备：当数据准备好时 ，它会收到通知 （第10讲）.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>多任务</h4><p>定时器中断（每 1–15 ms 一次）唤醒操作系统调度器：各程序轮流运行。</p></div>
+    <div class="feature"><div class="ic">3</div><h4>响应错误</h4><p>除以零、访问非法内存——操作系统通过异常终止该程序，而计算机照常运行。</p></div>
+    <div class="feature"><div class="ic">4</div><h4>系统调用</h4><p>程序要打开文件或向屏幕输出时，通过软件中断（或 <code>syscall</code>）请求操作系统内核。</p></div>
+    <div class="feature"><div class="ic">5</div><h4>实时事件</h4><p>音频缓冲区即将空了、显示器切换到新一帧（VBlank）——这些都能及时通知。</p></div>
+    <div class="feature"><div class="ic">6</div><h4>节能</h4><p>没有任务时，处理器用 <code>HLT</code> 指令“睡眠”，只有中断能把它唤醒。</p></div>
   </div>
 
-  <h3>断开类型</h3>
-  <div class="table-wrap"><div class="cap">表11.1 . 断裂的分类</div>
-  <table><thead><tr><th>类型</th><th>源头：</th><th>示例</th><th>特点</th></tr></thead><tbody>
-    <tr><td><b>设备 （外部），可进行掩盖</b></td><td>外部设备</td><td>键盘，网卡，磁盘，计时器</td><td>异步; IF = 0 的时候会等待</td></tr>
-    <tr><td><b>没有掩盖 （NMI）</b></td><td>关键设备事件</td><td>记忆错误，设备监控</td><td>总是可以接受</td></tr>
-    <tr><td><b>异常 （exceptions）</b></td><td>处理器本身</td><td>分为零 （#DE，向量0），页面错误 （#PF， 14），保护错误 （#GP， 13）</td><td>synchronous： 引发特定的命令</td></tr>
-    <tr><td><b>软件：</b></td><td>程序命令</td><td><code>INT 21h</code> （MS-DOS） 的情况 <code>INT 80h</code> （旧的 Linux） <code>INT 3</code> （调试器停止点）</td><td>同步，故意调用</td></tr>
+  <h3>中断的类型</h3>
+  <div class="table-wrap"><div class="cap">表 11.1 中断的分类</div>
+  <table><thead><tr><th>类型</th><th>来源</th><th>示例</th><th>特点</th></tr></thead><tbody>
+    <tr><td><b>硬件（外部）可屏蔽中断</b></td><td>外部设备</td><td>键盘、网卡、磁盘、定时器</td><td>异步；IF = 0 时需等待</td></tr>
+    <tr><td><b>不可屏蔽中断（NMI）</b></td><td>严重的硬件事件</td><td>内存错误、硬件看门狗（watchdog）</td><td>总是被响应</td></tr>
+    <tr><td><b>异常（exceptions）</b></td><td>处理器自身</td><td>除零错误（#DE，向量 0）、缺页异常（#PF，14）、一般保护异常（#GP，13）</td><td>同步：由某条具体指令引起</td></tr>
+    <tr><td><b>软件中断（software）</b></td><td>程序指令</td><td><code>INT 21h</code>（MS-DOS）、<code>INT 80h</code>（旧版 Linux）、<code>INT 3</code>（调试器断点）</td><td>同步，是有意调用的</td></tr>
   </tbody></table></div>
-  <p>异常也分为三个类型： <b>错误时间</b> （纠正错误，使用命令 <i>在</i> 页面错误）， <b>没有 trap</b> （根据 <i>然后</i> 停留点） 和 <b>终止使用</b> （一个不可挽回的严重错误双错， double fault）.</p>
+  <p>异常又分为三类：<b>fault</b>（故障：可以修正错误后<i>重新</i>执行该指令——如缺页）、<b>trap</b>（陷阱：在指令执行<i>之后</i>报告——如断点）和 <b>abort</b>（终止：无法恢复的严重错误——如双重故障 double fault）。</p>
 
-  <h3>经典的 IRQ 表</h3>
-  <p>在 IBM PC 上 ，两个 8259 PIC 控制器连接到层： 8 + 8 − 1 = <b>15个</b> 这里是IRQ线 （IRQ2已为连接第二个控制器而被禁用）. 这些数字仍然显示在Windows的" 设备调节器 "：</p>
-  <div class="table-wrap"><div class="cap">表11.2. 标准的IRQ分布 （两个8259级别中的优先顺序：IRQ0，IRQ1，IRQ815，然后是IRQ37）</div>
+  <h3>经典 IRQ 表</h3>
+  <p>IBM PC 中两片 8259 PIC 控制器级联：8 + 8 − 1 = <b>15 条</b> IRQ 线（IRQ2 被占用来连接第二片控制器）。这些编号至今在 Windows 的“设备管理器”中仍能看到：</p>
+  <div class="table-wrap"><div class="cap">表 11.2 标准 IRQ 分配（两片级联 8259 的优先级顺序：IRQ0、IRQ1、IRQ8–15，然后是 IRQ3–7）</div>
   <table><thead><tr><th>IRQ</th><th>设备</th><th>IRQ</th><th>设备</th></tr></thead><tbody>
-    <tr><td>0</td><td>系统定时器</td><td>8</td><td>实时钟 （RTC）</td></tr>
-    <tr><td>1</td><td>键盘</td><td>9</td><td>ACPI / 没有</td></tr>
-    <tr><td>2</td><td>第二个PIC （道）</td><td>10–11</td><td>空 （网络，USB）</td></tr>
-    <tr><td>3</td><td>COM2</td><td>12</td><td>这是一个PS / 2鼠标</td></tr>
-    <tr><td>4</td><td>COM1</td><td>13</td><td>数学处理器 （FPU）</td></tr>
-    <tr><td>5</td><td>LPT2 / 语音卡</td><td>14</td><td>主要的ATA</td></tr>
-    <tr><td>6</td><td>磁盘驱动器</td><td>15</td><td>二级ATA</td></tr>
-    <tr><td>7</td><td>LPT1 （打印机）</td><td>—</td><td>—</td></tr>
+    <tr><td>0</td><td>系统定时器</td><td>8</td><td>实时时钟（RTC）</td></tr>
+    <tr><td>1</td><td>键盘</td><td>9</td><td>ACPI / 空闲</td></tr>
+    <tr><td>2</td><td>第二片 PIC（级联）</td><td>10–11</td><td>空闲（网卡、USB）</td></tr>
+    <tr><td>3</td><td>COM2</td><td>12</td><td>PS/2 鼠标</td></tr>
+    <tr><td>4</td><td>COM1</td><td>13</td><td>数学协处理器（FPU）</td></tr>
+    <tr><td>5</td><td>LPT2 / 声卡</td><td>14</td><td>主 ATA</td></tr>
+    <tr><td>6</td><td>软盘驱动器</td><td>15</td><td>从 ATA</td></tr>
+    <tr><td>7</td><td>LPT1（打印机）</td><td>—</td><td>—</td></tr>
   </tbody></table></div>
 
   <div class="w-match" data-title="事件与中断类型"><script type="application/json">
@@ -729,25 +729,25 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="复制机制" data-sub="主题 11.2">
-  <h2>断裂处理机制</h2>
-  <p class="lead-p">切断处理是 CPU 最微妙的动作：它停止工作，执行一个完全不同的程序，然后返回原来的工作，使得该程序没有任何感觉.</p>
+<section class="sec" data-toc="处理机制" data-sub="主题 11.2">
+  <h2>中断处理机制</h2>
+  <p class="lead-p">中断处理是处理器最精细的“杂技”动作：它把工作做到一半放下，去执行一个完全不同的程序，然后再回到原来的工作，而原来的程序毫无察觉。</p>
 
-  <h3>步骤： 从请求到返回</h3>
+  <h3>一步步看：从请求到返回</h3>
   <ol class="steps">
-    <li><div class="st-title">请求</div><p>设备将激活 IRQ 线. 切断控制器 （PIC/APIC） 将记录请求，检查优先级并显示处理器的 <code>INTR</code> 让他们进来.</p></li>
-    <li><div class="st-title">终止当前命令</div><p>处理器将正在执行的命令传送到最后，不会在命令中断.</p></li>
-    <li><div class="st-title">检查权限</div><p>在旗登记册中 <b>如果 = 1</b> 如果 IF = 0 ， 请求将等待 （除了NMI）.</p></li>
-    <li><div class="st-title">验证和向量</div><p>处理器会说"接受控制器"，而控制器则表示 <b>矢量数字</b> （例如，IRQ1 → 在实时模式下是09h）.</p></li>
-    <li><div class="st-title">保存上下文</div><p>自动启动处理器端 <b>FLAGS</b>, <b>CS</b> 和第 <b>IP</b> （返回地址） 和 IF = 0 （暂时关闭内部断路）.</p></li>
-    <li><div class="st-title">查找 ISR 的位置</div><p>从向量表中获取地址：实时的IVT[n] <code>n × 4</code> 4 字节的地址 （segment：移动）; 在受保护模式下， IDT 描述符.</p></li>
-    <li><div class="st-title">执行ISR</div><p>驱动程序可以存储所需的注册表，并与设备 （例如 <code>IN AL, 60h</code> 然后将结果写入缓冲区.</p></li>
-    <li><div class="st-title">EOI</div><p>给控制器发送一个终止消息 （对于 8259 <code>OUT 20h, 20h</code>现在控制器可以重复这个优先级和更低的优先级.</p></li>
-    <li><div class="st-title">返回 （IRET）</div><p><code>IRET</code> 命令从stec中恢复IP，CS和FLAGS 程序在停止后的位置继续.</p></li>
+    <li><div class="st-title">请求</div><p>设备激活 IRQ 线。中断控制器（PIC/APIC）登记请求、检查优先级，并向处理器的 <code>INTR</code> 引脚发出信号。</p></li>
+    <li><div class="st-title">完成当前指令</div><p>处理器把正在执行的指令执行完——不会在指令中途被打断。</p></li>
+    <li><div class="st-title">检查是否允许</div><p>若标志寄存器中 <b>IF = 1</b>，则响应中断；若 IF = 0，请求就要等待（NMI 除外）。</p></li>
+    <li><div class="st-title">响应与向量</div><p>处理器向控制器回应“已收到”（INTA），控制器则给出<b>向量号</b>（例如实模式下 IRQ1 → 09h）。</p></li>
+    <li><div class="st-title">保存上下文</div><p>处理器自动把 <b>FLAGS</b>、<b>CS</b> 和 <b>IP</b>（返回地址）压入堆栈，并置 IF = 0（暂时屏蔽嵌套中断）。</p></li>
+    <li><div class="st-title">查找 ISR 地址</div><p>按向量号从表中取出地址：实模式下 IVT[n] 是地址 <code>n × 4</code> 处的 4 个字节（段:偏移）；保护模式下则是 IDT 描述符。</p></li>
+    <li><div class="st-title">执行 ISR</div><p>驱动程序保存需要用到的寄存器，操作设备（例如用 <code>IN AL, 60h</code> 读取扫描码），并把结果写入缓冲区。</p></li>
+    <li><div class="st-title">EOI</div><p>ISR 向控制器发送“处理完毕”消息（对 8259 是 <code>OUT 20h, 20h</code>）。此后控制器才能再次发出同级及更低优先级的中断。</p></li>
+    <li><div class="st-title">返回（IRET）</div><p><code>IRET</code> 指令从堆栈恢复 IP、CS 和 FLAGS——程序从被中断指令的下一处继续执行。</p></li>
   </ol>
 
-  <h3>模拟器：从处理器中查看</h3>
-  <p>左边是主程序 （视频播放器循环），中间是steck，右边是注册表. 按Step运行该程序，随时 <b>IRQ1：按已被点击</b> 然后点击 <b>CLI</b> 试着启动：在哪里停电？</p>
+  <h3>模拟器：从处理器内部看</h3>
+  <p>左边是主程序（视频播放器循环），中间是堆栈，右边是寄存器。用“单步”按钮推进程序，随时点击 <b>“IRQ1：按键已按下”</b>。然后开启 <b>CLI</b> 模式试试：中断会在哪里等待？</p>
   <div class="card" id="m11-isr">
     <style>
       #m11-isr .m11-g{display:grid;grid-template-columns:1.3fr .8fr .9fr;gap:10px}
@@ -767,13 +767,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #m11-isr .m11-log{margin-top:8px;font:.86rem var(--f-mono);background:var(--code-bg);color:#9FC3D6;border-radius:10px;padding:8px 10px;height:130px;overflow:auto;white-space:pre-wrap}
     </style>
     <h4 style="margin-top:0">:ik-strelka: 中断处理模拟器</h4>
-    <div class="row"><button class="btn sm primary m11-step" type="button">:ik-oldinga: 步骤</button><button class="btn sm m11-irq" type="button">:ik-klaviatura: IRQ1：按键已按下</button><button class="btn sm m11-cli" type="button">CLI / STI 没有</button><button class="btn sm m11-auto" type="button">:ik-ijro: 自动</button><button class="btn sm m11-rst" type="button">:ik-takror: 重来</button></div>
+    <div class="row"><button class="btn sm primary m11-step" type="button">:ik-oldinga: 步骤</button><button class="btn sm m11-irq" type="button">:ik-klaviatura: IRQ1：按键已按下</button><button class="btn sm m11-cli" type="button">CLI / STI</button><button class="btn sm m11-auto" type="button">:ik-ijro: 自动</button><button class="btn sm m11-rst" type="button">:ik-takror: 重来</button></div>
     <div class="m11-g" style="margin-top:10px">
-      <div class="m11-box"><h5>可以 （代码）</h5><div class="m11-code"></div></div>
-      <div class="m11-box"><h5>专科生 （SS：SP）</h5><div class="m11-stack"></div><div class="hd" style="font:.75rem var(--f-mono);color:var(--muted)">在新条目上方</div></div>
-      <div class="m11-box"><h5>寄存器</h5><div class="m11-reg">CS： IP = 没有 <b class="m11-ip">—</b><br>IF = 时间 <b class="m11-if">1</b><br>AL = 时间 <b class="m11-al">00</b><br>图框 = <b class="m11-fr">0</b><br>缓冲区 = <b class="m11-buf">[]</b><br>在 IRQ1 线上： <span class="m11-line">0</span></div></div>
+      <div class="m11-box"><h5>内存（代码）</h5><div class="m11-code"></div></div>
+      <div class="m11-box"><h5>堆栈（SS:SP）</h5><div class="m11-stack"></div><div class="hd" style="font:.75rem var(--f-mono);color:var(--muted)">新记录在上面</div></div>
+      <div class="m11-box"><h5>寄存器</h5><div class="m11-reg">CS:IP = <b class="m11-ip">—</b><br>IF = <b class="m11-if">1</b><br>AL = <b class="m11-al">00</b><br>帧数 = <b class="m11-fr">0</b><br>缓冲区 = <b class="m11-buf">[]</b><br>IRQ1 线：<span class="m11-line">0</span></div></div>
     </div>
-    <div class="m11-log">; 期刊</div>
+    <div class="m11-log">; 日志</div>
   </div>
   <script>
   (function(){
@@ -834,23 +834,23 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   })();
   </script>
 
-  <div class="w-order" data-title="处理断开的过程" data-desc="让这些步骤顺序排列."><script type="application/json">
+  <div class="w-order" data-title="中断处理顺序" data-desc="把各阶段按正确顺序排列。"><script type="application/json">
   ["设备激活了 IRC 的线路","处理器终止当前命令并检查 IF","处理器从控制器获取矢量数","存储在FLAGS，CS和IP端","从矢量表中获取 ISR 地址并执行ISR","发送 EOI 到 ISR 的控制器","通过IRET，文本恢复并继续程序"]
   </script></div>
 
-  <h3>优先级和内部断开</h3>
-  <p>如果同时有多个设备要求断开，控制器 <b>优先权</b> 在 8259 PIC 中，固定的模式是： IRQ0 （taimer） 最高，IRQ7 最低. <b>在上方</b> 如果出现优先级中断 ，则 <code>STI</code> 假如它在 EOI 上有优先级，则会转移到新的 Nested Interrupts.</p>
+  <h3>优先级与中断嵌套</h3>
+  <p>当多个设备同时请求中断时，控制器按<b>优先级</b>选择。8259 PIC 采用固定方案：IRQ0（定时器）最高，IRQ7 最低。如果在执行某个 ISR 时来了优先级<b>更高</b>的中断，且该 ISR 已用 <code>STI</code> 开放中断，处理器就会“嵌套”进入新的中断（nested interrupts）。优先级较低的则要等到 EOI 之后。</p>
 
   <h3>从 PIC 到 APIC 和 MSI</h3>
-  <div class="table-wrap"><div class="cap">表11.3 . 断开控制器的演变</div>
-  <table><thead><tr><th>技术</th><th>如何工作</th><th>功能</th></tr></thead><tbody>
-    <tr><td><b>8259 PIC 其他</b> （上世纪70年代）</td><td>8个IRQ线路，其中两个在板上</td><td>只有一个处理器，固定的优先级，共享的IP</td></tr>
-    <tr><td><b>APIC</b> （本地APIC + I/O APIC） 没有</td><td>每个核心的局部APIC，芯片上的I/O APIC （通常为24条）</td><td>多核系统，将断路定向到任意的核心， 核间断路 （IPI）</td></tr>
-    <tr><td><b>微信群 / 微信群-X</b> （PCI快递）</td><td>断开  这个设备 <b>写给内存的特定地址的消息</b>没有单独的线</td><td>MSI  32 至，MSI-X  2048 到的矢量;每个队 （例如NVMe或网络队） 都可以将其核心</td></tr>
+  <div class="table-wrap"><div class="cap">表 11.3 中断控制器的演变</div>
+  <table><thead><tr><th>技术</th><th>工作原理</th><th>功能</th></tr></thead><tbody>
+    <tr><td><b>8259 PIC</b>（1970 年代）</td><td>8 条 IRQ 线，两片级联为 15 条</td><td>仅支持单处理器、固定优先级、IRQ 共享（sharing）有问题</td></tr>
+    <tr><td><b>APIC</b>（Local APIC + I/O APIC）</td><td>每个核心有 Local APIC，芯片组中有 I/O APIC（通常 24 个输入）</td><td>支持多核系统，可把中断发给任意核心，支持核间中断（IPI）</td></tr>
+    <tr><td><b>MSI / MSI-X</b>（PCI Express）</td><td>中断是<b>设备向内存特定地址写入的一条消息</b>，不需要专门的信号线</td><td>MSI 最多 32 个向量，MSI-X 最多 2048 个；每个队列（如 NVMe 或网络队列）对应自己的核心</td></tr>
   </tbody></table></div>
-  <div class="callout info"><span class="ct">你知道吗？</span><p>在设备调度器中，IRQ列中的数字是负数 （例如 <code>(PCI) -4294967286</code>这不是错误. Windows 将 MSI 中断显示为：设备通过消息而非线路发送中断.</p></div>
+  <div class="callout info"><span class="ct">你知道吗？</span><p>如果在设备管理器的“IRQ”列看到负数（例如 <code>(PCI) -4294967286</code>），这并不是错误。Windows 就是这样显示 MSI 中断的：设备不是通过导线，而是通过消息发出中断。</p></div>
 
-  <div class="w-py" id="py-1" data-title="迷你任务： IVT 的地址" data-desc="在实时模式中，切断向量表从0位开始，每个记录为4个字节 （IP和CS）. 输入矢量数字 （0255，十进制）. 以四位数的十六进制形式输出记录地址： 0x0024." data-stdin="9">
+  <div class="w-py" id="py-1" data-title="小任务：IVT 地址" data-desc="实模式下，中断向量表从地址 0 开始，每个表项占 4 字节（IP 和 CS）。输入向量号（0–255，十进制）。以 4 位十六进制形式输出表项地址：“0x0024”。" data-stdin="9">
   <script type="text/plain" class="kod">
 n = int(input())
 # maslahat: f"{son:04X}" — 4 xonali katta harfli hex
@@ -862,28 +862,28 @@ print(f"0x{n * 4:04X}")
   </script></div>
 </section>
 
-<section class="sec" data-toc="设备和处理器" data-sub="主题 11.3">
-  <h2>输出设备与处理器的交互</h2>
-  <p class="lead-p">设备与处理器之间的通信有三个层： <b>登记册</b> （处理器发出命令） <b>DMA</b> （数据流） 和 <b>断裂情况</b> 现代驾驶员使用这三种组合.</p>
+<section class="sec" data-toc="设备与处理器" data-sub="主题 11.3">
+  <h2>输入/输出设备与处理器的交互</h2>
+  <p class="lead-p">设备与处理器之间的“对话”分三层：<b>寄存器</b>（处理器下命令）、<b>DMA</b>（数据流动）和<b>中断</b>（设备报告）。现代驱动程序把三者配合使用。</p>
 
-  <h3>完整循环： 一个来自网络的包</h3>
+  <h3>完整周期：网络来了一个数据包</h3>
   <ol class="steps">
-    <li><div class="st-title">准备</div><p>驱动程序在RAM中准备接收环 （ring buffer） 和描述符，并将其地址写入网络卡注册表 （MMIO）.</p></li>
-    <li><div class="st-title">DMA</div><p>当一个数据包到达时，网络卡将其通过DMA写入环中的空存储器，并在描述符中加上"待发"位.</p></li>
-    <li><div class="st-title">切断 （MSI-X）</div><p>卡将会发送消息到一个预留在该队列中的核心.</p></li>
-    <li><div class="st-title">上半部分 （top half）</div><p>ISR非常简短：它验证了设备，暂停下来的断电并将主要工作推迟到"稍后".</p></li>
-    <li><div class="st-title">下半部分 （bottom half）</div><p>主要的工作中断在无状态下运行： 在Windows <b>DPC</b> 在 Linux 上使用的 Deferred Procedure Call <b>平坦 / 线程 IRC</b>. 这些数据包将被传输到 TCP/IP 堆.</p></li>
+    <li><div class="st-title">准备</div><p>驱动程序在内存中准备好接收环（ring buffer）和描述符，并把它们的地址写入网卡寄存器（MMIO）。</p></li>
+    <li><div class="st-title">DMA</div><p>数据包到达时，网卡通过 DMA 把它写入环中的空闲缓冲区，并在描述符中置“就绪”位。</p></li>
+    <li><div class="st-title">中断（MSI-X）</div><p>网卡向分配给该队列的核心发送消息中断。</p></li>
+    <li><div class="st-title">上半部（top half）</div><p>ISR 非常短：向设备做出确认，暂时关闭后续中断，并把主要工作安排到“稍后”处理。</p></li>
+    <li><div class="st-title">下半部（bottom half）</div><p>主要工作在开中断状态下完成：Windows 中是 <b>DPC</b>（Deferred Procedure Call），Linux 中是 <b>softirq / threaded IRQ</b>。数据包随后交给 TCP/IP 协议栈。</p></li>
   </ol>
-  <div class="callout tip"><span class="ct">为什么我们需要短的ISR？</span><p>当ISR运行时，这些 （和更低） 优先级的断路都被屏蔽了.如果ISR长时间运行，键盘，音频和其他设备将会"排队".因此，只有最紧急的事情才会在ISR中完成，其余的工作则会被推迟.</p></div>
+  <div class="callout tip"><span class="ct">为什么 ISR 必须简短？</span><p>ISR 运行期间，同级（及更低）优先级的中断被屏蔽。如果 ISR 运行太久，键盘、声卡和其他设备就会“卡在队列里”。因此 ISR 中只做最紧急的工作，其余的推后处理。</p></div>
 
-  <h3>如果分手越来越多： 分手风暴</h3>
-  <p>在10 Gbit/s网络中，每秒可以接收超过 ~800，000 个全尺寸数据包.如果每个都被切断，处理器只能服务于切断并且无法做任何有用的工作 （<b>停止风暴</b>解决方案：</p>
-  <div class="table-wrap"><div class="cap">表11.4 . 减轻断路负载的方法</div>
+  <h3>中断过多时：“中断风暴”</h3>
+  <p>在 10 Gbit/s 网络上，每秒到达的满长数据包可能超过约 80 万个。如果每个包都触发一次中断，处理器就只顾处理中断，无法做任何有用的工作（<b>interrupt storm</b>，“livelock”活锁）。解决办法：</p>
+  <div class="table-wrap"><div class="cap">表 11.4 降低中断负载的方法</div>
   <table><thead><tr><th>方法</th><th>思路</th></tr></thead><tbody>
-    <tr><td><b>连接分离</b> （中断聚合 / 调节）</td><td>设备收集多个事件，发送一次断路 （例如每50μs或每32包）</td></tr>
-    <tr><td><b>混合投票</b> （Linux 的 NAPI）</td><td>当负载增加时 ，会关闭断路，并且驱动程序可以通过投票排队;当负载下降后 ，它会重新开始</td></tr>
-    <tr><td><b>核心分类</b> （MSI-X + RSS） 没有</td><td>每个序列的断裂都会去到一个单独的核心 ， 负载将在两个核心之间分配</td></tr>
-    <tr><td><b>更大的DMA块</b></td><td>一个断路需要更多的数据</td></tr>
+    <tr><td><b>中断合并</b>（interrupt coalescing / moderation）</td><td>设备攒够若干事件后只发一次中断（例如每 50 µs 或每 32 个数据包一次）</td></tr>
+    <tr><td><b>混合 polling</b>（Linux NAPI）</td><td>负载升高时关闭中断，驱动程序用 polling 清空队列；负载下降后再切回中断方式</td></tr>
+    <tr><td><b>分散到多个核心</b>（MSI-X + RSS）</td><td>每个队列的中断发给不同的核心——负载在各核心间分摊</td></tr>
+    <tr><td><b>更大的 DMA 数据块</b></td><td>一次中断对应更多数据</td></tr>
   </tbody></table></div>
 
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
@@ -892,7 +892,7 @@ print(f"0x{n * 4:04X}")
    {"t":"在 CLI 中按","task":"<p>驱动程序在关键部分 <code>CLI</code> 按下了这个键，它就在那时被击中.</p>","predict":{"q":"Nima bo‘ladi?","o":["暂停连接并接受 STI","按将会永久消失","处理器立即切换到 ISR","计算机会重启"],"a":0},"result":"在 IRC 控制器上保持待置状态","why":"隐藏不会删除请求，只会延迟它.但是如果延迟太长，控制器的缓冲可能会被填满，事件也会消失.","more":"因此，我们应该尽可能短暂地使用CLI来关闭断路."}]
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="迷你任务：断路负载" data-desc="输入每秒的故障数和每个故障的服务时间 （微秒，整数）. 将处理器负载以百分比精确度为1位： 负载： 0.5%. 下一行： 20%或以上 需要协同工作，否则是标准" data-stdin="1000\n5">
+  <div class="w-py" id="py-2" data-title="小任务：中断负载" data-desc="输入每秒中断次数和单次中断的处理时间（微秒，整数）。以百分比输出处理器负载，保留 1 位小数：“Yuklama: 0.5%”。下一行：若达到或超过 20%，输出“Birlashtirish (coalescing) kerak”，否则输出“Me’yorda”。" data-stdin="1000\n5">
   <script type="text/plain" class="kod">
 n = int(input())
 t_us = int(input())
@@ -911,28 +911,28 @@ else:
 </section>
 
 <section class="sec" data-toc="多媒体同步" data-sub="主题 11.4">
-  <h2>在多媒体设备上处理和同步数据</h2>
-  <p class="lead-p">在YouTube上，如果声音比视频的时间落后0.2秒，你会发现并关闭它. <b>更多信息</b>，但没有 <b>具体时间</b> 音频卡，显示器和摄像头都有各自的"时钟"，计算机通过关闭，缓冲和时间标记来将它们整合到一个节奏中.</p>
+  <h2>多媒体设备中的数据处理与同步</h2>
+  <p class="lead-p">如果 YouTube 上的声音比口型慢 0.2 秒，你马上就能察觉并关掉视频。多媒体不仅意味着<b>大量数据</b>，还意味着<b>精确的时间</b>。声卡、显示器和摄像头各有自己的“时钟”；计算机借助中断、缓冲区和时间戳把它们统一到同一节奏上。</p>
 
-  <h3>音频：周期性断路和旋转缓冲区</h3>
-  <p>音频控制器 （HDA） 从 RAM 中的循环缓冲读取通过 DMA 的样本，并将其传输到 DAC （数字-模拟转换器）. <b>时间</b>分为 （period）. 每个周期都被玩完了. <b>断开使用</b>音频引擎会用下面的样本填充空白的部分.</p>
-  <div class="table-wrap"><div class="cap">表 11.5 . 周期尺寸选择 （48 kHz）</div>
-  <table><thead><tr><th>周期 （样本）</th><th>连续时间</th><th>延迟时间 （1周期）</th><th>风险</th></tr></thead><tbody>
-    <tr><td>64</td><td>750</td><td>1,33 ms</td><td>处理器负载较大; 如果稍有延迟 ，则会出现下运行</td></tr>
-    <tr><td>256</td><td>187,5</td><td>5，33 个秒</td><td>在现场表演中保持良好的平衡</td></tr>
-    <tr><td>1024</td><td>46,9</td><td>21，3 个秒</td><td>稳定，但有明显的延迟在现场表演</td></tr>
+  <h3>音频：周期性中断与环形缓冲区</h3>
+  <p>音频控制器（HDA）通过 DMA 从内存中的环形缓冲区读取采样，送给 DAC（数模转换器）。缓冲区分为若干个<b>周期段</b>（period）。每播放完一个周期段就产生一次<b>中断</b>：“这一段空出来了，写新数据吧”。音频引擎用后续采样填满空出的部分。</p>
+  <div class="table-wrap"><div class="cap">表 11.5 周期段大小的选择（48 kHz）</div>
+  <table><thead><tr><th>周期段（采样点）</th><th>中断次数 / 秒</th><th>延迟（1 个周期段）</th><th>风险</th></tr></thead><tbody>
+    <tr><td>64</td><td>750</td><td>1,33 ms</td><td>处理器负载高；稍有延误就出现“噼啪”声（underrun）</td></tr>
+    <tr><td>256</td><td>187,5</td><td>5.33 ms</td><td>适合现场演奏的良好平衡</td></tr>
+    <tr><td>1024</td><td>46,9</td><td>21.3 ms</td><td>稳定，但现场演奏时能感觉到延迟</td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">超跑和下运行</span><p><b>在下运行</b> DAC已经读取了，但是缓冲区还没有被填充：音频中断或删除. <b>标题：</b> 下载时缓冲器充满了，新样本丢失. 这两种情况的主要原因是由于其他驱动程序 （例如旧Wi-Fi驱动程序） 的长时间ISR/DPC导致音频中断而延迟响应.</p></div>
+  <div class="callout warn"><span class="ct">Underrun 与 overrun</span><p><b>Underrun</b>（欠载）——DAC 来读数据时缓冲区还没填好：声音中断或出现“噼啪”声。<b>Overrun</b>（过载）——录音时缓冲区已满，新的采样丢失。两者的主要原因都是其他驱动程序的 ISR/DPC 耗时过长（例如过时的 Wi-Fi 驱动），导致音频中断得不到及时响应。</p></div>
 
-  <h3>视频： VBlank 的切断和图像</h3>
-  <p>监视器将屏幕从上向下绘制;在最后一层之后 ，有一个短的垂直回转 （<b>没有空白</b>视频卡可能会在此时发出断路：如果将镜头缓冲器 （双缓冲） 交换到VBlank，则屏幕不会裂. <b>在V-Sync</b> 这就是它所能实现的同步.</p>
+  <h3>视频：VBlank 中断与画面帧</h3>
+  <p>显示器自上而下绘制屏幕；画完最后一行后有一段短暂的“垂直消隐”间隔（<b>VBlank</b>）。显卡可以在此时发出中断：如果恰好在 VBlank 期间交换帧缓冲区（双缓冲），画面就不会“撕裂”（tearing）。<b>V-Sync</b> 设置开启的正是这种同步。</p>
 
   <h3>音频和视频是如何同步的？</h3>
   <ol class="steps">
-    <li><div class="st-title">时间戳（timestamps）</div><p>每个压缩的视频和音频片段 <b>PTS</b> 我们有"时间："在 00：01：23.450 显示我.</p></li>
-    <li><div class="st-title">主钟 （master clock）</div><p>通常情况下 <b>音频时间</b> 耳朵能比眼睛更好地感知微小的间隔，听到一个音频设备播放了多少样品，并准确地告诉你"当前时间".</p></li>
-    <li><div class="st-title">视频可以兼容</div><p>玩家将镜头的PTS与音频钟进行比较：如果镜头早，则等待;如果晚，则放弃 （frame drop）.</p></li>
-    <li><div class="st-title">修复驱动程序</div><p>两个石英发电机从来没有完全相同 （例如，±50 ppm）.长的记录会收取差异程序将样本重新抽样.</p></li>
+    <li><div class="st-title">时间戳（timestamps）</div><p>每个压缩的视频帧和音频块都带有 <b>PTS</b>（Presentation Time Stamp，显示时间戳）：“请在 00:01:23.450 播放我”。</p></li>
+    <li><div class="st-title">主时钟（master clock）</div><p>通常以<b>音频时钟</b>为主时钟：耳朵对细小中断比眼睛更敏感。音频设备根据已播放的采样数，能准确给出“当前时间”。</p></li>
+    <li><div class="st-title">视频跟随调整</div><p>播放器把画面帧的 PTS 与音频时钟比较：帧早了就等待，晚了就丢弃（frame drop）。</p></li>
+    <li><div class="st-title">纠正时钟漂移</div><p>两个石英振荡器永远不可能完全一致（例如相差 ±50 ppm）。长时间录制时误差会累积——程序需对采样做少量重采样（resampling）。</p></li>
   </ol>
 
   <div class="card" id="m11-av">
@@ -947,9 +947,9 @@ else:
       #m11-av input[type=range]{width:100%;accent-color:#22D3EE}
     </style>
     <h4 style="margin-top:0">:ik-video: 音画口型同步（lip-sync）检测器</h4>
-    <p style="margin:.2rem 0">顶部是视频 （30fps，每个为33.3ms），下面是音频周期. 改变音频延迟：大约在40×50ms之后，大多数观众会感觉到声音与图像之间的差异很大 <b>在此之前</b> 现在，我知道这只是一个小问题.</p>
-    <div class="row"><span>音频移动：</span> <b class="m11a-o" style="font-family:var(--f-mono);color:var(--accent)">0 分钟</b></div>
-    <input type="range" min="-200" max="300" step="10" value="0" aria-label="音频移动">
+    <p style="margin:.2rem 0">上面是视频帧（30 帧/秒，每帧 33.3 ms），下面是音频周期段。调整音频延迟：大多数观众在偏差超过约 40–50 ms 时开始察觉，而如果声音<b>早于</b>画面到达，察觉得更快。</p>
+    <div class="row"><span>音频偏移：</span> <b class="m11a-o" style="font-family:var(--f-mono);color:var(--accent)">0 ms</b></div>
+    <input type="range" min="-200" max="300" step="10" value="0" aria-label="音频偏移">
     <div class="m11a-tl"><div class="m11a-v"></div><div class="m11a-a"></div></div>
     <div class="m11a-res">—</div>
   </div>
@@ -973,30 +973,30 @@ else:
   })();
   </script>
 
-  <div class="callout info"><span class="ct">在Windows中</span><p>支持 Windows 的音频和视频流 <b>MMCSS</b> 通过 Multimedia Class Scheduler Service （MCS） 高优先级的调度，所以在浏览器加载时不会有任何音乐中断. <b>时间延迟Mon</b> 您可以在实践练习13中尝试这个.</p></div>
+  <div class="callout info"><span class="ct">Windows 内部</span><p>Windows 通过 <b>MMCSS</b>（Multimedia Class Scheduler Service）服务以高优先级调度音视频线程，因此即使浏览器正在加载，音乐也不会中断。哪个驱动程序在中断和 DPC 中耗时过多，可以用 <b>LatencyMon</b> 之类的工具查看——你将在实践课 13 中动手试一试。</p></div>
 </section>
 
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误观念</th><th>实际上</th></tr></thead><tbody>
-    <tr><td>在连接时 ，处理器会中途停止命令</td><td>当前命令执行到底; 断开命令 <b>在中</b> 这样就好了.</td></tr>
-    <tr><td>删除CLI连接</td><td>CLI 只有 IF = 0： 在查询控制器中 <b>在等待中</b> 而 CLI 无法阻止 NMI 的发生.</td></tr>
-    <tr><td>不需要EOI，只需IRET</td><td>8259/APIC 没有 EOI 的话，它将不会给出这个优先级和更低的优先级断路.</td></tr>
-    <tr><td>例外和脱离完全不同的东西</td><td>两者都采用相同的机制 （矢量表，保持上下文）;不同之处在于源和同步.</td></tr>
-    <tr><td>在ISR ，你必须做所有的工作</td><td>必须简短的ISR;主要工作留给DPC/软件.</td></tr>
-    <tr><td>音频切断的最小缓冲区 最好的</td><td>小缓冲低延迟，但有大量的断开和下滑风险. 选择是平衡的.</td></tr>
+    <tr><td>“中断一到，处理器就在指令执行到一半时停下”</td><td>当前指令会执行完毕；中断是在指令<b>之间</b>响应的。</td></tr>
+    <tr><td>“CLI 会把中断抹掉”</td><td>CLI 只是把 IF 置 0：请求在控制器中<b>等待</b>，执行 STI 后被响应。而 NMI 是 CLI 挡不住的。</td></tr>
+    <tr><td>“不需要 EOI，有 IRET 就够了”</td><td>8259/APIC 在收到 EOI 之前不会再发出同级及更低优先级的中断——系统就会“卡死”。</td></tr>
+    <tr><td>“异常和中断是完全不同的两回事”</td><td>两者用同一套机制处理（向量表、保存现场）；区别在于来源和是否同步。</td></tr>
+    <tr><td>“所有工作都应在 ISR 中完成”</td><td>ISR 必须简短；主要工作留给 DPC / softirq。</td></tr>
+    <tr><td>“对音频中断来说，缓冲区越小越好”</td><td>缓冲区小——延迟低，但中断多、有 underrun 风险。选择需要权衡。</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
-    <li>切断是指停止程序并执行一个 ISR 的事件;类型：硬件 （可掩盖，NMI），异常，软件.</li>
-    <li>循环：查询 →命令结束 → IF？ → 矢量 → 格子 FLAGS， CS， IP → ISR → EOI → IRET.</li>
-    <li>在实时模式下，IVT[n]地址=n × 4;在保护模式下，IDT.</li>
-    <li>PIC （15 IRQ） → APIC （多核） → MSI/MSI-X （消息泄露，数千个矢量）.</li>
-    <li>ISR 短 （上半部分），主要工作 DPC/透明 （下半部分）; 多重断开 → 聚合， NAPI， MSI-X.</li>
-    <li>多媒体：定期的音频中断，VBlank，PTS和时钟同步.</li>
+    <li>中断是暂停当前程序、转去执行 ISR 的事件；类型：硬件中断（可屏蔽、NMI）、异常、软件中断。</li>
+    <li>周期：请求 → 当前指令完成 → IF？ → 向量 → FLAGS、CS、IP 入栈 → ISR → EOI → IRET。</li>
+    <li>实模式下 IVT[n] 的地址 = n × 4；保护模式下使用 IDT。</li>
+    <li>PIC（15 个 IRQ）→ APIC（多核）→ MSI/MSI-X（消息中断，数千个向量）。</li>
+    <li>ISR 要短（top half），主要工作交给 DPC/softirq（bottom half）；中断过多 → coalescing、NAPI、MSI-X。</li>
+    <li>多媒体：周期性音频中断、VBlank、按 PTS 和音频时钟同步。</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-musiqa:</span><b>Spotify</b>声卡约每10 ms发出一次“缓冲区已空”中断——所以音乐连续不断。</div>
@@ -1031,51 +1031,51 @@ else:
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>什么是分离，它与民意调查有何不同？</summary><p>断开是指设备或事件会自动提醒处理器的机制;在投票中，处理器会不断地请求设备并浪费时间.</p></details>
-    <details class="qa"><summary>有哪些类型的断裂？</summary><p>设备 （可掩盖的 IRC 和不可掩盖的 NMI），异常 （错误，陷，中断） 和程序故障 （INT n）.</p></details>
-    <details class="qa"><summary>描述一下分手后的处理过程.</summary><p>查询 → 当前命令结束 → IF检查 → 验证和矢量 → FLAGS，CS，IP存储 → 从表中取出 ISR 地址 → ISR → EOI → IRET.</p></details>
-    <details class="qa"><summary>什么是IVT和IDT？在IVT中，输入的地址如何计算？</summary><p>矢量表：实时模式的IVT （从0位，256 × 4字节），保护模式的IDT （表示IDTR）.</p></details>
-    <details class="qa"><summary>如何进行掩护？</summary><p>在处理器上，通过IF标志 （CLI/STI），在控制器中通过掩码注册表 （IMR） 进行单独的线路.</p></details>
-    <details class="qa"><summary>什么是 PIC，APIC 和 MSI/MSI-X 的区别？</summary><p>PIC  8 行 （15 在一个头盔上），单个处理器; APIC  每个内核都有本地APIC和通用I/O APIC，将断路指向任何内核; MSI/MSI-X  PCIe设备通过写消息到内存发送断路，数千个矢量.</p></details>
-    <details class="qa"><summary>为什么ISR应该是简短的，其余的工作在哪里？</summary><p>在 ISR 期间，其他的断路都被阻止了. 其余的工作在 DPC （Windows） 或软/线程 IRQ （Linux） 中没有断路的情况下完成.</p></details>
-    <details class="qa"><summary>什么是分离风暴，我们可以采取哪些措施？</summary><p>由于连接太多，处理器无法有效地运行. 操作：聚合，NAPI混合投票，MSI-X与核心分离，更大的DMA块.</p></details>
-    <details class="qa"><summary>音频缓冲区的大小会影响到什么？</summary><p>小周期低延迟，但有很多故障和下滑的风险;大周期稳定，但延迟较高.</p></details>
-    <details class="qa"><summary>音频和视频是如何同步的？</summary><p>每个/片段都有PTS时间标记; 音频时钟通常是主要的; 视频如果早，就会等待，如果晚，则丢弃; 时刻之间的漂移可以通过重新采样来纠正.</p></details>
+    <details class="qa"><summary>什么是中断？它与 polling 有什么不同？</summary><p>中断是由设备或事件主动提醒处理器的机制；而 polling 是处理器不停地询问设备，白白浪费时间。</p></details>
+    <details class="qa"><summary>中断有哪些类型？</summary><p>硬件中断（可屏蔽的 IRQ 和不可屏蔽的 NMI）、异常（fault、trap、abort）和软件中断（INT n）。</p></details>
+    <details class="qa"><summary>说出中断处理的各个阶段。</summary><p>请求 → 完成当前指令 → 检查 IF → 响应并取得向量 → FLAGS、CS、IP 入栈 → 从表中取 ISR 地址 → ISR → EOI → IRET。</p></details>
+    <details class="qa"><summary>什么是 IVT 和 IDT？IVT 表项的地址如何计算？</summary><p>都是向量表：实模式下为 IVT（从地址 0 开始，256 × 4 字节），保护模式下为 IDT（由 IDTR 指向）。IVT 表项地址 = 向量号 × 4。</p></details>
+    <details class="qa"><summary>中断屏蔽是如何实现的？</summary><p>处理器中用 IF 标志（CLI/STI）；控制器中通过屏蔽寄存器（IMR）屏蔽单条中断线。</p></details>
+    <details class="qa"><summary>PIC、APIC 和 MSI/MSI-X 有什么区别？</summary><p>PIC——8 条线（级联后 15 条），单处理器；APIC——每个核心有 Local APIC，外加公共的 I/O APIC，可把中断发给任意核心；MSI/MSI-X——PCIe 设备通过向内存写消息发出中断，支持数千个向量。</p></details>
+    <details class="qa"><summary>为什么 ISR 必须简短？剩下的工作在哪里完成？</summary><p>ISR 执行期间其他中断被屏蔽。其余工作在开中断状态下由 DPC（Windows）或 softirq/threaded IRQ（Linux）完成。</p></details>
+    <details class="qa"><summary>什么是中断风暴？有哪些应对措施？</summary><p>中断多到处理器无法做有用的工作。措施：coalescing、NAPI 混合 polling、用 MSI-X 分散到多个核心、使用更大的 DMA 数据块。</p></details>
+    <details class="qa"><summary>音频缓冲区的周期段大小影响什么？</summary><p>周期段小——延迟低，但中断多、有 underrun 风险；周期段大——稳定，但延迟大。</p></details>
+    <details class="qa"><summary>音频和视频是如何同步的？</summary><p>每个帧/数据块都带有 PTS 时间戳；通常以音频时钟为主时钟；视频帧早了就等待，晚了就丢弃；时钟间的漂移通过 resampling 纠正。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>计算机系统中的硬件和软件中断的发生</b> （2 小时）</p>
+  <p>课程大纲中的自主学习题目：<b>“计算机系统中硬件中断和软件中断的组织”</b>（2 学时）。</p>
   <ol class="num-list">
-    <li>写下你选择的故障源：类型 （设备/产品/软件，可掩盖或不），如何发生，矢量或 IRQ 号码 （如果已知） 以及 ISR 的作用.</li>
-    <li>在区块图中绘制这个切断处理序列 （从查询到IRET）.</li>
-    <li>估计断开频率和处理时间，计算 CPU 的负载;建议降低负载的方法.</li>
+    <li>针对你所分到的中断源，写出：类型（硬件/异常/软件，可否屏蔽）、产生方式、向量号或 IRQ 号（如果已知）以及 ISR 做什么。</li>
+    <li>用流程图画出该中断的处理过程（从请求到 IRET）。</li>
+    <li>估计中断频率和处理时间，计算处理器负载，并提出降低负载的方法。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["键盘按 （IRQ1）","系统定时器断开和OT调度器 （IRQ0 / 当地APIC定时器）","分为零的例外 （#DE）","页面错误 （#PF） 和虚拟内存","调试器终止点 （INT 3）","系统调用 （INT 80h / syscall）","在执行命令时切断NVMe磁盘： MSI-X","千兆网络卡：包接收和聚合","HDA 音频控制器：定期缓冲断开","切断视频卡VBlank并使用V-Sync","1000 Hz USB 鼠标报告","存储错误和 NMI （ECC 的记忆）"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>断开的类型和来源被正确分类</td><td>1</td></tr>
-    <tr><td>重制序列完整且正确</td><td>1</td></tr>
-    <tr><td>图形清晰可读</td><td>1</td></tr>
-    <tr><td>负载计算是正确的，单位精确</td><td>1</td></tr>
-    <tr><td>压力减轻方法有道理，并提供来源</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>中断类型和来源分类正确</td><td>1</td></tr>
+    <tr><td>处理步骤完整且顺序正确</td><td>1</td></tr>
+    <tr><td>流程图清晰易读</td><td>1</td></tr>
+    <tr><td>负载计算正确，单位明确</td><td>1</td></tr>
+    <tr><td>降低负载的方法有依据，并列出资料来源</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>脱机时间</b>这是一个"通知"机制，可以让处理器免于等待.</div>
-    <div><b>类型</b>设备 （IRQ，NMI），异常 （fault，trap，abort） 和软件 （INT）.</div>
-    <div><b>循环</b>查询 → IF → 矢量 → FLAGS/CS/IP 标签 → ISR → EOI → IRET.</div>
-    <div><b>时间表</b>通过IVT （n × 4） 或IDT; ISR的地址向量.</div>
-    <div><b>控制器</b>PIC → APIC → MSI/MSI-X：多个核和数千个矢量.</div>
-    <div><b>简短的 IDR</b>主要工作是 DPC/透明;多重切断 → 凝聚，NAPI.</div>
-    <div><b>多媒体</b>频繁的音频中断，VBlank，PTS和时间同步.</div>
-    <div><b>下一步：</b>数千个并行流的世界  GPU 架构 （第12讲）.</div>
+    <div><b>中断</b>让处理器不必干等的“通知”机制。</div>
+    <div><b>类型</b>硬件中断（IRQ、NMI）、异常（fault、trap、abort）、软件中断（INT n）。</div>
+    <div><b>周期</b>请求 → IF → 向量 → FLAGS/CS/IP 入栈 → ISR → EOI → IRET。</div>
+    <div><b>向量表</b>IVT（n × 4）或 IDT；按向量号查找 ISR 地址。</div>
+    <div><b>控制器</b>PIC → APIC → MSI/MSI-X：多核与数千个向量。</div>
+    <div><b>ISR 要短</b>主要工作交给 DPC/softirq；中断过多 → coalescing、NAPI。</div>
+    <div><b>多媒体</b>周期性音频中断、VBlank、按 PTS 和音频时钟同步。</div>
+    <div><b>下一步</b>成千上万并行线程的世界——GPU 架构（第12讲）。</div>
   </div>
 </section>
 <section class="final" id="natija">

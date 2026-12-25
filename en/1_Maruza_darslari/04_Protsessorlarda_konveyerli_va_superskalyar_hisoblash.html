@@ -662,7 +662,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">04</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>explain the principle of pipelined computing and how it differs from sequential execution using a timing diagram</li><li>state the role of each stage of the classic 5-stage pipeline (IF, ID, EX, MEM, WB)</li><li>distinguish structural, data and control hazards, and explain how forwarding and branch prediction reduce them</li><li>explain how a superscalar processor issues several instructions per clock cycle and what limits ILP</li><li>calculate pipelined execution time, speedup, CPI and IPC</li><li>compare processors using the basic CPU time equation (instruction count × CPI × clock period)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>The concept of pipelined computing and how it works</li><li>Main stages of the processor pipeline</li><li>Superscalar architecture and parallel execution of several instructions</li><li>The effect of pipelined and superscalar computing on processor performance</li></ol></div></div><div class="pyto"><p>Engineer, attention! Today's lesson has two control panels: the <b>5-stage pipeline</b> and the <b>superscalar issue unit</b>. Try to “break” them: turn forwarding off, leave branches unpredicted — and watch how the number of cycles grows.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the principle of pipelined computing and how it differs from sequential execution using a timing diagram</li><li>state the role of each stage of the classic 5-stage pipeline (IF, ID, EX, MEM, WB)</li><li>distinguish structural, data and control hazards, and explain how forwarding and branch prediction reduce them</li><li>explain how a superscalar processor issues several instructions per clock cycle and what limits ILP</li><li>calculate pipelined execution time, speedup, CPI and IPC</li><li>compare processors using the basic CPU time equation (instruction count × CPI × clock period)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>The concept of pipelined computing and how it works</li><li>Main stages of the processor pipeline</li><li>Superscalar architecture and parallel execution of several instructions</li><li>The effect of pipelined and superscalar computing on processor performance</li></ol></div></div><div class="pyto"><p>Engineer, attention! Today's lesson has two control panels: the <b>5-stage pipeline</b> and the <b>superscalar issue unit</b>. Try to “break” them: turn forwarding off, leave branches unpredicted — and watch how the number of cycles grows.</p></div></section>
 <div class="hook"><b class="q">How can a 5 GHz processor execute more than 5 billion instructions per second?</b><p>At first glance the logic is simple: 1 cycle — 1 instruction, 5 billion cycles — 5 billion instructions. In fact, a modern core spends <b>dozens of cycles</b> on one instruction, and still completes <b>more</b> than 5 billion instructions per second. The secret lies in two ideas: splitting instructions into stages like a factory conveyor, and starting several instructions in parallel in a single cycle. Today we will look inside both.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -719,7 +719,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h3>Main formulas</h3>
   <p>Let there be a pipeline with <i>k</i> stages, <i>n</i> instructions and a stage duration of <i>τ</i> (the ideal case without hazards):</p>
   <div class="table-wrap"><div class="cap">Table 4.1. Ideal pipeline metrics</div>
-  <table><thead><tr><th>Indicator</th><th>Formula</th><th>Example: k = 5, n = 100</th></tr></thead><tbody>
+  <table><thead><tr><th>Characteristic</th><th>Formula</th><th>Example: k = 5, n = 100</th></tr></thead><tbody>
     <tr><td>Time without a pipeline</td><td><code>T₁ = n · k · τ</code></td><td>500 cycles</td></tr>
     <tr><td>Time with a pipeline</td><td><code>Tₖ = (k + n − 1) · τ</code></td><td>104 cycles</td></tr>
     <tr><td>Speedup</td><td><code>S = T₁ / Tₖ = n·k / (k + n − 1)</code></td><td>≈ 4,81</td></tr>
@@ -816,8 +816,8 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
     <div class="row" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn sm primary m04-step" type="button">Step ▶</button>
       <button class="btn sm m04-play" type="button">Ijro ▶▶</button>
-      <button class="btn sm m04-all" type="button">To the end</button>
-      <button class="btn sm m04-reset" type="button">From the start</button>
+      <button class="btn sm m04-all" type="button">Run to end</button>
+      <button class="btn sm m04-reset" type="button">Start over</button>
     </div>
   </div>
   <script>
@@ -906,7 +906,7 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
 <section class="sec" data-toc="Superscalar architecture" data-sub="Topic 4.3">
   <h2>Superscalar architecture and parallel execution of several instructions</h2>
   <p class="lead-p">An ideal pipeline completes one instruction per cycle (IPC = 1). To go even faster, the pipeline has to be <b>widened</b>: fetch, decode and issue 2, 4, 6 or more instructions per cycle. Such a processor is called <b>superscalar</b>.</p>
-  <div class="callout def"><span class="ct">Definition</span><p><strong>A superscalar processor</strong> is a processor that has several execution units (ALU, FPU, LOAD/STORE units) and dynamically issues (the hardware itself decides) several <b>independent</b> instructions per cycle. The number of instructions issued per cycle is called the <b>issue width</b>.</p></div>
+  <div class="callout def"><span class="ct">Definition</span><p>A <strong>superscalar processor</strong> is a processor that has several execution units (ALU, FPU, LOAD/STORE units) and issues several <b>independent</b> instructions for execution in one clock cycle, dynamically (the hardware works it out itself). The number of instructions issued per cycle is called the issue <b>width</b>.</p></div>
 
   <figure class="fig">
     <svg viewBox="0 0 680 210" role="img" aria-label="Diagram of a superscalar core">
@@ -934,7 +934,7 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
     <li><b>Speculative execution</b> — executes instructions on the predicted path in advance and discards the results if the prediction turns out wrong.</li>
     <li><b>Reorder buffer (ROB)</b> — “commits” the results of instructions in program order, so the program never notices the disorder.</li>
   </ul>
-  <div class="callout info"><span class="ct">Superscalar and VLIW</span><p>In a superscalar processor, <b>the hardware</b> itself finds the parallel instructions. In the VLIW (Very Long Instruction Word) architecture, <b>the compiler</b> does this job and packs several operations into one “long instruction”. The VLIW idea is widely used in signal processors (DSP).</p></div>
+  <div class="callout info"><span class="ct">Superscalar and VLIW</span><p>In a superscalar processor, the <b>hardware</b> finds the parallel instructions itself. In the VLIW (Very Long Instruction Word) architecture, the <b>compiler</b> does this job and packs several operations into one “long instruction”. The VLIW idea is widely used in digital signal processors (DSP).</p></div>
 
   <h3>Lab: superscalar issue unit</h3>
   <p>Below is a program of 8 instructions. LOAD takes 2 cycles, MUL takes 3 cycles, the others take 1 cycle. Choose the width (1, 2, 4) and the mode: in <b>in-order</b> mode, if the next instruction is not ready, the ones after it wait too; in <b>out-of-order</b> mode, ready instructions jump ahead.</p>
@@ -1023,7 +1023,7 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
   </tbody></table></div>
 
   <h3>How much does a wrong prediction cost?</h3>
-  <p>A simple model: <code>CPI = CPI₀ + (fraction of branches) × (fraction mispredicted) × (penalty)</code>. For example, if 20% of instructions are branches, the prediction is 95% correct and the penalty is 15 cycles: CPI = 1 + 0.2 × 0.05 × 15 = <b>1.15</b> — performance drops by 13%. If the prediction falls to 90%, CPI = 1.30. Run the code and play with the parameters.</p>
+  <p>A simple model: <code>CPI = CPI₀ + (branch fraction) × (misprediction rate) × (penalty)</code>. For example, if 20% of instructions are branches, prediction is 95% accurate and the penalty is 15 cycles: CPI = 1 + 0.2 × 0.05 × 15 = <b>1.15</b>, so performance drops by 13%. If prediction falls to 90%, CPI = 1.30. Run the code and play with the parameters.</p>
   <div class="w-py" id="py-2" data-title="Prediction accuracy and CPI" data-desc="Try acc = 0.80, 0.95, 0.99. Compare penalty = 5 (short pipeline) and 20 (long pipeline).">
   <script type="text/plain" class="kod">
 cpi0 = 1.0      # ideal konveyer
@@ -1083,12 +1083,12 @@ print(f"Vaqt: {t * 1000:.3f} ms")
     <li>5 stages: <b>IF → ID → EX → MEM → WB</b>.</li>
     <li>Hazards: structural, data (RAW), control. Cures: separate caches, forwarding, prediction.</li>
     <li>Superscalar: W instructions per cycle; ILP, out-of-order, renaming, ROB.</li>
-    <li>The iron law: <code>time = IC × CPI / f</code>; IPC = 1 / CPI.</li>
+    <li>Iron law: <code>time = IC × CPI / f</code>; IPC = 1 / CPI.</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">:ik-telefon:</span><b>Smartphone</b>The ARM cores in your phone are also pipelined and superscalar: the “big” cores are wide and out-of-order, the “little” cores are economical and in-order.</div>
+    <div><span class="e">:ik-telefon:</span><b>Smartphone</b>The ARM cores in your phone are pipelined and superscalar too: the “big” cores are wide and out-of-order, while the “little” cores are power-efficient and work in order.</div>
     <div><span class="e">:ik-video:</span><b>Video editing</b>Loops inside a codec contain many independent pixel operations — ILP is high and the superscalar core is fully loaded.</div>
-    <div><span class="e">:ik-oyin:</span><b>Games</b>Game logic has many conditional branches — prediction accuracy directly affects FPS.</div>
+    <div><span class="e">:ik-oyin:</span><b>Games</b>Game logic is full of conditional branches, so prediction accuracy directly affects FPS.</div>
   </div>
   <div class="w-match" data-title="Stage and its role"><script type="application/json">
   [["IF","Read an instruction from the cache and increment the PC"],["ID","Decode the instruction and read the registers"],["EX","Perform an ALU operation or compute an address"],["MEM","Access memory for LOAD/STORE"],["WB","Write the result to the register file"]]
@@ -1163,7 +1163,7 @@ print(f"Vaqt: {t * 1000:.3f} ms")
     <div><b>Superscalar</b>Several instructions per cycle; IPC &gt; 1 only if there is enough ILP.</div>
     <div><b>Out-of-order</b>Ready instructions jump ahead; the ROB completes the results in order.</div>
     <div><b>The iron law</b>Time = IC × CPI / f — GHz alone decides nothing.</div>
-    <div><b>Next step</b>A single core has limited capacity — in Lecture 5 we move on to multiple cores and threads.</div>
+    <div><b>Next step</b>A single core can only do so much, so in Lecture 5 we move on to multiple cores and threads.</div>
   </div>
 </section>
 <section class="final" id="natija">

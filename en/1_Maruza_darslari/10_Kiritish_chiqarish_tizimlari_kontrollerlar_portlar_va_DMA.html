@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "kte", "title": "Input/output systems, controllers, ports and DMA", "lead": "Even while a 4 GB film is being copied from a flash drive, the cursor moves freely and the music in Telegram doesn’t break. The processor is not carrying bytes one by one at that moment — this work is done by <b>controllers</b>, <b>ports</b> and <b>DMA</b>. Today we open up the computer’s “customs and logistics department” — the input/output system — layer by layer and measure the three transfer methods in a simulator.", "duration": "2 academic hours (80 minutes)", "goals": ["Explain the functions of an I/O system and its structure at the chip, chipset, controller, and device levels", "Explain the principle of operation of controller registers (state, command, data) and ports (I/O port, MMIO) with examples", "you can compare the data transfer through software polling , disconnection and DMA by processor load", "You can tell the sequence of steps in a DMA transmission (setup, takeover, transfer, final cut-off)", "You can calculate the data flow rate for multimedia devices (camera, microphone, image capture card) and select a suitable interface", "You can write small programs in Python that calculate I/O transmission time and flow rate"], "plan": ["Functions and organization of entry-exit systems", "Operating principles of controllers and ports", "DMA mechanism and data transfer directly to memory", "Processes of receiving and transmitting data from multimedia devices"], "file": "10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "kte", "title": "Input/output systems, controllers, ports and DMA", "lead": "Even while a 4 GB film is being copied from a flash drive, the cursor moves freely and the music in Telegram doesn’t break. The processor is not carrying bytes one by one at that moment — this work is done by <b>controllers</b>, <b>ports</b> and <b>DMA</b>. Today we open up the computer’s “customs and logistics department” — the input/output system — layer by layer and measure the three transfer methods in a simulator.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the functions of the input/output (I/O) system and its structure at the bus, chipset, controller and device levels", "explain with examples how controller registers (status, command, data) and ports (I/O port, MMIO) work", "compare data transfer by programmed polling, by interrupts and by DMA in terms of processor load", "list in order the stages of a DMA transfer (setup, bus acquisition, transfer, final interrupt)", "calculate the data rate for multimedia devices (camera, microphone, video capture card) and choose a suitable interface", "write small Python programs that calculate I/O transfer time and stream rate"], "plan": ["Functions and organization of input/output systems", "Operating principles of controllers and ports", "The DMA mechanism and transferring data directly to memory", "How data is received from and sent to multimedia devices"], "file": "10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
@@ -662,12 +662,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">10</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>Explain the functions of an I/O system and its structure at the chip, chipset, controller, and device levels</li><li>Explain the principle of operation of controller registers (state, command, data) and ports (I/O port, MMIO) with examples</li><li>you can compare the data transfer through software polling , disconnection and DMA by processor load</li><li>You can tell the sequence of steps in a DMA transmission (setup, takeover, transfer, final cut-off)</li><li>You can calculate the data flow rate for multimedia devices (camera, microphone, image capture card) and select a suitable interface</li><li>You can write small programs in Python that calculate I/O transmission time and flow rate</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Functions and organization of entry-exit systems</li><li>Operating principles of controllers and ports</li><li>DMA mechanism and data transfer directly to memory</li><li>Processes of receiving and transmitting data from multimedia devices</li></ol></div></div><div class="pyto"><p>On a spaceship, the captain doesn't carry the cargo; he gives the commands and the cargo is carried by special robots (controllers and DMA). <b>How long has the processor been busy?</b></p></div></section>
-<div class="hook"><b class="q">Why doesn't the computer freeze when copying a 4 GB file?</b><p>Imagine the processor itself reading every byte from a flash drive and writing it to memory. 4 GB is 4 billion bytes. A flash drive can deliver only a few tens of megabytes per second, so for minutes on end the processor would just keep asking “is the next byte ready?”. In reality, you can watch YouTube during that time. The secret is simple: the processor <b>orders</b> the transfer, the <b>controller</b> and <b>DMA</b> carry it out, and when the job is done the processor is notified with a single <b>interrupt</b>.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the functions of the input/output (I/O) system and its structure at the bus, chipset, controller and device levels</li><li>explain with examples how controller registers (status, command, data) and ports (I/O port, MMIO) work</li><li>compare data transfer by programmed polling, by interrupts and by DMA in terms of processor load</li><li>list in order the stages of a DMA transfer (setup, bus acquisition, transfer, final interrupt)</li><li>calculate the data rate for multimedia devices (camera, microphone, video capture card) and choose a suitable interface</li><li>write small Python programs that calculate I/O transfer time and stream rate</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Functions and organization of input/output systems</li><li>Operating principles of controllers and ports</li><li>The DMA mechanism and transferring data directly to memory</li><li>How data is received from and sent to multimedia devices</li></ol></div></div><div class="pyto"><p>On a spaceship the captain does not carry cargo: the captain gives orders, and special robots (controllers and DMA) do the carrying. In every simulator in this lesson, keep one question in mind: <b>how long was the processor busy?</b></p></div></section>
+<div class="hook"><b class="q">Why doesn’t the computer freeze while copying a 4 GB file?</b><p>Suppose the processor read every byte on the flash drive itself and wrote it to memory itself. 4 GB is 4 billion bytes. A flash drive can deliver only a few dozen megabytes per second, so for minutes the processor would just sit asking “is the next byte ready?”. In reality you can watch YouTube in the meantime. The secret is simple: the processor <b>orders</b> the transfer, the <b>controller</b> and <b>DMA</b> carry it out, and when the job is done the processor is told by a single <b>interrupt</b>.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
-  <p class="lead-p">First, try to memorize the meaning of a term and then click on it to check.</p>
+  <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
    {"t":"Input/Output (I/O)","d":"A set of hardware and software tools that provide data exchange between the processor and memory with external devices (keyboard, disk, camera, network)."},
@@ -685,58 +685,58 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 </section>
 
 <section class="sec" data-toc="I/O system" data-sub="Topic 10.1">
-  <h2>Functions and organization of entry-exit systems</h2>
-  <p class="lead-p">A computer's brain processor and memory are very fast, but its sensory organs and hands external devices are very different: a keyboard provides tens of bytes per second, while an NVMe disk delivers billions.</p>
+  <h2>Functions and organization of input/output systems</h2>
+  <p class="lead-p">The computer’s “brain”, the processor and memory, is very fast, but its “senses” and “hands”, the external devices, vary enormously: a keyboard delivers tens of bytes per second, an NVMe drive billions. The input/output system is the intermediate layer that “smooths out” this huge difference.</p>
 
-  <div class="callout def"><span class="ct">Definition</span><p><strong>Entry and exit system</strong> A set of hardware (chips, controllers, ports) and software (drivers, OT services) tools that connect the processor and operating memory to external devices and manage data exchange between them.</p></div>
+  <div class="callout def"><span class="ct">Definition</span><p>The <strong>input/output system</strong> is the set of hardware (buses, controllers, ports) and software (drivers, OS services) that connects the processor and main memory to external devices and manages data exchange between them.</p></div>
 
-  <h3>Why doesn't the processor connect directly to devices?</h3>
-  <p>If every single device was plugged directly into the CPU legs, there would be three problems: <b>speed</b> billion times different from each other; their <b>format of data</b> and <b>signals</b> And if you had to re-engineer the processor for each new device, then there's a lot of things that could be done in between. <b>I/O module (controller) is</b> It's called a "clock".</p>
+  <h3>Why don’t devices connect directly to the processor?</h3>
+  <p>If every device were connected directly to the processor’s pins, three problems would arise: device <b>speeds</b> differ a billion-fold; their <b>data formats</b> and <b>signals</b> differ (USB packets, SATA frames, audio samples); and the processor would have to be redesigned for every new device. That is why an <b>I/O module (controller)</b> stands in between.</p>
 
-  <div class="table-wrap"><div class="cap">Table 10.1 - Estimated data rate of equipment</div>
+  <div class="table-wrap"><div class="cap">Table 10.1. Data transfer rates of devices (approximate order of magnitude)</div>
   <table><thead><tr><th>Device / interface</th><th>Speed</th><th>Note</th></tr></thead><tbody>
-    <tr><td>Keyboard</td><td>~10 B/s</td><td>a human presses 5 × 10 buttons per second</td></tr>
-    <tr><td>The game mouse (1000 Hz)</td><td>~ 8 KB/s</td><td>1000 small reports per second</td></tr>
-    <tr><td>Microphone (48 kHz, 24 bit, stereo)</td><td>288 KB/s</td><td>48 000 × 3 bytes × 2 channels</td></tr>
-    <tr><td>USB 2.0 (high speed)</td><td>480 Mbit/s</td><td>actually ~ 3540 MB/s</td></tr>
+    <tr><td>Keyboard</td><td>~10 B/s</td><td>a person presses 5–10 keys per second</td></tr>
+    <tr><td>Gaming mouse (1000 Hz)</td><td>~8 KB/s</td><td>1000 small reports per second</td></tr>
+    <tr><td>Microphone (48 kHz, 24 bit, stereo)</td><td>288 KB/s</td><td>48,000 × 3 bytes × 2 channels</td></tr>
+    <tr><td>USB 2.0 (High Speed)</td><td>480 Mbit/s</td><td>~35–40 MB/s in practice</td></tr>
     <tr><td>Gigabit Ethernet</td><td>1 Gbit/s ≈ 125 MB/s</td><td>wired network card</td></tr>
-    <tr><td>SATA III SSD</td><td>~ 550 MB/s</td><td>6 Gbit/s interface boundary</td></tr>
-    <tr><td>NVMe SSD (PCIe 4.0 x4)</td><td>~ 7000 MB/s</td><td>the interface you saw in lecture 9</td></tr>
-    <tr><td>Graphics card (PCIe 4.0 x16)</td><td>~ 32 GB/s (in one direction)</td><td>the fastest exiting device</td></tr>
+    <tr><td>SATA III SSD</td><td>~550 MB/s</td><td>6 Gbit/s interface limit</td></tr>
+    <tr><td>NVMe SSD (PCIe 4.0 x4)</td><td>~7,000 MB/s</td><td>the interface you saw in lecture 9</td></tr>
+    <tr><td>Graphics card (PCIe 4.0 x16)</td><td>~32 GB/s (in one direction)</td><td>the fastest “external” device</td></tr>
   </tbody></table></div>
-  <p>Difference between keyboard and video card approx <b>3 billion times</b>You can't serve both in one way: for a slow device, you just have to "ask", and for a fast one, you need to bypass the processor altogether.</p>
+  <p>The difference between a keyboard and a graphics card is about <b>3 billion times</b>. One method cannot serve both: for a slow device, “asking again and again” is enough, while for a fast one the processor has to be bypassed altogether.</p>
 
-  <h3>5 main functions of the I/O module</h3>
+  <h3>The 5 main functions of an I/O module</h3>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>Management and time</h4><p>Coordinates the flow of data: who, when and how much is transmitted (control &amp; and timing).</p></div>
-    <div class="feature"><div class="ic">2</div><h4>Connection to processor</h4><p>It accepts commands, reports status, and recognizes a destination (its own ports/registers).</p></div>
-    <div class="feature"><div class="ic">3</div><h4>Connection to the device</h4><p>It speaks the language of a device: USB, SATA frame, I2S audio signal.</p></div>
-    <div class="feature"><div class="ic">4</div><h4>Buffered</h4><p>Flattening the velocity difference: data is stored in a buffer and then transmitted one way.</p></div>
-    <div class="feature"><div class="ic">5</div><h4>Error detection</h4><p>The control sum (CRC), parity, retransmission captures the corrupted data.</p></div>
-    <div class="feature"><div class="ic">+</div><h4>Change the Format</h4><p>It converts sequential bits to bytes, and an analog signal to a digital (ADC).</p></div>
+    <div class="feature"><div class="ic">1</div><h4>Control and timing</h4><p>Coordinates the data flow: who transfers, when and how much (control &amp; timing).</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Communication with the processor</h4><p>Receives commands, reports status, recognizes addresses (its own ports/registers).</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Communication with the device</h4><p>Speaks the device’s “language”: a USB packet, a SATA frame, an I²S audio signal.</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Buffering</h4><p>Evens out speed differences: data is collected in a buffer and then sent in one go.</p></div>
+    <div class="feature"><div class="ic">5</div><h4>Error detection</h4><p>Checksums (CRC), parity and retransmission catch corrupted data.</p></div>
+    <div class="feature"><div class="ic">+</div><h4>Format conversion</h4><p>Turns serial bits into bytes and an analogue signal into a digital one (ADC).</p></div>
   </div>
 
   <h3>How is I/O organized in a modern computer?</h3>
-  <p>The fastest devices in a modern desktop computer (video card, one or two NVMe disks) <b>directly to the processor</b> The rest of the USB, SATA, audio, network, additional NVMe <b>the chipset</b> The chipset is connected to the processor via a single fast channel (Intel DMI, AMD PCIe x4).</p>
+  <p>In a modern desktop computer the fastest devices (the graphics card, one or two NVMe drives) connect <b>directly to the processor</b> over PCIe lanes. The rest (USB, SATA, audio, networking, extra NVMe) connect through the <b>chipset</b> (PCH, Platform Controller Hub, at Intel; Promontory at AMD). The chipset is linked to the processor by a single fast channel (DMI at Intel, PCIe x4 at AMD).</p>
 
   <figure class="fig">
-    <svg viewBox="0 0 760 330" role="img" aria-label="Structure of modern computer input-output system">
+    <svg viewBox="0 0 760 330" role="img" aria-label="Structure of the input/output system in a modern computer">
       <defs><marker id="m10a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#22D3EE"/></marker></defs>
       <g font-family="Share Tech Mono, monospace" font-size="13">
         <rect x="290" y="16" width="180" height="70" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/>
         <text x="380" y="44" text-anchor="middle" fill="#22D3EE" font-size="15">PROCESSOR</text>
-        <text x="380" y="64" text-anchor="middle" fill="#9FC3D6" font-size="11">cores + memory controllers</text>
+        <text x="380" y="64" text-anchor="middle" fill="#9FC3D6" font-size="11">cores + memory controller</text>
         <rect x="560" y="16" width="170" height="70" rx="10" fill="rgba(167,139,250,.12)" stroke="#A78BFA" stroke-width="2"/>
-        <text x="645" y="46" text-anchor="middle" fill="#A78BFA">The operative case</text><text x="645" y="66" text-anchor="middle" fill="#9FC3D6" font-size="11">DDR4 or DDR5</text>
+        <text x="645" y="46" text-anchor="middle" fill="#A78BFA">MAIN MEMORY</text><text x="645" y="66" text-anchor="middle" fill="#9FC3D6" font-size="11">DDR4 / DDR5</text>
         <line x1="470" y1="51" x2="558" y2="51" stroke="#A78BFA" stroke-width="3" marker-end="url(#m10a1)" marker-start="url(#m10a1)"/>
         <rect x="20" y="16" width="200" height="70" rx="10" fill="rgba(52,211,153,.1)" stroke="#34D399" stroke-width="2"/>
-        <text x="120" y="42" text-anchor="middle" fill="#34D399">This is the video card, NVMe</text><text x="120" y="62" text-anchor="middle" fill="#9FC3D6" font-size="11">PCIe x16 / x4 (directly)</text>
+        <text x="120" y="42" text-anchor="middle" fill="#34D399">GRAPHICS CARD, NVMe</text><text x="120" y="62" text-anchor="middle" fill="#9FC3D6" font-size="11">PCIe x16 / x4 (direct)</text>
         <line x1="222" y1="51" x2="288" y2="51" stroke="#34D399" stroke-width="3" marker-end="url(#m10a1)" marker-start="url(#m10a1)"/>
         <line x1="380" y1="88" x2="380" y2="140" stroke="#FB923C" stroke-width="3" marker-end="url(#m10a1)" marker-start="url(#m10a1)"/>
-        <text x="390" y="120" fill="#FB923C" font-size="11">DMI / PCIe with x4</text>
+        <text x="390" y="120" fill="#FB923C" font-size="11">DMI / PCIe x4</text>
         <rect x="250" y="142" width="260" height="56" rx="10" fill="rgba(251,146,60,.12)" stroke="#FB923C" stroke-width="2"/>
         <text x="380" y="166" text-anchor="middle" fill="#FB923C" font-size="15">CHIPSET (PCH)</text>
-        <text x="380" y="186" text-anchor="middle" fill="#9FC3D6" font-size="11">house of controllers</text>
+        <text x="380" y="186" text-anchor="middle" fill="#9FC3D6" font-size="11">a “nest” of controllers</text>
         <g stroke="#FB923C" stroke-width="2">
           <line x1="290" y1="200" x2="85" y2="240"/><line x1="340" y1="200" x2="245" y2="240"/><line x1="420" y1="200" x2="405" y2="240"/><line x1="460" y1="200" x2="565" y2="240"/><line x1="500" y1="200" x2="700" y2="240"/>
         </g>
@@ -744,22 +744,22 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
           <rect x="20" y="240" width="130" height="40" rx="8"/><rect x="180" y="240" width="130" height="40" rx="8"/><rect x="340" y="240" width="130" height="40" rx="8"/><rect x="500" y="240" width="130" height="40" rx="8"/><rect x="650" y="240" width="100" height="40" rx="8"/>
         </g>
         <g fill="#E6F6FF" text-anchor="middle" font-size="12">
-          <text x="85" y="265">USB (xHCI) is</text><text x="245" y="265">SATA (AHCI) is</text><text x="405" y="265">Audio (HDA)</text><text x="565" y="265">The network (NIC)</text><text x="700" y="265">PCIe x1</text>
+          <text x="85" y="265">USB (xHCI)</text><text x="245" y="265">SATA (AHCI)</text><text x="405" y="265">Audio (HDA)</text><text x="565" y="265">Network (NIC)</text><text x="700" y="265">PCIe x1</text>
         </g>
         <g fill="#5F8196" text-anchor="middle" font-size="11">
-          <text x="85" y="305">camera, flashlight</text><text x="245" y="305">HDD or SATA SSD</text><text x="405" y="305">microphone, speaker</text><text x="565" y="305">Ethernet and Wi-Fi</text><text x="700" y="305">TV tuner is</text>
+          <text x="85" y="305">camera, flash drive</text><text x="245" y="305">HDD, SATA SSD</text><text x="405" y="305">microphone, speaker</text><text x="565" y="305">Ethernet, Wi-Fi</text><text x="700" y="305">TV tuner</text>
         </g>
       </g>
     </svg>
-    <figcaption><b>Figure 10.1 is shown below.</b> I/O system: fast devices connect to the processor, others through controllers on the chipset</figcaption>
+    <figcaption><b>Figure 10.1.</b> The input/output system: fast devices connect to the processor, the rest through controllers in the chipset</figcaption>
   </figure>
 
-  <h3>Three modes of data transmission</h3>
-  <div class="table-wrap"><div class="cap">Table 10.2: I/O methods: who works, who waits?</div>
+  <h3>Three methods of data transfer</h3>
+  <div class="table-wrap"><div class="cap">Table 10.2. I/O methods: who works and who waits?</div>
   <table><thead><tr><th>Method</th><th>How it works</th><th>CPU load</th><th>Where it is used</th></tr></thead><tbody>
-    <tr><td><b>Programmed I/O, polling</b></td><td>The processor reads the status register in cycles and waits for a waiting bit; it passes each word</td><td>too high: waiting time is also busy</td><td>simple microcontrollers, the BIOS step, very short actions</td></tr>
-    <tr><td><b>Through the interrupt drive</b></td><td>The processor does the opposite; it sends a break when the device is ready, and ISR transmits one word</td><td>mean: doesn't wait, but has a break-even cost for each word</td><td>keyboard, mouse, slow devices</td></tr>
-    <tr><td><b>DMA</b></td><td>The processor configures the DMA (location, volume), with one outage occurring when the block is fully transmitted</td><td>too low: only adjustment + 1 disconnection</td><td>disks, network, audio, video and GPU</td></tr>
+    <tr><td><b>Programmed I/O (polling)</b></td><td>The processor reads the status register in a loop, waiting for the “ready” bit; it transfers every word itself</td><td>very high: waiting time is also busy time</td><td>simple microcontrollers, the BIOS stage, very short operations</td></tr>
+    <tr><td><b>Interrupt-driven</b></td><td>The processor does other work; when the device is ready it sends an interrupt, and the ISR transfers one word</td><td>medium: no waiting, but every word costs an interrupt</td><td>keyboard, mouse, slow devices</td></tr>
+    <tr><td><b>DMA</b></td><td>The processor sets up DMA (address, size); one interrupt arrives once the whole block has been transferred</td><td>very low: only setup + 1 interrupt</td><td>disks, network, audio, video, GPU</td></tr>
   </tbody></table></div>
 
   <div class="card" id="m10-io">
@@ -780,18 +780,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #m10-io .btn.on{outline:2px solid var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-kompyuter: Processor timeline: polling, interrupt or DMA?</h4>
-    <p style="margin:.2rem 0">Task: 60 blocks of data from the flash drive, each cell representing units of time. <b>useful work</b> What is it that makes a computer capable of doing something like video compute?</p>
+    <p style="margin:.2rem 0">Task: 60 data blocks arrive from a flash drive. Each cell is a slice of time. Choose a method and press “Transfer”: how long could the processor do <b>useful work</b> (for example, computing video frames)?</p>
     <div class="m10-row">
       <button class="btn sm m10-m on" type="button" data-m="poll">Polling</button>
-      <button class="btn sm m10-m" type="button" data-m="int">Disconnect (in each block)</button>
+      <button class="btn sm m10-m" type="button" data-m="int">Interrupt (on every block)</button>
       <button class="btn sm m10-m" type="button" data-m="dma">DMA</button>
       <button class="btn sm primary m10-go" type="button">:ik-ijro: Transfer</button>
     </div>
-    <div class="m10-row"><label>Setup speed: <select class="m10-sp"><option value="slow">slow (like a keyboard)</option><option value="fast" selected>fast (like flash)</option></select></label></div>
+    <div class="m10-row"><label>Device speed: <select class="m10-sp"><option value="slow">slow (like a keyboard)</option><option value="fast" selected>fast (like a flash drive)</option></select></label></div>
     <div class="m10-tl"></div>
-    <div class="m10-lg"><b style="background:#FB7185"></b>Busy with I/O (burning / extending) <b style="background:#FBBF24"></b>disconnect / setup <b style="background:#34D399"></b>useful work</div>
-    <div class="m10-st"><div>Spent on I/O<b class="m10-s1">—</b></div><div>Useful work<b class="m10-s2">—</b></div><div>Extended blocks<b class="m10-s3">0 / 60</b></div></div>
-    <div class="m10-msg">Select a method and click Edit.</div>
+    <div class="m10-lg"><b style="background:#FB7185"></b>busy with I/O (waiting/transferring) <b style="background:#FBBF24"></b>interrupt/setup <b style="background:#34D399"></b>useful work</div>
+    <div class="m10-st"><div>Spent on I/O<b class="m10-s1">—</b></div><div>Useful work<b class="m10-s2">—</b></div><div>Blocks transferred<b class="m10-s3">0 / 60</b></div></div>
+    <div class="m10-msg">Choose a method and press “Transfer”.</div>
   </div>
   <script>
   (function(){
@@ -840,65 +840,65 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Controllers and ports" data-sub="Topic 10.2">
   <h2>Operating principles of controllers and ports</h2>
-  <p class="lead-p">The controller is the device's interpreter and secretary. The processor communicates with it in only one way: the controller <b>to the registers</b> And it's not just about how to access these registries, but also where they are located. <b>port is</b> It's all about the concept.</p>
+  <p class="lead-p">A controller is the device’s “interpreter and secretary”. The processor talks to it in only one way: it writes to and reads from the controller’s <b>registers</b>. The address used to access these registers is what the concept of a <b>port</b> is about.</p>
 
-  <h3>What's inside the controller?</h3>
+  <h3>What is inside a controller?</h3>
   <figure class="fig">
-    <svg viewBox="0 0 760 250" role="img" aria-label="The internal structure of the controller">
+    <svg viewBox="0 0 760 250" role="img" aria-label="Internal structure of a controller">
       <defs><marker id="m10a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FB923C"/></marker></defs>
       <g font-family="Share Tech Mono, monospace" font-size="13">
         <rect x="20" y="70" width="120" height="110" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/>
-        <text x="80" y="120" text-anchor="middle" fill="#22D3EE">SHINA</text><text x="80" y="140" text-anchor="middle" fill="#9FC3D6" font-size="11">(processor is</text><text x="80" y="155" text-anchor="middle" fill="#9FC3D6" font-size="11">and</text>
+        <text x="80" y="120" text-anchor="middle" fill="#22D3EE">SHINA</text><text x="80" y="140" text-anchor="middle" fill="#9FC3D6" font-size="11">(processor</text><text x="80" y="155" text-anchor="middle" fill="#9FC3D6" font-size="11">side)</text>
         <rect x="190" y="20" width="380" height="210" rx="12" fill="rgba(255,255,255,.03)" stroke="#FB923C" stroke-width="2"/>
         <text x="380" y="42" text-anchor="middle" fill="#FB923C" font-size="14">KONTROLLER</text>
         <g fill="rgba(251,191,36,.1)" stroke="#FBBF24"><rect x="210" y="60" width="160" height="34" rx="6"/><rect x="210" y="104" width="160" height="34" rx="6"/><rect x="210" y="148" width="160" height="34" rx="6"/></g>
         <g fill="#FBBF24" font-size="12"><text x="290" y="82" text-anchor="middle">Data register</text><text x="290" y="126" text-anchor="middle">Status register</text><text x="290" y="170" text-anchor="middle">Command register</text></g>
         <rect x="400" y="60" width="150" height="56" rx="6" fill="rgba(167,139,250,.12)" stroke="#A78BFA"/><text x="475" y="92" text-anchor="middle" fill="#A78BFA" font-size="12">Buffer (FIFO)</text>
         <rect x="400" y="126" width="150" height="56" rx="6" fill="rgba(52,211,153,.1)" stroke="#34D399"/><text x="475" y="150" text-anchor="middle" fill="#34D399" font-size="12">Control</text><text x="475" y="168" text-anchor="middle" fill="#34D399" font-size="12">logic</text>
-        <text x="380" y="214" text-anchor="middle" fill="#5F8196" font-size="11">Address decoder: Is this address for me?</text>
+        <text x="380" y="214" text-anchor="middle" fill="#5F8196" font-size="11">address decoder: “is this access meant for me?”</text>
         <line x1="142" y1="125" x2="206" y2="125" stroke="#FB923C" stroke-width="3" marker-end="url(#m10a2)" marker-start="url(#m10a2)"/>
         <line x1="572" y1="125" x2="628" y2="125" stroke="#FB923C" stroke-width="3" marker-end="url(#m10a2)" marker-start="url(#m10a2)"/>
         <rect x="630" y="70" width="110" height="110" rx="10" fill="rgba(52,211,153,.1)" stroke="#34D399" stroke-width="2"/>
-        <text x="685" y="120" text-anchor="middle" fill="#34D399">DEVICE</text><text x="685" y="140" text-anchor="middle" fill="#9FC3D6" font-size="11">(camera, disc)</text>
+        <text x="685" y="120" text-anchor="middle" fill="#34D399">DEVICE</text><text x="685" y="140" text-anchor="middle" fill="#9FC3D6" font-size="11">(camera, disk)</text>
       </g>
     </svg>
-    <figcaption><b>This is a picture of 10.2.</b> Typical controller structure: three register groups, a buffer and control logic</figcaption>
+    <figcaption><b>Figure 10.2.</b> Typical structure of a controller: three groups of registers, a buffer and control logic</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">Table 10.3 - Registers of controllers</div>
-  <table><thead><tr><th>Register</th><th>Field of study</th><th>Purpose</th><th>Example</th></tr></thead><tbody>
-    <tr><td>Data</td><td>two-way</td><td>the byte or word being passed</td><td>keyboard scan code <code>0x1E</code> (A is clicked)</td></tr>
-    <tr><td>The status</td><td>read-only</td><td>BUSY, READY, ERROR, buffer is full of bits</td><td>The 8042 controller can read 0-bit (OBF) = 1 →</td></tr>
-    <tr><td>Command / control</td><td>write only</td><td>tell the device what to do, turn modes on.</td><td>Read the sector, and Remove deletions</td></tr>
+  <div class="table-wrap"><div class="cap">Table 10.3. Controller registers</div>
+  <table><thead><tr><th>Register</th><th>Area</th><th>Purpose</th><th>Example</th></tr></thead><tbody>
+    <tr><td>Data</td><td>both directions</td><td>the byte or word being transferred</td><td>keyboard scan code <code>0x1E</code> (“A” pressed)</td></tr>
+    <tr><td>Status</td><td>read-only</td><td>BUSY, READY, ERROR, “buffer full” bits</td><td>in the 8042 controller, bit 0 (OBF) = 1 → reading is possible</td></tr>
+    <tr><td>Command / control</td><td>write only</td><td>telling the device “what to do”, switching on modes</td><td>“read the sector”, “enable interrupts”</td></tr>
   </tbody></table></div>
 
-  <h3>What is a port?</h3>
+  <h3>What is a port? Two meanings</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-kod: Logical port (I/O port address)</h4><p>Address of the controller registry. memory- isolated in x86 processors <b>64 K</b> (0x00000xFFFF) has a port area and is equipped with <code>IN</code> / <code>OUT</code> This is called a command-line interface. <b>port-mapped I/O</b> It's called isolated I/O.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-vilka: Physical port (connector)</h4><p>External connector in the case: USB-A/USB-C, HDMI, DisplayPort, RJ-45, 3.5 mm audio. Each physical port is backed by its own <b>controllers</b> (for example, the xHCI host-controller behind the USB ports).</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-kod: Logical port (I/O port address)</h4><p>The address of a controller register. x86 processors have a <b>64 K</b> (0x0000–0xFFFF) port space separate from memory, accessed with the special <code>IN</code> / <code>OUT</code> instructions. This method is called <b>port-mapped I/O</b> (or isolated I/O).</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-vilka: Physical port (connector)</h4><p>An external connector on the case: USB-A/USB-C, HDMI, DisplayPort, RJ-45, 3.5 mm audio. Behind every physical port stands its own <b>controller</b> (for example, the xHCI host controller behind the USB ports).</p></div>
   </div>
-  <div class="table-wrap"><div class="cap">Table 10.4 Classic (hereditary) x86 port addresses are still visible in the Device Manager</div>
+  <div class="table-wrap"><div class="cap">Table 10.4. Classic (legacy) x86 port addresses, still visible in Device Manager today</div>
   <table><thead><tr><th>Port range</th><th>Device</th></tr></thead><tbody>
-    <tr><td><code>0x0020–0x0021</code></td><td>The breaking controller (master PIC 8259)</td></tr>
-    <tr><td><code>0x0040–0x0043</code></td><td>The system timer (PIT 8253/8254)</td></tr>
+    <tr><td><code>0x0020–0x0021</code></td><td>Interrupt controller (master PIC 8259)</td></tr>
+    <tr><td><code>0x0040–0x0043</code></td><td>System timer (PIT 8253/8254)</td></tr>
     <tr><td><code>0x0060</code>, <code>0x0064</code></td><td>Keyboard controller (8042): data and status/command</td></tr>
-    <tr><td><code>0x0070–0x0071</code></td><td>Real time clock (RTC) and CMOS</td></tr>
-    <tr><td><code>0x01F0–0x01F7</code></td><td>Primary ATA (IDE) drive controller</td></tr>
-    <tr><td><code>0x03F8–0x03FF</code></td><td>COM1 is a serial port (UART)</td></tr>
+    <tr><td><code>0x0070–0x0071</code></td><td>Real-time clock (RTC) and CMOS</td></tr>
+    <tr><td><code>0x01F0–0x01F7</code></td><td>Primary ATA (IDE) disk controller</td></tr>
+    <tr><td><code>0x03F8–0x03FF</code></td><td>COM1 serial port (UART)</td></tr>
   </tbody></table></div>
 
-  <h3>Port-mapped I/O and Memory-mapped I / O</h3>
-  <p>Second-method controller registers <b>plain memory addresses</b> The processor will put them in the same way as RAM. <code>MOV</code> This is how modern PCIe devices (video cards, NVMe, networking) work: each device has to be able to read/write from the memory and then decode it. <b>BAR</b> The Base Address Register is used to request an address window, for example the video card's BAR allows a portion of the video memory to be viewed by the processor (Resizable BAR technology expands this window into all of the video memory).</p>
-  <div class="table-wrap"><div class="cap">Table 10.5 Difference between two addressing methods</div>
-  <table><thead><tr><th>Criterion</th><th>Port-mapped I/O</th><th>Memory-mapped I/O</th></tr></thead><tbody>
-    <tr><td>Address space</td><td>separately (x86 at 64 K port)</td><td>within the total memory space</td></tr>
-    <tr><td>Instructions</td><td>only <code>IN</code>, <code>OUT</code></td><td>any memory command (<code>MOV</code>, <code>AND</code>…)</td></tr>
-    <tr><td>Size</td><td>for sub-registers</td><td>large windows (megabyte, gigabyte) can</td></tr>
-    <tr><td>The architectures</td><td>x86 (hereditary devices)</td><td>ARM, RISC-V only; PCIe devices in x86</td></tr>
-    <tr><td>Caution</td><td>—</td><td>these addresses should not be truncated (otherwise the old state is read)</td></tr>
+  <h3>Port-mapped I/O and memory-mapped I/O</h3>
+  <p>In the second method, controller registers are placed among <b>ordinary memory addresses</b>. The processor reads and writes them with the <code>MOV</code> instruction just like RAM, but the address decoder sends the access to the device rather than to RAM. Modern PCIe devices (graphics card, NVMe, network) work exactly this way: each device requests its own address window through a <b>BAR</b> (Base Address Register). For example, through the graphics card’s BAR part of the video memory is visible to the processor (Resizable BAR technology widens this window to the whole video memory).</p>
+  <div class="table-wrap"><div class="cap">Table 10.5. The difference between the two addressing methods</div>
+  <table><thead><tr><th>Criterion</th><th>Port-mapped I/O</th><th>Memory-mapped I/O (MMIO)</th></tr></thead><tbody>
+    <tr><td>Address space</td><td>separate (64 K ports on x86)</td><td>inside the common memory space</td></tr>
+    <tr><td>Instructions</td><td>only <code>IN</code>, <code>OUT</code></td><td>any memory instruction (<code>MOV</code>, <code>AND</code>…)</td></tr>
+    <tr><td>Size</td><td>for small registers</td><td>large windows (megabytes, gigabytes) are possible</td></tr>
+    <tr><td>Architectures</td><td>x86 (legacy devices)</td><td>ARM, RISC-V use only this; PCIe devices on x86</td></tr>
+    <tr><td>Point of caution</td><td>—</td><td>these addresses must not be cached (otherwise a stale state is read)</td></tr>
   </tbody></table></div>
 
-  <h3>Simulator: Conversation with keyboard controllers</h3>
-  <p>On a classic 8042 keyboard controller <code>0x64</code> port state register, <code>0x60</code> data register. bit 0 of the state register <b>OBF</b> If (Output Buffer Full) is 1, there's a new scan code in the data register. Click the button and read ports as the processor. Feel the polling: if OBF = 0, you're reading for nothing.</p>
+  <h3>Simulator: a “conversation” with the keyboard controller</h3>
+  <p>In the classic 8042 keyboard controller, port <code>0x64</code> is the status register and <code>0x60</code> is the data register. If bit 0 of the status register, <b>OBF</b> (Output Buffer Full), is 1, there is a new scan code in the data register. Press a key and read the ports in the role of the processor. Get a feel for polling: while OBF = 0, you are reading in vain.</p>
   <div class="card" id="m10-kb">
     <style>
       #m10-kb .m10k-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -913,16 +913,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <h4 style="margin-top:0">:ik-klaviatura: 8042 controller: ports 0x60 and 0x64</h4>
     <div class="m10k-g">
       <div>
-        <b>1 . The device (s):</b> press the button
+        <b>1. The device (you):</b> press a key
         <div class="row m10k-keys" style="margin:6px 0"><button class="btn sm" type="button" data-k="A">The</button><button class="btn sm" type="button" data-k="W">W is</button><button class="btn sm" type="button" data-k="Esc">Esc</button><button class="btn sm" type="button" data-k="Enter">Enter</button><button class="btn sm" type="button" data-k="Space">Space</button></div>
-        <div class="m10k-reg">0x64 state: <span class="m10k-bits"><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span><span class="b0">0</span></span><br><small>0-bit = OBF</small></div>
+        <div class="m10k-reg">0x64 status: <span class="m10k-bits"><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span><span class="b0">0</span></span><br><small>bit 0 = OBF</small></div>
         <div class="m10k-reg">0x60 data: <b class="m10k-d">--</b></div>
       </div>
       <div>
-        <b>2 . The processor:</b> read ports
-        <div class="row" style="margin:6px 0"><button class="btn sm m10k-st" type="button">This is the IN AL, 0x64</button><button class="btn sm primary m10k-rd" type="button">IN AL, 0x60</button></div>
-        <div class="m10k-cnt">Unused requests: <span class="m10k-w">0</span></div>
-        <div class="m10k-log">the processor journal;</div>
+        <b>2. The processor (you):</b> read the ports
+        <div class="row" style="margin:6px 0"><button class="btn sm m10k-st" type="button">IN AL, 0x64</button><button class="btn sm primary m10k-rd" type="button">IN AL, 0x60</button></div>
+        <div class="m10k-cnt">Wasted polls: <span class="m10k-w">0</span></div>
+        <div class="m10k-log">; processor log</div>
       </div>
     </div>
   </div>
@@ -948,42 +948,42 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   })();
   </script>
 
-  <div class="callout info"><span class="ct">Did you know?</span><p>Today's USB keyboards connect to a host-controller (xHCI) rather than an 8042 controller. However, BIOS/UEFI can emulate them for older applications through ports 0x60/0x64 (Legacy USB Support) so the old port addresses are still relevant.</p></div>
+  <div class="callout info"><span class="ct">Did you know?</span><p>Today’s USB keyboards connect not to an 8042 controller but to a USB host controller (xHCI). However, BIOS/UEFI can “emulate” them through ports 0x60/0x64 for old programs (Legacy USB Support), so the old port addresses still matter.</p></div>
 
   <h3>Physical ports and their controllers</h3>
-  <div class="table-wrap"><div class="cap">Table 10.6 - The current external ports (nominal speeds)</div>
-  <table><thead><tr><th>Port</th><th>Rated Speed</th><th>Controller or protocol</th><th>Typical devices</th></tr></thead><tbody>
-    <tr><td>USB 2.0</td><td>480 Mbit/s</td><td>xHCI (formerly EHCI)</td><td>keyboard, mouse, common flash drive</td></tr>
-    <tr><td>USB 3.2 Gen 1 (also known as USB 3.0)</td><td>5 Gbit/s</td><td>xHCI</td><td>external drive, web camera</td></tr>
+  <div class="table-wrap"><div class="cap">Table 10.6. Modern external ports (nominal speeds)</div>
+  <table><thead><tr><th>Port</th><th>Nominal speed</th><th>Controller / protocol</th><th>Typical devices</th></tr></thead><tbody>
+    <tr><td>USB 2.0</td><td>480 Mbit/s</td><td>xHCI (older: EHCI)</td><td>keyboard, mouse, ordinary flash drive</td></tr>
+    <tr><td>USB 3.2 Gen 1 (USB 3.0)</td><td>5 Gbit/s</td><td>xHCI</td><td>external disk, webcam</td></tr>
     <tr><td>USB 3.2 Gen 2</td><td>10 Gbit/s</td><td>xHCI</td><td>fast external SSD</td></tr>
-    <tr><td>Thunderbolt 4 or USB4</td><td>40 Gbit/s</td><td>USB4 controller (PCIe and DisplayPort tunneling is included)</td><td>docking station, external video card</td></tr>
-    <tr><td>HDMI 2.1</td><td>48 Gbit/s</td><td>display controller of the video card</td><td>monitor, television (4K at 120 Hz)</td></tr>
-    <tr><td>DisplayPort 1.4</td><td>32,4 Gbit/s</td><td>display controller of the video card</td><td>game monitors</td></tr>
-    <tr><td>RJ-45 (Ethernet) is used</td><td>1 to 2.5 Gbit/s</td><td>the network controller (NIC)</td><td>Internet cable</td></tr>
-    <tr><td>3.5 mm audio</td><td>analog</td><td>HDA controller + audio codec (ADC or DAC)</td><td>headset, microphone</td></tr>
+    <tr><td>Thunderbolt 4 / USB4</td><td>40 Gbit/s</td><td>USB4 controller (PCIe and DisplayPort tunnelling)</td><td>docking station, external graphics card</td></tr>
+    <tr><td>HDMI 2.1</td><td>48 Gbit/s</td><td>the graphics card’s display controller</td><td>monitor, TV (4K 120 Hz)</td></tr>
+    <tr><td>DisplayPort 1.4</td><td>32.4 Gbit/s</td><td>the graphics card’s display controller</td><td>gaming monitors</td></tr>
+    <tr><td>RJ-45 (Ethernet)</td><td>1–2.5 Gbit/s</td><td>network controller (NIC)</td><td>internet cable</td></tr>
+    <tr><td>3.5 mm audio</td><td>analog</td><td>HDA controller + audio codec (ADC/DAC)</td><td>headphones, microphone</td></tr>
   </tbody></table></div>
 
-  <div class="w-match" data-title="What does the registry or port do?"><script type="application/json">
+  <div class="w-match" data-title="A register or a port: what does it do?"><script type="application/json">
   [["Status register","Taylor, band, and error bits"],["Command register","Tell the device to read sector"],["Data register","Extending byte or word"],["IN / OUT commands","Port-mapped I/O"],["MOV through BAR window","Memory-mapped I/O"],["xHCI","USB xost-kontrolleri"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="The DMA mechanism" data-sub="Topic 10.3">
-  <h2>DMA mechanism and data transfer directly to memory</h2>
-  <p class="lead-p">Imagine a Grape Market warehouse where the manager (processor) picks up each box himself and moves it from his truck to the warehouse The company never progresses. He just gives the list of shipments (from where, to where, how many) to the warehouse manager and goes back to another job. When the warehouse manager is done, he sends a text message: "Everything's in place". <b>DMA controllers</b> This is the warehouse manager.</p>
+  <h2>The DMA mechanism and transferring data directly to memory</h2>
+  <p class="lead-p">Imagine an Uzum Market warehouse. If the director (the processor) carried every box from the truck into the warehouse personally, the company would never grow. Instead, the director just hands the warehouse manager a cargo list (from where, to where, how many) and goes back to other work. When the job is finished, the warehouse manager sends a short message: “All done”. The <b>DMA controller</b> is exactly that warehouse manager.</p>
 
-  <div class="callout def"><span class="ct">Definition</span><p><strong>DMA (direct memory access)</strong> A method of transferring a block of data between an I/O device and the RAM without involving the processor. <b>will adjust</b> and at the end <b>one disconnection</b> And then they're going to be able to do that.</p></div>
+  <div class="callout def"><span class="ct">Definition</span><p><strong>DMA (Direct Memory Access)</strong> is a method of transferring a block of data between an input/output device and main memory without the processor’s participation. The processor only <b>sets up</b> the transfer and at the end learns the result through <b>a single interrupt</b>.</p></div>
 
-  <h3>Stages of DMA transmission</h3>
+  <h3>Stages of a DMA transfer</h3>
   <ol class="steps">
-    <li><div class="st-title">Configuration (processor)</div><p>The driver writes to the DMA controller registers: <b>source address</b>, <b>Address of reception</b> (buffer in RAM), <b>number of bytes</b> (calculator) and <b>direction</b> (device → memory, or vice versa) Then it says "start" and goes back to work.</p></li>
-    <li><div class="st-title">Asking for the Shiina</div><p>The device sends a DMA request when the data is ready (in classical <code>DREQ</code> → <code>HOLD</code> The processor releases the chip and gives permission (<code>HLDA</code> → <code>DACK</code>).</p></li>
-    <li><div class="st-title">Extending</div><p>The DMA controller puts the address on the chip, and data is written directly to RAM from the device.</p></li>
-    <li><div class="st-title">Final disconnection</div><p>When the counter reaches zero, the DMA controller is connected to the processor <b>one disconnection</b> The driver checks the result and reports back to the application.</p></li>
+    <li><div class="st-title">Setup (processor)</div><p>The driver writes to the DMA controller’s registers: the <b>source address</b>, the <b>destination address</b> (a buffer in RAM), the <b>number of bytes</b> (the counter) and the <b>direction</b> (device → memory or the reverse). Then it issues the “start” command and returns to its own work.</p></li>
+    <li><div class="st-title">Requesting the bus</div><p>When the device has data ready, it sends a DMA request (the <code>DREQ</code> → <code>HOLD</code> signals in a classic system). The processor releases the bus and grants permission (<code>HLDA</code> → <code>DACK</code>).</p></li>
+    <li><div class="st-title">Extending</div><p>The DMA controller puts the address on the bus, and data is written from the device straight into RAM. After each word the address is incremented and the counter decremented.</p></li>
+    <li><div class="st-title">Final interrupt</div><p>When the counter reaches zero, the DMA controller sends the processor <b>a single interrupt</b>: “block ready”. The driver checks the result and informs the program.</p></li>
   </ol>
 
-  <h3>Simulator: How does DMA work?</h3>
-  <p>On the left is device buffer (e.g., a packet that came to the network card), on the right is RAM. Below is the useful work counter that the processor is doing in the meantime. First in PIO mode (the processor itself carries it), then extend in DMA mode and compare counters. In DMA mode <b>the owner of a tire</b> It's also changing.</p>
+  <h3>Simulator: how does DMA work?</h3>
+  <p>On the left is a device buffer (for example, a packet that has arrived at the network card), on the right is RAM. Below is a counter of the useful work the processor does in the meantime. Transfer first in PIO mode (the processor carries the data itself), then in DMA mode, and compare the counters. In DMA mode the <b>bus master</b> also keeps changing.</p>
   <div class="card" id="m10-dma">
     <style>
       #m10-dma .m10d-g{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:10px;align-items:start}
@@ -1003,13 +1003,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       #m10-dma .m10d-msg{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2)}
     </style>
     <h4 style="margin-top:0">:ik-quti: DMA transfer simulator</h4>
-    <div class="row"><button class="btn sm m10d-pio" type="button">PIO: the processor itself</button><button class="btn sm primary m10d-dm" type="button">DMA: pass to controller</button><button class="btn sm m10d-rs" type="button">:ik-takror: Again</button></div>
+    <div class="row"><button class="btn sm m10d-pio" type="button">PIO: let the processor carry it</button><button class="btn sm primary m10d-dm" type="button">DMA: hand it to the controller</button><button class="btn sm m10d-rs" type="button">:ik-takror: Again</button></div>
     <div class="m10d-g" style="margin-top:10px">
-      <div class="m10d-box"><h5>Build a buffer</h5><div class="m10d-cells m10d-src"></div></div>
-      <div class="m10d-box"><h5>DMA controllers are</h5><div class="m10d-reg">The source: <b class="m10d-ra">—</b><br>The receiver (RAM): <b class="m10d-rb">—</b><br>Calculator: <b class="m10d-rc">—</b><br>The state: <b class="m10d-rs2">waiting</b></div><div class="m10d-bus">Bus owner: CPU</div></div>
-      <div class="m10d-box"><h5>RAM (buffered 0x8000)</h5><div class="m10d-cells m10d-dst"></div></div>
+      <div class="m10d-box"><h5>DEVICE BUFFER</h5><div class="m10d-cells m10d-src"></div></div>
+      <div class="m10d-box"><h5>DMA CONTROLLER</h5><div class="m10d-reg">Source: <b class="m10d-ra">—</b><br>Destination (RAM): <b class="m10d-rb">—</b><br>Counter: <b class="m10d-rc">—</b><br>Status: <b class="m10d-rs2">waiting</b></div><div class="m10d-bus">Bus master: CPU</div></div>
+      <div class="m10d-box"><h5>RAM (buffer 0x8000)</h5><div class="m10d-cells m10d-dst"></div></div>
     </div>
-    <div class="m10d-cpu">CPU useful work (calculated video frames): <b class="m10d-fr">0</b> <span>CPU I/O used: <b class="m10d-io" style="color:var(--bad)">0</b> and takt</span></div>
+    <div class="m10d-cpu">CPU useful work (video frames computed): <b class="m10d-fr">0</b> <span>| CPU spent on I/O: <b class="m10d-io" style="color:var(--bad)">0</b> cycles</span></div>
     <div class="m10d-msg">Choose a mode.</div>
   </div>
   <script>
@@ -1020,7 +1020,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       for(var i=0;i<N;i++){ var a=document.createElement('i'); a.className='f'; a.textContent='B'+i; src.appendChild(a); S.push(a);
         var b=document.createElement('i'); b.textContent=''; dst.appendChild(b); D.push(b); } }
     function set(sel,v){ w.querySelector(sel).textContent=v; }
-    function reset(){ clearInterval(t); build(); set('.m10d-fr','0'); set('.m10d-io','0'); set('.m10d-ra','—'); set('.m10d-rb','—'); set('.m10d-rc','—'); set('.m10d-rs2','kutmoqda'); var bus=w.querySelector('.m10d-bus'); bus.className='m10d-bus'; bus.textContent='Bus owner: CPU'; w.querySelector('.m10d-msg').textContent='Choose a mode.'; }
+    function reset(){ clearInterval(t); build(); set('.m10d-fr','0'); set('.m10d-io','0'); set('.m10d-ra','—'); set('.m10d-rb','—'); set('.m10d-rc','—'); set('.m10d-rs2','kutmoqda'); var bus=w.querySelector('.m10d-bus'); bus.className='m10d-bus'; bus.textContent='Bus master: CPU'; w.querySelector('.m10d-msg').textContent='Choose a mode.'; }
     function move(i){ S[i].className=''; S[i].textContent=''; D[i].className='n'; D[i].textContent='B'+i; }
     function run(mode){
       reset(); var k=0, fr=0, io=0, tick=0, bus=w.querySelector('.m10d-bus'), msg=w.querySelector('.m10d-msg');
@@ -1033,8 +1033,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
           if(k>=N){ clearInterval(t); msg.innerHTML=':ik-xato: PIO tugadi. Protsessor '+io+' was engaged only in transporting cargo and <b>not one</b> The video cannot compute frames.'; }
         } else {
           if(tick%2===0 && k<N){ bus.className='m10d-bus d'; bus.textContent='Owner of the circuit: DMA (cycle steal)'; move(k); k++; set('.m10d-rc',N-k); set('.m10d-rb','0x'+(0x8000+k*512).toString(16).toUpperCase()); }
-          else { bus.className='m10d-bus'; bus.textContent='Bus owner: CPU'; fr++; set('.m10d-fr',fr); }
-          if(k>=N){ clearInterval(t); io+=25; set('.m10d-io',io); set('.m10d-rs2','tugadi → IRQ'); bus.className='m10d-bus'; bus.textContent='Bus owner: CPU';
+          else { bus.className='m10d-bus'; bus.textContent='Bus master: CPU'; fr++; set('.m10d-fr',fr); }
+          if(k>=N){ clearInterval(t); io+=25; set('.m10d-io',io); set('.m10d-rs2','tugadi → IRQ'); bus.className='m10d-bus'; bus.textContent='Bus master: CPU';
             msg.innerHTML=':ik-tabrik: DMA tugadi va bitta uzilish keldi (25 takt). Protsessor jami '+io+' spent a beat, the rest of it <b>'+fr+'</b> And so that\'s what I did.'; }
         }
       },220);
@@ -1047,27 +1047,27 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <h3>DMA modes</h3>
-  <div class="table-wrap"><div class="cap">Table 10.7 . The controller ' s DMA mode of occupying the wheel</div>
-  <table><thead><tr><th>Mode</th><th>Description</th><th>Advantages and disadvantages</th></tr></thead><tbody>
-    <tr><td><b>Packaged (burst, block)</b></td><td>DMA occupies the bus and transmits the entire block in one way</td><td>fastest; but the processor cannot access memory at this time</td></tr>
-    <tr><td><b>Cycle stealing</b></td><td>DMA returns a string every time it passes one word</td><td>processor hardly stops; transmission slower</td></tr>
-    <tr><td><b>Transparent (transparent)</b></td><td>DMA only works on clock times when the processor is not using a chip</td><td>does not interfere with the processor at all; slower and more complex</td></tr>
-    <tr><td><b>Scatter-gather</b></td><td>transfer to several scattered chunks of memory with a single command (descriptor list)</td><td>Very handy for network packets and paged memory</td></tr>
+  <div class="table-wrap"><div class="cap">Table 10.7. Modes in which a DMA controller takes over the bus</div>
+  <table><thead><tr><th>Mode</th><th>Contents</th><th>Advantage / drawback</th></tr></thead><tbody>
+    <tr><td><b>Burst (block)</b></td><td>DMA takes over the bus and transfers the whole block in one go</td><td>fastest; but during this time the processor cannot access memory</td></tr>
+    <tr><td><b>Cycle stealing</b></td><td>DMA transfers one word at a time and gives the bus back</td><td>the processor hardly stops; the transfer is slower</td></tr>
+    <tr><td><b>Transparent</b></td><td>DMA works only in cycles when the processor is not using the bus</td><td>does not disturb the processor at all; the slowest and most complex</td></tr>
+    <tr><td><b>Scatter-gather</b></td><td>a single command transfers to several scattered pieces of memory (a list of descriptors)</td><td>very convenient for network packets and paged memory</td></tr>
   </tbody></table></div>
-  <p>In modern computers, a separate centralized DMA chip (the old Intel 8237) is almost never used. <b>the owner of a tire</b> And it's a bus master that accesses the memory itself: an NVMe drive, network card, video card -- they all have their own DMA engine. <b>IOMMU</b> (Intel VT-d, AMD-Vi) allows the device to write only to authorized memory areas otherwise a evil Thunderbolt would have read all of the RAM.</p>
+  <p>In modern computers a separate “central” DMA chip (the old Intel 8237) is hardly used. Instead, every PCIe device is itself a <b>bus master</b> and accesses memory on its own: the NVMe drive, the network card and the graphics card all have their own DMA engine. For security, an <b>IOMMU</b> (Intel VT-d, AMD-Vi) lets a device write only to permitted memory areas; otherwise an “evil” Thunderbolt device could read the whole of RAM.</p>
 
-  <div class="w-order" data-title="Sort the DMA transmission steps" data-desc="Arrange them in the correct order using drag or ↑ ↓ buttons."><script type="application/json">
+  <div class="w-order" data-title="Put the stages of a DMA transfer in order" data-desc="Drag, or use the ↑ ↓ buttons, to put them in the correct order."><script type="application/json">
   ["The driver writes the source, receiving address and number of bytes to DMA registers","The processor returns to another task by giving the command boshla","The device sends a DMA request (DREQ)","The DMA controller is occupying the disk (HOLD / HLDA)","Data is transferred from the device to RAM, reducing counter","When the counter reaches zero, a disconnect is sent to the processor"]
   </script></div>
 
-  <h3>Let ' s calculate: the cost of all three methods</h3>
-  <p>Simple model: <b>N</b> byte transmitted, device speed <b>with</b> byte/s, word size <b>and</b> byte, cost of serving a single interrupt <b>and t<sub>and int</sub></b>, Cost of setting up DMA <b>and t<sub>set to</sub></b>. In that case , the processor ' s busy time is:</p>
-  <div class="table-wrap"><table><thead><tr><th>Method</th><th>Processor timeout</th></tr></thead><tbody>
-    <tr><td>Polling</td><td>T = N / v (waits for the entire transmission)</td></tr>
-    <tr><td>Disconnect (per word)</td><td>T = (N / w) × t<sub>and int</sub></td></tr>
-    <tr><td>DMA</td><td>T = t<sub>set to</sub> + t<sub>and int</sub></td></tr>
+  <h3>Let’s calculate: the cost of the three methods</h3>
+  <p>A simple model: <b>N</b> bytes are transferred, the device speed is <b>v</b> bytes/s, the word size <b>w</b> bytes, the cost of servicing one interrupt <b>t<sub>int</sub></b>, the cost of setting up DMA <b>t<sub>set</sub></b>. Then the processor’s busy time is:</p>
+  <div class="table-wrap"><table><thead><tr><th>Method</th><th>Processor busy time</th></tr></thead><tbody>
+    <tr><td>Polling</td><td>T = N / v (waits for the whole transfer)</td></tr>
+    <tr><td>Interrupt (on every word)</td><td>T = (N / w) × t<sub>and int</sub></td></tr>
+    <tr><td>DMA</td><td>T = t<sub>set</sub> + t<sub>int</sub></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-1" data-title="Comparing the Three Methods" data-desc="Let's transfer a 1 MB file from a device that is moving at 100 MB/s. Try changing the parameters: If v = 10 bytes/s (keyboard), which method wins?">
+  <div class="w-py" id="py-1" data-title="Comparing the three methods" data-desc="We transfer a 1 MB file from a device running at 100 MB/s. Try changing the parameters: if v = 10 bytes/s (a keyboard), which method wins?">
   <script type="text/plain" class="kod">
 N = 1_000_000        # bayt
 v = 100_000_000      # qurilma tezligi, bayt/s
@@ -1083,52 +1083,52 @@ for nom, t in [("Polling", polling), ("Uzilish", uzilish), ("DMA", dma)]:
     print(f"{nom:8} : {t*1000:10.3f} ms")
 print("Eng yaxshi:", min([("Polling", polling), ("Uzilish", uzilish), ("DMA", dma)], key=lambda p: p[1])[0])
   </script></div>
-  <div class="callout warn"><span class="ct">Attention</span><p>Notice the result: breakdown for each word (500 ms) in a fast build , even from polling (10 ms) <b>worse</b>! Disconnect is for slow and rare events, DMA is for large blocks. In real systems the two work together: DMA carries a block and reports that disconnection is waiting.</p></div>
+  <div class="callout warn"><span class="ct">Attention</span><p>Look at the result: with a fast device, an interrupt on every word (500 ms) is even <b>worse</b> than polling (10 ms)! Interrupts are for slow and infrequent events, DMA is for large blocks. In real systems the two work together: DMA carries the block, and an interrupt reports that it is “ready”.</p></div>
 </section>
 
 <section class="sec" data-toc="Multimedia streams" data-sub="Topic 10.4">
-  <h2>Processes of receiving and transmitting data from multimedia devices</h2>
-  <p class="lead-p">A class on Zoom, a stream on OBS, a Reels montage for Instagram - all of these things are simultaneously using a computer to capture images from the camera and audio from the microphone. <b>receives</b> and monitors and speakers <b>extends</b>The peculiarity of the multimedia stream: information <b>continuous</b> and <b>timely delivery</b> Delayed frames or voice samples are useless.</p>
+  <h2>How data is received from and sent to multimedia devices</h2>
+  <p class="lead-p">A lesson on Zoom, a stream in OBS, editing Reels for Instagram: in all of these the computer at the same time <b>receives</b> video from a camera and sound from a microphone and <b>sends</b> them to the monitor and speakers. What is special about a multimedia stream is that the data must arrive <b>continuously</b> and <b>on time</b>: a late frame or audio sample is useless.</p>
 
-  <h3>How do we calculate the flow rate?</h3>
+  <h3>How can the stream rate be calculated?</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-video: The uncut video</h4><p><b>Speed = width × height × bytes/pixel × frames/s</b></p><p>1080p, 30 frames/s, YUY2 (2 bytes/pixel): 1920 × 1080 × 2 × 30 ≈ <b>124.4 MB/s</b> USB 2.0 (~40 MB/s) is not enough! That's why USB 2.0 cameras use MJPEG or H.264 compression.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-mikrofon: Digital audio (PCM)</h4><p><b>Speed = frequency × (bit / 8) × channels</b></p><p>48 kHz, 24 bits, stereo: 48,000 × 3 × 2 = <b>288 000 B/s</b> ≈ 0.29 MB/s. It's small, but <b>to be delayed</b> It's very sensitive: 10 milliseconds of disconnection sounds like a "shrill".</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-video: Uncompressed video</h4><p><b>Rate = width × height × bytes/pixel × frames/s</b></p><p>1080p, 30 frames/s, YUY2 (2 bytes/pixel): 1920 × 1080 × 2 × 30 ≈ <b>124.4 MB/s</b>. USB 2.0 (~40 MB/s) is not enough for this! That is why USB 2.0 cameras use MJPEG or H.264 compression.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-mikrofon: Digital audio (PCM)</h4><p><b>Rate = sampling frequency × (bits / 8) × channels</b></p><p>48 kHz, 24 bit, stereo: 48,000 × 3 × 2 = <b>288,000 B/s</b> ≈ 0.29 MB/s. The volume is small, but it is very sensitive to <b>latency</b>: even a 10 ms break is heard as a “crackle”.</p></div>
   </div>
 
-  <h3>Receiving path: from camera to screen</h3>
+  <h3>The receiving path: from camera to screen</h3>
   <ol class="steps">
-    <li><div class="st-title">Date and device controller</div><p>The camera matrix receives the frame, which is compressed by a controller inside the camera (MJPEG/H.264) or split into USB packets in raw format (YUY2/NV12).</p></li>
-    <li><div class="st-title">Isochronous transmission</div><p>Special mode for USB audio and video: every microframe (125 μs) <b>guaranteed carrying capacity</b> It's better to be lost than late.</p></li>
-    <li><div class="st-title">DMA and Circulation Buffer</div><p>The data received from the xHCI controller is transferred to RAM via DMA <b>to a rotary (ring) buffer</b> It alerts the driver when the buffer is full.</p></li>
-    <li><div class="st-title">Driver and multimedia framework</div><p>The UVC driver feeds the footage to an app (Zoom, OBS) through Media Foundation / DirectShow (Windows) or V4L2 (Linux).</p></li>
-    <li><div class="st-title">Rework and release</div><p>The application processes the frame in the GPU (background blurring, encoding) and outputs it to the monitor through the display controller of the video card (HDMI/DP).</p></li>
+    <li><div class="st-title">Sensor and device controller</div><p>The camera sensor captures a frame; the controller inside the camera compresses it (MJPEG/H.264) or splits it into USB packets in raw format (YUY2/NV12).</p></li>
+    <li><div class="st-title">Isochronous transfer</div><p>A special mode for USB audio and video: in every microframe (125 µs) <b>guaranteed bandwidth</b> is reserved, but there is no retransmission on error; losing data is better than receiving it late.</p></li>
+    <li><div class="st-title">DMA and the ring buffer</div><p>The xHCI controller writes incoming data through DMA into a <b>ring buffer</b> in RAM. As the buffer fills, an interrupt notifies the driver.</p></li>
+    <li><div class="st-title">Driver and multimedia framework</div><p>The UVC driver hands frames to the application (Zoom, OBS) through Media Foundation / DirectShow (Windows) or V4L2 (Linux).</p></li>
+    <li><div class="st-title">Processing and output</div><p>The application processes the frame on the GPU (background blur, encoding) and outputs it to the monitor (HDMI/DP) through the graphics card’s display controller.</p></li>
   </ol>
 
   <figure class="fig">
-    <svg viewBox="0 0 760 190" role="img" aria-label="A two-buffer (ping-pong) scheme">
+    <svg viewBox="0 0 760 190" role="img" aria-label="The double buffering (ping-pong) scheme">
       <g font-family="Share Tech Mono, monospace" font-size="13">
-        <rect x="20" y="60" width="140" height="70" rx="10" fill="rgba(52,211,153,.1)" stroke="#34D399" stroke-width="2"/><text x="90" y="92" text-anchor="middle" fill="#34D399">CAMERA</text><text x="90" y="112" text-anchor="middle" fill="#9FC3D6" font-size="11">+ writes DMA</text>
-        <rect x="260" y="20" width="200" height="60" rx="10" fill="rgba(251,146,60,.15)" stroke="#FB923C" stroke-width="2"/><text x="360" y="47" text-anchor="middle" fill="#FB923C">Buffered</text><text x="360" y="66" text-anchor="middle" fill="#9FC3D6" font-size="11">is now being filled</text>
-        <rect x="260" y="110" width="200" height="60" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="360" y="137" text-anchor="middle" fill="#22D3EE">BUFER B is</text><text x="360" y="156" text-anchor="middle" fill="#9FC3D6" font-size="11">currently reading</text>
-        <rect x="580" y="60" width="160" height="70" rx="10" fill="rgba(167,139,250,.12)" stroke="#A78BFA" stroke-width="2"/><text x="660" y="92" text-anchor="middle" fill="#A78BFA">ILOVA (OBS) is the</text><text x="660" y="112" text-anchor="middle" fill="#9FC3D6" font-size="11">rework the frame</text>
+        <rect x="20" y="60" width="140" height="70" rx="10" fill="rgba(52,211,153,.1)" stroke="#34D399" stroke-width="2"/><text x="90" y="92" text-anchor="middle" fill="#34D399">CAMERA</text><text x="90" y="112" text-anchor="middle" fill="#9FC3D6" font-size="11">+ DMA writes</text>
+        <rect x="260" y="20" width="200" height="60" rx="10" fill="rgba(251,146,60,.15)" stroke="#FB923C" stroke-width="2"/><text x="360" y="47" text-anchor="middle" fill="#FB923C">BUFFER A</text><text x="360" y="66" text-anchor="middle" fill="#9FC3D6" font-size="11">being filled now</text>
+        <rect x="260" y="110" width="200" height="60" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="360" y="137" text-anchor="middle" fill="#22D3EE">BUFFER B</text><text x="360" y="156" text-anchor="middle" fill="#9FC3D6" font-size="11">being read now</text>
+        <rect x="580" y="60" width="160" height="70" rx="10" fill="rgba(167,139,250,.12)" stroke="#A78BFA" stroke-width="2"/><text x="660" y="92" text-anchor="middle" fill="#A78BFA">APPLICATION (OBS)</text><text x="660" y="112" text-anchor="middle" fill="#9FC3D6" font-size="11">processes the frame</text>
         <line x1="162" y1="85" x2="256" y2="52" stroke="#FB923C" stroke-width="3"/><line x1="462" y1="140" x2="576" y2="105" stroke="#22D3EE" stroke-width="3"/>
-        <text x="380" y="100" text-anchor="middle" fill="#FBBF24" font-size="11">↑ ↓ rotated in each frame (breaking)</text>
+        <text x="380" y="100" text-anchor="middle" fill="#FBBF24" font-size="11">↑↓ they swap on every frame (interrupt)</text>
       </g>
     </svg>
-    <figcaption><b>Figure 10.3 is shown below.</b> Double buffering: when one is being filled, the other is read so that the frame is not buffered</figcaption>
+    <figcaption><b>Figure 10.3.</b> Double buffering: while one buffer is being filled, the other is read, so the frame does not “tear”</figcaption>
   </figure>
 
-  <div class="table-wrap"><div class="cap">Multimedia devices and the I/O mechanisms they use</div>
-  <table><thead><tr><th>Device</th><th>Interface</th><th>Flow (approximately)</th><th>Main mechanism</th></tr></thead><tbody>
-    <tr><td>Web camera is 1080p30 (MJPEG)</td><td>USB 2.0 and 3.0 (UVC)</td><td>515 MB/s</td><td>isochronous USB + DMA + ring buffer</td></tr>
-    <tr><td>USB microphone and audio interface</td><td>USB (UAC) is</td><td>0.1 to 1 MB/s</td><td>isochronous USB, small buffer (low latency)</td></tr>
-    <tr><td>Audio internally (speaker, 3.5 mm)</td><td>The HDA controller</td><td>~ 0.3 MB/s</td><td>DMA loop buffer + periodic disconnect</td></tr>
-    <tr><td>Capture the image</td><td>PCIe or USB 3.0</td><td>100 by 400 MB/s</td><td>PCIe bus mastering by DMA</td></tr>
-    <tr><td>Monitor (4K and 60 Hz)</td><td>HDMI 2.0 and DP 1.4</td><td>~1.5 GB/s (not leaked)</td><td>the video card display controller reads the frame buffer</td></tr>
+  <div class="table-wrap"><div class="cap">Table 10.8. Multimedia devices and the I/O mechanisms they use</div>
+  <table><thead><tr><th>Device</th><th>Interface</th><th>Stream (approx.)</th><th>Main mechanism</th></tr></thead><tbody>
+    <tr><td>1080p30 webcam (MJPEG)</td><td>USB 2.0 / 3.0 (UVC)</td><td>5–15 MB/s</td><td>isochronous USB + DMA + ring buffer</td></tr>
+    <tr><td>USB microphone / audio interface</td><td>USB (UAC)</td><td>0.1–1 MB/s</td><td>isochronous USB, small buffer (low latency)</td></tr>
+    <tr><td>Onboard audio (speaker, 3.5 mm)</td><td>HDA controller</td><td>~0.3 MB/s</td><td>DMA ring buffer + periodic interrupt</td></tr>
+    <tr><td>Video capture card</td><td>PCIe or USB 3.0</td><td>100–400 MB/s</td><td>PCIe bus mastering DMA</td></tr>
+    <tr><td>Monitor (4K 60 Hz)</td><td>HDMI 2.0 / DP 1.4</td><td>~1.5 GB/s (uncompressed)</td><td>the graphics card’s display controller reads the frame buffer</td></tr>
   </tbody></table></div>
 
-  <div class="w-py" id="py-2" data-title="Mini-task: the speed of the video stream" data-desc="Enter the width, height, byte/pixel and frame/s (each in a separate row). Extract the stream rate in MB/s (1 MB = 1 000 000 bytes) at 1-room accuracy: 124.4 MB/s. In the next row if USB 2.0 (40 MB/s) is sufficient USB 2.0 will suffice otherwise US B 2.0 will not suffice" data-stdin="1920\n1080\n2\n30">
+  <div class="w-py" id="py-2" data-title="Mini-task: video stream rate" data-desc="Width, height, bytes/pixel and frames/s are entered (each on its own line). Print the stream rate in MB/s (1 MB = 1,000,000 bytes) with 1 decimal place: “124.4 MB/s”. On the next line, if USB 2.0 (40 MB/s) is enough print “USB 2.0 yetadi”, otherwise “USB 2.0 yetmaydi”." data-stdin="1920\n1080\n2\n30">
   <script type="text/plain" class="kod">
 w = int(input())
 h = int(input())
@@ -1150,7 +1150,7 @@ else:
     print("USB 2.0 yetmaydi")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="Mini-task: audio buffer delay" data-desc="Enter the audio frequency (Hz) and buffer size (number of samples). Extract the buffer delay at 2 frames per millisecond: Delay: 5.33 ms. Then if less than 10 ms Suitable for live playback, otherwise For recording only." data-stdin="48000\n256">
+  <div class="w-py" id="py-3" data-title="Mini-task: audio buffer latency" data-desc="The audio sampling rate (Hz) and buffer size (number of samples) are entered. Print the buffer latency in milliseconds with 2 decimal places: “Kechikish: 5.33 ms”. Then, if it is under 10 ms print “Jonli ijro uchun mos”, otherwise “Faqat yozib olish uchun”." data-stdin="48000\n256">
   <script type="text/plain" class="kod">
 f = int(input())
 n = int(input())
@@ -1167,30 +1167,30 @@ else:
     print("Faqat yozib olish uchun")
   </script></div>
 
-  <div class="callout tip"><span class="ct">From Life</span><p>For a musician who is connecting the guitar to a computer and playing live, delay greater than 1015 ms will be noticeable. Therefore, professional audio interfaces work with small buffers (example 64256) and special drivers (ASIO in Windows). As the buffer gets smaller, interrupts are more frequent and processor load increases this is the topic of the next presentation.</p></div>
+  <div class="callout tip"><span class="ct">From real life</span><p>For a musician playing a guitar live through a computer, a delay over 10–15 ms is noticeable. That is why professional audio interfaces work with a small buffer (64–256 samples) and special drivers (ASIO on Windows). The smaller the buffer, the more often interrupts arrive and the higher the processor load; that is the topic of the next lecture.</p></div>
 </section>
 
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Misconception</th><th>In fact</th></tr></thead><tbody>
-    <tr><td>If DMA, the processor does not participate in transmission at all</td><td>Transferring processor (driver) <b>will adjust</b> and final termination <b>processed</b>. Only bytes are deducted from it.</td></tr>
-    <tr><td>Port This is just a USB connector</td><td>Port controller register in architecture <b>Address</b> (for example, <code>0x60</code>The connector is the physical port.</td></tr>
-    <tr><td>Disconnection is always better than polling</td><td>On very fast installations, disconnection is more expensive per word than polling. On high loads, network drivers even switch to polling mode (Linux NAPI).</td></tr>
-    <tr><td>USB 2.0 480 MB/s</td><td>480 <b>and megabit</b>/s ≈ 60 MB/s theoretically, ~3540 MB/s in practice. Do not confuse bit and byte (8 times difference!).</td></tr>
-    <tr><td>MMIO addresses are in RAM</td><td>They're in the memory address space, but they go to the device registries instead of RAM, so they don't get cut.</td></tr>
-    <tr><td>Camera data read by the processor itself</td><td>The USB host-controller writes isochronous packets via DMA to a buffer in RAM, while the processor runs on precompiled media.</td></tr>
+    <tr><td>“With DMA, the processor takes no part in the transfer at all”</td><td>The processor (driver) <b>sets up</b> the transfer and <b>handles</b> the final interrupt. Only the carrying of bytes is taken off it.</td></tr>
+    <tr><td>“A port is just a USB connector”</td><td>In architecture, a port is the <b>address</b> of a controller register (for example, <code>0x60</code>). A connector is a physical port.</td></tr>
+    <tr><td>“Interrupts are always better than polling”</td><td>With a very fast device, an interrupt on every word costs even more than polling. Under high load, network drivers even switch to polling mode (Linux NAPI).</td></tr>
+    <tr><td>“USB 2.0 is 480 MB/s”</td><td>480 <b>megabit</b>/s ≈ 60 MB/s in theory, ~35–40 MB/s in practice. Do not confuse bits and bytes (an 8-fold difference!).</td></tr>
+    <tr><td>“MMIO addresses are located in RAM”</td><td>They are in the memory address space, but an access goes not to RAM but to device registers. That is why they are not cached.</td></tr>
+    <tr><td>“The processor reads the camera data itself”</td><td>The USB host controller writes isochronous packets through DMA into a buffer in RAM, and the processor works with the finished frame.</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>An I/O system = tires + controllers + ports + drivers; its function is to compensate for the difference in speed and format.</li>
-    <li>Control registers: data, state, command; the processor communicates with the device only through them.</li>
-    <li>Port-mapped I/O <code>IN/OUT</code>, a separate 64 K field; MMIO is the common memory address (PCIe BAR).</li>
-    <li>Polling busy waiting; disconnection for slow devices; DMA for large blocks.</li>
-    <li>DMA: set → request → capture the train → forward → final disconnect.</li>
-    <li>Multimedia: rate = w × h × byte × fps; audio = frequency × byte × channel; isohron transmission + ring buffer.</li>
+    <li>I/O system = buses + controllers + ports + drivers; its job is to even out differences in speed and format.</li>
+    <li>Controller registers: data, status, command. The processor talks to the device only through them.</li>
+    <li>Port-mapped I/O: <code>IN/OUT</code>, a separate 64 K space; MMIO: ordinary memory addresses (PCIe BAR).</li>
+    <li>Polling: busy waiting; interrupts: for slow devices; DMA: for large blocks.</li>
+    <li>DMA: setup → request → bus acquisition → transfer → final interrupt.</li>
+    <li>Multimedia: rate = w × h × bytes × fps; audio = sampling rate × bytes × channels; isochronous transfer + ring buffer.</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-video:</span><b>Zoom class</b>Camera → isochronous USB → DMA → ring buffer → encoding on the GPU → network card (DMA again).</div>
@@ -1225,51 +1225,51 @@ else:
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Why do we need an I/O system, and why can't we connect the processor directly to the device?</summary><p>Devices vary greatly in speed, signal, and format, with the controller acting as an intermediary between them to perform buffering, reformatting, manipulation, and debugging; otherwise, each device would have to be redesigned.</p></details>
-    <details class="qa"><summary>List the five functions of an I/O module.</summary><p>Control and timing, communication with the processor, communication with the device, data buffering, error detection.</p></details>
-    <details class="qa"><summary>What kind of registers are there in the controller, and what do they do?</summary><p>The data register is the value being transmitted; the status register is the bit/item/error; the command (management) registry is the instruction to build and the mode.</p></details>
-    <details class="qa"><summary>Explain the difference between port-mapped and memory-mapped I/O.</summary><p>Port-mapped separate port space (64 K at x86) and custom IN/OUT commands. MMIO registers access common memory addresses with simple memory commands; PCIe devices do so via the BAR.</p></details>
-    <details class="qa"><summary>Compare polling, disconnection and DMA methods in terms of CPU load.</summary><p>Polling the processor is busy during the entire wait; disconnection only when data arrives, but there's a cost for each disconnection; DMA just setup and one final disconnection.</p></details>
-    <details class="qa"><summary>Name the steps of a DMA transmission.</summary><p>The driver configures the registers (addresses, counter, route) → device sends a request → occupies DMA disk → block is passed to RAM → disconnect when counter reaches zero.</p></details>
-    <details class="qa"><summary>What's the difference between burst mode and cycle stealing?</summary><p>Burst the entire block one way, fast, but the processor can't access memory at that time; cycle stealing the wheel is returned after each word, the processor almost never stops.</p></details>
-    <details class="qa"><summary>WHY is IOM needed?</summary><p>It controls that devices access only their allocated memory areas through DMA, and protects against DMA attacks; it is also used in virtualization to give a device access to a virtual machine.</p></details>
-    <details class="qa"><summary>Why do USB 2.0 webcams use the compressed (MJPEG) format?</summary><p>1080p30 uncompressed streaming is ~124 MB/s, while USB 2.0 actually delivers ~40 MB/s. Compression reduces the stream to 515 MB/s.</p></details>
-    <details class="qa"><summary>What does isochronous transmission and double buffering do for multimedia?</summary><p>Isochronous transmission provides guaranteed throughput at each microframe; dual (or loop) buffering separates the data being written by a device and read by an application, ensuring a continuous and uninterrupted flow.</p></details>
+    <details class="qa"><summary>What is the input/output system needed for? Can’t a device be connected directly to the processor?</summary><p>Device speeds, signals and formats differ greatly. A controller acts as an intermediary between them, performing buffering, format conversion, control and error detection. Otherwise the processor would have to be redesigned for every device.</p></details>
+    <details class="qa"><summary>List the five functions of an I/O module.</summary><p>Control and timing coordination, communication with the processor, communication with the device, data buffering, error detection.</p></details>
+    <details class="qa"><summary>What registers does a controller have and what do they do?</summary><p>Data register: the value being transferred; status register: ready/busy/error bits; command (control) register: the task and mode for the device.</p></details>
+    <details class="qa"><summary>Explain the difference between port-mapped I/O and memory-mapped I/O.</summary><p>Port-mapped: a separate port space (64 K on x86) and special IN/OUT instructions. MMIO: the registers are at ordinary memory addresses and accessed with normal memory instructions; PCIe devices work this way through BARs.</p></details>
+    <details class="qa"><summary>Compare polling, interrupts and DMA in terms of processor load.</summary><p>Polling: the processor is busy for the whole waiting time; interrupts: the ISR runs only when data arrives, but each time there is an interrupt cost; DMA: only setup and one final interrupt.</p></details>
+    <details class="qa"><summary>Name the stages of a DMA transfer.</summary><p>The driver sets up the registers (addresses, counter, direction) → the device sends a request → DMA takes over the bus → the block is transferred to RAM → an interrupt when the counter reaches zero.</p></details>
+    <details class="qa"><summary>What is the difference between burst and cycle stealing modes?</summary><p>Burst: the whole block in one go, fast, but the processor cannot reach memory meanwhile; cycle stealing: the bus is returned after each word, and the processor hardly stops.</p></details>
+    <details class="qa"><summary>What is an IOMMU needed for?</summary><p>It makes sure that devices access through DMA only the memory areas permitted to them and protects against DMA attacks; in virtualization it is also used to pass a device to a virtual machine.</p></details>
+    <details class="qa"><summary>Why do USB 2.0 webcams use a compressed (MJPEG) format?</summary><p>An uncompressed 1080p30 stream is ~124 MB/s, while USB 2.0 delivers ~40 MB/s in practice. Compression reduces the stream to 5–15 MB/s.</p></details>
+    <details class="qa"><summary>What do isochronous transfer and double buffering give multimedia?</summary><p>Isochronous transfer gives guaranteed bandwidth in every microframe; double (or ring) buffering separates the data the device is writing from the data the application is reading, ensuring a continuous stream without “tearing”.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Principles of the organization of I / O systems</b> (2 hours)</p>
+  <p>Independent study topic from the course syllabus: <b>“Principles of organizing input/output systems”</b> (2 hours).</p>
   <ol class="num-list">
-    <li>On your PC, open Device Manager (Win + X → Device Manager) and record the I/O port and memory (MMIO) ranges of at least 5 devices in View → Resources by type mode.</li>
-    <li>Based on your choice of device: interface, controller, data flow rate (with account), and which transmission method (polling/breaking/DMA) is used.</li>
-    <li>Draw a diagram of the data path from device to RAM.</li>
+    <li>Open Device Manager on your computer (Win + X → Device Manager) and, in the “View → Resources by type” mode, write down the I/O port and memory (MMIO) ranges of at least 5 devices.</li>
+    <li>For the device in your variant, justify its interface, controller, data stream rate (with a calculation) and which transfer method (polling/interrupt/DMA) is used.</li>
+    <li>Draw the data path from the device to RAM as a diagram (block diagram).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["USB webcam 1080p30 (compare the MJPEG and YUY2 modes)","USB microphone 48 kHz / 24 bit (calculate the buffer delay)","Gigabit Ethernet network card (packet stream and DMA ring buffer)","NVMe SSD (PCIe 4.0 x4, bus mastering DMA)","SATA SSD and AHCI controllers","Capture the image with HDMI capture, 4K30","USB audio interface (music recording, ASIO)","Wi-Fi 6 adapteri (PCIe yoki M.2)","Tashqi USB 3.2 Gen 2 SSD","Bluetooth headset (USB/PCIe controller, audio codec included)","Game mouse 1000 Hz (breaking frequency)","Monitor 4K 60 Hz (HDMI 2.0 / DP 1.4 oqimi)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The actual data from the device dispatcher (port, MMIO) is correct</td><td>1</td></tr>
-    <tr><td>Flow rate calculated correctly, units (bit/byte) not confused</td><td>1</td></tr>
-    <tr><td>Connection mode (polling / disconnect / DMA) correctly selected and justified</td><td>1</td></tr>
-    <tr><td>The data path diagram is complete and accurate (device → controller → bus → RAM)</td><td>1</td></tr>
-    <tr><td>Conclusion and sources cited, procedural documents</td><td>1</td></tr>
+    <tr><td>The real data taken from Device Manager (ports, MMIO) are recorded correctly</td><td>1</td></tr>
+    <tr><td>The stream rate is calculated correctly, and units (bits/bytes) are not confused</td><td>1</td></tr>
+    <tr><td>The transfer method (polling / interrupt / DMA) is chosen and justified correctly</td><td>1</td></tr>
+    <tr><td>The data path diagram is complete and clear (device → controller → bus → RAM)</td><td>1</td></tr>
+    <tr><td>A conclusion and sources are given, and the work is neatly presented</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>I/O system</b>The processor is the intermediary between the devices: smoothing out differences in speed, format and signal.</div>
-    <div><b>Controllers</b>Data, state and command registers + buffer + control logic</div>
-    <div><b>Port name</b>Logical is the registry address (0x60), physical is the connector (USB, HDMI).</div>
-    <div><b>PMIO and MMIO</b>IN/OUT and separate field or plain memory addresses (PCIe BAR).</div>
-    <div><b>Three methods</b>Polling simple but wasteful; disconnection slow devices; DMA large blocks.</div>
-    <div><b>DMA</b>Configure → capture the bus → transfer → final disconnect; today PCIe bus mastering and IOMMU.</div>
-    <div><b>Multimedia from</b>Flow = w × h × byte × fps; isochronous transmission, ring buffer and double buffering.</div>
-    <div><b>The next step</b>How do you recycle breaks? In lesson 11.</div>
+    <div><b>I/O system</b>The intermediary between the processor and devices: it evens out differences in speed, format and signals.</div>
+    <div><b>Controller</b>Data, status and command registers + buffer + control logic.</div>
+    <div><b>Port</b>Logical: a register address (0x60); physical: a connector (USB, HDMI).</div>
+    <div><b>PMIO and MMIO</b>IN/OUT and a separate space, or ordinary memory addresses (PCIe BAR).</div>
+    <div><b>Three methods</b>Polling: simple but wasteful; interrupts: slow devices; DMA: large blocks.</div>
+    <div><b>DMA</b>Setup → bus acquisition → transfer → final interrupt; today, PCIe bus mastering and IOMMU.</div>
+    <div><b>Multimedia</b>Stream = w × h × bytes × fps; isochronous transfer, ring buffer and double buffering.</div>
+    <div><b>Next step</b>How interrupts are handled: Lecture 11.</div>
   </div>
 </section>
 <section class="final" id="natija">

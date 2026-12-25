@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "amaliy", "num": 3, "prog": "kte", "title": "分析处理器指令的执行顺序", "lead": "一行代码——<code>for</code>循环中的<code>sum += a[i]</code>——对处理器来说会变成几十条指令，并按严格的顺序执行。今天你将担任处理器的“观察员”：一步步执行汇编程序，观察每条指令的取指、译码、执行、访存和写回阶段，统计执行的指令数、时钟周期数和CPI，找出指令之间的相关性。最后用Python编写你自己的处理器模拟器。", "duration": "2 个学时（80 分钟）", "goals": ["您可以为每个命令类型指定命令的执行步骤 （IF，ID，EX，MEM，WB）", "您可以通过 trace 的 assemble 程序来确定静态和动态命令的数量.", "您可以根据命令类计算 takt 和平均 CPI", "您可以确定连续命令之间的数据关系 （RAW）", "你可以解码机器命令的二进制格式，并将其转换为汇编视图", "你可以在Python中模拟一个普通的处理器命令循环"], "plan": ["分析处理器指令的执行顺序"], "file": "03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "amaliy", "num": 3, "prog": "kte", "title": "分析处理器指令的执行顺序", "lead": "一行代码——<code>for</code>循环中的<code>sum += a[i]</code>——对处理器来说会变成几十条指令，并按严格的顺序执行。今天你将担任处理器的“观察员”：一步步执行汇编程序，观察每条指令的取指、译码、执行、访存和写回阶段，统计执行的指令数、时钟周期数和CPI，找出指令之间的相关性。最后用Python编写你自己的处理器模拟器。", "duration": "2 个学时（80 分钟）", "goals": ["说出每类指令的执行阶段（IF、ID、EX、MEM、WB）", "为汇编程序编写执行轨迹（trace），并确定静态和动态指令数", "按指令类别计算时钟周期数和平均 CPI", "找出相邻指令之间的数据依赖（RAW）", "把机器指令的二进制格式解码为汇编形式", "用 Python 模拟简单处理器的指令周期"], "plan": ["分析处理器指令的执行顺序"], "file": "03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -662,12 +662,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">03</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以为每个命令类型指定命令的执行步骤 （IF，ID，EX，MEM，WB）</li><li>您可以通过 trace 的 assemble 程序来确定静态和动态命令的数量.</li><li>您可以根据命令类计算 takt 和平均 CPI</li><li>您可以确定连续命令之间的数据关系 （RAW）</li><li>你可以解码机器命令的二进制格式，并将其转换为汇编视图</li><li>你可以在Python中模拟一个普通的处理器命令循环</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>分析处理器指令的执行顺序</li></ol></div></div><div class="pyto"><p>在模拟器中点击步之前 <b>给出下一个行</b>： lw 从内存中读取，MEM阶段运行，r4变化. 这种习惯在随后的传送 （第4讲） 和错误检测中非常有效.</p></div></section>
-<div class="hook"><b class="q">为了加上5个数字，处理器需要执行多少命令？</b><p>答案是"加5次"？实际上，这有25个命令和48个拍 （在今天的模拟器中你会自己检查）.每一个数字都需要从内存里读取，增加索引，检查循环条件.视频编辑软件可以为每个转换数百万次这样的循环. 程序员知道哪些命令需要花费大量时间，这可以使其程序的速度提高很多倍.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>说出每类指令的执行阶段（IF、ID、EX、MEM、WB）</li><li>为汇编程序编写执行轨迹（trace），并确定静态和动态指令数</li><li>按指令类别计算时钟周期数和平均 CPI</li><li>找出相邻指令之间的数据依赖（RAW）</li><li>把机器指令的二进制格式解码为汇编形式</li><li>用 Python 模拟简单处理器的指令周期</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>分析处理器指令的执行顺序</li></ol></div></div><div class="pyto"><p>在模拟器中点击“单步”按钮之前，<b>先把下一行大声说出来</b>：“lw——从内存读取，MEM 阶段工作，r4 改变”。这个习惯在以后学习流水线（第4讲）和查错时非常管用。</p></div></section>
+<div class="hook"><b class="q">处理器把 5 个数相加要执行多少条指令？</b><p>你会回答“5 次加法”吗？实际上是 25 条指令、48 个时钟周期（今天你可以在模拟器中亲自验证）。每个数都要先从内存读出，还要增加下标、检查循环条件。视频剪辑软件处理每一帧都要把这样的循环转上几百万次。知道哪些指令耗时多的程序员，能让自己的程序快上好几倍。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Assembler tili","d":"机器命令的可读形式： <code>add r3, r3, r4</code>. 每行通常都代表一个机器命令."},
    {"t":"执行跟踪","d":"实际执行的命令序列和每个后续状态 （PC，注册表）."},
@@ -683,13 +683,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <p>在第3节中，我们看到了命令循环的阶段.在RISC处理器中，它们通常被分为五个阶段，每个命令类型都使用不同的步骤：</p>
-  <div class="table-wrap"><div class="cap">表3.1 命令类型和阶段</div>
-  <table><thead><tr><th>命令</th><th>IF （获取）</th><th>ID （解码，阅读寄存器）</th><th>EX （执行）</th><th>MEM （内存）</th><th>WB （写入）</th></tr></thead><tbody>
-    <tr><td><code>add r3, r1, r2</code></td><td>✓</td><td>读取r1 ， r2</td><td>r1 + r2 在</td><td>—</td><td>r3 ← 结果</td></tr>
-    <tr><td><code>lw r4, 8(r1)</code></td><td>✓</td><td>读取 r1</td><td>地址 = 8 + r1</td><td>读取 M[地址]</td><td>r4 ← 的值</td></tr>
-    <tr><td><code>sw r4, 8(r1)</code></td><td>✓</td><td>读取r4 ， r1</td><td>地址 = 8 + r1</td><td>M[地址] ← r4</td><td>—</td></tr>
-    <tr><td><code>bne r1, r2, loop</code></td><td>✓</td><td>读取r1 ， r2</td><td>进行比较，新PC</td><td>—</td><td>—</td></tr>
+  <p>第3讲中我们看过指令周期的各个阶段。RISC 处理器通常把它分为五个阶段，各类指令对这些阶段的使用各不相同：</p>
+  <div class="table-wrap"><div class="cap">表 3.1 指令类型与执行阶段</div>
+  <table><thead><tr><th>命令</th><th>IF（取指）</th><th>ID（译码、读寄存器）</th><th>EX（执行）</th><th>MEM（访存）</th><th>WB（写回）</th></tr></thead><tbody>
+    <tr><td><code>add r3, r1, r2</code></td><td>✓</td><td>读取 r1、r2</td><td>r1 + r2</td><td>—</td><td>r3 ← 结果</td></tr>
+    <tr><td><code>lw r4, 8(r1)</code></td><td>✓</td><td>读取 r1</td><td>地址 = 8 + r1</td><td>读取 M[地址]</td><td>r4 ← 数值</td></tr>
+    <tr><td><code>sw r4, 8(r1)</code></td><td>✓</td><td>读取 r4、r1</td><td>地址 = 8 + r1</td><td>M[地址] ← r4</td><td>—</td></tr>
+    <tr><td><code>bne r1, r2, loop</code></td><td>✓</td><td>读取 r1、r2</td><td>比较、得出新 PC</td><td>—</td><td>—</td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">基本公式</span>Taktlar = Σ (sinfdagi buyruqlar soni × sinf CPI)
 CPI     = Taktlar / IC                IPC = 1 / CPI
@@ -702,25 +702,25 @@ Vaqt    = Taktlar / f</pre>
   </script></div>
 </section>
 
-<section class="sec" data-toc="命令序列" data-sub="实践课 3">
+<section class="sec" data-toc="指令执行顺序" data-sub="实践课 3">
   <h2>分析处理器指令的执行顺序</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">监控程序组合器的执行顺序，记录命令的运行过程，计算指令统计数据，节拍和CPI，以及查找相关性.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p style="margin:0">浏览器：本页面上的KTE-R模拟器和Python任务; <b>编译器探索器</b> （godbolt.org）  为了看到C代码如何变成汇编程序;可选：Visual Studio （Debug → Windows → Disassembly） 或x64dbg</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">在阶段层面观察汇编程序的执行顺序，编写执行轨迹，统计指令，计算时钟周期数和 CPI，找出依赖关系。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p style="margin:0">浏览器：本页面的“KTE-R”模拟器和 Python 任务；<b>Compiler Explorer</b>（godbolt.org）——查看 C 代码如何变成汇编；可选：Visual Studio（Debug → Windows → Disassembly）或 x64dbg。</p></div>
   </div>
 
-  <h3>典型任务：从C代码到汇编</h3>
+  <h3>示例任务：从 C 代码到汇编</h3>
   <ol class="steps">
-    <li><div class="st-title">打开编译器浏览器</div><p>在godbolt.org网站上，语言选C，编译器选“x86-64 gcc”。在左侧窗口中输入：<br><code>int sum(int *a, int n){ int s = 0; for (int i = 0; i &lt; n; i++) s += a[i]; return s; }</code></p></li>
-    <li><div class="st-title">没有优化和优化</div><p>在编译器设置之前 <code>-O0</code>，然后 <code>-O2</code> 那么命令的数量有多大？ <code>-O0</code> 每次读取一个变量 （多个） <code>mov</code>), <code>-O2</code> 所有这些都在注册表中.</p></li>
-    <li><div class="st-title">调整行数</div><p>移动鼠标在 C 行上，相应的汇编命令将以相同颜色显示.找到循环体 （阅读，加法，增加索引，比较，切换）.</p></li>
-    <li><div class="st-title">在KTE-R模拟器中重复</div><p>在下面的模拟器中，选择"大规模集程序"，这是该循环的简化RISC版本. 通过执行"步骤""，观察各个步骤.</p></li>
-    <li><div class="st-title">痕迹和统计</div><p>从图表中记录动态命令的数量，分类分布，拍数和CPI. 计算RAW相关性的数量.</p></li>
-    <li><div class="st-title">实验</div><p>在数组中添加5个数字 （<code>.data</code> 字母和行 <code>li r2, 10</code>如何提高IC和拍数？解释一下线性关系.</p></li>
+    <li><div class="st-title">打开 Compiler Explorer</div><p>在godbolt.org网站上，语言选C，编译器选“x86-64 gcc”。在左侧窗口中输入：<br><code>int sum(int *a, int n){ int s = 0; for (int i = 0; i &lt; n; i++) s += a[i]; return s; }</code></p></li>
+    <li><div class="st-title">不优化与优化</div><p>在编译器参数中先输入 <code>-O0</code>，再输入 <code>-O2</code>。指令数有什么变化？<code>-O0</code> 时变量每次都从栈中读取（大量 <code>mov</code>），<code>-O2</code> 时全部放在寄存器里。</p></li>
+    <li><div class="st-title">对应代码行</div><p>把鼠标移到某一 C 代码行上，对应的汇编指令会以相同颜色高亮。请找出循环体（读取、相加、下标递增、比较、跳转）。</p></li>
+    <li><div class="st-title">在 KTE-R 模拟器中重做</div><p>在下面的模拟器中选择“数组求和”程序——它是同一循环的简化 RISC 版本。用“单步”执行并观察各阶段。</p></li>
+    <li><div class="st-title">轨迹与统计</div><p>从轨迹表中记下动态指令数、按类别的分布、时钟周期数和 CPI。计算 RAW 依赖的个数。</p></li>
+    <li><div class="st-title">实验</div><p>向数组中再添加 5 个数（<code>.data</code> 行和 <code>li r2, 10</code>）。IC 和时钟周期数如何增长？请解释其中的线性关系。</p></li>
   </ol>
 
-  <h3>模拟器： KTE-R RISC处理器</h3>
-  <p>8个注册表 （<code>r0</code> 总是0），16个字的数据存储器.命令： <code>li, mov, add, sub, mul, addi, lw, sw, beq, bne, blt, j, out, halt</code>. 节拍： ALU  1 <code>mul</code> — 3, <code>lw</code> — 4, <code>sw</code> 3，如果完成过关，则 3 （如果不完成，则 1）， <code>j</code> — 2, <code>out/halt</code> 1. 你可以修改代码.  关闭按将重新加载它.</p>
+  <h3>模拟器：“KTE-R”RISC 处理器</h3>
+  <p>8 个寄存器（<code>r0</code> 恒为 0），16 个字的数据存储器。指令：<code>li, mov, add, sub, mul, addi, lw, sw, beq, bne, blt, j, out, halt</code>。时钟周期：ALU 为 1，<code>mul</code> 为 3，<code>lw</code> 为 4，<code>sw</code> 为 3，跳转成立为 3（不成立为 1），<code>j</code> 为 2，<code>out/halt</code> 为 1。你可以修改代码——“汇编”按钮会重新载入。</p>
 
   <div class="card" id="a03-rv">
     <style>
@@ -755,16 +755,16 @@ Vaqt    = Taktlar / f</pre>
       <button class="btn sm primary r-run" type="button">:ik-ijro: 运行到结束</button>
     </div>
     <div class="r-g">
-      <div><textarea class="r-src" spellcheck="false" aria-label="组合器代码"></textarea></div>
+      <div><textarea class="r-src" spellcheck="false" aria-label="汇编代码"></textarea></div>
       <div>
         <div style="font-size:.85rem;color:var(--muted)">寄存器</div><div class="r-regs"></div>
-        <div style="font-size:.85rem;color:var(--muted)">记忆 M[0..15]</div><div class="r-mem"></div>
+        <div style="font-size:.85rem;color:var(--muted)">存储器 M[0..15]</div><div class="r-mem"></div>
         <div class="r-st"><div><b>IF</b><span class="s-if">—</span></div><div><b>ID</b><span class="s-id">—</span></div><div><b>EX</b><span class="s-ex">—</span></div><div><b>MEM</b><span class="s-mem">—</span></div><div><b>WB</b><span class="s-wb">—</span></div></div>
         <div class="r-msg" aria-live="polite"></div>
         <div class="r-stat"></div>
       </div>
     </div>
-    <div class="r-tr"><table><thead><tr><th>#</th><th>PC</th><th>命令</th><th>结果</th><th>时钟周期</th><th>依赖</th></tr></thead><tbody></tbody></table></div>
+    <div class="r-tr"><table><thead><tr><th>#</th><th>PC</th><th>命令</th><th>结果</th><th>时钟</th><th>依赖</th></tr></thead><tbody></tbody></table></div>
   </div>
   <script>
   (function(){
@@ -867,30 +867,30 @@ Vaqt    = Taktlar / f</pre>
 
   <h3>报告格式</h3>
   <ul class="checklist">
-    <li data-pts="2">编译器浏览器： -O0 和 -O2 的 assembleer代码屏幕图，循环体命令已定义</li>
-    <li data-pts="2">在 KTE-R 中，每个 4 个应用程序的输出量：静态和动态 IC，拍数，CPI，RAW （表）</li>
-    <li data-pts="2">第 1 个程序的前 2 次代完整的表格 （PC，命令， IF/ID/EX/MEM/WB，注册）</li>
-    <li data-pts="1">经验扩展到10个元素，并结论IC/节拍的增长</li>
-    <li data-pts="1">哪个命令类花费了最多的时间 ，以及为什么</li>
+    <li data-pts="2">Compiler Explorer：-O0 和 -O2 的汇编代码截图，并标出循环体指令</li>
+    <li data-pts="2">KTE-R 中 4 个程序各自的：输出、静态与动态 IC、时钟周期数、CPI、RAW 个数（列表）</li>
+    <li data-pts="2">程序 1 前 2 次迭代的完整轨迹表（PC、指令、IF/ID/EX/MEM/WB、寄存器）</li>
+    <li data-pts="1">把数组扩展到 10 个元素的实验，以及关于 IC/时钟周期增长的结论</li>
+    <li data-pts="1">哪类指令消耗的时钟周期最多，原因是什么</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">8个任务：从排序和阅读到在Python中写自己的分析器. <code>input()</code> 没有邀请文本.</p>
+  <p class="lead-p">8 个任务：从排序和阅读开始，直到用 Python 编写自己的分析器。<code>input()</code> 不带提示文字。</p>
 
-  <div class="w-order" data-title="1. lw 命令的执行顺序" data-desc="对于 lw r4， 8（r1） 命令，请将操作进行正确的排序."><script type="application/json">
+  <div class="w-order" data-title="1. lw 指令的执行顺序" data-desc="将 lw r4, 8(r1) 指令的各项操作按正确顺序排列。"><script type="application/json">
   ["IR ← M[PC]， PC ← PC + 1 （IF） 没有","Opcode = lw aniqlanadi, r1 o‘qiladi (ID)","Adres = 8 + r1 hisoblanadi (EX)","从内存读取 M[地址]","r4 ← 读取值 （WB）"]
   </script></div>
 
-  <div class="w-quiz" data-title="2. 模拟器结果" data-desc="在 KTE-R 编程，然后回复."><script type="application/json">
+  <div class="w-quiz" data-title="2. 模拟器结果" data-desc="在 KTE-R 中运行程序后作答。"><script type="application/json">
   [{"q":"应用程序2的 （最大） 输出是多少？","o":["12","9","36","5"],"a":0,"e":".data 5 12 7 3 9 → maksimum 12."},
    {"q":"在 M[11] 后的第 4 个应用程序中，值为多少？","o":["9","3","16","0"],"a":0,"e":"i = 3: M[8 + 3] = 3 × 3 = 9."},
    {"q":"在第2个实验中，r3，r4是多少次？","o":["1 marta","4 marta","0 marta","5 marta"],"a":0,"e":"Faqat a[1] = 12 da yangi maksimum topiladi; 7, 3, 9 — 12 dan kichik."},
    {"q":"在第3个程序中，bne总共执行了多少次，并且有多少次过关？","o":["5次， 4次通过","5次，5次通过","4次，4次通过","1 marta"],"a":0,"e":"r1 = 5, 4, 3, 2, 1 → 5 marta; oxirgisida r1 = 0, o‘tish yo‘q."}]
   </script></div>
 
-  <div class="w-py" id="py-1" data-title="3 ， 静态和动态命令的数量" data-desc="一行有4个数字：p （循环前命令），b （循环体），k （代数），e （循环后命令）. 输出： 静态：S， 动态：D， 比率： D/S （2位）" data-stdin="3 4 5 2">
+  <div class="w-py" id="py-1" data-title="3. 静态与动态指令数" data-desc="一行内有 4 个数：p（循环前指令数）、b（循环体）、k（迭代次数）、e（循环后指令数）。输出：“Statik: S”“Dinamik: D”“Nisbat: D/S”（2 位小数）。" data-stdin="3 4 5 2">
   <script type="text/plain" class="kod">
 p, b, k, e = map(int, input().split())
   </script>
@@ -904,7 +904,7 @@ print(f"Dinamik: {d}")
 print(f"Nisbat: {d / s:.2f}")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="4. 命令类的CPI" data-desc="第一个行是频率f （GHz），第二个行是类数n，然后在n行中是 类数_mln cpi.输出： 指令： N百万， 拍子： C百万 （1房间）， CPI： x.xx， 时间： t ms （2房间;百万拍/ GHz = ms）." data-stdin="2.0\n4\nALU 130 1\nLOAD 50 4\nBRANCH 50 2.6\nIO 20 1">
+  <div class="w-py" id="py-2" data-title="4. 按指令类别计算 CPI" data-desc="第一行是频率 f（GHz），第二行是类别数 n，随后 n 行“sinf soni_mln cpi”。输出：“Buyruqlar: N mln”、“Taktlar: C mln”（1 位小数）、“CPI: x.xx”、“Vaqt: t ms”（2 位小数；百万周期 / GHz = ms）。" data-stdin="2.0\n4\nALU 130 1\nLOAD 50 4\nBRANCH 50 2.6\nIO 20 1">
   <script type="text/plain" class="kod">
 f = float(input())
 n = int(input())
@@ -925,7 +925,7 @@ print(f"CPI: {takt / ic:.2f}")
 print(f"Vaqt: {takt / f:.2f} ms")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="5 ， 统计数据" data-desc="在第一个行是n，然后在第 n 个行执行的命令暗示符 （li， mov， add， sub， addi， mul， lw， sw， beq， bne， blt， j）.类：ALU （li， mov， added， sub， addi），MUL （mul），LOAD （lw），STORE （sw），BRANCH （beq， bne，blt， j）.按这个顺序排列每个类的数字ALU：3，最后是总数：n." data-stdin="6\nli\nlw\nadd\naddi\nbne\nlw">
+  <div class="w-py" id="py-3" data-title="5. 根据轨迹做统计" data-desc="第一行是 n，随后 n 行是已执行指令的助记符（li, mov, add, sub, addi, mul, lw, sw, beq, bne, blt, j）。类别：ALU（li, mov, add, sub, addi）、MUL（mul）、LOAD（lw）、STORE（sw）、BRANCH（beq, bne, blt, j）。严格按此顺序以“ALU: 3”的形式输出每类的数量，最后输出“Jami: n”。" data-stdin="6\nli\nlw\nadd\naddi\nbne\nlw">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -943,7 +943,7 @@ for k in soni:
 print(f"Jami: {n}")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="6. 查找RAW相关性" data-desc="在第一个行读取n，然后在第 n 行读取1写op 读取2 （没有字段 -），比如add r3 r3 r4.对于每个相邻的对 （i， i+1），如果 （i+1） -命令读取了i-command写的注册表，那么RAW：将i-（i+1） （r3） 除掉 （从数字化1）. 如果不存在关联性，就没有 RAW." data-stdin="4\nlw r4 r1 -\nadd r3 r3 r4\naddi r1 r1 -\nbne - r1 r2">
+  <div class="w-py" id="py-4" data-title="6. 查找 RAW 依赖" data-desc="第一行是 n，随后 n 行“op yoziladigan o‘qiladigan1 o‘qiladigan2”（缺省字段用“-”），例如“add r3 r3 r4”。对每一对相邻指令 (i, i+1)，若第 i+1 条指令读取了第 i 条指令写入的寄存器，则输出“RAW: i-(i+1) (r3)”（从 1 开始编号）。若没有依赖，输出“RAW yo‘q”。" data-stdin="4\nlw r4 r1 -\nadd r3 r3 r4\naddi r1 r1 -\nbne - r1 r2">
   <script type="text/plain" class="kod">
 n = int(input())
 buyruqlar = [input().split() for _ in range(n)]
@@ -963,7 +963,7 @@ if not topildi:
     print("RAW yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="7 ， 解码机器命令" data-desc="16位命令输入十六位. 格式： 1512位 opcode （0 add， 1 sub， 2 addi， 3 lw， 4 halt）; 119  rd; 86  rs; 53  rt为add/sub; 50  imm为addi/lw （附加代码中的6位符号）. 输出： add r1， r2， r3， addi r2， r2， -1， lw r4，（8r1） 或 halt." data-stdin="0x2A45">
+  <div class="w-py" id="py-5" data-title="7. 解码机器指令" data-desc="以十六进制输入一条 16 位指令。格式：15–12 位为 opcode（0 add，1 sub，2 addi，3 lw，4 halt）；11–9 为 rd；8–6 为 rs；add/sub 的 5–3 为 rt；addi/lw 的 5–0 为 imm（6 位有符号数，补码）。输出：“add r1, r2, r3”“addi r2, r2, -1”“lw r4, 8(r1)”或“halt”。" data-stdin="0x2A45">
   <script type="text/plain" class="kod">
 x = int(input(), 16)
 op = x >> 12
@@ -991,7 +991,7 @@ else:
     print("halt")
   </script></div>
 
-  <div class="w-match" data-title="8. 命令和运行阶段"><script type="application/json">
+  <div class="w-match" data-title="8. 指令与工作中的阶段"><script type="application/json">
   [["lw r4, 0(r1)","在MEM阶段，它从内存中读取，在WB上写入注册表"],["sw r4, 0(r1)","在 MEM 阶段写入内存，不使用 WB"],["add r3, r3, r4","在EX中，ALU写入注册表;在WB中，不使用MEM"],["bne r1, r2, loop","在 EX 中对比并转换 PC"],["halt","在运行过程中停止处理器"]]
   </script></div>
 </section>
@@ -999,21 +999,21 @@ else:
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>将 IC 视为程序文本中的行数</td><td>时间被低估了很多次</td><td>动态IC：循环体 × 代</td></tr>
-    <tr><td>将所有命令视为 1 拍</td><td>LOAD和通道成本消失</td><td>按类计算CPI</td></tr>
-    <tr><td>忽略最后一次代的转换</td><td>节拍错误 （+2）</td><td>在k个代中完成k - 1次转换</td></tr>
-    <tr><td><code>sw</code> 假设第一个操作符是写入的注册表</td><td>无法进行RAW分析</td><td>r4 和 r1 的 <b>阅读时间</b>， 存储</td></tr>
-    <tr><td>读取6位数据不需要手势</td><td>0x3F → 63 （实际上是-1）</td><td>如果imm≥32，immm−64</td></tr>
-    <tr><td>分析了O0的代码，说"编译器很糟糕".</td><td>代码故意简单而没有优化</td><td>在 -O2 代码中评估产能</td></tr>
+    <tr><td>把 IC 当作程序文本的行数</td><td>时间被低估好几倍</td><td>动态 IC：循环体 × 迭代次数</td></tr>
+    <tr><td>把所有指令都按 1 个周期计算</td><td>LOAD 和跳转的代价被忽略</td><td>按各类别的 CPI 计算</td></tr>
+    <tr><td>忘记最后一次迭代时跳转不成立</td><td>时钟周期数出错（+2）</td><td>k 次迭代中有 k − 1 次跳转成立</td></tr>
+    <tr><td>以为 <code>sw</code> 的第一个操作数是“被写入的寄存器”</td><td>RAW 分析出错</td><td>sw r4, 0(r1) 是<b>读取</b> r4 和 r1，然后写入内存</td></tr>
+    <tr><td>把 6 位 imm 当作无符号数读取</td><td>0x3F → 63（实际应为 −1）</td><td>若 imm ≥ 32，则取 imm − 64</td></tr>
+    <tr><td>分析 -O0 代码后说“编译器很差”</td><td>未优化的代码是有意写得直白的</td><td>应在 -O2 代码上评估性能</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>管理层： KTE-8处理器模拟器</h3>
-    <p>在Python中编写第3讲的学习处理器KTE-8. 输入一行16个字节 （十六位，有空格） 内存初始状态.命令：上方4位opcode，下方4位地址. 0HALT，1LOAD （ACC ← M[a]），2ADD，3SUB （8位，结果 <code>&amp; 255</code>接下来我们将从PC0开始，然后在PC = （PC + 1） &amp; 15. 将每个 OUT 值排在一个单独的行中，最后 <code>Buyruqlar: N</code> （还包括HALT）. <span class="xp">+ 60 XP 的时间</span></p>
-    <div class="w-py" id="py-6" data-title="在KTE-8模拟器" data-stdin="1D 2E 4F 70 00 00 00 00 00 00 00 00 00 19 11 00" data-rows="20">
+    <h3>Boss 关卡：KTE-8 处理器模拟器</h3>
+    <p>用 Python 编写第3讲中的教学处理器“KTE-8”。一行内输入 16 个字节（十六进制，空格分隔）——存储器的初始状态。指令：高 4 位为 opcode，低 4 位为地址。0 HALT，1 LOAD（ACC ← M[a]），2 ADD，3 SUB（8 位，结果 <code>&amp; 255</code>，结果为 0 时 Z = 1），4 STORE，5 JMP，6 JZ，7 OUT。PC 从 0 开始，取指后 PC = (PC + 1) &amp; 15。每个 OUT 的值单独一行输出，最后输出 <code>Buyruqlar: N</code>（HALT 也计数）。<span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-6" data-title="KTE-8 模拟器" data-stdin="1D 2E 4F 70 00 00 00 00 00 00 00 00 00 19 11 00" data-rows="20">
     <script type="text/plain" class="kod">
 mem = [int(x, 16) for x in input().split()]
 pc = 0
@@ -1058,7 +1058,7 @@ print(f"Buyruqlar: {n}")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"循环前有2个，体5个，100次代，然后是1个命令.","o":["503","8","500","108"],"a":0,"e":"2 + 100 × 5 + 1 = 503."},
    {"q":"IC = 200 mln, taktlar = 300 mln. CPI va IPC?","o":["CPI 1,5; IPC ≈ 0,67","CPI 0,67; IPC 1,5","CPI 1,5; IPC 1,5","CPI 300; IPC 200"],"a":0,"e":"CPI = 300/200; IPC = 1/CPI."},
    {"q":"哪些对是RAW相关的？","o":["添加 r1，r1，1 → bne r1，r2，循环","add r3, r1, r2 → add r4, r5, r6","sw r4, 0(r1) → li r2, 5","li r1, 0 → li r2, 5"],"a":0,"e":"读取 bne 的 r1."},
@@ -1070,48 +1070,48 @@ print(f"Buyruqlar: {n}")
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>列出命令的执行步骤，并说明每个步骤中的情况.</summary><p>IF 获取命令并加快PC; ID 解码，读取注册表; EX 计算ALU操作，地址或切换条件; MEM 从内存中读/写; WB 将结果记录到注册表.</p></details>
-    <details class="qa"><summary>静态命令和动态命令的数量有什么不同？</summary><p>静态指令是程序文本中的命令;动态指令是实际执行的 （计算循环和转换）.</p></details>
-    <details class="qa"><summary>为什么需要追踪？</summary><p>显示程序的实际运行方式：哪些命令被执行了多少次，注册表是如何变化的，以及用于查找错误和分析效率.</p></details>
-    <details class="qa"><summary>平均CPI是如何计算的？</summary><p>CPI = Σ （类命令数 × 类CPI） / 总IC或 Σ （类份额 × 类CPI）.</p></details>
-    <details class="qa"><summary>什么是RAW关系，它对什么有影响？</summary><p>指令读取前一个指令的结果. 顺序执行是可以的，但需要等待或转发直到输送器上有结果.</p></details>
-    <details class="qa"><summary>为什么LOAD命令通常是最有价值的？</summary><p>访问内存比处理器内部的操作要慢得多;如果没有缓存，从RAM读取可能需要数百个小时.</p></details>
-    <details class="qa"><summary>编译器在 -O0 和 -O2 的结果有什么不同？</summary><p>在O0中，代码简单且串行 （变量在内存中），在O2中，变量在注册表中被删除，命令的多余，循环优化 IC大降低.</p></details>
-    <details class="qa"><summary>如何解码一个机器命令？</summary><p>根据格式移动位域 （&gt;&gt;） 和口罩 （&amp;）;将标记字段从附加代码转移到十进制.</p></details>
+    <details class="qa"><summary>列出指令执行的各个阶段，并说明每个阶段发生什么。</summary><p>IF：取指令并递增 PC；ID：译码、读寄存器；EX：ALU 运算、计算地址或跳转条件；MEM：读/写内存；WB：把结果写入寄存器。</p></details>
+    <details class="qa"><summary>静态指令数与动态指令数有什么区别？</summary><p>静态指程序文本中的指令；动态指实际执行的指令（计入循环和跳转）。性能由动态 IC 决定。</p></details>
+    <details class="qa"><summary>执行轨迹（trace）有什么用？</summary><p>它展示程序实际的运行路径：哪些指令执行了多少次、寄存器如何变化——用于查错和性能分析。</p></details>
+    <details class="qa"><summary>如何按类别计算平均 CPI？</summary><p>CPI = Σ（类别指令数 × 类别 CPI）/ 总 IC，或 Σ（类别占比 × 类别 CPI）。</p></details>
+    <details class="qa"><summary>什么是 RAW 依赖？它有什么影响？</summary><p>指一条指令读取前一条指令的结果。顺序执行时没有问题，但在流水线中需要等结果就绪，或使用数据前递（forwarding）。</p></details>
+    <details class="qa"><summary>为什么 LOAD 指令通常最“昂贵”？</summary><p>访问内存远比处理器内部操作慢；如果数据不在缓存中，从 RAM 读取可能需要数百个周期。</p></details>
+    <details class="qa"><summary>编译器的 -O0 与 -O2 模式结果有何不同？</summary><p>-O0 下代码直白、逐行对应（变量在内存中）；-O2 下变量放在寄存器里，多余指令被删除，循环得到优化——IC 大幅减少。</p></details>
+    <details class="qa"><summary>如何解码机器指令？</summary><p>按指令格式用移位（&gt;&gt;）和掩码（&amp;）提取各位段；把有符号字段由补码转换为十进制。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>在处理器中执行命令的循环步骤</b> （2 小时）</p>
+  <p>课程大纲中的自主学习题目：<b>“处理器中指令执行周期的各个阶段”</b>（2 学时）。</p>
   <ol class="num-list">
-    <li>编写一个 KTE-R 程序来解决你想要的问题 ，然后在模拟器上测试 （代码和结果的屏幕截图）.</li>
-    <li>给出应用程序的静态和动态IC数量，分类分布，节拍，CPI和RAW.</li>
-    <li>写下每个命令的 IF，ID，EX，MEM和 WB 在一个代过程中会发生什么.</li>
-    <li>然后用C写出同样的问题，然后在Compiler Explorer中与x86-64 （-O2） 代码进行比较.</li>
+    <li>为你题号中的问题编写 KTE-R 程序，并在模拟器中测试（代码和结果截图）。</li>
+    <li>用表格列出程序的静态和动态 IC、按类别分布、时钟周期数、CPI 和 RAW 个数。</li>
+    <li>写出一次迭代中每条指令在 IF、ID、EX、MEM、WB 各阶段发生的事情。</li>
+    <li>用 C 语言编写同一问题，并与 Compiler Explorer 中的 x86-64（-O2）代码做比较。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["计算数组 （8个数字） 中的偶数 （提示：想出除2循环或对检查方法）.","找到一个数组的最小值.","1 dan n gacha sonlar yig‘indisi (n = 10).","通过加上两个数的乘法来计算 （不使用函数）.","复制到另一个存储区 （M[0..4] → M[8..12]）.","在数组中计算出与给定数字相等的元素.","记住第一个八个斐波纳奇数.","通过乘以2来写出数组中的元素.","两个质量 （M[0..3]和M[4..7]） 的标数乘法.","计算数的级别： 34 （周期与量）.","写一个数组到另一个区域的反向顺序.","在数组中分别计算正数和负数."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>在模拟器上运行该程序</td><td>2</td></tr>
-    <tr><td>IC，拍数，CPI，RAW 正确计算</td><td>1</td></tr>
-    <tr><td>详细的阶段性描述</td><td>1</td></tr>
-    <tr><td>与x86-64代码进行比较和结论</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>程序在模拟器中运行正确</td><td>2</td></tr>
+    <tr><td>IC、时钟周期数、CPI、RAW 计算正确</td><td>1</td></tr>
+    <tr><td>按阶段的描述完整</td><td>1</td></tr>
+    <tr><td>与 x86-64 代码的比较和结论</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>阶段性</b>IF → ID → EX → MEM → WB;每个命令类型的使用方式都不同.</div>
-    <div><b>标记</b>运行轨迹显示程序的实际路径和状态变化.</div>
-    <div><b>静态和动态</b>生产率是由动态IC决定的：p + k × b + e.</div>
+    <div><b>阶段</b>IF → ID → EX → MEM → WB；每类指令对它们的使用不同。</div>
+    <div><b>轨迹</b>执行轨迹展示程序的实际路径和状态变化。</div>
+    <div><b>静态与动态</b>性能由动态 IC 决定：p + k × b + e。</div>
     <div><b>CPI</b>Σ （数量 × 类 CPI） / IC; LOAD 和通道是最昂贵的.</div>
-    <div><b>RAW</b>阅读前一个结果 在运输机上等待.</div>
-    <div><b>解码时间</b>比特字段：移动和掩盖;标记字段 附加码.</div>
-    <div><b>编译器</b>-O2 极大地降低了 IC;在优化的代码中进行分析.</div>
+    <div><b>RAW</b>读取前一条的结果——流水线中等待的来源。</div>
+    <div><b>解码</b>位段：移位与掩码；有符号字段用补码。</div>
+    <div><b>编译器</b>-O2 大幅减少 IC；请在优化后的代码上做分析。</div>
   </div>
 </section>
 <section class="final" id="natija">

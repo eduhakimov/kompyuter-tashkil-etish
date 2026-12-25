@@ -662,17 +662,17 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">05</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>解释多核处理器的结构（私有缓存与共享缓存、核间通信、SMT、混合核心）</li><li>解释为什么提高的是核心数量而不是频率</li><li>评估在核心之间分配任务的方法以及负载均衡情况</li><li>按 Amdahl 定律和 Gustafson 定律计算加速比</li><li>结合例子解释竞态条件（race condition）、互斥锁（mutex）、信号量、屏障和死锁的概念</li><li>分析视频编码、剪辑、音频和 3D 渲染程序如何利用多个核心</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>多核处理器的组织与工作原理</li><li>在处理器核心之间分配计算任务</li><li>线程管理与同步机制</li><li>在多媒体程序中使用多核处理器</li></ol></div></div><div class="pyto"><p>今天你有三个面板：<b>Amdahl 计算器</b>、<b>核心调度器</b>和<b>竞态条件实验室</b>。尤其是在最后一个面板中，请亲手让两个线程“轮流”运行，看看计数器是怎样得到错误值的。见过一次这个错误的程序员，一辈子都忘不了。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解释多核处理器的结构（私有缓存与共享缓存、核间通信、SMT、混合核心）</li><li>解释为什么提高的是核心数量而不是频率</li><li>评估在核心之间分配任务的方法以及负载均衡情况</li><li>按 Amdahl 定律和 Gustafson 定律计算加速比</li><li>结合例子解释竞态条件（race condition）、互斥锁（mutex）、信号量、屏障和死锁的概念</li><li>分析视频编码、剪辑、音频和 3D 渲染程序如何利用多个核心</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>多核处理器的组织与工作原理</li><li>在处理器核心之间分配计算任务</li><li>线程管理与同步机制</li><li>在多媒体程序中使用多核处理器</li></ol></div></div><div class="pyto"><p>今天你有三个面板：<b>Amdahl 计算器</b>、<b>核心调度器</b>和<b>竞态条件实验室</b>。尤其是在最后一个面板中，请亲手让两个线程“轮流”运行，看看计数器是怎样得到错误值的。见过一次这个错误的程序员，一辈子都忘不了。</p></div></section>
 <div class="hook"><b class="q">为什么在某些游戏中，16 核笔记本并不比 6 核的更快？</b><p>在商店里，“16 核 24 线程”的标签看起来非常诱人。但如果一款游戏的主要逻辑只在一两个线程里计算，其余核心就只是闲着。而在导出视频时，同样的 16 个核心却比 6 个核心快得多。区别在于程序<b>有多大比例是并行的</b>。今天我们就来学习用公式度量这个“比例”。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
   <p class="lead-p">先自己回想术语的含义，再点击卡片核对。</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"核心（core）","d":"独立执行指令流的完整计算单元：拥有自己的流水线、寄存器、ALU 和 L1 缓存。"},
    {"t":"线程（thread）","d":"进程内部独立执行的指令序列。同一进程的各线程共享内存。"},
-   {"t":"进程（process）","d":"正在运行的程序：拥有自己的地址空间、资源和至少一个线程。"},
+   {"t":"处理框","d":"正在运行的程序：拥有自己的地址空间、资源和至少一个线程。"},
    {"t":"SMT / Hyper-Threading","d":"一个物理核心同时执行两个（或更多）硬件线程。操作系统把它们视为独立的逻辑处理器。"},
    {"t":"混合架构（P 核 / E 核）","d":"Bir kristallda unumdor (Performance) va tejamkor (Efficient) yadrolarning birga ishlashi. ARM’da big.LITTLE deb ataladi."},
    {"t":"Amdahl qonuni","d":"Dasturning ketma-ket qismi tezlanishni cheklaydi: S = 1 / ((1 − p) + p / N)."},
@@ -759,7 +759,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Amdahl 定律：串行部分让所有人等待</h3>
   <p>程序运行时间中有 <i>p</i> 的部分可以并行化，其余 (1 − <i>p</i>) 的部分只能串行执行。在 <i>N</i> 个核心上：</p>
-  <div class="callout def"><span class="ct">公式</span><p><b>Amdahl</b>（问题规模固定）：<code>S(N) = 1 / ((1 − p) + p / N)</code>，极限 <code>N → ∞ da S → 1 / (1 − p)</code>。<br><b>Gustafson</b>（核心增多时问题规模也随之增大）：<code>S(N) = (1 − p) + p · N</code>。<br><b>效率</b>：<code>E = S / N</code>。</p></div>
+  <div class="callout def"><span class="ct">公式</span><p><b>阿姆达尔</b>（问题规模固定）：<code>S(N) = 1 / ((1 − p) + p / N)</code>，极限为<code>N → ∞ da S → 1 / (1 − p)</code>。<br><b>古斯塔夫森</b>（问题规模随核心数增加而增大）：<code>S(N) = (1 − p) + p · N</code>。<br><b>效率</b>：<code>E = S / N</code>。</p></div>
   <p>例如，当 p = 0.9 时，即使有 1000 个核心，加速比也不会超过 10 倍！而 Gustafson 回答的是另一个问题：“有了更多核心，我能在<b>同样的时间内</b>完成多大的工作？”比如在相同时间内导出 4K 视频而不是 1080p。</p>
 
   <div class="card" id="m05-amd">
@@ -890,7 +890,7 @@ print(f"Samaradorlik: {sa / n * 100:.1f}%")
   <p class="lead-p">线程共享同一进程的内存，这很方便（数据交换很快），但也很危险：如果两个线程同时修改同一个变量，结果可能变得“随机”。</p>
 
   <div class="table-wrap"><div class="cap">表 5.2. 进程与线程</div>
-  <table><thead><tr><th>标志</th><th>进程（process）</th><th>线程（thread）</th></tr></thead><tbody>
+  <table><thead><tr><th>标志</th><th>处理框</th><th>线程（thread）</th></tr></thead><tbody>
     <tr><td>内存</td><td>独立的地址空间</td><td>与其他线程共享进程的内存</td></tr>
     <tr><td>创建开销</td><td>较高</td><td>较低</td></tr>
     <tr><td>数据交换</td><td>专门的机制（IPC：管道、套接字、共享内存）</td><td>通过普通变量（但必须同步）</td></tr>
@@ -927,7 +927,7 @@ print(f"Samaradorlik: {sa / n * 100:.1f}%")
     </div>
     <div class="m05r-msg"></div>
     <div class="log"></div>
-    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm m05r-bad" type="button">显示危险的执行顺序</button><button class="btn sm m05r-rs" type="button">从头开始</button></div>
+    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm m05r-bad" type="button">显示危险的执行顺序</button><button class="btn sm m05r-rs" type="button">重新开始</button></div>
   </div>
   <script>
   (function(){
@@ -1030,9 +1030,9 @@ for c in sorted(natijalar):
     <tr><td>视频编码（H.264/H.265、x264/x265）</td><td>帧、帧的分块（slice、tile）、波前并行（WPP）</td><td>高</td><td>帧间相关性（B/P 帧）</td></tr>
     <tr><td>3D 渲染（Blender Cycles，CPU）</td><td>图像分块（tile）或采样</td><td>非常高</td><td>内存带宽</td></tr>
     <tr><td>照片批处理</td><td>每张图片就是一个独立的任务</td><td>非常高</td><td>磁盘速度</td></tr>
-    <tr><td>音频（DAW，多轨）</td><td>音轨与效果链</td><td>平均值</td><td>对低延迟的要求；单条效果链是串行执行的</td></tr>
+    <tr><td>音频（DAW，多轨）</td><td>音轨与效果链</td><td>中等</td><td>对低延迟的要求；单条效果链是串行执行的</td></tr>
     <tr><td>视频剪辑时间线（实时预览）</td><td>解码、特效、合成线程</td><td>中等到高</td><td>效果链、与 GPU 的数据交换</td></tr>
-    <tr><td>游戏</td><td>渲染准备、物理、音频、AI 线程</td><td>平均值</td><td>主线程（main thread）与帧同步</td></tr>
+    <tr><td>游戏</td><td>渲染准备、物理、音频、AI 线程</td><td>中等</td><td>主线程（main thread）与帧同步</td></tr>
   </tbody></table></div>
 
   <div class="hayot">
@@ -1141,7 +1141,7 @@ print(f"Nomutanosiblik: eng band oqim o'rtachadan {makespan / (jami / oqimlar):.
   ["Intel Core i5-12400 · p = 0,90 · 4K video eksport","AMD Ryzen 5 5600X · p = 0,85 · fotosuratlarni paketli qayta ishlash","Intel Core i7-12700K · p = 0,95 · Blender’da 3D render","AMD Ryzen 7 7700X · p = 0,80 · ko‘p trekli audio miksing","Apple M1 · p = 0,92 · smartfon videosini montaj qilish","Intel Core i9-13900K · p = 0,97 · H.265 kodlash","AMD Ryzen 9 7950X · p = 0,98 · fotogrammetriya (3D skan)","Intel Core i3-12100 · p = 0,70 · onlayn dars translyatsiyasi (OBS)","Qualcomm Snapdragon 8 Gen 2 · p = 0,75 · telefon kamerasida HDR suratga olish","AMD Ryzen 5 7600 · p = 0,88 · GIF va qisqa videolar yaratish","Intel Core Ultra 7 155H · p = 0,90 · podkast shovqinini tozalash","AMD Ryzen 7 5800X3D · p = 0,60 · zamonaviy kompyuter o‘yini"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>处理器数据依据官方来源，完整且正确</td><td>1</td></tr>
     <tr><td>Amdahl 和 Gustafson 的计算及图表正确</td><td>2</td></tr>
     <tr><td>多媒体任务并行化的分析（含同步点）</td><td>1</td></tr>
@@ -1159,7 +1159,7 @@ print(f"Nomutanosiblik: eng band oqim o'rtachadan {makespan / (jami / oqimlar):.
     <div><b>Amdahl</b>串行部分把加速比限制在 1/(1−p)。</div>
     <div><b>Gustafson</b>核心多，同样时间内能解决更大的问题。</div>
     <div><b>同步</b>互斥锁、信号量、原子操作、屏障；当心死锁。</div>
-    <div><b>多媒体</b>帧、分块、音轨、tile 是并行的天然单位；动态分配很重要。</div>
+    <div><b>多媒体</b>帧、切片、音轨、图块是天然的并行单位；动态任务分配很重要。</div>
   </div>
 </section>
 <section class="final" id="natija">

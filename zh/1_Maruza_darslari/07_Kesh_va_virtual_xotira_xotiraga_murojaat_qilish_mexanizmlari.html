@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "kte", "title": "缓存与虚拟内存，内存访问机制", "lead": "处理器一个时钟周期只需几百皮秒，而内存要“思考” 60–100 纳秒才能应答。两个工程技巧掩盖了这一巨大差距：<b>高速缓存</b>（把需要的数据放在处理器身边）和<b>虚拟内存</b>（给每个程序一块自己的“虚拟”地址空间）。本课中，你将在模拟器里亲手观察缓存如何做决定、地址如何划分为 <b>tag | index | offset</b>，以及虚拟地址如何转换为物理地址。", "duration": "2 个学时（80 分钟）", "goals": ["你能否用例子解释缓存的功能，成功/失败的概念以及局部性原理？", "您可以根据容量，速度和位置对比L1，L2，L3的缓存级别.", "您可以分辨直接，完全关联和总结的关联配置，并将地址划分为tag/index/offset", "使用页表和TLB ，您可以逐步将虚拟地址转换为实体地址", "您可以详细说明如何处理页面故障", "使用AMAT公式计算缓存和虚拟内存对生产力的影响"], "plan": ["缓存的功能和工作原理", "缓存级别和数据配置机制", "虚拟内存的构建和工作原理", "缓存和虚拟内存对计算机系统性能的影响"], "file": "07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "kte", "title": "缓存与虚拟内存，内存访问机制", "lead": "处理器一个时钟周期只需几百皮秒，而内存要“思考” 60–100 纳秒才能应答。两个工程技巧掩盖了这一巨大差距：<b>高速缓存</b>（把需要的数据放在处理器身边）和<b>虚拟内存</b>（给每个程序一块自己的“虚拟”地址空间）。本课中，你将在模拟器里亲手观察缓存如何做决定、地址如何划分为 <b>tag | index | offset</b>，以及虚拟地址如何转换为物理地址。", "duration": "2 个学时（80 分钟）", "goals": ["举例解释缓存的作用、命中与缺失的概念以及局部性原理", "从容量、速度和位置三方面比较 L1、L2、L3 各级缓存", "区分直接映射、全相联和组相联，并将地址划分为 tag/index/offset", "利用页表和 TLB 一步步将虚拟地址转换为物理地址", "按顺序说明缺页异常（page fault）的处理过程", "用 AMAT 公式计算缓存和虚拟内存对性能的影响"], "plan": ["缓存的作用与工作原理", "缓存层级与数据映射机制", "虚拟内存的组织与工作原理", "缓存和虚拟内存对计算机系统性能的影响"], "file": "07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -662,13 +662,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">07</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能否用例子解释缓存的功能，成功/失败的概念以及局部性原理？</li><li>您可以根据容量，速度和位置对比L1，L2，L3的缓存级别.</li><li>您可以分辨直接，完全关联和总结的关联配置，并将地址划分为tag/index/offset</li><li>使用页表和TLB ，您可以逐步将虚拟地址转换为实体地址</li><li>您可以详细说明如何处理页面故障</li><li>使用AMAT公式计算缓存和虚拟内存对生产力的影响</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>缓存的功能和工作原理</li><li>缓存级别和数据配置机制</li><li>虚拟内存的构建和工作原理</li><li>缓存和虚拟内存对计算机系统性能的影响</li></ol></div></div><div class="pyto"><p>关于缓存最重要的一点：处理器读取数据<b>不是逐字节，而是按 64 字节的缓存行</b>。所以顺序读取数组很快，随机跳读很慢。你会在模拟器中亲眼看到 :ik-koz:</p></div></section>
-<div class="hook"><b class="q">为什么第二次打开 Telegram 时，它会立即打开？</b><p>应用程序首先从磁盘上下载，将其代码和数据传输到操作内存中，然后进入处理器内部的小而快速的计算机. <b>缓冲区</b>很多东西都已经在你的手中了.同样，如果你用8GB的RAM打开Chrome中的40个标签，同时使用Photoshop和游戏，你就不会被毁. <b>虚拟内存</b> 今天，我们将进入这两个"秘密".</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>举例解释缓存的作用、命中与缺失的概念以及局部性原理</li><li>从容量、速度和位置三方面比较 L1、L2、L3 各级缓存</li><li>区分直接映射、全相联和组相联，并将地址划分为 tag/index/offset</li><li>利用页表和 TLB 一步步将虚拟地址转换为物理地址</li><li>按顺序说明缺页异常（page fault）的处理过程</li><li>用 AMAT 公式计算缓存和虚拟内存对性能的影响</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>缓存的作用与工作原理</li><li>缓存层级与数据映射机制</li><li>虚拟内存的组织与工作原理</li><li>缓存和虚拟内存对计算机系统性能的影响</li></ol></div></div><div class="pyto"><p>关于缓存最重要的一点：处理器读取数据<b>不是逐字节，而是按 64 字节的缓存行</b>。所以顺序读取数组很快，随机跳读很慢。你会在模拟器中亲眼看到 :ik-koz:</p></div></section>
+<div class="hook"><b class="q">为什么第二次打开 Telegram 时它瞬间就启动了？</b><p>第一次启动时，应用从磁盘加载：它的代码和数据进入内存，再进入处理器内部容量很小但速度极快的<b>缓存</b>。第二次启动时，很多东西已经“近在手边”。同样，即使电脑只有 8 GB 内存，当你同时打开 40 个 Chrome 标签页、Photoshop 和一个游戏时，系统也不会“崩溃”——它借助<b>虚拟内存</b>，把磁盘的一部分当作内存的延伸。今天我们就来揭开这两个“魔法”的内幕。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <p class="lead-p">首先，请记住这个词的意思，然后点击查看.</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"缓冲内存","d":"它是处理器和操作内存之间的小型，高速的 SRAM 存储器.它可以保存常用数据和命令的副本."},
    {"t":"缓存行 （cache line）","d":"缓存和RAM之间交换的最小块. 在现代x86和ARM处理器中，通常是64字节."},
@@ -684,67 +684,67 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="缓存功能" data-sub="主题 7.1">
-  <h2>缓存的功能和工作原理</h2>
-  <p class="lead-p">想象一下：你在图书馆写论文，每次读到一个引言，你去库里拿来一本书，这需要一个星期的时间. <b>在桌面上</b> 桌面是缓存，仓库是工作内存，而你就是处理器.</p>
+<section class="sec" data-toc="缓存的作用" data-sub="主题 7.1">
+  <h2>缓存的作用与工作原理</h2>
+  <p class="lead-p">想象一下你在图书馆写论文。如果每引用一句话都要去书库取一次书，活儿要拖上一个星期。聪明的学生会把需要的五六本书放在<b>书桌上</b>。书桌就是缓存，书库是内存，而你就是处理器。</p>
 
-  <div class="callout def"><span class="ct">定义</span><p><strong>缓冲内存</strong> 是基于静态RAM （SRAM） 的小型内存，位于CPU和RAM之间.它具有很小的容量，但速度非常快. <b>一个副本</b> 这样一来，我们可以减少对数据的平均访问时间.</p></div>
+  <div class="callout def"><span class="ct">定义</span><p><strong>缓存</strong>是位于中央处理器与主存（RAM）之间、基于静态 RAM（SRAM）构建的容量小但速度极快的存储器。它保存处理器很可能马上要访问的数据和指令的<b>副本</b>，从而缩短平均访存时间。</p></div>
 
-  <h3>问题：处理器和内存之间的频差</h3>
-  <p>自1980年代以来，处理器的性能增长速度远快于内存. <b>记忆墙</b> 今天，一个5GHz的处理器需要0.2纳秒来完成一次数据传输，而在DRAM等待数据时需要几百次.</p>
-  <div class="table-wrap"><div class="cap">表7.1. 现代桌面电脑的访问时间 （概算，典型值）</div>
-  <table><thead><tr><th>在哪里读取</th><th>时间</th><th>在节拍中 （≈ 45 GGs）</th><th>如果 1 拍 = 1 秒</th></tr></thead><tbody>
-    <tr><td>寄存器</td><td>&lt; 0.3 纳秒</td><td>≈ 1</td><td>1 秒</td></tr>
-    <tr><td>一个L1缓存</td><td>≈ 1纳秒</td><td>≈ 4–5</td><td>5 秒  手拉伸</td></tr>
-    <tr><td>在L2缓存中</td><td>≈ 3纳秒</td><td>≈ 12–16</td><td>15 秒  到位</td></tr>
-    <tr><td>在L3缓存中</td><td>≈ 10纳秒</td><td>≈ 40–60</td><td>1 分钟  到隔壁房间</td></tr>
-    <tr><td>内存（DDR4/DDR5）</td><td>≈ 70100纳秒</td><td>≈ 300–450</td><td>≈ 6 分钟  到商店</td></tr>
-    <tr><td>NVMe SSD</td><td>≈ 50100 μs</td><td>≈ 250 000+</td><td>≈ 3 天</td></tr>
-    <tr><td>硬盘驱动器</td><td>≈ 510 分钟</td><td>≈ 25 000 000+</td><td>≈ 10个月</td></tr>
+  <h3>问题所在：处理器与内存之间的“速度鸿沟”</h3>
+  <p>自 20 世纪 80 年代以来，处理器性能的增长远远快于内存。英文文献把这一差距称为<b>memory wall</b>（“存储墙”）。如今，5 GHz 处理器的一个时钟周期只有 0.2 ns，而等待来自 DRAM 的数据要花几百个周期。</p>
+  <div class="table-wrap"><div class="cap">表 7.1 现代台式计算机的访问时间（近似的典型值）</div>
+  <table><thead><tr><th>读取位置</th><th>时间</th><th>时钟周期数（≈ 4–5 GHz）</th><th>如果 1 个周期 = 1 秒</th></tr></thead><tbody>
+    <tr><td>寄存器</td><td>&lt; 0.3 ns</td><td>≈ 1</td><td>1 秒</td></tr>
+    <tr><td>L1 缓存</td><td>≈ 1 ns</td><td>≈ 4–5</td><td>5 秒——伸手去拿</td></tr>
+    <tr><td>L2 缓存</td><td>≈ 3 ns</td><td>≈ 12–16</td><td>15 秒——走到书架前</td></tr>
+    <tr><td>L3 缓存</td><td>≈ 10 ns</td><td>≈ 40–60</td><td>1 分钟——去隔壁房间</td></tr>
+    <tr><td>内存（DDR4/DDR5）</td><td>≈ 70–100 ns</td><td>≈ 300–450</td><td>≈ 6 分钟——去趟商店</td></tr>
+    <tr><td>NVMe SSD</td><td>≈ 50–100 µs</td><td>≈ 250 000+</td><td>≈ 3 天</td></tr>
+    <tr><td>HDD（机械硬盘）</td><td>≈ 5–10 ms</td><td>≈ 25 000 000+</td><td>≈ 10 个月</td></tr>
   </tbody></table></div>
 
-  <h3>为什么有缓存？本地化原理</h3>
-  <p>缓存容量比RAM小一千倍，但仍有90%至99%的查询都在缓存中.因为程序不会随机地进入内存. <b>已知规律</b> 申请人可以：</p>
+  <h3>缓存为什么有效？局部性原理</h3>
+  <p>缓存容量比内存小几千倍，但仍有 90%–99% 的请求恰好能在缓存中找到。原因在于，程序访问内存并不是随机的，而是遵循<b>一定的规律</b>：</p>
   <div class="grid c2">
-    <div class="feature"><div class="ic">在</div><h4>时间局部性 （temporal）</h4><p>最近使用的数据很快就会被再次使用. 例如：循环计数器 <code>i</code>， 总变量 <code>s</code>循环的指令需要在每次循环中重复.</p></div>
-    <div class="feature"><div class="ic">在F</div><h4>空间局部性</h4><p>很快，我们也需要在该地址旁边的地址.例如： <code>a[0], a[1], a[2]…</code> 它们在内存中并排存在;命令也会被执行.</p></div>
+    <div class="feature"><div class="ic">在</div><h4>时间局部性（temporal）</h4><p>最近用过的数据很快会再次被使用。例如：循环计数器 <code>i</code>、求和变量 <code>s</code> 以及循环本身的指令，每一轮都要再用。</p></div>
+    <div class="feature"><div class="ic">在F</div><h4>空间局部性（spatial）</h4><p>被访问地址旁边的地址很快也会用到。例如：数组元素 <code>a[0], a[1], a[2]…</code> 在内存中相邻存放；指令也是按顺序执行的。</p></div>
   </div>
   <pre class="code"><span class="code-cap">C 语言 — 一个循环中体现两种局部性</span><span class="tk">int</span> s = <span class="tn">0</span>;
 <span class="tk">for</span> (<span class="tk">int</span> i = <span class="tn">0</span>; i &lt; <span class="tn">1000000</span>; i++)
     s += a[i];      <span class="tc">// s, i — vaqt bo‘yicha; a[i], a[i+1] — fazo bo‘yicha lokallik</span></pre>
 
-  <h3>如何使用缓存：查询路径</h3>
+  <h3>缓存如何工作：一次请求的路径</h3>
   <figure class="fig">
-    <svg viewBox="0 0 720 210" role="img" aria-label="缓存中的命中错误">
+    <svg viewBox="0 0 720 210" role="img" aria-label="缓存命中与缺失的路径">
       <defs><marker id="m07a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22D3EE"/></marker>
       <marker id="m07a2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#FB923C"/></marker></defs>
       <g font-size="14" text-anchor="middle">
         <rect x="20" y="70" width="130" height="70" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/>
-        <text x="85" y="102" class="svg-text" font-weight="700">中核CPU</text><text x="85" y="122" class="svg-muted" font-size="12">询问地址</text>
+        <text x="85" y="102" class="svg-text" font-weight="700">CPU 核心</text><text x="85" y="122" class="svg-muted" font-size="12">请求地址</text>
         <rect x="270" y="70" width="160" height="70" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"/>
-        <text x="350" y="100" class="svg-text" font-weight="700">缓存 （SRAM）</text><text x="350" y="120" class="svg-muted" font-size="12">底部将会变白</text>
+        <text x="350" y="100" class="svg-text" font-weight="700">缓存（SRAM）</text><text x="350" y="120" class="svg-muted" font-size="12">比较标记</text>
         <rect x="560" y="70" width="140" height="70" rx="10" fill="rgba(251,146,60,.12)" stroke="#FB923C" stroke-width="2"/>
-        <text x="630" y="100" class="svg-text" font-weight="700">没有RAM （DRAM）</text><text x="630" y="120" class="svg-muted" font-size="12">缓慢，大</text>
+        <text x="630" y="100" class="svg-text" font-weight="700">RAM（DRAM）</text><text x="630" y="120" class="svg-muted" font-size="12">慢、容量大</text>
         <line x1="150" y1="90" x2="266" y2="90" stroke="#22D3EE" stroke-width="2" marker-end="url(#m07a1)"/>
         <text x="208" y="80" class="svg-muted" font-size="12">第 1 次请求</text>
         <line x1="268" y1="125" x2="154" y2="125" stroke="#34D399" stroke-width="2" marker-end="url(#m07a1)"/>
-        <text x="208" y="150" fill="#34D399" font-size="12">HIT： ≈ 1 分秒</text>
+        <text x="208" y="150" fill="#34D399" font-size="12">HIT：≈ 1 ns</text>
         <line x1="430" y1="90" x2="556" y2="90" stroke="#FB923C" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m07a2)"/>
-        <text x="493" y="80" fill="#FB923C" font-size="12">2. MISS → 查询</text>
+        <text x="493" y="80" fill="#FB923C" font-size="12">2. MISS → 发出请求</text>
         <line x1="558" y1="125" x2="434" y2="125" stroke="#FB923C" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m07a2)"/>
-        <text x="493" y="150" fill="#FB923C" font-size="12">3. 输入 64 B 行</text>
-        <text x="360" y="190" class="svg-muted" font-size="12">如果是Miss，则将整个行写入缓存中，然后将请求的字节传送到CPU</text>
+        <text x="493" y="150" fill="#FB923C" font-size="12">3. 返回 64 B 的缓存行</text>
+        <text x="360" y="190" class="svg-muted" font-size="12">缺失时整行先写入缓存，然后把请求的字节交给 CPU</text>
       </g>
     </svg>
-    <figcaption><b>图7.1 这里</b> 缓存的命中和缓存失败：在失败状态下，从内存获取整个缓存列而不是单个字节</figcaption>
+    <figcaption><b>图 7.1</b> 缓存命中与缺失：缺失时从内存取回的不是一个字节，而是整个缓存行</figcaption>
   </figure>
   <ol class="num-list">
-    <li>处理器请求位置信息.</li>
-    <li>缓存控制器从地址中分离了集合号码，然后在该集合中的行数 <b>下一个</b>并且同时将其与被请求的标题进行比较.</li>
-    <li>有匹配和行 <b>有效的</b> （可行的） <b>一次成功</b>信息在几次拍子后返回.</li>
-    <li>如果不匹配 <b>没有 miss</b>：请求传输到下一个层 （L2 → L3 → RAM），将其存储在原来的行内 （如果有必要，删除旧的行），然后将数据发送给处理器.</li>
+    <li>处理器按地址请求数据。</li>
+    <li>缓存控制器从地址中分离出组号（set），并把该组中各行的<b>标记</b>同时与请求的标记进行比较。</li>
+    <li>如果匹配且该行<b>valid</b>（有效），就是<b>hit</b>（命中）：数据几个周期内即可返回。</li>
+    <li>如果不匹配，就是<b>miss</b>（缺失）：请求转到下一级（L2 → L3 → RAM），取回的行放入缓存（必要时替换掉旧行），然后把数据交给处理器。</li>
   </ol>
-  <div class="callout info"><span class="ct">主要指标</span><p><b>在线播放</b> （积分） = hit / （hit + miss）. 在此过程中 ， <b>没有率</b> = 1 - 击中率 <b>罚球小姐</b> （罚款） 错过了，等待的时间会增加.这三个是第7.4课题中 AMAT公式中的块.</p></div>
+  <div class="callout info"><span class="ct">主要指标</span><p><b>Hit rate</b>（命中率）= hit / (hit + miss)。<b>Miss rate</b>（缺失率）= 1 − hit rate。<b>Miss penalty</b>（缺失惩罚）是缺失时额外的等待时间。这三者是 7.4 节 AMAT 公式的“砖块”。</p></div>
 
   <div class="w-tf" data-title="快速检测：主题 7.1"><script type="application/json">
   [{"s":"缓存通常基于DRAM.","a":false,"e":"缓存是SRAM （静态RAM）：每位存储在6个晶体管触发器中，不需要更新并且非常快."},
@@ -754,93 +754,93 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="级别和位置" data-sub="主题 7.2">
-  <h2>缓存级别和数据配置机制</h2>
-  <p class="lead-p">不能建立一个快速且庞大的缓存：缓存越大，搜索时间就越长，并且会占用芯片上的空间. <b>在台</b> 像是乌祖姆的社区交付点，城市仓库和中央储存中心.</p>
+<section class="sec" data-toc="层级与映射" data-sub="主题 7.2">
+  <h2>缓存层级与数据映射机制</h2>
+  <p class="lead-p">不可能造出一个既大又快的缓存：缓存越大，查找时间越长，在芯片上占的面积也越多。因此工程师把缓存分成了多个<b>层级</b>——就像 Uzum 的社区自提点、城市仓库和全国中心仓库。</p>
 
-  <h3>L1，L2，L3  三个阶段</h3>
+  <h3>L1、L2、L3——三个层级</h3>
   <figure class="fig">
-    <svg viewBox="0 0 720 230" role="img" aria-label="多核处理器的缓冲值">
+    <svg viewBox="0 0 720 230" role="img" aria-label="多核处理器中的缓存层级">
       <g font-size="13" text-anchor="middle">
         <rect x="10" y="10" width="700" height="210" rx="14" fill="none" class="svg-stroke" stroke-dasharray="5 5"/>
-        <text x="360" y="30" class="svg-muted">处理器晶体</text>
+        <text x="360" y="30" class="svg-muted">处理器芯片（die）</text>
         <g>
           <rect x="30" y="42" width="150" height="110" rx="10" fill="rgba(34,211,238,.10)" stroke="#22D3EE"/>
           <text x="105" y="62" class="svg-text" font-weight="700">核心 0</text>
-          <rect x="42" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="72" y="92" class="svg-text" font-size="11">在L1-I</text>
-          <rect x="108" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="138" y="92" class="svg-text" font-size="11">在L1-D</text>
-          <rect x="42" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="105" y="131" class="svg-text" font-size="12">L2 （个人）</text>
+          <rect x="42" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="72" y="92" class="svg-text" font-size="11">L1-I</text>
+          <rect x="108" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="138" y="92" class="svg-text" font-size="11">L1-D</text>
+          <rect x="42" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="105" y="131" class="svg-text" font-size="12">L2（私有）</text>
         </g>
         <g>
           <rect x="200" y="42" width="150" height="110" rx="10" fill="rgba(34,211,238,.10)" stroke="#22D3EE"/>
           <text x="275" y="62" class="svg-text" font-weight="700">核心 1</text>
-          <rect x="212" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="242" y="92" class="svg-text" font-size="11">在L1-I</text>
-          <rect x="278" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="308" y="92" class="svg-text" font-size="11">在L1-D</text>
-          <rect x="212" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="275" y="131" class="svg-text" font-size="12">L2 （个人）</text>
+          <rect x="212" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="242" y="92" class="svg-text" font-size="11">L1-I</text>
+          <rect x="278" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="308" y="92" class="svg-text" font-size="11">L1-D</text>
+          <rect x="212" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="275" y="131" class="svg-text" font-size="12">L2（私有）</text>
         </g>
         <g>
           <rect x="370" y="42" width="150" height="110" rx="10" fill="rgba(34,211,238,.10)" stroke="#22D3EE"/>
           <text x="445" y="62" class="svg-text" font-weight="700">核心 2</text>
-          <rect x="382" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="412" y="92" class="svg-text" font-size="11">在L1-I</text>
-          <rect x="448" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="478" y="92" class="svg-text" font-size="11">在L1-D</text>
-          <rect x="382" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="445" y="131" class="svg-text" font-size="12">L2 （个人）</text>
+          <rect x="382" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="412" y="92" class="svg-text" font-size="11">L1-I</text>
+          <rect x="448" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="478" y="92" class="svg-text" font-size="11">L1-D</text>
+          <rect x="382" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="445" y="131" class="svg-text" font-size="12">L2（私有）</text>
         </g>
         <g>
           <rect x="540" y="42" width="150" height="110" rx="10" fill="rgba(34,211,238,.10)" stroke="#22D3EE"/>
           <text x="615" y="62" class="svg-text" font-weight="700">核心 3</text>
-          <rect x="552" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="582" y="92" class="svg-text" font-size="11">在L1-I</text>
-          <rect x="618" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="648" y="92" class="svg-text" font-size="11">在L1-D</text>
-          <rect x="552" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="615" y="131" class="svg-text" font-size="12">L2 （个人）</text>
+          <rect x="552" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="582" y="92" class="svg-text" font-size="11">L1-I</text>
+          <rect x="618" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="648" y="92" class="svg-text" font-size="11">L1-D</text>
+          <rect x="552" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="615" y="131" class="svg-text" font-size="12">L2（私有）</text>
         </g>
         <rect x="30" y="165" width="660" height="40" rx="10" fill="rgba(251,146,60,.16)" stroke="#FB923C"/>
-        <text x="360" y="190" class="svg-text" font-weight="700">L3 所有内核共享 （LLC， 最后级别缓存）</text>
+        <text x="360" y="190" class="svg-text" font-weight="700">L3——所有核心共享（LLC，Last Level Cache）</text>
       </g>
     </svg>
-    <figcaption><b>图 7.2 这里</b> 在四核处理器中，典型的缓存结构是：L1单独用于命令 （I） 和数据 （D），L2为每个核心个性化，L3为通用</figcaption>
+    <figcaption><b>图 7.2</b> 四核处理器缓存的典型组织方式：L1 分为指令（I）和数据（D）两部分，L2 为每个核心私有，L3 为共享</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">表 7.2. 典型的缓存级别 （对于现代桌面处理器，单核）</div>
-  <table><thead><tr><th>度</th><th>容量</th><th>延迟</th><th>属于谁</th><th>作用</th></tr></thead><tbody>
-    <tr><td><b>L1</b> （I + D） 在</td><td>3264 KB （命令） + 3248 KB （数据）</td><td>≈ 45个拍</td><td>每个核心</td><td>最快; 哈佛理念  指令和数据分开</td></tr>
-    <tr><td><b>L2</b></td><td>512 KB  3 MB</td><td>≈ 1216 分钟</td><td>每个核心 （有时每个集群）</td><td>捕捉L1下落的人</td></tr>
-    <tr><td><b>L3</b> （有限公司）</td><td>8  96 MB 或以上</td><td>≈ 4060 分钟</td><td>所有核的共用</td><td>核心间数据交换，减少对RAM的访问</td></tr>
+  <div class="table-wrap"><div class="cap">表 7.2 各级缓存的典型指标（现代台式机处理器，单个核心）</div>
+  <table><thead><tr><th>度</th><th>容量</th><th>延迟</th><th>归属</th><th>作用</th></tr></thead><tbody>
+    <tr><td><b>L1</b>（I + D）</td><td>32–64 KB（指令）+ 32–48 KB（数据）</td><td>≈ 4–5 个周期</td><td>每个核心各有</td><td>速度最快；哈佛思想——指令与数据分开</td></tr>
+    <tr><td><b>L2</b></td><td>512 KB – 3 MB</td><td>≈ 12–16 个周期</td><td>每个核心各有（有时为核心簇所有）</td><td>接住 L1 中缺失的访问</td></tr>
+    <tr><td><b>L3</b>（LLC）</td><td>8 – 96 MB 甚至更多</td><td>≈ 40–60 个周期</td><td>所有核心共享</td><td>在核心之间交换数据，减少对内存的访问</td></tr>
   </tbody></table></div>
-  <div class="callout tip"><span class="ct">在您的计算机上检查</span><p>在Windows： <b>任务管理器 → 性能 → CPU</b> 窗口的下方显示了L1 cache，L2 cache，L3 cache.详细信息可以从 CPU-Z 的 <b>缓冲区块</b> 标签是：例如，L1数据 6 x 48 KBytes 12way6个核心，每一个为48KB，12条路的关联.</p></div>
-  <p><b>包含和排斥的区别.</b> 在包容性政策中，L1中的每个行也存在于L3. 可以轻松检查核对应.在排他性政策中，该行只保留一个级别，总有效容量更大. 不同代的处理器采用不同的方法 （以及NINE，non-inclusive non-exclusive）.</p>
+  <div class="callout tip"><span class="ct">在你的电脑上查看</span><p>Windows：在<b>Task Manager → Performance → CPU</b>窗口下方会显示“L1 cache”“L2 cache”“L3 cache”的数值。CPU-Z 软件的<b>Caches</b>选项卡提供更详细的信息：例如“L1 Data 6 x 48 KBytes 12-way”表示 6 个核心，每个 48 KB，12 路组相联。</p></div>
+  <p><b>包含式与排他式缓存。</b>在包含式（inclusive）策略下，L1 中的每一行在 L3 中也有一份——检查一致性（各核心之间的数据一致）很方便。在排他式（exclusive）策略下，一行只保存在某一级——总的有效容量更大。不同代的处理器采用不同做法（以及两者的混合——NINE，“non-inclusive non-exclusive”）。</p>
 
-  <h3>位置：块会落入缓存的哪里？</h3>
-  <p>在 RAM 中的数百万个块中 ， 哪一个将被保存在缓存列上 <b>映射方式</b> 有三种主要方法：</p>
+  <h3>映射：一个块会放到缓存的哪里？</h3>
+  <p>内存中数以百万计的块，哪一个写入缓存的哪一行，由<b>映射（mapping）方式</b>决定。主要有三种方式：</p>
   <div class="grid c3">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">直接映射 （direct- mapped）</h4><p>每个块只能 <b>一个特定的</b> 在： <code>qator = blok raqami mod qatorlar soni</code>. 简单快速，但两个竞争的块总是互相挤压 （冲突）.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">完全关联式 （fully associative）</h4><p>一个区块 <b>任何</b> 没有冲突，但是搜索需要同时对所有标签进行比较.这很昂贵.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">集合关联式 （N-way set-associative）</h4><p>缓存被分为集合，每个集合有N个行. <b>在集合中</b>现代的L1/L2/L3就是这样 （816路）.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">直接映射（direct-mapped）</h4><p>每个块只能放到<b>一个固定的</b>行：<code>qator = blok raqami mod qatorlar soni</code>。简单而快速，但两个“竞争”的块会不断把对方挤出去（冲突）。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">全相联（fully associative）</h4><p>块可以放到<b>任意</b>一行。没有冲突，但查找时必须同时比较所有标记——代价高昂。用于 TLB 这样的小型结构。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">组相联（N-way set-associative）</h4><p>缓存分成若干组（set），每组有 N 行。一个块对应唯一确定的<b>组</b>，在组内可放到 N 个位置中的任意一个。现代 L1/L2/L3 正是如此（8–16 路）。</p></div>
   </div>
 
-  <h3>位置分区：标签.索引.偏移</h3>
+  <h3>地址划分：tag | index | offset</h3>
   <div class="callout def"><span class="ct">公式</span><p>
   <b>offset 位数</b> = log₂(行大小，字节)<br>
   <b>组数</b> = 缓存容量 / (行大小 × ways)<br>
   <b>index 位数</b> = log₂(组数)<br>
   <b>tag 位数</b> = 地址位数 − index − offset</p></div>
-  <p><b>一个例子.</b> L1-D缓存： 32 KB，行为 64 B，路径为 8，地址为 48 位. 偏移 = log264 = <b>6 位的</b>. 集合 = 32768 / （64 × 8） = 64 → 指数 = <b>6 位的</b>. 标签 = 48 − 6 − 6 = <b>36 位的</b>.</p>
+  <p><b>示例。</b>L1-D 缓存：32 KB，行大小 64 B，8 路，地址 48 位。Offset = log₂64 = <b>6 位</b>。组数 = 32768 / (64 × 8) = 64 → index = <b>6 位</b>。Tag = 48 − 6 − 6 = <b>36 位</b>。</p>
   <figure class="fig">
-    <svg viewBox="0 0 720 120" role="img" aria-label="地址的下方索引偏移部分">
+    <svg viewBox="0 0 720 120" role="img" aria-label="地址的 tag、index、offset 三部分">
       <g font-size="13" text-anchor="middle">
         <rect x="20" y="30" width="430" height="44" rx="8" fill="rgba(251,146,60,.16)" stroke="#FB923C"/>
         <rect x="450" y="30" width="130" height="44" rx="8" fill="rgba(167,139,250,.18)" stroke="#A78BFA"/>
         <rect x="580" y="30" width="120" height="44" rx="8" fill="rgba(34,211,238,.16)" stroke="#22D3EE"/>
-        <text x="235" y="57" class="svg-text" font-weight="700">TAG  36位</text>
-        <text x="515" y="57" class="svg-text" font-weight="700">索引： 6</text>
-        <text x="640" y="57" class="svg-text" font-weight="700">关闭 6</text>
-        <text x="235" y="98" class="svg-muted" font-size="12">这是哪个块？ 被存储在标签内</text>
-        <text x="515" y="98" class="svg-muted" font-size="12">在 64 个集合中</text>
+        <text x="235" y="57" class="svg-text" font-weight="700">TAG — 36 位</text>
+        <text x="515" y="57" class="svg-text" font-weight="700">INDEX — 6</text>
+        <text x="640" y="57" class="svg-text" font-weight="700">OFFSET — 6</text>
+        <text x="235" y="98" class="svg-muted" font-size="12">“这是哪个块？”——保存在标记存储器中</text>
+        <text x="515" y="98" class="svg-muted" font-size="12">64 个组中的哪一组</text>
         <text x="640" y="98" class="svg-muted" font-size="12">64 个字节中的哪一个</text>
-        <text x="20" y="20" class="svg-muted" font-size="11" text-anchor="start">47 位</text>
-        <text x="700" y="20" class="svg-muted" font-size="11" text-anchor="end">位为 0</text>
+        <text x="20" y="20" class="svg-muted" font-size="11" text-anchor="start">第 47 位</text>
+        <text x="700" y="20" class="svg-muted" font-size="11" text-anchor="end">第 0 位</text>
       </g>
     </svg>
-    <figcaption><b>7.3 图</b> 48位地址的分区为 32 KB，8 路，64 B 行缓存</figcaption>
+    <figcaption><b>图 7.3</b> 32 KB、8 路、行大小 64 B 的缓存对 48 位地址的划分</figcaption>
   </figure>
-  <div class="w-py" id="py-1" data-title="地址分离器" data-desc="通过更改缓存和位置，观察标签，索引和偏移的变化.">
+  <div class="w-py" id="py-1" data-title="地址划分器" data-desc="修改缓存参数和地址，观察 tag、index 和 offset 如何变化。">
   <script type="text/plain" class="kod">
 import math
 
@@ -864,8 +864,8 @@ print(f"Bitlar: tag={tag_bit}, index={index_bit}, offset={offset_bit}")
 print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
   </script></div>
 
-  <h3>模拟器： 一次性成功/错误动画</h3>
-  <p>下面的学习表格有8行，每行 <b>16 个字节</b>，地址为8位 （00FF）. 选择配置方式，提供地址流并逐步跟踪. <b>直接映射</b>，然后 <b>第二条</b> 让我们一起来看一下.</p>
+  <h3>模拟器：缓存 hit/miss 动画</h3>
+  <p>下面的教学缓存共有 8 行，每行 <b>16 字节</b>，地址为 8 位（00–FF）。选择映射方式，给出地址流，然后逐步观察。把“冲突”地址流先用 <b>direct-mapped</b> 运行，再用 <b>2-way</b> 运行——你会看到差别。</p>
   <div class="card" id="m07-kesh">
     <style>
       #m07-kesh .k-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -891,13 +891,13 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
     </style>
     <h4 style="margin-top:0">:ik-kubik: 缓存命中/未命中模拟器</h4>
     <div class="k-top">
-      <label>方法： <select class="k-map"><option value="1">直接映射 （8组 × 1）</option><option value="2">2 路 （4 套 × 2）</option><option value="4">4 路 （2 套 × 4）</option><option value="8">完全关联 （1 × 8）</option></select></label>
-      <label>流程： <select class="k-pre"><option value="0">横向 （空间局部）</option><option value="1">冲突 （分别为00和80）</option><option value="2">在循环中重新请求</option><option value="3">大规模 （容量不足）</option></select></label>
+      <label>方法： <select class="k-map"><option value="1">直接映射（8 组 × 1）</option><option value="2">2 路（4 组 × 2）</option><option value="4">4 路（2 组 × 4）</option><option value="8">全相联（1 × 8）</option></select></label>
+      <label>地址流： <select class="k-pre"><option value="0">遍历数组（空间局部性）</option><option value="1">冲突（00 和 80 交替）</option><option value="2">循环内重复访问</option><option value="3">大数组（容量不够）</option></select></label>
     </div>
-    <div class="k-top" style="margin-top:8px"><input type="text" class="k-str" aria-label="目的地流 （）"></div>
+    <div class="k-top" style="margin-top:8px"><input type="text" class="k-str" aria-label="地址流（hex）"></div>
     <div class="k-addr"></div>
     <div class="k-grid"></div>
-    <div class="k-stat"><span>热点： <b class="k-h" style="color:var(--ok)">0</b></span><span>女士： <b class="k-m" style="color:var(--bad)">0</b></span><span>击中率： <b class="k-r">—</b></span><span>步骤： <b class="k-n">0</b></span></div>
+    <div class="k-stat"><span>Hit：<b class="k-h" style="color:var(--ok)">0</b></span><span>Miss：<b class="k-m" style="color:var(--bad)">0</b></span><span>Hit rate：<b class="k-r">—</b></span><span>步数：<b class="k-n">0</b></span></div>
     <div class="k-log">请点击“步骤”按钮。</div>
     <div class="k-hist"></div>
     <div class="row" style="margin-top:10px"><button class="btn sm primary k-step" type="button">:ik-oldinga: 步骤</button><button class="btn sm k-auto" type="button">:ik-ijro: Avto</button><button class="btn sm k-reset" type="button">:ik-takror: 重来</button></div>
@@ -958,18 +958,18 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
     str.value=PRE[0];reset();
   })();
   </script>
-  <div class="callout note"><span class="ct">模拟器的结论</span><p>1） 大规模流中，每4个访问中有1个错过了. 剩下的3个来自同一16字节区块的hits （空间局部性）. 2） 在冲突流中，直接映射的缓存运行率接近0%，即00和80的区块都声称包含一个列. 第二种方法可以容纳两者. 3） 在大型流中，10个区块不能容纳8个列. <b>容量 （capacity）</b> 只有大脑才能治疗这种疾病，而不是协会.</p></div>
+  <div class="callout note"><span class="ct">模拟器的结论</span><p>1）在“遍历数组”地址流中，每 4 次访问有 1 次缺失，其余 3 次在同一个 16 字节块内命中（空间局部性）。2）在“冲突”地址流中，直接映射缓存的命中率接近 0%：00 和 80 两个块争夺同一行。2 路时两者都放得下。3）在“大数组”地址流中，10 个块放不进 8 行——这是<b>容量（capacity）</b>缺失；提高相联度治不了它，只有更大的缓存才行。</p></div>
 
-  <h3>交换和写入政策</h3>
-  <div class="table-wrap"><div class="cap">表7.3 . 缓存政策</div>
-  <table><thead><tr><th>问题</th><th>选项</th><th>备注</th></tr></thead><tbody>
-    <tr><td>如果仓库满了，我们会把谁带出去？</td><td><b>LRU</b>，伪LRU，FIFO，随机</td><td>在真实处理器中，精确的LRU是昂贵的，因此使用了其简化的 （伪-LRU） 版本</td></tr>
-    <tr><td>什么时候可以在写入时更新RAM？</td><td><b>通过写入</b> 立即; <b>写回</b> 在列出时</td><td>在write-back中检查行变化 <b>一个的位</b> 记住;流量很少，所以L1/L2/L3通常是写回的</td></tr>
-    <tr><td>写作中的错误？</td><td><b>写入分配</b> 将行写入缓存; <b>没有写-分配</b> 直接输入RAM</td><td>写回通常与写分配配对</td></tr>
+  <h3>替换策略与写策略</h3>
+  <div class="table-wrap"><div class="cap">表 7.3 缓存策略</div>
+  <table><thead><tr><th>问题</th><th>选项</th><th>说明</th></tr></thead><tbody>
+    <tr><td>如果组已满，替换掉谁？</td><td><b>LRU</b>、pseudo-LRU、FIFO、Random</td><td>在实际处理器中精确的 LRU 代价太高，因此使用它的简化（pseudo-LRU）变体</td></tr>
+    <tr><td>写操作时内存何时更新？</td><td><b>Write-through</b>——立即更新；<b>write-back</b>——缓存行被换出时更新</td><td>在 write-back 中，<b>dirty bit</b>（脏位）记录缓存行是否被修改过；总线流量小，因此 L1/L2/L3 通常采用 write-back</td></tr>
+    <tr><td>写操作缺失怎么办？</td><td><b>Write-allocate</b>——先把缓存行调入缓存再写；<b>no-write-allocate</b>——直接写入内存</td><td>Write-back 通常与 write-allocate 搭配使用</td></tr>
   </tbody></table></div>
-  <p><b>三种铜 （3C型）：</b> <b>强制性</b> （强制，冷） 第一个访问块; <b>容量</b> （容量） 工作集不容纳; <b>发生冲突</b> （碰撞） 有空间，但是块堆叠在一起会互相挤压.在多核系统中还有第四个. <b>一致性</b> （协同） 任务：因为它改变了其他核心的行，所以复制被取消.</p>
+  <p><b>三类缺失（3C 模型）：</b><b>Compulsory</b>（强制缺失，“冷”缺失）——第一次访问某个块；<b>Capacity</b>（容量缺失）——工作集放不进缓存；<b>Conflict</b>（冲突缺失）——还有空位，但多个块落到同一组，互相挤占。多核系统中还有第四种——<b>coherence</b>（一致性）缺失：另一个核心修改了该行，本地副本因此失效。</p>
 
-  <div class="w-quiz" data-title="位置问题"><script type="application/json">
+  <div class="w-quiz" data-title="关于映射方式的问题"><script type="application/json">
   [{"q":"64KB，4way，行64B的缓存中有多少组？","o":["256","1024","64","16"],"a":0,"e":"65536 / (64 × 4) = 256 to‘plam → index 8 bit."},
    {"q":"在 32 字节的缓存中，离位是多少？","o":["5","6","4","32"],"a":0,"e":"log₂32 = 5."},
    {"q":"如何减少冲突造成的损失？","o":["Assotsiativlikni oshirish","将行大小降低为1字节","切换到写入","Keshni o‘chirish"],"a":0,"e":"更多的路径，就会给一个堆中的块提供更多空间."},
@@ -978,67 +978,67 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
 </section>
 
 <section class="sec" data-toc="虚拟内存" data-sub="主题 7.3">
-  <h2>虚拟内存的构建和工作原理</h2>
-  <p class="lead-p">想象一下一个酒店：每个客人的钥匙上可能写着"101号房间"，但根据行政表，第一个客人实际上住在3楼的312号房子里，另一个在5楼的517号房间里.程序也是如此：每个人认为自己在记忆中是孤独的，而真正的位置是由操作系统和硬件决定的.</p>
+  <h2>虚拟内存的组织与工作原理</h2>
+  <p class="lead-p">想象一家酒店：每位客人的钥匙上可能都写着“101 房”，但按照酒店的登记表，第一位客人实际住在 3 楼的 312 房，第二位住在 5 楼的 517 房。程序也是这样：每个程序都“以为”内存里只有自己，而真正的位置由操作系统和硬件决定。</p>
 
-  <div class="callout def"><span class="ct">定义</span><p><strong>虚拟内存</strong> 为每个进程提供一个连续的，大型的逻辑 （虚拟） 地址空间，它可以在操作内存和磁盘上的空间 （在Windows <code>pagefile.sys</code>虚拟地址是处理器中的一个物理地址. <b>MMU</b> 这样一来，你就能把它转换成一个存储管理单元.</p></div>
+  <div class="callout def"><span class="ct">定义</span><p><strong>虚拟内存</strong>是一种软硬件结合的机制：它为每个进程提供一个连续而庞大的逻辑（虚拟）地址空间，并借助内存和磁盘上的一块区域（Windows 中是 <code>pagefile.sys</code>，Linux 中是 swap）来实现。虚拟地址由处理器中的 <b>MMU</b>（Memory Management Unit，内存管理单元）转换成物理地址。</p></div>
 
-  <h3>虚拟内存提供了什么？</h3>
+  <h3>虚拟内存带来了什么？</h3>
   <div class="grid c3">
-    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>保护和隔离</h4><p>一个程序不能读取或破坏另一个应用的内存：每个程序都有自己的页表.</p></div>
-    <div class="feature"><div class="ic">:ik-quti:</div><h4>超越RAM的空间</h4><p>不常使用的页面会被存储在磁盘上，并且需要时可以返回.</p></div>
-    <div class="feature"><div class="ic">:ik-pazl:</div><h4>连续性的错觉</h4><p>物理记忆中的页面被打碎了，而它们对程序来说是个完整的群体.</p></div>
+    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>保护与隔离</h4><p>一个程序无法读取或破坏另一个程序的内存：每个程序都有自己的页表。</p></div>
+    <div class="feature"><div class="ic">:ik-quti:</div><h4>比物理内存更大的空间</h4><p>很少使用的页面被换出到磁盘，需要时再换回来。</p></div>
+    <div class="feature"><div class="ic">:ik-pazl:</div><h4>连续性的假象</h4><p>在物理内存中零零散散分布的页面，在程序看来就像一个完整的数组。</p></div>
   </div>
 
   <h3>分页（paging）</h3>
-  <p>将虚拟地址区分为等大小的块 <b>在页面上</b> （page） 物理记忆也是如此. <b>在中</b> （page frame） 分成. x86-64 和 ARM 的标准页面 <b>4 KB 的</b> (2<sup>12</sup> 虚拟地址有两个部分：一个是2MB的，另一个是1GB的大数据.</p>
+  <p>虚拟地址空间被划分成大小相同的块——<b>页</b>（page），物理内存则划分成同样大小的<b>页框</b>（page frame）。x86-64 和 ARM 的标准页大小为 <b>4 KB</b>（2<sup>12</sup> 字节）；针对大数据还有 2 MB 和 1 GB 的“大页”（huge pages）。虚拟地址分为两部分：</p>
   <figure class="fig">
-    <svg viewBox="0 0 720 210" role="img" aria-label="将虚拟地址转换为实体地址">
+    <svg viewBox="0 0 720 210" role="img" aria-label="虚拟地址到物理地址的转换">
       <defs><marker id="m07a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22D3EE"/></marker></defs>
       <g font-size="13" text-anchor="middle">
-        <text x="160" y="22" class="svg-muted">虚拟地址 （VA）</text>
-        <rect x="20" y="32" width="170" height="40" rx="8" fill="rgba(251,146,60,.16)" stroke="#FB923C"/><text x="105" y="57" class="svg-text" font-weight="700">VPN （页号）</text>
-        <rect x="190" y="32" width="120" height="40" rx="8" fill="rgba(34,211,238,.16)" stroke="#22D3EE"/><text x="250" y="57" class="svg-text" font-weight="700">偏移 （12位）</text>
+        <text x="160" y="22" class="svg-muted">虚拟地址（VA）</text>
+        <rect x="20" y="32" width="170" height="40" rx="8" fill="rgba(251,146,60,.16)" stroke="#FB923C"/><text x="105" y="57" class="svg-text" font-weight="700">VPN（虚页号）</text>
+        <rect x="190" y="32" width="120" height="40" rx="8" fill="rgba(34,211,238,.16)" stroke="#22D3EE"/><text x="250" y="57" class="svg-text" font-weight="700">offset（12 位）</text>
         <rect x="250" y="110" width="210" height="80" rx="10" fill="rgba(167,139,250,.14)" stroke="#A78BFA"/>
         <text x="355" y="135" class="svg-text" font-weight="700">TLB → 页表</text>
-        <text x="355" y="157" class="svg-muted" font-size="12">VPN → PFN， V， R/W， U/S， D， A， NX 在线网络</text>
-        <text x="355" y="177" class="svg-muted" font-size="12">执行MMU设备</text>
+        <text x="355" y="157" class="svg-muted" font-size="12">VPN → PFN, V, R/W, U/S, D, A, NX</text>
+        <text x="355" y="177" class="svg-muted" font-size="12">由 MMU 硬件完成</text>
         <path d="M105,72 C105,140 200,150 246,150" fill="none" stroke="#FB923C" stroke-width="2" marker-end="url(#m07a3)"/>
-        <text x="560" y="22" class="svg-muted">物理地址 （PA）</text>
-        <rect x="470" y="32" width="120" height="40" rx="8" fill="rgba(52,211,153,.16)" stroke="#34D399"/><text x="530" y="57" class="svg-text" font-weight="700">PFN （框架）</text>
-        <rect x="590" y="32" width="120" height="40" rx="8" fill="rgba(34,211,238,.16)" stroke="#22D3EE"/><text x="650" y="57" class="svg-text" font-weight="700">偏移 （12位）</text>
+        <text x="560" y="22" class="svg-muted">物理地址（PA）</text>
+        <rect x="470" y="32" width="120" height="40" rx="8" fill="rgba(52,211,153,.16)" stroke="#34D399"/><text x="530" y="57" class="svg-text" font-weight="700">PFN（页框号）</text>
+        <rect x="590" y="32" width="120" height="40" rx="8" fill="rgba(34,211,238,.16)" stroke="#22D3EE"/><text x="650" y="57" class="svg-text" font-weight="700">offset（12 位）</text>
         <path d="M460,150 C520,150 530,110 530,76" fill="none" stroke="#34D399" stroke-width="2" marker-end="url(#m07a3)"/>
         <path d="M250,72 C260,95 600,95 646,76" fill="none" stroke="#22D3EE" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#m07a3)"/>
-        <text x="450" y="92" fill="#22D3EE" font-size="12">将 offset 移动不变</text>
+        <text x="450" y="92" fill="#22D3EE" font-size="12">offset 原样照搬</text>
       </g>
     </svg>
-    <figcaption><b>7.4 图</b> 翻译：将页面号码 （VPN） 替换为号码 （PFN），而页内偏移则保持不变</figcaption>
+    <figcaption><b>图 7.4</b> 地址转换：虚页号（VPN）被替换为页框号（PFN），页内偏移（offset）保持不变</figcaption>
   </figure>
-  <p><b>实例 （4 KB 的页面）.</b> 时间 = <code>0x00403A7C</code>. 偏移最后12位 = 最后3个十进制数字： <code>A7C</code>. VPN = 在线网络 <code>0x00403</code>. 页表中的0x403条目： PFN = <code>0x1F2B6</code> 如果 PA = <code>0x1F2B6A7C</code>.</p>
+  <p><b>示例（4 KB 页）。</b>VA = <code>0x00403A7C</code>。offset 是最后 12 位，即最后 3 个十六进制数字：<code>A7C</code>。VPN = <code>0x00403</code>。如果页表中第 0x403 项给出 PFN = <code>0x1F2B6</code>，则 PA = <code>0x1F2B6A7C</code>。</p>
 
-  <h3>页面图表 （PTE）</h3>
-  <div class="table-wrap"><div class="cap">表7.4 . 页面表格记录的基本区域 （x86-64例子）</div>
+  <h3>页表项（PTE）</h3>
+  <div class="table-wrap"><div class="cap">表 7.4 页表项的主要字段（以 x86-64 为例）</div>
   <table><thead><tr><th>字段</th><th>含义</th></tr></thead><tbody>
-    <tr><td><b>时间：</b> （现在，有效）</td><td>页面现在在RAM中吗？ 0表示在访问中 <b>页面错误</b> （页面故障）</td></tr>
-    <tr><td><b>PFN</b></td><td>物理号</td></tr>
-    <tr><td><b>在线</b></td><td>写入 （只读代码页面）</td></tr>
-    <tr><td><b>美国</b></td><td>是否可以在用户模式下访问或仅限于内核</td></tr>
-    <tr><td><b>A</b> （访问了） <b>D</b> （脏的）</td><td>已访问或更改的页面是否为替换算法</td></tr>
-    <tr><td><b>NX / XD 没有</b></td><td>禁止将此页面的字节作为代码 （安全）</td></tr>
+    <tr><td><b>P / V</b>（present、valid）</td><td>页面当前是否在内存中？若为 0，访问时会触发<b>缺页异常</b>（page fault）</td></tr>
+    <tr><td><b>PFN</b></td><td>物理页框号</td></tr>
+    <tr><td><b>在线</b></td><td>是否允许写入（代码页为只读）</td></tr>
+    <tr><td><b>美国</b></td><td>用户态能否访问，还是仅限内核（kernel）</td></tr>
+    <tr><td><b>A</b>（accessed）、<b>D</b>（dirty）</td><td>页面是否被访问过 / 修改过——供页面置换算法使用</td></tr>
+    <tr><td><b>NX / XD</b></td><td>禁止把本页中的字节当作代码执行（安全措施）</td></tr>
   </tbody></table></div>
-  <p><b>多级表</b> 一个 48 位虚拟地址和 4 KB 的单一表 2<sup>36</sup> 这是一个非常大的字符.所以x86-64 <b>4级的</b> 使用表格： 48 = 9 + 9 + 9 + 9+ 12 （每层512条的表格）. 新服务器还提供了57位地址的5个级别选项. 仅创建可使用的部分.</p>
+  <p><b>多级页表。</b>对于 48 位虚拟地址和 4 KB 页，单级平铺的页表要有 2<sup>36</sup> 个表项——太大了。因此 x86-64 采用 <b>4 级</b>页表：48 = 9 + 9 + 9 + 9 + 12（每一级是含 512 个表项的表）。新型服务器还有支持 57 位地址的 5 级方案。页表只创建实际用到的部分。</p>
 
-  <h3>TLB  翻译缓存</h3>
-  <p>通过每次访问的4级表 （page walk）  4个额外的内存访问. 这是不可接受的，因此MMU将最近使用的翻译 <b>TLB</b> L1 TLB通常只有几十条记录，而二级TLB则可能有13000条记录. 由于局部性，TLB的成功率通常高于99%.</p>
+  <h3>TLB——地址转换的缓存</h3>
+  <p>如果每次访存都“遍历”一遍 4 级页表（page walk），就要多访问 4 次内存。这是不能接受的，因此 MMU 把最近用过的转换结果保存在 <b>TLB</b> 中。一级 TLB 通常只有几十个表项，二级 TLB 可达一两千到三千项。得益于局部性，TLB 命中率通常高于 99%。</p>
 
-  <h3>如何处理页面故障？</h3>
-  <div class="w-order" data-title="处理页面错误的过程" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
+  <h3>缺页异常（page fault）是如何处理的？</h3>
+  <div class="w-order" data-title="缺页异常的处理步骤" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
   ["处理器访问虚拟地址，无法在TLB中找到记录","MMU sahifa jadvalini o‘qiydi va P (present) = 0 ekanini ko‘radi","设备创建了page fault的异常，控制权转移到OT核心","机器人可以找到空或使用替换算法选择牺牲页面 （如果是dirty ，则将其写入磁盘）","从磁盘 （pagefile/swap 或文件） 读取到中所需的页面","Sahifa jadvali yangilanadi: PFN yoziladi, P = 1","重新运行已关闭命令 现在成功转换"]
   </script></div>
-  <div class="callout info"><span class="ct">小和大错误</span><p>如果页面已经在RAM中 （例如，与其他进程共享的库页） 并且只需要写入表 <b>软 （小） 错误</b>在微秒钟内完成.如果需要从磁盘上读取 <b>严重的故障</b>硬盘驱动器上数以万计的微秒，而硬盘驱动器上的是毫秒.Windows资源监视器中的"硬件故障/秒"列正好计算着第二个.</p></div>
+  <div class="callout info"><span class="ct">Minor 与 major 缺页</span><p>如果页面已经在内存中（例如与其他进程共享的库页面），只需在页表中登记，就是 <b>soft (minor) fault</b>（软缺页），几微秒即可解决。如果需要从磁盘读取，就是 <b>hard (major) fault</b>（硬缺页）：SSD 上要几十到几百微秒，HDD 上要几毫秒。Windows 的 Resource Monitor 中“Hard Faults/sec”一列统计的正是后者。</p></div>
 
-  <h3>模拟器：从虚拟位置到实体位置</h3>
-  <p>学习系统： 16 位虚拟地址，页面 <b>4 KB 的</b> （也就是说，第一个十进制数字是VPN，其余3个是偏移），RAM仅包含 <b>4 个</b>， TLB  2条记录.输入地址或点击其中一个按.重新访问同一页面，观察TLB的命中;浏览新页面，观察page fault和更换.</p>
+  <h3>模拟器：从虚拟地址到物理地址</h3>
+  <p>教学系统：16 位虚拟地址，页大小 <b>4 KB</b>（因此第一个十六进制数字是 VPN，其余 3 个是 offset），内存只有 <b>4 个页框</b>，TLB 有 2 个表项。输入一个地址，或点击某个按钮。再次访问同一页，观察 TLB 命中；访问新页，观察缺页和页面置换。</p>
   <div class="card" id="m07-vm">
     <style>
       #m07-vm .v-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:10px}
@@ -1054,14 +1054,14 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
       #m07-vm h5{margin:0 0 4px;font-size:.9rem;color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-kalit: MMU 地址翻译器</h4>
-    <div class="row"><span>时间 = 0x</span><input class="v-in" value="2A7C" maxlength="4" aria-label="虚拟地址"><button class="btn sm primary v-go" type="button">翻译</button><button class="btn sm v-rnd" type="button">随机</button><button class="btn sm v-same" type="button">同一页，另一个偏移</button><button class="btn sm v-reset" type="button">:ik-takror: 重来</button></div>
+    <div class="row"><span>VA = 0x</span><input class="v-in" value="2A7C" maxlength="4" aria-label="虚拟地址（hex）"><button class="btn sm primary v-go" type="button">翻译</button><button class="btn sm v-rnd" type="button">随机</button><button class="btn sm v-same" type="button">同一页，不同 offset</button><button class="btn sm v-reset" type="button">:ik-takror: 重来</button></div>
     <div class="v-g">
-      <div><h5>TLB （2条记录，LRU）</h5><table class="v-tlb"></table></div>
-      <div><h5>页表 （16条）</h5><table class="v-pt"></table></div>
-      <div><h5>物理内存 （4 个）</h5><table class="v-ram"></table></div>
+      <div><h5>TLB（2 个表项，LRU）</h5><table class="v-tlb"></table></div>
+      <div><h5>页表（16 个表项）</h5><table class="v-pt"></table></div>
+      <div><h5>物理内存（4 个页框）</h5><table class="v-ram"></table></div>
     </div>
-    <div class="v-steps">输入地址，然后点击"翻译".</div>
-    <div class="v-stat"><span>TLB 的成功： <b class="v-th" style="color:var(--ok)">0</b></span><span>没有： <b class="v-tm" style="color:var(--warn)">0</b></span><span>页面错误： <b class="v-pf" style="color:var(--bad)">0</b></span></div>
+    <div class="v-steps">输入地址后点击“转换”。</div>
+    <div class="v-stat"><span>TLB hit：<b class="v-th" style="color:var(--ok)">0</b></span><span>TLB miss：<b class="v-tm" style="color:var(--warn)">0</b></span><span>Page fault：<b class="v-pf" style="color:var(--bad)">0</b></span></div>
   </div>
   <script>
   (function(){
@@ -1072,7 +1072,7 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
       pt=[];for(var i=0;i<16;i++)pt.push({v:false,f:0});
       pt[0]={v:true,f:2};pt[2]={v:true,f:0};pt[5]={v:true,f:3};pt[9]={v:true,f:1};
       ram=[2,9,0,5];fifo=[2,9,0,5];tlb=[{v:true,p:2,f:0,t:0},{v:false,p:0,f:0,t:0}];clk=1;th=tm=pf=0;draw(-1,'');
-      w.querySelector('.v-steps').textContent='输入地址，然后点击"翻译".';
+      w.querySelector('.v-steps').textContent='输入地址后点击“转换”。';
     }
     function draw(vp,cls){
       var h='<tr><th>VPN</th><th>PFN</th></tr>';
@@ -1124,30 +1124,30 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
   </script></div>
 </section>
 
-<section class="sec" data-toc="对生产力的影响" data-sub="主题 7.4">
+<section class="sec" data-toc="对性能的影响" data-sub="主题 7.4">
   <h2>缓存和虚拟内存对计算机系统性能的影响</h2>
-  <p class="lead-p">我的处理器是5G，为什么这个程序很慢？ 答案通常不在于点击速度，而在于对内存的使用.可以用一个数字来衡量缓存和虚拟内存的效率.</p>
-  <div class="callout def"><span class="ct">一个 AMAT 公式</span><p><strong>AMAT</strong> （平均存储器访问时间 平均访问时间） = <b>击球时间 + 失误率 × 失误点罚</b>.<br>对于多级缓冲： AMAT = t<sub>L1</sub> + 在<sub>L1</sub> × （t） 的<sub>L2</sub> + 在<sub>L2</sub> × （t） 的<sub>L3</sub> + 在<sub>L3</sub> × 年份<sub>RAM</sub>）），其中 m  是该等级的 <b>在本地</b> 这就是小姐的份额.</p></div>
-  <p><b>一个例子.</b> L1： 1 ns，错误5%; L2： 4 ns，错误20%; RAM： 80 ns. 时效 = 1 + 0.05 × （4 + 0.2 × 80） = 1 + 0.05×20 = <b>2 个小时</b>如果没有cache，每次传输将是80n  40倍慢！</p>
-  <div class="table-wrap"><div class="cap">表7.5 . 微小的Miss Rate变化可以产生很大的差异 （t<sub>L1</sub> = 1 ns，错过点球= 80 ns）</div>
-  <table><thead><tr><th>L1 的命中率</th><th>AMAT</th><th>在99%的</th></tr></thead><tbody>
-    <tr><td>99%</td><td>1 + 0.01 × 80 = 1.8 纳秒</td><td>1×</td></tr>
-    <tr><td>97%</td><td>1 + 0.03 × 80 = 3，4 纳秒</td><td>≈ 1.9×缓慢</td></tr>
-    <tr><td>90%</td><td>1 + 0，10 × 80 = 9 纳秒</td><td>缓慢5倍</td></tr>
+  <p class="lead-p">“我的处理器是 5 GHz 的，为什么程序还这么慢？”——答案往往不在时钟频率上，而在访存上。缓存和虚拟内存的效率可以用一个数字来衡量。</p>
+  <div class="callout def"><span class="ct">AMAT 公式</span><p><strong>AMAT</strong>（Average Memory Access Time，平均访存时间）= <b>Hit time + Miss rate × Miss penalty</b>。<br>对多级缓存：AMAT = t<sub>L1</sub> + m<sub>L1</sub> × (t<sub>L2</sub> + m<sub>L2</sub> × (t<sub>L3</sub> + m<sub>L3</sub> × t<sub>RAM</sub>))，其中 m 是该级的<b>局部</b>缺失率。</p></div>
+  <p><b>示例。</b>L1：1 ns，miss 5%；L2：4 ns，miss 20%；RAM：80 ns。AMAT = 1 + 0.05 × (4 + 0.2 × 80) = 1 + 0.05 × 20 = <b>2 ns</b>。如果没有缓存，每次访问都要 80 ns——慢 40 倍！</p>
+  <div class="table-wrap"><div class="cap">表 7.5 缺失率的微小变化带来很大差异（t<sub>L1</sub> = 1 ns，miss penalty = 80 ns）</div>
+  <table><thead><tr><th>L1 hit rate</th><th>AMAT</th><th>相对于 99%</th></tr></thead><tbody>
+    <tr><td>99%</td><td>1 + 0.01 × 80 = 1.8 ns</td><td>1×</td></tr>
+    <tr><td>97%</td><td>1 + 0.03 × 80 = 3.4 ns</td><td>≈ 慢 1.9 倍</td></tr>
+    <tr><td>90%</td><td>1 + 0.10 × 80 = 9 ns</td><td>慢 5 倍</td></tr>
   </tbody></table></div>
-  <h3>虚拟内存的价格</h3>
-  <p><b>有效的请求时间</b> （EAT） 与TLB： EAT ≈ TLB hit rate × t<sub>没有</sub> + TLB 遗漏率 × （t）<sub>走路</sub> + t 的值<sub>没有</sub>） 的页面错误： EAT = （1 − p） × t<sub>没有</sub> + p × t 的值<sub>错误时间</sub>. 如果t<sub>没有</sub> = 100 毫秒，即使硬盘故障为 8 ms （HDD） <b>p = 0.001 在</b> （一千分之一） 也可以将 EAT ≈ 8，1 μs <b>80 倍</b> 固态硬盘的故障成本低，但它仍然比RAM慢数千倍.</p>
-  <div class="callout warn"><span class="ct">冲击 （突出）</span><p>如果程序工作包容不够的RAM，系统将花费大部分时间在磁盘和RAM之间转移页面：磁盘指示器不断燃烧，鼠标. 问题是添加 RAM，关闭应用程序或缩小工作包. 加大Pagefile只会防止故障，而不是速度.</p></div>
+  <h3>虚拟内存的“代价”</h3>
+  <p>考虑 TLB 时的<b>有效访问时间</b>（EAT）：EAT ≈ TLB hit rate × t<sub>mem</sub> + TLB miss rate × (t<sub>walk</sub> + t<sub>mem</sub>)。考虑缺页时：EAT = (1 − p) × t<sub>mem</sub> + p × t<sub>fault</sub>。如果 t<sub>mem</sub> = 100 ns，硬缺页为 8 ms（HDD），那么即使 <b>p = 0.001</b>（千分之一），EAT 也会拖慢到 ≈ 8.1 µs——慢 <b>80 倍</b>。在 SSD 上缺页代价小一些，但仍比内存慢几千倍。</p>
+  <div class="callout warn"><span class="ct">Thrashing（“抖动”）</span><p>如果各进程的工作集装不进内存，系统大部分时间就花在磁盘与内存之间搬运页面上：硬盘指示灯不停地亮，鼠标“卡住”。解决办法是加内存、关闭程序或缩小工作集。增大 pagefile 只能避免程序崩溃，并不能提速。</p></div>
 
-  <h3>程序员也可以帮助缓存</h3>
-  <p>在C/C++中，二维大规模内存 <b>一行一行</b> 这两个循环计算的总和相同，但在较大的数组中，第一个循环运行速度要快几倍：</p>
+  <h3>程序员也能帮缓存一把</h3>
+  <p>在 C/C++ 中，二维数组在内存里是<b>按行</b>存放的（row-major）。下面两个循环计算的是同一个和，但在大数组上第一个要快好几倍：</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ 在行内 （可缓存）</h4><pre class="code"><span class="tk">for</span> (i = <span class="tn">0</span>; i &lt; N; i++)
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ 按行访问（对缓存友好）</h4><pre class="code"><span class="tk">for</span> (i = <span class="tn">0</span>; i &lt; N; i++)
   <span class="tk">for</span> (j = <span class="tn">0</span>; j &lt; N; j++)
-    s += a[i][j];  <span class="tc">// qo‘shni manzillar</span></pre><p style="margin:0">一个64字节列中的16个 <code>int</code> 接下来我们将会看到</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--bad)">在列上 （缓慢）</h4><pre class="code"><span class="tk">for</span> (j = <span class="tn">0</span>; j &lt; N; j++)
+    s += a[i][j];  <span class="tc">// qo‘shni manzillar</span></pre><p style="margin:0">一个 64 字节的缓存行可以连续取出 16 个 <code>int</code>。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ 按列访问（慢）</h4><pre class="code"><span class="tk">for</span> (j = <span class="tn">0</span>; j &lt; N; j++)
   <span class="tk">for</span> (i = <span class="tn">0</span>; i &lt; N; i++)
-    s += a[i][j];  <span class="tc">// har safar N×4 bayt sakrash</span></pre><p style="margin:0">每个连接都会增加一个新行，这就意味着有很多小姐;大N的LB也会增加一些小姐.</p></div>
+    s += a[i][j];  <span class="tc">// har safar N×4 bayt sakrash</span></pre><p style="margin:0">每次访问都落在新的缓存行上，缺失很多；N 很大时 TLB 缺失也会增加。</p></div>
   </div>
   <div class="hayot">
     <div><span class="e">:ik-video:</span><b>4K视频剪辑</b>在Premiere Pro中，如果帧缓冲区能放进缓存和RAM，时间轴就很流畅；放不下就开始分页换入换出，预览会卡顿。</div>
@@ -1156,9 +1156,9 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
   </div>
 
   <div class="boss">
-    <h3>迷你任务： AMAT计算器</h3>
-    <p>该程序输入 5 个数字 （每一个在单独的行）： L1 的命中时间 （n）， L1 的失误率 （%）， L2 的命中时间 （ns）， L2 的局部失误率 （%）， RAM 的请求时间 （n）. <b>时间 = X.XX ns</b> 在视觉上 （2 位精度） <span class="xp">+ 30 的 XP</span></p>
-    <div class="w-py" id="py-2" data-title="工作时间计算器" data-stdin="1\n5\n4\n20\n80">
+    <h3>小任务：AMAT 计算器</h3>
+    <p>程序读入 5 个数（每个单独一行）：L1 命中时间（ns）、L1 缺失率（%）、L2 命中时间（ns）、L2 局部缺失率（%）、内存访问时间（ns）。按 <b>AMAT = X.XX ns</b> 的格式输出（保留 2 位小数）。<span class="xp">+30 XP</span></p>
+    <div class="w-py" id="py-2" data-title="AMAT 计算器" data-stdin="1\n5\n4\n20\n80">
     <script type="text/plain" class="kod">
 t1 = float(input())
 m1 = float(input())
@@ -1183,26 +1183,26 @@ print(f"AMAT = {amat:.2f} ns")
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误想法</th><th>实际上</th></tr></thead><tbody>
-    <tr><td>缓存 是 RAM 的一部分</td><td>缓存是处理器晶体内的单独的SRAM内存; RAM则是单独模块中的DRAM.</td></tr>
-    <tr><td>L3越大，处理器的速度就越快</td><td>只有工作量比L2大，但在容纳L3的任务中是显著的.当容量增加时，延迟也会稍微增加.</td></tr>
-    <tr><td>从缓存容量计算偏移位</td><td>在位 <b>字符串列</b> 尺寸：log2（64） = 6. 这个符号表示集合的索引数.</td></tr>
-    <tr><td>忘记将集合数除以 ways</td><td>Sets =容量 / （行 × 方式）. 32 KB， 64 B， 8-way → 64 set， 不是 512.</td></tr>
-    <tr><td>虚拟内存 = pagefile.sys</td><td>网页文件 （Pagefile） 是一个只能删除页面的地方.虚拟内存 （Virtual Memory） 是整个翻译机制 （MMU，表格，TLB，保护）.</td></tr>
-    <tr><td>删除Pagefile会使计算机加速</td><td>充足的RAM几乎没有区别，而如果不够的话，应用程序会以"内存不足"错误关闭. Windows推是系统可以控制的大小.</td></tr>
-    <tr><td>混 TLB 和 L1 的区别</td><td>TLB 的地址 <b>翻译的</b>，而L1则是 <b>获取数据和命令</b> 它们可以保存.</td></tr>
+    <tr><td>“缓存是内存的一部分”</td><td>缓存是处理器芯片内部独立的 SRAM；内存则是独立内存条上的 DRAM。</td></tr>
+    <tr><td>“L3 越大，处理器就越快”</td><td>只有当任务的工作集大于 L2 但能装进 L3 时才明显。容量增大时，延迟也会略有增加。</td></tr>
+    <tr><td>根据缓存容量计算 offset 位数</td><td>offset 由缓存<b>行</b>大小决定：log₂(64) = 6。容量决定的是组数（index）。</td></tr>
+    <tr><td>计算组数时忘了除以路数（ways）</td><td>Sets = 容量 /（行大小 × ways）。32 KB、64 B、8 路 → 64 组，而不是 512。</td></tr>
+    <tr><td>“虚拟内存 = pagefile.sys”</td><td>pagefile 只是页面换出时存放的地方。虚拟内存是整套地址转换机制（MMU、页表、TLB、保护）。</td></tr>
+    <tr><td>“关掉 pagefile，电脑就会变快”</td><td>内存够用时几乎没有差别，不够用时程序会因“内存不足”错误而退出。Windows 建议使用系统管理的大小。</td></tr>
+    <tr><td>把 TLB 和 L1 缓存混为一谈</td><td>TLB 保存的是地址<b>转换结果</b>，而 L1 保存的是<b>数据和指令</b>。</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
-    <li>缓存是CPU和RAM之间的快速SRAM;由于局部性，90%到99%的请求都在缓存中被发现.</li>
-    <li>行 = 64 B; 地址 = 标签.索引.偏移; 集合 = 容量 / （行 × 方式）.</li>
-    <li>直接映射 → 有很多冲突; N-way → 和的;完全关联 → 高价.</li>
-    <li>虚拟地址是VPN的偏移; MMU，页表和TLB将其转换为实体地址.</li>
-    <li>AMAT = 击球时间 + 失误率 × 错过罚款; 页面缺陷  最昂贵的失败.</li>
+    <li>缓存是位于 CPU 与内存之间的高速 SRAM；得益于局部性，90%–99% 的请求能在缓存中命中。</li>
+    <li>缓存行 = 64 B；地址 = tag | index | offset；sets = 容量 /（行大小 × ways）。</li>
+    <li>直接映射 → 冲突多；N 路 → 折中；全相联 → 代价高。</li>
+    <li>虚拟地址 = VPN | offset；MMU、页表和 TLB 将其转换为物理地址。</li>
+    <li>AMAT = hit time + miss rate × miss penalty；缺页是代价最高的缺失。</li>
   </ol></div>
-  <div class="w-match" data-title="概念及其描述"><script type="application/json">
+  <div class="w-match" data-title="概念及其说明"><script type="application/json">
   [["Compulsory miss","首次访问该块"],["Capacity miss","工作集无法容纳缓存"],["Conflict miss","这些块会被在一起，然后互相挤压."],["Write-back","在RAM行被删除时更新"],["TLB","地址翻译缓存"],["硬页错误","从磁盘读取页面"]]
   </script></div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
@@ -1232,26 +1232,26 @@ print(f"AMAT = {amat:.2f} ns")
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>为什么需要缓存，它是如何构建的？</summary><p>为了掩盖处理器和RAM速度之间的差异，它通常会在处理器旁边存储所需数据的副本. 在SRAM基础上，处理器是建在晶体内.</p></details>
-    <details class="qa"><summary>举例说明时间和空间的局部性.</summary><p>循环计数器在时间上，循环命令被重复使用. 空间上的邻近元素的阵列，序列命令.</p></details>
-    <details class="qa"><summary>L1，L2和L3的缓存有什么不同？</summary><p>L1 最小 （几十KB） 和最快 （≈45刻度），单独用于命令/数据，每个内核.L2 数百KB几个MB，约1216刻度，通常每个内核.L3 数十MB，约4060刻度，所有内核共享.</p></details>
-    <details class="qa"><summary>比较直接映射的完全关联和集合关联切数.</summary><p>直接映射：区块对一个特定行简单，冲突多. 完全关联性：任何行没有冲突，但比较所有标签都很昂贵. N-way：区块为集合中的N个行之一的共识解决方案.</p></details>
-    <details class="qa"><summary>如何将一个地址分为底部，索引和偏移？</summary><p>偏移 = log2 （（行大小），索引 = log2 （（直径 / （行 × 方式）），标签 =剩余的上位.</p></details>
-    <details class="qa"><summary>通过写入和回写政策的区别是什么？</summary><p>通过写入，每次写入时RAM也会立即更新 （简单，流量很高）. Write-back只能更新缓存，加上一个dirty bit，当你删除一行RAM时它就会更新.</p></details>
-    <details class="qa"><summary>虚拟内存提供了哪些优势？</summary><p>比RAM更大的地址空间，连续性虚幻的内存，共享库.</p></details>
-    <details class="qa"><summary>如何将虚拟地址转换为实体地址？</summary><p>VA被分为VPN和偏移;MMU首先从TLB找到与VPN相匹配的PFN，如果没有，则从页面表中查找;PA = PFN和不变的偏移.</p></details>
-    <details class="qa"><summary>Page fault 是如何处理的？</summary><p>MMU 看到 P = 0 并创建异常; OT 将 （如果需要，则取出牺牲页面），从磁盘上加载该页面，更新表并重新执行命令.</p></details>
-    <details class="qa"><summary>什么是ADHD，我们如何减少它？</summary><p>平均回复时间 = hit time + miss rate × miss penalty. 减小：增加缓冲或提高关联率 （miss rate），多级别的缓冲 （miss penalty），编写适合缓冲的代码</p></details>
+    <details class="qa"><summary>缓存是用来做什么的？用什么技术制造？</summary><p>用于掩盖处理器与内存之间的速度差距；它在处理器身边保存常用数据的副本。基于 SRAM，制造在处理器芯片内部。</p></details>
+    <details class="qa"><summary>举例说明时间局部性和空间局部性。</summary><p>时间局部性——循环计数器、循环指令被反复使用。空间局部性——数组的相邻元素、顺序执行的指令。</p></details>
+    <details class="qa"><summary>L1、L2、L3 缓存有什么区别？</summary><p>L1 容量最小（几十 KB）、速度最快（≈ 4–5 个周期），指令与数据分开，每个核心各有一份。L2 为几百 KB 到几 MB，≈ 12–16 个周期，通常每个核心各有一份。L3 为几十 MB，≈ 40–60 个周期，所有核心共享。</p></details>
+    <details class="qa"><summary>比较直接映射、全相联和组相联缓存。</summary><p>直接映射：一个块只能放到一个固定行——简单，但冲突多。全相联：可放到任意行——没有冲突，但比较所有标记代价高。N 路组相联：一个块可放到某一组 N 行中的任意一行——折中方案。</p></details>
+    <details class="qa"><summary>地址是如何划分为 tag、index 和 offset 的？</summary><p>Offset = log₂(行大小)，index = log₂(容量 /（行大小 × ways))，tag = 剩下的高位。</p></details>
+    <details class="qa"><summary>write-through 与 write-back 策略有什么区别？</summary><p>Write-through——每次写入时内存也立即更新（简单，但流量大）。Write-back——只更新缓存并置 dirty bit，缓存行被换出时才更新内存。</p></details>
+    <details class="qa"><summary>虚拟内存有哪些优点？</summary><p>保护进程互不干扰、提供大于物理内存的地址空间、营造内存连续的假象、共享公共库。</p></details>
+    <details class="qa"><summary>虚拟地址是如何转换为物理地址的？</summary><p>VA 分为 VPN 和 offset；MMU 先在 TLB 中查找与 VPN 对应的 PFN，找不到再查页表；PA = PFN 加上保持不变的 offset。</p></details>
+    <details class="qa"><summary>Page fault 是如何处理的？</summary><p>MMU 发现 P = 0 后产生异常；操作系统分配页框（必要时换出一个牺牲页），从磁盘装入页面，更新页表，然后重新执行该指令。</p></details>
+    <details class="qa"><summary>什么是 AMAT？如何降低它？</summary><p>平均访存时间 = hit time + miss rate × miss penalty。降低方法：增大缓存或提高相联度（降低缺失率）、采用多级缓存（降低缺失惩罚）、编写对缓存友好的代码。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的自主教育专题包括： <b>L1，L2 和 L3 的缓存级别</b> （2小时） 和 <b>虚拟内存的构建和工作原理</b> （2 小时）</p>
+  <p>课程大纲中的自主学习题目：<b>“缓存的 L1、L2、L3 层级”</b>（2 学时）和<b>“虚拟内存的组织与工作原理”</b>（2 学时）。</p>
   <ol class="num-list">
-    <li>通过任务管理器和CPU-Z，查找您的计算机 （或实验室计算机） 的处理器 L1，L2，L3缓存参数：容量，方式，行大小.并附上屏幕截图.</li>
-    <li>将您的选项缓存的地址分成tag/index/offset，并手动创建一个hits/miss表 （在模拟器上检查） 给8个地址流.</li>
-    <li>将你选择的虚拟存储系统中的 VA 转换为 PA，并以比特图显示结果.</li>
+    <li>用 Task Manager 和 CPU-Z 查出你自己电脑（或实验室电脑）处理器的 L1、L2、L3 缓存参数：容量、路数、行大小。附上屏幕截图。</li>
+    <li>针对你所分到的缓存，把地址划分为 tag/index/offset，并手工为 8 个地址组成的地址流列出 hit/miss 表（用模拟器检验）。</li>
+    <li>针对你所分到的虚拟内存系统，将给定的 VA 转换为 PA，并用位结构图展示结果。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["缓存：32 KB，8路64行B，地址32位. VA 0x0040A3F4，页面4 KB，VPN 0x0040A → PFN 0x1C3.",
@@ -1268,26 +1268,26 @@ print(f"AMAT = {amat:.2f} ns")
    "缓存： 128KB，8-way，行128B，地址32位. VA 0x80001FFF，页面4KB，VPN 0x80001 → PFN 0x9C4."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>已定义并解释了您的计算机缓冲参数</td><td>1</td></tr>
-    <tr><td>标签/索引/偏移是正确计算的 （含公式）</td><td>1</td></tr>
-    <tr><td>击败/失误表是正确的，错过类型显示 （3C）</td><td>1</td></tr>
-    <tr><td>VA → PA 正确，已有位图</td><td>1</td></tr>
-    <tr><td>结论：缓存和虚拟内存对生产力的影响 （以AMAT为例）</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>已查明并解释自己电脑的缓存参数</td><td>1</td></tr>
+    <tr><td>tag/index/offset 计算正确（附公式）</td><td>1</td></tr>
+    <tr><td>hit/miss 表正确，并标明缺失类型（3C）</td><td>1</td></tr>
+    <tr><td>VA → PA 转换正确，并画出位结构图</td><td>1</td></tr>
+    <tr><td>结论：缓存和虚拟内存对性能的影响（附 AMAT 示例）</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>缓存时间</b>在CPU和RAM之间快速的SRAM; 隐藏了RAM延迟.</div>
-    <div><b>局部性</b>时间和空间的值是如何运作的基础.</div>
-    <div><b>L1 / L2 / L3 时间</b>从小到快，从大到慢; L3 一般.</div>
-    <div><b>配置：</b>直接映射，完全关联，N-way;地址=标签.</div>
-    <div><b>政策：</b>替换LRU;写回 + 脏的比特; 3C小姐模型.</div>
-    <div><b>虚拟内存</b>关闭MMU，页面表，TLB;保护和更大的空间.</div>
-    <div><b>页面错误</b>页面没有在RAM中 → 将会加载OT → 重新执行命令.</div>
-    <div><b>AMAT</b>击球时间+失误率×失误罚款 小的失败率差异是大速度差异.</div>
+    <div><b>缓存</b>CPU 与内存之间的高速 SRAM；掩盖内存延迟。</div>
+    <div><b>局部性</b>时间局部性和空间局部性——缓存有效的基础。</div>
+    <div><b>L1 / L2 / L3</b>从小而快到大而慢；L3 为共享。</div>
+    <div><b>映射方式</b>直接映射、全相联、N 路组相联；地址 = tag | index | offset。</div>
+    <div><b>策略</b>LRU 替换；write-back + dirty bit；3C 缺失模型。</div>
+    <div><b>虚拟内存</b>VA = VPN | offset；MMU、页表、TLB；提供保护和更大的地址空间。</div>
+    <div><b>缺页</b>页面不在内存中 → 操作系统装入 → 重新执行指令。</div>
+    <div><b>AMAT</b>Hit time + miss rate × miss penalty——缺失率的微小差别会造成速度的巨大差别。</div>
   </div>
 </section>
 <section class="final" id="natija">

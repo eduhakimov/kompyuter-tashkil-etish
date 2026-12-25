@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A05", "kind": "amaliy", "num": 5, "prog": "kte", "title": "Analyzing the operation of processor cores and threads", "lead": "Task Manager says “6 cores, 12 logical processors”. Which two of those 12 “processors” are actually one core? To which cores can you “lock” a program’s threads, and how does that affect speed? Today we analyze cores and threads in practice: we get the passport with system commands, count threads on the Details tab of Task Manager, experiment with <b>affinity</b> (binding to cores) and calculate the results in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["You can actually distinguish between the physical core, the logical processor and the program flow.", "You can use Task Manager, Resource Monitor, PowerShell and Python to determine the number of cores and flows", "You can track the number of flows in a process and link it to load graphs.", "You can create and read an affinity bitmask, linking the process to specific logical processors.", "You can calculate the benefits of SMT (Hyper-Threading) from measurement results", "In hybrid processors , you can analyze the number of flows and types of cores"], "plan": ["Analyzing the operation of processor cores and threads"], "file": "05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A05", "kind": "amaliy", "num": 5, "prog": "kte", "title": "Analyzing the operation of processor cores and threads", "lead": "Task Manager says “6 cores, 12 logical processors”. Which two of those 12 “processors” are actually one core? To which cores can you “lock” a program’s threads, and how does that affect speed? Today we analyze cores and threads in practice: we get the passport with system commands, count threads on the Details tab of Task Manager, experiment with <b>affinity</b> (binding to cores) and calculate the results in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["distinguish in practice between a physical core, a logical processor and a software thread", "determine the number of cores and threads using Task Manager, Resource Monitor, PowerShell and Python", "watch a process’s thread count and relate it to the load graphs", "build and read an affinity mask (bitmask) and bind a process to particular logical processors", "calculate the benefit of SMT (Hyper-Threading) from measurement results", "analyse thread counts and core types in hybrid processors"], "plan": ["Analyzing the operation of processor cores and threads"], "file": "05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
@@ -662,8 +662,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">05</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can actually distinguish between the physical core, the logical processor and the program flow.</li><li>You can use Task Manager, Resource Monitor, PowerShell and Python to determine the number of cores and flows</li><li>You can track the number of flows in a process and link it to load graphs.</li><li>You can create and read an affinity bitmask, linking the process to specific logical processors.</li><li>You can calculate the benefits of SMT (Hyper-Threading) from measurement results</li><li>In hybrid processors , you can analyze the number of flows and types of cores</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analyzing the operation of processor cores and threads</li></ol></div></div><div class="pyto"><p>Today ' s main panel Task Manager <b>It is ... Details</b> label and <b>Set the affinity</b> If you take two CPUs with the same number of cores, one for each core and one for both cores combined, you'll be amazed at what you find.</p></div></section>
-<div class="hook"><b class="q">So four CPUs equals four cores?</b><p>If you pick them right, almost yes. If you pick them wrong, only 2 cores and a little bit of SMT bonus. The difference is which logical processors <b>to the physical core</b> Today, you're going to measure it for yourself.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>distinguish in practice between a physical core, a logical processor and a software thread</li><li>determine the number of cores and threads using Task Manager, Resource Monitor, PowerShell and Python</li><li>watch a process’s thread count and relate it to the load graphs</li><li>build and read an affinity mask (bitmask) and bind a process to particular logical processors</li><li>calculate the benefit of SMT (Hyper-Threading) from measurement results</li><li>analyse thread counts and core types in hybrid processors</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analyzing the operation of processor cores and threads</li></ol></div></div><div class="pyto"><p>Today’s main panel is a replica of the <b>Details</b> tab of Task Manager and the <b>Set affinity</b> window. Try choosing the same number of logical processors in two different ways: “one from each core” and “everything on two cores”. The result will surprise you.</p></div></section>
+<div class="hook"><b class="q">Do 4 logical processors equal the power of 4 cores?</b><p>If you choose them correctly, almost yes. If you choose wrongly, you get the power of just 2 cores and a small SMT bonus. The difference lies in which <b>physical core</b> the logical processors belong to. Today you will measure it yourself.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -683,14 +683,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 5.1: The three levels: hardware, OT and software</div>
-  <table><thead><tr><th>Degree</th><th>What</th><th>Where it appears</th><th>Example</th></tr></thead><tbody>
-    <tr><td>Physical nuclei</td><td>Actual compute blocks</td><td>The Task Manager: <b>The Cores</b></td><td>6</td></tr>
-    <tr><td>Logical processors</td><td>Nuclei × SMT flows (aggregated in hybrid)</td><td>The Task Manager: <b>Logical processors</b></td><td>12</td></tr>
-    <tr><td>Program streams</td><td>Flows of all processes</td><td>The Task Manager: <b>Threads and threads</b>Column Details → Threads</td><td>1800+</td></tr>
+  <div class="table-wrap"><div class="cap">Table 5.1. Three levels: hardware, OS and program</div>
+  <table><thead><tr><th>Degree</th><th>What</th><th>Where it is visible</th><th>Example</th></tr></thead><tbody>
+    <tr><td>Physical cores</td><td>Actual computing units</td><td>Task Manager: <b>Cores</b></td><td>6</td></tr>
+    <tr><td>Logical processors</td><td>Cores × SMT threads (a sum in hybrid designs)</td><td>Task Manager: <b>Logical processors</b></td><td>12</td></tr>
+    <tr><td>Software threads</td><td>Threads of all processes</td><td>Task Manager: <b>Threads</b>; Details → the Threads column</td><td>1800+</td></tr>
   </tbody></table></div>
-  <p>Windows typically supports two SMT streams of a single physical core <b>adjacent numbers</b> The logical processor is defined as 0 and 1 0-core, 2 and 3 1-core, etc. (the exact order will be specified by tools like Sysinternals Coreinfo).</p>
-  <div class="callout info"><span class="ct">Hybrid processors</span><p>For example, an Intel Core i7-12700: 8 P-cores (16 streams with SMT) + 4 E-cores (SMT you) = 12 cores, 20 logical processors. On such a processor the Task Manager will show Cores:12, Logical processors:20 not 12 × 2!</p></div>
+  <p>Windows usually gives the two SMT threads of one physical core <b>adjacent numbers</b>: logical processors 0 and 1 are core 0, 2 and 3 are core 1, and so on (tools such as Sysinternals Coreinfo show the exact order). In today’s experiments we use this usual order.</p>
+  <div class="callout info"><span class="ct">Hybrid processors</span><p>For example, the Intel Core i7-12700: 8 P-cores (16 threads with SMT) + 4 E-cores (no SMT) = 12 cores, 20 logical processors. On such a processor Task Manager shows “Cores: 12, Logical processors: 20”, not 12 × 2!</p></div>
   <div class="w-tf" data-title="Warm-up"><script type="application/json">
   [{"s":"The value of Threads in Task Manager is the number of logical processors.","a":false,"e":"Threads — tizimdagi barcha dastur oqimlari (minglab); mantiqiy protsessorlar esa «Logical processors» qatorida."},
    {"s":"An eight-core CPU would have 8 logical processors in it.","a":true,"e":"Without an SMT, each core is a single logical processor."},
@@ -699,22 +699,22 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Analysis of core and flows" data-sub="Practical 5">
+<section class="sec" data-toc="Analysing cores and threads" data-sub="Practical 5">
   <h2>Analyzing the operation of processor cores and threads</h2>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>Purpose of work</h4><p>Determine the number of cores, logical processors and flows; observe affinity and SMT's effect on productivity.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>Furnishings</h4><p>A Windows 10/11 PC; a multi-threaded application (such as 7-Zip or video converter) and Python.</p></div>
-    <div class="feature"><div class="ic">3</div><h4>Tools</h4><p>Task Manager (Performance, Details), Resource Monitor, PowerShell, Python This is a list of all the <code>os.cpu_count()</code>This is the replica on this page.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>Aim of the work</h4><p>Determining the number of cores, logical processors and threads; observing the effect of affinity and SMT on performance.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Equipment</h4><p>A computer with Windows 10/11; a multi-threaded program (for example, 7-Zip or a video converter) and Python.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Tools</h4><p>Task Manager (Performance, Details), Resource Monitor, PowerShell, Python <code>os.cpu_count()</code>, the replica on this page.</p></div>
   </div>
 
-  <h3>Step 1: Get the system passport with commands</h3>
+  <h3>Step 1: get the system passport with commands</h3>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0">PowerShell</h4><pre class="code">Get-CimInstance Win32_Processor |
   Select-Object Name, NumberOfCores,
                 NumberOfLogicalProcessors</pre></div>
-    <div class="card"><h4 style="margin-top:0">Command line (cmd) and Python</h4><pre class="code">echo %NUMBER_OF_PROCESSORS%
+    <div class="card"><h4 style="margin-top:0">Command Prompt (cmd) and Python</h4><pre class="code">echo %NUMBER_OF_PROCESSORS%
 
-python -c "import os; print(os.cpu_count())"</pre><p style="margin:0">Both of them <b>logical</b> It's the number of processors.</p></div>
+python -c "import os; print(os.cpu_count())"</pre><p style="margin:0">Both give the number of <b>logical</b> processors.</p></div>
   </div>
   <div class="term"><pre>PS C:\Users\talaba&gt; Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors
 
@@ -722,9 +722,9 @@ Name                                  NumberOfCores NumberOfLogicalProcessors
 ----                                  ------------- -------------------------
 AMD Ryzen 5 5600X 6-Core Processor                6                        12</pre></div>
 
-  <h3>Step 2: Replicate Details label and Set affinity</h3>
-  <p>In the Real Task Manager: <b>It is ... Details</b> label → right-click column heading → <b>Select columns</b> → <b>Threads and threads</b> Select this option by right-clicking <b>Set the affinity</b> If you click OK, a list of logical processors is displayed. <code>render.exe</code> It's rendering a video with 12 streams, so change the affinity to see how fast it renders graphics.</p>
-  <div class="callout note"><span class="ct">Replicated model</span><p>If one stream is running in a single core 1.0 units of work; if both SMT streams are running total 1.25 units (the SMT bonus taken as 25% actual value varies depending on the upload).</p></div>
+  <h3>Step 2: replica — the Details tab and Set affinity</h3>
+  <p>In the real Task Manager: the <b>Details</b> tab → right-click a column header → <b>Select columns</b> → tick <b>Threads</b>. If you right-click a process and choose <b>Set affinity</b>, a list of logical processors appears. In the replica <code>render.exe</code> is rendering video with 12 threads. Change the affinity and watch the graphs and render speed.</p>
+  <div class="callout note"><span class="ct">The replica model</span><p>If one thread runs on a core, 1.0 unit of work; if both SMT threads run, 1.25 units in total (the SMT bonus is taken as 25%; the real value varies with the workload). Render speed = total units × 6 fps.</p></div>
 
   <div class="card" id="a05-aff">
     <style>
@@ -752,20 +752,20 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
       #a05-aff .pre button{font:inherit;font-size:.78rem;padding:3px 8px;border-radius:5px;border:1px solid #555;background:#333;color:#EEE;cursor:pointer}
     </style>
     <div class="tm">
-      <div class="tm-top"><span>The processes</span><span>Performance is</span><span class="on">It is ... Details</span><span>Other Services</span></div>
-      <table><thead><tr><th>Name</th><th>PID</th><th>Status</th><th>CPU</th><th>Threads and threads</th></tr></thead><tbody class="a05-pl"></tbody></table>
+      <div class="tm-top"><span>Processes</span><span>Performance</span><span class="on">Details</span><span>Services</span></div>
+      <table><thead><tr><th>Name</th><th>PID</th><th>Status</th><th>CPU</th><th>Threads</th></tr></thead><tbody class="a05-pl"></tbody></table>
       <div class="dlg">
-        <h5>Processor affinity is <span class="a05-pn">render.exe</span></h5>
-        <div style="color:#BDBDBD;margin-bottom:6px">Which processors are allowed to run render.exe?</div>
+        <h5>Processor affinity — <span class="a05-pn">render.exe</span></h5>
+        <div style="color:#BDBDBD;margin-bottom:6px">Which processors are allowed to run «render.exe»?</div>
         <div class="cbs a05-cb"></div>
-        <div class="stat"><div class="a05-mask">The mask is 0xFFF</div><div class="a05-cores"></div><div class="a05-fps"></div><div class="a05-time"></div></div>
+        <div class="stat"><div class="a05-mask">Mask: 0xFFF</div><div class="a05-cores"></div><div class="a05-fps"></div><div class="a05-time"></div></div>
       </div>
-      <div class="pre"><span style="color:#AAA">Quickly select:</span>
-        <button type="button" data-m="4095">All of them (12)</button>
-        <button type="button" data-m="85">0,2,4,6 (4 of the cores)</button>
-        <button type="button" data-m="15">0,1,2,3 (2 of the cores)</button>
-        <button type="button" data-m="1365">Pairs of 0,2,...,10 (6 atoms)</button>
-        <button type="button" data-m="1">CPU only 0</button>
+      <div class="pre"><span style="color:#AAA">Quick selection:</span>
+        <button type="button" data-m="4095">All (12)</button>
+        <button type="button" data-m="85">0,2,4,6 (4 cores)</button>
+        <button type="button" data-m="15">0,1,2,3 (2 cores)</button>
+        <button type="button" data-m="1365">Even ones 0,2,…,10 (6 cores)</button>
+        <button type="button" data-m="1">CPU 0 only</button>
       </div>
       <div class="grid12 a05-g"></div>
       <div class="core-lbl"><span>core 0</span><span>core 1</span><span>core 2</span><span>core 3</span><span>core 4</span><span>core 5</span></div>
@@ -811,31 +811,31 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
   })();
   </script>
 
-  <div class="w-trials" data-title="Test in a replica: predict first"><script type="application/json">
+  <div class="w-trials" data-title="Try it in the replica: predict first"><script type="application/json">
   [{"t":"Same number different power","task":"<p>First, press 0,2,4,6 (four cores) and then 0,1,2,3 (two cores).</p>","predict":{"q":"Which render is faster?","o":["0,2,4,6","0,1,2,3","4 logical processors in both of the same","It's not twice the difference, it's ten times."],"a":0},"result":"0,2,4,6: 4,0 birlik (24 kadr/s); 0,1,2,3: 2,5 birlik (15 kadr/s)","why":"In the first case, there are four separate physical cores; in the second case, two cores, each with two SMT currents -- that's just a 25% bonus.","more":"That's why the AI planner tries to distribute currents into different physical nuclei first."},
    {"t":"What does SMT add?","task":"<p>Compare Pairs of 0,2,...,10 (6 nuclei) and All of (12) .</p>","predict":{"q":"How many times faster are 12 logical processors than 6?","o":["2 marta","1,25 marta","1 marta","6 marta"],"a":1},"result":"6.0 units → 7.5 units: 1,25 times","why":"The six additional CPUs are not new cores, but a second stream of existing cores.","more":"On a real scale, this bonus is about 0.30% depending on the task."},
    {"t":"One-stream program","task":"<p>Jadvalda <code>python.exe</code> qatorini bosing (Threads = 1) va «Hammasi (12)» ni tanlang.</p>","predict":{"q":"How many logical processors are occupied?","o":["12","6","1","0"],"a":2},"result":"Only one logical processor is 96% occupied, the total CPU ≈ 8%","why":"If the application is single-stream, no matter how many processors are allowed in an affinity, only one will run.","more":"That's why a simple cycle in Python shows only 8% (100/12) of the load on Task Manager."}]
   </script></div>
 
-  <h3>Step 3: Experiment on your computer</h3>
+  <h3>Step 3: an experiment on your own computer</h3>
   <ol class="steps">
-    <li><div class="st-title">The passport</div><p>Write down the number of cores, logical processors and caches from a PowerShell command and Task Manager → Performance → CPU. Check that they match.</p></li>
-    <li><div class="st-title">Counting streams</div><p>In the Details tab, enable the Threads column. Write down the top 5 most-streamed processes.<b>Win + R → resmon</b>) and compare the Threads values of the same processes in the CPU tab.</p></li>
-    <li><div class="st-title">Multi-threaded upload</div><p>Open the 7-Zip: <b>Tools → Benchmark</b>. It loads all logical processors. Track the Logical processor graph in Task Manager and record the result (MIPS).</p></li>
-    <li><div class="st-title">Affinity experience</div><p>7-Zip benchmark while running Details → <code>7zFM.exe</code> → <b>Set the affinity</b>In each case, write down the result: (a) all of them; (b) one from each nucleus (even numbers); (c) four streams of two nuclei.</p></li>
-    <li><div class="st-title">Calculation</div><p>Calculate the SMT bonus, affinity mask, and scaling with the Python tasks below.</p></li>
-    <li><div class="st-title">Recover</div><p>At the end of the experiment , return the affinity to All processors (it will also be restored when you reopen the application).</p></li>
+    <li><div class="st-title">Fact sheet</div><p>Using a PowerShell command and Task Manager → Performance → CPU, write down the number of cores, logical processors and caches. Check that the two sources agree.</p></li>
+    <li><div class="st-title">Counting threads</div><p>On the Details tab, turn on the Threads column. Write down the 5 processes with the most threads. Open Resource Monitor (<b>Win + R → resmon</b>) and, on the CPU tab, compare the Threads values of the same processes.</p></li>
+    <li><div class="st-title">Multithreaded load</div><p>Open 7-Zip: <b>Tools → Benchmark</b>. It loads all logical processors. Watch the Logical processors graph in Task Manager and write down the result (MIPS).</p></li>
+    <li><div class="st-title">Affinity experiment</div><p>While the 7-Zip benchmark is running, go to Details → <code>7zFM.exe</code> → <b>Set affinity</b> and select: (a) all, (b) one from each core (even numbers), (c) the four threads of two cores. Write down the result for each case.</p></li>
+    <li><div class="st-title">Calculation</div><p>Use the Python exercises below to calculate the SMT bonus, the affinity mask and scaling.</p></li>
+    <li><div class="st-title">Recover</div><p>At the end of the experiment, set affinity back to “All processors” (it also resets on its own when the program is restarted).</p></li>
   </ol>
-  <div class="w-match" data-title="The tool and the information it displays"><script type="application/json">
+  <div class="w-match" data-title="Tool and the information it shows"><script type="application/json">
   [["Task Manager → Performance → CPU","Cores, logical processors, caches, shared load"],["Task Manager → Details → Threads","Number of flows for each process"],["Set affinity","Which logical processors the process runs on"],["This is the Resource Monitor","Each logical processor graph and the flows of processes"],["Get-CimInstance Win32_Processor","NumberOfCores and NumberOfLogicalProcessors are not supported"],["os.cpu_count()","The number of logical processors from Python"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">7 tasks, easy → difficult. <code>input()</code> Logical processors in the usual order: 2k and 2k+1 k-core (if SMT).</p>
+  <p class="lead-p">7 tasks, easy → hard. <code>input()</code> without a prompt. Logical processors are in the usual order: 2k and 2k+1 belong to core k (if SMT is present).</p>
 
-  <div class="w-py" id="py-1" data-title="1.How many currents are there in the nucleus?" data-desc="Enter the number of cores and logical processors. if equal SMT: none, logical = 2 × kernel SMT: exists (each core has 2 threads), otherwise Hybrid or non-standard configuration." data-stdin="6\n12">
+  <div class="w-py" id="py-1" data-title="1. How many threads per core?" data-desc="The number of cores and logical processors is entered. If they are equal, print “SMT: yo‘q”; if logical = 2 × cores, print “SMT: bor (har yadroda 2 oqim)”; otherwise, print “Gibrid yoki nostandart konfiguratsiya”." data-stdin="6\n12">
   <script type="text/plain" class="kod">
 yadro = int(input())
 mantiqiy = int(input())
@@ -852,7 +852,7 @@ else:
     print("Gibrid yoki nostandart konfiguratsiya")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2 . Hybrid processor flows" data-desc="Enter the number of P-cores, the number of E-cores and whether or not there are SMTs in the P-cores (1 or 0)." data-stdin="8\n4\n1">
+  <div class="w-py" id="py-2" data-title="2. Threads of a hybrid processor" data-desc="The number of P-cores, the number of E-cores and whether the P-cores have SMT (1 or 0) are entered. E-cores have no SMT. Print “Yadrolar: X, oqimlar: Y”." data-stdin="8\n4\n1">
   <script type="text/plain" class="kod">
 p = int(input())
 e = int(input())
@@ -866,7 +866,7 @@ smt = int(input())
 print(f"Yadrolar: {p + e}, oqimlar: {p * (2 if smt else 1) + e}")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3 . Creating the Affinity Mask" data-desc="Enter the logical processor numbers in one row with a space. Print out the mask as a hex: Mask: 0x55" data-stdin="0 2 4 6">
+  <div class="w-py" id="py-3" data-title="3. Building an affinity mask" data-desc="Logical processor numbers are entered on one line, separated by spaces. Print the mask in hexadecimal with capital letters: “Niqob: 0x55”." data-stdin="0 2 4 6">
   <script type="text/plain" class="kod">
 raqamlar = list(map(int, input().split()))
 # har bir raqam uchun 1 << raqam bitini yoqing
@@ -880,7 +880,7 @@ for r in raqamlar:
 print(f"Niqob: 0x{m:X}")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4. reading the mask" data-desc="Enter a hexadecimal mask (such as 0x15 or 15) of the allowed logical processors in ascending order, as CPU: 0, 2, 4, then subtract Number: 3." data-stdin="0x15">
+  <div class="w-py" id="py-4" data-title="4. Reading a mask" data-desc="A hexadecimal mask is entered (for example 0x15 or 15). Print the allowed logical processors in ascending order as “CPU: 0, 2, 4”, then “Soni: 3”." data-stdin="0x15">
   <script type="text/plain" class="kod">
 s = input().strip()
 m = int(s, 16)   # "0x15" ham, "15" ham o'qiladi
@@ -894,7 +894,7 @@ print("CPU:", ", ".join(map(str, r)))
 print("Soni:", len(r))
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5.Which physical nuclei are occupied?" data-desc="The number of logical processors in the first row is n (paired), with n loads (%) in the second row. Logical 2k and 2k+1 k-cores. A kernel is considered to be busy if at least one of its two flows is greater than 50%." data-stdin="12\n97 4 3 2 5 6 99 98 3 2 4 1">
+  <div class="w-py" id="py-5" data-title="5. Which physical cores are busy?" data-desc="The first line holds the number of logical processors n (even), the second holds n load values (%) separated by spaces. Logical processors 2k and 2k+1 belong to core k. A core counts as busy if at least one of its two threads is above 50%. Print “Band yadrolar: 0, 3” (or “yo‘q”) and “Soni: 2”." data-stdin="12\n97 4 3 2 5 6 99 98 3 2 4 1">
   <script type="text/plain" class="kod">
 n = int(input())
 yuk = list(map(int, input().split()))
@@ -908,7 +908,7 @@ print("Band yadrolar:", ", ".join(map(str, band)) if band else "yo‘q")
 print("Soni:", len(band))
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6 . Calculate the SMT bonus by measure" data-desc="7-Zip result (MIPS): with only pairs of logical processors (1 stream per core) and all logical processors. SMT bonus: subtract X% (1 chamber); if the bonus is less than 5%, in the second row, SMT provides almost no benefit on this task." data-stdin="52000\n63500">
+  <div class="w-py" id="py-6" data-title="6. Calculating the SMT bonus from measurements" data-desc="7-Zip results (MIPS): with only the even logical processors (1 thread per core) and with all logical processors. Print “SMT bonusi: X%” (1 decimal); if the bonus is below 5%, print “Bu vazifada SMT deyarli foyda bermaydi” on the second line." data-stdin="52000\n63500">
   <script type="text/plain" class="kod">
 bir = int(input())
 ikki = int(input())
@@ -923,7 +923,7 @@ if b < 5:
     print("Bu vazifada SMT deyarli foyda bermaydi")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="7 . Round-robin in one core" data-desc="One logical processor executes the flows in turn, giving each one a quantity of time q ms. The first row is q, and the second is the running times (ms) of the flows. At the end of each stream T1 ends: exit as 7 ms (in closing order), at the end Context substitutions: X number of transitions from one stream to another." data-stdin="3\n7 2 4">
+  <div class="w-py" id="py-7" data-title="7. A queue on a single core (round-robin)" data-desc="A single logical processor runs the threads in turn, giving each a time slice of q ms. The first line holds q, the second holds the running times of the threads (ms). As each thread finishes, print it as “T1 tugadi: 7 ms” (in order of completion), and at the end print “Kontekst almashtirishlar: X” — the number of switches from one thread to another." data-stdin="3\n7 2 4">
   <script type="text/plain" class="kod">
 q = int(input())
 vaqtlar = list(map(int, input().split()))
@@ -956,21 +956,21 @@ print("Kontekst almashtirishlar:", almash)
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Reading Threads: 1874 as processor threads</td><td>The wrong passport</td><td>Logical processors in the Logical processors row</td></tr>
-    <tr><td><code>os.cpu_count()</code> count as the number of nuclei</td><td>If it's SMT, that's twice as much</td><td>It gives the number of logical processors</td></tr>
-    <tr><td>Select two streams of the same kernel in Affinity</td><td>Much slower than expected</td><td>Select different physical nuclei first</td></tr>
-    <tr><td>Calculating flows in a hybrid processor as core × 2</td><td>Incorrect number (E-cores do not have SMT)</td><td>P × 2 + E</td></tr>
-    <tr><td>Prioritizing to Realtime</td><td>System failure</td><td>High enough for experiment</td></tr>
-    <tr><td>Do not restore Affinity</td><td>The application will still run slowly</td><td>At the end of the trial All processors</td></tr>
+    <tr><td>Reading “Threads: 1874” as the processor's threads</td><td>A wrong fact sheet</td><td>Logical processors are shown in the “Logical processors” line</td></tr>
+    <tr><td>Treating <code>os.cpu_count()</code> as the number of cores</td><td>With SMT, the figure is twice as high</td><td>It returns the number of logical processors</td></tr>
+    <tr><td>Choosing two threads of the same core in affinity</td><td>Speed far lower than expected</td><td>First choose different physical cores</td></tr>
+    <tr><td>Counting threads on a hybrid processor as “cores × 2”</td><td>A wrong number (E-cores have no SMT)</td><td>P × 2 + E</td></tr>
+    <tr><td>Setting the priority to “Realtime”</td><td>The system freezes</td><td>“High” is enough for an experiment</td></tr>
+    <tr><td>Not restoring affinity</td><td>The program keeps running slowly afterwards</td><td>Select “All processors” at the end of the experiment</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: selector of affinity</h3>
-    <p>Number of cells <code>c</code> (each with 2 streams of SMT, logical 2k and 2k+1 k-core) and the number of streams required by the program <code>t</code> (1 ≤ t ≤ 2c) Select the fastest option: first <b>one of each nucleus</b> (0, 2, 4, ...), where they terminate the second streams (1, 3, 5, ...).<br><code>CPU: 0, 2, 4, 6</code> (in ascending order)<br><code>Niqob: 0x55</code><br><code>Ish: 4.00 birlik</code> The one-stream core is 1.0 and the two-stream core is 1.25. <span class="xp">+ 60 XP</span></p>
-    <div class="w-py" id="py-8" data-title="Affinity selector" data-stdin="6\n4" data-rows="14">
+    <h3>Boss level: a smart affinity picker</h3>
+    <p>The number of cores <code>c</code> (each with 2 threads via SMT, logical processors 2k and 2k+1 belong to core k) and the number of threads <code>t</code> the program needs (1 ≤ t ≤ 2c) are entered. Choose the fastest option: first <b>one from each core</b> (0, 2, 4, …), and when those run out, the second threads (1, 3, 5, …). Print: <br><code>CPU: 0, 2, 4, 6</code> (in ascending order) <br><code>Niqob: 0x55</code><br><code>Ish: 4.00 birlik</code> — a core running one thread counts as 1.0, a core running two threads as 1.25 units. <span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-8" data-title="Affinity picker" data-stdin="6\n4" data-rows="14">
     <script type="text/plain" class="kod">
 c = int(input())
 t = int(input())
@@ -1013,36 +1013,36 @@ print(f"Ish: {ish:.2f} birlik")
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What's the difference between a physical kernel, a logical processor and a program flow?</summary><p>Physical kernel hardware block; logical processor execution location seen by the OT (2 per core in an SMT); program flow sequence executed in a program, which the OT places on the logical processor.</p></details>
-    <details class="qa"><summary>What are some ways to determine the number of cores and logical processors?</summary><p>Task Manager → Performance → CPU; with PowerShell <code>Get-CimInstance Win32_Processor</code>; <code>%NUMBER_OF_PROCESSORS%</code>; Python <code>os.cpu_count()</code>This is the CPU-Z/HWiNFO.</p></details>
-    <details class="qa"><summary>What is affinity, and when is it useful?</summary><p>A set of logical processors that can perform a task, for experimentation, compatibility with legacy applications, limiting background tasks or allocating cores to an important application.</p></details>
-    <details class="qa"><summary>How do you make an Affinity mask?</summary><p>Each processor number corresponds to a bit: 20 + 24 + 25 = 1 + 16 + 32 = 49 = 0x31.</p></details>
-    <details class="qa"><summary>Why does the choice of 0,2,4,6 work faster than 0,1,2,3?</summary><p>The first uses 4 physical cores, the second uses 2 core SMT flows SMT only partially provides additional capacity.</p></details>
-    <details class="qa"><summary>How would you measure the SMT bonus?</summary><p>Perform the same test with 1 stream (even numbers) in each core and all logical processors: (second / first − 1) × 100% .</p></details>
-    <details class="qa"><summary>What is context switching, and why is it so valuable?</summary><p>Flow switching in the kernel: maintaining and restoring registry state, cache sound time that is not spent on useful work.</p></details>
-    <details class="qa"><summary>What is the number of flows in a hybrid processor?</summary><p>P-cores times 2 (if the SMT is present) + E-cores times 1.For example, 6P + 8E → 12 + 8 = 20.</p></details>
+    <details class="qa"><summary>What is the difference between a physical core, a logical processor and a program thread?</summary><p>A physical core is a hardware unit; a logical processor is an execution slot the OS sees (2 per core with SMT); a program thread is a sequence of execution within a program, which the OS places on a logical processor.</p></details>
+    <details class="qa"><summary>In what ways can you find the number of cores and logical processors?</summary><p>Task Manager → Performance → CPU; PowerShell <code>Get-CimInstance Win32_Processor</code>; <code>%NUMBER_OF_PROCESSORS%</code>; Python <code>os.cpu_count()</code>; CPU-Z/HWiNFO.</p></details>
+    <details class="qa"><summary>What is affinity and when is it useful?</summary><p>It is the set of logical processors on which a process is allowed to run. It is useful for experiments, compatibility with old programs, limiting a background task or reserving cores for an important program.</p></details>
+    <details class="qa"><summary>How is an affinity mask built? Find the mask for 0, 4 and 5.</summary><p>Each processor number corresponds to a bit: 2⁰ + 2⁴ + 2⁵ = 1 + 16 + 32 = 49 = 0x31.</p></details>
+    <details class="qa"><summary>Why does selecting 0,2,4,6 run faster than 0,1,2,3?</summary><p>The first occupies 4 physical cores, the second the SMT threads of 2 cores — SMT gives only partial extra performance.</p></details>
+    <details class="qa"><summary>How do you measure the SMT bonus?</summary><p>Run the same test with 1 thread per core (even numbers) and with all logical processors: (second / first − 1) × 100%.</p></details>
+    <details class="qa"><summary>What is a context switch and why is it “expensive”?</summary><p>Replacing the thread running on a core: saving and restoring the register state and the cache “going cold” — none of this time is spent on useful work.</p></details>
+    <details class="qa"><summary>How is the number of threads calculated for a hybrid processor?</summary><p>P-cores × 2 (if SMT is present) + E-cores × 1. For example, 6P + 8E → 12 + 8 = 20.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Architectural features of modern Intel and AMD processors</b> (2 hours) Compare the two processors of your choice with official sources and report back to us on what you've done.</p>
+  <p>Independent work topic from the course syllabus: <b>“Architectural features of modern Intel and AMD processors”</b> (2 hours). Compare the two processors of your variant using official sources and submit a report that includes the results of the experiments on your own computer.</p>
   <h3>Report format</h3>
   <ul class="checklist">
-    <li data-pts="2">Passport: PowerShell output and Task Manager CPU window (screenshots), with their compatibility analysis</li>
-    <li data-pts="2">The top 5 most commonly used process schedules (in Task Manager and Resource Monitor)</li>
-    <li data-pts="3">7-Zip (or other multi-stream application) affinity experiment: 3 outcomes and masks</li>
-    <li data-pts="2">Calculation and annotation of the SMT bonus</li>
-    <li data-pts="3">Comparison table of Intel and AMD processors in the variant: core types, flows, caches, technological progress, TDP</li>
-    <li data-pts="2">Conclusion: Which processor is best for which multimedia task and why</li>
+    <li data-pts="2">Fact sheet: PowerShell output and the Task Manager CPU window (screenshots), with an analysis of whether they agree</li>
+    <li data-pts="2">Table of the 5 processes with the most threads (from Task Manager and Resource Monitor)</li>
+    <li data-pts="3">Affinity experiment with 7-Zip (or another multithreaded program): results of the 3 cases and the masks</li>
+    <li data-pts="2">SMT bonus calculation and explanation</li>
+    <li data-pts="3">Comparison table of the Intel and AMD processors in your variant: core types, threads, caches, process node, TDP</li>
+    <li data-pts="2">Conclusion: which processor suits which multimedia task better, and why</li>
   </ul>
-  <div class="w-variant" data-title="Individual assignment (comparable processors)"><script type="application/json">
+  <div class="w-variant" data-title="Individual assignment (processors to compare)"><script type="application/json">
   ["Intel Core i5-12400 and AMD Ryzen 5 5600 are included","Intel Core i5-13600K and AMD Ryzen 5 7600X are included","Intel Core i7-12700K and AMD Ryzen 7 5800X are included","Intel Core i7-13700K and AMD Ryzen 7 7700X are included","Intel Core i9-13900K and AMD Ryzen 9 7950X are included","Intel Core i3-12100 and AMD Ryzen 3 4100 are included","Intel Core i5-1235U (notebook) and AMD Ryzen 5 5625U are included","Intel Core i7-1360P and AMD Ryzen 7 7840U are included","Intel Core Ultra 7 155H and AMD Ryzen 7 8845HS are included","Intel Core i5-14400 and AMD Ryzen 5 7500F are included","Intel Core i7-14700K and AMD Ryzen 7 7800X3D are included","Intel Core i9-12900H and AMD Ryzen 9 6900HX are included"]
   </script></div>
   <div class="table-wrap"><div class="cap">Evaluation criteria</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Items of the report form</td><td>14</td></tr>
-    <tr><td>Independent assignments (automatically checked)</td><td>4</td></tr>
+    <tr><td>Report form items</td><td>14</td></tr>
+    <tr><td>Independent tasks (checked automatically)</td><td>4</td></tr>
     <tr><td>Boss level</td><td>2</td></tr>
   </tbody></table></div>
 </section>
@@ -1050,13 +1050,13 @@ print(f"Ish: {ish:.2f} birlik")
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Three degrees</b>Physical cores → logical processors → program flows.</div>
-    <div><b>The passport</b>Task Manager, PowerShell, os.cpu_count() Distinguish between logical and physical numbers.</div>
-    <div><b>It is ... Details</b>The Threads column shows the number of threads in a process.</div>
-    <div><b>The Affinity</b>Bit-scale: 0.2,4.6 → 0x55; recover after the experiment.</div>
-    <div><b>Physical core first</b>It's faster to select the same number of logical processors from different cores.</div>
-    <div><b>SMT</b>The extra yield is load-dependent, typically 030%.</div>
-    <div><b>Hybrid</b>Flow = P × 2 + E .</div>
+    <div><b>Three levels</b>Physical cores → logical processors → program threads.</div>
+    <div><b>Fact sheet</b>Task Manager, PowerShell, os.cpu_count() — tell the logical and physical counts apart.</div>
+    <div><b>Details</b>The Threads column shows the number of threads in a process.</div>
+    <div><b>Affinity</b>A bit mask: 0,2,4,6 → 0x55; restore it after the experiment.</div>
+    <div><b>Physical cores first</b>Picking the same number of logical processors from different cores is faster.</div>
+    <div><b>SMT</b>The extra performance depends on the workload, usually 0–30%.</div>
+    <div><b>Hybrid</b>Threads = P × 2 + E.</div>
   </div>
 </section>
 <section class="final" id="natija">

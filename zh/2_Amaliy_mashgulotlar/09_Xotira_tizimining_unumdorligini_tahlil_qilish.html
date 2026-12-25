@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "amaliy", "num": 9, "prog": "kte", "title": "分析存储系统的性能", "lead": "此前的课上我们分别测量了RAM和缓存。现在我们把整个<b>存储系统</b>——缓存、内存、TLB和磁盘上的页面文件——当作一条链来分析。你将学会阅读Resource Monitor和Performance Monitor的指标，用数字证明“内存不足”，并用Python为虚拟内存性能建模。", "duration": "2 个学时（80 分钟）", "goals": ["您可以在任务管理器，资源监控器和性能监控器中解释内存指标 （使用中，承诺，待机，硬错误/秒）", "根据测量结果 ，您可以识别内存缺陷和压缩的迹象", "您可以编写一个程序 ，通过页表将虚拟地址转换为物理地址并模拟TLD", "您可以根据页面错误数量对比FIFO，LRU和OPT的翻页算法", "您可以计算有效访问时间 （EAT），包括 TLB 和页面错误", "根据测量 ，可以提供有道理的建议来改善记忆系统"], "plan": ["分析存储系统的性能"], "file": "09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "amaliy", "num": 9, "prog": "kte", "title": "分析存储系统的性能", "lead": "此前的课上我们分别测量了RAM和缓存。现在我们把整个<b>存储系统</b>——缓存、内存、TLB和磁盘上的页面文件——当作一条链来分析。你将学会阅读Resource Monitor和Performance Monitor的指标，用数字证明“内存不足”，并用Python为虚拟内存性能建模。", "duration": "2 个学时（80 分钟）", "goals": ["解读 Task Manager、Resource Monitor 和 Performance Monitor 中的内存指标（In use、Committed、Standby、Hard faults/sec）", "根据测量结果识别内存不足和抖动（thrashing）的迹象", "编写程序，按页表将虚拟地址转换为物理地址并模拟 TLB", "按缺页次数比较 FIFO、LRU 和 OPT 页面置换算法", "在考虑 TLB 和缺页的情况下计算有效访问时间（EAT）", "依据测量结果，就改进内存系统提出有根据的建议"], "plan": ["分析存储系统的性能"], "file": "09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -662,12 +662,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以在任务管理器，资源监控器和性能监控器中解释内存指标 （使用中，承诺，待机，硬错误/秒）</li><li>根据测量结果 ，您可以识别内存缺陷和压缩的迹象</li><li>您可以编写一个程序 ，通过页表将虚拟地址转换为物理地址并模拟TLD</li><li>您可以根据页面错误数量对比FIFO，LRU和OPT的翻页算法</li><li>您可以计算有效访问时间 （EAT），包括 TLB 和页面错误</li><li>根据测量 ，可以提供有道理的建议来改善记忆系统</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>分析存储系统的性能</li></ol></div></div><div class="pyto"><p>内存分析中最重要的指标是<b>Hard Faults/sec</b>（从磁盘读取的页面数）。“Memory 85%”并不可怕：Windows会把空闲RAM用作缓存（Standby）。如果硬错误持续达到数百上千，那才说明RAM真的不够 :ik-qidiruv:</p></div></section>
-<div class="hook"><b class="q">任务管理器表示"内存：92%".我是否需要购买新的RAM？</b><p>不要急！ Windows 认为空白的内存是"浪费"，并将其填充磁盘读取文件缓存，如果需要的话会立即释放. 但其他迹象表明真正的问题：磁盘连续运行，每秒数以百计 <b>硬失误</b>今天，我们将学习如何像医生一样检查计算机并用数字进行诊断.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解读 Task Manager、Resource Monitor 和 Performance Monitor 中的内存指标（In use、Committed、Standby、Hard faults/sec）</li><li>根据测量结果识别内存不足和抖动（thrashing）的迹象</li><li>编写程序，按页表将虚拟地址转换为物理地址并模拟 TLB</li><li>按缺页次数比较 FIFO、LRU 和 OPT 页面置换算法</li><li>在考虑 TLB 和缺页的情况下计算有效访问时间（EAT）</li><li>依据测量结果，就改进内存系统提出有根据的建议</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>分析存储系统的性能</li></ol></div></div><div class="pyto"><p>内存分析中最重要的指标是<b>Hard Faults/sec</b>（从磁盘读取的页面数）。“Memory 85%”并不可怕：Windows会把空闲RAM用作缓存（Standby）。如果硬错误持续达到数百上千，那才说明RAM真的不够 :ik-qidiruv:</p></div></section>
+<div class="hook"><b class="q">Task Manager 显示“Memory: 92%”。需要买新内存吗？</b><p>别急！Windows 认为闲置的内存是“浪费”，会用从磁盘读取过的文件缓存把它填满——需要时瞬间就能释放。真正的问题要看其他迹象：磁盘不停地读写、每秒几百次<b>硬缺页（hard fault）</b>、“Committed”逼近上限。今天你将学会像“医生”一样给电脑做检查，并用数字下诊断。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"在使用中","d":"进程，驱动程序和OT内核当前使用的物理存储.任务管理器也会显示括号中压缩部分."},
    {"t":"Committed (ajratilgan)","d":"Jarayonlarga va’da qilingan virtual xotira miqdori. Chegarasi (commit limit) = fizik RAM + sahifalash fayli."},
@@ -683,61 +683,61 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <p>当处理器执行"读出内存"命令时，请求会通过下面的序列.每个节点都有一个任务，总时间是这些节点的和：</p>
+  <p>处理器执行“读内存”指令时，请求要经过下面这条链路。每个环节都有自己的“未命中”，总时间就是各环节时间之和：</p>
   <figure class="fig">
-    <svg viewBox="0 0 720 150" role="img" aria-label="存储系统链">
+    <svg viewBox="0 0 720 150" role="img" aria-label="内存系统链路">
       <defs><marker id="a09a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22D3EE"/></marker></defs>
       <g font-size="12" text-anchor="middle">
-        <rect x="5" y="30" width="95" height="56" rx="8" fill="rgba(34,211,238,.14)" stroke="#22D3EE"/><text x="52" y="54" class="svg-text" font-weight="700">与</text><text x="52" y="72" class="svg-muted">应用程序地址</text>
-        <rect x="125" y="30" width="95" height="56" rx="8" fill="rgba(167,139,250,.16)" stroke="#A78BFA"/><text x="172" y="54" class="svg-text" font-weight="700">TLB</text><text x="172" y="72" class="svg-muted">≈ 1个拍</text>
-        <rect x="245" y="30" width="105" height="56" rx="8" fill="rgba(167,139,250,.16)" stroke="#A78BFA"/><text x="297" y="54" class="svg-text" font-weight="700">页面漫步</text><text x="297" y="72" class="svg-muted">TLB miss： + 几十个ns</text>
-        <rect x="375" y="30" width="100" height="56" rx="8" fill="rgba(52,211,153,.16)" stroke="#34D399"/><text x="425" y="54" class="svg-text" font-weight="700">在L1/L2/L3</text><text x="425" y="72" class="svg-muted">115 秒</text>
-        <rect x="500" y="30" width="95" height="56" rx="8" fill="rgba(251,146,60,.16)" stroke="#FB923C"/><text x="547" y="54" class="svg-text" font-weight="700">RAM</text><text x="547" y="72" class="svg-muted">60110 纳米</text>
-        <rect x="620" y="30" width="95" height="56" rx="8" fill="rgba(251,113,133,.16)" stroke="#FB7185"/><text x="667" y="54" class="svg-text" font-weight="700">磁盘</text><text x="667" y="72" class="svg-muted">硬失误： μsms</text>
+        <rect x="5" y="30" width="95" height="56" rx="8" fill="rgba(34,211,238,.14)" stroke="#22D3EE"/><text x="52" y="54" class="svg-text" font-weight="700">与</text><text x="52" y="72" class="svg-muted">程序地址</text>
+        <rect x="125" y="30" width="95" height="56" rx="8" fill="rgba(167,139,250,.16)" stroke="#A78BFA"/><text x="172" y="54" class="svg-text" font-weight="700">TLB</text><text x="172" y="72" class="svg-muted">≈ 1 个时钟周期</text>
+        <rect x="245" y="30" width="105" height="56" rx="8" fill="rgba(167,139,250,.16)" stroke="#A78BFA"/><text x="297" y="54" class="svg-text" font-weight="700">Page walk</text><text x="297" y="72" class="svg-muted">TLB miss：+ 几十 ns</text>
+        <rect x="375" y="30" width="100" height="56" rx="8" fill="rgba(52,211,153,.16)" stroke="#34D399"/><text x="425" y="54" class="svg-text" font-weight="700">L1/L2/L3</text><text x="425" y="72" class="svg-muted">1–15 ns</text>
+        <rect x="500" y="30" width="95" height="56" rx="8" fill="rgba(251,146,60,.16)" stroke="#FB923C"/><text x="547" y="54" class="svg-text" font-weight="700">RAM</text><text x="547" y="72" class="svg-muted">60–110 ns</text>
+        <rect x="620" y="30" width="95" height="56" rx="8" fill="rgba(251,113,133,.16)" stroke="#FB7185"/><text x="667" y="54" class="svg-text" font-weight="700">磁盘</text><text x="667" y="72" class="svg-muted">hard fault：µs–ms</text>
         <g stroke="#22D3EE" stroke-width="2" marker-end="url(#a09a1)"><line x1="100" y1="58" x2="121" y2="58"/><line x1="220" y1="58" x2="241" y2="58"/><line x1="350" y1="58" x2="371" y2="58"/><line x1="475" y1="58" x2="496" y2="58"/><line x1="595" y1="58" x2="616" y2="58"/></g>
-        <text x="360" y="120" class="svg-muted">每个站的速度是其后一个站的 31000 倍;系统效率取决于错误最多的一节</text>
+        <text x="360" y="120" class="svg-muted">每一级都比下一级快 3–1000 倍；系统性能主要取决于未命中最多的那个环节</text>
       </g>
     </svg>
-    <figcaption><b>9.1 图</b> 一个内存访问路径：转换 （TLB，页表） 和数据 （缓存，RAM，磁盘）</figcaption>
+    <figcaption><b>图 9.1</b> 一次内存访问的路径：地址转换（TLB、页表）和数据（缓存、RAM、磁盘）</figcaption>
   </figure>
   <pre class="code"><span class="code-cap">基本公式</span>AMAT = t_L1 + m1 * (t_L2 + m2 * (t_L3 + m3 * t_RAM))
 EAT_TLB   = h * (t_tlb + t_mem) + (1 - h) * (t_tlb + (k + 1) * t_mem)   <span class="tc"># k — jadval darajalari</span>
 EAT_fault = (1 - p) * t_mem + p * t_fault                                <span class="tc"># p — sahifa xatosi ehtimoli</span>
 PA        = PFN * sahifa + offset;  VPN = VA // sahifa;  offset = VA % sahifa</pre>
-  <div class="table-wrap"><div class="cap">表 9.1 . Windows 存储指标：在哪里以及为什么</div>
-  <table><thead><tr><th>指标</th><th>在哪里</th><th>表示什么</th></tr></thead><tbody>
-    <tr><td>在使用中 （压缩）， 可用</td><td>Task Manager → Performance → Memory</td><td>忙碌且可以立即分配的RAM</td></tr>
-    <tr><td>承诺的 X / Y GB</td><td>Task Manager</td><td>预期 / 最终值 （RAM + pagefile）</td></tr>
-    <tr><td>速度，使用的老虎机</td><td>Task Manager</td><td>检查频道的RAM频率，忙碌的插槽</td></tr>
-    <tr><td>硬件保留 / 使用中 / 修改 / 备用 / 免费</td><td>资源监控 → 内存</td><td>物理记忆的分布</td></tr>
-    <tr><td>硬失误/秒 （按进程）</td><td>资源监控 → 内存</td><td>哪个程序正在读取磁盘上的页面</td></tr>
-    <tr><td><code>\Memory\Available MBytes</code>, <code>\Memory\Pages/sec</code></td><td>性能监测 （perfmon）， 使用PowerShell <code>Get-Counter</code></td><td>时间监控和日志</td></tr>
+  <div class="table-wrap"><div class="cap">表 9.1 Windows 内存指标：在哪里看、有什么用</div>
+  <table><thead><tr><th>指标</th><th>应用场合</th><th>含义</th></tr></thead><tbody>
+    <tr><td>In use (Compressed), Available</td><td>Task Manager → Performance → Memory</td><td>已占用的和可立即分配的 RAM</td></tr>
+    <tr><td>Committed X / Y GB</td><td>Task Manager</td><td>已提交 / 上限（RAM + pagefile）</td></tr>
+    <tr><td>Speed, Slots used, Form factor</td><td>Task Manager</td><td>RAM 频率、已用插槽——用于检查通道</td></tr>
+    <tr><td>Hardware Reserved / In Use / Modified / Standby / Free</td><td>Resource Monitor → Memory</td><td>物理内存的分配情况</td></tr>
+    <tr><td>Hard Faults/sec（按进程）</td><td>Resource Monitor → Memory</td><td>哪个程序正在从磁盘读取页面</td></tr>
+    <tr><td><code>\Memory\Available MBytes</code>, <code>\Memory\Pages/sec</code></td><td>Performance Monitor (perfmon)、PowerShell <code>Get-Counter</code></td><td>随时间监控并记录日志</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="操作步骤" data-sub="准备">
-  <h2>工作目的，计划和执行程序</h2>
+  <h2>实验目的、所用程序与操作步骤</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p>测量计算机内存系统 （RAM，虚拟内存，页面） 的负载状态，识别窄节点并将结果与计算 （EAT，页面错误） 相结合.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 工具</h4><ul><li>任务管理器 （<code>Ctrl+Shift+Esc</code>)</li><li>资源监控 （<code>resmon</code>)</li><li>性能监控器 （<code>perfmon</code>)</li><li>使用PowerShell <code>systeminfo</code></li><li>在 Linux 上： <code>free -h</code>, <code>vmstat 1</code>, <code>/proc/meminfo</code></li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p>测量计算机内存系统（RAM、虚拟内存、分页）在负载下的状态，找出瓶颈，并用计算（EAT、缺页）论证结果。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 工具</h4><ul><li>Task Manager（<code>Ctrl+Shift+Esc</code>）</li><li>Resource Monitor（<code>resmon</code>）</li><li>Performance Monitor（<code>perfmon</code>）</li><li>PowerShell、<code>systeminfo</code></li><li>在 Linux 上： <code>free -h</code>, <code>vmstat 1</code>, <code>/proc/meminfo</code></li></ul></div>
   </div>
-  <h3>在您的计算机上执行</h3>
+  <h3>在自己电脑上的操作步骤</h3>
   <ol class="steps">
-    <li><div class="st-title">下载配置文件</div><p>任务管理器 → 性能 → 内存：容量，速度，使用的插槽，形式因子，保留的硬件. 在PowerShell中模块是 <code>Get-CimInstance Win32_PhysicalMemory | Select-Object DeviceLocator, Capacity, Speed, ConfiguredClockSpeed</code>页面文件： <code>systeminfo</code> 在 虚拟内存 和 页文件位置 （s）  的 output 中.</p></li>
-    <li><div class="st-title">基本状态</div><p>计算机启动5分钟后，在资源监视器 → 内存标签上输入彩色线 （使用中，修改过，待机，免费） 和 Committed.</p></li>
-    <li><div class="st-title">启动监控</div><p>在 PowerShell 中： <code>Get-Counter '\Memory\Available MBytes','\Memory\Pages/sec' -SampleInterval 2 -MaxSamples 60 | Export-Counter -Path $HOME\xotira.blg</code> 2分钟的日志.另一个选择：在perfmon上，将这些计数器添加到图表中.</p></li>
-    <li><div class="st-title">请施加负载</div><p>逐步打开重型应用程序：浏览器中的2030个标签，视频编辑器，游戏或虚拟机. 在每一步的过程中，在资源监控器上输入Hard Faults/sec和Committed.</p></li>
-    <li><div class="st-title">分析和结论</div><p>从日志中提取平均值和最大值，计算 EAT，用数字回答"有足够的RAM吗？"</p></li>
+    <li><div class="st-title">记录配置</div><p>Task Manager → Performance → Memory：容量、Speed、Slots used、Form factor、Hardware reserved。在 PowerShell 中查看内存条：<code>Get-CimInstance Win32_PhysicalMemory | Select-Object DeviceLocator, Capacity, Speed, ConfiguredClockSpeed</code>。页面文件：查看 <code>systeminfo</code> 输出中的“Virtual Memory”和“Page File Location(s)”几行。</p></li>
+    <li><div class="st-title">空闲状态（baseline）</div><p>开机 5 分钟后，在 Resource Monitor → Memory 选项卡中记录彩色条（In Use、Modified、Standby、Free）和 Committed 值。</p></li>
+    <li><div class="st-title">开启监控</div><p>PowerShell：<code>Get-Counter '\Memory\Available MBytes','\Memory\Pages/sec' -SampleInterval 2 -MaxSamples 60 | Export-Counter -Path $HOME\xotira.blg</code>——记录 2 分钟日志。另一种做法：在 perfmon 中把这些计数器添加到图表。</p></li>
+    <li><div class="st-title">请施加负载</div><p>分阶段打开占用资源多的程序：浏览器 20–30 个标签页、视频编辑器、游戏或虚拟机。每个阶段记录 Resource Monitor 中的 Hard Faults/sec 和 Committed。</p></li>
+    <li><div class="st-title">分析与结论</div><p>从日志中求出平均值和最大值（用练习 7 的程序），计算 EAT，并用数字回答“RAM 够用吗？”。</p></li>
   </ol>
-  <div class="callout warn"><span class="ct">请当心</span><p>不需要删除页面文件或更改系统设置 只能使用 <b>我们会看到</b>在未经管理员许可的情况下 ，请勿更改实验室计算机的设置.</p></div>
+  <div class="callout warn"><span class="ct">请小心</span><p>不需要关闭页面文件或修改系统设置——本次实验我们<b>只做观察</b>。未经管理员允许，不要修改实验室电脑的设置。</p></div>
 </section>
 
-<section class="sec" data-toc="存储系统分析" data-sub="实践课 9">
+<section class="sec" data-toc="内存系统分析" data-sub="实践课 9">
   <h2>分析存储系统的性能</h2>
-  <p class="lead-p">三个示例任务： （1） 在负载下读取资源监控指标， （2） 计算完整链路的有效访问时间， （3） 比较页面交换算法.</p>
+  <p class="lead-p">三个示范任务：(1) 读懂负载下的 Resource Monitor 指标；(2) 按完整链路计算有效访问时间；(3) 比较页面置换算法。</p>
 
-  <h3>模拟任务 1 ， 下载内存 （Resource Monitor复制）</h3>
-  <p>在下面的教程中，选择计算机的RAM容量并逐步查应用程序.请观察彩色线，Committed和Hard Faults/sec的变化. 值是真实的 <b>样品模型</b>这不是真正的尺寸.</p>
+  <h3>示范任务 1：负载下的内存（Resource Monitor 仿真界面）</h3>
+  <p>在下面的教学仿真界面中选择电脑的 RAM 容量，然后逐个“打开”程序。观察彩色条、Committed 和 Hard Faults/sec 的变化。这些数值来自仿真的<b>样例模型</b>，并非真实测量值。</p>
   <div class="card" id="a09-resmon">
     <style>
       #a09-resmon .rm-win{border:1px solid #6b7c93;border-radius:6px;background:#f5f6f8;color:#111;font:13px Segoe UI,Tahoma,sans-serif;overflow:hidden}
@@ -759,12 +759,12 @@ PA        = PFN * sahifa + offset;  VPN = VA // sahifa;  offset = VA % sahifa</p
       #a09-resmon input[type=checkbox]{accent-color:#2b5797}
     </style>
     <h4 style="margin-top:0">:ik-grafik: Resource Monitor → Memory（教学复刻版）</h4>
-    <div class="rm-win"><div class="rm-tb">资源监控器  内存</div><div class="rm-body">
-      <div style="margin-bottom:6px">物理RAM： <select class="rm-ram"><option value="8">8 GB 的</option><option value="16" selected>16 GB 的</option><option value="32">32 GB 的</option></select> &nbsp; 页面文件： <b class="rm-pf"></b></div>
+    <div class="rm-win"><div class="rm-tb">Resource Monitor — Memory</div><div class="rm-body">
+      <div style="margin-bottom:6px">物理 RAM： <select class="rm-ram"><option value="8">8 GB</option><option value="16" selected>16 GB</option><option value="32">32 GB</option></select> &nbsp; 页面文件：<b class="rm-pf"></b></div>
       <div class="rm-apps"></div>
-      <table><thead><tr><th>图像时间</th><th>硬错误/秒</th><th>提交 （MB）</th><th>工作集 （MB）</th></tr></thead><tbody class="rm-t"></tbody></table>
+      <table><thead><tr><th>Image</th><th>Hard Faults/sec</th><th>Commit (MB)</th><th>Working Set (MB)</th></tr></thead><tbody class="rm-t"></tbody></table>
       <div class="rm-bar"></div>
-      <div class="rm-leg"><span><i style="background:#8a8a8a"></i>硬件保留</span><span><i style="background:#3cb043"></i>在使用中</span><span><i style="background:#f08c1a"></i>修改的</span><span><i style="background:#2f6fd6"></i>备用时间</span><span><i style="background:#9fd0ff"></i>免费的</span></div>
+      <div class="rm-leg"><span><i style="background:#8a8a8a"></i>Hardware Reserved</span><span><i style="background:#3cb043"></i>In Use</span><span><i style="background:#f08c1a"></i>Modified</span><span><i style="background:#2f6fd6"></i>Standby</span><span><i style="background:#9fd0ff"></i>Free</span></div>
       <div class="rm-sum"></div>
     </div></div>
     <div class="rm-ver"></div>
@@ -803,20 +803,20 @@ PA        = PFN * sahifa + offset;  VPN = VA // sahifa;  offset = VA % sahifa</p
     ap.addEventListener('change',upd);w.querySelector('.rm-ram').addEventListener('change',upd);upd();
   })();
   </script>
-  <div class="w-quiz" data-title="模拟问题"><script type="application/json">
+  <div class="w-quiz" data-title="关于仿真界面的问题"><script type="application/json">
   [{"q":"在16GB的系统中，Chrome，Telegram和Premiere Pro是可用的. Available很少，但硬失误/秒几乎为0.","o":["目前没有足够的RAM","需要立即添加内存","需要删除Pagefile","Disk buzilgan"],"a":0,"e":"没有硬件故障 工作包容 RAM."},
    {"q":"如果在 8 GB 系统上同时打开游戏和 Chrome，会发生什么？","o":["硬断层急剧增加，工作量减少","Standby oshadi","Committed kamayadi","什么都不会改变"],"a":0,"e":"超出了所需的RAM 正在将页面提取到磁盘并重新读取."},
    {"q":"承诺的限制等于什么？","o":["物理RAM + 页面文件","只有物理RAM","Disk hajmi","L3 kesh × yadrolar"],"a":0,"e":"这就是 Windows 承诺给进程的虚拟内存限制."}]
   </script></div>
 
-  <h3>样本任务2 . 完整链路有效的访问时间</h3>
-  <p><b>条件：</b> TLB 击中率 98%，TLB 查找 1 ns，页面表 4 级，内存访问 （缓存和RAM混合，AMAT） 5 ns;页面错误的概率为 1/1 000 000，处理错误 （SSD） 100 μs.计算 EAT.</p>
+  <h3>示范任务 2：完整链路的有效访问时间</h3>
+  <p><b>条件：</b>TLB 命中率 98%，TLB 查找 1 ns，4 级页表，内存访问（缓存与 RAM 综合，AMAT）5 ns；缺页概率 1 / 1 000 000，缺页处理（SSD）100 µs。计算 EAT。</p>
   <ol class="steps">
-    <li><div class="st-title">东北地区</div><p>打： 1 + 5 = 6 ns . 错过： 1 + （4 + 1） × 5 = 26 ns . EAT<sub>TLB</sub> = 0.98 × 6 + 0.02 × 26 = 6.4 个小时.</p></li>
-    <li><div class="st-title">页面错误</div><p>EAT = （1 − p） × 6.4 + p × 100，000 ns = 6.4 + 0.1 ≈ 6.5 ns. 即使一个误差是100μs，百万分之一也只有1.6%.</p></li>
-    <li><div class="st-title">请比较</div><p>如果p = 1 / 1000 （抛物）： EAT ≈ 6.4 + 100 = 106 ns <b>16 倍的</b> 在硬盘 （8毫秒） 上， ≈8微秒1250倍！</p></li>
+    <li><div class="st-title">TLB 部分</div><p>Hit：1 + 5 = 6 ns。Miss：1 + (4 + 1) × 5 = 26 ns。EAT<sub>TLB</sub> = 0.98 × 6 + 0.02 × 26 = 6.4 ns。</p></li>
+    <li><div class="st-title">缺页</div><p>EAT = (1 − p) × 6.4 + p × 100 000 ns = 6.4 + 0.1 ≈ 6.5 ns。虽然一次缺页要花 100 µs，但百万分之一的概率只带来 +1.6%。</p></li>
+    <li><div class="st-title">请比较</div><p>如果 p = 1 / 1000（抖动）：EAT ≈ 6.4 + 100 = 106 ns——慢了<b> 16 倍</b>。换成 HDD（8 ms）则 ≈ 8 µs——慢 1250 倍！</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="样本： EAT计算器" data-desc="换个 p 和 t_fault，让我们感受一下页面错误的价值.">
+  <div class="w-py" id="py-1" data-title="样例：EAT 计算器" data-desc="改变 p 和 t_fault，体会缺页的“代价”有多高。">
   <script type="text/plain" class="kod">
 h, t_tlb, k, t_mem = 0.98, 1, 4, 5          # TLB hit, TLB ns, jadval darajalari, AMAT ns
 eat_tlb = h * (t_tlb + t_mem) + (1 - h) * (t_tlb + (k + 1) * t_mem)
@@ -828,9 +828,9 @@ for nom, t_fault in [("SSD", 100_000), ("HDD", 8_000_000)]:
         print(f"{nom}: p = {p:g} -> EAT = {eat:10.1f} ns ({eat / eat_tlb:7.1f} marta sekin)")
   </script></div>
 
-  <h3>范例任务3 . 翻页算法</h3>
-  <p>当 RAM 充满时，OT 会选择要打开哪个页面. <b>FIFO</b> 最早到达的地方， <b>LRU</b> 最长时间没有使用， <b>OPT</b> 未来最迟需要的 （实际上是不可能的，但可以比较的"理想"尺寸）. 在下面的代码中，请将三者对应于一行请求.</p>
-  <div class="w-py" id="py-2" data-title="样本：FIFO，LRU，OPT" data-desc="修改ref行和数. 在FIFO中，比较3和4的： 1 2 3 4 1 2 5 1 2 3 4 5行越多的，错误也就越大 （Belady异常）！">
+  <h3>示范任务 3：页面置换算法</h3>
+  <p>RAM 装满时，操作系统要选择换出哪个页面。<b>FIFO</b>换出最早进来的页面，<b>LRU</b>换出最久未使用的页面，<b>OPT</b>（Belady 最优算法）换出将来最晚才会用到的页面（实际无法实现，但可作为比较用的“理想”标尺）。在下面的代码中，用同一个访问串比较这三种算法。</p>
+  <div class="w-py" id="py-2" data-title="样例：FIFO、LRU、OPT" data-desc="修改 ref 访问串和页框数。对 FIFO 比较 3 个和 4 个页框：在访问串 1 2 3 4 1 2 5 1 2 3 4 5 上，页框增多，缺页反而增多（Belady 异常）！">
   <script type="text/plain" class="kod">
 ref = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
 freym = 3
@@ -884,9 +884,9 @@ for n in (freym, freym + 1):
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">七个任务，按顺序轻易→难. <code>input()</code> 没有邀请文本.</p>
+  <p class="lead-p">7 道练习，按由易 → 难排列。<code>input()</code> 不要带提示文字。</p>
 
-  <div class="w-py" id="py-3" data-title="1. 按页表翻译" data-desc="输入：页面大小 （字节），虚拟地址 （hex， 0x），n行以后的 n行是VPN PFN （hex， 0X you）.第 1 行： VPN=0x..， offset=0x..;第 2 行： PA=0x.. 或 Page fault （hex  小写，如 Python hex()" data-stdin="4096\n0x3a7c\n3\n3 1f\n5 2\n9 0">
+  <div class="w-py" id="py-3" data-title="1. 按页表进行地址转换" data-desc="输入：页大小（字节）、虚拟地址（十六进制，带 0x）、n，然后是 n 行“VPN PFN”（十六进制，不带 0x）。第 1 行输出“VPN=0x.., offset=0x..”；第 2 行输出“PA=0x..”或“Page fault”（十六进制用小写字母，与 Python 的 hex() 一致）。" data-stdin="4096\n0x3a7c\n3\n3 1f\n5 2\n9 0">
   <script type="text/plain" class="kod">
 sahifa = int(input())
 va = int(input(), 16)
@@ -914,7 +914,7 @@ else:
     print("Page fault")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="2 ， TLB 模拟器 （LRU）" data-desc="输入：TLB记录数，页面大小 （字节），一个行中的十进制地址 （0x you）. TLB hit： H，TLB miss： M，Hit rate： X% （1位）" data-stdin="2\n4096\n1000 1004 2000 1008 3000 2004 1010">
+  <div class="w-py" id="py-4" data-title="2. TLB 模拟器（LRU）" data-desc="输入：TLB 表项数、页大小（字节）、一行十六进制地址（不带 0x）。输出“TLB hit: H, TLB miss: M, Hit rate: X%”（1 位小数）。" data-stdin="2\n4096\n1000 1004 2000 1008 3000 2004 1010">
   <script type="text/plain" class="kod">
 n = int(input())
 sahifa = int(input())
@@ -939,7 +939,7 @@ miss = len(oqim) - hit
 print(f"TLB hit: {hit}, TLB miss: {miss}, Hit rate: {100 * hit / len(oqim):.1f}%")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="3 ， 替换 FIFO 的页面" data-desc="输入：数和一行页面号码. 在每一个引用中，请在没有问题的情况下取出F （错误） 或 . （无错），接下来的行是  页面错误： N" data-stdin="3\n7 0 1 2 0 3 0 4 2 3 0 3 2">
+  <div class="w-py" id="py-5" data-title="3. FIFO 页面置换" data-desc="输入：页框数，以及一行页号。对每次访问输出 F（缺页）或 .（未缺页），不带空格；下一行输出“Sahifa xatolari: N”。" data-stdin="3\n7 0 1 2 0 3 0 4 2 3 0 3 2">
   <script type="text/plain" class="kod">
 n = int(input())
 ref = list(map(int, input().split()))
@@ -962,7 +962,7 @@ print(s)
 print(f"Sahifa xatolari: {s.count('F')}")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="4 ， 区块链和OPT的比较" data-desc="输入：框数和页面号码. LRU：a， OPT：b， LRU/OPT：c （2位）. 如果在OPT中有一些页面将来根本不会出现，请删除最早 （列表中的第一个） 在内存中的那些." data-stdin="3\n7 0 1 2 0 3 0 4 2 3 0 3 2">
+  <div class="w-py" id="py-6" data-title="4. LRU 与 OPT 对比" data-desc="输入：页框数和页号。输出“LRU: a”“OPT: b”“LRU/OPT: c”（2 位小数）。OPT 中如果有多个页面将来再也不会出现，换出其中在内存里位置最靠前（列表中排在最前）的那个。" data-stdin="3\n7 0 1 2 0 3 0 4 2 3 0 3 2">
   <script type="text/plain" class="kod">
 n = int(input())
 ref = list(map(int, input().split()))
@@ -995,7 +995,7 @@ print(f"OPT: {opt}")
 print(f"LRU/OPT: {lru / opt:.2f}")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="5 . 具有TLB的EAT" data-desc="输入： TLB搜索时间 （ns），内存请求 （ns），TLB命中率 （%），页表级数. EAT = X.X ns和减速： YYY次 （相对于内存请求）." data-stdin="1\n5\n98\n4">
+  <div class="w-py" id="py-7" data-title="5. 带 TLB 的 EAT" data-desc="输入：TLB 查找时间（ns）、内存访问时间（ns）、TLB 命中率（%）、页表级数。输出“EAT = X.X ns”和“Sekinlashish: Y.YY marta”（相对于一次内存访问）。" data-stdin="1\n5\n98\n4">
   <script type="text/plain" class="kod">
 t_tlb = float(input())
 t_mem = float(input())
@@ -1013,7 +1013,7 @@ print(f"EAT = {eat:.1f} ns")
 print(f"Sekinlashish: {eat / t_mem:.2f} marta")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="6. 页面错误的成本" data-desc="输入：内存调用 t （ns），错误处理时间 （μs），N （平均每 N 个调用的一个错误）. EAT = X.X ns， 减速： YY 次和 10% 的边界： N ≥ Z （最小的整数 N ，使 EAT ≤ 1.1·t）" data-stdin="100\n100\n100000">
+  <div class="w-py" id="py-8" data-title="6. 缺页的代价" data-desc="输入：内存访问时间 t（ns）、缺页处理时间（µs）、N（平均每 N 次访问发生一次缺页）。输出“EAT = X.X ns”“Sekinlashish: Y.Y marta”和“10% chegarasi: N ≥ Z”（使 EAT ≤ 1.1·t 的最小整数 N）。" data-stdin="100\n100\n100000">
   <script type="text/plain" class="kod">
 import math
 t = float(input())
@@ -1035,7 +1035,7 @@ print(f"Sekinlashish: {eat / t:.1f} marta")
 print(f"10% chegarasi: N ≥ {math.ceil((f - t) / (0.1 * t))}")
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="7 ， 分析监控日志" data-desc="输入：n，然后在 n 行中是Available_MB Pages_sec. 输出：Min Available： X MB， 平均Pages/sec： Y （1 位） 和诊断：min ≥ 1024和平均 &lt; 100 →  没有内存; min &lt; 512 或平均值≥500 → 记忆缺陷;否则是 边界. （这是学习标准.）" data-stdin="5\n6200 3\n5800 12\n4100 40\n3900 25\n5100 8">
+  <div class="w-py" id="py-9" data-title="7. 分析监控日志" data-desc="输入：n，然后是 n 行“Available_MB Pages_sec”。输出：“Min Available: X MB”“O‘rtacha Pages/sec: Y”（1 位小数）和诊断：min ≥ 1024 且平均值 &lt; 100 → “Xotira yetarli”；min &lt; 512 或平均值 ≥ 500 → “Xotira tanqis”；否则“Chegarada”。（这些是教学用的判定标准。）" data-stdin="5\n6200 3\n5800 12\n4100 40\n3900 25\n5100 8">
   <script type="text/plain" class="kod">
 n = int(input())
 av, pg = [], []
@@ -1068,20 +1068,20 @@ else:
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>认为 90% 的存储量是问题</td><td>不必要的 RAM 购买或优化程序</td><td>另见待机和Hard Faults/sec</td></tr>
-    <tr><td>混软故障和硬故障</td><td>页面错误/秒数百万次可怕</td><td>主要是软故障 （内存）; 只有硬盘故障</td></tr>
-    <tr><td>删除页面文件的频率</td><td>提交边界缩小，应用程序错误关闭</td><td>保持在系统可管理的尺寸</td></tr>
-    <tr><td>一个简短的测量结果</td><td>随机高峰会影响诊断</td><td>记录 （性能，Get-Counter） 和平均/最大</td></tr>
-    <tr><td>在页表翻译中更换偏移</td><td>错误的 PA</td><td>PA = PFN × 页面 + 偏移; 偏移不变</td></tr>
-    <tr><td>在 LRU 模拟器中遇到成功时 ，不要更新顺序</td><td>实际上是FIFO</td><td>将被击中的元素移到列表末尾</td></tr>
+    <tr><td>把“Memory 90%”当成问题</td><td>白花钱买内存或安装“优化”软件</td><td>还要看 Standby 和 Hard Faults/sec</td></tr>
+    <tr><td>混淆软缺页（soft fault）和硬缺页（hard fault）</td><td>Page Faults/sec 高达数百万，看着吓人</td><td>大多数是软缺页（在 RAM 内解决）；只有硬缺页才访问磁盘</td></tr>
+    <tr><td>“为了提速”而关闭 pagefile</td><td>提交上限降低，程序会报错退出</td><td>保留“由系统管理大小”的设置</td></tr>
+    <tr><td>凭一次短时间测量就下结论</td><td>偶然的峰值会导致误诊</td><td>记录日志（perfmon、Get-Counter）并看平均值和最大值</td></tr>
+    <tr><td>按页表转换时把 offset 也替换掉</td><td>得到错误的 PA</td><td>PA = PFN × 页大小 + offset；offset 保持不变</td></tr>
+    <tr><td>LRU 模拟器中命中时不更新顺序</td><td>实际上变成了 FIFO</td><td>把命中的元素移到列表末尾</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>管理层：虚拟内存模拟器</h3>
-    <p>构建一个完整的模型.输入：第1行 TLB记录数，RAM框架数，页面大小 （字节）;第2行价格 （ns）：内存请求，TLB miss中的page walk，页面错误;第3行六边形地址 （0x you）.规则：TLB和 <b>LRU</b>. 每次访问：如果在TLB，则是TLB hit;否则是 TLB miss （+page walk）;如果页面不在RAM中，则是 页面错误 （+错误值），如果框架满了，则会删除LRU页面并从TLB中删除.每一次访问都是+内存请求.每次访问 （即使是TLB hits） 会更新框架LRU的顺序. <code>TLB hit: a, TLB miss: b</code>, <code>Sahifa xatolari: c</code>, <code>Jami vaqt: X.X us</code>. <span class="xp">+ 50 XP 的时间</span></p>
+    <h3>Boss level：虚拟内存系统模拟器</h3>
+    <p>搭建完整模型。输入：第 1 行——TLB 表项数、RAM 页框数、页大小（字节）；第 2 行——各项代价（ns）：内存访问、TLB 未命中时的 page walk、缺页；第 3 行——十六进制地址（不带 0x）。规则：TLB 和页框都采用 <b>LRU</b>。每次访问：如果在 TLB 中——TLB 命中；否则 TLB 未命中（+page walk）；如果页面不在 RAM 中——缺页（+缺页代价），页框已满时换出 LRU 页面，并同时从 TLB 中删除。每次访问都要加上一次内存访问。对页面的任何访问（包括 TLB 命中）都会更新页框的 LRU 顺序。输出：<code>TLB hit: a, TLB miss: b</code>、<code>Sahifa xatolari: c</code>、<code>Jami vaqt: X.X us</code>。<span class="xp">+50 XP</span></p>
     <div class="w-py" id="py-10" data-title="虚拟内存模拟器" data-stdin="2 3 4096\n100 400 100000\n1000 2000 1004 3000 4000 1008 2000 5000 1000" data-rows="18">
     <script type="text/plain" class="kod">
 n_tlb, n_fr, sahifa = map(int, input().split())
@@ -1127,7 +1127,7 @@ print(f"Jami vaqt: {vaqt / 1000:.1f} us")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"记忆力缺陷的最明显迹象是什么？","o":["始终高 硬 缺陷/秒和低 可用","在任务管理器内存80%","Standby katta","Committed 30%"],"a":0,"e":"读取磁盘页面是一个直接的RAM不足迹象."},
    {"q":"Sahifa 4096 B, VA = 0x5ABC, VPN 5 → PFN 0x12. PA = ?","o":["0x12abc","0x5abc","0x12005","0xabc"],"a":0,"e":"0x12 × 0x1000 + 0xABC = 0x12ABC."},
    {"q":"TLB hit 99%, t_tlb 1 ns, t_mem 100 ns, 1 darajali jadval. EAT = ?","o":["102 ns","101 ns","200 ns","99 ns"],"a":0,"e":"0,99 × 101 + 0,01 × 201 = 102."},
@@ -1139,32 +1139,32 @@ print(f"Jami vaqt: {vaqt / 1000:.1f} us")
 <section class="sec" data-toc="报告" data-sub="提交">
   <h2>报告格式</h2>
   <ul class="checklist">
-    <li data-pts="1">标题和计算机配置：RAM容量，类型，Speed，Slots used，通道，pagefile大小</li>
-    <li data-pts="2">空状态和 3 步加载：资源监控屏幕截图，承诺和硬错误/秒表</li>
-    <li data-pts="2">通过Get-Counter / perfmon日志和任务7程序进行的诊断</li>
-    <li data-pts="2">独立任务17：代码和检查结果</li>
-    <li data-pts="1">主人级别的解决方案和 1 个自定义测试</li>
-    <li data-pts="2">结论：内存系统的狭窄和合理推 （以EAT计算）</li>
+    <li data-pts="1">封面与电脑配置：RAM 容量、类型、Speed、Slots used、通道、pagefile 大小</li>
+    <li data-pts="2">空闲状态与 3 级负载：Resource Monitor 截图，Committed 和 Hard Faults/sec 表格</li>
+    <li data-pts="2">Get-Counter / perfmon 日志，以及用练习 7 的程序得出的诊断</li>
+    <li data-pts="2">自主练习 1–7：代码和检查结果</li>
+    <li data-pts="1">Boss level 解答，以及你自己编写的 1 个附加测试</li>
+    <li data-pts="2">结论：内存系统的瓶颈以及有根据的建议（附 EAT 计算）</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>在使用，承诺和可用之间有什么区别？</summary><p>In use  目前正在使用的物理RAM; Committed  是对进程承诺的虚拟内存 （限制为RAM + pagefile）; Available  即时可用的 RAM （待机+免费）.</p></details>
-    <details class="qa"><summary>什么是待机内存，为什么它被认为是空的？</summary><p>最近使用的页面缓存; 不属于任何进程，如果需要的话会立即被重用，但如果再次请求则可以直接返回磁盘.</p></details>
-    <details class="qa"><summary>硬断和软断的区别是什么？</summary><p>硬页是从磁盘上读取的 （昂贵）;软页在RAM中，只能连接到桌面 （便宜）.</p></details>
-    <details class="qa"><summary>发生的症状和原因有哪些？</summary><p>硬件故障频繁，磁盘占用率高达100%，系统速度慢;原因是活跃进程的运行套件容量超出了RAM.</p></details>
-    <details class="qa"><summary>在性能监控器中，哪些计数器对内存很重要？</summary><p>存储器\可用MBytes，存储器\Pages/sec，存储器\页面错误/sec，存储系统\承诺字节，页面文件%使用率.</p></details>
-    <details class="qa"><summary>如何让 TLB 影响有效的时间？</summary><p>一次成功的翻译是1个拍子;一次失败的翻译是页面表级别的额外访问. EAT = h（t_tlb + t_mem） + （1 − h） （（t_tlb + （k + 1） t_mem）.</p></details>
-    <details class="qa"><summary>比较FIFO，LRU和OPT算法.</summary><p>FIFO 简单，可能是Belady的异常; LRU 实际上很好，需要硬件支持; OPT 错误最小，但需要知道未来，只是为了比较.</p></details>
-    <details class="qa"><summary>如果把一个RAM模块放到两个，我们会得到什么？</summary><p>双通道模式可以增加大约2倍的存储容量.</p></details>
+    <details class="qa"><summary>In use、Committed 和 Available 这几个指标有什么区别？</summary><p>In use 是当前已占用的物理 RAM；Committed 是向进程承诺的虚拟内存（上限为 RAM + pagefile）；Available 是可立即分配的 RAM（Standby + Free）。</p></details>
+    <details class="qa"><summary>什么是 standby 内存？为什么它被视为“空闲”？</summary><p>它是最近使用过的页面的缓存；不属于任何进程，需要时可立即重新分配；如果其中的页面再次被请求，无需访问磁盘就能取回。</p></details>
+    <details class="qa"><summary>硬缺页和软缺页有什么区别？</summary><p>硬缺页要从磁盘读取页面（代价高）；软缺页的页面已在 RAM 中，只需挂接到页表上（代价低）。</p></details>
+    <details class="qa"><summary>抖动（thrashing）有哪些表现和原因？</summary><p>硬缺页持续偏高、磁盘占用 100%、系统极慢；原因是活动进程的工作集装不进 RAM。</p></details>
+    <details class="qa"><summary>在 Performance Monitor 中，哪些内存计数器比较重要？</summary><p>Memory\Available MBytes, Memory\Pages/sec, Memory\Page Faults/sec, Memory\Committed Bytes, Paging File\% Usage.</p></details>
+    <details class="qa"><summary>TLB 对有效访问时间有什么影响？</summary><p>命中时地址转换约需 1 个时钟周期；未命中时要增加与页表级数相等的访问次数。EAT = h(t_tlb + t_mem) + (1 − h)(t_tlb + (k + 1)t_mem)。</p></details>
+    <details class="qa"><summary>请比较 FIFO、LRU 和 OPT 算法。</summary><p>FIFO 简单，但可能出现 Belady 异常；LRU 实际效果好，但需要硬件支持；OPT 缺页最少，但需要预知未来，只能用于比较。</p></details>
+    <details class="qa"><summary>用两条内存代替一条内存有什么好处？</summary><p>启用双通道模式——内存带宽约提高到 2 倍。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>计算机内存系统：RAM，缓存，虚拟内存和访问内存机制的复杂研究</b> （2小时）.根据您的选项： （1） 计算 EAT，同时考虑 TLB 和页面错误; （2） 查找 FIFO，LRU，OPT 的错误; （3） 在计算机上记录 10 分钟内存日志并进行诊断.</p>
+  <p>课程大纲中的自主学习题目：<b>“计算机内存系统：RAM、缓存、虚拟内存与内存访问机制的综合研究”</b>（2 学时）。按你题号对应的参数完成：(1) 考虑 TLB 和缺页计算 EAT；(2) 求访问串在 FIFO、LRU、OPT 下的缺页次数；(3) 在自己的电脑上记录 10 分钟内存日志并作出诊断。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["TLB 98%, t_mem 80 ns, 4 daraja, p = 1/10⁶, SSD 100 µs; qator: 7 0 1 2 0 3 0 4 2 3, 3 freym",
    "TLB 95%, t_mem 100 ns, 2 daraja, p = 1/10⁵, HDD 8 ms; qator: 1 2 3 4 1 2 5 1 2 3 4 5, 3 freym",
@@ -1180,24 +1180,24 @@ print(f"Jami vaqt: {vaqt / 1000:.1f} us")
    "TLB 97,5%, t_mem 95 ns, 4 daraja, p = 1/3·10⁵, SSD 150 µs; qator: 1 2 1 3 1 4 1 5 1 6, 2 freym"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>正确的 EAT 计算 （包含 TLB 和页面错误）</td><td>1</td></tr>
-    <tr><td>FIFO，LRU和OPT的图表是正确的，结果比较</td><td>1</td></tr>
-    <tr><td>您的计算机日志和图表</td><td>1</td></tr>
-    <tr><td>诊断和推是以数字为依据的</td><td>2</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>EAT 计算正确（考虑了 TLB 和缺页）</td><td>1</td></tr>
+    <tr><td>FIFO、LRU、OPT 表格正确，并对结果进行了比较</td><td>1</td></tr>
+    <tr><td>自己电脑的日志和图表</td><td>1</td></tr>
+    <tr><td>诊断和建议有数据支撑</td><td>2</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>链条表示</b>每个节点都有自己的任务.</div>
-    <div><b>正确的索引</b>没有% 的内存 硬错误/秒，可用和承诺/限制.</div>
-    <div><b>备用时间</b>有效的缓存在需要时会被释放.</div>
-    <div><b>EAT</b>一个 TLB 误差会增加几十 ns，而一个硬断则增加微秒.</div>
-    <div><b>替换一个</b>在OPT ≤LRU;在FIFO可能存在贝拉迪异常.</div>
-    <div><b>监控</b>perfmon / Get-Counter 记录和平均最大值分析</div>
-    <div><b>推：</b>除一个模块，添加另一个.</div>
+    <div><b>链路</b>VA → TLB → page walk → 缓存 → RAM → 磁盘；每个环节都有自己的未命中。</div>
+    <div><b>正确的指标</b>看的不是 Memory %，而是 Hard Faults/sec、Available 和 Committed/limit。</div>
+    <div><b>Standby</b>有用的缓存，需要时立即释放。</div>
+    <div><b>EAT</b>TLB 未命中增加几十 ns，硬缺页则增加 µs–ms。</div>
+    <div><b>页面置换</b>OPT ≤ LRU；FIFO 可能出现 Belady 异常。</div>
+    <div><b>监控</b>用 perfmon / Get-Counter 记录日志，分析平均值和最大值。</div>
+    <div><b>建议</b>出现抖动就加内存；只有一条内存就再加一条，组成双通道。</div>
   </div>
 </section>
 <section class="final" id="natija">

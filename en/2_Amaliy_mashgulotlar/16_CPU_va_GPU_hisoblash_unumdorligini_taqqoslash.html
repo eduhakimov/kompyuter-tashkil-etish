@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "amaliy", "num": 16, "prog": "kte", "title": "Comparing CPU and GPU computing performance", "lead": "The same Blender scene renders in 9 minutes on the processor and in 48 seconds on the graphics card. Yet a GPU doesn’t speed up a 7-Zip archive at all, and even slows down a small array. Today we test the claim “the GPU is faster” with numbers: we calculate theoretical FLOPS, measure on a benchmark bench and analyze the result with speedup, Amdahl’s law and the roofline model.", "duration": "2 academic hours (80 minutes)", "goals": ["You can calculate the theoretical computational performance of a CPU and GPU (GFLOPS/TFLOPS) from technical parameters", "You can calculate acceleration, efficiency and the geometric mean from your benchmark results.", "You can explain why real acceleration is less than theoretical by using Amdal ' s law and data transfer cost", "you can use the roofline model to determine if a task is account or memory limited", "You can compare the CPU and GPU performance of your PC directly with Blender Benchmark and Geekbench to generate reports"], "plan": ["Comparing CPU and GPU computing performance"], "file": "16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "amaliy", "num": 16, "prog": "kte", "title": "Comparing CPU and GPU computing performance", "lead": "The same Blender scene renders in 9 minutes on the processor and in 48 seconds on the graphics card. Yet a GPU doesn’t speed up a 7-Zip archive at all, and even slows down a small array. Today we test the claim “the GPU is faster” with numbers: we calculate theoretical FLOPS, measure on a benchmark bench and analyze the result with speedup, Amdahl’s law and the roofline model.", "duration": "2 academic hours (80 minutes)", "goals": ["calculate the theoretical computing performance of a CPU and a GPU (GFLOPS/TFLOPS) from their specifications", "calculate speedup, efficiency and the geometric mean from benchmark results", "explain, using Amdahl's law and the cost of data transfer, why the real speedup is lower than the theoretical one", "use the roofline model to determine whether a workload is compute-bound or memory-bound", "correctly compare the CPU and GPU on your own computer with Blender Benchmark and Geekbench and prepare a report"], "plan": ["Comparing CPU and GPU computing performance"], "file": "16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
@@ -662,8 +662,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">16</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can calculate the theoretical computational performance of a CPU and GPU (GFLOPS/TFLOPS) from technical parameters</li><li>You can calculate acceleration, efficiency and the geometric mean from your benchmark results.</li><li>You can explain why real acceleration is less than theoretical by using Amdal ' s law and data transfer cost</li><li>you can use the roofline model to determine if a task is account or memory limited</li><li>You can compare the CPU and GPU performance of your PC directly with Blender Benchmark and Geekbench to generate reports</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Comparing CPU and GPU computing performance</li></ol></div></div><div class="pyto"><p>Practice rule: for every measurement ask <b>three questions</b> — which task, which precision (FP32/FP16), and is data transfer included? We’ll use the results from the test bench in the Python tasks below, so save them :ik-saqlash:</p></div></section>
-<div class="hook"><b class="q">So if a GPU has 3,072 cores and a CPU has eight, does that make the GPU 384 times faster?</b><p>In fact, the GPU core is much simpler and slower than the CPU core because they're only going to run on a single chip. <b>all doing the same job</b> And it also takes time to transfer the data to a video card, so today we're going to put these two devices in a fair ring and measure who wins, where they win, how many times.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>calculate the theoretical computing performance of a CPU and a GPU (GFLOPS/TFLOPS) from their specifications</li><li>calculate speedup, efficiency and the geometric mean from benchmark results</li><li>explain, using Amdahl's law and the cost of data transfer, why the real speedup is lower than the theoretical one</li><li>use the roofline model to determine whether a workload is compute-bound or memory-bound</li><li>correctly compare the CPU and GPU on your own computer with Blender Benchmark and Geekbench and prepare a report</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Comparing CPU and GPU computing performance</li></ol></div></div><div class="pyto"><p>Practice rule: for every measurement ask <b>three questions</b> — which task, which precision (FP32/FP16), and is data transfer included? We’ll use the results from the test bench in the Python tasks below, so save them :ik-saqlash:</p></div></section>
+<div class="hook"><b class="q">A GPU has 3072 cores, a CPU has 8. So is the GPU 384 times faster?</b><p>If that were so, all programs would already run only on the graphics card. In reality a GPU core is far simpler and slower than a CPU core, and GPU cores are strong only when they <b>all do the same job</b>. Besides, taking the data to the graphics card also takes time. Today we will put the two devices in a fair “ring” and measure for ourselves who wins, where and by how many times.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -683,15 +683,15 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 16.1: Formulas needed in practice</div>
+  <div class="table-wrap"><div class="cap">Table 16.1. Formulas needed in practice</div>
   <table><thead><tr><th>Quantity</th><th>Formula</th><th>Example</th></tr></thead><tbody>
-    <tr><td>Theoretical performance of the CPU</td><td>is the number of cores × GHz × FLOP/clock</td><td>8 × 4.5 × 32 = 1152 GFLOPS (FP32, AVX2: 2 FMAs by 8 numbered by 2)</td></tr>
-    <tr><td>Theoretical performance of GPUs</td><td>shader cores × GHz × 2</td><td>3072 × 2,46 × 2 ≈ 15 100 GFLOPS ≈ 15,1 TFLOPS This is the average of all</td></tr>
-    <tr><td>Accelerated</td><td>S = T<sub>CPU</sub> / T<sub>GPU</sub></td><td>560 / 48 ≈ 11,7</td></tr>
-    <tr><td>Amdal qonuni</td><td>S = 1 / ((1 − p) + p / N)</td><td>p = 0.95, N = 1000 → S ≈ 19.6 (the limit is 20)</td></tr>
-    <tr><td>Time to GPU</td><td>T = T<sub>H→D</sub> + T<sub>the core</sub> + T<sub>D → H</sub></td><td>192 MB / 25 GB/s ≈ 7.7 ms to move</td></tr>
-    <tr><td>The Roofline</td><td>P = min ((P)<sub>peak</sub>, AI × BW)</td><td>AI = 0.25, BW = 272 GB/s → 68 GFLOPS (limit of memory) This is the</td></tr>
-    <tr><td>Productivity / watt</td><td>ball / W or FLOPS / W</td><td>A device that does the same job with less energy</td></tr>
+    <tr><td>CPU theoretical performance</td><td>cores × GHz × FLOP/cycle</td><td>8 × 4.5 × 32 = 1152 GFLOPS (FP32, AVX2: 2 FMA × 8 numbers × 2)</td></tr>
+    <tr><td>GPU theoretical performance</td><td>shader cores × GHz × 2</td><td>3072 × 2.46 × 2 ≈ 15 100 GFLOPS ≈ 15.1 TFLOPS</td></tr>
+    <tr><td>Speedup</td><td>S = T<sub>CPU</sub> / T<sub>GPU</sub></td><td>560 / 48 ≈ 11,7</td></tr>
+    <tr><td>Amdal qonuni</td><td>S = 1 / ((1 − p) + p / N)</td><td>p = 0.95, N = 1000 → S ≈ 19.6 (limit 20)</td></tr>
+    <tr><td>Time to offload to the GPU</td><td>T = T<sub>H→D</sub> + T<sub>kernel</sub> + T<sub>D→H</sub></td><td>192 MB / 25 GB/s ≈ 7.7 ms of transfer</td></tr>
+    <tr><td>Roofline</td><td>P = min(P<sub>peak</sub>, AI × BW)</td><td>AI = 0.25, BW = 272 GB/s → 68 GFLOPS (memory limit)</td></tr>
+    <tr><td>Performance per watt</td><td>score / W or FLOPS / W</td><td>A device that does the same work with less energy is “greener”</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"If a GPU's theoretical FLOPS is 10 times greater than that of a CPU, then any application on a GPU runs 10 times faster.","a":false,"e":"It's only in well-parallel, count-constrained problems that it gets close to this."},
@@ -701,21 +701,21 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Comparison of CPU and GPU" data-sub="Practical 16">
+<section class="sec" data-toc="CPU and GPU comparison" data-sub="Practical 16">
   <h2>Comparing CPU and GPU computing performance</h2>
-  <p class="lead-p">The work consists of three parts: (1) calculating theoretical performance from technical parameters, (2) measuring various tasks on a benchmark stand, (3) analyzing results. And then you go home and do the same thing on your computer.</p>
+  <p class="lead-p">The work has three parts: (1) calculating the theoretical performance from the specifications, (2) measuring various workloads on a benchmark rig, (3) analysing the results. Real programs (Blender, Geekbench) do not run in a browser, so we use a rig that reproduces their behaviour with realistic data; at home you will do the same work on your own computer.</p>
 
-  <h3>Example task 1 . Calculate theoretical efficiency</h3>
-  <p><b>Condition:</b> The desktop computer: an 8-core processor with a steady 4.5 GHz frequency, each core performing 32 FP32 operations per beat; the graphics card has 3072 CUDA cores at 2.46 GHz.</p>
+  <h3>Sample task 1. Calculating theoretical performance</h3>
+  <p><b>Problem:</b> the computer on the rig has an 8-core processor with a sustained clock of 4.5 GHz, each core performing 32 FP32 operations per cycle, and a graphics card with 3072 CUDA cores at 2.46 GHz. Which one is theoretically more powerful, and by how many times?</p>
   <ol class="steps">
-    <li><div class="st-title">Determine the FLOP/rate for the CPU</div><p>AVX2: 8 FP32 numbers in a single 256-bit register; 2 FMA blocks in the core; FMA = 2 actions → 8 × 2 × 2 = <b>32 FLOP/second</b>.</p></li>
-    <li><div class="st-title">The CPU is GFLOPS</div><p>8 × 4.5 × 32 = <b>1152 GFLOPS is</b> ≈ 1.15 TFLOPS. This is the same as</p></li>
-    <li><div class="st-title">The GPU is TFLOPS</div><p>Each CUDA core has 1 FMA = 2 moves per beat: 3072 × 2,46 × 2 = 15 114 GFLOPS ≈ <b>15.1 FLOPS (including</b>.</p></li>
-    <li><div class="st-title">Ratio and Conclusion</div><p>15 114 / 1152 ≈ <b>13.1 times</b>. This is <i>upper boundary</i>In a real-world problem, the difference is smaller (or vice versa!) due to translation, parallelism and memory.</p></li>
+    <li><div class="st-title">Determine FLOP/cycle for the CPU</div><p>AVX2: one 256-bit register holds 8 FP32 numbers; a core has 2 FMA units; FMA = 2 operations → 8 × 2 × 2 = <b>32 FLOP/cycle</b>.</p></li>
+    <li><div class="st-title">CPU GFLOPS</div><p>8 × 4.5 × 32 = <b>1152 GFLOPS</b> ≈ 1.15 TFLOPS.</p></li>
+    <li><div class="st-title">GPU TFLOPS</div><p>Each CUDA core does 1 FMA = 2 operations per cycle: 3072 × 2.46 × 2 = 15 114 GFLOPS ≈ <b>15.1 TFLOPS</b>.</p></li>
+    <li><div class="st-title">Ratio and conclusion</div><p>15 114 / 1152 ≈ <b>13.1 times</b>. This is the <i>upper limit</i>. In a real workload the gap will be smaller (or reversed!) because of data transfer, parallelism and memory.</p></li>
   </ol>
 
-  <h3>Model assignment 2 . Benchmark stand</h3>
-  <p>There are two types of computers on the stand: <b>A</b> a desktop (8 core CPU + discrete GPU, connected via PCIe) and <b>B</b> Laptop (4-core CPU + built-in iGPU, shared memory). Select the task and click on Start. The results will be written to a table; you'll use the text view below in Task 6. Try at least 5 tasks on both stands.</p>
+  <h3>Sample task 2. Benchmark rig</h3>
+  <p>The rig has two different computers: <b>A</b>, a desktop (8-core CPU + discrete GPU connected over PCIe), and <b>B</b>, a laptop (4-core CPU + integrated iGPU, shared memory). Choose a workload and click “Run”. The results are written into a table; you will use the “text view” below in task 6. Try at least 5 workloads on both rigs.</p>
   <div class="card" id="a16-bench">
     <style>
       #a16-bench .a16-top{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -734,7 +734,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     </style>
     <h4 style="margin-top:0">:ik-grafik: Computing test bench (data are approximate, of the order of real systems)</h4>
     <div class="a16-top">
-      <div><label>The Stand</label><select class="a16-sys"><option value="A">A: 8 core CPU with a clock speed of 4.5 GHz + discrete GPU with 3072 cores (PCIe 4.0)</option><option value="B">B: 4 cores with a CPU of 4.2 GHz + iGPU 768 cores (total memory)</option></select></div>
+      <div><label>Rig</label><select class="a16-sys"><option value="A">A: 8-core CPU 4.5 GHz + discrete GPU with 3072 cores (PCIe 4.0)</option><option value="B">B: 4-core CPU 4.2 GHz + iGPU with 768 cores (shared memory)</option></select></div>
       <div><label>Task</label><select class="a16-task"></select></div>
     </div>
     <div class="row" style="margin-top:10px"><button class="btn sm primary a16-go" type="button">▶ Run</button><button class="btn sm a16-clr" type="button">Clear the table</button></div>
@@ -742,10 +742,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       <div class="a16-ln"><span>CPU</span><div class="a16-tr"><i class="c"></i></div><span class="a16-tc">–</span></div>
       <div class="a16-ln"><span>GPU</span><div class="a16-tr"><b></b><i class="g"></i></div><span class="a16-tg">–</span></div>
     </div>
-    <p style="margin:.3em 0 0;font-size:.82rem;color:var(--text-2)">The red part on the GPU line is time to transfer data to a graphics card and return the result.</p>
-    <div class="a16-msg">Select the task.</div>
-    <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>The Stand</th><th>Task</th><th>The CPU, s</th><th>GPU, s</th><th>Accelerated</th></tr></thead><tbody class="a16-tb"></tbody></table></div>
-    <label>Copy the text format (cpu_s gpu_s) for task 6:</label>
+    <p style="margin:.3em 0 0;font-size:.82rem;color:var(--text-2)">The red part of the GPU bar is the time spent copying the data to the graphics card and returning the result.</p>
+    <div class="a16-msg">Choose a workload.</div>
+    <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Rig</th><th>Task</th><th>CPU, s</th><th>GPU, s</th><th>Speedup</th></tr></thead><tbody class="a16-tb"></tbody></table></div>
+    <label>Text view (name cpu_s gpu_s): copy it for task 6:</label>
     <textarea class="a16-txt" readonly></textarea>
   </div>
   <script>
@@ -797,16 +797,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   })();
   </script>
 
-  <div class="w-trials" data-title="Predict on the stand, then measure"><script type="application/json">
+  <div class="w-trials" data-title="Predict on the rig, then measure"><script type="application/json">
   [{"t":"Kichik vazifa","task":"<p>Stand A, collect the number 10,000.</p>","predict":{"q":"Kim yutadi?","o":["CPU","GPU","Teng","GPU is 100 times faster"],"a":0},"result":"CPU ≈ 4 µs, GPU ≈ 52 µs","why":"The cost is so small, it costs more to get data into the GPU and run the kernel (tens of microseconds).","more":"Try the same thing on Stand B: there's no portability to an iGPU, but it still has a cost of running the core."},
    {"t":"Concentrate: core and move","task":"<p>Stand A, Gaussian blurring of the 4K frame.</p>","predict":{"q":"How much of the total GPU time does it take to move?","o":["Taxminan yarmi","1% dan kam","Hammasi","Ko‘chirish yo‘q"],"a":0},"result":"1.0 ms move + 1.2 ms count","why":"The filter is very light 12 MB of frame transport through PCIe equals the computation. That's why editing programs apply multiple effects in sequence to the GPU and don't return a frame.","more":"Stand B has no movement Even if the iGPU is slower, there's less of a difference."},
    {"t":"ZIP siqish","task":"<p>Compress a 2 GB file to ZIP from any stand.</p>","predict":{"q":"What is the output of a GPU?","o":["Not supported task remains in CPU","10 marta tez","2 marta tez","Ozgina sekin"],"a":0},"result":"There is no GPU version","why":"The compression algorithm (LZ77 + Huffman) looks at the previous data in each step sequential relationship.","more":"The 7-Zip internal benchmark is the one that evaluates CPU (and memory latency)."},
    {"t":"Blender: discrete and built-in GPU","task":"<p>Run the Blender task on booths A and B.</p>","predict":{"q":"What is the GPU acceleration on Stand B (iGPU) relative to A?","o":["Ancha kichik (≈ 3×)","Kattaroq (≈ 20×)","Bir xil","iGPU cannot be rendered"],"a":0},"result":"A: ≈ 11,7×, B: ≈ 3,3×","why":"The iGPU has four times fewer cores, and the total memory is slower than GDDR6, but B still renders very well in parallel - faster than GPU CPU.","more":"Copy the results from the table You'll need them in task 6."}]
   </script></div>
 
-  <h3>Model assignment 3 Vectorization: pure Python and numpy</h3>
-  <p>The CPU itself can also be a mini GPU via the SIMD commands and multi-stream libraries. The following code multiplies 100×100 matrices in two ways: pure Python cycles (single stream, each action separately) and numpy (internally optimized BLAS SIMD and cache compatible blocks). GPUs (such as CuPy or PyTorch CUDA) take this difference a step further.</p>
-  <div class="w-py" id="py-1" data-tez data-title="Pure Python and numpy: matrix multiplication" data-desc="Run it (numpy first load is a few seconds). Change n to 60 or 150 and see how the time goes: n3 per cycle.">
+  <h3>Sample task 3. Vectorisation: pure Python and numpy</h3>
+  <p>The CPU itself can also be a “small GPU”, through SIMD instructions and multithreaded libraries. The code below multiplies 100×100 matrices in two ways: with pure Python loops (one thread, each operation separately) and with numpy (which uses an optimised BLAS inside: SIMD and cache-friendly blocks). The result is the same, but the time differs hundreds of times. A GPU (for example, CuPy or PyTorch CUDA) widens this gap by one more level.</p>
+  <div class="w-py" id="py-1" data-tez data-title="Pure Python and numpy: matrix multiplication" data-desc="Run it (loading numpy for the first time takes a few seconds). Change n to 60 or 150 and watch how the time grows: n³ for the loop.">
   <script type="text/plain" class="kod">
 import time
 import numpy as np
@@ -839,26 +839,26 @@ print(f"Tezlanish: {t_py / t_np:.0f} marta")
 print("Natijalar bir xilmi?", np.allclose(np.array(C), D))
   </script></div>
 
-  <h3>Model assignment 4 - How to do it on your own computer</h3>
+  <h3>Sample task 4. Procedure on your own computer</h3>
   <ol class="steps">
-    <li><div class="st-title">Preparation</div><p>Charge the laptop, set Windows Power Mode to "Maximum Performance", close your browser and background apps. Check that the graphics card driver is up-to-date. Record the room temperature.</p></li>
-    <li><div class="st-title">Collect the parameters</div><p>Calculate theoretical GFLOPS as in task 1 by using CPU-Z (cores, flows, frequency, instruction set: AVX2/AVX-512) and GPU-Z or Task Manager (GPU model, memory).</p></li>
-    <li><div class="st-title">The Blender Benchmark</div><p>Install the Blender Benchmark Launcher from blender.org to see if you can get the same scenes first <b>CPU</b> and then <b>GPU</b> The more samples per minute, the better - and this is a good example of how to do it.</p></li>
-    <li><div class="st-title">This is Geekbench 6</div><p>Test the CPU (Single-Core and Multi-Core) and test the GPU Compute (OpenCL and Vulkan).</p></li>
-    <li><div class="st-title">Observation</div><p>Task manager during testing → Performance: CPU load, GPU 3D/Compute graphics, temperature (HWiNFO) screenshots are provided.</p></li>
-    <li><div class="st-title">Replication and analysis</div><p>Perform each test three times and get the median. calculate acceleration (GPU/CPU), power/watt, and compare to the theoretical ratio.</p></li>
+    <li><div class="st-title">Preparation</div><p>Plug in the laptop, set the Windows power mode to “Best performance” and close the browser and background programs. Check that the graphics card driver is up to date. Note the room temperature.</p></li>
+    <li><div class="st-title">Collect the specifications</div><p>Use CPU-Z (cores, threads, clock, instruction sets: AVX2/AVX-512) and GPU-Z or Task Manager (GPU model, memory). Calculate the theoretical GFLOPS as in task 1.</p></li>
+    <li><div class="st-title">Blender Benchmark</div><p>Install Blender Benchmark Launcher from blender.org. Run the same scenes first on the <b>CPU</b> and then on the <b>GPU</b> (CUDA/OptiX, HIP or oneAPI). The result is in “samples per minute”: the higher, the better.</p></li>
+    <li><div class="st-title">Geekbench 6</div><p>The CPU test (Single-Core and Multi-Core) and the GPU Compute test (OpenCL and Vulkan). Write the scores into a table.</p></li>
+    <li><div class="st-title">Observation</div><p>During the tests open Task Manager → Performance: CPU load, the GPU “3D”/“Compute” graphs, temperature (HWiNFO). Take screenshots.</p></li>
+    <li><div class="st-title">Repetition and analysis</div><p>Run each test 3 times and take the median. Calculate the speedup (GPU / CPU) and performance per watt and compare them with the theoretical ratio.</p></li>
   </ol>
-  <div class="callout warn"><span class="ct">A fair comparison</span><p>Don't compare scores in different units: samples/min on the blender (big is good), and seconds on the time scale (small is good). <code>S = ball(GPU) / ball(CPU)</code> or <code>S = T(CPU) / T(GPU)</code>.</p></div>
+  <div class="callout warn"><span class="ct">Fair comparison</span><p>Do not compare scores in different units: Blender uses “samples/min” (higher is better), while time is measured in seconds (lower is better). Speedup: <code>S = score(GPU) / score(CPU)</code> or <code>S = T(CPU) / T(GPU)</code>.</p></div>
 
-  <h3>Content of the report</h3>
+  <h3>Report contents</h3>
   <ul class="checklist">
-    <li data-pts="1">The table of system settings (CPU, GPU, memory, driver version, room temperature)</li>
-    <li data-pts="2">Calculation of theoretical GFLOPS for CPU and GPU (with formulas)</li>
-    <li data-pts="2">Blender Benchmark: CPU and GPU scores (out of 3 measures, median)</li>
-    <li data-pts="1">Geekbench 6: CPU and GPU compute scores</li>
-    <li data-pts="2">Acceleration, power/watt and comparison with the theoretical ratio</li>
-    <li data-pts="1">Task Manager/HWiNFO screenshots (loading and temperature)</li>
-    <li data-pts="1">Summary: Which tasks are compatible with GPUs, which are compatible with CPUs, and why</li>
+    <li data-pts="1">A table of system specifications (CPU, GPU, memory, driver version, room temperature)</li>
+    <li data-pts="2">Calculation of the CPU and GPU theoretical GFLOPS (with formulas)</li>
+    <li data-pts="2">Blender Benchmark: CPU and GPU results (3 measurements each, median)</li>
+    <li data-pts="1">Geekbench 6: CPU and GPU Compute scores</li>
+    <li data-pts="2">Speedup, performance per watt and comparison with the theoretical ratio</li>
+    <li data-pts="1">Task Manager/HWiNFO screenshots (load and temperature)</li>
+    <li data-pts="1">Conclusion: which workloads suit the GPU, which the CPU, and why</li>
   </ul>
 </section>
 
@@ -866,7 +866,7 @@ print("Natijalar bir xilmi?", np.allclose(np.array(C), D))
   <h2>Independent tasks</h2>
   <p class="lead-p">7 tasks from easy → hard. Write <code>input()</code> without a prompt text; the output format must match the statement. In each one press the :ik-tekshir: Check button.</p>
 
-  <div class="w-py" id="py-2" data-title="1. theoretical performance of CPU" data-desc="Enter the number of cores, frequency (GHz), and FLOP/clock value per core. CPU: X GFLOPS (1-room accuracy)" data-stdin="8\n4.5\n32">
+  <div class="w-py" id="py-2" data-title="1. CPU theoretical performance" data-desc="Input: the number of cores, the clock (GHz) and the FLOP/cycle value of one core. Output: «CPU: X GFLOPS» (1 decimal place)." data-stdin="8\n4.5\n32">
   <script type="text/plain" class="kod">
 yadro = int(input())
 ghz = float(input())
@@ -880,7 +880,7 @@ flop_takt = int(input())
 print(f"CPU: {yadro * ghz * flop_takt:.1f} GFLOPS")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="2 . GPU TFLOPS and theoretical advantage" data-desc="Input: number of GPU shader cores, frequency (GHz), GFLOPS value of the CPU. The GPU performs 2 actions per clock on each core. Output: GPU: X TFLOPS (2 chambers) and Natural advantage: Y times (1 chamber)." data-stdin="3072\n2.46\n1152">
+  <div class="w-py" id="py-3" data-title="2. GPU TFLOPS and theoretical advantage" data-desc="Input: the number of GPU shader cores, the clock (GHz) and the CPU's GFLOPS value. Each GPU core performs 2 operations per cycle. Output: «GPU: X TFLOPS» (2 decimal places) and «Nazariy ustunlik: Y marta» (1 decimal place)." data-stdin="3072\n2.46\n1152">
   <script type="text/plain" class="kod">
 yadro = int(input())
 ghz = float(input())
@@ -896,7 +896,7 @@ print(f"GPU: {gpu_gflops / 1000:.2f} TFLOPS")
 print(f"Nazariy ustunlik: {gpu_gflops / cpu_gflops:.1f} marta")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="3. accelerate and win" data-desc="Input: CPU time and GPU time (seconds). Output: Speed: X (2-chamber, CPU/GPU) and GPU is faster, CPU is faster or Teng." data-stdin="560\n48">
+  <div class="w-py" id="py-4" data-title="3. Speedup and winner" data-desc="Input: the CPU time and the GPU time (seconds). Output: «Tezlanish: X» (2 decimal places, CPU/GPU) and «GPU tezroq», «CPU tezroq» or «Teng»." data-stdin="560\n48">
   <script type="text/plain" class="kod">
 t_cpu = float(input())
 t_gpu = float(input())
@@ -915,7 +915,7 @@ else:
     print("Teng")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="4 . Amdal law" data-desc="Enter: percentage of parallel parts p (e.g., 95) and number of processors N. Output: Acceleration: X (2 rooms) and Boundary: Y (2 rooms; when N is infinite; when p = 100 Boundary is infinite)." data-stdin="95\n1000">
+  <div class="w-py" id="py-5" data-title="4. Amdahl's law" data-desc="Input: the percentage of the parallel part p (for example, 95) and the number of processors N. Output: «Tezlanish: X» (2 decimal places) and «Chegara: Y» (2 decimal places; for infinite N; if p = 100, print «Chegara: cheksiz»)." data-stdin="95\n1000">
   <script type="text/plain" class="kod">
 p = float(input()) / 100
 n = int(input())
@@ -932,7 +932,7 @@ else:
     print(f"Chegara: {1 / (1 - p):.2f}")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="5.Is it worth relying on the GPU?" data-desc="Input: data volume (MB, the same amount of both directions), PCIe speed (GB/s), CPU time (ms), GPU core time (ms). 1 GB = 1000 MB. Output: Moving: X ms (2 chambers, two sides total), GPU total: Y ms (2 chambers) and Resolution: GPU or Resolution: CPU (CPU if it is equal)." data-stdin="12.4\n25\n45\n1.2">
+  <div class="w-py" id="py-6" data-title="5. Is offloading to the GPU worth it?" data-desc="Input: the data size (MB, the same amount is transferred in each direction), the PCIe speed (GB/s), the CPU time (ms) and the GPU kernel time (ms). 1 GB = 1000 MB. Output: «Ko‘chirish: X ms» (2 decimal places, both directions in total), «GPU jami: Y ms» (2 decimal places) and «Qaror: GPU» or «Qaror: CPU» (CPU if equal)." data-stdin="12.4\n25\n45\n1.2">
   <script type="text/plain" class="kod">
 hajm = float(input())
 pcie = float(input())
@@ -952,7 +952,7 @@ print(f"GPU jami: {jami:.2f} ms")
 print("Qaror: GPU" if jami < t_cpu else "Qaror: CPU")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="6 . Analysis of the results of stands" data-desc="In the first row, there are n, then n rows: nom cpu_s gpu_s (where gpu_s is not supported by a GPU, -). For each row: nom: GPU X.XXx (GPU faster or equal), nom: CPU X.XXx (&quot;CPU faster, X = gpu/cpu&quot;) or nom: only CPU. Finally, geometric mean of accelerations (cpu/gpu) for available GPU tasks: Geometric mean: X.XX. Also try entering a text view on the stand." data-stdin="4\nA_SGEMM 0.18 0.02\nA_Blender 560 48\nA_ZIP2GB 38 -\nA_Sum10K 0.000004 0.000052">
+  <div class="w-py" id="py-7" data-title="6. Analysing the rig results" data-desc="The first line holds n, followed by n lines «nom cpu_s gpu_s» (if the GPU is not supported, «-» stands in place of gpu_s). For each line print «nom: GPU X.XXx» (GPU faster or equal), «nom: CPU X.XXx» (CPU faster, X = gpu/cpu) or «nom: faqat CPU». At the end print the geometric mean of the speedups (cpu/gpu) over the workloads that have a GPU result: «Geometrik o‘rtacha: X.XX». Try entering the text view from the rig as well." data-stdin="4\nA_SGEMM 0.18 0.02\nA_Blender 560 48\nA_ZIP2GB 38 -\nA_Sum10K 0.000004 0.000052">
   <script type="text/plain" class="kod">
 import math
 n = int(input())
@@ -980,7 +980,7 @@ if s_list:
     print(f"Geometrik o‘rtacha: {gm:.2f}")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="Roofline: Account or memory?" data-desc="Input: peak performance of the device (GFLOPS), memory throughput (GB/s), arithmetic intensity of the task (FLOP / byte). Output: Output: X GFLOPS (1 room) and Memory limited or Contact limited (count if AI × BW ≥ peak)." data-stdin="15100\n272\n0.25">
+  <div class="w-py" id="py-8" data-title="7. Roofline: computation or memory?" data-desc="Input: the device's peak performance (GFLOPS), the memory bandwidth (GB/s) and the arithmetic intensity of the workload (FLOP/byte). Output: «Erishiladigan: X GFLOPS» (1 decimal place) and «Xotira bilan cheklangan» or «Hisob bilan cheklangan» (compute-bound if AI × BW ≥ peak)." data-stdin="15100\n272\n0.25">
   <script type="text/plain" class="kod">
 peak = float(input())
 bw = float(input())
@@ -1001,22 +1001,22 @@ print("Hisob bilan cheklangan" if xotira >= peak else "Xotira bilan cheklangan")
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Compare only the number of cores</td><td>384 times as fast , an absurd conclusion</td><td>FLOPS = core × frequency × action/rate; measured in real time</td></tr>
-    <tr><td>Mixing FP32 and FP16 (or INT8) results</td><td>GPU appears to be 24 powerful</td><td>Compare metrics with the same precision</td></tr>
-    <tr><td>Don ' t include GPU time migration</td><td>Acceleration to be magnified</td><td>T = H → D + the nucleus + D→ H</td></tr>
-    <tr><td>Accounting for the first (heating) pass</td><td>GPU appears slow due to driver compilation</td><td>Measure 3+ after heating, median</td></tr>
-    <tr><td>Laptop on battery</td><td>Frequency is limited, output low</td><td>Connect to charge, power mode</td></tr>
-    <tr><td>The arithmetic mean acceleration</td><td>A single large value corrupts the result</td><td>Geometric mean for ratios</td></tr>
+    <tr><td>Comparing only the number of cores</td><td>an absurd conclusion like “384 times faster”</td><td>FLOPS = cores × clock × operations/cycle; measure on a real workload</td></tr>
+    <tr><td>Mixing FP32 and FP16 (or INT8) results</td><td>the GPU looks 2–4 times “stronger”</td><td>Compare figures of the same precision</td></tr>
+    <tr><td>Not adding the transfer to the GPU time</td><td>The speedup is overstated</td><td>T = H→D + kernel + D→H</td></tr>
+    <tr><td>Counting the first (warm-up) run</td><td>The GPU looks slow because of driver compilation</td><td>3+ measurements after warm-up, take the median</td></tr>
+    <tr><td>Laptop running on battery</td><td>The frequency is limited, so the result is low</td><td>Plug in the charger, use performance mode</td></tr>
+    <tr><td>Arithmetic mean of the speedups</td><td>A single large value distorts the result</td><td>Use the geometric mean for ratios</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: benchmark reporting tool</h3>
-    <p>There are 3 measurements in the CPU and GPU for each task (after heating). <b>and energy</b>calculate (E = P × t) and choose a device for energy. <span class="xp">+ 50 of XP</span></p>
-    <p><b>Entry by:</b> Line 1 <code>P_cpu P_gpu</code> (W, integer); row 2 n; then row n: <code>nom c1 c2 c3 g1 g2 g3</code> (seconds) <b>Exit the system</b> for each task:<br><code>nom: CPU X s, GPU Y s, tezlanish Z.ZZx, energiya A J / B J -&gt; GPU</code><br>where X, Y median (2 cells), A, B energy (1 cell); option: low-energy device (equal to CPU). <code>Total energy consumed: T J</code> (1 block) The sum of the unit's energy divided by the CPU's energy in each task.</p>
-    <div class="w-py" id="py-9" data-title="Generator of reports" data-stdin="95 160\n3\nRender 560 562 558 48 47 49\nSort 1.10 1.12 1.08 0.09 0.10 0.09\nKichik 0.00040 0.00041 0.00040 0.0050 0.0052 0.0051" data-rows="16">
+    <h3>Boss level: benchmark report generator</h3>
+    <p>Each workload has 3 measurements on the CPU and 3 on the GPU (after warm-up). For each workload the program must calculate the median times, the speedup and the <b>energy</b> (E = P × t) and choose a device by energy. <span class="xp">+50 XP</span></p>
+    <p><b>Input:</b> line 1: <code>P_cpu P_gpu</code> (W, integers); line 2: n; then n lines: <code>nom c1 c2 c3 g1 g2 g3</code> (seconds). <b>Output</b> for each workload:<br><code>nom: CPU X s, GPU Y s, tezlanish Z.ZZx, energiya A J / B J -&gt; GPU</code><br>where X, Y are medians (2 decimal places) and A, B are energies (1 decimal place); the choice is the device that uses less energy (CPU if equal). At the end: <code>Jami energiya tejaldi: T J</code> (1 decimal place): the sum over all workloads of the CPU energy minus the energy of the chosen device.</p>
+    <div class="w-py" id="py-9" data-title="Report generator" data-stdin="95 160\n3\nRender 560 562 558 48 47 49\nSort 1.10 1.12 1.08 0.09 0.10 0.09\nKichik 0.00040 0.00041 0.00040 0.0050 0.0052 0.0051" data-rows="16">
     <script type="text/plain" class="kod">
 p_cpu, p_gpu = map(int, input().split())
 n = int(input())
@@ -1057,20 +1057,20 @@ print(f"Jami energiya tejaldi: {tejaldi:.1f} J")
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What is the theoretical FLOPS of a CPU versus a GPU?</summary><p>CPU: cores × frequency × FLOP/second (SIMD width × FMA blocks × 2). GPU: shader cores × frequency × 2 (FMA).</p></details>
-    <details class="qa"><summary>How do you define acceleration and efficiency?</summary><p>S = T (old) /T (new), E = S/N. For example, 6 times the acceleration in 8 cores is 75% efficiency.</p></details>
-    <details class="qa"><summary>What does the law of chastity show?</summary><p>The sequential part of the program limits acceleration: S ≤ 1/(1 − p) for any number of processors.</p></details>
-    <details class="qa"><summary>Why are subtasks slow on a discrete GPU?</summary><p>The cost of porting over PCIe and running the kernel is going to be much higher than that.</p></details>
+    <details class="qa"><summary>How are the theoretical FLOPS of a CPU and a GPU calculated?</summary><p>CPU: cores × clock × FLOP/cycle (SIMD width × FMA units × 2). GPU: shader cores × clock × 2 (FMA).</p></details>
+    <details class="qa"><summary>How are speedup and efficiency determined?</summary><p>S = T(old)/T(new), E = S/N. For example, a 6-fold speedup on 8 cores is 75% efficiency.</p></details>
+    <details class="qa"><summary>What does Amdahl's law show?</summary><p>The sequential part of a program limits the speedup: S ≤ 1/(1 − p) however many processors there are.</p></details>
+    <details class="qa"><summary>Why are small workloads slow on a discrete GPU?</summary><p>The cost of transferring data over PCIe and launching the kernel outweighs the computation.</p></details>
     <details class="qa"><summary>How does the roofline model work?</summary><p>Attainable performance = min(peak, AI × BW). If AI is low, it is memory-bound; if high, compute-bound.</p></details>
-    <details class="qa"><summary>What is the unit of Blender Benchmark score and how does it compare?</summary><p>The number of samples per minute (samples per minute); greater is better.</p></details>
-    <details class="qa"><summary>Count the number of ways to get a benchmark right.</summary><p>Charge and performance modes, closing background programs, heating transition, recording 3+ gauge and median, temperature and driver version.</p></details>
-    <details class="qa"><summary>Why is wattage important?</summary><p>Doing the same thing with less energy is crucial for laptop batteries, electricity billing and heat.</p></details>
+    <details class="qa"><summary>In what unit is the Blender Benchmark result given and how is it compared?</summary><p>The number of samples per minute (samples per minute); higher is better. Speedup = GPU score / CPU score.</p></details>
+    <details class="qa"><summary>List the rules for running a benchmark properly.</summary><p>Charger and performance mode, closing background programs, a warm-up run, 3+ measurements and the median, recording the temperature and driver version.</p></details>
+    <details class="qa"><summary>Why does performance per watt matter?</summary><p>Doing the same work with less energy is decisive for laptop battery life, the electricity bill and heat. A faster device is not always the more economical one.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subjects of independent education in the science program are: <b>Comparative analysis of GPU and CPU architectures</b> (2 hours) and <b>The capabilities of CUDA, OpenCL and GPU computing platforms</b> (2 hours) Calculate the theoretical performance for your variant pair, compare it to existing open benchmark results (Blender Open Data, Geekbench Browser), and plot which computing platform is supported (CUDA, OpenCL, HIP, oneAPI, Metal).</p>
+  <p>Independent work topics from the course syllabus: <b>“Comparative analysis of GPU and CPU architectures”</b> (2 hours) and <b>“Capabilities of CUDA, OpenCL and GPU computing platforms”</b> (2 hours). For the pair in your variant, calculate the theoretical performance, compare it with available public benchmark results (Blender Open Data, Geekbench Browser) and show in a table which computing platforms (CUDA, OpenCL, HIP, oneAPI, Metal) are supported.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Intel Core i5 (6 core) + NVIDIA GeForce RTX 3050 is included",
    "AMD Ryzen 5 (6 core) + Radeon RX 6600 from the company",
@@ -1087,23 +1087,23 @@ print(f"Jami energiya tejaldi: {tejaldi:.1f} J")
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Calculated theoretical GFLOPS (with sources)</td><td>2</td></tr>
-    <tr><td>Benchmark results and acceleration analysis</td><td>1</td></tr>
-    <tr><td>Table of computing platforms (CUDA, OpenCL and others)</td><td>1</td></tr>
-    <tr><td>Summary: Which device for which tasks</td><td>1</td></tr>
+    <tr><td>Theoretical GFLOPS calculated correctly (with sources)</td><td>2</td></tr>
+    <tr><td>Benchmark results and speedup analysis</td><td>1</td></tr>
+    <tr><td>A table of computing platforms (CUDA, OpenCL, etc.)</td><td>1</td></tr>
+    <tr><td>Conclusion: which device for which workloads</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Theoretical boundary</b>CPU: core × GHz × FLOP/second; GPU: core × GHz × second.</div>
-    <div><b>Real size</b>The acceleration is measured in real time; the displacement time must be added.</div>
-    <div><b>Amdal district</b>The sequential part limits the acceleration: S ≤ 1/(1 − p).</div>
-    <div><b>The Roofline</b>Low AI memory, high AI account limit.</div>
-    <div><b>For the GPU</b>The matrix, the filter, the renderer, the sorting are all big independent jobs.</div>
-    <div><b>For the CPU</b>The pressure, the logic, the small tasks.</div>
-    <div><b>Valid benchmark</b>Heating, 3+ measure, median, geometric mean, energy.</div>
+    <div><b>Theoretical limit</b>CPU: cores × GHz × FLOP/cycle; GPU: cores × GHz × 2.</div>
+    <div><b>Real measurement</b>Speedup is measured on a real workload; transfer time must always be added.</div>
+    <div><b>Amdahl</b>The sequential part limits the speedup: S ≤ 1/(1 − p).</div>
+    <div><b>Roofline</b>Low AI: the memory limit; high AI: the compute limit.</div>
+    <div><b>For the GPU</b>Matrices, filters, rendering, sorting: large and independent pieces of work.</div>
+    <div><b>For the CPU</b>Compression, logic, small tasks.</div>
+    <div><b>A proper benchmark</b>Warm-up, 3+ measurements, median, geometric mean, energy.</div>
   </div>
 </section>
 <section class="final" id="natija">

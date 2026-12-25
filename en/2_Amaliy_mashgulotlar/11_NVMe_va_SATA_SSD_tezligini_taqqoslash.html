@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/11_NVMe_va_SATA_SSD_tezligini_taqqoslash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/11_NVMe_va_SATA_SSD_tezligini_taqqoslash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/11_NVMe_va_SATA_SSD_tezligini_taqqoslash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/11_NVMe_va_SATA_SSD_tezligini_taqqoslash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/11_NVMe_va_SATA_SSD_tezligini_taqqoslash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "amaliy", "num": 11, "prog": "kte", "title": "Comparing NVMe and SATA SSD speeds (using CrystalDiskMark and HD Tune as examples)", "lead": "“My SSD does 7000 MB/s!” — where does that number come from, and is it always so? Today we work with two popular drive speed tools — <b>CrystalDiskMark</b> and <b>HD Tune</b>. In their interactive replicas we test HDD, SATA SSD and NVMe drives, understand what the SEQ and RND tests measure, IOPS and latency, the SLC cache “cliff”, and analyze the results in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain the CrystalDiskMark tests (SEQ1M Q8T1, SEQ1M Q1T1, RND4K Q32T1, RND4 K Q1T1) and what they mean", "You can see the minimum, maximum, average speed and response time on the HD Tune graph", "By comparing the performance of NVMe vs. SATA SSD (and HDD), you can establish where the difference is larger and where it's smaller", "You can transfer MB/s, IOPS and latency", "You can see the interface limit, SLC cache exhaustion and overheating from the results.", "you can run a disk benchmark on your computer and generate reports"], "plan": ["Comparing NVMe and SATA SSD speeds (using CrystalDiskMark and HD Tune as examples)"], "file": "11_NVMe_va_SATA_SSD_tezligini_taqqoslash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "amaliy", "num": 11, "prog": "kte", "title": "Comparing NVMe and SATA SSD speeds (using CrystalDiskMark and HD Tune as examples)", "lead": "“My SSD does 7000 MB/s!” — where does that number come from, and is it always so? Today we work with two popular drive speed tools — <b>CrystalDiskMark</b> and <b>HD Tune</b>. In their interactive replicas we test HDD, SATA SSD and NVMe drives, understand what the SEQ and RND tests measure, IOPS and latency, the SLC cache “cliff”, and analyze the results in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the CrystalDiskMark tests (SEQ1M Q8T1, SEQ1M Q1T1, RND4K Q32T1, RND4K Q1T1) and what they mean", "read the minimum, maximum and average speed and the access time from an HD Tune graph", "compare NVMe and SATA SSD (and HDD) results and justify where the difference is large and where it is small", "convert between MB/s, IOPS and latency", "recognize the interface limit, SLC cache exhaustion and overheating from the results", "run a disk benchmark correctly on your own computer and prepare a report"], "plan": ["Comparing NVMe and SATA SSD speeds (using CrystalDiskMark and HD Tune as examples)"], "file": "11_NVMe_va_SATA_SSD_tezligini_taqqoslash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
@@ -662,8 +662,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">11</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can explain the CrystalDiskMark tests (SEQ1M Q8T1, SEQ1M Q1T1, RND4K Q32T1, RND4 K Q1T1) and what they mean</li><li>You can see the minimum, maximum, average speed and response time on the HD Tune graph</li><li>By comparing the performance of NVMe vs. SATA SSD (and HDD), you can establish where the difference is larger and where it's smaller</li><li>You can transfer MB/s, IOPS and latency</li><li>You can see the interface limit, SLC cache exhaustion and overheating from the results.</li><li>you can run a disk benchmark on your computer and generate reports</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Comparing NVMe and SATA SSD speeds (using CrystalDiskMark and HD Tune as examples)</li></ol></div></div><div class="pyto"><p>In CrystalDiskMark results the most important row is often the bottom one — <b>RND4K Q1T1</b>. It is the closest to Windows booting and programs opening. The big numbers in advertising are taken from the top row (SEQ1M Q8T1) :ik-qidiruv:</p></div></section>
-<div class="hook"><b class="q">Why is an NVMe disk 13 times faster than SATA in sequential reading, but Windows loads just browse faster?</b><p>Because there is no single "frequency". Reading a large video file is like driving a truck on a freeway: the wider the road, the faster it goes. Windows loading thousands of smaller files is like calling a taxi in a city where it's not the width of the road that matters but the response time to each call.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the CrystalDiskMark tests (SEQ1M Q8T1, SEQ1M Q1T1, RND4K Q32T1, RND4K Q1T1) and what they mean</li><li>read the minimum, maximum and average speed and the access time from an HD Tune graph</li><li>compare NVMe and SATA SSD (and HDD) results and justify where the difference is large and where it is small</li><li>convert between MB/s, IOPS and latency</li><li>recognize the interface limit, SLC cache exhaustion and overheating from the results</li><li>run a disk benchmark correctly on your own computer and prepare a report</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Comparing NVMe and SATA SSD speeds (using CrystalDiskMark and HD Tune as examples)</li></ol></div></div><div class="pyto"><p>In CrystalDiskMark results the most important row is often the bottom one — <b>RND4K Q1T1</b>. It is the closest to Windows booting and programs opening. The big numbers in advertising are taken from the top row (SEQ1M Q8T1) :ik-qidiruv:</p></div></section>
+<div class="hook"><b class="q">Why is an NVMe drive 13 times faster than SATA at sequential reads, yet Windows boots only “a bit” faster?</b><p>Because “speed” is not one thing. Reading a large video file is like driving a truck along a wide motorway: the wider the road, the faster you go. Booting Windows means thousands of small files — like calling taxis around town: what matters here is not the width of the road but the response time (latency) of each call. Today we will measure both.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -683,12 +683,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 11.1 - Testing of the CrystalDiskMark 8 (Default Profile) is performed</div>
-  <table><thead><tr><th>Test</th><th>PSU</th><th>Queue × flow</th><th>What it shows</th><th>In Life</th></tr></thead><tbody>
-    <tr><td>SEQ1M and Q8T1</td><td>1 MB</td><td>8 × 1</td><td>maximum sequential speed interface and controller boundary</td><td>4K video, archive and game installation</td></tr>
-    <tr><td>SEQ1M Q1T1</td><td>1 MB</td><td>1 × 1</td><td>copy a simple file</td><td>Move files in the Explorer</td></tr>
-    <tr><td>RND4K with Q32T1</td><td>4 KiB</td><td>32 × 1</td><td>high-parallel IOPS</td><td>server, and database</td></tr>
-    <tr><td>RND4K Q1T1</td><td>4 KiB</td><td>1 × 1</td><td>pure delay the most acceptable test</td><td>Load the OT, open the application</td></tr>
+  <div class="table-wrap"><div class="cap">Table 11.1. CrystalDiskMark 8 (Default profile) tests</div>
+  <table><thead><tr><th>Test</th><th>PSU</th><th>Queue × threads</th><th>What it shows</th><th>In real life</th></tr></thead><tbody>
+    <tr><td>SEQ1M Q8T1</td><td>1 MiB</td><td>8 × 1</td><td>maximum sequential speed — the limit of the interface and controller</td><td>4K video, archives, installing games</td></tr>
+    <tr><td>SEQ1M Q1T1</td><td>1 MiB</td><td>1 × 1</td><td>ordinary file copying</td><td>moving files in Explorer</td></tr>
+    <tr><td>RND4K Q32T1</td><td>4 KiB</td><td>32 × 1</td><td>IOPS at high parallelism</td><td>server, database</td></tr>
+    <tr><td>RND4K Q1T1</td><td>4 KiB</td><td>1 × 1</td><td>pure latency — the most “honest” test</td><td>OS boot, opening programs</td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">conversion formulas (CrystalDiskMark: 1 MB = 10⁶ bytes)</span>IOPS       = MB_s * 1_000_000 / blok        <span class="tc"># RND4K: blok = 4096, SEQ1M: blok = 1048576</span>
 kechikish  = Q * T / IOPS * 1_000_000      <span class="tc"># mikrosekund (Little qonuni)</span>
@@ -702,29 +702,29 @@ interfeys  = SATA III ≈ 600 MB/s · PCIe 3.0 x4 ≈ 3940 · PCIe 4.0 x4 ≈ 78
 </section>
 
 <section class="sec" data-toc="Work procedure" data-sub="Preparation">
-  <h2>Purpose of work, programs and procedure</h2>
+  <h2>Purpose of the work, programs and procedure</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p>Measure the speed of NVMe and SATA SSDs (and HDDs if possible) against standard benchmarks, compare sequential and random access rates, analyze results by linking them to interface capabilities.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Programs</h4><ul><li><b>This is CrystalDiskInfo</b> state of the disk, interface, temperature</li><li><b>This is CrystalDiskMark 8</b> the main benchmark</li><li><b>It is HD Tune</b> (free 2.55 reading only test; Pro extended)</li><li><b>Task Manager → Performance → Discs and</b></li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p>To measure the speed of NVMe and SATA SSDs (and an HDD if possible) with standard benchmarks, compare sequential and random access figures and analyse the results in relation to the capabilities of the interface.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Programs</h4><ul><li><b>CrystalDiskInfo</b> — drive health, interface, temperature</li><li><b>CrystalDiskMark 8</b> — the main benchmark</li><li><b>HD Tune</b> (free 2.55 — read test only; Pro — extended)</li><li><b>Task Manager → Performance → Disk</b></li></ul></div>
   </div>
-  <h3>How to play on your computer</h3>
+  <h3>Procedure on your own computer</h3>
   <ol class="steps">
-    <li><div class="st-title">Recognize the disk</div><p>CrystalDiskInfo: This is a model, <b>The interface</b> (Serial ATA or NVM Express), <b>Transfer mode</b> This is the temperature and Health Status. Task Manager → Performance → Disk: Type (SSD/HDD).</p></li>
-    <li><div class="st-title">Prepare the environment</div><p>Close all applications, recharge the laptop and have at least 5 GB of free space on your hard drive. If the disk is more than 90% full, you may see a decrease in performance note this in your report.</p></li>
-    <li><div class="st-title">This is CrystalDiskMark .</div><p>Top row: number of repetitions <b>5</b>, test size <b>1GiB is</b>, letter of the disk, unit <b>MB / s</b>. <b>All of them</b> Click on the button and wait 2 1/2 minutes. <b>File → Save (Text) is</b> or save it as a screenshot. Then convert the unit to IOPS and μs, and take another screenshot (no need to retest).</p></li>
-    <li><div class="st-title">Second disk</div><p>If the computer has both a SATA and NVMe drive, test both. If there is only one drive, use either a lab computer or a peer-reviewed result (indicate source).</p></li>
-    <li><div class="st-title">It is HD Tune</div><p><b>Benchmark</b> label → select disk → <b>Read the ...</b> → <b>Started</b>Graph and write down the values of Minimum, Maximum, Average, Access Time, Burst Rate, CPU Usage on the right.</p></li>
-    <li><div class="st-title">Temperature and stability</div><p>Monitor the temperature in CrystalDiskInfo during testing. thermal throttling if NVMe exceeds 7080 °C and speed decreases. Observe SLC cache exhaustion on a Task Manager graph during long write (e.g., copying a 3050 GB folder).</p></li>
+    <li><div class="st-title">Identify the drive</div><p>CrystalDiskInfo: model, <b>Interface</b> (Serial ATA or NVM Express), <b>Transfer Mode</b> (SATA/600 or PCIe 4.0 x4), temperature and “Health Status”. Task Manager → Performance → Disk: “Type” (SSD/HDD).</p></li>
+    <li><div class="st-title">Prepare the conditions</div><p>Close all programs, plug in the laptop and make sure the drive has at least 5 GB of free space. If the drive is more than 90% full, the result may be low — note this in the report.</p></li>
+    <li><div class="st-title">CrystalDiskMark</div><p>In the top row: number of runs <b>5</b>, test size <b>1GiB</b>, drive letter, unit <b>MB/s</b>. Click the <b>All</b> button and wait 2–5 minutes. Save the result via <b>File → Save (Text)</b> or as a screenshot. Then switch the unit to IOPS and μs and take another screenshot (no need to rerun the test).</p></li>
+    <li><div class="st-title">A second drive</div><p>If the computer has both SATA and NVMe drives, test both. If there is only one drive, use the result from a lab computer or a classmate (state the source).</p></li>
+    <li><div class="st-title">HD Tune</div><p>The <b>Benchmark</b> tab → select a drive → <b>Read</b> → <b>Start</b>. Write down the graph and the values on the right: Minimum, Maximum, Average, Access Time, Burst Rate, CPU Usage.</p></li>
+    <li><div class="st-title">Temperature and stability</div><p>Watch the temperature in CrystalDiskInfo during the test. If an NVMe drive goes above 70–80 °C and the speed drops, that is thermal throttling. During a long write (for example, copying a 30–50 GB folder), watch for the SLC cache running out on the Task Manager graph.</p></li>
   </ol>
-  <div class="callout bad"><span class="ct">Security of data</span><p>The HD Tune Pro is <b>Write ... write</b> test will erase all data on the disk and only work on a disk that is not partitioned. On your personal or system disk <b>never</b> In this case, we're measuring the write speed with CrystalDiskMark.</p></div>
+  <div class="callout bad"><span class="ct">Data safety</span><p>The <b>Write</b> test of HD Tune Pro destroys all data on the drive and works only on a drive without partitions. <b>Never</b> run it on a personal or system drive. In this work we measure write speed with CrystalDiskMark (a safe test file).</p></div>
 </section>
 
 <section class="sec" data-toc="NVMe and SATA" data-sub="Practical 11">
   <h2>Comparing NVMe and SATA SSD speeds (using CrystalDiskMark and HD Tune as examples)</h2>
-  <p class="lead-p">There are three sample tasks: (1) testing various disks in a CrystalDiskMark replica, (2) reading HD Tune graphics, and (3) performing computational analysis of the results.</p>
+  <p class="lead-p">Three worked tasks: (1) testing different drives in the CrystalDiskMark replica, (2) reading HD Tune graphs, (3) analysing the results with calculations.</p>
 
-  <h3>Example assignment 1 . CrystalDiskMark (replication of the training)</h3>
-  <p>Select a disk and <b>All of them</b> Select the unit between MB/s, IOPS and μs. Results are realistic for typical disks <b>sample data</b> (not a clear model result).</p>
+  <h3>Worked task 1. CrystalDiskMark (teaching replica)</h3>
+  <p>Select a drive and click <b>All</b> (or run a single test with the buttons on the left). Switch the unit between MB/s, IOPS and μs. The results are realistic <b>sample data</b> for typical drives (not the results of a specific model).</p>
   <div class="card" id="a11-cdm">
     <style>
       #a11-cdm .cd-win{max-width:560px;border:1px solid #7a8899;border-radius:6px;background:#f4f4f4;color:#111;font:13px Segoe UI,Tahoma,sans-serif;overflow:hidden}
@@ -747,19 +747,19 @@ interfeys  = SATA III ≈ 600 MB/s · PCIe 3.0 x4 ≈ 3940 · PCIe 4.0 x4 ≈ 78
     </style>
     <h4 style="margin-top:0">:ik-tez: CrystalDiskMark 8 (learning replica)</h4>
     <div class="cd-win">
-      <div class="cd-tb"><span>This is a CrystalDiskMark 8 replica</span><span>–&nbsp;&nbsp;✕</span></div>
-      <div class="cd-menu">The file &nbsp; Settings &nbsp; The Profile &nbsp; The theme &nbsp; The Help &nbsp; Language (s)</div>
+      <div class="cd-tb"><span>CrystalDiskMark 8 [replica]</span><span>–&nbsp;&nbsp;✕</span></div>
+      <div class="cd-menu">File &nbsp; Settings &nbsp; Profile &nbsp; Theme &nbsp; Help &nbsp; Language</div>
       <div class="cd-body">
         <div class="cd-top"><button class="cd-btn cd-all" type="button">All of them</button>
-          <div class="cd-sels"><select aria-label="Repeatedly"><option>5</option><option>3</option><option>1</option></select><select aria-label="Size"><option>1GiB</option><option>512MiB</option><option>4GiB</option></select>
-            <select class="cd-drv" aria-label="Disk"><option value="0">D: HDD 7200 rpm 1 TB (SATA) is used</option><option value="1">E: SATA SSD with 500 GB</option><option value="2">C: NVMe Gen 3 by 4 1 TB</option><option value="3" selected>F: NVMe Gen 4 by 4 1 TB</option><option value="4">G: NVMe Gen 4 x4 → in the Gen 3 slot</option></select>
+          <div class="cd-sels"><select aria-label="Runs"><option>5</option><option>3</option><option>1</option></select><select aria-label="Size"><option>1GiB</option><option>512MiB</option><option>4GiB</option></select>
+            <select class="cd-drv" aria-label="Disk"><option value="0">D: HDD 7200 rpm 1 TB (SATA)</option><option value="1">E: SATA SSD 500 GB</option><option value="2">C: NVMe Gen 3 x4 1 TB</option><option value="3" selected>F: NVMe Gen 4 x4 1 TB</option><option value="4">G: NVMe Gen 4 x4 → in a Gen 3 slot</option></select>
             <select class="cd-unit" aria-label="Unit"><option value="mb">MB/s</option><option value="iops">IOPS</option><option value="us">μ s</option></select></div></div>
-        <div class="cd-head"><span></span><span>Read (<span class="cd-u">MB / s</span>)</span><span>Write (<span class="cd-u">MB / s</span>)</span></div>
+        <div class="cd-head"><span></span><span>Read (<span class="cd-u">MB/s</span>)</span><span>Write (<span class="cd-u">MB/s</span>)</span></div>
         <div class="cd-rows"></div>
-        <div class="cd-cm">Note: sample data for the training replica</div>
+        <div class="cd-cm">Note: teaching replica — sample data</div>
       </div>
     </div>
-    <div class="cd-an">Select the disk and click All.</div>
+    <div class="cd-an">Select a drive and click “All”.</div>
   </div>
   <script>
   (function(){
@@ -794,19 +794,19 @@ interfeys  = SATA III ≈ 600 MB/s · PCIe 3.0 x4 ≈ 3940 · PCIe 4.0 x4 ≈ 78
     w.querySelector('.cd-all').addEventListener('click',function(){res=null;draw();run([0,1,2,3]);});
     rows.addEventListener('click',function(e){var b=e.target.closest('.cd-one');if(b)run([+b.dataset.i]);});
     w.querySelector('.cd-unit').addEventListener('change',function(){var u=this.options[this.selectedIndex].text;w.querySelectorAll('.cd-u').forEach(function(x){x.textContent=u;});draw();});
-    w.querySelector('.cd-drv').addEventListener('change',function(){res=null;draw();w.querySelector('.cd-an').textContent='Select the disk and click All.';});
+    w.querySelector('.cd-drv').addEventListener('change',function(){res=null;draw();w.querySelector('.cd-an').textContent='Select a drive and click “All”.';});
     draw();
   })();
   </script>
-  <div class="w-quiz" data-title="Read the results of CrystalDiskMark"><script type="application/json">
+  <div class="w-quiz" data-title="Read the CrystalDiskMark results"><script type="application/json">
   [{"q":"Approximately how many times faster is the Gen 4 NVMe SEQ1M Q8T1 reading than a SATA SSD?","o":["≈ 12,6","≈ 2","≈ 50","≈ 1,2"],"a":0,"e":"7052,8 / 561,2 ≈ 12,6."},
    {"q":"What is the ratio of Gen 4 NVMe to SATA SSD in RND4K Q1T1 reading?","o":["≈ 1,9","≈ 12,6","≈ 100","≈ 0,5"],"a":0,"e":"86.3 / 44.8 ≈ 1.9 is a much smaller difference."},
    {"q":"When Gen 4 puts the disc into a Gen 3 slot, which test loses most?","o":["SEQ1M Q8T1","RND4K Q1T1","RND4K Q32T1 yozish","Hech biri"],"a":0,"e":"The sequence testing is limited to the interface only."},
    {"q":"What is the reading of SATA SSD RND4K Q1T1 when the unit is converted to IOPS?","o":["≈ 10 900 IOPS","≈ 44,8 IOPS","≈ 560 IOPS","≈ 1 000 000 IOPS"],"a":0,"e":"44,8 × 10⁶ / 4096 ≈ 10 938."}]
   </script></div>
 
-  <h3>Example task 2 Read the HD Tune graph</h3>
-  <p>HD Tune reads the disk from beginning to end and plots the speed (blue line) and referral time (yellow dots) on a graph. Select the disc, then press Start. The write test of HD Tune Pro is only displayed in the replica (deletes data on the real disk!).</p>
+  <h3>Worked task 2. Reading an HD Tune graph</h3>
+  <p>HD Tune reads the drive in chunks from start to end and plots the speed (blue line) and access time (yellow dots) on a graph. Select a drive and click “Start”. The HD Tune Pro write test is shown only in the replica (on a real drive it erases the data!).</p>
   <div class="card" id="a11-hdt">
     <style>
       #a11-hdt .ht-win{border:1px solid #7a8899;border-radius:6px;background:#ececec;color:#111;font:12px Segoe UI,Tahoma,sans-serif;overflow:hidden;max-width:760px}
@@ -821,12 +821,12 @@ interfeys  = SATA III ≈ 600 MB/s · PCIe 3.0 x4 ≈ 3940 · PCIe 4.0 x4 ≈ 78
       #a11-hdt .ht-an{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--surface-2);font-size:.95rem}
     </style>
     <h4 style="margin-top:0">:ik-grafik: HD Tune — Benchmark (learning replica)</h4>
-    <div class="ht-win"><div class="ht-tb">This is a replica of HD Tune</div>
-      <div class="ht-bar"><select class="ht-drv" aria-label="Disk"><option value="0">Hard drive 7200 rpm 1 TB</option><option value="1">SATA SSD with 500 GB</option><option value="2">NVMe Gen 4 by 4 1 TB (TLC)</option></select>
-        <label><input type="radio" name="a11-ht-m" value="r" checked> Read</label><label><input type="radio" name="a11-ht-m" value="w"> Write (Pro, free disk)</label><button class="ht-go" type="button">Start</button></div>
+    <div class="ht-win"><div class="ht-tb">HD Tune [replica] — Benchmark</div>
+      <div class="ht-bar"><select class="ht-drv" aria-label="Disk"><option value="0">HDD 7200 rpm 1 TB</option><option value="1">SATA SSD 500 GB</option><option value="2">NVMe Gen 4 x4 1 TB (TLC)</option></select>
+        <label><input type="radio" name="a11-ht-m" value="r" checked> Read</label><label><input type="radio" name="a11-ht-m" value="w"> Write (Pro, empty drive)</label><button class="ht-go" type="button">Start</button></div>
       <div class="ht-g"><canvas width="560" height="260"></canvas>
-        <div class="ht-st">Rate of Transfer<br>Minimum of <b class="s-min">—</b><br>Maximum number <b class="s-max">—</b><br>Average <b class="s-avg">—</b><br>Access time <b class="s-acc">—</b><br>Burst rate <b class="s-bur">—</b><br>CPU Usage is <b class="s-cpu">—</b></div></div></div>
-    <div class="ht-an">Select the drive and mode, then click Start.</div>
+        <div class="ht-st">Transfer Rate<br>Minimum <b class="s-min">—</b><br>Maximum <b class="s-max">—</b><br>Average <b class="s-avg">—</b><br>Access Time <b class="s-acc">—</b><br>Burst Rate <b class="s-bur">—</b><br>CPU Usage <b class="s-cpu">—</b></div></div></div>
+    <div class="ht-an">Select a drive and a mode and click “Start”.</div>
   </div>
   <script>
   (function(){
@@ -869,18 +869,18 @@ interfeys  = SATA III ≈ 600 MB/s · PCIe 3.0 x4 ≈ 3940 · PCIe 4.0 x4 ≈ 78
     grid(600);
   })();
   </script>
-  <div class="w-match" data-title="HD Tune Indicator and Meaning"><script type="application/json">
+  <div class="w-match" data-title="HD Tune metric and its meaning"><script type="application/json">
   [["Minimum","Lowest speed in the graph Inside of disk on HDD"],["Average","Average read speed over the entire disk"],["Access Time","Average wait time for one random contact"],["Burst Rate","Short term maximum speed through disk cache/interface"],["CPU Usage","Processor load during test"]]
   </script></div>
 
-  <h3>Model assignment 3 . Calculation and analysis of the results</h3>
+  <h3>Worked task 3. Analysing the results with calculations</h3>
   <ol class="steps">
-    <li><div class="st-title">Ratio</div><p>Calculate the ratio of NVMe / SATA for each test. The large ratio is interface-dependent tests (SEQ), the small delay-dependent (RND4K Q1T1).</p></li>
-    <li><div class="st-title">IOPS and delay</div><p>RND4K Q1T1: SATA 44.8 MB/s → 10 938 IOPS → 1 / 10 938 s ≈ 91 μs; NVMe Gen 4: 86.3 MB/s → 21 069 IOPS → ≈ 47 μs.  this feature has been implemented in Nvidia since its introduction to Windows XP.</p></li>
-    <li><div class="st-title">Business of interface</div><p>SATA SSD: 561 / 600 ≈ 94% the interface is almost full, and the disk is empty. NVMe Gen 4: 7053 / 7877 ≈ 90%.</p></li>
-    <li><div class="st-title">Practical conclusion</div><p>NVMe (SEQ and large files) for video editing; SATA SSD is also sufficient for office use; HDD only for archiving.</p></li>
+    <li><div class="st-title">Ratios</div><p>Calculate the NVMe / SATA ratio for each test. A large ratio means interface-dependent tests (SEQ), a small one means latency-dependent tests (RND4K Q1T1).</p></li>
+    <li><div class="st-title">IOPS and latency</div><p>RND4K Q1T1: SATA 44.8 MB/s → 10,938 IOPS → 1 / 10,938 s ≈ 91 µs; NVMe Gen 4: 86.3 MB/s → 21,069 IOPS → ≈ 47 µs.</p></li>
+    <li><div class="st-title">Interface utilization</div><p>SATA SSD: 561 / 600 ≈ 94% — the interface is almost full and the drive has “hit the ceiling”. NVMe Gen 4: 7053 / 7877 ≈ 90%.</p></li>
+    <li><div class="st-title">Practical conclusion</div><p>NVMe for video editing (SEQ and large files); a SATA SSD is enough for office work; HDD only for archives.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Sample: table of results" data-desc="Enter your own CrystalDiskMark results.">
+  <div class="w-py" id="py-1" data-title="Sample: results table" data-desc="Enter your own CrystalDiskMark results.">
   <script type="text/plain" class="kod">
 testlar = ["SEQ1M Q8T1", "SEQ1M Q1T1", "RND4K Q32T1", "RND4K Q1T1"]
 sata = [(561.2, 529.8), (541.7, 508.3), (392.4, 351.6), (44.8, 121.5)]
@@ -903,9 +903,9 @@ print(f"RND4K Q1T1 kechikish: SATA {1e6/q1[0]:.0f} us, NVMe {1e6/q1[1]:.0f} us")
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">7 tasks in easy → difficult order. <code>input()</code> Write the name of a file without its invitation text, as in CrystalDiskMark: 1 MB = 106 bytes; 1 GB = 109 bytes.</p>
+  <p class="lead-p">7 tasks ordered from easy → hard. Write <code>input()</code> without a prompt text. As in CrystalDiskMark, 1 MB = 10⁶ bytes, 1 GB = 10⁹ bytes.</p>
 
-  <div class="w-py" id="py-2" data-title="1 MB/s → IOPS and delay" data-desc="Enter: type of test (SEQ1M or RND4K), depth of queue Q, MB/s. IOPS: N (round to integer) and Delay: X.X us (Q / IOPS, microsecond, 1 chamber)." data-stdin="RND4K\n1\n44.8">
+  <div class="w-py" id="py-2" data-title="1. MB/s → IOPS and latency" data-desc="Input: test type (SEQ1M or RND4K), queue depth Q, MB/s. Print “IOPS: N” (rounded to an integer) and “Kechikish: X.X us” (Q / IOPS, microseconds, 1 decimal)." data-stdin="RND4K\n1\n44.8">
   <script type="text/plain" class="kod">
 tur = input()
 q = int(input())
@@ -922,7 +922,7 @@ print(f"IOPS: {round(iops)}")
 print(f"Kechikish: {q / iops * 1e6:.1f} us")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="2 . Comparing two disks" data-desc="Enter two rows, each with 8 digits SEQ1M Q8T1 R W, SEQ1M Q1T1 R W, RND4K Q32T1 R W, and RND4K Q1T1 RW (row 1 is SATA, row 2 is NVMe)." data-stdin="561.2 529.8 541.7 508.3 392.4 351.6 44.8 121.5\n7052.8 6611.4 4108.5 5233.9 882.7 761.2 86.3 261.9">
+  <div class="w-py" id="py-3" data-title="2. Comparing two drives" data-desc="Two lines are entered, each with 8 numbers — SEQ1M Q8T1 R W, SEQ1M Q1T1 R W, RND4K Q32T1 R W, RND4K Q1T1 R W (line 1 — SATA, line 2 — NVMe). For each test print “NOMI: R Ax, W Bx” (NVMe/SATA ratio, 1 decimal)." data-stdin="561.2 529.8 541.7 508.3 392.4 351.6 44.8 121.5\n7052.8 6611.4 4108.5 5233.9 882.7 761.2 86.3 261.9">
   <script type="text/plain" class="kod">
 s = list(map(float, input().split()))
 n = list(map(float, input().split()))
@@ -939,7 +939,7 @@ for i, nom in enumerate(nomlar):
     print(f"{nom}: R {r:.1f}x, W {w:.1f}x")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="3 . Interface occupancy" data-desc="Includes: measured SEQ1M Q8T1 read (MB/s) and interface: SATA3, PCIe3x4, PCIe4x4, or PCIe5x4 (shifts: 600, 3938, 7877, 15754 MB/s). Bandwidth: X.X% and conclusion: 85% and above Interface restricts otherwise Disk itself limits" data-stdin="561.2\nSATA3">
+  <div class="w-py" id="py-4" data-title="3. Interface utilization" data-desc="Input: the measured SEQ1M Q8T1 read (MB/s) and the interface: SATA3, PCIe3x4, PCIe4x4 or PCIe5x4 (ceilings: 600, 3938, 7877, 15754 MB/s). Print “Bandlik: X.X%” and a conclusion: 85% or more — “Interfeys cheklaydi”, otherwise “Disk o‘zi cheklaydi”." data-stdin="561.2\nSATA3">
   <script type="text/plain" class="kod">
 mb = float(input())
 ifs = input()
@@ -955,7 +955,7 @@ print(f"Bandlik: {b:.1f}%")
 print("Interfeys cheklaydi" if b >= 85 else "Disk o‘zi cheklaydi")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="4. analyzing samples of HD Tune" data-desc="Enter the sample rate (MB/s) separated by a proboscis in one row. Minimum: X, Maximum: Y, Average: Z (1 room, MB/s you have) and output either Type: HDD (if the last sample is less than 70% of the first) or Type: SSD." data-stdin="212 205 196 184 170 153 135 118 110">
+  <div class="w-py" id="py-5" data-title="4. Analysing HD Tune samples" data-desc="Speed samples (MB/s) separated by spaces are entered on one line. Print “Minimum: X”, “Maximum: Y”, “Average: Z” (1 decimal, without MB/s) and “Tur: HDD” (if the last sample is less than 70% of the first) or “Tur: SSD”." data-stdin="212 205 196 184 170 153 135 118 110">
   <script type="text/plain" class="kod">
 v = list(map(float, input().split()))
   </script>
@@ -968,7 +968,7 @@ print(f"Average: {sum(v) / len(v):.1f}")
 print("Tur: HDD" if v[-1] < 0.7 * v[0] else "Tur: SSD")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="5 Finding the cache size of SLC" data-desc="First n, then in row n GB rate_MB_s (in GB ascending order). The initial rate is the mean of the first 3 samples. Subtract the GB at the point where the rate first fell below 50% of this mean as SLC kesh ≈ X GB, then after Kesh: Y/MB/s (the average from that point to the end, an integer). If there is no communication, There is no communication." data-stdin="8\n10 5200\n50 5150\n100 5230\n200 5180\n280 5100\n300 1600\n400 1520\n500 1580">
+  <div class="w-py" id="py-6" data-title="5. Finding the SLC cache size" data-desc="First n, then n lines of “yozilgan_GB tezlik_MB_s” (in increasing order of GB). The initial speed is the average of the first 3 samples. Print the GB at the point where the speed first falls below 50% of that average as “SLC kesh ≈ X GB”, then “Keshdan keyin: Y MB/s” (the average from that point to the end, integer). If there is no drop, print “Tushish yo‘q”." data-stdin="8\n10 5200\n50 5150\n100 5230\n200 5180\n280 5100\n300 1600\n400 1520\n500 1580">
   <script type="text/plain" class="kod">
 n = int(input())
 gb, sp = [], []
@@ -995,7 +995,7 @@ else:
     print("Tushish yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="6 . File copying time" data-desc="Enter: file size (GB), sequential read of source disk (MB/s), SLC cache size of receiver (GB), write in cache (MB/s), post-cache write (MB/s). At each instant the speed is smaller than read and write. Time: X.X s" data-stdin="100\n3500\n40\n5000\n1500">
+  <div class="w-py" id="py-7" data-title="6. File copy time" data-desc="Input: file size (GB), sequential read of the source drive (MB/s), SLC cache size of the destination (GB), write speed in cache (MB/s), write speed after the cache (MB/s). At every moment the speed is the lower of read and write. Print “Vaqt: X.X s”." data-stdin="100\n3500\n40\n5000\n1500">
   <script type="text/plain" class="kod">
 hajm = float(input())
 oqish = float(input())
@@ -1016,7 +1016,7 @@ t = a * 1000 / min(oqish, w1) + b * 1000 / min(oqish, w2)
 print(f"Vaqt: {t:.1f} s")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="7 . Determine disk type from results" data-desc="Two CrystalDiskMark outputs are imported: reading Q8T1 SEQ1M and reading RND4K Q1T1 (MB/s). &lt; 5 → HDD; otherwise the SEQ is ≤ 600 → SATA SSD; the SEQ is ≤ 4000 → NVMe (PCIe 3.0 level) ; the SEK is ≤ 8000 → NVME (PCIe 4.0 level) ; higher than that → NV Me (PCIe 5.0 level) ." data-stdin="561.2\n44.8">
+  <div class="w-py" id="py-8" data-title="7. Identifying the drive type from results" data-desc="Two CrystalDiskMark results are entered: SEQ1M Q8T1 read and RND4K Q1T1 read (MB/s). Rules: RND4K Q1T1 &lt; 5 → “HDD”; otherwise SEQ ≤ 600 → “SATA SSD”; SEQ ≤ 4000 → “NVMe (PCIe 3.0 darajasi)”; SEQ ≤ 8000 → “NVMe (PCIe 4.0 darajasi)”; above that → “NVMe (PCIe 5.0 darajasi)”." data-stdin="561.2\n44.8">
   <script type="text/plain" class="kod">
 seq = float(input())
 rnd = float(input())
@@ -1041,21 +1041,21 @@ else:
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Comparing only SEQ1M Q8T1</td><td>The false expectation that NVMe will make everything 12 times faster</td><td>Analyze also RND4K Q1T1</td></tr>
-    <tr><td>Mix results from different applications</td><td>HD Tune is 2.8 GB/s in NVMe, CDM 7 GB/s Which one is correct?</td><td>Same app, profile and test size</td></tr>
-    <tr><td>Full disk test</td><td>Write slower</td><td>Specify the space condition in the report</td></tr>
-    <tr><td>Testing the laptop on battery</td><td>Energy saving mode reduces the result</td><td>Charge up, high performance mode</td></tr>
-    <tr><td>Trying to run the HD Tune Pro write test on a system disk</td><td>Risk of data loss</td><td>Measure recording with CrystalDiskMark</td></tr>
-    <tr><td>One size</td><td>Background processes give a random decrease</td><td>Run CDM 5 times (default) and at least 2 times</td></tr>
+    <tr><td>Comparing only SEQ1M Q8T1</td><td>The false expectation that “NVMe makes everything 12 times faster”</td><td>Analyse RND4K Q1T1 as well</td></tr>
+    <tr><td>Mixing results from different programs</td><td>HD Tune shows 2.8 GB/s on NVMe, CDM 7 GB/s — “which one is right?”</td><td>The same program, profile and test size</td></tr>
+    <tr><td>Testing on a full drive</td><td>Write speed comes out low</td><td>State the amount of free space in the report</td></tr>
+    <tr><td>Testing a laptop on battery</td><td>Power-saving mode lowers the result</td><td>Plug in the charger and use high-performance mode</td></tr>
+    <tr><td>Trying to run the HD Tune Pro write test on the system drive</td><td>Risk of losing data</td><td>Measure writing with CrystalDiskMark</td></tr>
+    <tr><td>A single measurement</td><td>Background processes cause random drops</td><td>CDM 5 runs (default) and launch it at least twice</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: select the disk for the mounting station</h3>
-    <p>Row 1: Minimum required SEQ reading (MB/s) and minimum RND4K Q1T1 reading (MB/s). Row 2: n. Then in row n: <code>name price check rnd</code> (price thousand soums). <code>name: matching</code> or <code>name: does not match</code>. Select from compatible disks <b>the cheapest</b> select (greater than if price is equal): <code>Tanlov: nomi (narx ming so‘m)</code> and <code>1 GB/s uchun: X ming so‘m</code> (price / (second/1000), 1 room). If there is no matching disk <code>No matching disk</code>. <span class="xp">+ 50 of XP</span></p>
-    <div class="w-py" id="py-9" data-title="Selecting the Disk" data-stdin="3000 60\n4\nSATA_SSD 520 561 44.8\nNVMe_G3 790 3551 71.2\nNVMe_G4 1150 7052 86.3\nNVMe_G4_arzon 890 4950 62.5" data-rows="16">
+    <h3>Boss level: choosing a drive for an editing workstation</h3>
+    <p>Line 1: the required minimum SEQ read (MB/s) and minimum RND4K Q1T1 read (MB/s). Line 2: n. Then n lines of <code>nomi narx seq rnd</code> (narx is the price in thousand soum). For each drive print <code>nomi: mos</code> or <code>nomi: mos emas</code>. From the suitable drives choose <b>the cheapest one</b> (on equal price, the one with the higher seq): <code>Tanlov: nomi (narx ming so‘m)</code> and <code>1 GB/s uchun: X ming so‘m</code> (narx / (seq/1000), 1 decimal). If no drive is suitable, print <code>Mos disk yo‘q</code>. <span class="xp">+50 XP</span></p>
+    <div class="w-py" id="py-9" data-title="Drive picker" data-stdin="3000 60\n4\nSATA_SSD 520 561 44.8\nNVMe_G3 790 3551 71.2\nNVMe_G4 1150 7052 86.3\nNVMe_G4_arzon 890 4950 62.5" data-rows="16">
     <script type="text/plain" class="kod">
 min_seq, min_rnd = map(float, input().split())
 n = int(input())
@@ -1097,33 +1097,33 @@ else:
 <section class="sec" data-toc="Report" data-sub="Submit">
   <h2>Report format</h2>
   <ul class="checklist">
-    <li data-pts="1">Title and list of disks: model, capacity, interface (CrystalDiskInfo: Interface, Transfer Mode), % of free space</li>
-    <li data-pts="2">CrystalDiskMark results (MB/s, IOPS, μs) Screenshot for each of the disks</li>
-    <li data-pts="1">The HD Tune Read plot and the Minimum/Maximum/Average/Access Time values are</li>
-    <li data-pts="2">Comparison chart: NVMe/SATA ratios, interface occupancy, IOPS and latency (including 23 assignment programs)</li>
-    <li data-pts="2">Independent assignments 17: code and test result</li>
-    <li data-pts="1">Boss level: with 34 real disk prices of your choice</li>
-    <li data-pts="1">Summary: which disk for which task and why (with the difference between SEQ and RND)</li>
+    <li data-pts="1">Title page and list of drives: model, capacity, interface (CrystalDiskInfo: Interface, Transfer Mode), free space %</li>
+    <li data-pts="2">CrystalDiskMark results (MB/s, IOPS, μs) — a screenshot for each drive</li>
+    <li data-pts="1">The HD Tune Read graph and the Minimum/Maximum/Average/Access Time values</li>
+    <li data-pts="2">Comparison table: NVMe/SATA ratios, interface utilization, IOPS and latency (with the programs from tasks 2–3)</li>
+    <li data-pts="2">Independent tasks 1–7: code and Check result</li>
+    <li data-pts="1">Boss level: 3–4 real drives of your choice with their prices</li>
+    <li data-pts="1">Conclusion: which drive for which task and why (with the difference between SEQ and RND)</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What do the SEQ1M Q8T1 and RND4K Q1T1 tests in CrystalDiskMark measure?</summary><p>SEQ1M Q8T1 1 MiB with blocks, 8 consecutive calls in a row (maximum throughput); RND4K Q1T1 4 KiB random call, out of order (net delay).</p></details>
-    <details class="qa"><summary>Why is NVMe faster than SATA in sequential tests and slightly faster in random Q1 test?</summary><p>Sequential speed is interface-dependent (600 MB/s vs 7.9 GB/s); the main limitation of Q1 random reading NAND delay it's close on both types of SSD.</p></details>
-    <details class="qa"><summary>How do you convert MB/s to IOPS?</summary><p>IOPS = MB/s × 106 / block size (byte): 4096 for RND4K, and 1 048 576 for SEQ1M.</p></details>
-    <details class="qa"><summary>How does HD Tune's Access Time index differ between an HDD and an SSD?</summary><p>HDD 1015 ms (mechanical movement), SSD 0.030.1 ms (electronic appeal) and the like .</p></details>
-    <details class="qa"><summary>What is SLC cache and how does it look in a benchmark?</summary><p>The part of SLC memory that writes fast; the speed drops sharply at a point where the cache ends.</p></details>
-    <details class="qa"><summary>What factors affect the outcome of a benchmark?</summary><p>The interface and slot generation, the disk's fullness rate, throttling, background processes, power mode, test settings (block, queue, volume) are all included.</p></details>
-    <details class="qa"><summary>How do you know if an M.2 drive is SATA or NVMe?</summary><p>Interface/Transfer Mode in CrystalDiskInfo, the name of the controller in Device Manager, ≈ 560 MB/s shift in the benchmark.</p></details>
-    <details class="qa"><summary>What do you look for when choosing a disc for your video editing station?</summary><p>Sequential read/write, SLC cache size and post-cache speed, capacity, cooling, cost/frequency ratio; separate disks for the system and project.</p></details>
+    <details class="qa"><summary>What do the CrystalDiskMark SEQ1M Q8T1 and RND4K Q1T1 tests measure?</summary><p>SEQ1M Q8T1 — sequential access with 1 MiB blocks and a queue depth of 8 (maximum throughput); RND4K Q1T1 — 4 KiB random access without queuing (pure latency).</p></details>
+    <details class="qa"><summary>Why is NVMe much faster than SATA in sequential tests but only slightly faster in the random Q1 test?</summary><p>Sequential speed depends on the interface (600 MB/s vs 7.9 GB/s); in Q1 random reads the main limit is NAND latency, which is similar in both SSD types.</p></details>
+    <details class="qa"><summary>How do you convert MB/s into IOPS?</summary><p>IOPS = MB/s × 10⁶ / block size (bytes): 4096 for RND4K, 1,048,576 for SEQ1M.</p></details>
+    <details class="qa"><summary>How does HD Tune's Access Time differ between HDD and SSD?</summary><p>HDD — 10–15 ms (mechanical movement), SSD — 0.03–0.1 ms (electronic access).</p></details>
+    <details class="qa"><summary>What is SLC cache and how does it show up in a benchmark?</summary><p>It is a part of the memory that works in fast-writing SLC mode; during a long write the speed drops sharply at one point — that is where the cache ran out.</p></details>
+    <details class="qa"><summary>What factors affect a benchmark result?</summary><p>The interface and slot generation, how full the drive is, temperature (throttling), background processes, power mode, test settings (block, queue, size).</p></details>
+    <details class="qa"><summary>How can you tell whether an M.2 drive is SATA or NVMe?</summary><p>Interface/Transfer Mode in CrystalDiskInfo, the controller name in Device Manager, a ceiling of ≈ 560 MB/s in a benchmark.</p></details>
+    <details class="qa"><summary>What do you look at when choosing a drive for a video editing workstation?</summary><p>Sequential read/write, SLC cache size and speed after the cache, capacity, cooling, price/performance ratio; separate drives for the system and projects.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>The development of HDD, SATA SSD and NVMe SSD technologies</b> (4 hours) Collect CrystalDiskMark results (whether measured by yourself or from trusted reviews, with a source), calculate IOPS and latency, and base the best choice on three different disks (HDD, SATA SSD, NVMe) for your variant task. Add a brief chronology of technological developments (57 stages).</p>
+  <p>Independent work topic from the course syllabus: <b>“The development of HDD, SATA SSD and NVMe SSD technologies”</b> (4 hours). For the task of your variant, collect CrystalDiskMark results for three kinds of drive (HDD, SATA SSD, NVMe) — measured yourself or taken from reliable reviews, with sources — compare them, calculate IOPS and latency and justify the most suitable choice. Add a short timeline (5–7 stages) of how the technologies developed.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Talaba noutbuki: ofis, brauzer, Telegram; byudjet cheklangan",
    "4K video mounting station: 2 discs (system + project)",
@@ -1140,24 +1140,24 @@ else:
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Three disk results are collected, sources indicated</td><td>1</td></tr>
-    <tr><td>Ratios, IOPS and latency calculated correctly</td><td>1</td></tr>
-    <tr><td>Task requirements (SEQ or RND) correctly defined</td><td>1</td></tr>
-    <tr><td>Selection is based on (price, capacity, durability)</td><td>1</td></tr>
-    <tr><td>Chronology of technology development</td><td>1</td></tr>
+    <tr><td>Results for three drives are collected and sources are given</td><td>1</td></tr>
+    <tr><td>Ratios, IOPS and latency are calculated correctly</td><td>1</td></tr>
+    <tr><td>The task requirements (SEQ or RND) are identified correctly</td><td>1</td></tr>
+    <tr><td>The choice is justified (price, capacity, endurance)</td><td>1</td></tr>
+    <tr><td>Timeline of how the technologies developed</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>This is CrystalDiskMark .</b>SEQ1M Q8T1/Q1T1, RND4K Q32T1/Q1T1 reading and writing.</div>
-    <div><b>It is HD Tune</b>The entire disk is plotted as Min, Max, Average, Access Time.</div>
-    <div><b>Sequentially</b>The interface is defined as: SATA ≈ 560, Gen 3 ≈ 3500, Gen 4 ≈ 7000 MB/s.</div>
-    <div><b>Randomly Q1</b>The latency is defined as: ≈ 1.52x faster than SATA; and hundreds of times faster than HDD.</div>
-    <div><b>Transferring</b>IOPS = MB/s × 106 / block; the delay is Q / IOPS.</div>
-    <div><b>Hidden restrictions</b>SLC cache, full disk, heating, and the slot generation.</div>
-    <div><b>Correct size</b>The same program and configuration, charge, space, repeat.</div>
+    <div><b>CrystalDiskMark</b>SEQ1M Q8T1/Q1T1, RND4K Q32T1/Q1T1 — read and write.</div>
+    <div><b>HD Tune</b>A graph across the whole drive: Min, Max, Average, Access Time.</div>
+    <div><b>Sequential</b>Set by the interface: SATA ≈ 560, Gen 3 ≈ 3500, Gen 4 ≈ 7000 MB/s.</div>
+    <div><b>Random Q1</b>Set by latency: NVMe is ≈ 1.5–2× faster than SATA, and hundreds of times faster than HDD.</div>
+    <div><b>Conversion</b>IOPS = MB/s × 10⁶ / block; latency = Q / IOPS.</div>
+    <div><b>Hidden limits</b>SLC cache, a full drive, heating, slot generation.</div>
+    <div><b>Measuring correctly</b>The same program and settings, plugged in, free space, repetition.</div>
   </div>
 </section>
 <section class="final" id="natija">

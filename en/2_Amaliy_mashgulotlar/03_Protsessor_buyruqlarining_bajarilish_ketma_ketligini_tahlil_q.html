@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "amaliy", "num": 3, "prog": "kte", "title": "Analyzing the execution sequence of processor instructions", "lead": "A single line of code — <code>sum += a[i]</code> inside a <code>for</code> loop — turns into dozens of instructions for the processor, and they are executed in a strict order. Today you’ll be the processor’s “observer”: you’ll execute an assembly program step by step, see the fetch, decode, execute, memory and write-back stages of every instruction, count executed instructions, clock cycles and CPI, and find dependencies between instructions. At the end you’ll write your own processor emulator in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["You can specify the execution steps (IF, ID, EX, MEM, WB) for each type of command", "You can trace the execution of an assembler program to determine the number of static and dynamic commands", "You can calculate the average CPI for clock and command classes", "You can determine the data relationship (RAW) between sequential commands", "you can decode the binary format of a machine command and make it look like an assembler", "you can emulate a simple CPU command cycle in Python"], "plan": ["Analyzing the execution sequence of processor instructions"], "file": "03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "amaliy", "num": 3, "prog": "kte", "title": "Analyzing the execution sequence of processor instructions", "lead": "A single line of code — <code>sum += a[i]</code> inside a <code>for</code> loop — turns into dozens of instructions for the processor, and they are executed in a strict order. Today you’ll be the processor’s “observer”: you’ll execute an assembly program step by step, see the fetch, decode, execute, memory and write-back stages of every instruction, count executed instructions, clock cycles and CPI, and find dependencies between instructions. At the end you’ll write your own processor emulator in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["state the instruction execution stages (IF, ID, EX, MEM, WB) for each instruction type", "build an execution trace of an assembly program and determine the static and dynamic instruction counts", "calculate cycles by instruction class and the average CPI", "identify data dependencies (RAW) between consecutive instructions", "decode the binary format of a machine instruction into assembly form", "emulate the instruction cycle of a simple processor in Python"], "plan": ["Analyzing the execution sequence of processor instructions"], "file": "03_Protsessor_buyruqlarining_bajarilish_ketma_ketligini_tahlil_q.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
@@ -662,8 +662,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">03</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can specify the execution steps (IF, ID, EX, MEM, WB) for each type of command</li><li>You can trace the execution of an assembler program to determine the number of static and dynamic commands</li><li>You can calculate the average CPI for clock and command classes</li><li>You can determine the data relationship (RAW) between sequential commands</li><li>you can decode the binary format of a machine command and make it look like an assembler</li><li>you can emulate a simple CPU command cycle in Python</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analyzing the execution sequence of processor instructions</li></ol></div></div><div class="pyto"><p>Before clicking the Step button in the simulator <b>say the next line aloud</b>: lw reads from memory, the MEM stage is running, r4 changes. This practice saves a lot of time later on in conveyor (4th lecture) and error detection.</p></div></section>
-<div class="hook"><b class="q">How many commands does the processor take to add 5 numbers?</b><p>You're going to say, "Five plus five", because in reality there are 25 commands and 48 bars (which you can check on the simulator today), so each number has to be read from memory, indexed, looped, and a video editing program runs millions of such loops per frame. A programmer who knows which commands take the most time can speed up his program many times over.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>state the instruction execution stages (IF, ID, EX, MEM, WB) for each instruction type</li><li>build an execution trace of an assembly program and determine the static and dynamic instruction counts</li><li>calculate cycles by instruction class and the average CPI</li><li>identify data dependencies (RAW) between consecutive instructions</li><li>decode the binary format of a machine instruction into assembly form</li><li>emulate the instruction cycle of a simple processor in Python</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analyzing the execution sequence of processor instructions</li></ol></div></div><div class="pyto"><p>Before pressing the “Step” button in the simulator, <b>say the next line aloud</b>: “lw reads from memory, the MEM stage works, r4 changes”. This habit later helps a great deal with the pipeline (Lecture 4) and with finding errors.</p></div></section>
+<div class="hook"><b class="q">How many instructions does a processor execute to add 5 numbers?</b><p>Would you answer “5 additions”? In fact it is 25 instructions and 48 cycles (you will check it yourself in today’s simulator). Each number has to be read from memory first, the index increased, the loop condition checked. A video editing program spins such loops millions of times for every frame. A programmer who knows which instructions take a lot of time can speed a program up several times.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -683,13 +683,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <p>In lesson 3 we saw the steps of a command cycle. In RISC processors, they are typically divided into five stages and each type of command uses different steps:</p>
-  <div class="table-wrap"><div class="cap">Table 3.1 Types and stages of commands</div>
-  <table><thead><tr><th>Command</th><th>IF (acquisition)</th><th>ID (decoding, read the registers)</th><th>EX (performance)</th><th>MEM (memory) is</th><th>WB (writing)</th></tr></thead><tbody>
-    <tr><td><code>add r3, r1, r2</code></td><td>✓</td><td>read r1, r2</td><td>r1 + r2</td><td>—</td><td>r3 ← result</td></tr>
+  <p>In Lecture 3 we saw the stages of the instruction cycle. In RISC processors they are usually split into five stages, and each instruction type uses the stages differently:</p>
+  <div class="table-wrap"><div class="cap">Table 3.1. Instruction types and stages</div>
+  <table><thead><tr><th>Command</th><th>IF (fetch)</th><th>ID (decode, read registers)</th><th>EX (execute)</th><th>MEM (memory)</th><th>WB (write back)</th></tr></thead><tbody>
+    <tr><td><code>add r3, r1, r2</code></td><td>✓</td><td>r1, r2 are read</td><td>r1 + r2</td><td>—</td><td>r3 ← result</td></tr>
     <tr><td><code>lw r4, 8(r1)</code></td><td>✓</td><td>r1 is read</td><td>address = 8 + r1</td><td>M[address] is read</td><td>r4 ← value</td></tr>
-    <tr><td><code>sw r4, 8(r1)</code></td><td>✓</td><td>r4, r1 is read</td><td>address = 8 + r1</td><td>M[address] is ← r4</td><td>—</td></tr>
-    <tr><td><code>bne r1, r2, loop</code></td><td>✓</td><td>read r1, r2</td><td>for comparison, new PC</td><td>—</td><td>—</td></tr>
+    <tr><td><code>sw r4, 8(r1)</code></td><td>✓</td><td>r4, r1 are read</td><td>address = 8 + r1</td><td>M[address] ← r4</td><td>—</td></tr>
+    <tr><td><code>bne r1, r2, loop</code></td><td>✓</td><td>r1, r2 are read</td><td>comparison, new PC</td><td>—</td><td>—</td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">main formulas</span>Taktlar = Σ (sinfdagi buyruqlar soni × sinf CPI)
 CPI     = Taktlar / IC                IPC = 1 / CPI
@@ -702,25 +702,25 @@ Vaqt    = Taktlar / f</pre>
   </script></div>
 </section>
 
-<section class="sec" data-toc="Sequence of commands" data-sub="Practical 3">
+<section class="sec" data-toc="Sequence of instructions" data-sub="Practical 3">
   <h2>Analyzing the execution sequence of processor instructions</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p style="margin:0">Tracking the execution sequence of assembler programs at a step-by-step level, tracing execution, statistics on commands, calculating clock and CPI, identifying dependencies.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">Browser: the KTE-R simulator and Python tasks on this page; <b>The Compiler Explorer is</b> (godbolt.org) To see how C code is assembled; optional: Visual Studio (Debug → Windows → Disassembly) or x64dbg</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p style="margin:0">Following the execution order of assembly programs stage by stage, building an execution trace, gathering instruction statistics, calculating cycles and CPI, identifying dependencies.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p style="margin:0">A browser: the “KTE-R” simulator on this page and the Python tasks; <b>Compiler Explorer</b> (godbolt.org) to see C code turn into assembly; optionally Visual Studio (Debug → Windows → Disassembly) or x64dbg.</p></div>
   </div>
 
-  <h3>Model assignment: C code to assembler</h3>
+  <h3>Sample task: from C code to assembly</h3>
   <ol class="steps">
-    <li><div class="st-title">Open the compiler explorer</div><p>On godbolt.org choose C as the language and “x86-64 gcc” as the compiler. Type in the left pane:<br><code>int sum(int *a, int n){ int s = 0; for (int i = 0; i &lt; n; i++) s += a[i]; return s; }</code></p></li>
-    <li><div class="st-title">Without and with optimization</div><p>Prior to compiler settings <code>-O0</code>, then <code>-O2</code> How has the number of commands changed? <code>-O0</code> variables are read from the stack each time (most <code>mov</code>), <code>-O2</code> It's all in the registries.</p></li>
-    <li><div class="st-title">Customize the rows</div><p>If you move the mouse over row C, all of its corresponding assembler commands will be highlighted in the same color. Find the loop body (read, add, increase index, compare, skip).</p></li>
-    <li><div class="st-title">Repeat in the KTE-R simulator</div><p>In the simulator below, select a Massive Summation program that is a simplified RISC version of the same cycle.</p></li>
-    <li><div class="st-title">Trace and statistics</div><p>From the trace table, write down the number of dynamic commands, their class distribution, clock rates and CPI.</p></li>
-    <li><div class="st-title">Experiment</div><p>Add 5 more numbers to the array (<code>.data</code> column and <code>li r2, 10</code>Explain the linear relationship.</p></li>
+    <li><div class="st-title">Open Compiler Explorer</div><p>On godbolt.org choose C as the language and “x86-64 gcc” as the compiler. Type in the left pane:<br><code>int sum(int *a, int n){ int s = 0; for (int i = 0; i &lt; n; i++) s += a[i]; return s; }</code></p></li>
+    <li><div class="st-title">Without and with optimisation</div><p>In the compiler options type <code>-O0</code> first, then <code>-O2</code>. How did the number of instructions change? With <code>-O0</code> variables are read from the stack every time (many <code>mov</code>), while with <code>-O2</code> everything is in registers.</p></li>
+    <li><div class="st-title">Match the lines</div><p>If you hover over a C line, the matching assembly instructions are highlighted in the same colour. Find the loop body (read, add, increment the index, compare, branch).</p></li>
+    <li><div class="st-title">Repeat it in the KTE-R simulator</div><p>In the simulator below choose the “Array sum” program: it is a simplified RISC version of the same loop. Execute it with “Step” and watch the stages.</p></li>
+    <li><div class="st-title">Trace and statistics</div><p>From the trace table write down the dynamic instruction count, the distribution by class, the cycles and CPI. Count the RAW dependencies.</p></li>
+    <li><div class="st-title">Experiment</div><p>Add 5 more numbers to the array (the <code>.data</code> line and <code>li r2, 10</code>). How did IC and cycles grow? Explain the linear relationship.</p></li>
   </ol>
 
-  <h3>Simulator: KTE-R RISC processor is used</h3>
-  <p>There are 8 registers (<code>r0</code> always 0), a 16-word data memory. <code>li, mov, add, sub, mul, addi, lw, sw, beq, bne, blt, j, out, halt</code>. Taktes: ALU 1 , <code>mul</code> — 3, <code>lw</code> — 4, <code>sw</code> 3, if the transition is made 3 (if not made 1), <code>j</code> — 2, <code>out/halt</code> 1. You can change the code Close button will reload it.</p>
+  <h3>Simulator: the “KTE-R” RISC processor</h3>
+  <p>8 registers (<code>r0</code> is always 0), a 16-word data memory. Instructions: <code>li, mov, add, sub, mul, addi, lw, sw, beq, bne, blt, j, out, halt</code>. Cycles: ALU 1, <code>mul</code> 3, <code>lw</code> 4, <code>sw</code> 3, a taken branch 3 (not taken 1), <code>j</code> 2, <code>out/halt</code> 1. You can change the code; the “Assemble” button reloads it.</p>
 
   <div class="card" id="a03-rv">
     <style>
@@ -755,16 +755,16 @@ Vaqt    = Taktlar / f</pre>
       <button class="btn sm primary r-run" type="button">:ik-ijro: To the end</button>
     </div>
     <div class="r-g">
-      <div><textarea class="r-src" spellcheck="false" aria-label="Assembler code"></textarea></div>
+      <div><textarea class="r-src" spellcheck="false" aria-label="Assembly code"></textarea></div>
       <div>
         <div style="font-size:.85rem;color:var(--muted)">Registers</div><div class="r-regs"></div>
-        <div style="font-size:.85rem;color:var(--muted)">M[0..15]</div><div class="r-mem"></div>
+        <div style="font-size:.85rem;color:var(--muted)">Memory M[0..15]</div><div class="r-mem"></div>
         <div class="r-st"><div><b>IF</b><span class="s-if">—</span></div><div><b>ID</b><span class="s-id">—</span></div><div><b>EX</b><span class="s-ex">—</span></div><div><b>MEM</b><span class="s-mem">—</span></div><div><b>WB</b><span class="s-wb">—</span></div></div>
         <div class="r-msg" aria-live="polite"></div>
         <div class="r-stat"></div>
       </div>
     </div>
-    <div class="r-tr"><table><thead><tr><th>#</th><th>PC</th><th>Command</th><th>Result</th><th>Clock cycle</th><th>Dependency</th></tr></thead><tbody></tbody></table></div>
+    <div class="r-tr"><table><thead><tr><th>#</th><th>PC</th><th>Command</th><th>Result</th><th>Clock</th><th>Dependency</th></tr></thead><tbody></tbody></table></div>
   </div>
   <script>
   (function(){
@@ -858,7 +858,7 @@ Vaqt    = Taktlar / f</pre>
   </script>
 
   <h3>Test cases: predict first, then check in the simulator</h3>
-  <div class="w-trials" data-title="Sequence of execution"><script type="application/json">
+  <div class="w-trials" data-title="Execution sequence"><script type="application/json">
   [{"t":"Massive sum of: IC","task":"<p>Program 1: three <code>li</code>, cycle body 4 commands, 5 iterations, then <code>out</code> and <code>halt</code>.</p>","predict":{"q":"What is the number of dynamic commands (IC)?","o":["25","9","20","30"],"a":0},"result":"IC = 25","why":"3 + 5 × 4 + 2 = 25. Statik buyruqlar esa atigi 9 ta.","more":"Click Till end to check the statistics."},
    {"t":"Massive sum: the tacks","task":"<p>Takt: li 1, lw 4, add and addi 1, bne if done 3, not done 1, out and halt 1.</p>","predict":{"q":"Total bars and CPI?","o":["48 takt, CPI = 1,92","25 takt, CPI = 1","60 takt, CPI = 2,4","43 takt, CPI = 1,72"],"a":0},"result":"48 takt, CPI = 1,92","why":"3 + 5 × (4 + 1 + 1) + 4 × 3 + 1 + 2 = 48. Eng katta ulush — lw (20 takt): xotiraga murojaat eng qimmat amal.","more":"So the kesh (6×7 speeches) are important for productivity."},
    {"t":"RAW bog‘liqliklar","task":"<p>Cycle body of the program 1: <code>lw r4</code> → <code>add r3, r3, r4</code> → <code>addi r1, r1, 1</code> → <code>bne r1, r2</code>.</p>","predict":{"q":"How many adjacent RAW pairs are there in one iteration?","o":["2","1","3","0"],"a":0},"result":"2 of them (lw→add r4, addi→bne r1)","why":"10 in total over 5 iterations. In a simple pipeline each of them can cause a stall — Lecture 4.","more":"Compilers rearrange the commands to move related pairs further apart."},
@@ -867,30 +867,30 @@ Vaqt    = Taktlar / f</pre>
 
   <h3>Report format</h3>
   <ul class="checklist">
-    <li data-pts="2">Compiler Explorer: Screenshot of assembler code in -O0 and -O2, with loop body commands defined</li>
-    <li data-pts="2">The number of outputs, static and dynamic ICs, cycles, CPI, RAW (table) for each of the 4 programs in KTE-R</li>
-    <li data-pts="2">Full trace table of the first 2 iterations for program 1 (PC, commands, IF/ID/EX/MEM/WB, registers)</li>
-    <li data-pts="1">Conclusion on the experience of expanding the array to 10 elements and increasing ICs/beats</li>
-    <li data-pts="1">Which command class has spent the most time and why</li>
+    <li data-pts="2">Compiler Explorer: a screenshot of the assembly code at -O0 and -O2 with the loop body instructions marked</li>
+    <li data-pts="2">For each of the 4 programs in KTE-R: output, static and dynamic IC, cycles, CPI, number of RAW (a table)</li>
+    <li data-pts="2">A full trace table of the first 2 iterations for program 1 (PC, instruction, IF/ID/EX/MEM/WB, registers)</li>
+    <li data-pts="1">The experiment of extending the array to 10 elements and a conclusion on the growth of IC/cycles</li>
+    <li data-pts="1">Which instruction class consumed the most cycles and why</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">Eight tasks: from sorting and reading to writing your own analyzers in Python. <code>input()</code> without the invitation text.</p>
+  <p class="lead-p">8 tasks: from ordering and reading to writing your own analysers in Python. <code>input()</code> without a prompt string.</p>
 
-  <div class="w-order" data-title="Sequence of execution for lw command 1" data-desc="Arrange the operations for lw r4, 8(r1)."><script type="application/json">
+  <div class="w-order" data-title="1. Execution sequence of the lw instruction" data-desc="Put the actions for the instruction lw r4, 8(r1) in the correct order."><script type="application/json">
   ["IR ← M[PC], PC ← PC + 1 (IF) is the","Opcode = lw aniqlanadi, r1 o‘qiladi (ID)","Adres = 8 + r1 hisoblanadi (EX)","Read from memory (MEM)","r4 ← read value (WB)"]
   </script></div>
 
-  <div class="w-quiz" data-title="2 . Results of the simulator" data-desc="Run the programs in KTE-R and answer."><script type="application/json">
+  <div class="w-quiz" data-title="2. Simulator results" data-desc="Run the programs in KTE-R and answer."><script type="application/json">
   [{"q":"What is the maximum output of program 2?","o":["12","9","36","5"],"a":0,"e":".data 5 12 7 3 9 → maksimum 12."},
    {"q":"What is the value of M[11] after program 4?","o":["9","3","16","0"],"a":0,"e":"i = 3: M[8 + 3] = 3 × 3 = 9."},
    {"q":"How many times does mov r3, r4 occur in the 2nd program?","o":["1 marta","4 marta","0 marta","5 marta"],"a":0,"e":"Faqat a[1] = 12 da yangi maksimum topiladi; 7, 3, 9 — 12 dan kichik."},
    {"q":"In program 3, how many times will the bne command be executed in total, and how many transitions will occur?","o":["5 times, 4 passes","5 times, 5 passes","4 times, four passes","1 marta"],"a":0,"e":"r1 = 5, 4, 3, 2, 1 → 5 marta; oxirgisida r1 = 0, o‘tish yo‘q."}]
   </script></div>
 
-  <div class="w-py" id="py-1" data-title="Number of static and dynamic commands" data-desc="4 numbers in a row: p (pre-cycle commands), b (body of the cycle), k (number of iterations), e (post-cycle commands). Output: Static: S, Dynamic: D, Ratio: D/S (2 rooms)" data-stdin="3 4 5 2">
+  <div class="w-py" id="py-1" data-title="3. Static and dynamic instruction counts" data-desc="One line holds 4 numbers: p (instructions before the loop), b (loop body), k (number of iterations), e (instructions after the loop). Print: «Statik: S», «Dinamik: D», «Nisbat: D/S» (2 decimal places)." data-stdin="3 4 5 2">
   <script type="text/plain" class="kod">
 p, b, k, e = map(int, input().split())
   </script>
@@ -904,7 +904,7 @@ print(f"Dinamik: {d}")
 print(f"Nisbat: {d / s:.2f}")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="4 . CPI by command class" data-desc="The first row has frequency f (GHz), the second row has number of classes n, then in row n class number_mln cpi. Output: Commands: N mln, Beats: C mln (1 room), CPI: x.xx, Time: t ms (2 rooms; million beats / GHz = ms)." data-stdin="2.0\n4\nALU 130 1\nLOAD 50 4\nBRANCH 50 2.6\nIO 20 1">
+  <div class="w-py" id="py-2" data-title="4. CPI by instruction class" data-desc="The first line holds the frequency f (GHz), the second the number of classes n, then n lines of «sinf soni_mln cpi». Print: «Buyruqlar: N mln», «Taktlar: C mln» (1 decimal place), «CPI: x.xx», «Vaqt: t ms» (2 places; millions of cycles / GHz = ms)." data-stdin="2.0\n4\nALU 130 1\nLOAD 50 4\nBRANCH 50 2.6\nIO 20 1">
   <script type="text/plain" class="kod">
 f = float(input())
 n = int(input())
@@ -925,7 +925,7 @@ print(f"CPI: {takt / ic:.2f}")
 print(f"Vaqt: {takt / f:.2f} ms")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="5 . Statistics by trace" data-desc="The first row is n, followed by the next row of command mnemonics (li, mov, add, sub, addi, mul, lw, sw, beq, bne, blt, j). Classes: ALU (li, mov, added, sub, addi), MUL (mul), LOAD (lw), STORE (sw), BRANCH (beq, bne,blt, j). Enter the number of each class in exactly this order as ALU: 3, and finally Total: n." data-stdin="6\nli\nlw\nadd\naddi\nbne\nlw">
+  <div class="w-py" id="py-3" data-title="5. Statistics from a trace" data-desc="The first line holds n, then n lines with the mnemonic of each executed instruction (li, mov, add, sub, addi, mul, lw, sw, beq, bne, blt, j). Classes: ALU (li, mov, add, sub, addi), MUL (mul), LOAD (lw), STORE (sw), BRANCH (beq, bne, blt, j). Print the count of each class in exactly this order as «ALU: 3», and at the end «Jami: n»." data-stdin="6\nli\nlw\nadd\naddi\nbne\nlw">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -943,7 +943,7 @@ for k in soni:
 print(f"Jami: {n}")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="6 . Finding the RAW relationship" data-desc="For each adjacent pair (i, i+1), if the (i+1) -command reads the register written by the i-command, subtract RAW: i-(i+1) (r3) (from numbering 1). If there is no relationship, then RAW does not exist." data-stdin="4\nlw r4 r1 -\nadd r3 r3 r4\naddi r1 r1 -\nbne - r1 r2">
+  <div class="w-py" id="py-4" data-title="6. Finding RAW dependencies" data-desc="The first line holds n, then n lines of «op yoziladigan o‘qiladigan1 o‘qiladigan2» (a missing field is «-»), for example «add r3 r3 r4». For each adjacent pair (i, i+1), if instruction i+1 reads the register that instruction i writes, print «RAW: i-(i+1) (r3)» (numbering from 1). If there are no dependencies, print «RAW yo‘q»." data-stdin="4\nlw r4 r1 -\nadd r3 r3 r4\naddi r1 r1 -\nbne - r1 r2">
   <script type="text/plain" class="kod">
 n = int(input())
 buyruqlar = [input().split() for _ in range(n)]
@@ -963,7 +963,7 @@ if not topildi:
     print("RAW yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="Decode the machine command" data-desc="The 16-bit command is entered in hex. Format: 1512 bits opcode (0 add, 1 sub, 2 addi, 3 lw, 4 halt); 119 rd; 86 rs; 53 rt for add/sub; 50 imm for add/lw (with a 6-bit sign, in the additional code). Output: add r1, r2, r3, addi r2, r2, -1, lw r4, (r1) or halt." data-stdin="0x2A45">
+  <div class="w-py" id="py-5" data-title="7. Decoding a machine instruction" data-desc="A 16-bit instruction is entered in hexadecimal. Format: bits 15–12 are the opcode (0 add, 1 sub, 2 addi, 3 lw, 4 halt); 11–9 rd; 8–6 rs; for add/sub 5–3 rt; for addi/lw 5–0 imm (6-bit signed, two’s complement). Output: «add r1, r2, r3», «addi r2, r2, -1», «lw r4, 8(r1)» or «halt»." data-stdin="0x2A45">
   <script type="text/plain" class="kod">
 x = int(input(), 16)
 op = x >> 12
@@ -991,7 +991,7 @@ else:
     print("halt")
   </script></div>
 
-  <div class="w-match" data-title="8.Command and operating stage"><script type="application/json">
+  <div class="w-match" data-title="8. The instruction and the stage that works"><script type="application/json">
   [["lw r4, 0(r1)","In the MEM stage, it reads from memory and writes to a register in WB"],["sw r4, 0(r1)","Writes to memory in the MEM stage, not WB"],["add r3, r3, r4","EX writes to ALU, WB writes to registry, MEM is not used"],["bne r1, r2, loop","Compare in EX and change the PC"],["halt","Stops the processor in execution"]]
   </script></div>
 </section>
@@ -999,21 +999,21 @@ else:
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Taking IC as the number of rows in program text</td><td>Time is underestimated several times</td><td>Dynamic IC: cycle body × iterations</td></tr>
-    <tr><td>Calculate all commands as 1 time</td><td>LOAD and transit costs disappear</td><td>Calculate CPI by class</td></tr>
-    <tr><td>Forget about the last iteration switch</td><td>Clocking error (+2)</td><td>k − 1 transitions are performed in k iterations</td></tr>
-    <tr><td><code>sw</code> assume that the first operand of is a writeable register</td><td>RAW analysis is not valid</td><td>sw r4, 0(r1) r4 and r1 <b>reads</b>, writes to memory</td></tr>
-    <tr><td>Read 6 bit data without gestures</td><td>0x3F → 63 (actually −1)</td><td>imm is ≥ 32 and imm is − 64</td></tr>
-    <tr><td>Analyzing the O0 code and saying "the compiler is bad".</td><td>Deliberately simple code without optimization</td><td>Evaluate the productivity in terms of -O2</td></tr>
+    <tr><td>Taking IC to be the number of lines in the program text</td><td>Time is underestimated several times over</td><td>Dynamic IC: loop body × iterations</td></tr>
+    <tr><td>Counting every instruction as 1 cycle</td><td>The cost of LOAD and branches is lost</td><td>Calculate with CPI by class</td></tr>
+    <tr><td>Forgetting that the branch is not taken on the last iteration</td><td>An error in the cycles (+2)</td><td>In k iterations k − 1 branches are taken</td></tr>
+    <tr><td>Thinking the first operand of <code>sw</code> is the “register being written”</td><td>The RAW analysis is wrong</td><td>sw r4, 0(r1) <b>reads</b> r4 and r1 and writes to memory</td></tr>
+    <tr><td>Reading the 6-bit imm as unsigned</td><td>0x3F → 63 (actually −1)</td><td>If imm ≥ 32, then imm − 64</td></tr>
+    <tr><td>Analysing -O0 code and saying “the compiler is bad”</td><td>Code without optimisation is deliberately simple</td><td>Judge performance on -O2 code</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: KTE-8 processor emulator is not supported</h3>
-    <p>Write the KTE-8 training processor in Python from lesson 3. Enter 16 bytes (sixteenths, with space) of memory in one line initial state. Command: top 4 bits opcode, bottom 4 bits address. 0 HALT, 1 LOAD (ACC ← M[a]), 2 ADD, 3 SUB (8 bit, result <code>&amp; 255</code>, Z = 0 if the result is 1), 4 STORE, 5 JMP, 6 JZ, 7 OUT. PC starts from 0, after extraction PC = (PC + 1) &amp; 15. subtract each OUT value in a separate row, at the end <code>Buyruqlar: N</code> (HALT is also calculated). <span class="xp">+ 60 XP</span></p>
-    <div class="w-py" id="py-6" data-title="KTE-8 emulator is" data-stdin="1D 2E 4F 70 00 00 00 00 00 00 00 00 00 19 11 00" data-rows="20">
+    <h3>Boss level: KTE-8 processor emulator</h3>
+    <p>Write the “KTE-8” teaching processor from Lecture 3 in Python. One line holds 16 bytes (in hexadecimal, separated by spaces): the initial state of memory. Instruction: upper 4 bits opcode, lower 4 bits address. 0 HALT, 1 LOAD (ACC ← M[a]), 2 ADD, 3 SUB (8-bit, result <code>&amp; 255</code>, Z = 1 if the result is 0), 4 STORE, 5 JMP, 6 JZ, 7 OUT. PC starts at 0; after a fetch PC = (PC + 1) &amp; 15. Print each OUT value on its own line and at the end <code>Buyruqlar: N</code> (HALT counts too). <span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-6" data-title="KTE-8 emulator" data-stdin="1D 2E 4F 70 00 00 00 00 00 00 00 00 00 19 11 00" data-rows="20">
     <script type="text/plain" class="kod">
 mem = [int(x, 16) for x in input().split()]
 pc = 0
@@ -1070,48 +1070,48 @@ print(f"Buyruqlar: {n}")
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>List the steps in which a command can be executed, and what happens in each step.</summary><p>IF retrieves the command and increases the PC; ID decodes, reads registers; EX calculates an ALU action, address or pass condition; MEM reads/writes from memory; WB writes the result to a register.</p></details>
-    <details class="qa"><summary>What is the difference between static and dynamic commands?</summary><p>Static commands in the program text; dynamic those actually executed (taking into account cycles and transitions).</p></details>
-    <details class="qa"><summary>Why do we need a trace?</summary><p>Shows how the program is actually running: which commands have been executed, how many times they've changed registers for troubleshooting and performance analysis.</p></details>
-    <details class="qa"><summary>How is the average CPI calculated by grade?</summary><p>CPI = Σ (number of class commands × class CPI) / total IC or Σ (class share × class CPI).</p></details>
-    <details class="qa"><summary>What is a RAW dependency, and what does it affect?</summary><p>A command reads the result of a previous command. Sequential execution is fine, but you may need to wait or forward until the result is ready on the conveyor.</p></details>
-    <details class="qa"><summary>Why are LOAD commands typically the most valuable?</summary><p>Access to memory is much slower than the processor's internal operations; without cache, reading from RAM can take hundreds of cycles.</p></details>
-    <details class="qa"><summary>What's the difference between a compiler output in -O0 and -O2 mode?</summary><p>At -O0, the code is simple and linear (variables are in memory), at -O2, variables are in registers, redundant commands are removed, cycles are optimized IC is drastically reduced.</p></details>
-    <details class="qa"><summary>How do you decode a machine command?</summary><p>Moving bit fields by format (&gt;&gt;) and face mask (&amp;); by decimal representation of the additional code.</p></details>
+    <details class="qa"><summary>List the instruction execution stages and say what happens in each.</summary><p>IF: fetch the instruction and increment PC; ID: decode, read registers; EX: ALU operation, compute the address or branch condition; MEM: read/write memory; WB: write the result to a register.</p></details>
+    <details class="qa"><summary>What is the difference between static and dynamic instruction counts?</summary><p>Static: instructions in the program text; dynamic: those actually executed (loops and branches taken into account). Performance is determined by the dynamic IC.</p></details>
+    <details class="qa"><summary>What is an execution trace for?</summary><p>It shows the actual path the program took: which instructions ran how many times and how the registers changed, which helps find errors and analyse performance.</p></details>
+    <details class="qa"><summary>How is the average CPI calculated from classes?</summary><p>CPI = Σ (instructions in class × class CPI) / total IC, or Σ (class share × class CPI).</p></details>
+    <details class="qa"><summary>What is a RAW dependency and what does it affect?</summary><p>An instruction reading the result of the previous one. There is no problem in sequential execution, but in a pipeline you need to wait until the result is ready or to forward it.</p></details>
+    <details class="qa"><summary>Why are LOAD instructions usually the most “expensive”?</summary><p>Accessing memory is much slower than operations inside the processor; if the data is not in the cache, reading from RAM can take hundreds of cycles.</p></details>
+    <details class="qa"><summary>How do the results of the compiler’s -O0 and -O2 modes differ?</summary><p>At -O0 the code is simple and line-by-line (variables in memory); at -O2 variables are in registers, redundant instructions are removed and loops are optimised, so IC drops sharply.</p></details>
+    <details class="qa"><summary>How can a machine instruction be decoded?</summary><p>By extracting the bit fields of the format with a shift (&gt;&gt;) and a mask (&amp;), and converting signed fields from two’s complement to decimal.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Processor execution cycle steps</b> (2 hours)</p>
+  <p>Independent study topic from the course syllabus: <b>“Stages of the instruction execution cycle in a processor”</b> (2 hours).</p>
   <ol class="num-list">
-    <li>Write a KTE-R program for your variant problem and test it in the simulator (screenshot of code and result).</li>
-    <li>Table the number of static and dynamic ICs, class distributions, clock cycles, CPI, and RAW for a program.</li>
-    <li>Write down what happens in the IF, ID, EX, MEM, WB steps of each command for a single iteration.</li>
-    <li>Write the same problem in C and compare it to x86-64 (-O2) code in Compiler Explorer.</li>
+    <li>Write a KTE-R program for the problem in your variant and test it in the simulator (screenshot of the code and result).</li>
+    <li>Tabulate the program’s static and dynamic IC, distribution by class, cycles, CPI and number of RAW.</li>
+    <li>Describe what happens in the IF, ID, EX, MEM, WB stages of each instruction for one iteration.</li>
+    <li>Write the same problem in C and compare it with the x86-64 (-O2) code in Compiler Explorer.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Calculate the number of even numbers in an array (8 digits) (tip: Find a division cycle by 2 or a way to check for evenness).","Finding the minimum of a matrix.","1 dan n gacha sonlar yig‘indisi (n = 10).","Calculate the product of two numbers by adding them (without using a property).","Copying the array to another memory area (M[0..4] → M[8..12]).","Count the number of elements in an array that are equal to a given number.","Memorizing the first 8 Fibonacci numbers.","Multiply the array elements by 2 and write them in their place.","The scalar product of two masses (M[0..3] and M[4..7]).","Calculate the degree of a number: 34 (mul with cycle).","Writing the array in reverse order to another sphere.","Count the number of positive and negative numbers in the array separately."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The program will run correctly in the simulator</td><td>2</td></tr>
-    <tr><td>IC, clock, CPI, RAW correctly calculated</td><td>1</td></tr>
-    <tr><td>Full step by step description</td><td>1</td></tr>
-    <tr><td>Comparison with x86-64 code and conclusion</td><td>1</td></tr>
+    <tr><td>The program works correctly in the simulator</td><td>2</td></tr>
+    <tr><td>IC, cycles, CPI and RAW calculated correctly</td><td>1</td></tr>
+    <tr><td>The description by stages is complete</td><td>1</td></tr>
+    <tr><td>Comparison with x86-64 code and a conclusion</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Stages</b>IF → ID → EX → MEM → WB; each type of command uses them differently.</div>
-    <div><b>Trace</b>The runtime trace shows the actual path and state changes of an application.</div>
-    <div><b>Static and Dynamic</b>The productivity is determined by the dynamic IC: p + k × b + e.</div>
+    <div><b>Stages</b>IF → ID → EX → MEM → WB; each instruction type uses them differently.</div>
+    <div><b>Trace</b>An execution trace shows the program’s actual path and changes of state.</div>
+    <div><b>Static and dynamic</b>Performance is determined by the dynamic IC: p + k × b + e.</div>
     <div><b>CPI</b>Σ (number × class CPI) / IC; LOAD and transitions are the most expensive.</div>
-    <div><b>RAW</b>Reading the previous result source waiting on a conveyor.</div>
-    <div><b>Decoding</b>Bit fields: scroll and mask; pointer field additional code.</div>
-    <div><b>The compiler</b>-O2 dramatically reduces IC; do the analysis in optimized code.</div>
+    <div><b>RAW</b>Reading the previous result is a source of waiting in a pipeline.</div>
+    <div><b>Decoding</b>Bit fields: shift and mask; a signed field uses two’s complement.</div>
+    <div><b>Compiler</b>-O2 sharply reduces IC; do your analysis on optimised code.</div>
   </div>
 </section>
 <section class="final" id="natija">

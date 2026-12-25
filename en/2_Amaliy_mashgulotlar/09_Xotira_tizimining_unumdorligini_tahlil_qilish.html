@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "amaliy", "num": 9, "prog": "kte", "title": "Analyzing memory system performance", "lead": "In earlier classes we measured RAM and cache separately. Now we analyze the whole <b>memory system</b> — cache, RAM, TLB and the page file on disk — as a single chain. You’ll learn to read Resource Monitor and Performance Monitor metrics, prove “not enough memory” with numbers and model virtual memory performance in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["You can comment on the memory metrics (In use, Committed, Standby, Hard faults/sec) in Task Manager, Resource Monitor and Performance Monitor", "You can detect the signs of memory loss and thrashing based on measurement results", "You can write a program that converts the virtual address to a physical address on a page table and models TLB", "You can compare FIFO, LRU and OPT page switching algorithms by the number of page errors", "You can calculate the effective access time (EAT) with TLB and page errors", "Based on measurements , you can make a reasoned recommendation to improve memory ."], "plan": ["Analyzing memory system performance"], "file": "09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "amaliy", "num": 9, "prog": "kte", "title": "Analyzing memory system performance", "lead": "In earlier classes we measured RAM and cache separately. Now we analyze the whole <b>memory system</b> — cache, RAM, TLB and the page file on disk — as a single chain. You’ll learn to read Resource Monitor and Performance Monitor metrics, prove “not enough memory” with numbers and model virtual memory performance in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["interpret the memory figures in Task Manager, Resource Monitor and Performance Monitor (In use, Committed, Standby, Hard faults/sec)", "identify signs of memory shortage and thrashing from measurement results", "write a program that translates a virtual address into a physical one using a page table and models a TLB", "compare the FIFO, LRU and OPT page replacement algorithms by the number of page faults", "calculate the effective access time (EAT), taking the TLB and page faults into account", "give a well-founded recommendation for improving the memory system based on measurements"], "plan": ["Analyzing memory system performance"], "file": "09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
@@ -662,8 +662,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can comment on the memory metrics (In use, Committed, Standby, Hard faults/sec) in Task Manager, Resource Monitor and Performance Monitor</li><li>You can detect the signs of memory loss and thrashing based on measurement results</li><li>You can write a program that converts the virtual address to a physical address on a page table and models TLB</li><li>You can compare FIFO, LRU and OPT page switching algorithms by the number of page errors</li><li>You can calculate the effective access time (EAT) with TLB and page errors</li><li>Based on measurements , you can make a reasoned recommendation to improve memory .</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analyzing memory system performance</li></ol></div></div><div class="pyto"><p>The most important metric in memory analysis is <b>Hard Faults/sec</b> (pages read from disk). “Memory 85%” is nothing to fear: Windows uses free RAM as cache (Standby). If hard faults are constantly in the hundreds or thousands — that’s when RAM is really running short :ik-qidiruv:</p></div></section>
-<div class="hook"><b class="q">Task Manager says Memory: 92% Do I need to buy new RAM?</b><p>Don't rush! Windows recognizes the free memory as waste and fills it with read-from-disk files cache to be released instantly if needed. Other signs indicate a real problem: disk crashes, hundreds of times per second <b>hard fault</b>Today, you're going to learn how to examine a computer like a doctor and diagnose it with numbers.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>interpret the memory figures in Task Manager, Resource Monitor and Performance Monitor (In use, Committed, Standby, Hard faults/sec)</li><li>identify signs of memory shortage and thrashing from measurement results</li><li>write a program that translates a virtual address into a physical one using a page table and models a TLB</li><li>compare the FIFO, LRU and OPT page replacement algorithms by the number of page faults</li><li>calculate the effective access time (EAT), taking the TLB and page faults into account</li><li>give a well-founded recommendation for improving the memory system based on measurements</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analyzing memory system performance</li></ol></div></div><div class="pyto"><p>The most important metric in memory analysis is <b>Hard Faults/sec</b> (pages read from disk). “Memory 85%” is nothing to fear: Windows uses free RAM as cache (Standby). If hard faults are constantly in the hundreds or thousands — that’s when RAM is really running short :ik-qidiruv:</p></div></section>
+<div class="hook"><b class="q">Task Manager says “Memory: 92%”. Do you need to buy new RAM?</b><p>Not so fast! Windows treats idle memory as “waste” and fills it with a cache of files read from disk, which it releases instantly when needed. A real problem shows up through other signs: the disk working non-stop, hundreds of <b>hard faults</b> per second, “Committed” approaching the limit. Today you will learn to examine a computer like a “doctor” and make the diagnosis with numbers.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -683,61 +683,61 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <p>When a processor executes the read from memory command, the query goes through the following chain. Each node has its own mission and the total time is the sum of those nodes:</p>
+  <p>When the processor executes a “read from memory” instruction, the request passes through the following chain. Each link has its own “miss”, and the total time is the sum of these links:</p>
   <figure class="fig">
-    <svg viewBox="0 0 720 150" role="img" aria-label="Memory system chain">
+    <svg viewBox="0 0 720 150" role="img" aria-label="The memory system chain">
       <defs><marker id="a09a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22D3EE"/></marker></defs>
       <g font-size="12" text-anchor="middle">
-        <rect x="5" y="30" width="95" height="56" rx="8" fill="rgba(34,211,238,.14)" stroke="#22D3EE"/><text x="52" y="54" class="svg-text" font-weight="700">AND</text><text x="52" y="72" class="svg-muted">location of the application</text>
-        <rect x="125" y="30" width="95" height="56" rx="8" fill="rgba(167,139,250,.16)" stroke="#A78BFA"/><text x="172" y="54" class="svg-text" font-weight="700">TLB</text><text x="172" y="72" class="svg-muted">≈ 1 clock</text>
+        <rect x="5" y="30" width="95" height="56" rx="8" fill="rgba(34,211,238,.14)" stroke="#22D3EE"/><text x="52" y="54" class="svg-text" font-weight="700">AND</text><text x="52" y="72" class="svg-muted">program address</text>
+        <rect x="125" y="30" width="95" height="56" rx="8" fill="rgba(167,139,250,.16)" stroke="#A78BFA"/><text x="172" y="54" class="svg-text" font-weight="700">TLB</text><text x="172" y="72" class="svg-muted">≈ 1 clock cycle</text>
         <rect x="245" y="30" width="105" height="56" rx="8" fill="rgba(167,139,250,.16)" stroke="#A78BFA"/><text x="297" y="54" class="svg-text" font-weight="700">Page walk</text><text x="297" y="72" class="svg-muted">TLB miss: + tens of ns</text>
-        <rect x="375" y="30" width="100" height="56" rx="8" fill="rgba(52,211,153,.16)" stroke="#34D399"/><text x="425" y="54" class="svg-text" font-weight="700">L1/L2/L3</text><text x="425" y="72" class="svg-muted">115 ns</text>
-        <rect x="500" y="30" width="95" height="56" rx="8" fill="rgba(251,146,60,.16)" stroke="#FB923C"/><text x="547" y="54" class="svg-text" font-weight="700">RAM</text><text x="547" y="72" class="svg-muted">60 to 110 ns</text>
-        <rect x="620" y="30" width="95" height="56" rx="8" fill="rgba(251,113,133,.16)" stroke="#FB7185"/><text x="667" y="54" class="svg-text" font-weight="700">Disk</text><text x="667" y="72" class="svg-muted">hard fault: μsms</text>
+        <rect x="375" y="30" width="100" height="56" rx="8" fill="rgba(52,211,153,.16)" stroke="#34D399"/><text x="425" y="54" class="svg-text" font-weight="700">L1/L2/L3</text><text x="425" y="72" class="svg-muted">1–15 ns</text>
+        <rect x="500" y="30" width="95" height="56" rx="8" fill="rgba(251,146,60,.16)" stroke="#FB923C"/><text x="547" y="54" class="svg-text" font-weight="700">RAM</text><text x="547" y="72" class="svg-muted">60–110 ns</text>
+        <rect x="620" y="30" width="95" height="56" rx="8" fill="rgba(251,113,133,.16)" stroke="#FB7185"/><text x="667" y="54" class="svg-text" font-weight="700">Disk</text><text x="667" y="72" class="svg-muted">hard fault: µs–ms</text>
         <g stroke="#22D3EE" stroke-width="2" marker-end="url(#a09a1)"><line x1="100" y1="58" x2="121" y2="58"/><line x1="220" y1="58" x2="241" y2="58"/><line x1="350" y1="58" x2="371" y2="58"/><line x1="475" y1="58" x2="496" y2="58"/><line x1="595" y1="58" x2="616" y2="58"/></g>
-        <text x="360" y="120" class="svg-muted">Each stage is 31000 times faster than the next; system efficiency depends on which joint misses most</text>
+        <text x="360" y="120" class="svg-muted">Each step is 3–1000 times faster than the next; system performance depends most on the link where the most misses occur</text>
       </g>
     </svg>
-    <figcaption><b>Figure 9.1 is shown below.</b> The path of a single memory access: translation (TLB, page table) and data (cache, RAM, disk)</figcaption>
+    <figcaption><b>Figure 9.1.</b> The path of a single memory access: translation (TLB, page table) and data (cache, RAM, disk)</figcaption>
   </figure>
   <pre class="code"><span class="code-cap">main formulas</span>AMAT = t_L1 + m1 * (t_L2 + m2 * (t_L3 + m3 * t_RAM))
 EAT_TLB   = h * (t_tlb + t_mem) + (1 - h) * (t_tlb + (k + 1) * t_mem)   <span class="tc"># k — jadval darajalari</span>
 EAT_fault = (1 - p) * t_mem + p * t_fault                                <span class="tc"># p — sahifa xatosi ehtimoli</span>
 PA        = PFN * sahifa + offset;  VPN = VA // sahifa;  offset = VA % sahifa</pre>
-  <div class="table-wrap"><div class="cap">Table 9.1 Windows memory parameters: where and why</div>
-  <table><thead><tr><th>Indicator</th><th>Where</th><th>What it means</th></tr></thead><tbody>
-    <tr><td>Compressed , Available</td><td>Task Manager → Performance → Memory</td><td>RAM that is busy and can be given out immediately</td></tr>
-    <tr><td>Committed X / Y GB</td><td>Task Manager</td><td>promised / limit (RAM + pagefile)</td></tr>
-    <tr><td>Speed, Slots used, Form factor</td><td>Task Manager</td><td>RAM frequency, busy slots for checking channels</td></tr>
-    <tr><td>Hardware Reserved / In Use / Modified</td><td>The resource is monitored by</td><td>distribution of physical memory</td></tr>
-    <tr><td>Hard Faults/sec (by area)</td><td>The resource is monitored by</td><td>which program is reading the page from disk</td></tr>
-    <tr><td><code>\Memory\Available MBytes</code>, <code>\Memory\Pages/sec</code></td><td>Performance Monitor , with PowerShell <code>Get-Counter</code></td><td>time monitoring and log</td></tr>
+  <div class="table-wrap"><div class="cap">Table 9.1. Windows memory metrics: where to find them and what they are for</div>
+  <table><thead><tr><th>Characteristic</th><th>Where</th><th>What it means</th></tr></thead><tbody>
+    <tr><td>In use (Compressed), Available</td><td>Task Manager → Performance → Memory</td><td>RAM in use and RAM that can be handed out immediately</td></tr>
+    <tr><td>Committed X / Y GB</td><td>Task Manager</td><td>committed / limit (RAM + pagefile)</td></tr>
+    <tr><td>Speed, Slots used, Form factor</td><td>Task Manager</td><td>RAM frequency and occupied slots — for checking the channels</td></tr>
+    <tr><td>Hardware Reserved / In Use / Modified / Standby / Free</td><td>Resource Monitor → Memory</td><td>distribution of physical memory</td></tr>
+    <tr><td>Hard Faults/sec (per process)</td><td>Resource Monitor → Memory</td><td>which program is reading pages from disk</td></tr>
+    <tr><td><code>\Memory\Available MBytes</code>, <code>\Memory\Pages/sec</code></td><td>Performance Monitor (perfmon), PowerShell <code>Get-Counter</code></td><td>monitoring over time and logging</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Work procedure" data-sub="Preparation">
-  <h2>Purpose of work, programs and procedure</h2>
+  <h2>Purpose of the work, programs and procedure</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p>Measure the state of a computer memory system (RAM, virtual memory, paging) under load, identify bottlenecks and base results on calculations (EAT, page errors).</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Tools</h4><ul><li>The Task Manager (<code>Ctrl+Shift+Esc</code>)</li><li>This is the Resource Monitor (<code>resmon</code>)</li><li>Performance Monitor (including<code>perfmon</code>)</li><li>PowerShell is <code>systeminfo</code></li><li>On Linux , you can use: <code>free -h</code>, <code>vmstat 1</code>, <code>/proc/meminfo</code></li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p>To measure the state of the computer's memory system (RAM, virtual memory, paging) under load, identify bottlenecks and justify the results with calculations (EAT, page faults).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Tools</h4><ul><li>Task Manager (<code>Ctrl+Shift+Esc</code>)</li><li>Resource Monitor (<code>resmon</code>)</li><li>Performance Monitor (<code>perfmon</code>)</li><li>PowerShell, <code>systeminfo</code></li><li>On Linux , you can use: <code>free -h</code>, <code>vmstat 1</code>, <code>/proc/meminfo</code></li></ul></div>
   </div>
-  <h3>How to play on your computer</h3>
+  <h3>Procedure on your own computer</h3>
   <ol class="steps">
-    <li><div class="st-title">Download the configuration</div><p>Task Manager → Performance → Memory: size, Speed, Slots used, Form factor, Hardware reserved. Modules in PowerShell are as follows: <code>Get-CimInstance Win32_PhysicalMemory | Select-Object DeviceLocator, Capacity, Speed, ConfiguredClockSpeed</code>. Paging file: <code>systeminfo</code> the rows Virtual Memory and Page File Location (s) in output.</p></li>
-    <li><div class="st-title">Free state (based)</div><p>After the computer has been loaded for 5 minutes, write a colored line (In Use, Modified, Standby, Free) and Committed on the Resource Monitor → Memory tab.</p></li>
-    <li><div class="st-title">Turn on the Monitoring</div><p>PowerShell is used to <code>Get-Counter '\Memory\Available MBytes','\Memory\Pages/sec' -SampleInterval 2 -MaxSamples 60 | Export-Counter -Path $HOME\xotira.blg</code> Alternatively, add these counters to the graph in Performance.</p></li>
-    <li><div class="st-title">Apply a load</div><p>Open heavy applications step by step: 20 to 30 tabs in the browser, video editor, game or virtual machine. Write Hard Faults/sec and Committed on Resource Monitor at each stage.</p></li>
-    <li><div class="st-title">Analysis and conclusions</div><p>Extract the mean and maximum values from the log, calculate EAT, and answer with numbers to the question "Is there enough RAM?"</p></li>
+    <li><div class="st-title">Write down the configuration</div><p>Task Manager → Performance → Memory: capacity, Speed, Slots used, Form factor, Hardware reserved. Modules in PowerShell: <code>Get-CimInstance Win32_PhysicalMemory | Select-Object DeviceLocator, Capacity, Speed, ConfiguredClockSpeed</code>. Paging file: the “Virtual Memory” and “Page File Location(s)” lines in the output of <code>systeminfo</code>.</p></li>
+    <li><div class="st-title">Idle state (baseline)</div><p>5 minutes after the computer has started, on the Resource Monitor → Memory tab, write down the coloured bar (In Use, Modified, Standby, Free) and the Committed value.</p></li>
+    <li><div class="st-title">Turn on monitoring</div><p>PowerShell: <code>Get-Counter '\Memory\Available MBytes','\Memory\Pages/sec' -SampleInterval 2 -MaxSamples 60 | Export-Counter -Path $HOME\xotira.blg</code> — a 2-minute log. Alternative: add these counters to a graph in perfmon.</p></li>
+    <li><div class="st-title">Apply a load</div><p>Open heavy programs step by step: 20–30 browser tabs, a video editor, a game or a virtual machine. At each stage, write down Hard Faults/sec and Committed from Resource Monitor.</p></li>
+    <li><div class="st-title">Analysis and conclusion</div><p>Get the average and maximum values from the log (with the program from task 7), calculate EAT and answer the question “Is there enough RAM?” with numbers.</p></li>
   </ol>
-  <div class="callout warn"><span class="ct">Be careful</span><p>No need to delete the paging file or change system settings This only works <b>we will observe</b>Do not change settings on the lab computer without administrator permission.</p></div>
+  <div class="callout warn"><span class="ct">Be careful</span><p>There is no need to turn off the paging file or change system settings — in this work we <b>only observe</b>. Do not change settings on a lab computer without the administrator's permission.</p></div>
 </section>
 
-<section class="sec" data-toc="Analysis of the memory system" data-sub="Practical 9">
+<section class="sec" data-toc="Memory system analysis" data-sub="Practical 9">
   <h2>Analyzing memory system performance</h2>
-  <p class="lead-p">There are three sample tasks: (1) reading the Resource Monitor metrics under load, (2) calculating the effective access time across a complete chain, (3) comparing page switching algorithms.</p>
+  <p class="lead-p">Three worked tasks: (1) reading Resource Monitor figures under load, (2) calculating the effective access time over the whole chain, (3) comparing page replacement algorithms.</p>
 
-  <h3>Sample task 1 The memory under the load (Resource Monitor replica)</h3>
-  <p>In the following tutorial, select your computer's RAM and oching each application. See how the colored line changes to Committed and Hard Faults/sec. Values are realistic <b>sample model</b>, is not the actual measure.</p>
+  <h3>Worked task 1. Memory under load (Resource Monitor replica)</h3>
+  <p>In the teaching replica below, choose the computer's RAM size and “open” programs one by one. Watch how the coloured bar, Committed and Hard Faults/sec change. The values come from a realistic <b>sample model</b>, not from real measurements.</p>
   <div class="card" id="a09-resmon">
     <style>
       #a09-resmon .rm-win{border:1px solid #6b7c93;border-radius:6px;background:#f5f6f8;color:#111;font:13px Segoe UI,Tahoma,sans-serif;overflow:hidden}
@@ -759,12 +759,12 @@ PA        = PFN * sahifa + offset;  VPN = VA // sahifa;  offset = VA % sahifa</p
       #a09-resmon input[type=checkbox]{accent-color:#2b5797}
     </style>
     <h4 style="margin-top:0">:ik-grafik: Resource Monitor → Memory (learning replica)</h4>
-    <div class="rm-win"><div class="rm-tb">This is the memory</div><div class="rm-body">
-      <div style="margin-bottom:6px">Physical RAM: <select class="rm-ram"><option value="8">8 GB or more</option><option value="16" selected>16 GB or more</option><option value="32">32 GB or more</option></select> &nbsp; Paging file: <b class="rm-pf"></b></div>
+    <div class="rm-win"><div class="rm-tb">Resource Monitor — Memory</div><div class="rm-body">
+      <div style="margin-bottom:6px">Physical RAM: <select class="rm-ram"><option value="8">8 GB</option><option value="16" selected>16 GB</option><option value="32">32 GB</option></select> &nbsp; Paging file: <b class="rm-pf"></b></div>
       <div class="rm-apps"></div>
-      <table><thead><tr><th>The image</th><th>Hard Faults / sec</th><th>commit (MB)</th><th>Working set (MB)</th></tr></thead><tbody class="rm-t"></tbody></table>
+      <table><thead><tr><th>Image</th><th>Hard Faults/sec</th><th>Commit (MB)</th><th>Working Set (MB)</th></tr></thead><tbody class="rm-t"></tbody></table>
       <div class="rm-bar"></div>
-      <div class="rm-leg"><span><i style="background:#8a8a8a"></i>Hardware Reserved</span><span><i style="background:#3cb043"></i>In Use</span><span><i style="background:#f08c1a"></i>Modified</span><span><i style="background:#2f6fd6"></i>Standby mode</span><span><i style="background:#9fd0ff"></i>Free of charge</span></div>
+      <div class="rm-leg"><span><i style="background:#8a8a8a"></i>Hardware Reserved</span><span><i style="background:#3cb043"></i>In Use</span><span><i style="background:#f08c1a"></i>Modified</span><span><i style="background:#2f6fd6"></i>Standby</span><span><i style="background:#9fd0ff"></i>Free</span></div>
       <div class="rm-sum"></div>
     </div></div>
     <div class="rm-ver"></div>
@@ -803,20 +803,20 @@ PA        = PFN * sahifa + offset;  VPN = VA // sahifa;  offset = VA % sahifa</p
     ap.addEventListener('change',upd);w.querySelector('.rm-ram').addEventListener('change',upd);upd();
   })();
   </script>
-  <div class="w-quiz" data-title="Questions about replica"><script type="application/json">
+  <div class="w-quiz" data-title="Questions on the replica"><script type="application/json">
   [{"q":"Chrome, Telegram and Premiere Pro are available on a 16 GB system. Available is low, but Hard Faults/sec is almost 0.","o":["Not enough RAM for now","Need to add RAM immediately","Pagefile needs to be deleted","Disk buzilgan"],"a":0,"e":"No hard disk failures workbooks can hold RAM."},
    {"q":"What happens when you open a game and Chrome together on an 8 GB system?","o":["Hard faults increase sharply, workloads shrink","Standby oshadi","Committed kamayadi","Nothing changes"],"a":0,"e":"Demand exceeds RAM pages are being extracted and read back."},
    {"q":"What is the committed limit?","o":["Physical RAM + page layout file","Physical RAM only","Disk hajmi","L3 kesh × yadrolar"],"a":0,"e":"This is the limit that Windows can commit virtual memory to processes."}]
   </script></div>
 
-  <h3>Model assignment 2 . Efficient turnaround time across the entire chain</h3>
-  <p><b>Condition:</b> TLB hit rate 98%, TLB search 1 ns, page table of 4 levels, memory access (mixing cache and RAM, AMAT) 5 ns; probability of a page error is 1/1,000,000, error processing (SSD) 100 μs.</p>
+  <h3>Worked task 2. Effective access time over the whole chain</h3>
+  <p><b>Given:</b> TLB hit rate 98%, TLB lookup 1 ns, a 4-level page table, memory access (cache and RAM combined, AMAT) 5 ns; page fault probability 1 / 1,000,000, fault handling (SSD) 100 µs. Calculate the EAT.</p>
   <ol class="steps">
-    <li><div class="st-title">Part of the TLB</div><p>Hit: 1 + 5 = 6 seconds Miss: 1 + (4 + 1) × 5 = 26 seconds EAT<sub>TLB</sub> = 0.98 × 6 + 0.02 × 26 is equal to 6.4 ns</p></li>
-    <li><div class="st-title">Page errors</div><p>EAT = (1 − p) × 6.4 + p × 100,000 ns = 6.4 + 0.1 ≈ 6.5 ns. Even if there is a single error of 100 μs, one in a million is only +1.6%.</p></li>
-    <li><div class="st-title">Compare</div><p>If p = 1 / 1000 (thrashing), the EAT is ≈ 6.4 + 100 = 106 ns <b>16 times</b> On an HDD (8 ms), this is ≈ 8 μs 1250!</p></li>
+    <li><div class="st-title">The TLB part</div><p>Hit: 1 + 5 = 6 ns. Miss: 1 + (4 + 1) × 5 = 26 ns. EAT<sub>TLB</sub> = 0.98 × 6 + 0.02 × 26 = 6.4 ns.</p></li>
+    <li><div class="st-title">Page faults</div><p>EAT = (1 − p) × 6.4 + p × 100,000 ns = 6.4 + 0.1 ≈ 6.5 ns. Even though one fault costs 100 µs, at one in a million it is only +1.6%.</p></li>
+    <li><div class="st-title">Compare</div><p>If p = 1 / 1000 (thrashing): EAT ≈ 6.4 + 100 = 106 ns — <b>16 times</b> slower. With an HDD (8 ms) it is ≈ 8 µs — 1250 times!</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Example: EAT calculator" data-desc="Replace p and t_fault to get a sense of how valuable page faults are.">
+  <div class="w-py" id="py-1" data-title="Sample: EAT calculator" data-desc="Change p and t_fault to get a feel for how “expensive” page faults are.">
   <script type="text/plain" class="kod">
 h, t_tlb, k, t_mem = 0.98, 1, 4, 5          # TLB hit, TLB ns, jadval darajalari, AMAT ns
 eat_tlb = h * (t_tlb + t_mem) + (1 - h) * (t_tlb + (k + 1) * t_mem)
@@ -828,9 +828,9 @@ for nom, t_fault in [("SSD", 100_000), ("HDD", 8_000_000)]:
         print(f"{nom}: p = {p:g} -> EAT = {eat:10.1f} ns ({eat / eat_tlb:7.1f} marta sekin)")
   </script></div>
 
-  <h3>Example assignment 3 - Page switching algorithms</h3>
-  <p>When RAM is full, the CPU chooses which page to output. <b>FIFO</b> the first one to arrive, <b>LRU</b> the longest unused, <b>OPT</b> In the following code, compare all three for a single line of references.</p>
-  <div class="w-py" id="py-2" data-title="Sample: FIFO, LRU and OPT" data-desc="Change the ref row and frame count. Compare 3 to 4 frames for FIFO: 1 2 3 4 1 2 5 1 2 3 4 As more frames are added in row 5, so is error (Belady anomaly)!">
+  <h3>Worked task 3. Page replacement algorithms</h3>
+  <p>When RAM is full, the OS chooses which page to evict. <b>FIFO</b> evicts the one that arrived first, <b>LRU</b> the one unused for the longest time, <b>OPT</b> (Belady's optimal algorithm) the one that will be needed furthest in the future (impossible in practice, but an “ideal” yardstick for comparison). In the code below, compare all three on the same reference string.</p>
+  <div class="w-py" id="py-2" data-title="Sample: FIFO, LRU, OPT" data-desc="Change the ref string and the number of frames. Compare 3 and 4 frames for FIFO: on the string 1 2 3 4 1 2 5 1 2 3 4 5, adding a frame also adds faults (Belady's anomaly)!">
   <script type="text/plain" class="kod">
 ref = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
 freym = 3
@@ -884,9 +884,9 @@ for n in (freym, freym + 1):
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">7 tasks in easy → difficult order. <code>input()</code> Write it without the invitation text.</p>
+  <p class="lead-p">7 tasks ordered from easy → hard. Write <code>input()</code> without a prompt text.</p>
 
-  <div class="w-py" id="py-3" data-title="1 . Translate by page table" data-desc="Enter: page size (in bytes), virtual address (with hex, 0x), n, then in the n-th row VPN PFN (hex, 0x you). Line 1: VPN=0x.., offset=0x..; line 2: PA=0x.. or Page fault (the hex is a lowercase letter, like Python's hex ((())." data-stdin="4096\n0x3a7c\n3\n3 1f\n5 2\n9 0">
+  <div class="w-py" id="py-3" data-title="1. Translation through a page table" data-desc="Input: page size (bytes), virtual address (hex, with 0x), n, then n lines of “VPN PFN” (hex, without 0x). Line 1: “VPN=0x.., offset=0x..”; line 2: “PA=0x..” or “Page fault” (hex in lowercase, like Python's hex())." data-stdin="4096\n0x3a7c\n3\n3 1f\n5 2\n9 0">
   <script type="text/plain" class="kod">
 sahifa = int(input())
 va = int(input(), 16)
@@ -914,7 +914,7 @@ else:
     print("Page fault")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="2 . TLB simulator (LRU) is" data-desc="Enter: number of TLB records, page size (in bytes), hex addresses in a single row (0x you). TLB hit: H, TLB miss: M, Hit rate: X% (1 room)" data-stdin="2\n4096\n1000 1004 2000 1008 3000 2004 1010">
+  <div class="w-py" id="py-4" data-title="2. TLB simulator (LRU)" data-desc="Input: number of TLB entries, page size (bytes), hex addresses on one line (without 0x). Print “TLB hit: H, TLB miss: M, Hit rate: X%” (1 decimal)." data-stdin="2\n4096\n1000 1004 2000 1008 3000 2004 1010">
   <script type="text/plain" class="kod">
 n = int(input())
 sahifa = int(input())
@@ -939,7 +939,7 @@ miss = len(oqim) - hit
 print(f"TLB hit: {hit}, TLB miss: {miss}, Hit rate: {100 * hit / len(oqim):.1f}%")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="3 Replacing the FIFO page" data-desc="Enter: the number of frames and page numbers in a row. For each reference, extract F (error) or . (no error) without probel, with Page errors: N in the next row." data-stdin="3\n7 0 1 2 0 3 0 4 2 3 0 3 2">
+  <div class="w-py" id="py-5" data-title="3. FIFO page replacement" data-desc="Input: number of frames and, on one line, page numbers. For each access print F (fault) or . (no fault) without spaces, then on the next line “Sahifa xatolari: N”." data-stdin="3\n7 0 1 2 0 3 0 4 2 3 0 3 2">
   <script type="text/plain" class="kod">
 n = int(input())
 ref = list(map(int, input().split()))
@@ -962,7 +962,7 @@ print(s)
 print(f"Sahifa xatolari: {s.count('F')}")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="4 . Comparison of LRU and OPT" data-desc="Enter: number of frames and page numbers. LRU: a, OPT: b, LRU/OPT: c (remove 2 spaces). If several pages in OPT don't occur at all in the future, remove those that are oldest in memory (first on the list)." data-stdin="3\n7 0 1 2 0 3 0 4 2 3 0 3 2">
+  <div class="w-py" id="py-6" data-title="4. Comparing LRU and OPT" data-desc="Input: number of frames and page numbers. Print “LRU: a”, “OPT: b”, “LRU/OPT: c” (2 decimals). In OPT, if several pages never occur again in the future, evict the one of them that is earliest in memory (first in the list)." data-stdin="3\n7 0 1 2 0 3 0 4 2 3 0 3 2">
   <script type="text/plain" class="kod">
 n = int(input())
 ref = list(map(int, input().split()))
@@ -995,7 +995,7 @@ print(f"OPT: {opt}")
 print(f"LRU/OPT: {lru / opt:.2f}")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="5 . EAT with TLB" data-desc="Enter: TLB search time (ns), memory request (ns), TLB hit rate (%), number of page table levels. EAT = X.X ns and Slowdown: YYY times (relative to the memory request)" data-stdin="1\n5\n98\n4">
+  <div class="w-py" id="py-7" data-title="5. EAT with a TLB" data-desc="Input: TLB lookup time (ns), memory access (ns), TLB hit rate (%), number of page table levels. Print “EAT = X.X ns” and “Sekinlashish: Y.YY marta” (relative to a memory access)." data-stdin="1\n5\n98\n4">
   <script type="text/plain" class="kod">
 t_tlb = float(input())
 t_mem = float(input())
@@ -1013,7 +1013,7 @@ print(f"EAT = {eat:.1f} ns")
 print(f"Sekinlashish: {eat / t_mem:.2f} marta")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="6 . Cost of page errors" data-desc="Enter: memory address t (ns), error processing time (μs), N (an average of one error for every N addresses). EAT = X.X ns, Slowdown: YY times and the limit of 10%: N ≥ Z (minimum integer N to have EAT ≤ 1.1·t)" data-stdin="100\n100\n100000">
+  <div class="w-py" id="py-8" data-title="6. The cost of page faults" data-desc="Input: memory access t (ns), fault handling time (µs), N (on average one fault every N accesses). Print “EAT = X.X ns”, “Sekinlashish: Y.Y marta” and “10% chegarasi: N ≥ Z” (the smallest integer N for which EAT ≤ 1.1·t)." data-stdin="100\n100\n100000">
   <script type="text/plain" class="kod">
 import math
 t = float(input())
@@ -1035,7 +1035,7 @@ print(f"Sekinlashish: {eat / t:.1f} marta")
 print(f"10% chegarasi: N ≥ {math.ceil((f - t) / (0.1 * t))}")
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="7 . Analysis of the monitoring log" data-desc="Input: n, followed by Available_MB Pages_sec in row n. Output: Min Available: X MB, Mean Pages/sec: Y (1 room) and diagnosis: min ≥ 1024 and mean &lt; 100 → Enough memory; min &lt; 512 or mean ≥ 500 → Memory deficit; otherwise Borderline. (These are the learning criteria.)" data-stdin="5\n6200 3\n5800 12\n4100 40\n3900 25\n5100 8">
+  <div class="w-py" id="py-9" data-title="7. Analysing a monitoring log" data-desc="Input: n, then n lines of “Available_MB Pages_sec”. Output: “Min Available: X MB”, “O‘rtacha Pages/sec: Y” (1 decimal) and a diagnosis: min ≥ 1024 and average &lt; 100 → “Xotira yetarli”; min &lt; 512 or average ≥ 500 → “Xotira tanqis”; otherwise “Chegarada”. (These are teaching criteria.)" data-stdin="5\n6200 3\n5800 12\n4100 40\n3900 25\n5100 8">
   <script type="text/plain" class="kod">
 n = int(input())
 av, pg = [], []
@@ -1068,21 +1068,21 @@ else:
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Assume that Memory 90% is the problem</td><td>Unnecessary RAM purchases or optimizator programs</td><td>See also Standby and Hard Faults/sec</td></tr>
-    <tr><td>Confusing soft fault and hard fault</td><td>Page Faults/sec has a million views</td><td>Mostly soft fault (in RAM); disk only in hard fault</td></tr>
-    <tr><td>Delete the pagefile for frequency</td><td>Commit limit drops, apps close by mistake</td><td>Keep it in the system- manageable size</td></tr>
-    <tr><td>Conclusion with one short measure</td><td>Random peaks disrupt the diagnosis</td><td>Log (perfmon, Get-Counter) and mean/max</td></tr>
-    <tr><td>Replace offset in page table translation</td><td>Incorrect PA</td><td>PA = PFN × page + offset; the offset does not change</td></tr>
-    <tr><td>Do not update the procedure when a LRU simulator is hit</td><td>Actually becomes FIFO</td><td>Move a hit to the end of the list</td></tr>
+    <tr><td>Treating “Memory 90%” as a problem</td><td>Needless RAM purchases or “optimizer” programs</td><td>Look at Standby and Hard Faults/sec as well</td></tr>
+    <tr><td>Confusing soft faults with hard faults</td><td>Page Faults/sec looks alarming, running into millions</td><td>Most are soft faults (within RAM); the disk is involved only in hard faults</td></tr>
+    <tr><td>Turning off the pagefile “for speed”</td><td>The commit limit drops and programs close with errors</td><td>Leave it at the system-managed size</td></tr>
+    <tr><td>Drawing a conclusion from one short measurement</td><td>A chance spike spoils the diagnosis</td><td>A log (perfmon, Get-Counter) and the average/maximum</td></tr>
+    <tr><td>Replacing the offset too during page table translation</td><td>A wrong PA</td><td>PA = PFN × page + offset; the offset does not change</td></tr>
+    <tr><td>Not updating the order on a hit in an LRU simulator</td><td>It actually turns into FIFO</td><td>Move the element that was hit to the end of the list</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: virtual memory system simulator</h3>
-    <p>Build a complete model. Input: row 1 number of TLB records, number of RAM frames, page size (bytes); row 2 prices (ns): memory request, page walk in the TLB miss, page error; row 3 hex addresses (0x you). Rules: both TLB and frames <b>LRU</b>. Every reference: if in TLB TLB hit; otherwise TLB miss (+page walk); if the page is not in RAM page error (+value of error), when a frame is full, LRU page will be removed and it will also be deleted from TLB. Every reference +memory reference. Any references to the page (even TLB hits) updates the order of frames LRU. Extraction: <code>TLB hit: a, TLB miss: b</code>, <code>Sahifa xatolari: c</code>, <code>Jami vaqt: X.X us</code>. <span class="xp">+ 50 of XP</span></p>
-    <div class="w-py" id="py-10" data-title="The virtual memory simulator" data-stdin="2 3 4096\n100 400 100000\n1000 2000 1004 3000 4000 1008 2000 5000 1000" data-rows="18">
+    <h3>Boss level: a virtual memory system simulator</h3>
+    <p>Build the complete model. Input: line 1 — number of TLB entries, number of RAM frames, page size (bytes); line 2 — costs (ns): memory access, page walk on a TLB miss, page fault; line 3 — hex addresses (without 0x). Rules: both the TLB and the frames use <b>LRU</b>. On each access: if it is in the TLB — TLB hit; otherwise TLB miss (+page walk); if the page is not in RAM — page fault (+fault cost), and if the frames are full, the LRU page is evicted and also removed from the TLB. Every access adds a memory access. Any access to a page (including a TLB hit) updates the LRU order of the frames. Output: <code>TLB hit: a, TLB miss: b</code>, <code>Sahifa xatolari: c</code>, <code>Jami vaqt: X.X us</code>. <span class="xp">+50 XP</span></p>
+    <div class="w-py" id="py-10" data-title="Virtual memory simulator" data-stdin="2 3 4096\n100 400 100000\n1000 2000 1004 3000 4000 1008 2000 5000 1000" data-rows="18">
     <script type="text/plain" class="kod">
 n_tlb, n_fr, sahifa = map(int, input().split())
 t_mem, t_walk, t_fault = map(float, input().split())
@@ -1139,32 +1139,32 @@ print(f"Jami vaqt: {vaqt / 1000:.1f} us")
 <section class="sec" data-toc="Report" data-sub="Submit">
   <h2>Report format</h2>
   <ul class="checklist">
-    <li data-pts="1">Title and computer configuration: RAM size, type, Speed, Slots used, channels, pagefile size</li>
-    <li data-pts="2">Empty state and 3-step upload: Screenshots from the Resource Monitor, Committed and Hard Faults/sec table</li>
-    <li data-pts="2">Diagnosis with the Get-Counter / perfmon log and task 7 program</li>
-    <li data-pts="2">Independent assignments 17: code and test result</li>
-    <li data-pts="1">Boss level solution and 1 additional test you created</li>
-    <li data-pts="2">Conclusion: narrow memory system and reasoned recommendation (with EAT calculation)</li>
+    <li data-pts="1">Title page and computer configuration: RAM size, type, Speed, Slots used, channels, pagefile size</li>
+    <li data-pts="2">Idle state and 3-stage load: Resource Monitor screenshots, a table of Committed and Hard Faults/sec</li>
+    <li data-pts="2">The Get-Counter / perfmon log and the diagnosis produced with the program from task 7</li>
+    <li data-pts="2">Independent tasks 1–7: code and Check result</li>
+    <li data-pts="1">Boss level solution and 1 additional test of your own</li>
+    <li data-pts="2">Conclusion: the bottleneck of the memory system and a well-founded recommendation (with an EAT calculation)</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What is the difference between In use, Committed and Available?</summary><p>In use Currently occupied physical RAM; Committed Promised virtual memory to processes (limited by RAM + pagefile); Available Immediately available RAM (Standby + Free).</p></details>
-    <details class="qa"><summary>What is standby memory, and why is it considered 'empty'?</summary><p>Recently used pages are cached; they don't belong to any process, and can be reused immediately if needed, but also returned to disk without being addressed if requested again.</p></details>
-    <details class="qa"><summary>What's the difference between a hard fault and a soft fault?</summary><p>The hard page is read from disk (expensive); the soft page is in RAM, only connected to a table (cheap).</p></details>
-    <details class="qa"><summary>What are the symptoms and causes of a thrash?</summary><p>Constantly high hard disk failures, the disk is 100% occupied, and the system is very slow; this is because there are too many active process workbooks to hold RAM.</p></details>
-    <details class="qa"><summary>Which counters are important for memory in Performance Monitor?</summary><p>This is a list of all the different ways Memory\Available MBytes, Memory\Pages/sec, Memory\Page Faults/sec, Memory\Committed Bytes, Paging File\% Usage is known.</p></details>
-    <details class="qa"><summary>How does BPD affect effective referral time?</summary><p>A hit translates to ≈ 1 clock; a miss is the number of extra references equal to the number of page table levels. EAT = h(t_tlb + t_mem) + (1 − h) ((t_tlb + (k + 1) t_mem).</p></details>
-    <details class="qa"><summary>Compare the FIFO, LRU and OPT algorithms.</summary><p>FIFO is simple, can be a Belady anomaly; LRU is practically good, needs hardware support; OPT has the least error but requires knowing the future, just for comparison.</p></details>
-    <details class="qa"><summary>What do you get when you put two modules of RAM instead of one?</summary><p>Two-channel mode increases memory throughput by about 2 times.</p></details>
+    <details class="qa"><summary>What is the difference between In use, Committed and Available?</summary><p>In use — physical RAM occupied right now; Committed — virtual memory promised to processes (its limit is RAM + pagefile); Available — RAM that can be handed out immediately (Standby + Free).</p></details>
+    <details class="qa"><summary>What is standby memory and why is it considered “free”?</summary><p>A cache of recently used pages; it belongs to no process and can be reused immediately when needed, and if a page in it is requested again, it is returned without accessing the disk.</p></details>
+    <details class="qa"><summary>How do a hard fault and a soft fault differ?</summary><p>Hard — the page is read from disk (expensive); soft — the page is already in RAM and only has to be mapped into the table (cheap).</p></details>
+    <details class="qa"><summary>What are the signs and causes of thrashing?</summary><p>Constantly high hard faults, a disk at 100% and a very slow system; the cause is that the working sets of the active processes do not fit in RAM.</p></details>
+    <details class="qa"><summary>Which Performance Monitor counters matter for memory?</summary><p>Memory\Available MBytes, Memory\Pages/sec, Memory\Page Faults/sec, Memory\Committed Bytes, Paging File\% Usage.</p></details>
+    <details class="qa"><summary>How does the TLB affect effective access time?</summary><p>On a hit, translation takes ≈ 1 clock cycle; on a miss there are extra accesses equal to the number of page table levels. EAT = h(t_tlb + t_mem) + (1 − h)(t_tlb + (k + 1)t_mem).</p></details>
+    <details class="qa"><summary>Compare the FIFO, LRU and OPT algorithms.</summary><p>FIFO is simple and can show Belady's anomaly; LRU works well in practice but needs hardware support; OPT gives the fewest faults but requires knowing the future, so it is only for comparison.</p></details>
+    <details class="qa"><summary>What do you gain by installing two modules instead of one RAM module?</summary><p>Dual-channel mode — memory bandwidth roughly doubles.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Computer memory systems: a complex study of the mechanisms of RAM, cache, virtual memory and access to memory</b> (2 hours) Depending on the parameters in your variant: (1) calculate EAT taking into account TLB and page errors; (2) find FIFO, LRU, OPT errors for the reference string; (3) write a 10-minute memory log to your computer and diagnose.</p>
+  <p>Independent work topic from the course syllabus: <b>“Computer memory systems: a comprehensive study of RAM, cache, virtual memory and memory access mechanisms”</b> (2 hours). Using the parameters of your variant: (1) calculate EAT taking the TLB and page faults into account; (2) find the FIFO, LRU and OPT faults for the reference string; (3) record a 10-minute memory log on your own computer and make a diagnosis.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["TLB 98%, t_mem 80 ns, 4 daraja, p = 1/10⁶, SSD 100 µs; qator: 7 0 1 2 0 3 0 4 2 3, 3 freym",
    "TLB 95%, t_mem 100 ns, 2 daraja, p = 1/10⁵, HDD 8 ms; qator: 1 2 3 4 1 2 5 1 2 3 4 5, 3 freym",
@@ -1181,23 +1181,23 @@ print(f"Jami vaqt: {vaqt / 1000:.1f} us")
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>EAT count is correct (with TLB and page errors)</td><td>1</td></tr>
-    <tr><td>FIFO, LRU, OPT charts are correct, results compared</td><td>1</td></tr>
-    <tr><td>Logs and graphics for your computer</td><td>1</td></tr>
-    <tr><td>Diagnosis and recommendation based on numbers</td><td>2</td></tr>
+    <tr><td>The EAT calculation is correct (with TLB and page faults)</td><td>1</td></tr>
+    <tr><td>The FIFO, LRU and OPT tables are correct and the results are compared</td><td>1</td></tr>
+    <tr><td>The log and graphs from your own computer</td><td>1</td></tr>
+    <tr><td>The diagnosis and recommendation are backed by numbers</td><td>2</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Chain</b>VA → TLB → page walk → cache → RAM → disk; each node has its own mission.</div>
-    <div><b>The correct index</b>Memory not % Hard Faults/sec, Available and Committed/limit.</div>
-    <div><b>Standby mode</b>Useful cache is immediately released if needed.</div>
-    <div><b>EAT</b>A TLB fault adds tens of ns, and a hard fault adds μsms.</div>
-    <div><b>Replacing</b>OPT ≤ LRU; Belady anomaly is possible in FIFO.</div>
-    <div><b>Monitoring of</b>perfmon / Get-Counter log and mean-maximum analysis is performed.</div>
-    <div><b>Recommended</b>Thrashing Add RAM; one module Two channels with the other added.</div>
+    <div><b>The chain</b>VA → TLB → page walk → cache → RAM → disk; each link has its own miss.</div>
+    <div><b>The right metric</b>Not Memory % but Hard Faults/sec, Available and Committed/limit.</div>
+    <div><b>Standby</b>A useful cache, released immediately when needed.</div>
+    <div><b>EAT</b>A TLB miss adds tens of ns, while a hard fault adds µs–ms.</div>
+    <div><b>Replacement</b>OPT ≤ LRU; Belady's anomaly is possible with FIFO.</div>
+    <div><b>Monitoring</b>A perfmon / Get-Counter log and analysis of averages and maximums.</div>
+    <div><b>Recommendation</b>Thrashing — add RAM; a single module — add a second one for dual channel.</div>
   </div>
 </section>
 <section class="final" id="natija">

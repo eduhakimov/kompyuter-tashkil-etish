@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "amaliy", "num": 15, "prog": "kte", "title": "Evaluating GPU performance with benchmarks", "lead": "In the last lesson you read the graphics card’s “passport” and calculated TFLOPS. But only one question matters to a gamer: <b>how many frames will I get in a game, and is it smooth?</b> Only a <b>benchmark</b> can answer that. Today we learn to run a benchmark properly, read the average FPS, 1% low and frame time graph in the results window, and then analyze the results with Python.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain the differences between synthetic and real (in-game) benchmarks, their advantages and limitations", "you can run the benchmark under repeatable conditions (driver, temperature, power mode, repeat measurement)", "You can calculate the correlation between FPS and frame time, average FPS and 1% low", "You can then use the result to determine what's causing this limitation (GPU, CPU, video memory, heat consumption).", "You can compare different GPUs in terms of performance, energy efficiency and price.", "You can write a Python program that analyzes time frame lists"], "plan": ["Evaluating GPU performance with benchmarks"], "file": "15_GPU_unumdorligini_benchmark_orqali_baholash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "amaliy", "num": 15, "prog": "kte", "title": "Evaluating GPU performance with benchmarks", "lead": "In the last lesson you read the graphics card’s “passport” and calculated TFLOPS. But only one question matters to a gamer: <b>how many frames will I get in a game, and is it smooth?</b> Only a <b>benchmark</b> can answer that. Today we learn to run a benchmark properly, read the average FPS, 1% low and frame time graph in the results window, and then analyze the results with Python.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the difference between synthetic and real (in-game) benchmarks, along with their strengths and limitations", "run a benchmark under repeatable conditions (driver, temperature, power mode, repeated measurements)", "relate FPS to frame time and correctly calculate the average FPS and 1% low figures", "identify the limiting factor from the results (GPU, CPU, video memory, overheating)", "compare different GPUs by performance, energy efficiency and price", "write a Python program that analyses a list of frame times"], "plan": ["Evaluating GPU performance with benchmarks"], "file": "15_GPU_unumdorligini_benchmark_orqali_baholash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
@@ -662,8 +662,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">15</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can explain the differences between synthetic and real (in-game) benchmarks, their advantages and limitations</li><li>you can run the benchmark under repeatable conditions (driver, temperature, power mode, repeat measurement)</li><li>You can calculate the correlation between FPS and frame time, average FPS and 1% low</li><li>You can then use the result to determine what's causing this limitation (GPU, CPU, video memory, heat consumption).</li><li>You can compare different GPUs in terms of performance, energy efficiency and price.</li><li>You can write a Python program that analyzes time frame lists</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Evaluating GPU performance with benchmarks</li></ol></div></div><div class="pyto"><p>One rule: <b>one size not a size</b>Do each benchmark at least three times, under the same conditions, and take the average.</p></div></section>
-<div class="hook"><b class="q">Are 60 FPS and 60 FPS always the same?</b><p>Two of your friends are saying, "I have 60 fps in a month", and one is going smooth as ice, while the other is losing it every few seconds. <b>in the course of time</b>So modern benchmarks don't just measure the average FPS, they also take into account that some frames can be shot at 50 fps instead of 16 fps. <b>1% low</b> And it shows you the frame time graph.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the difference between synthetic and real (in-game) benchmarks, along with their strengths and limitations</li><li>run a benchmark under repeatable conditions (driver, temperature, power mode, repeated measurements)</li><li>relate FPS to frame time and correctly calculate the average FPS and 1% low figures</li><li>identify the limiting factor from the results (GPU, CPU, video memory, overheating)</li><li>compare different GPUs by performance, energy efficiency and price</li><li>write a Python program that analyses a list of frame times</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Evaluating GPU performance with benchmarks</li></ol></div></div><div class="pyto"><p>One rule: <b>a single measurement is no measurement</b>. Run every benchmark at least 3 times under the same conditions and take the average. Do the same in the simulator: you will see that the results differ slightly.</p></div></section>
+<div class="hook"><b class="q">Is 60 FPS always the same as 60 FPS?</b><p>Two of your friends say “I get 60 FPS” in the same game. For one the game runs as smooth as butter, while for the other it “freezes” every few seconds. The secret is in the <b>frame time</b>: even with an average of 60 FPS, some frames may take 50 ms to draw instead of 16 ms. That is why modern benchmarks show not only the average FPS but also the <b>1% low</b> and a frame time graph.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -683,41 +683,41 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 15.1: Types of GPU benchmarks</div>
+  <div class="table-wrap"><div class="cap">Table 15.1. Types of GPU benchmarks</div>
   <table><thead><tr><th>Type</th><th>Examples</th><th>What it measures</th><th>Note</th></tr></thead><tbody>
-    <tr><td>Synthetic graphic</td><td>3DMark Time Spy / Steel Nomad, Unigine Superposition / Heaven is the first</td><td>DirectX/Vulkan scene drawing speed, point</td><td>compare the score with other scores from this test only</td></tr>
-    <tr><td>Real play</td><td>In-game benchmark mode, repeatable route</td><td>average FPS, 1% low, frame time</td><td>have exactly the same settings and permissions</td></tr>
-    <tr><td>Calculate (compute)</td><td>Blender Benchmark, Geekbench (OpenCL/Vulkan), and other AI benchmarks</td><td>The performance of the render, CUDA/OpenCL</td><td>important for a multimedia workstation</td></tr>
-    <tr><td>Stress test</td><td>FurMark and OCCT</td><td>stability, temperature and power</td><td>this is not a performance test to check cooling</td></tr>
+    <tr><td>Synthetic graphics</td><td>3DMark Time Spy / Steel Nomad, Unigine Superposition / Heaven</td><td>speed of rendering a DirectX/Vulkan scene, score</td><td>compare the score only with other results of the same test</td></tr>
+    <tr><td>Real game</td><td>built-in game benchmark mode, a repeatable route</td><td>average FPS, 1% low, frame time</td><td>settings and resolution must be exactly the same</td></tr>
+    <tr><td>Compute</td><td>Blender Benchmark, Geekbench (OpenCL/Vulkan), AI benchmarks</td><td>rendering, CUDA/OpenCL performance</td><td>important for a multimedia workstation</td></tr>
+    <tr><td>Stress test</td><td>FurMark, OCCT</td><td>stability, temperature, power</td><td>this is not a performance test: it is for checking the cooling</td></tr>
   </tbody></table></div>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-kalkulyator: Average FPS — the correct method</h4><p><b>Average FPS = number of people / total time (s)</b>Calculate the FPS of each frame and take their average. <b>not valid</b>It's a very simple idea: fast recruitment artificially increases output.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-pasayish: 1% low</h4><p>Select the frame times in descending order, take the slowest 1% (at least one frame), and compute their FPS from average frame time.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-kalkulyator: Average FPS — the correct method</h4><p><b>Average FPS = number of frames / total time (s)</b>. Calculating the FPS of each frame and averaging those values is <b>wrong</b>: fast frames artificially inflate the result.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-pasayish: 1% low</h4><p>Sort the frame times in descending order, take the slowest 1% (at least one frame) and calculate FPS from their average frame time. The closer the 1% low is to the average FPS, the smoother the game.</p></div>
   </div>
-  <div class="table-wrap"><div class="cap">Table 15.2 Determination of the limiting factor by outcome</div>
-  <table><thead><tr><th>The sign (monitoring)</th><th>Limiting potential</th></tr></thead><tbody>
-    <tr><td>GPU load 9599%, drops when FPS is allowed</td><td>GPU (normal mode in games)</td></tr>
-    <tr><td>GPU load 5070%, one CPU core 100%, reducing the resolution does not increase FPS</td><td>CPU</td></tr>
-    <tr><td>Full VRAM, 1% low sharply low, frequent folding</td><td>video memory size</td></tr>
-    <tr><td>FPS decreases with time, temperature 8387 °C, frequency decreased</td><td>and throttling</td></tr>
+  <div class="table-wrap"><div class="cap">Table 15.2. Identifying the limiting factor from the results</div>
+  <table><thead><tr><th>Symptom (monitoring)</th><th>Likely limiting factor</th></tr></thead><tbody>
+    <tr><td>GPU load 95–99%, FPS drops when the resolution is raised</td><td>GPU (the normal situation in games)</td></tr>
+    <tr><td>GPU load 50–70%, one CPU core at 100%, lowering the resolution does not raise FPS</td><td>CPU</td></tr>
+    <tr><td>VRAM is full, 1% low drops sharply, frequent stutters</td><td>video memory capacity</td></tr>
+    <tr><td>FPS falls over time, temperature 83–87 °C, clock frequency reduced</td><td>cooling (throttling)</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="GPU benchmark" data-sub="Practical 15">
   <h2>Evaluating GPU performance with benchmarks</h2>
-  <p class="lead-p"><b>Purpose of the job:</b> measuring the performance of a video card using synthetic and real benchmarks, analyzing results (average FPS, 1% low, frame time, score) and identifying limiting factors. <b>Necessary tools:</b> Windows computer, free benchmark (such as the free version of Unique Superposition or 3DMark), monitoring (GPU-Z or MSI Afterburner), optional in-game benchmark; and a browser based simulator and Python.</p>
+  <p class="lead-p"><b>Aim of the work:</b> to measure the practical performance of a graphics card with synthetic and real benchmarks, analyse the results (average FPS, 1% low, frame time, score) and identify the limiting factors. <b>Required tools:</b> a Windows computer, a free benchmark (Unigine Superposition or the free version of 3DMark), monitoring (GPU-Z or MSI Afterburner), optionally an in-game benchmark; in the browser, a simulator and Python.</p>
 
-  <h3>Model assignment 1 . Preparation and conduct of benchmarking</h3>
+  <h3>Sample task 1. Preparing and running a benchmark</h3>
   <ol class="steps">
-    <li><div class="st-title">Prepare the environment</div><p>Update the video drive, close unnecessary programs (browser, torrent, updates). Windows power mode High performance; laptop connected to charger.</p></li>
-    <li><div class="st-title">Turn on the Monitoring</div><p>GPU-Z Sensors or MSI Afterburner: records the frequency, temperature, load, VRAM consumption and power of the GPU.</p></li>
-    <li><div class="st-title">Save the settings</div><p>Permission (1080p/1440p/4K), quality preset, V-Sync open, window mode full screen. These must be in the report: without adjustment the result is meaningless.</p></li>
-    <li><div class="st-title">Heating and 3 measurements</div><p>First run to warm up (do not count the result). Then run 3 times and take the average. If the difference between the results is more than 3%, find out why .</p></li>
-    <li><div class="st-title">Record the result</div><p>Score, mean/minimal/max FPS, 1% low, maximum temperature and average frequency. Save the screenshot</p></li>
+    <li><div class="st-title">Prepare the environment</div><p>Update the video driver and close unnecessary programs (browser, torrent client, updates). Set the Windows power mode to “High performance”; a laptop must be plugged into its charger.</p></li>
+    <li><div class="st-title">Turn on monitoring</div><p>GPU-Z “Sensors” or MSI Afterburner: records the GPU clock, temperature, load, VRAM usage and power (“Log to file”).</p></li>
+    <li><div class="st-title">Record the settings</div><p>Resolution (1080p/1440p/4K), quality preset, V-Sync off, window mode: full screen. These must appear in the report: without the settings a result is meaningless.</p></li>
+    <li><div class="st-title">“Warm-up” and 3 measurements</div><p>The first run is a warm-up (do not count its result). Then run it 3 times and take the average. If the results differ by more than 3%, find out why.</p></li>
+    <li><div class="st-title">Write down the result</div><p>Score, average/minimum/maximum FPS, 1% low, maximum temperature and average clock frequency. Save a screenshot.</p></li>
   </ol>
 
-  <h3>Simulator: GPU benchmark (learn from it)</h3>
-  <p>Select the card, permission and quality, then click "Run". The test lasts 6 seconds before a score window and frame time graph appear. <b>interconnectedness</b> The answer is: try the bad.</p>
+  <h3>Simulator: GPU benchmark (training copy)</h3>
+  <p>Choose the card, resolution and quality, then click “Run”. The test lasts 6 seconds, after which a results window and a frame time graph appear. The results come from a model (they are illustrative), but the <b>relationships between them</b> match real benchmarks. Try “Cooling: poor” as well.</p>
   <div class="card" id="a15-bm">
     <style>
       #a15-bm .a15-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -737,19 +737,19 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     </style>
     <h4 style="margin-top:0">:ik-tez: HUD Mark — GPU benchmark</h4>
     <div class="a15-ctl">
-      <select class="a15-c" aria-label="Card"><option value="0">RTX 3060 with 12 GB</option><option value="1" selected>RTX 4060 with 8 GB</option><option value="2">GTX 1650 4 GB by default</option></select>
+      <select class="a15-c" aria-label="Card"><option value="0">RTX 3060 12 GB</option><option value="1" selected>RTX 4060 8 GB</option><option value="2">GTX 1650 4 GB</option></select>
       <select class="a15-r" aria-label="Resolution"><option value="0">1920×1080</option><option value="1">2560×1440</option><option value="2">3840×2160</option></select>
-      <select class="a15-q" aria-label="Quality"><option value="0">The medium</option><option value="1">The Ultra</option></select>
-      <select class="a15-k" aria-label="Replacing"><option value="0">Matching: good</option><option value="1">The match: bad</option></select>
+      <select class="a15-q" aria-label="Quality"><option value="0">Medium</option><option value="1">Ultra</option></select>
+      <select class="a15-k" aria-label="Cooling"><option value="0">Cooling: good</option><option value="1">Cooling: poor</option></select>
       <button class="btn sm primary a15-go" type="button">:ik-ijro: Run</button>
     </div>
     <canvas class="a15-cv" width="760" height="230"></canvas>
     <div class="a15-res">
-      <div class="a15-hd"><div><small>This is the HUD MARK BALI</small><div class="a15-score">—</div></div><div class="a15-cfg" style="font-family:var(--f-mono);font-size:.85rem;align-self:center"></div></div>
-      <div class="a15-kp"><div><small>Average FPS</small><b class="k0">—</b></div><div><small>1% low</small><b class="k1">—</b></div><div><small>Min / Max of FPS</small><b class="k2">—</b></div><div><small>Max. temperature / frequency</small><b class="k3">—</b></div></div>
+      <div class="a15-hd"><div><small>HUD MARK SCORE</small><div class="a15-score">—</div></div><div class="a15-cfg" style="font-family:var(--f-mono);font-size:.85rem;align-self:center"></div></div>
+      <div class="a15-kp"><div><small>Average FPS</small><b class="k0">—</b></div><div><small>1% low</small><b class="k1">—</b></div><div><small>Min / Max FPS</small><b class="k2">—</b></div><div><small>Max. temperature / clock</small><b class="k3">—</b></div></div>
       <canvas class="a15-ft" width="760" height="150" style="margin:0 14px;width:calc(100% - 28px)"></canvas>
       <div class="a15-ver"></div>
-      <div style="padding:0 14px 12px"><small>Frame times (ms) for the first 60 Python tasks you can copy:</small><textarea class="a15-csv" rows="3" readonly></textarea></div>
+      <div style="padding:0 14px 12px"><small>Frame times (ms), the first 60: you can copy them for the Python tasks:</small><textarea class="a15-csv" rows="3" readonly></textarea></div>
     </div>
   </div>
   <script>
@@ -824,9 +824,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 
   <h3>Independent tasks</h3>
-  <p class="lead-p">Eight tasks in easy → difficult order. <code>input()</code> Write it without the invitation text.</p>
+  <p class="lead-p">8 tasks in order from easy to hard. In Python, write <code>input()</code> without a prompt text.</p>
 
-  <div class="w-py" id="py-1" data-title="1.FPS and staff time" data-desc="Enter a unit and value in the row: ms 16.7 (frame time → FPS) or fps 144 (FPS → frame time). Extract the result with 1 room precision: 59.9 FPS or 6.9 ms." data-stdin="ms 16.7">
+  <div class="w-py" id="py-1" data-title="1. FPS and frame time" data-desc="A unit and a value are entered on one line: «ms 16.7» (frame time → FPS) or «fps 144» (FPS → frame time). Print the result to 1 decimal place: «59.9 FPS» or «6.9 ms»." data-stdin="ms 16.7">
   <script type="text/plain" class="kod">
 birlik, qiymat = input().split()
 x = float(qiymat)
@@ -841,7 +841,7 @@ else:
     print(f"{1000 / x:.1f} ms")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2.Average FPS: true and false" data-desc="Frame times (ms) in a row with spaces. Select the correct average FPS (frames/total time) and incorrect method (average of each frame's FPS) to 1-room accuracy." data-stdin="10 10 10 50">
+  <div class="w-py" id="py-2" data-title="2. Average FPS: right and wrong" data-desc="One line holds frame times (ms) separated by spaces. Print the correct average FPS (frames / total time) and the result of the wrong method (the average of the per-frame FPS values), each to 1 decimal place." data-stdin="10 10 10 50">
   <script type="text/plain" class="kod">
 ft = list(map(float, input().split()))
 # To‘g‘ri: ...
@@ -856,7 +856,7 @@ print(f"To‘g‘ri: {togri:.1f} FPS")
 print(f"Noto‘g‘ri: {notogri:.1f} FPS")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3. 1% low" data-desc="Frame times per row (ms). Take the slowest 1% of frames (number = max(1, n // 100) and subtract 1% low: X FPS (1 room) from their average frame time by calculating FPS." data-stdin="16.5 16.8 16.2 41.0 16.6 16.9 16.4">
+  <div class="w-py" id="py-3" data-title="3. 1% low" data-desc="One line holds frame times (ms). Take the slowest 1% of frames (count = max(1, n // 100)), calculate FPS from their average frame time and print «1% low: X FPS» (1 decimal place). Try it on the list from the simulator too." data-stdin="16.5 16.8 16.2 41.0 16.6 16.9 16.4">
   <script type="text/plain" class="kod">
 ft = list(map(float, input().split()))
   </script>
@@ -868,7 +868,7 @@ eng_sekin = sorted(ft, reverse=True)[:k]
 print(f"1% low: {1000 / (sum(eng_sekin) / k):.1f} FPS")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4. Who is fast?" data-desc="Two card scores (ball or FPS) in separate rows: A and B. Find the difference of B relative to A with 1 percent accuracy: B is 23.5% faster than A, or B is 10.0% slower than A, if equal to Teng." data-stdin="8500\n10500">
+  <div class="w-py" id="py-4" data-title="4. Who is faster, and by how much?" data-desc="The results of two cards (score or FPS) are on separate lines: A and B. Print the difference of B relative to A as a percentage to 1 decimal place: «B kartasi A dan 23.5% tez» or «B kartasi A dan 10.0% sekin», and «Teng» if they are equal." data-stdin="8500\n10500">
   <script type="text/plain" class="kod">
 a = float(input())
 b = float(input())
@@ -886,7 +886,7 @@ else:
     print("Teng")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5 . Energy and cost efficiency" data-desc="Enter the average FPS, card capacity (W) and price (in thousand soums). FPS/W: 1.23 (2 rooms) and subtract FPS / mln soums: 35.2 (1 room)." data-stdin="141\n115\n4000">
+  <div class="w-py" id="py-5" data-title="5. Energy and price efficiency" data-desc="The input is the average FPS, the card's power (W) and its price (in thousands of soum). Print «FPS/W: 1.23» (2 decimal places) and «FPS / mln so‘m: 35.2» (1 decimal place)." data-stdin="141\n115\n4000">
   <script type="text/plain" class="kod">
 fps = float(input())
 w = float(input())
@@ -901,7 +901,7 @@ print(f"FPS/W: {fps / w:.2f}")
 print(f"FPS / mln so‘m: {fps / (narx / 1000):.1f}")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6.Is the result consistent?" data-desc="The results of three measurements (ball) in one row. Subtract the mean (whole, round), and the variance (max − min) /mean × 100 (1 cell). If the variance is less than 3%, then Stable, otherwise Remessage." data-stdin="10420 10510 10390">
+  <div class="w-py" id="py-6" data-title="6. Is the result stable?" data-desc="Three measurement results (scores) on one line. Print the average (integer, round) and the spread (max − min) / average × 100 (1 decimal place). If the spread is up to 3% (3 included), print «Barqaror», otherwise «Qayta o‘lchang»." data-stdin="10420 10510 10390">
   <script type="text/plain" class="kod">
 r = list(map(float, input().split()))
   </script>
@@ -918,60 +918,60 @@ else:
     print("Qayta o‘lchang")
   </script></div>
 
-  <div class="w-quiz" data-title="7 . Read the result window"><script type="application/json">
+  <div class="w-quiz" data-title="7. Read the results window"><script type="application/json">
   [{"q":"Average 92 FPS, 1% low 31 FPS, 7.9 / 8 GB of VRAM.What is the main problem?","o":["Lack of video memory errors","CPU too fast","Monitor low frequency","Hammasi ideal"],"a":0,"e":"1% low is 3 times lower than average and full of VRAM."},
    {"q":"The GPU load is 58%, and the CPU single core is 100%.Downgrading the resolution from 1080p to 720p did not increase FPS.Restrictive?","o":["CPU","GPU","Videoxotira","Quvvat bloki"],"a":0,"e":"GPU not fully loaded it is waiting for CPU."},
    {"q":"120 FPS at the start of the test, 95 FPS after 10 minutes, and a temperature of 87 degrees Celsius.","o":["Throttling insufficient cooling","Drayver yangilandi","Ruxsat oshdi","Benchmark xatosi"],"a":0,"e":"It's often lowered in the temperature range."},
    {"q":"On the same card, 10,000 FPS in test A and 60 FPS in test B. Which is correct?","o":["Results of various tests cannot be directly compared","A is better than B","B is better than A","Both are the same"],"a":0,"e":"The score is only meaningful on the scale of that test itself."}]
   </script></div>
 
-  <div class="w-order" data-title="8 . The correct benchmark order"><script type="application/json">
+  <div class="w-order" data-title="8. The correct benchmarking procedure"><script type="application/json">
   ["Update the driver and close background applications","Configure the power mode and monitoring (GPU-Z / Afterburner)","Logging settings (allow, preset, V-Sync open)","One start for heating (not taken into account)","Measure three times, recording results and sensors","Mean, dispersion and limiting factor analysis"]
   </script></div>
 
-  <h3>On your computer: execution and reporting</h3>
+  <h3>On your own computer: procedure and report</h3>
   <ol class="steps">
-    <li><div class="st-title">Synthetic test</div><p>Unigine Superposition (free) 1080p Medium and 1080p Extreme presets, or 3DMark's free version of Time Spy with three results each.</p></li>
-    <li><div class="st-title">Real play (optional)</div><p>In-game benchmark or permanent route (60 seconds). With MSI Afterburner + RTSS or CapFrameX, record an average FPS and 1% low.</p></li>
-    <li><div class="st-title">Two permissions</div><p>Measure at least two permissions: How much did the FPS change?</p></li>
-    <li><div class="st-title">The sensors</div><p>Record the maximum temperature, mean frequency, power and VRAM used in each test.</p></li>
+    <li><div class="st-title">Synthetic test</div><p>Unigine Superposition (free) with the “1080p Medium” and “1080p Extreme” presets, or Time Spy in the free version of 3DMark. 3 results for each.</p></li>
+    <li><div class="st-title">Real game (optional)</div><p>A built-in game benchmark or a fixed route (60 seconds). Record the average FPS and 1% low with MSI Afterburner + RTSS or CapFrameX.</p></li>
+    <li><div class="st-title">Two resolutions</div><p>Measure at two resolutions at least: how much did the FPS change? This shows whether the case is GPU-bound or CPU-bound.</p></li>
+    <li><div class="st-title">Sensors</div><p>For every test, record the maximum temperature, average clock frequency, power and VRAM usage.</p></li>
   </ol>
   <ul class="checklist">
-    <li data-pts="1">System configuration: GPU, CPU, RAM, version of the driver and power mode</li>
-    <li data-pts="2">Synthetic benchmark: 2 presets × 3 size, mean and variance (screenshots)</li>
+    <li data-pts="1">System configuration: GPU, CPU, RAM, driver version, power mode</li>
+    <li data-pts="2">Synthetic benchmark: 2 presets × 3 measurements, average and spread (screenshots)</li>
     <li data-pts="2">Real game or second test: average FPS, 1% low, frame time graph</li>
-    <li data-pts="2">Sensor chart: temperature, frequency, power, and VRAM used in each test</li>
-    <li data-pts="2">Analysis: limiting factor (GPU/CPU/VRAM/switch), FPS/W and comparison with TFLOPS from the previous lesson</li>
-    <li data-pts="1">Summary: which permissions and settings the card is comfortable with</li>
+    <li data-pts="2">Sensor table: temperature, clock, power and VRAM usage in every test</li>
+    <li data-pts="2">Analysis: limiting factor (GPU/CPU/VRAM/cooling), FPS/W and a comparison with the TFLOPS from the previous class</li>
+    <li data-pts="1">Conclusion: at which resolution and settings the card runs comfortably</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Concluding with one dimension</td><td>random result, not repeated</td><td>heating + 3 measurements, mean and variance</td></tr>
-    <tr><td>Measure with V-Sync off</td><td>FPS is cut off at the monitor frequency (60/144)</td><td>disable V-Sync and FPS restriction on the benchmark</td></tr>
-    <tr><td>Getting the average of FPSs for each cadre</td><td>average FPS artificially increases</td><td>number of staff / total time</td></tr>
-    <tr><td>Comparing the scores of various tests</td><td>meaningless conclusion</td><td>only within the same test, version and settings</td></tr>
-    <tr><td>Testing the laptop on battery</td><td>result 2050 % lower</td><td>connect to charger, select power mode</td></tr>
-    <tr><td>Using FurMark score as game performance</td><td>incorrect rating</td><td>FurMark stress and temperature tests, not for performance</td></tr>
+    <tr><td>Drawing a conclusion from a single measurement</td><td>a random result that cannot be reproduced</td><td>warm-up + 3 measurements, average and spread</td></tr>
+    <tr><td>Measuring with V-Sync on</td><td>FPS is “capped” at the monitor's refresh rate (60/144)</td><td>turn off V-Sync and FPS limits in the benchmark</td></tr>
+    <tr><td>Averaging the per-frame FPS values</td><td>the average FPS is artificially inflated</td><td>number of frames / total time</td></tr>
+    <tr><td>Comparing the scores of different tests</td><td>a meaningless conclusion</td><td>only within the same test, version and settings</td></tr>
+    <tr><td>Testing a laptop on battery</td><td>the result is 20–50% lower</td><td>plug in the charger and select the performance mode</td></tr>
+    <tr><td>Treating the FurMark score as gaming performance</td><td>a wrong ranking</td><td>FurMark is a stress and temperature test, not a performance measure</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: time analyst of the staff</h3>
-    <p>Frame times (ms) per row with space. Let the program output: <span class="xp">+ 60 XP</span></p>
+    <h3>Boss level: frame time analyser</h3>
+    <p>One line holds frame times (ms) separated by spaces. The program must print the following: <span class="xp">+60 XP</span></p>
     <ol class="num-list">
       <li><code>Kadrlar: N</code></li>
-      <li><code>O‘rtacha FPS: X.X</code> staff / total time</li>
-      <li><code>1% low: X.X FPS</code> slowest max ((1, N // 100) by frame</li>
-      <li><code>Mediana: X.X ms</code> the middle of a sorted list (the average of two mean values in even N)</li>
-      <li><code>Qotishlar: K</code> more than 2 times the median</li>
-      <li><code>Baho: Silliq</code> (K = 0), <code>Baho: Sezilarli qotishlar</code> (more than 2% of K personnel) or <code>Baho: Yakka qotishlar</code> (remaining condition)</li>
+      <li><code>O‘rtacha FPS: X.X</code>: frames / total time</li>
+      <li><code>1% low: X.X FPS</code>: based on the slowest max(1, N // 100) frames</li>
+      <li><code>Mediana: X.X ms</code>: the middle of the sorted list (for even N, the average of the two middle values)</li>
+      <li><code>Qotishlar: K</code>: the number of frames longer than 2 times the median</li>
+      <li><code>Baho: Silliq</code> (K = 0), <code>Baho: Sezilarli qotishlar</code> (K is more than 2% of the frames) or <code>Baho: Yakka qotishlar</code> (all other cases)</li>
     </ol>
-    <div class="w-py" id="py-7" data-title="Frame time analyzer" data-stdin="16.5 16.8 16.2 41.0 16.6 16.9 16.4" data-rows="16">
+    <div class="w-py" id="py-7" data-title="Frame time analyser" data-stdin="16.5 16.8 16.2 41.0 16.6 16.9 16.4" data-rows="16">
     <script type="text/plain" class="kod">
 ft = list(map(float, input().split()))
 # tahlilni yozing
@@ -1017,43 +1017,43 @@ else:
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What's the difference between synthetic and real benchmarks?</summary><p>Synthetic customized standard scene, score; easy to compare different computers. Real inside a game or application, close to the user experience but dependent on settings and scene.</p></details>
-    <details class="qa"><summary>What is considered to make the benchmark repeatable?</summary><p>The driver, the background software, power mode, settings (allow, preset, V-Sync), heating, at least 3 measurements and sensor recording.</p></details>
-    <details class="qa"><summary>How are FPS and frame time related?</summary><p>FPS = 1000 / frame time (ms); 60 fps is about 16.7 ms, 144 fps is about 6.9 ms.</p></details>
-    <details class="qa"><summary>How is the average FPS calculated?</summary><p>The number of frames divided by the total time (in seconds). Simple averages of FPS values overstate the result.</p></details>
-    <details class="qa"><summary>What is the 1% low and why does it matter?</summary><p>The slowest 1% of frames is calculated as FPS from the average frame time; it represents additions smoothness depends more on that than the average FPS.</p></details>
-    <details class="qa"><summary>How would you define a constraint?</summary><p>By monitoring GPU load, CPU core load, VRAM consumption, temperature and frequency, and FPS response by changing the resolution.</p></details>
-    <details class="qa"><summary>What does the throttling benchmark look like?</summary><p>Over time, the FPS decreases, the frequency drops, the temperature is close to the limit; the frame-time graph rises by zina.</p></details>
-    <details class="qa"><summary>How would you compare the maps in terms of energy efficiency and cost-effectiveness?</summary><p>With FPS/W (mean FPS/power) and FPS/price (e.g., per million soums), in the same tests and settings.</p></details>
+    <details class="qa"><summary>How do synthetic and real benchmarks differ?</summary><p>Synthetic: a special standard scene with a score as the result; it makes different computers easy to compare. Real: run inside a game or application; it is closer to the user's experience but depends on the settings and the scene.</p></details>
+    <details class="qa"><summary>What should you watch to make a benchmark repeatable?</summary><p>The driver, background programs, power mode, settings (resolution, preset, V-Sync), warm-up, at least 3 measurements and logging the sensors.</p></details>
+    <details class="qa"><summary>How are FPS and frame time related?</summary><p>FPS = 1000 / frame time (ms); 60 FPS ≈ 16.7 ms, 144 FPS ≈ 6.9 ms.</p></details>
+    <details class="qa"><summary>How is the average FPS calculated correctly?</summary><p>The number of frames is divided by the total time (in seconds). A simple average of the FPS values overstates the result.</p></details>
+    <details class="qa"><summary>How is the 1% low calculated and why does it matter?</summary><p>FPS is calculated from the average frame time of the slowest 1% of frames; it reveals stutters, and smoothness depends on it more than on the average FPS.</p></details>
+    <details class="qa"><summary>How do you identify the limiting factor?</summary><p>By monitoring the GPU load, CPU core load, VRAM usage, temperature and clock, and by changing the resolution and watching how the FPS reacts.</p></details>
+    <details class="qa"><summary>How does throttling show up in a benchmark result?</summary><p>Over time FPS falls, the clock frequency drops and the temperature nears its limit; the frame time graph rises in “steps”.</p></details>
+    <details class="qa"><summary>How do you compare cards by energy and price efficiency?</summary><p>With the FPS/W (average FPS / power) and FPS / price (for example, per million soum) figures, using the same test and settings.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Evaluation and benchmarking technologies of performance of computer systems</b> (4 hours) Create a benchmark plan for your scenario: which tests, what settings, what metrics will be recorded; run it on your computer if available (otherwise use simulator results), and analyze the results in Python.</p>
+  <p>Independent work topic from the course syllabus: <b>“Evaluating the performance of computer systems and benchmarking technologies”</b> (4 hours). Draw up a benchmark plan for the scenario in your variant: which tests, which settings and which metrics will be recorded; if possible, run it on your own computer (otherwise use the simulator results) and analyse the results with Python.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Cyber-sport: 1080p, high FPS (144+) and 1% low critical","AAA play: comparing the 1440p Ultra, RTX 3060 and RTX 4060","4K video editing: GPU effects in DaVinci Resolve","3D rendered by Blender Benchmark (CUDA/OptiX)","Laptop GPU: difference in battery and charger","Comparing integrated GPUs and discrete GPUs","Stream: how much FPS does the game + OBS (NVENC) cost at a time","Efficiency of throttling: 20 minutes in the stress test","Allowed scale: 1080p → 1440p → FPS change at 4K","Compare old and new driver versions","AI image generation: performance with tensor cores","Energy efficiency: FPS/W at 70% power threshold"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Benchmark plan is correctly constructed (tests, settings, indicators)</td><td>1</td></tr>
-    <tr><td>Measurements under repetitive conditions, at least 3 times</td><td>1</td></tr>
-    <tr><td>Average FPS, 1% low and spread correctly calculated</td><td>1</td></tr>
-    <tr><td>Limiting factor and efficiency (FPS/W, price) analyzed</td><td>1</td></tr>
-    <tr><td>Graph (s), table and reasoned conclusion</td><td>1</td></tr>
+    <tr><td>The benchmark plan is drawn up correctly (tests, settings, metrics)</td><td>1</td></tr>
+    <tr><td>Measurements taken under repeatable conditions, at least 3 times</td><td>1</td></tr>
+    <tr><td>Average FPS, 1% low and spread calculated correctly</td><td>1</td></tr>
+    <tr><td>Limiting factor and efficiency (FPS/W, price) analysed</td><td>1</td></tr>
+    <tr><td>Graph(s), a table and a well-grounded conclusion</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Types of benchmarks</b>Synthetic (ball), real play (FPS), compute (render), stress (stability) and so on .</div>
-    <div><b>Preparedness</b>The driver, the background software, the power mode, recording settings, heating, 3D.</div>
-    <div><b>FPS ms</b>FPS = 1000 / frame time; the mean FPS is equal to frames/time.</div>
-    <div><b>Heat rate</b>1% low and the frame rate is more important than average FPS.</div>
-    <div><b>Restrictor</b>GPU, CPU, VRAM or cooling is determined by the monitoring and permission experience.</div>
-    <div><b>Efficiency</b>FPS/W and FPS/price are decisive in the selection.</div>
-    <div><b>The next step</b>Comparing the computational performance of CPU and GPU Exercise 16.</div>
+    <div><b>Benchmark types</b>Synthetic (score), real game (FPS), compute (rendering), stress (stability).</div>
+    <div><b>Preparation</b>Driver, background programs, power mode, recording the settings, warm-up, 3 measurements.</div>
+    <div><b>FPS ↔ ms</b>FPS = 1000 / frame time; average FPS = frames / time.</div>
+    <div><b>Smoothness</b>The 1% low and the frame time graph matter more than the average FPS.</div>
+    <div><b>Limiting factor</b>GPU, CPU, VRAM or cooling: identified through monitoring and a resolution experiment.</div>
+    <div><b>Efficiency</b>FPS/W and FPS / price are decisive when choosing.</div>
+    <div><b>Next step</b>Comparing CPU and GPU computing performance: Practical class 16.</div>
   </div>
 </section>
 <section class="final" id="natija">

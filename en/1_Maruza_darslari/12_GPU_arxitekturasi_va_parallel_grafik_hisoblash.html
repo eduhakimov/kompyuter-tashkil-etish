@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "kte", "title": "GPU architecture and parallel graphics computing", "lead": "A processor is a few “professors”: each is very smart and fast, but there are only 8–16 of them. A graphics card (GPU) is thousands of “students”: each is simpler, but they all work at once. Drawing the more than 8 million pixels of a 4K screen 60–144 times a second needs exactly such an “army”. Today we open up the GPU: SM blocks, thousands of cores, warps and video memory — and check in a simulator which work to give the CPU and which the GPU.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain the main components of a GPU (GPC, SM/CU, CUDA cores, tensor and RT cores, TMU, ROP, cache, video memory, NVENC/NVDEC) and their functions", "Explain the SIMT model, flow-block-grid hierarchy and 32-stream warp concepts with examples", "You can calculate the GPU ' s theoretical FP32 yield (cores × frequency × 2) and memory throughput", "By comparing CPU and GPU architectures, you can establish which is more profitable to assign the task (extension cost, Amdahl's law).", "Explain the graphical conveyor stages and principles of parallel processing of video data"], "plan": ["GPU architecture and its main components", "Organization of parallel computing in the GPU", "Allocating computational tasks between CPU and GPU", "Parallel processing of graphics and video data"], "file": "12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "kte", "title": "GPU architecture and parallel graphics computing", "lead": "A processor is a few “professors”: each is very smart and fast, but there are only 8–16 of them. A graphics card (GPU) is thousands of “students”: each is simpler, but they all work at once. Drawing the more than 8 million pixels of a 4K screen 60–144 times a second needs exactly such an “army”. Today we open up the GPU: SM blocks, thousands of cores, warps and video memory — and check in a simulator which work to give the CPU and which the GPU.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the main components of a GPU (GPC, SM/CU, CUDA cores, tensor and RT cores, TMU, ROP, cache, video memory, NVENC/NVDEC) and their functions", "explain with an example the SIMT model, the thread–block–grid hierarchy and the concept of a 32-thread warp", "calculate a GPU’s theoretical FP32 performance (cores × frequency × 2) and memory bandwidth", "compare CPU and GPU architectures and justify which of them a task is better given to (transfer cost, Amdahl’s law)", "explain the stages of the graphics pipeline and the principles of parallel video data processing"], "plan": ["GPU architecture and its main components", "Organizing parallel computing on a GPU", "Distributing computing tasks between the CPU and GPU", "Parallel processing of graphics and video data"], "file": "12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
@@ -662,12 +662,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">12</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can explain the main components of a GPU (GPC, SM/CU, CUDA cores, tensor and RT cores, TMU, ROP, cache, video memory, NVENC/NVDEC) and their functions</li><li>Explain the SIMT model, flow-block-grid hierarchy and 32-stream warp concepts with examples</li><li>You can calculate the GPU ' s theoretical FP32 yield (cores × frequency × 2) and memory throughput</li><li>By comparing CPU and GPU architectures, you can establish which is more profitable to assign the task (extension cost, Amdahl's law).</li><li>Explain the graphical conveyor stages and principles of parallel processing of video data</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>GPU architecture and its main components</li><li>Organization of parallel computing in the GPU</li><li>Allocating computational tasks between CPU and GPU</li><li>Parallel processing of graphics and video data</li></ol></div></div><div class="pyto"><p>The key to understanding the GPU is one question: <b>Can this be done in a thousand pieces, all at once?</b> If yes, GPU; if no, CPU.Try both scenarios in the simulator.</p></div></section>
-<div class="hook"><b class="q">Why is it that when you run a game in the CPU, without a graphics card, it turns into a slideshow?</b><p>3840 × 2160 in a 4K frame = <b>8 294 400</b> Each pixel requires tens of thousands of operations on light, shadow and texture 60 times per second. 16 cores in a high-powered processor are not enough to do that. <b>the same program for each pixel</b> That's the whole philosophy of GPU architecture.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the main components of a GPU (GPC, SM/CU, CUDA cores, tensor and RT cores, TMU, ROP, cache, video memory, NVENC/NVDEC) and their functions</li><li>explain with an example the SIMT model, the thread–block–grid hierarchy and the concept of a 32-thread warp</li><li>calculate a GPU’s theoretical FP32 performance (cores × frequency × 2) and memory bandwidth</li><li>compare CPU and GPU architectures and justify which of them a task is better given to (transfer cost, Amdahl’s law)</li><li>explain the stages of the graphics pipeline and the principles of parallel video data processing</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>GPU architecture and its main components</li><li>Organizing parallel computing on a GPU</li><li>Distributing computing tasks between the CPU and GPU</li><li>Parallel processing of graphics and video data</li></ol></div></div><div class="pyto"><p>The key to understanding a GPU is one question: <b>“Can this job be split into a thousand pieces and all of them done at once?”</b> If yes, use the GPU; if no, the CPU. Try both cases in the simulator.</p></div></section>
+<div class="hook"><b class="q">Why does a game turn into a slide show if you run it on the processor alone (without a graphics card)?</b><p>A 4K frame has 3840 × 2160 = <b>8,294,400</b> pixels. Each pixel needs tens to hundreds of operations for lighting, shadows and textures, and this 60 times a second. The 16 cores of a powerful processor cannot keep up. A graphics card has several thousand computing cores, and they apply <b>the same program to every pixel</b> at once. That is the whole philosophy of GPU architecture.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
-  <p class="lead-p">First, try to memorize the meaning of a term and then click on it to check.</p>
+  <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
    {"t":"The graphics processing unit (GPU)","d":"Graphics processor: a processor with thousands of simplified computing cores that is specialized for performing the same operations in parallel over large amounts of data."},
@@ -684,22 +684,22 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="GPU architecture" data-sub="Topic 12.1">
+<section class="sec" data-toc="GPU structure" data-sub="Topic 12.1">
   <h2>GPU architecture and its main components</h2>
-  <p class="lead-p">If the CPU is several universal workshops, the GPU is a conveyor plant: hundreds of identical units that perform the same operation. <b>SM</b>, they <b>GPC</b> (Graphics Processing Clusters), which are common <b>L2 cache</b> and <b>memory controllers</b> It's connected to the video memory via a USB port.</p>
+  <p class="lead-p">If a CPU is a few all-purpose workshops, a GPU is a factory with assembly lines: hundreds of identical shops performing the same operation. Each “shop” is an <b>SM</b>; they are grouped into <b>GPCs</b> (Graphics Processing Cluster) and connected to video memory through a shared <b>L2 cache</b> and <b>memory controllers</b>.</p>
 
   <figure class="fig">
-    <svg viewBox="0 0 760 360" role="img" aria-label="Block diagram of the GPU">
+    <svg viewBox="0 0 760 360" role="img" aria-label="GPU block diagram">
       <g font-family="Share Tech Mono, monospace" font-size="12">
         <rect x="10" y="10" width="740" height="340" rx="14" fill="rgba(255,255,255,.02)" stroke="#22D3EE" stroke-width="2"/>
-        <rect x="30" y="24" width="160" height="34" rx="8" fill="rgba(34,211,238,.15)" stroke="#22D3EE"/><text x="110" y="46" text-anchor="middle" fill="#22D3EE">It has a PCIe 4.0 interface</text>
-        <rect x="210" y="24" width="190" height="34" rx="8" fill="rgba(251,146,60,.15)" stroke="#FB923C"/><text x="305" y="46" text-anchor="middle" fill="#FB923C">GigaThread (scheduled)</text>
+        <rect x="30" y="24" width="160" height="34" rx="8" fill="rgba(34,211,238,.15)" stroke="#22D3EE"/><text x="110" y="46" text-anchor="middle" fill="#22D3EE">PCIe 4.0 interface</text>
+        <rect x="210" y="24" width="190" height="34" rx="8" fill="rgba(251,146,60,.15)" stroke="#FB923C"/><text x="305" y="46" text-anchor="middle" fill="#FB923C">GigaThread (scheduling)</text>
         <rect x="420" y="24" width="150" height="34" rx="8" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="495" y="46" text-anchor="middle" fill="#34D399">NVENC / NVDEC</text>
-        <rect x="590" y="24" width="140" height="34" rx="8" fill="rgba(167,139,250,.15)" stroke="#A78BFA"/><text x="660" y="46" text-anchor="middle" fill="#A78BFA">Display (HDMI or DP)</text>
+        <rect x="590" y="24" width="140" height="34" rx="8" fill="rgba(167,139,250,.15)" stroke="#A78BFA"/><text x="660" y="46" text-anchor="middle" fill="#A78BFA">Display (HDMI/DP)</text>
         <g>
-          <rect x="30" y="74" width="225" height="150" rx="10" fill="rgba(34,211,238,.05)" stroke="#5F8196"/><text x="142" y="92" text-anchor="middle" fill="#9FC3D6">GPC is 0</text>
-          <rect x="268" y="74" width="225" height="150" rx="10" fill="rgba(34,211,238,.05)" stroke="#5F8196"/><text x="380" y="92" text-anchor="middle" fill="#9FC3D6">GPC 1 is</text>
-          <rect x="506" y="74" width="225" height="150" rx="10" fill="rgba(34,211,238,.05)" stroke="#5F8196"/><text x="618" y="92" text-anchor="middle" fill="#9FC3D6">GPC 2 is</text>
+          <rect x="30" y="74" width="225" height="150" rx="10" fill="rgba(34,211,238,.05)" stroke="#5F8196"/><text x="142" y="92" text-anchor="middle" fill="#9FC3D6">GPC 0</text>
+          <rect x="268" y="74" width="225" height="150" rx="10" fill="rgba(34,211,238,.05)" stroke="#5F8196"/><text x="380" y="92" text-anchor="middle" fill="#9FC3D6">GPC 1</text>
+          <rect x="506" y="74" width="225" height="150" rx="10" fill="rgba(34,211,238,.05)" stroke="#5F8196"/><text x="618" y="92" text-anchor="middle" fill="#9FC3D6">GPC 2</text>
         </g>
         <g fill="rgba(34,211,238,.2)" stroke="#22D3EE">
           <rect x="42" y="102" width="62" height="52" rx="6"/><rect x="112" y="102" width="62" height="52" rx="6"/><rect x="182" y="102" width="62" height="52" rx="6"/>
@@ -714,50 +714,50 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
           <text x="311" y="133">SM</text><text x="381" y="133">SM</text><text x="451" y="133">SM</text><text x="311" y="193">SM</text><text x="381" y="193">SM</text><text x="451" y="193">SM</text>
           <text x="549" y="133">SM</text><text x="619" y="133">SM</text><text x="689" y="133">SM</text><text x="549" y="193">SM</text><text x="619" y="193">SM</text><text x="689" y="193">SM</text>
         </g>
-        <rect x="30" y="236" width="700" height="34" rx="8" fill="rgba(251,191,36,.12)" stroke="#FBBF24"/><text x="380" y="258" text-anchor="middle" fill="#FBBF24">L2 cache (total, bytes)</text>
+        <rect x="30" y="236" width="700" height="34" rx="8" fill="rgba(251,191,36,.12)" stroke="#FBBF24"/><text x="380" y="258" text-anchor="middle" fill="#FBBF24">L2 cache (shared, megabytes)</text>
         <g fill="rgba(167,139,250,.15)" stroke="#A78BFA">
           <rect x="30" y="282" width="160" height="26" rx="6"/><rect x="210" y="282" width="160" height="26" rx="6"/><rect x="390" y="282" width="160" height="26" rx="6"/><rect x="570" y="282" width="160" height="26" rx="6"/>
         </g>
-        <g fill="#A78BFA" text-anchor="middle" font-size="11"><text x="110" y="299">memory counter . 32 bits</text><text x="290" y="299">memory counter . 32 bits</text><text x="470" y="299">memory counter . 32 bits</text><text x="650" y="299">memory counter . 32 bits</text></g>
-        <text x="380" y="334" text-anchor="middle" fill="#9FC3D6">↓ GDDR6 video memory chips (width of the chip = controllers × 32 bits)</text>
+        <g fill="#A78BFA" text-anchor="middle" font-size="11"><text x="110" y="299">memory ctrl. 32 bit</text><text x="290" y="299">memory ctrl. 32 bit</text><text x="470" y="299">memory ctrl. 32 bit</text><text x="650" y="299">memory ctrl. 32 bit</text></g>
+        <text x="380" y="334" text-anchor="middle" fill="#9FC3D6">↓ GDDR6 video memory chips (bus width = controllers × 32 bits)</text>
       </g>
     </svg>
-    <figcaption><b>Figure 12.1 is shown below.</b> A simplified block diagram of a modern GPU (pictured is 3 GPC × 6 SM; actual chips vary in number)</figcaption>
+    <figcaption><b>Figure 12.1.</b> Simplified block diagram of a modern GPU (3 GPCs × 6 SMs in the figure; the number varies in real chips)</figcaption>
   </figure>
 
-  <h3>What's inside the SM?</h3>
-  <p>In NVIDIA's Ada Lovelace (RTX 40 series; study example 2026 Blackwell, RTX 50) architecture, each SM is divided into 4 partitions. Each partition has its own warp planner, register file and 32 FP32 cores.</p>
-  <div class="table-wrap"><div class="cap">Table 12.1: The composition of one SM (Ada Lovelace, RTX 40)</div>
+  <h3>What is inside an SM?</h3>
+  <p>In NVIDIA’s Ada Lovelace architecture (the RTX 40 series; a teaching example, since as of 2026 the newer generation is Blackwell, RTX 50), each SM is divided into 4 partitions. Each partition has its own warp scheduler, register file and 32 FP32 cores. In total, one SM contains:</p>
+  <div class="table-wrap"><div class="cap">Table 12.1. Composition of one SM (Ada Lovelace, RTX 40)</div>
   <table><thead><tr><th>PSU</th><th>Count</th><th>Purpose</th></tr></thead><tbody>
-    <tr><td>FP32 (CUDA) cores are</td><td>128</td><td>floating-point and integer counts</td></tr>
-    <tr><td>Warp Planners</td><td>4</td><td>selects and commands a ready-made warp at each beat</td></tr>
-    <tr><td>Tensor yadrolari</td><td>4</td><td>matrix actions (AI, DLSS)</td></tr>
-    <tr><td>Core of RT</td><td>1</td><td>ray tracing</td></tr>
+    <tr><td>FP32 (CUDA) cores</td><td>128</td><td>floating-point and integer calculations</td></tr>
+    <tr><td>Warp schedulers</td><td>4</td><td>on each clock cycle picks a ready warp and issues an instruction</td></tr>
+    <tr><td>Tensor yadrolari</td><td>4</td><td>matrix operations (AI, DLSS)</td></tr>
+    <tr><td>RT core</td><td>1</td><td>ray–triangle intersection (ray tracing)</td></tr>
     <tr><td>TMU</td><td>4</td><td>texture sampling and filtering</td></tr>
-    <tr><td>Registry file</td><td>256 KB is</td><td>thousands of streams are stored simultaneously</td></tr>
-    <tr><td>L1 cache / shared memory</td><td>128 KB or more</td><td>Intra-block flows exchange data</td></tr>
+    <tr><td>Register file</td><td>256 KB</td><td>registers of thousands of threads are stored at the same time</td></tr>
+    <tr><td>L1 cache / shared memory</td><td>128 KB</td><td>threads within a block exchange data</td></tr>
   </tbody></table></div>
 
-  <h3>Real video cards: in numbers</h3>
-  <div class="table-wrap"><div class="cap">Table 12.2: Technical specifications of the two GPUs (according to manufacturer data, approximate)</div>
-  <table><thead><tr><th>Parameter</th><th>GeForce RTX 4060 is</th><th>GeForce RTX 4090 is</th></tr></thead><tbody>
+  <h3>Real graphics cards in numbers</h3>
+  <div class="table-wrap"><div class="cap">Table 12.2. Technical specifications of two GPUs (according to manufacturer data, approximate)</div>
+  <table><thead><tr><th>Parameter</th><th>GeForce RTX 4060</th><th>GeForce RTX 4090</th></tr></thead><tbody>
     <tr><td>Graphics processor</td><td>AD107</td><td>AD102</td></tr>
     <tr><td>Number of SMs</td><td>24</td><td>128</td></tr>
-    <tr><td>The CUDA kernels are</td><td>3 072</td><td>16 384</td></tr>
-    <tr><td>Boost frequency</td><td>2 460 MHz or</td><td>2 520 MHz and</td></tr>
-    <tr><td>Video recording</td><td>8 GB GDDR6, 128 bits, 17 Gbit/s and up</td><td>24 GB GDDR6X, 384 bits, 21 Gbit/s</td></tr>
-    <tr><td>Memory transfer capability</td><td>272 GB/s</td><td>1 008 GB/s or more</td></tr>
-    <tr><td>L2 cache</td><td>24 MB or more</td><td>72 MB or more</td></tr>
-    <tr><td>Interface</td><td>This is PCIe 4.0 x8</td><td>PCIe 4.0 x16</td></tr>
-    <tr><td>Power (TGP)</td><td>115 W or more</td><td>450 watts</td></tr>
+    <tr><td>CUDA cores</td><td>3 072</td><td>16 384</td></tr>
+    <tr><td>Boost clock</td><td>2,460 MHz</td><td>2,520 MHz</td></tr>
+    <tr><td>Video memory</td><td>8 GB GDDR6, 128-bit, 17 Gbit/s</td><td>24 GB GDDR6X, 384-bit, 21 Gbit/s</td></tr>
+    <tr><td>Memory bandwidth</td><td>272 GB/s</td><td>1,008 GB/s</td></tr>
+    <tr><td>L2 cache</td><td>24 MB</td><td>72 MB</td></tr>
+    <tr><td>Interface</td><td>PCIe 4.0 x8</td><td>PCIe 4.0 x16</td></tr>
+    <tr><td>Power (TGP)</td><td>115 W</td><td>450 W</td></tr>
   </tbody></table></div>
 
-  <h3>Two main formulas</h3>
+  <h3>Two key formulas</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-kalkulyator: Theoretical FP32 performance</h4><p><b>FLOPS = number of cores × frequency × 2</b></p><p>× 2 because each nucleus is one at every beat <b>FMA</b> So this is going to be a times b plus c, which is 2 operations. <b>15.1 FLOPS (including</b>. RTX 4090: 16 384 × 2,52 × 2 ≈ <b>82.6 TFLOPS is</b>.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-tez: Memory bandwidth</h4><p><b>B = (beam width / 8) × effective speed</b></p><p>RTX 4060: 128 / 8 = 16 bytes × 17 Gbit/s = <b>272 GB/s</b>RTX 4090: 384 / 8 = 48 × 21 is <b>1008 GB/s or more</b>. Compare: DDR5-6000 two channel ≈ 96 GB/s.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-kalkulyator: Theoretical FP32 performance</h4><p><b>FLOPS = cores × clock × 2</b></p><p>“× 2” because each core performs one <b>FMA</b> (a × b + c) per clock cycle, which is 2 operations. RTX 4060: 3072 × 2.46 GHz × 2 ≈ <b>15.1 TFLOPS</b>. RTX 4090: 16,384 × 2.52 × 2 ≈ <b>82.6 TFLOPS</b>.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-tez: Memory bandwidth</h4><p><b>B = (bus width / 8) × effective data rate</b></p><p>RTX 4060: 128 / 8 = 16 bytes × 17 Gbit/s = <b>272 GB/s</b>. RTX 4090: 384 / 8 = 48 × 21 = <b>1008 GB/s</b>. Compare: dual-channel DDR5-6000 ≈ 96 GB/s.</p></div>
   </div>
-  <div class="w-py" id="py-1" data-title="Calculate: TFLOPS and GB/s" data-desc="Change the data and calculate other video cards (such as RTX 3060: 3584 cores, 1777 MHz, 192 bits, 15 Gbit/s).">
+  <div class="w-py" id="py-1" data-title="Calculate it yourself: TFLOPS and GB/s" data-desc="Change the data and calculate other graphics cards (for example, RTX 3060: 3584 cores, 1777 MHz, 192-bit, 15 Gbit/s).">
   <script type="text/plain" class="kod">
 kartalar = [
     ("RTX 4060", 3072, 2460, 128, 17),
@@ -769,22 +769,22 @@ for nom, yadro, mhz, bit, gbps in kartalar:
     gbs = bit / 8 * gbps
     print(f"{nom}: {tflops:5.1f} TFLOPS, {gbs:6.0f} GB/s, 1 GB/s ga {tflops*1000/gbs:4.0f} GFLOPS")
   </script></div>
-  <div class="callout info"><span class="ct">Did you know?</span><p>The last column is computing power in relation to memory throughput: how many operations per byte the GPU can perform. <b>memory dependent</b> This is the idea behind the Roofline model.</p></div>
+  <div class="callout info"><span class="ct">Did you know?</span><p>The last column is “compute power relative to memory bandwidth”: how many operations per byte the GPU is “capable” of. If a program performs fewer operations per byte than this, it is <b>memory-bound</b> and the full TFLOPS power goes unused. This is the idea behind the Roofline model.</p></div>
 
-  <div class="w-match" data-title="Component and function"><script type="application/json">
+  <div class="w-match" data-title="Component and its function"><script type="application/json">
   [["SM / CU","Core block, which consists of cores, scheduler and cache"],["Tensor yadrolari","Matrix operations, AI acceleration and the like"],["RT yadrolari","Ray tracing"],["TMU","Sampling and filtering texture"],["ROP","Write a pixel to the frame buffer"],["NVENC / NVDEC","Hardware encoding and decoding of video"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Parallel computing" data-sub="Topic 12.2">
-  <h2>Organization of parallel computing in the GPU</h2>
-  <p class="lead-p">The GPU programmer can create a function for one pixel or element<b>the kernel</b>And these copies are going to be <b>flows</b> It uses a three-tiered hierarchy to manage threads.</p>
+  <h2>Organizing parallel computing on a GPU</h2>
+  <p class="lead-p">A GPU programmer writes a function (a <b>kernel</b>) for a single pixel or a single element and launches it in millions of copies at once. These copies are <b>threads</b>. A three-level hierarchy is used to manage them.</p>
 
-  <h3>Flow → block → grid</h3>
+  <h3>Thread → block → grid</h3>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>Thread</h4><p>A single copy of the kernel with its own registers and index, such as 512-pixel.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>Thread block</h4><p>Typically 128×1024 streams, executed in a single SM, can be shared and synchronized across memory.</p></div>
-    <div class="feature"><div class="ic">3</div><h4>Grid</h4><p>All the blocks that are created when a kernel starts. Blocks can be executed independently of each other in any order on any CPU.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>Thread</h4><p>One copy of the kernel; it has its own registers and index. For example, “pixel 512”.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Block (thread block)</h4><p>Usually 128–1024 threads. It runs on one SM and its threads can exchange data and synchronise through shared memory.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Grid</h4><p>All the blocks created when one kernel is launched. The blocks are independent of each other: they can run in any order on any SM.</p></div>
   </div>
   <pre class="code"><span class="code-cap">CUDA C: a kernel that increases the brightness of each pixel</span><span class="tk">__global__</span> <span class="tk">void</span> <span class="tb">yorqinlik</span>(<span class="tk">unsigned char</span>* img, <span class="tk">int</span> n, <span class="tk">int</span> delta) {
     <span class="tk">int</span> i = blockIdx.x * blockDim.x + threadIdx.x;   <span class="tc">// global oqim raqami</span>
@@ -795,26 +795,26 @@ for nom, yadro, mhz, bit, gbps in kartalar:
 }
 <span class="tc">// ishga tushirish: 256 oqimli bloklar, n ta element uchun yetarli bloklar</span>
 yorqinlik&lt;&lt;&lt;(n + <span class="tn">255</span>) / <span class="tn">256</span>, <span class="tn">256</span>&gt;&gt;&gt;(d_img, n, <span class="tn">40</span>);</pre>
-  <p>Note: In the kernel <b>no cycle</b>Instead of a cycle, there are million streams, each with its own <code>i</code> with a global number formula: <b>i = blockIdx by blockDim + threadIdx</b>.</p>
+  <p>Note: there is <b>no loop</b> in the kernel! Instead of a loop there are a million threads, each with its own number <code>i</code>. The global index formula is: <b>i = blockIdx × blockDim + threadIdx</b>.</p>
 
-  <h3>Warp: 32 streams one command</h3>
-  <p>The flows in the SM block are divided into 32 <b>warp</b>So all 32 currents in the warp are going to be pulled simultaneously. <b>the same command</b> This leads to two important consequences:</p>
+  <h3>Warp: 32 threads, one instruction</h3>
+  <p>The SM splits the threads of a block into <b>warps</b> of 32. All 32 threads in a warp execute <b>the same instruction</b> at the same time (SIMT). This has two important consequences:</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-ogoh: Divergence of the network</h4><p>If inside the warp <code>if</code> If the condition is true for half of the streams and false for half, then warp <b>the two branches sequentially</b> So, if you have one group working and the other waiting, then vice versa, productivity goes down by half.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-vaqt: Hiding latency</h4><p>It takes hundreds of beats to read from a video memory, and the CPU does it with a lot more cache, while the GPU does it with less. <b>switches to another warp</b>There are dozens of warp registers waiting in the CPU, and they're constantly on their registry. The cost to replace them is almost zero, so a GPU needs thousands of currents.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-ogoh: Divergence of the network</h4><p>If an <code>if</code> condition inside a warp is true for half of the threads and false for the other half, the warp executes <b>both branches one after the other</b>: first one group works while the other waits, then the reverse. Performance drops by half.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-vaqt: Hiding latency</h4><p>Reading from video memory takes hundreds of clock cycles. A CPU overcomes this with a large cache, while a GPU <b>switches to another warp</b>: dozens of warps “stand ready” in an SM and their registers always stay in the SM, so the cost of switching is almost zero. That is why a GPU needs thousands of threads.</p></div>
   </div>
 
-  <h3>Memory hierarchy and unified appeal</h3>
-  <div class="table-wrap"><div class="cap">Table 12.3 GPU memory hierarchy (from top to bottom slower, larger)</div>
-  <table><thead><tr><th>Degree</th><th>Who sees</th><th>Size (in order)</th></tr></thead><tbody>
-    <tr><td>Registers</td><td>one stream</td><td>256 KB in SM</td></tr>
-    <tr><td>Shared memory / L1</td><td>intra-block flows</td><td>100 228 KB in SM</td></tr>
-    <tr><td>L2 cache</td><td>whole GPU</td><td>several up to 100 MB</td></tr>
-    <tr><td>The global memory (VRAM)</td><td>all streams and CPU (via PCIe)</td><td>824 GB or more</td></tr>
+  <h3>Memory hierarchy and coalesced access</h3>
+  <div class="table-wrap"><div class="cap">Table 12.3. GPU memory hierarchy (from top to bottom: slower, larger)</div>
+  <table><thead><tr><th>Degree</th><th>Who sees</th><th>Size (order of magnitude)</th></tr></thead><tbody>
+    <tr><td>Registers</td><td>one thread</td><td>256 KB per SM</td></tr>
+    <tr><td>Shared memory / L1</td><td>threads within a block</td><td>~100–228 KB per SM</td></tr>
+    <tr><td>L2 cache</td><td>the whole GPU</td><td>from a few up to 100 MB</td></tr>
+    <tr><td>Global memory (VRAM)</td><td>all threads and the CPU (via PCIe)</td><td>8–24 GB and more</td></tr>
   </tbody></table></div>
-  <p><b>Cooled appeal (coalescing):</b> if 32 warp currents memory <b>sequentially</b> If you read the addresses (0, 1, 2, ... 31st element), the GPU will combine them into one large transaction, and if you have a scattered address that requires 32 separate references the speed drops several times.</p>
+  <p><b>Coalesced access (coalescing):</b> if the 32 threads of a warp read <b>consecutive</b> memory addresses (elements 0, 1, 2, … 31), the GPU merges them into one large transaction. With scattered addresses, 32 separate accesses are needed, and speed drops several times over.</p>
 
-  <div class="w-py" id="py-2" data-title="Mini-task: size of grid" data-desc="Enter the number of elements n and the number of flows in a block b. Extract the required number of blocks (rounded up), total flows, excess (empty) flows, and the number of warps in one block (32, rounded up). Format as shown." data-stdin="1000000\n256">
+  <div class="w-py" id="py-2" data-title="Mini task: grid size" data-desc="The input is the number of elements n and the number of threads per block b. Output the required number of blocks (rounded up), the total number of threads, the number of extra (idle) threads and the number of warps in one block (of 32, rounded up). Use the format shown in the sample." data-stdin="1000000\n256">
   <script type="text/plain" class="kod">
 n = int(input())
 b = int(input())
@@ -834,26 +834,26 @@ print("Oqimlar:", oqimlar)
 print("Ortiqcha:", oqimlar - n)
 print("Warp/blok:", (b + 31) // 32)
   </script></div>
-  <div class="callout tip"><span class="ct">Tip</span><p>Always block size <b>times 32</b> select (128, 256, 512). The 40 current block occupies 2 warps, but in the second one only 8 of 32 are working the remaining 24 tracks are idle.</p></div>
+  <div class="callout tip"><span class="ct">Tip</span><p>Always choose a block size that is <b>a multiple of 32</b> (128, 256, 512). A block of 40 threads occupies 2 warps, but in the second one only 8 of the 32 work; the remaining 24 “lanes” sit idle.</p></div>
 </section>
 
 <section class="sec" data-toc="CPU and GPU" data-sub="Topic 12.3">
-  <h2>Allocating computational tasks between CPU and GPU</h2>
-  <p class="lead-p">CPU and GPU are not rivals, they're partners. <b>delayed</b> optimized for GPU (performing a single task as fast as possible), GPU <b>carrying capacity</b> The engineer's job is to divide the work between them.</p>
+  <h2>Distributing computing tasks between the CPU and GPU</h2>
+  <p class="lead-p">The CPU and the GPU are partners, not rivals. The CPU is optimised for <b>latency</b> (finishing one task as fast as possible), the GPU for <b>throughput</b> (many tasks together, even if each one is slower). The engineer’s job is to divide the work correctly between the two.</p>
 
-  <div class="table-wrap"><div class="cap">Table 12.4 Comparison of CPU and GPU architectures</div>
+  <div class="table-wrap"><div class="cap">Table 12.4. Comparison of CPU and GPU architectures</div>
   <table><thead><tr><th>Criterion</th><th>CPU</th><th>GPU</th></tr></thead><tbody>
-    <tr><td>Number of cells</td><td>424 (on consumer computers)</td><td>from several thousand to tens of thousands</td></tr>
-    <tr><td>One core</td><td>complex: out of order execution, network prediction, superscalar</td><td>simple: orderly, without complex predictions</td></tr>
-    <tr><td>Frequency</td><td>46 GHz</td><td>1,5 to 2,8 GHz</td></tr>
-    <tr><td>Most of the crystal area</td><td>cache and control logic</td><td>arithmetic blocks</td></tr>
-    <tr><td>Fight against delays</td><td>the great caches, prophecy</td><td>exchange between thousands of warps</td></tr>
-    <tr><td>Memory transfer capability</td><td>~50100 GB/s (DDR5)</td><td>~2501000+ GB/s (GDDR6 or X, HBM)</td></tr>
-    <tr><td>Best work</td><td>sequential logic, networking, OT, and subtasks</td><td>the same action on a larger array: pixel, matrix, video frame</td></tr>
+    <tr><td>Number of cores</td><td>4–24 (in consumer computers)</td><td>from several thousand to over ten thousand</td></tr>
+    <tr><td>A single core</td><td>complex: out-of-order execution, branch prediction, superscalar</td><td>simple: in-order execution, no complex prediction</td></tr>
+    <tr><td>Frequency</td><td>4–6 GHz</td><td>1.5–2.8 GHz</td></tr>
+    <tr><td>Most of the chip area</td><td>cache and control logic</td><td>arithmetic units</td></tr>
+    <tr><td>Fighting latency</td><td>large caches, prediction</td><td>switching among thousands of warps</td></tr>
+    <tr><td>Memory bandwidth</td><td>~50–100 GB/s (DDR5)</td><td>~250–1000+ GB/s (GDDR6/X, HBM)</td></tr>
+    <tr><td>Best at</td><td>sequential logic, branching, the OS, small tasks</td><td>the same operation on a large array: pixels, matrices, video frames</td></tr>
   </tbody></table></div>
 
-  <h3>The simulator: 8 professors or 192 students?</h3>
-  <p>32 by 18 is 576 pixels on the screen. <b>1 unit of time</b> The GPU has 192 (simplified) cores, each of which is slower. <b>3 units</b>Try two tasks: independent pixels and a "chain" of computations where each pixel is linked to the one before it.</p>
+  <h3>Simulator: 8 professors or 192 students?</h3>
+  <p>On the screen is a 32 × 18 = 576-pixel image. The CPU has 8 cores, each computing a pixel in <b>1 time unit</b>. The GPU (simplified) has 192 cores, each slower, taking <b>3 units</b>, plus extra time to transfer data over PCIe. Try two tasks: independent pixels and a “chain” calculation where each pixel depends on the previous one.</p>
   <div class="card" id="m12-par">
     <style>
       #m12-par .m12-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -866,15 +866,15 @@ print("Warp/blok:", (b + 31) // 32)
     </style>
     <h4 style="margin-top:0">:ik-rasm: CPU and GPU: drawing a picture in parallel</h4>
     <div class="row">
-      <button class="btn sm m12-w on" type="button" data-w="par">Independent pixels by filter</button>
-      <button class="btn sm m12-w" type="button" data-w="seq">Chain of account (each linked to the previous one)</button>
+      <button class="btn sm m12-w on" type="button" data-w="par">Independent pixels (a filter)</button>
+      <button class="btn sm m12-w" type="button" data-w="seq">Chain calculation (each depends on the previous one)</button>
       <button class="btn sm primary m12-go" type="button">:ik-ijro: Run</button>
     </div>
     <div class="m12-g" style="margin-top:10px">
-      <div><h5>CPU: 8 cores by 1 unit</h5><canvas class="m12-cv m12-c1" width="32" height="18"></canvas><div class="m12-t">Date and time: <span class="m12-tc">0</span></div></div>
-      <div><h5>GPU: 192 cores by 3 units + transmission 12</h5><canvas class="m12-cv m12-c2" width="32" height="18"></canvas><div class="m12-t">Date and time: <span class="m12-tg">0</span></div></div>
+      <div><h5>CPU: 8 cores × 1 unit</h5><canvas class="m12-cv m12-c1" width="32" height="18"></canvas><div class="m12-t">Time: <span class="m12-tc">0</span></div></div>
+      <div><h5>GPU: 192 cores × 3 units + transfer 12</h5><canvas class="m12-cv m12-c2" width="32" height="18"></canvas><div class="m12-t">Time: <span class="m12-tg">0</span></div></div>
     </div>
-    <div class="m12-res">Select a task and click "Run".</div>
+    <div class="m12-res">Choose a task and press “Run”.</div>
   </div>
   <script>
   (function(){
@@ -906,13 +906,13 @@ print("Warp/blok:", (b + 31) // 32)
   })();
   </script>
 
-  <h3>When is it useful to give to the GPU?</h3>
+  <h3>When is it worth giving work to the GPU? Three questions</h3>
   <ol class="steps">
-    <li><div class="st-title">Is there a parallel?</div><p>Is the work broken down into thousands of independent pieces? Pixels, matrix elements, neurons Yes. Row-by-row parsing of a text file, database transaction Often not.</p></li>
-    <li><div class="st-title">Is the cost of renewal justified?</div><p>The data to the discrete GPU is sent via PCIe (PCIe 4.0 x16 ≈ 32 GB/s, much slower than VRAM). <b>and t<sub>CPU</sub> &gt; and t<sub>transmission</sub> + t<sub>GPU</sub></b>. For a small array, the transfer itself may be far from CPU-accounting.</p></li>
-    <li><div class="st-title">What's the number of parts in a sequence?</div><p>If the program <b>and p</b> is accelerated (s times), the total acceleration is: <b>S = 1 / ((1 − p) + p / s)</b>. p = 0.9 and even though the GPU is 100 times faster, S ≈ 9.2 constrains everything by 10%.</p></li>
+    <li><div class="st-title">Is there parallelism?</div><p>Can the work be split into thousands of independent pieces? Pixels, matrix elements, neurons: yes. Line-by-line analysis of a text file or a database transaction: often no.</p></li>
+    <li><div class="st-title">Does the transfer cost pay off?</div><p>Data reaches a discrete GPU over PCIe (PCIe 4.0 x16 ≈ 32 GB/s, far slower than VRAM). Condition: <b>t<sub>CPU</sub> &gt; t<sub>transfer</sub> + t<sub>GPU</sub></b>. For a small array, the transfer alone may take longer than computing on the CPU.</p></li>
+    <li><div class="st-title">How big is the sequential part? (Amdahl’s law)</div><p>If a fraction <b>p</b> of a program is accelerated (s times), the overall speedup is <b>S = 1 / ((1 − p) + p / s)</b>. Even with p = 0.9 and a GPU 100 times faster, S ≈ 9.2: the sequential 10% limits everything.</p></li>
   </ol>
-  <div class="w-py" id="py-3" data-title="Mini-task: Should I give it to the GPU?" data-desc="Enter the data volume (MB), computing time in CPU (ms), computing time in GPU (ms) and PCIe speed (GB/s). The data goes to the GPU, returning the same amount of output (2 transfers; 1 GB = 1000 MB). Subtract the total GPU time as GPU sum: X ms at 2-chamber accuracy, then either give GPU a useful or leave it on CPU (if equal, CPU)." data-stdin="400\n120\n6\n25">
+  <div class="w-py" id="py-3" data-title="Mini task: should I send it to the GPU?" data-desc="The input is the data size (MB), the CPU computation time (ms), the GPU computation time (ms) and the PCIe speed (GB/s). The data goes to the GPU and a result of the same size comes back (2 transfers; 1 GB = 1000 MB). Print the total GPU time with 2 decimal places as «GPU jami: X ms», then «GPU’ga berish foydali» or «CPU’da qoldiring» (if equal, CPU)." data-stdin="400\n120\n6\n25">
   <script type="text/plain" class="kod">
 mb = float(input())
 t_cpu = float(input())
@@ -934,45 +934,45 @@ else:
     print("CPU’da qoldiring")
   </script></div>
 
-  <div class="callout info"><span class="ct">Integrated GPU and shared memory</span><p>Intel Iris Xe / Arc, AMD Radeon 780M / 890M, Apple M-series GPUs in laptops with a CPU that can be used to <b>one memory</b> shared: PCIe-based copies are not required (unified memory). However, they are limited by the total storage capacity (~100 GB/s). Software platforms for GPU computing include <b>CUDA</b> (NVIDIA only), <b>OpenCL is</b> (large producer), <b>DirectCompute / Vulkan Compute is not supported</b>, <b>The Metal</b> (Apple) and <b>ROCm / HIP is</b> (AMD) and</p></div>
+  <div class="callout info"><span class="ct">Integrated GPUs and unified memory</span><p>Intel Iris Xe / Arc, AMD Radeon 780M / 890M and Apple M-series GPUs in laptops share <b>one memory</b> with the CPU: no copying over PCIe is needed (unified memory). However, they are limited by the shared memory bandwidth (~100 GB/s). Software platforms for GPU computing: <b>CUDA</b> (NVIDIA only), <b>OpenCL</b> (many vendors), <b>DirectCompute / Vulkan Compute</b>, <b>Metal</b> (Apple), <b>ROCm / HIP</b> (AMD).</p></div>
 </section>
 
-<section class="sec" data-toc="Graph and video" data-sub="Topic 12.4">
+<section class="sec" data-toc="Graphics and video" data-sub="Topic 12.4">
   <h2>Parallel processing of graphics and video data</h2>
-  <p class="lead-p">GPUs were originally designed specifically for graphics: converting millions of triangles in a game scene into millions of pixels on the screen, and today, that same parallel machine works for video editing, effects, upscaling, and AI.</p>
+  <p class="lead-p">The GPU was originally created for graphics: turning millions of triangles in a game scene into millions of pixels on the screen. Today the same parallel machine also works for video editing, effects, upscaling and AI.</p>
 
-  <h3>Graphic conveyor (rendering pipeline)</h3>
+  <h3>Graphics pipeline (rendering pipeline)</h3>
   <figure class="fig">
-    <svg viewBox="0 0 760 150" role="img" aria-label="Graph of conveyor stages">
+    <svg viewBox="0 0 760 150" role="img" aria-label="Stages of the graphics pipeline">
       <defs><marker id="m12a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#22D3EE"/></marker></defs>
       <g font-family="Share Tech Mono, monospace" font-size="12" text-anchor="middle">
         <rect x="10" y="40" width="125" height="60" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE"/><text x="72" y="66" fill="#22D3EE">Vertices</text><text x="72" y="84" fill="#9FC3D6" font-size="11">(vertex shader)</text>
         <rect x="160" y="40" width="125" height="60" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE"/><text x="222" y="66" fill="#22D3EE">Primitives</text><text x="222" y="84" fill="#9FC3D6" font-size="11">(triangles)</text>
-        <rect x="310" y="40" width="125" height="60" rx="10" fill="rgba(251,146,60,.15)" stroke="#FB923C"/><text x="372" y="66" fill="#FB923C">Rasterized</text><text x="372" y="84" fill="#9FC3D6" font-size="11">(How many pixels?)</text>
-        <rect x="460" y="40" width="125" height="60" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="522" y="66" fill="#34D399">The pixel shader</text><text x="522" y="84" fill="#9FC3D6" font-size="11">(color, brightness)</text>
-        <rect x="610" y="40" width="140" height="60" rx="10" fill="rgba(167,139,250,.15)" stroke="#A78BFA"/><text x="680" y="66" fill="#A78BFA">ROP</text><text x="680" y="84" fill="#9FC3D6" font-size="11">(to the frame buffer)</text>
+        <rect x="310" y="40" width="125" height="60" rx="10" fill="rgba(251,146,60,.15)" stroke="#FB923C"/><text x="372" y="66" fill="#FB923C">Rasterisation</text><text x="372" y="84" fill="#9FC3D6" font-size="11">(which pixels?)</text>
+        <rect x="460" y="40" width="125" height="60" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="522" y="66" fill="#34D399">Pixel shader</text><text x="522" y="84" fill="#9FC3D6" font-size="11">(colour, lighting)</text>
+        <rect x="610" y="40" width="140" height="60" rx="10" fill="rgba(167,139,250,.15)" stroke="#A78BFA"/><text x="680" y="66" fill="#A78BFA">ROP</text><text x="680" y="84" fill="#9FC3D6" font-size="11">(into the frame buffer)</text>
         <g stroke="#22D3EE" stroke-width="2" marker-end="url(#m12a1)"><line x1="137" y1="70" x2="156" y2="70"/><line x1="287" y1="70" x2="306" y2="70"/><line x1="437" y1="70" x2="456" y2="70"/><line x1="587" y1="70" x2="606" y2="70"/></g>
-        <text x="380" y="130" fill="#5F8196" font-size="11">thousands of three / pixel at a time in each step parallel</text>
+        <text x="380" y="130" fill="#5F8196" font-size="11">at each stage thousands of vertices / pixels at once, in parallel across the SMs</text>
       </g>
     </svg>
-    <figcaption><b>Figure 12.2 is shown below.</b> The main stages of the graph conveyor</figcaption>
+    <figcaption><b>Figure 12.2.</b> Main stages of the graphics pipeline</figcaption>
   </figure>
-  <div class="w-order" data-title="Arrange the conveyor stages"><script type="application/json">
+  <div class="w-order" data-title="Put the pipeline stages in order"><script type="application/json">
   ["Three (vertex) shaders: converting 3D coordinates to screen coordinates","Sorting threads into triangles","Raster: Determine which pixels the triangle covers","Pixel (fragment) shader: calculate the color of each pixel, textures","ROP: depth test, mixing and writing to the frame buffer","The display controller displays the frame to the monitor"]
   </script></div>
 
-  <h3>Video data processing: why the GPU?</h3>
-  <p>Video is a sequence of frames, and the frame is a set of pixels. <b>independently of each pixel</b> This is ideal for GPUs, where applications such as DaVinci Resolve, Premiere Pro, CapCut calculate effects on the GPU (CUDA, OpenCL, Metal).</p>
-  <div class="table-wrap"><div class="cap">Table 12.5: Video processing tasks and GPU blocks</div>
-  <table><thead><tr><th>Task</th><th>Which GPU part</th><th>Type of parallelism</th></tr></thead><tbody>
-    <tr><td>Color correction and filters</td><td>CUDA cores (shaders) are</td><td>each pixel is independent</td></tr>
-    <tr><td>Scaling and rotation</td><td>TMU (texture filtering)</td><td>each output pixel is independent</td></tr>
-    <tr><td>AI upscaling (DLSS), noise cancellation, removing the background</td><td>tensor cores are</td><td>matrix actions</td></tr>
-    <tr><td>H.264 / HEVC / AV1 encoding and decoding</td><td>NVENC / NVDEC (separate hardware unit)</td><td>by blocks of personnel, special scheme</td></tr>
+  <h3>Processing video data: why a GPU?</h3>
+  <p>A video is a sequence of frames, and a frame is an array of pixels. Most effects are applied <b>to each pixel independently</b>: brightness, contrast, colour correction (LUT), blur, resizing. This is ideal work for a GPU. Programs such as DaVinci Resolve, Premiere Pro and CapCut compute effects on the GPU (CUDA, OpenCL, Metal).</p>
+  <div class="table-wrap"><div class="cap">Table 12.5. Video processing tasks and GPU units</div>
+  <table><thead><tr><th>Task</th><th>Which part of the GPU</th><th>Type of parallelism</th></tr></thead><tbody>
+    <tr><td>Colour correction, filters</td><td>CUDA cores (shaders)</td><td>each pixel is independent</td></tr>
+    <tr><td>Scaling, rotation</td><td>TMU (texture filtering)</td><td>each output pixel is independent</td></tr>
+    <tr><td>AI upscaling (DLSS), noise removal, background removal</td><td>tensor cores</td><td>matrix operations</td></tr>
+    <tr><td>H.264 / HEVC / AV1 encoding and decoding</td><td>NVENC / NVDEC (a separate hardware unit)</td><td>by blocks of the frame, dedicated circuitry</td></tr>
   </tbody></table></div>
-  <p>Not universal cores for encoding and decoding. <b>separate hardware blocks</b> They use less power, leaving the CUDA core free for gameplay or effects, which will be discussed in detail in lesson 13.</p>
+  <p>Encoding and decoding use <b>separate hardware units</b> rather than general-purpose cores: they consume little energy and leave the CUDA cores free for games or effects. This topic is covered in detail in Lecture 13.</p>
 
-  <div class="w-py" id="py-4" data-title="Mini-task: the budget of pixels" data-desc="Enter the width, height, fps and GPU performance (TFLOPS, fractional number). Extract the number of pixels per second and the action budget corresponding to one pixel (FLOP, whole part). Format: Pixel/s: 497664000 and Budget: 30341 FLOP/pixel." data-stdin="3840\n2160\n60\n15.1">
+  <div class="w-py" id="py-4" data-title="Mini task: pixel budget" data-desc="The input is width, height, frames per second and GPU performance (TFLOPS, a decimal number). Output the number of pixels per second and the operation budget per pixel (FLOP, integer part). Format: «Piksel/s: 497664000» and «Byudjet: 30341 FLOP/piksel»." data-stdin="3840\n2160\n60\n15.1">
   <script type="text/plain" class="kod">
 w = int(input())
 h = int(input())
@@ -994,29 +994,29 @@ print(f"Byudjet: {int(tflops * 1e12 / ps)} FLOP/piksel")
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Misconception</th><th>In fact</th></tr></thead><tbody>
-    <tr><td>GPU core is equal to CPU core, just more</td><td>The CUDA core is a simple arithmetic path; it has no independent instruction stream, and instead runs in the warp.</td></tr>
-    <tr><td>Any application runs faster on the GPU</td><td>Sequential logic, small size and multi-networking are slow on the GPU.</td></tr>
-    <tr><td>More RAM Faster video card</td><td>The size of VRAM is capacity; the speed depends on cores, frequency and memory transfer capability. A weak 16 GB card may be slower than a strong 8 GB card.</td></tr>
-    <tr><td>TFLOPS Exact FPS of the game</td><td>TFLOPS is theoretical limit. The actual result depends on memory, cache, driver and game optimization as shown by benchmark (exercise 15).</td></tr>
-    <tr><td>PCIe transfer is free</td><td>PCIe is dozens of times slower than VRAM. Repeatedly carrying data from CPU to GPU destroys productivity.</td></tr>
-    <tr><td>Optional block size</td><td>If you don't multiply by 32, the warps will get clogged and the cores won't work.</td></tr>
+    <tr><td>“A GPU core is the same as a CPU core, there are just more of them”</td><td>A CUDA core is a simple arithmetic lane; it has no independent instruction stream and works as part of a warp. It cannot be compared directly with a CPU core.</td></tr>
+    <tr><td>“Any program runs faster on a GPU”</td><td>Only tasks that parallelise well and are large enough. Sequential logic, small volumes and heavy branching are slow on a GPU.</td></tr>
+    <tr><td>“More VRAM means a faster graphics card”</td><td>The amount of VRAM is capacity; speed depends on the cores, clock and memory bandwidth. A weak 16 GB card can be slower than a powerful 8 GB card.</td></tr>
+    <tr><td>“TFLOPS is an exact measure of FPS in games”</td><td>TFLOPS is a theoretical limit. The real result depends on memory, cache, the driver and how well the game is optimised; benchmarks show this (Practical class 15).</td></tr>
+    <tr><td>“PCIe transfer is free”</td><td>PCIe is tens of times slower than VRAM. Moving data back and forth between CPU ↔ GPU destroys performance.</td></tr>
+    <tr><td>“The block size can be anything”</td><td>If it is not a multiple of 32, warps are only partly filled and cores sit idle.</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>GPU = GPC → SM (CUDA, tensor, RT cores, TMU, registers, L1) → L2 → memory controllers → VRAM; + NVENC/NVDEC, which is the display.</li>
-    <li>FLOPS = cores × frequency × 2; throughput = bandwidth/8 × Gbit/s.</li>
-    <li>Flow → block → grid; global index = blockIdx × blockDim + threadIdx; warp = 32 flow, SIMT.</li>
-    <li>Divergence slows down warp; delay is masked by warp exchange; references must be combined.</li>
-    <li>Providing the GPU with: parallel + t<sub>CPU</sub> &gt; and t<sub>transmission</sub> + t<sub>GPU</sub>; Amdahl: S = 1/((1−p) + p/s). This is the same as that of P.</li>
-    <li>Graphic conveyor: threads → primitives → rasterization → pixel shader → ROP.</li>
+    <li>GPU = GPC → SM (CUDA, tensor, RT cores, TMU, registers, L1) → L2 → memory controllers → VRAM; + NVENC/NVDEC, display.</li>
+    <li>FLOPS = cores × clock × 2; bandwidth = bus/8 × Gbit/s.</li>
+    <li>Thread → block → grid; global index = blockIdx × blockDim + threadIdx; warp = 32 threads, SIMT.</li>
+    <li>Divergence slows a warp down; latency is hidden by warp switching; memory accesses should be coalesced.</li>
+    <li>Condition for handing work to the GPU: parallelism + t<sub>CPU</sub> &gt; t<sub>transfer</sub> + t<sub>GPU</sub>; Amdahl: S = 1/((1−p)+p/s).</li>
+    <li>Graphics pipeline: vertices → primitives → rasterisation → pixel shader → ROP.</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-oyin:</span><b>Games</b>In every frame, millions of pixel shader instances run in parallel as warps.</div>
     <div><span class="e">:ik-video:</span><b>CapCut / Premiere</b>Filters and effects run on CUDA cores, export runs on NVENC.</div>
-    <div><span class="e">:ik-miya:</span><b>Artificial intelligence is</b>Training models such as ChatGPT is in tensor cores of thousands of GPUs.</div>
+    <div><span class="e">:ik-miya:</span><b>Artificial intelligence</b>Models such as ChatGPT are trained on the tensor cores of thousands of GPUs.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"On an NVIDIA GPU, warp has 32 streams.","a":true,"e":"Warp is the basic unit of SIMT execution."},
@@ -1046,51 +1046,51 @@ print(f"Byudjet: {int(tflops * 1e12 / ps)} FLOP/piksel")
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What are the main components of a GPU?</summary><p>The PCIe interface, the scheduler, SMs within GPC clusters (CUDA, tensor, RT cores, TMU, registers, L1/shared), shared L2 cache, memory controllers and VRAM, ROP, display controllers, NVENC/NVDEC are also included.</p></details>
-    <details class="qa"><summary>What are the building blocks inside an SM, and what do they do?</summary><p>FP32 cores arithmetic; warp planners commands; tensor cores matrices; RT cores light tracking; TMU textures; register file and L1/shared memory data flows.</p></details>
-    <details class="qa"><summary>What is the theoretical performance and memory capacity of a GPU?</summary><p>FLOPS = cores × frequency × 2; throughput = bandwidth (bits) / 8 × effective rate (Gbit/s).</p></details>
-    <details class="qa"><summary>Explain the concepts of flow, block, grid and warp.</summary><p>A stream is a copy of the kernel; a block is a group of streams that share memory and are executed in one SM; a grid is all blocks of the kernel; warp is 32 streams that together execute a single command.</p></details>
-    <details class="qa"><summary>What is SIMT, and why is networking divergence harmful?</summary><p>The same order is fulfilled in many currents. Within a warp, if the currents go to different branches, the branches are successively fulfilled and part of the paths become unused.</p></details>
-    <details class="qa"><summary>How does the GPU hide memory lag?</summary><p>In SM, multiple warps are running simultaneously; when one expects memory, the scheduler immediately switches to another The exchange is virtually free because registers are stored in SM.</p></details>
-    <details class="qa"><summary>How do CPU and GPU architectures differ?</summary><p>The CPU is a small, complex, high-frequency core with large cache and focus on latency; the GPU is thousands of simple cores, many transistors focused on arithmetic, throughput, very fast VRAM.</p></details>
-    <details class="qa"><summary>How would you rate the usefulness of delegating a task to GPU?</summary><p>The presence of parallelism, t<sub>CPU</sub> &gt; and t<sub>transmission</sub> + t<sub>GPU</sub> and Amdahl's law.</p></details>
-    <details class="qa"><summary>Name the steps of a graphing conveyor.</summary><p>Vertex shader → primitive assembly → rasterization → pixel (fragment) shader → ROP → frame buffer → display.</p></details>
-    <details class="qa"><summary>Which blocks of the GPU are used in video processing?</summary><p>Filters and color correction CUDA cores; scaling TMU; AI effects tensor cores; encoding/decoding NVENC/NVDEC.</p></details>
+    <details class="qa"><summary>What main components does a GPU consist of?</summary><p>PCIe interface, scheduler, SMs inside GPC clusters (CUDA, tensor, RT cores, TMU, registers, L1/shared), shared L2 cache, memory controllers and VRAM, ROP, display controller, NVENC/NVDEC.</p></details>
+    <details class="qa"><summary>What units are inside an SM and what do they do?</summary><p>FP32 cores do arithmetic; warp schedulers issue instructions; tensor cores handle matrices; the RT core does ray tracing; TMUs handle textures; the register file and L1/shared memory hold thread data.</p></details>
+    <details class="qa"><summary>How are a GPU’s theoretical performance and memory bandwidth calculated?</summary><p>FLOPS = cores × clock × 2; bandwidth = bus width (bits) / 8 × effective data rate (Gbit/s).</p></details>
+    <details class="qa"><summary>Explain the concepts of thread, block, grid and warp.</summary><p>A thread is a copy of the kernel; a block is a group of threads that runs on one SM and shares shared memory; a grid is all the blocks of a kernel; a warp is 32 threads that execute one instruction together.</p></details>
+    <details class="qa"><summary>What is SIMT and why is branch divergence harmful?</summary><p>One instruction is executed by many threads. If threads within a warp take different branches, the branches run one after another and some lanes sit idle.</p></details>
+    <details class="qa"><summary>How does a GPU hide memory latency?</summary><p>Many warps “live” in an SM at the same time; while one waits for memory, the scheduler immediately moves to another. Switching is almost free because the registers stay in the SM.</p></details>
+    <details class="qa"><summary>How do CPU and GPU architectures differ?</summary><p>A CPU has a few complex, high-frequency cores and a large cache, and is oriented towards latency; a GPU has thousands of simple cores, devotes more transistors to arithmetic, is oriented towards throughput and has very fast VRAM.</p></details>
+    <details class="qa"><summary>How do you judge whether it is worth handing a task to the GPU?</summary><p>By whether there is parallelism, the condition t<sub>CPU</sub> &gt; t<sub>transfer</sub> + t<sub>GPU</sub> and the share of the sequential part according to Amdahl’s law.</p></details>
+    <details class="qa"><summary>Name the stages of the graphics pipeline.</summary><p>Vertex shader → primitive assembly → rasterisation → pixel (fragment) shader → ROP → frame buffer → display.</p></details>
+    <details class="qa"><summary>Which GPU units are used in video processing?</summary><p>Filters and colour correction use CUDA cores; scaling uses TMUs; AI effects use tensor cores; encoding/decoding uses NVENC/NVDEC.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>GPU architecture development and modern graphics processors</b> (2 hours)</p>
+  <p>Independent study topic from the course syllabus: <b>“Development of GPU architecture and modern graphics processors”</b> (2 hours).</p>
   <ol class="num-list">
-    <li>Make a table of specifications for your GPU (or architecture generation) variant: number of SM/CU, cores, frequency, type of VRAM, bandwidth, power, year released.</li>
-    <li>Calculate theoretical FP32 TFLOPS and memory throughput using formulas; compare results with manufacturer data.</li>
-    <li>Write in 5×7 what architectural innovations this generation has had compared to the previous one (e.g., tensor/RT cores, large L2 cache, AV1 encoding).</li>
+    <li>Compile a table of specifications for the GPU (or architecture generation) in your assigned variant: number of SM/CU, cores, clock, VRAM type, bus width, power, year of release.</li>
+    <li>Calculate the theoretical FP32 TFLOPS and memory bandwidth with the formulas; compare the result with the manufacturer’s data.</li>
+    <li>Describe in 5–7 sentences what architectural innovations appeared in this generation compared with the previous one (for example, tensor/RT cores, a large L2 cache, AV1 encoding).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["NVIDIA GeForce GTX 1060 (Pascal) is not supported","NVIDIA GeForce GTX 1650 (Turing) is not supported","NVIDIA GeForce RTX 2060 (Turing) is not supported","NVIDIA GeForce RTX 3060 (Ampere) is also available .","NVIDIA GeForce RTX 3080 (Ampere) is also available .","NVIDIA GeForce RTX 4060 (Ada Lovelace) is also available .","NVIDIA GeForce RTX 4070 (Ada Lovelace) is also available","AMD Radeon RX 580 (including Polaris, GCN)","AMD Radeon RX 6600 (RDNA 2) is also available .","AMD Radeon RX 7600 (RDNA 3) is also available .","Intel Arc A750 (alchemist) is not supported","Integrated GPU: AMD Radeon 780M or Intel Iris Xe"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The table of technical parameters is complete, sources are indicated</td><td>1</td></tr>
-    <tr><td>TFLOPS calculated correctly (formulas and units)</td><td>1</td></tr>
-    <tr><td>Calculated memory transfer capacity</td><td>1</td></tr>
-    <tr><td>Architectural news is clearly and accurately covered</td><td>1</td></tr>
-    <tr><td>Summary: Which multimedia tasks are based on GPU compatibility</td><td>1</td></tr>
+    <tr><td>The specification table is complete and sources are cited</td><td>1</td></tr>
+    <tr><td>TFLOPS calculated correctly (formula and units)</td><td>1</td></tr>
+    <tr><td>Memory bandwidth calculated correctly</td><td>1</td></tr>
+    <tr><td>Architectural innovations covered clearly and correctly</td><td>1</td></tr>
+    <tr><td>Conclusion: justification of which multimedia tasks the GPU is suited to</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>The philosophy of GPU</b>Many simple cores + one command to a large amount of data = huge throughput.</div>
-    <div><b>Repaired</b>GPC → SM → CUDA/tensor/RT cores, TMU, L1; common L2, memory controllers and VRAM.</div>
-    <div><b>Formulas are</b>TFLOPS is equal to core × GHz × 2/1000; GB/s is equal to bus/8 × Gbit/s.</div>
-    <div><b>SIMT</b>Flow → block → grid; warp = 32 flow; avoid the divergence.</div>
-    <div><b>Delay</b>It's not hidden by a cache, but by an exchange between thousands of warps.</div>
-    <div><b>Distribute</b>Parallel and large work GPU; sequential and small CPU; calculate the PCIe cost and Amdahl.</div>
-    <div><b>Graphics and video</b>Conveyor: threads → rasterization → pixel shader → ROP; filters in the cores, codec NVENC/NVDEC.</div>
-    <div><b>The next step</b>CPU, GPU and hardware acceleration together Lecture 13.</div>
+    <div><b>GPU philosophy</b>Many simple cores + one instruction for many data = enormous throughput.</div>
+    <div><b>Structure</b>GPC → SM → CUDA/tensor/RT cores, TMU, L1; shared L2, memory controllers, VRAM.</div>
+    <div><b>Formulas</b>TFLOPS = cores × GHz × 2 / 1000; GB/s = bus/8 × Gbit/s.</div>
+    <div><b>SIMT</b>Thread → block → grid; warp = 32 threads; avoid divergence.</div>
+    <div><b>Latency</b>Hidden not by cache but by switching among thousands of warps.</div>
+    <div><b>Division of work</b>Parallel and large jobs go to the GPU; sequential and small ones to the CPU; account for the PCIe cost and Amdahl.</div>
+    <div><b>Graphics and video</b>Pipeline: vertices → rasterisation → pixel shader → ROP; filters run on the cores, the codec on NVENC/NVDEC.</div>
+    <div><b>Next step</b>CPU, GPU and hardware acceleration together: Lecture 13.</div>
   </div>
 </section>
 <section class="final" id="natija">

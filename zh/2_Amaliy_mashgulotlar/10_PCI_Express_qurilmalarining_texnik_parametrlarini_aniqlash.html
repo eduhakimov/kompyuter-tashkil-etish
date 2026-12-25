@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "amaliy", "num": 10, "prog": "kte", "title": "确定 PCI Express 设备的技术参数", "lead": "讲座中我们学习了PCI Express的通道和代数。今天我们读取你电脑中每个PCIe设备的“档案”：<b>Vendor ID</b>和<b>Device ID</b>、最大和当前的<b>链路速度</b>（GT/s）与<b>宽度</b>（x1…x16）。你将学会阅读Device Manager、HWiNFO、GPU-Z以及Linux中<code>lspci</code>的结果，判断设备是在“全功率”运行还是被插槽限制了。", "duration": "2 个学时（80 分钟）", "goals": ["在设备管理器中，您可以查找PCIe设备并读取硬件ID和连接设置", "您可以解释 HWiNFO，GPU-Z，CrystalDiskInfo 和 lspci 的 PCIe 数据", "您可以通过 VEN/DEV ID 来识别制造商和设备", "通过比较最大和当前连接 （LnkCap / LnkSta），您可以找到下降的原因", "您可以编写Python程序来计算PCIe代和宽带传输能力", "您可以通过处理器和芯片组件线来确定配置的狭窄"], "plan": ["确定 PCI Express 设备的技术参数"], "file": "10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "amaliy", "num": 10, "prog": "kte", "title": "确定 PCI Express 设备的技术参数", "lead": "讲座中我们学习了PCI Express的通道和代数。今天我们读取你电脑中每个PCIe设备的“档案”：<b>Vendor ID</b>和<b>Device ID</b>、最大和当前的<b>链路速度</b>（GT/s）与<b>宽度</b>（x1…x16）。你将学会阅读Device Manager、HWiNFO、GPU-Z以及Linux中<code>lspci</code>的结果，判断设备是在“全功率”运行还是被插槽限制了。", "duration": "2 个学时（80 分钟）", "goals": ["在 Device Manager 中找到 PCIe 设备，并读取其 Hardware Ids 和链路参数", "解读 HWiNFO、GPU-Z、CrystalDiskInfo 和 lspci 输出中的 PCIe 信息", "根据 VEN/DEV 标识符识别制造商和设备", "比较最大链路与当前链路（LnkCap / LnkSta），找出链路降级的原因", "编写 Python 程序，根据 PCIe 代数和链路宽度计算带宽", "从处理器和芯片组通道的角度找出配置瓶颈"], "plan": ["确定 PCI Express 设备的技术参数"], "file": "10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -658,16 +658,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <span class="chip">:ik-kitob: <b>实践课 10</b></span>
     <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
     <span class="chip">🛰 <b>硬件模拟器</b></span>
-    <span class="chip">⚡ 每个设备都有“身份证”</span>
+    <span class="chip">⚡ 每个设备都有自己的“身份证”</span>
   </div>
   <div class="num">10</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>在设备管理器中，您可以查找PCIe设备并读取硬件ID和连接设置</li><li>您可以解释 HWiNFO，GPU-Z，CrystalDiskInfo 和 lspci 的 PCIe 数据</li><li>您可以通过 VEN/DEV ID 来识别制造商和设备</li><li>通过比较最大和当前连接 （LnkCap / LnkSta），您可以找到下降的原因</li><li>您可以编写Python程序来计算PCIe代和宽带传输能力</li><li>您可以通过处理器和芯片组件线来确定配置的狭窄</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>确定 PCI Express 设备的技术参数</li></ol></div></div><div class="pyto"><p>如果空闲的显卡显示“PCIe 1.1”，不要惊慌——这是节能。真正的检查要在<b>负载下</b>进行：点击GPU-Z中的“?”按钮（render test），或在游戏运行时再看一次 :ik-koz:</p></div></section>
-<div class="hook"><b class="q">你有了新的电子游戏卡，但没有你预期的FPS.</b><p>有时，答案就在主卡上：它被放进一个16x16的底部插槽中. <b>这是一个问题.</b> 或是NVMe磁盘虽然是Gen4，但却落入了Gen3芯片. 这种错误是看不到的，只需要在设备上安装它才能发现. <b>技术参数</b> 今天，我们将学习如何在不需要打开电脑内部的软件下进行X-ray.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>在 Device Manager 中找到 PCIe 设备，并读取其 Hardware Ids 和链路参数</li><li>解读 HWiNFO、GPU-Z、CrystalDiskInfo 和 lspci 输出中的 PCIe 信息</li><li>根据 VEN/DEV 标识符识别制造商和设备</li><li>比较最大链路与当前链路（LnkCap / LnkSta），找出链路降级的原因</li><li>编写 Python 程序，根据 PCIe 代数和链路宽度计算带宽</li><li>从处理器和芯片组通道的角度找出配置瓶颈</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>确定 PCI Express 设备的技术参数</li></ol></div></div><div class="pyto"><p>如果空闲的显卡显示“PCIe 1.1”，不要惊慌——这是节能。真正的检查要在<b>负载下</b>进行：点击GPU-Z中的“?”按钮（render test），或在游戏运行时再看一次 :ik-koz:</p></div></section>
+<div class="hook"><b class="q">新买了显卡，游戏却达不到预期的 FPS。问题出在谁身上？</b><p>有时答案在主板上：显卡插在靠下的“x16”插槽里，而它在电气上只有 <b>x4</b>，并且经由芯片组连接。或者明明是 Gen 4 的 NVMe 硬盘，却装进了 Gen 3 插口。这类错误肉眼看不出来——只有读取设备的<b>技术参数</b>才能发现。今天你将学会不拆机箱，用软件给电脑“拍 X 光”。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"提供商ID （VEN）","d":"这是一个由PCI-SIG授予制造商的16位代码：10DE  NVIDIA，8086  Intel，1022  AMD，10EC  Realtek."},
    {"t":"设备 ID （DEV）","d":"这是一个16位的编码，是制造商给设备的.使用VEN+DEV对来选择驱动程序."},
@@ -683,15 +683,15 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <div class="table-wrap"><div class="cap">表10.1. PCIe 代码，代码和单行速 （单向）</div>
-  <table><thead><tr><th>代</th><th>总量</th><th>编码</th><th>一行</th><th>在Windows中使用</th></tr></thead><tbody>
-    <tr><td>基因 1</td><td>2,5</td><td>8b / 10b 的值</td><td>250 MB/s 的速度</td><td>1</td></tr>
-    <tr><td>基因 2</td><td>5,0</td><td>8b / 10b 的值</td><td>500 MB/ 秒</td><td>2</td></tr>
-    <tr><td>3 代数</td><td>8,0</td><td>128b/130b 没有</td><td>≈ 985 MB/s</td><td>3</td></tr>
-    <tr><td>第四代</td><td>16,0</td><td>128b/130b 没有</td><td>≈ 1969 MB/s 在</td><td>4</td></tr>
-    <tr><td>第五代</td><td>32,0</td><td>128b/130b 没有</td><td>≈ 3938 MB/秒</td><td>5</td></tr>
+  <div class="table-wrap"><div class="cap">表 10.1 PCIe 各代、代码及单通道速度（单向）</div>
+  <table><thead><tr><th>代</th><th>GT/s</th><th>编码</th><th>单通道</th><th>Windows 代码*</th></tr></thead><tbody>
+    <tr><td>Gen 1</td><td>2,5</td><td>8b/10b</td><td>250 MB/s</td><td>1</td></tr>
+    <tr><td>Gen 2</td><td>5,0</td><td>8b/10b</td><td>500 MB/s</td><td>2</td></tr>
+    <tr><td>Gen 3</td><td>8,0</td><td>128b/130b</td><td>≈ 985 MB/s</td><td>3</td></tr>
+    <tr><td>Gen 4</td><td>16,0</td><td>128b/130b</td><td>≈ 1969 MB/s</td><td>4</td></tr>
+    <tr><td>Gen 5</td><td>32,0</td><td>128b/130b</td><td>≈ 3938 MB/s</td><td>5</td></tr>
   </tbody></table></div>
-  <p style="font-size:.92rem;color:var(--text-2)">* 在 Windows 设备规格中 （DEVPKEY_PciDevice_CurrentLinkSpeed等） 通常会使用这个序列来表示速度.</p>
+  <p style="font-size:.92rem;color:var(--text-2)">* 在 Windows 设备属性（DEVPKEY_PciDevice_CurrentLinkSpeed 等）中，速度通常用这个序号表示。</p>
   <pre class="code"><span class="code-cap">公式</span>liniya_MB_s = GT_s * 1000 * samaradorlik / 8     <span class="tc"># 0.8 yoki 128/130</span>
 tezlik      = liniya_MB_s * kenglik
 ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot))</pre>
@@ -704,28 +704,28 @@ ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot
 </section>
 
 <section class="sec" data-toc="操作步骤" data-sub="准备">
-  <h2>工作目的，计划和执行程序</h2>
+  <h2>实验目的、所用程序与操作步骤</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p>识别电脑中的PCI Express设备，读取其标识符和连接参数 （频率，宽度），将约定的连接与设备的容量进行比较并评估系统配置.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 软件</h4><ul><li><b>设备管理器</b> (<code>devmgmt.msc</code>)</li><li><b>时间：</b> 公交车分区</li><li><b>在GPU-Z中</b> 总线接口</li><li><b>在CrystalDiskInfo</b> 转移模式</li><li><b>在 PowerShell 中</b>在Linux上 <code>lspci</code></li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p>识别电脑中的 PCI Express 设备，读取其标识符和链路参数（代数、宽度），将协商后的链路与设备能力进行比较，并评估系统配置。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 软件</h4><ul><li><b>Device Manager</b>（<code>devmgmt.msc</code>）</li><li><b>HWiNFO</b>——Bus 部分</li><li><b>GPU-Z</b>——Bus Interface</li><li><b>CrystalDiskInfo</b>——Transfer Mode</li><li><b>PowerShell</b>；Linux 上用 <code>lspci</code></li></ul></div>
   </div>
-  <h3>在您的计算机上执行</h3>
+  <h3>在自己电脑上的操作步骤</h3>
   <ol class="steps">
-    <li><div class="st-title">Device Manager</div><p><code>Win + X → Device Manager</code>在菜单中 <b>查看 → 通过连接的设备</b> 选择： 表示从树处理器的 PCI 链开始连接设备 （PCI Express Root Port → 设备）.</p></li>
-    <li><div class="st-title">设备特性</div><p>视频卡，NVMe控制器，双击网络卡 → <b>没有详细信息</b> 在属性列表中： <b>硬件标识</b>, <b>位置信息</b>, <b>现在的链接速度</b>, <b>连接速度最大</b>, <b>当前链接宽度</b>, <b>PCI最大链接宽度</b> （名字可能会因Windows版本而有所不同）.</p></li>
-    <li><div class="st-title">使用PowerShell</div><p><code>Get-PnpDevice -PresentOnly | Where-Object InstanceId -like 'PCI\*' | Select-Object FriendlyName, InstanceId</code>. 对于所需的装置： <code>Get-PnpDeviceProperty -InstanceId '&lt;InstanceId&gt;' -KeyName DEVPKEY_PciDevice_CurrentLinkSpeed, DEVPKEY_PciDevice_CurrentLinkWidth, DEVPKEY_PciDevice_MaxLinkSpeed, DEVPKEY_PciDevice_MaxLinkWidth</code>.</p></li>
-    <li><div class="st-title">HWiNFO 和 GPU-Z</div><p>HWiNFO （没有Summary-only模式） → <b>总线 → PCI 总线 # n</b> → 设备： Maximum/Current Link Width， Maximum / Current Link Speed. GPU-Z： Bus Interface区域和旁边的 <b>?</b> 按 （染测试） 下载，以查看当前的速度.</p></li>
-    <li><div class="st-title">对于磁盘</div><p>CrystalDiskInfo → 传输模式： 例如 <code>PCIe 3.0 x4 | PCIe 4.0 x4</code> 左边是当前模式，右边是最大可用的模式.对于 SATA 磁盘： <code>SATA/600 | SATA/600</code>.</p></li>
-    <li><div class="st-title">表格和分析</div><p>为所有PCIe设备创建一个表格：名称，VEN/DEV，max和current （速度，宽度），连接 （CPU或芯片组）. 使用独立的任务程序计算速度.</p></li>
+    <li><div class="st-title">Device Manager</div><p><code>Win + X → Device Manager</code>。在菜单中选择 <b>View → Devices by connection</b>：树状图会从处理器的 PCI 总线开始显示设备的连接关系（PCI Express Root Port → 设备）。</p></li>
+    <li><div class="st-title">设备属性</div><p>双击显卡、NVMe 控制器或网卡 → <b>Details</b> 选项卡 → 在 Property 列表中查看：<b>Hardware Ids</b>、<b>Location information</b>、<b>PCI current link speed</b>、<b>PCI max link speed</b>、<b>PCI current link width</b>、<b>PCI max link width</b>（不同 Windows 版本中名称可能略有差异）。</p></li>
+    <li><div class="st-title">用 PowerShell</div><p><code>Get-PnpDevice -PresentOnly | Where-Object InstanceId -like 'PCI\*' | Select-Object FriendlyName, InstanceId</code>. 对于所需的装置： <code>Get-PnpDeviceProperty -InstanceId '&lt;InstanceId&gt;' -KeyName DEVPKEY_PciDevice_CurrentLinkSpeed, DEVPKEY_PciDevice_CurrentLinkWidth, DEVPKEY_PciDevice_MaxLinkSpeed, DEVPKEY_PciDevice_MaxLinkWidth</code>.</p></li>
+    <li><div class="st-title">HWiNFO 和 GPU-Z</div><p>HWiNFO（不要用 Summary-only 模式）→ <b>Bus → PCI Bus #n</b> → 设备：“Maximum/Current Link Width”“Maximum/Current Link Speed”。GPU-Z：“Bus Interface”字段及其旁边的 <b>?</b> 按钮（render test）——用于查看负载下的当前速度。</p></li>
+    <li><div class="st-title">针对硬盘</div><p>CrystalDiskInfo → “Transfer Mode”：例如 <code>PCIe 3.0 x4 | PCIe 4.0 x4</code>——左边是当前模式，右边是支持的最高模式。SATA 硬盘显示为：<code>SATA/600 | SATA/600</code>。</p></li>
+    <li><div class="st-title">表格与分析</div><p>为所有 PCIe 设备制表：名称、VEN/DEV、max 与 current（speed、width）、连接方式（CPU 或芯片组）。用自主练习中的程序计算速度。</p></li>
   </ol>
 </section>
 
-<section class="sec" data-toc="PCIe 设置" data-sub="实践课 10">
+<section class="sec" data-toc="PCIe 参数" data-sub="实践课 10">
   <h2>确定 PCI Express 设备的技术参数</h2>
-  <p class="lead-p">三个示例任务： （1） 在设备管理器中读取设备"护照"， （2） 解释HWiNFO，GPU-Z和lspci输出， （3） 计算结果并找到一个狭窄的节点.</p>
+  <p class="lead-p">三个示范任务：(1) 在 Device Manager 中读取设备的“身份证”；(2) 解读 HWiNFO、GPU-Z 和 lspci 的输出；(3) 计算结果并找出瓶颈。</p>
 
-  <h3>模拟任务 1 ，设备管理器 （复制学习）</h3>
-  <p>在左边树中选择设备，在右边 <b>没有详细信息</b> 选择一个属性. 数据是现实的 <b>标题：</b> 任务：检查每个设备是否运行到其全部能力. 点击视频卡上的"上传"按.</p>
+  <h3>示范任务 1：Device Manager（教学仿真界面）</h3>
+  <p>在左侧树状图中选择设备，在右侧 <b>Details</b> 部分选择属性。数据是仿真的<b>样例</b>（部分 ID 是为教学而虚构的）。任务：判断每个设备是否在按完整能力运行。对显卡可以试试“施加负载”按钮。</p>
   <div class="card" id="a10-dm">
     <style>
       #a10-dm .dm-win{border:1px solid #6b7c93;border-radius:6px;background:#fff;color:#111;font:13px Segoe UI,Tahoma,sans-serif;overflow:hidden}
@@ -749,12 +749,12 @@ ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot
       #a10-dm .dm-an{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--surface-2);font-size:.95rem}
     </style>
     <h4 style="margin-top:0">:ik-kompyuter: Device Manager（教学复刻版）</h4>
-    <div class="dm-win"><div class="dm-tb">Device Manager</div><div class="dm-menu">文件： &nbsp; 动作 &nbsp; 查看 &nbsp; 帮助：</div>
+    <div class="dm-win"><div class="dm-tb">Device Manager</div><div class="dm-menu">File &nbsp; Action &nbsp; View &nbsp; Help</div>
       <div class="dm-g"><div class="dm-tree"></div>
-        <div class="dm-prop"><h5 class="dm-name">选择一个设备</h5><div class="dm-tabs"><span>总体情况</span><span>驱动程序</span><span class="on">没有详细信息</span><span>活动</span></div>
-          <div style="font-size:12px;margin-bottom:3px">属性</div><select class="dm-sel"></select><div style="font-size:12px;margin-top:6px">Value</div><div class="dm-val"></div>
-          <button class="dm-btn" type="button" style="display:none">将GPU进行染测试</button></div></div></div>
-    <div class="dm-an">对于每个设备，请比较PCI current link speed和PCI max link speed.</div>
+        <div class="dm-prop"><h5 class="dm-name">请选择设备</h5><div class="dm-tabs"><span>General</span><span>Driver</span><span class="on">Details</span><span>Events</span></div>
+          <div style="font-size:12px;margin-bottom:3px">Property</div><select class="dm-sel"></select><div style="font-size:12px;margin-top:6px">Value</div><div class="dm-val"></div>
+          <button class="dm-btn" type="button" style="display:none">给 GPU 施加负载（render test）</button></div></div></div>
+    <div class="dm-an">对每个设备比较“PCI current link speed”和“PCI max link speed”。</div>
   </div>
   <script>
   (function(){
@@ -796,27 +796,27 @@ ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot
       w.querySelector('.dm-name').textContent=DEV[cur].n+' Properties';w.querySelector('.dm-btn').style.display=DEV[cur].gpu?'':'none';
       w.querySelector('.dm-an').innerHTML=DEV[cur].an;val();});
     sel.addEventListener('change',val);
-    w.querySelector('.dm-btn').addEventListener('click',function(){var d=DEV[0];d.cs=d.cs===1?4:1;this.textContent=d.cs===4?'Yuklamani to‘xtatish':'将GPU进行染测试';
+    w.querySelector('.dm-btn').addEventListener('click',function(){var d=DEV[0];d.cs=d.cs===1?4:1;this.textContent=d.cs===4?'Yuklamani to‘xtatish':'给 GPU 施加负载（render test）';
       w.querySelector('.dm-an').innerHTML=d.cs===4?':ik-ok: Yuklama ostida ulanish Gen 4 x16 (16.0 GT/s) ga ko‘tarildi — karta to‘liq imkoniyatda. Yuklama tugagach, yana Gen 1 ga tushadi.':d.an;val();});
   })();
   </script>
-  <div class="w-quiz" data-title="模拟问题"><script type="application/json">
+  <div class="w-quiz" data-title="关于仿真界面的问题"><script type="application/json">
   [{"q":"哪个设备受到插槽的限制？","o":["标准NVM快速控制器","这是一个 Realtek PCIe GbE","Wi-Fi adapter","在 SATA AHCI 控制器中"],"a":0,"e":"最多4 （16Gt/s），当前3 （8Gt/s） 持续减速，而不是节能."},
    {"q":"VEN_144D 是哪个制造商的？","o":["Samsung","NVIDIA","Intel","Realtek"],"a":0,"e":"144D — Samsung Electronics."},
    {"q":"为什么 SATA AHCI 控制器没有链接速度？","o":["它集成在芯片组 （bus 0） 中","U buzilgan","U USB qurilma","Drayver o‘rnatilmagan"],"a":0,"e":"集成控制器没有通过外部PCIe线路连接."},
    {"q":"这是一个 Realtek 网络卡 Gen 1 x1.这对一GB Ethernet来说足够吗？","o":["Ha: 250 MB/s > 125 MB/s","不，我们需要基因3","仅适用于Wi-Fi","Bilib bo‘lmaydi"],"a":0,"e":"1 Gbit/s = 125 MB/s."}]
   </script></div>
 
-  <h3>模拟任务 2. 使用HWiNFO，GPU-Z，CrystalDiskInfo等</h3>
-  <div class="table-wrap"><div class="cap">表 10.2 不同应用程序的相同数据 （示例）</div>
-  <table><thead><tr><th>程序</th><th>外观</th><th>如何读取</th></tr></thead><tbody>
-    <tr><td>HWiNFO → 总线</td><td><code>Maximum Link Width: 16x</code><br><code>Current Link Width: 16x</code><br><code>Maximum Link Speed: 16.0 GT/s</code><br><code>Current Link Speed: 2.5 GT/s</code></td><td>基因4×16卡，目前为空</td></tr>
-    <tr><td>GPU-Z</td><td><code>Bus Interface: PCIe x16 4.0 @ x16 1.1</code></td><td>@之前是可能性 （x16，Gen 4），然后是当前状态 （x16，Gen 1.1）</td></tr>
-    <tr><td>在CrystalDiskInfo</td><td><code>Transfer Mode: PCIe 3.0 x4 | PCIe 4.0 x4</code></td><td>当前支持： Gen 4 磁盘在 Gen 3 模式下</td></tr>
-    <tr><td>在 CrystalDiskInfo （SATA） 中</td><td><code>Transfer Mode: SATA/600 | SATA/600</code></td><td>SATA III，6 Gbit/s 的速度</td></tr>
+  <h3>示范任务 2：HWiNFO、GPU-Z、CrystalDiskInfo 和 lspci</h3>
+  <div class="table-wrap"><div class="cap">表 10.2 不同程序中的同一信息（样例）</div>
+  <table><thead><tr><th>程序</th><th>外观</th><th>如何解读</th></tr></thead><tbody>
+    <tr><td>HWiNFO → Bus</td><td><code>Maximum Link Width: 16x</code><br><code>Current Link Width: 16x</code><br><code>Maximum Link Speed: 16.0 GT/s</code><br><code>Current Link Speed: 2.5 GT/s</code></td><td>一张 Gen 4 x16 显卡，当前空闲时为 Gen 1</td></tr>
+    <tr><td>GPU-Z</td><td><code>Bus Interface: PCIe x16 4.0 @ x16 1.1</code></td><td>“@”之前是能力值（x16、Gen 4），之后是当前状态（x16、Gen 1.1）</td></tr>
+    <tr><td>CrystalDiskInfo</td><td><code>Transfer Mode: PCIe 3.0 x4 | PCIe 4.0 x4</code></td><td>当前 | 支持：Gen 4 硬盘运行在 Gen 3 模式</td></tr>
+    <tr><td>CrystalDiskInfo (SATA)</td><td><code>Transfer Mode: SATA/600 | SATA/600</code></td><td>SATA III，6 Gbit/s</td></tr>
   </tbody></table></div>
-  <p>在 Linux 上 （或 Windows 上的 WSL 不是正版 Linux） <code>lspci</code> 根据下列规定：</p>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>bash  的lspci</span></div><pre>$ lspci -nn | grep -i -E "vga|nvme|ethernet"
+  <p>在 Linux 上（要用真正的 Linux，而不是 Windows 中的 WSL）使用 <code>lspci</code> 命令：</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>bash — lspci</span></div><pre>$ lspci -nn | grep -i -E "vga|nvme|ethernet"
 01:00.0 VGA compatible controller [0300]: NVIDIA Corporation … [10de:2803] (rev a1)
 04:00.0 Non-Volatile memory controller [0108]: Samsung Electronics … [144d:a80a]
 06:00.0 Ethernet controller [0200]: Realtek … RTL8111/8168 … [10ec:8168] (rev 15)
@@ -824,15 +824,15 @@ ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot
 $ sudo lspci -vv -s 04:00.0 | grep -E "LnkCap:|LnkSta:"
         LnkCap: Port #0, Speed 16GT/s, Width x4, ASPM L1, Exit Latency L1 &lt;64us
         LnkSta: Speed 8GT/s (downgraded), Width x4</pre></div>
-  <p><code>[0108]</code> 类代码 （01存储，08NVMe）， <code>[144d:a80a]</code> ：你知道的. <b>这里是 LnkCap</b> 设备的容量 <b>在LnkSta</b> 是当前状态;表示速度降低.</p>
+  <p><code>[0108]</code> 是类别代码（01——存储，08——NVMe），<code>[144d:a80a]</code> 是 VEN:DEV。<b>LnkCap</b> 表示设备能力，<b>LnkSta</b> 表示当前状态；“(downgraded)”标记表示速度已降级。</p>
 
-  <h3>模范任务 3 ， 数量和窄节</h3>
+  <h3>示范任务 3：计算与瓶颈</h3>
   <ol class="steps">
-    <li><div class="st-title">线路速度</div><p>创世记3： 8 × 1000 × 128/130 / 8 ≈ 984.6 MB/s;创世记4： ≈ 1969，2 MB/s.</p></li>
-    <li><div class="st-title">连接速度</div><p>NVMe 容量：Gen 4 x4 ≈ 7.88 GB/s;当前：Gen 3 x4 ≈ 3.94 GB/s 损耗 50%.</p></li>
-    <li><div class="st-title">线路预算</div><p>例如，处理器上有20个用户线：x16 （视频卡） + x4 （M.2）. 通过第二个M.2芯片组与其他设备共享 DMI链接.</p></li>
+    <li><div class="st-title">单通道速率</div><p>Gen 3：8 × 1000 × 128/130 / 8 ≈ 984.6 MB/s；Gen 4：≈ 1969.2 MB/s。</p></li>
+    <li><div class="st-title">链路速度</div><p>NVMe 能力：Gen 4 x4 ≈ 7.88 GB/s；当前：Gen 3 x4 ≈ 3.94 GB/s——损失 50%。</p></li>
+    <li><div class="st-title">通道预算</div><p>例如处理器有 20 条可用通道：x16（显卡）+ x4（M.2）。第二个 M.2 经由芯片组连接——要与其他设备共享 DMI 链路。</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="样本：设备表" data-desc="将设备列表替换为您的计算机数据.">
+  <div class="w-py" id="py-1" data-title="样例：设备表" data-desc="把设备列表换成你自己电脑的数据。">
   <script type="text/plain" class="kod">
 GT = {1: 2.5, 2: 5, 3: 8, 4: 16, 5: 32}
 def liniya(g):
@@ -851,16 +851,16 @@ for nom, mg, mx, cg, cx in qurilmalar:
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"GPU-Z satri","task":"<p><code>Bus Interface: PCIe x16 4.0 @ x8 4.0</code> (o‘yin ishlab turibdi).</p>","predict":{"q":"Nima bo‘lgan?","o":["卡在x8上运行 槽或分线","Energiya tejash","Hammasi normal x16","Drayver eski"],"a":0},"result":"宽度减为x8","why":"Yuklama ostida avlod 4.0 — demak energiya tejash emas. Kenglik x8: karta ikkinchi slotda yoki M.2 uyasi bilan liniyalar bo‘lishilgan.","more":"检查\"地图指南\"中的线条划分表."},
-   {"t":"LnkSta","task":"<p><code>LnkCap: Speed 8GT/s, Width x4</code> / <code>LnkSta: Speed 8GT/s, Width x2 (downgraded)</code></p>","predict":{"q":"Tezlik qancha?","o":["≈ 1,97 GB/s","≈ 3,94 GB/s","≈ 985 MB/s","≈ 7,9 GB/s"],"a":0},"result":"Gen 3 x2 ≈ 1969 MB/s","why":"宽度减半： 984.6 × 2"},
+   {"t":"LnkSta","task":"<p><code>LnkCap: Speed 8GT/s, Width x4</code> / <code>LnkSta: Speed 8GT/s, Width x2 (downgraded)</code></p>","predict":{"q":"Tezlik qancha?","o":["≈ 1,97 GB/s","≈ 3,94 GB/s","≈ 985 MB/s","≈ 7.9 GB/s"],"a":0},"result":"Gen 3 x2 ≈ 1969 MB/s","why":"宽度减半： 984.6 × 2"},
    {"t":"Hardware Ids","task":"<p><code>PCI\\VEN_1022&amp;DEV_….</code></p>","predict":{"q":"Ishlab chiqaruvchi?","o":["AMD","Intel","NVIDIA","Samsung"],"a":0},"result":"AMD","why":"1022  AMD （处理器和芯片组设备）. 1002 也可以在AMD （前ATI） 的显卡上使用."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">七个任务，按顺序轻易→难. <code>input()</code> 在没有邀请文本的情况下输入.所有速度在一个方向上， 1 GB = 1000 MB.</p>
+  <p class="lead-p">7 道练习，按由易 → 难排列。<code>input()</code> 不要带提示文字。所有速度均指单向，1 GB = 1000 MB。</p>
 
-  <div class="w-py" id="py-2" data-title="1. 速度和宽度的距离" data-desc="输入一代 （15） 和宽度 （1，2，4，8，16）. 输出以PCIe 4.0 x4：7.88 GB/s （2位） 的形式. Gen 12：8b/10b，Gen 35：128b/130b." data-stdin="4\n4">
+  <div class="w-py" id="py-2" data-title="1. 由代数和宽度求速度" data-desc="输入代数（1–5）和宽度（1、2、4、8、16）。按“PCIe 4.0 x4: 7.88 GB/s”的形式输出（2 位小数）。Gen 1–2：8b/10b；Gen 3–5：128b/130b。" data-stdin="4\n4">
   <script type="text/plain" class="kod">
 g = int(input())
 x = int(input())
@@ -876,7 +876,7 @@ mb = GT[g] * 1000 * s / 8 * x
 print(f"PCIe {g}.0 x{x}: {mb / 1000:.2f} GB/s")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="2 ， 已约定的连接" data-desc="输入设备代和宽度，然后输入插槽代和宽度 （每个为单行4个数字）. 输出： 连接： Gen G xX， 速度： Y.YY GB/s， 损失： Z% （与设备容量相关的整数）." data-stdin="4\n4\n3\n4">
+  <div class="w-py" id="py-3" data-title="2. 协商链路" data-desc="先输入设备的代数和宽度，再输入插槽的代数和宽度（共 4 个数，各占一行）。输出：“Ulanish: Gen G xX”“Tezlik: Y.YY GB/s”“Yo‘qotish: Z%”（相对于设备能力，整数）。" data-stdin="4\n4\n3\n4">
   <script type="text/plain" class="kod">
 dg = int(input())
 dx = int(input())
@@ -899,7 +899,7 @@ print(f"Tezlik: {mb(g, x) / 1000:.2f} GB/s")
 print(f"Yo‘qotish: {round(100 * (1 - mb(g, x) / mb(dg, dx)))}%")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="3 ， 分析硬件IDs行" data-desc="输入一行，例如 PCI\VEN_10DE&amp;DEV_2803&amp;SUBSYS_40E81462&amp;REV_A1. 输出： 制造商： ... （如果没有REV，则是...）， 设备ID： XXXX， 修改： XX （如果没有REW，那么是...）." data-stdin="PCI\VEN_10DE&amp;DEV_2803&amp;SUBSYS_40E81462&amp;REV_A1">
+  <div class="w-py" id="py-4" data-title="3. 解析 Hardware Ids 字符串" data-desc="输入一个字符串，例如 PCI\VEN_10DE&amp;DEV_2803&amp;SUBSYS_40E81462&amp;REV_A1。输出：“Ishlab chiqaruvchi: …”（字典中没有时为“Noma’lum (XXXX)”）、“Device ID: XXXX”、“Revision: XX”（没有 REV 时为“Revision: yo‘q”）。" data-stdin="PCI\VEN_10DE&amp;DEV_2803&amp;SUBSYS_40E81462&amp;REV_A1">
   <script type="text/plain" class="kod">
 s = input()
 VEN = {"10DE": "NVIDIA", "8086": "Intel", "1022": "AMD", "1002": "AMD (ATI)",
@@ -922,7 +922,7 @@ print("Device ID:", qism["DEV"])
 print("Revision:", qism.get("REV", "yo‘q"))
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="4. 读取Windows的代码" data-desc="输入四个数字：当前速度代码，最大速度代码 （15），当前宽度，最大宽度. 输出：  当前：16.0 GT/s x4，  最大：16.0 GT / s x4 和状态：  情况： 完整，  情况： 加速下降，  状况： 加速下降 ？？ 或  情况： 高速和加速度下降." data-stdin="3\n4\n4\n4">
+  <div class="w-py" id="py-5" data-title="4. 解读 Windows 代码" data-desc="输入四个数：当前速度代码、最大速度代码（1–5）、当前宽度、最大宽度。输出：“Joriy: 16.0 GT/s x4”“Maksimal: 16.0 GT/s x4”以及状态：“Holat: to‘liq”“Holat: tezlik pasaygan”“Holat: kenglik pasaygan”或“Holat: tezlik va kenglik pasaygan”。" data-stdin="3\n4\n4\n4">
   <script type="text/plain" class="kod">
 cs = int(input())
 ms = int(input())
@@ -950,7 +950,7 @@ else:
     print("Holat: to‘liq")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="5. lspci LnkCap / LnkSta 的分析" data-desc="输入两个行：LnkCap和LnkSta （从lspci -vv）. 输出：Cap： 16GT/s x4， Sta： 8GT/s x4 ？？ 和结论： Mos， 速度下降， 光度下降或 速度和宽度下降." data-stdin="LnkCap: Port #0, Speed 16GT/s, Width x4, ASPM L1\nLnkSta: Speed 8GT/s (downgraded), Width x4">
+  <div class="w-py" id="py-6" data-title="5. 分析 lspci 的 LnkCap / LnkSta" data-desc="输入两行：LnkCap 和 LnkSta（取自 lspci -vv）。输出：“Cap: 16GT/s x4”“Sta: 8GT/s x4”以及结论：“Mos”“Tezlik pasaygan”“Kenglik pasaygan”或“Tezlik va kenglik pasaygan”。" data-stdin="LnkCap: Port #0, Speed 16GT/s, Width x4, ASPM L1\nLnkSta: Speed 8GT/s (downgraded), Width x4">
   <script type="text/plain" class="kod">
 cap = input()
 sta = input()
@@ -980,7 +980,7 @@ else:
     print("Mos")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="6. 线路预算" data-desc="处理器的用户线数，以 n 次为 n 的名字线.设备按序列连接到处理器;容量传递给芯片组.每个设备的名称： CPU 或 chipset，最后是 K 剩余的CPU线." data-stdin="20\n3\nGPU 16\nNVMe1 4\nNVMe2 4">
+  <div class="w-py" id="py-7" data-title="6. 通道预算" data-desc="输入处理器可用通道数、n，然后是 n 行“nomi liniyalar”。设备按列表顺序接到处理器上，放不下的转接到芯片组。对每个设备输出“nomi: CPU”或“nomi: chipset”，最后输出“Qolgan CPU liniyalari: K”。" data-stdin="20\n3\nGPU 16\nNVMe1 4\nNVMe2 4">
   <script type="text/plain" class="kod">
 jami = int(input())
 n = int(input())
@@ -1000,7 +1000,7 @@ for _ in range(n):
 print(f"Qolgan CPU liniyalari: {jami}")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="7 ， 编码效率" data-desc="输入线路速度 （GT/s） 和编码类型 （8b10b或128b130b）. 使用率： X.X MB/s， 成本： Y.Y% （1位）" data-stdin="8\n128b130b">
+  <div class="w-py" id="py-8" data-title="7. 编码效率" data-desc="输入单通道速率（GT/s）和编码类型（“8b10b”或“128b130b”）。输出“Foydali: X.X MB/s”和“Xarajat: Y.Y%”（1 位小数）。" data-stdin="8\n128b130b">
   <script type="text/plain" class="kod">
 gt = float(input())
 kod = input()
@@ -1019,20 +1019,20 @@ print(f"Xarajat: {100 * (1 - s):.1f}%")
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>将空的 Gen 1视为故障</td><td>不需要的BIOS设置，重置</td><td>在加载下检查 （GPU- Z 染测试）</td></tr>
-    <tr><td>相信物理插槽大小</td><td>在x16格式的x4插槽上放映卡</td><td>主页指南和 current link width</td></tr>
-    <tr><td>将GT/s读取为GB/s</td><td>错误表示 16 GT/s = 16 GB/s</td><td>一行 ≈ GT/s × 128/130 / 8 GB/s</td></tr>
-    <tr><td>混VEN和SUBSYS</td><td>不正确的制造商</td><td>SUBSYS 板组装器 （例如，母卡品牌），VEN 微芯片制造商</td></tr>
-    <tr><td>M.2 不考虑网点是线性的</td><td>视频卡将其放入x8或关闭SATA端口</td><td>在手册中查看lane sharing表</td></tr>
-    <tr><td>总结一个尺寸</td><td>将节能状态写为故障</td><td>输入空状态和负载状态</td></tr>
+    <tr><td>把空闲时的“Gen 1”当成故障</td><td>做无谓的 BIOS 设置和重装</td><td>在负载下检查（GPU-Z render test）</td></tr>
+    <tr><td>只看插槽的物理尺寸</td><td>显卡插在外形是 x16、实际是 x4 的插槽里</td><td>查主板手册和“current link width”</td></tr>
+    <tr><td>把 GT/s 读成 GB/s</td><td>误以为 16 GT/s = 16 GB/s</td><td>单通道 ≈ GT/s × 128/130 / 8 GB/s</td></tr>
+    <tr><td>混淆 VEN 和 SUBSYS</td><td>认错制造商</td><td>SUBSYS 是板卡组装商（例如主板品牌），VEN 是芯片制造商</td></tr>
+    <tr><td>没有考虑 M.2 插口的通道共享</td><td>显卡降为 x8，或某个 SATA 接口被禁用</td><td>查手册中的“lane sharing”表</td></tr>
+    <tr><td>凭一次测量就下结论</td><td>把节能状态记成故障</td><td>空闲和负载两种情况都要记录</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>系统的PCIe审计</h3>
-    <p>第1行：DMI （芯片链接） 传输率，GB/s. 第二行：n. 然后在第 n 行中： <code>nomi d_gen d_x s_gen s_x ulanish</code> （连接 <code>CPU</code> 或根据 <code>PCH</code>） 每个装置 <code>nomi: Gen G xX, Y.YY GB/s</code> 如果速度低于设备的容量， <code> (cheklangan)</code> 最后，PCH设备的约定速度总和： <code>PCH yig‘indisi: Z.ZZ GB/s</code> 和第 <code>DMI 狭窄节</code> （如果总大于DMI） 或 <code>DMI yetarli</code>. <span class="xp">+ 50 XP 的时间</span></p>
+    <h3>Boss level：系统 PCIe 审计</h3>
+    <p>第 1 行：DMI（芯片组链路）带宽，GB/s。第 2 行：n。接着 n 行：<code>nomi d_gen d_x s_gen s_x ulanish</code>（ulanish 为 <code>CPU</code> 或 <code>PCH</code>）。对每个设备输出 <code>nomi: Gen G xX, Y.YY GB/s</code>；如果协商速度低于设备能力，在末尾加上 <code> (cheklangan)</code>。最后输出 PCH 设备协商速度之和：<code>PCH yig‘indisi: Z.ZZ GB/s</code>，以及 <code>DMI tor bo‘g‘iz</code>（总和大于 DMI 时）或 <code>DMI yetarli</code>。<span class="xp">+50 XP</span></p>
     <div class="w-py" id="py-9" data-title="PCIe 审计" data-stdin="7.88\n4\nGPU 4 16 4 16 CPU\nNVMe1 4 4 4 4 CPU\nNVMe2 4 4 3 4 PCH\nLAN 3 4 3 4 PCH" data-rows="16">
     <script type="text/plain" class="kod">
 dmi = float(input())
@@ -1064,11 +1064,11 @@ print("DMI tor bo‘g‘iz" if pch > dmi else "DMI yetarli")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"在设备管理器中查看连接树的模式是什么？","o":["查看 → 通过连接的设备","查看 → 依类型的设备","动作 → 对硬件更改进行扫描","查看 → 显示隐藏设备"],"a":0,"e":"这会显示 Root Port → 设备已连接."},
    {"q":"GPU-Z: «PCIe x16 3.0 @ x16 3.0». Xulosa?","o":["基因3x16，在全容量","在基因1上运行","x8 ga tushgan","卡不是PCIe"],"a":0,"e":"@之后的当前状态与可能相同."},
    {"q":"在 lspci 中，[0108] 类代码代表什么设备？","o":["NVMe kontroller","Videokarta","Ethernet","USB kontroller"],"a":0,"e":"01  大量存储， 08  非易失性内存 （NVMe）."},
-   {"q":"基因4x4NVMe，机基因4x2.速度如何？","o":["≈ 3,94 GB/s","≈ 7,88 GB/s","≈ 1,97 GB/s","≈ 15,75 GB/s"],"a":0,"e":"1969 × 2 ≈ 3938 MB/s."},
+   {"q":"基因4x4NVMe，机基因4x2.速度如何？","o":["≈ 3,94 GB/s","≈ 7.88 GB/s","≈ 1,97 GB/s","≈ 15.75 GB/s"],"a":0,"e":"1969 × 2 ≈ 3938 MB/s."},
    {"q":"CrystalDiskInfo: «PCIe 3.0 x4 | PCIe 4.0 x4». Qaysi qism joriy holat?","o":["Chapdagi (PCIe 3.0 x4)","O‘ngdagi","两者相同","Hech biri"],"a":0,"e":"左边是当前模式，右边是最大可用状态."}]
   </script></div>
 </section>
@@ -1076,33 +1076,33 @@ print("DMI tor bo‘g‘iz" if pch > dmi else "DMI yetarli")
 <section class="sec" data-toc="报告" data-sub="提交">
   <h2>报告格式</h2>
   <ul class="checklist">
-    <li data-pts="1">标题，计算机配置和主卡模型 （从手册中分线图）</li>
-    <li data-pts="2">设备管理器 （Devices by connection） 和至少3个PCIe设备的屏幕截图</li>
-    <li data-pts="2">表：设备，VEN/DEV，最大和当前速度/宽度，CPU或芯片组，计算速度</li>
-    <li data-pts="1">GPU-Z （空位和染测试） 和CrystalDiskInfo 传输模式的屏幕截图</li>
-    <li data-pts="2">独立任务17：代码和检查结果</li>
-    <li data-pts="1">总裁级别： 用您的计算机数据进行审计</li>
-    <li data-pts="1">结论和建议 （哪个设备有限制，该怎么做）</li>
+    <li data-pts="1">封面、电脑配置和主板型号（手册中的通道分配示意图）</li>
+    <li data-pts="2">Device Manager（Devices by connection）以及至少 3 个 PCIe 设备的 Details 截图</li>
+    <li data-pts="2">表格：设备、VEN/DEV、max 与 current speed/width、CPU 或芯片组、计算速度</li>
+    <li data-pts="1">GPU-Z（空闲和 render test）以及 CrystalDiskInfo“Transfer Mode”截图</li>
+    <li data-pts="2">自主练习 1–7：代码和检查结果</li>
+    <li data-pts="1">Boss level：用自己电脑数据得出的审计结果</li>
+    <li data-pts="1">结论与建议（哪个设备受限、应该怎么办）</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>为什么需要供应商ID和设备ID？</summary><p>用于独特的设备识别和选择适合OT的驱动程序; VEN 制造商，DEV 具体芯片.</p></details>
-    <details class="qa"><summary>在Windows中，在哪里查看PCIe设备的当前连接设置？</summary><p>设备管理器 → 设备 Properties → Details → PCI current/max链接速度和宽度; PowerShell Get-PnpDeviceProperty; HWiNFO，GPU-Z，CrystalDiskInfo.</p></details>
-    <details class="qa"><summary>如何使用 LnCap 和 LnSta？</summary><p>LnkCap 是设备 （端口） 可以使用的最大速度和宽度;LnkSta 是目前商定的状态.</p></details>
-    <details class="qa"><summary>为什么PCIe Gen 1显示在空的显卡上？</summary><p>节能 （ASPM和驱动器控制） 在给出负载时将连接升级为全代.</p></details>
-    <details class="qa"><summary>现在的宽度为什么小于最大？</summary><p>插槽电窄，线路与M.2共享，BIOS有分叉，接口受损.</p></details>
-    <details class="qa"><summary>连接一个设备到处理器或芯片组的区别？</summary><p>CPU 线路是直接的和快速的;芯片组设备共享一个共同的 DMI 链接，并且有额外的延迟.</p></details>
-    <details class="qa"><summary>硬件IDs行中的 SUBSYS 是什么意思？</summary><p>平板厂商 （子系统供应商） 和它的模型代码，例如组装了显卡的品牌.</p></details>
-    <details class="qa"><summary>您如何计算PCIe 4.0 x4 NVMe的速度？</summary><p>16 GT/s × 128/130 / 8 ≈ 1.97 GB/s 一条线× 4 ≈ 7.88 GB/s （在一个方向上，理论上）.</p></details>
+    <details class="qa"><summary>Vendor ID 和 Device ID 有什么用？</summary><p>用于唯一标识设备，并让操作系统选择合适的驱动程序；VEN 表示制造商，DEV 表示具体芯片。</p></details>
+    <details class="qa"><summary>在 Windows 中从哪里查看 PCIe 设备当前的链路参数？</summary><p>Device Manager → 设备的 Properties → Details → PCI current/max link speed 和 width；PowerShell Get-PnpDeviceProperty；HWiNFO、GPU-Z、CrystalDiskInfo。</p></details>
+    <details class="qa"><summary>LnkCap 和 LnkSta 有什么区别？</summary><p>LnkCap 是设备（端口）支持的最高速度和宽度；LnkSta 是当前协商好的状态。</p></details>
+    <details class="qa"><summary>为什么空闲的显卡会显示 PCIe Gen 1？</summary><p>这是节能机制（ASPM 和驱动控制）：一旦加上负载，链路就会升到完整代数。</p></details>
+    <details class="qa"><summary>当前宽度小于最大宽度有哪些原因？</summary><p>插槽在电气上较窄、与 M.2 共享通道、BIOS 中设置了通道拆分（bifurcation）、触点脏污或损坏。</p></details>
+    <details class="qa"><summary>设备接在处理器通道上和接在芯片组通道上有什么区别？</summary><p>CPU 通道直连且速度快；芯片组上的设备共享一条 DMI 链路，并有额外延迟。</p></details>
+    <details class="qa"><summary>Hardware Ids 字符串中的 SUBSYS 表示什么？</summary><p>表示板卡制造商（subsystem vendor）及其型号代码——例如组装显卡的品牌。</p></details>
+    <details class="qa"><summary>PCIe 4.0 x4 NVMe 的速度怎样计算？</summary><p>16 GT/s × 128/130 / 8 ≈ 1.97 GB/s（单通道）× 4 ≈ 7.88 GB/s（单向，理论值）。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>PCI Express技术的发展和新世代</b> （2小时）. 分析您的配置：计算每个设备的约定连接和速度，找出限制，并根据PCIe的一代发展进行升级建议.</p>
+  <p>课程大纲中的自主学习题目：<b>“PCI Express 技术的代际与发展”</b>（2 学时）。分析你题号对应的配置：计算每个设备的协商链路和速度，找出受限的设备，并结合 PCIe 代际发展给出升级建议。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["GPU Gen 4 x16 → slot Gen 3 x16; NVMe Gen 4 x4 → Gen 4 x4 (CPU); LAN Gen 1 x1 (PCH)",
    "GPU Gen 4 x8 → slot Gen 3 x16; NVMe Gen 3 x4 → Gen 3 x4 (PCH); Wi-Fi Gen 2 x1",
@@ -1118,24 +1118,24 @@ print("DMI tor bo‘g‘iz" if pch > dmi else "DMI yetarli")
    "Mini-PC: NVMe Gen 4 x4 → Gen 3 x2; Wi-Fi Gen 2 x1; Thunderbolt kontroller Gen 3 x4 (CPU)"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>每个设备的约定连接和速度是正确的</td><td>2</td></tr>
-    <tr><td>已检测到受限设备和 DMI 的负载</td><td>1</td></tr>
-    <tr><td>简要介绍了PCIe代表和发展趋势</td><td>1</td></tr>
-    <tr><td>推更新的理由</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>每个设备的协商链路和速度正确</td><td>2</td></tr>
+    <tr><td>找出了受限设备和 DMI 负载</td><td>1</td></tr>
+    <tr><td>PCIe 各代对照表以及对发展趋势的简述</td><td>1</td></tr>
+    <tr><td>升级建议有理有据</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>一个护照</b>这里是VEN，DEV，SUBSYS，REV，类代码和BDF地址.</div>
-    <div><b>两个对</b>速度 （GT/s） 和宽度 （x1...x16）.</div>
-    <div><b>工具：</b>设备管理器，PowerShell，HWiNFO，GPU-Z，CrystalDiskInfo等.</div>
-    <div><b>节省能源</b>在空状态下，Gen 1 正常;请检查在负载中.</div>
+    <div><b>设备“身份证”</b>VEN、DEV、SUBSYS、REV、类别代码和 BDF 地址。</div>
+    <div><b>两组参数</b>Max 与 current：speed（GT/s）和 width（x1…x16）。</div>
+    <div><b>工具</b>Device Manager、PowerShell、HWiNFO、GPU-Z、CrystalDiskInfo、lspci。</div>
+    <div><b>节能</b>空闲时显示 Gen 1 是正常的；要在负载下检查。</div>
     <div><b>协商</b>链路 = min(代数) × min(宽度)。</div>
-    <div><b>网子</b>芯片组设备共享DMI;计算线路预算.</div>
-    <div><b>帐户</b>一行≈ GT/s × 128/130 / 8; 基因 4×4 ≈ 7.88 GB/s.</div>
+    <div><b>瓶颈</b>芯片组设备共享 DMI；要计算通道预算。</div>
+    <div><b>计算</b>单通道 ≈ GT/s × 128/130 / 8；Gen 4 x4 ≈ 7.88 GB/s。</div>
   </div>
 </section>
 <section class="final" id="natija">

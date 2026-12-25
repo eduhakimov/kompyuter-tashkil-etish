@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "amaliy", "num": 16, "prog": "kte", "title": "比较 CPU 与 GPU 的计算性能", "lead": "同一个Blender场景，在处理器上渲染要9分钟，在显卡上只要48秒。可是GPU对7-Zip压缩完全没有加速，处理小数组时反而更慢。今天我们用数字检验“GPU更快”这句话：计算理论FLOPS，在基准测试台上测量，再用加速比、阿姆达尔定律和roofline模型分析结果。", "duration": "2 个学时（80 分钟）", "goals": ["您可以从技术参数中计算CPU和GPU的理论运算效率 （GFLOPS/TFLOPS）", "从基准结果中，你可以计算出加速率，效率和几何平均值.", "通过运算法和传输成本 ，你可以解释为什么实际的速度小于理论", "您可以使用 roofline 模型来确定任务是否受到帐户或内存限制", "通过Blender Benchmark和Geekbench，您可以在自己的计算机上对 CPU 和 GPU进行实时比较并生成报告"], "plan": ["比较 CPU 与 GPU 的计算性能"], "file": "16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "amaliy", "num": 16, "prog": "kte", "title": "比较 CPU 与 GPU 的计算性能", "lead": "同一个Blender场景，在处理器上渲染要9分钟，在显卡上只要48秒。可是GPU对7-Zip压缩完全没有加速，处理小数组时反而更慢。今天我们用数字检验“GPU更快”这句话：计算理论FLOPS，在基准测试台上测量，再用加速比、阿姆达尔定律和roofline模型分析结果。", "duration": "2 个学时（80 分钟）", "goals": ["根据技术参数计算 CPU 和 GPU 的理论计算性能（GFLOPS/TFLOPS）", "根据基准测试结果计算加速比、效率和几何平均值", "运用阿姆达尔定律和数据传输开销解释实际加速比为什么低于理论值", "利用屋顶线（roofline）模型判断任务受计算限制还是受内存限制", "在自己的电脑上用 Blender Benchmark 和 Geekbench 正确比较 CPU 与 GPU 并撰写报告"], "plan": ["比较 CPU 与 GPU 的计算性能"], "file": "16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -662,12 +662,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">16</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以从技术参数中计算CPU和GPU的理论运算效率 （GFLOPS/TFLOPS）</li><li>从基准结果中，你可以计算出加速率，效率和几何平均值.</li><li>通过运算法和传输成本 ，你可以解释为什么实际的速度小于理论</li><li>您可以使用 roofline 模型来确定任务是否受到帐户或内存限制</li><li>通过Blender Benchmark和Geekbench，您可以在自己的计算机上对 CPU 和 GPU进行实时比较并生成报告</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>比较 CPU 与 GPU 的计算性能</li></ol></div></div><div class="pyto"><p>实践法则：对每一次测量都问<b>三个问题</b>——是什么任务、什么精度（FP32/FP16）、是否计入了数据传输？测试台上的结果将在下面的Python任务中使用，请保存好 :ik-saqlash:</p></div></section>
-<div class="hook"><b class="q">现在，GPU有3072个核心，CPU只有8个. 这意味着GPU的速度是384倍？</b><p>实际上，GPU核心比CPU核心要简单得多，而且速度也慢得多. <b>他们都在做同样的事情.</b> 另外，要将这些数据传输到视频卡上也需要时间. 今天我们将把这两台设备放在一个公平的环中，并测量谁在哪里赢了多少次.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>根据技术参数计算 CPU 和 GPU 的理论计算性能（GFLOPS/TFLOPS）</li><li>根据基准测试结果计算加速比、效率和几何平均值</li><li>运用阿姆达尔定律和数据传输开销解释实际加速比为什么低于理论值</li><li>利用屋顶线（roofline）模型判断任务受计算限制还是受内存限制</li><li>在自己的电脑上用 Blender Benchmark 和 Geekbench 正确比较 CPU 与 GPU 并撰写报告</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>比较 CPU 与 GPU 的计算性能</li></ol></div></div><div class="pyto"><p>实践法则：对每一次测量都问<b>三个问题</b>——是什么任务、什么精度（FP32/FP16）、是否计入了数据传输？测试台上的结果将在下面的Python任务中使用，请保存好 :ik-saqlash:</p></div></section>
+<div class="hook"><b class="q">GPU 有 3072 个核心，CPU 只有 8 个。那么 GPU 就快 384 倍吗？</b><p>如果真是这样，所有程序早就只在显卡上运行了。实际上，GPU 核心比 CPU 核心简单得多、也慢得多，只有在<b>大家做同一件事</b>时才强大。此外，把数据送到显卡也需要时间。今天我们让这两种设备公平地“上擂台”，亲自测量谁在哪里胜出、胜出多少倍。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Tezlanish (speedup)","d":"S = T(eski) / T(yangi). Masalan, CPU 560 s, GPU 48 s bo‘lsa, S = 11,7 marta."},
    {"t":"Samaradorlik (efficiency)","d":"E = S / N — N ta yadro yoki qurilma qanchalik «halol» ishlatilgani. Ideal holda 100%."},
@@ -683,15 +683,15 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <div class="table-wrap"><div class="cap">表16.1 实践中需要的公式</div>
+  <div class="table-wrap"><div class="cap">表 16.1 实践中需要的公式</div>
   <table><thead><tr><th>数量级</th><th>公式</th><th>示例</th></tr></thead><tbody>
-    <tr><td>CPU 的理论性能</td><td>核心 × GHz × FLOP/次</td><td>8 × 4.5 × 32 = 1152 GFLOPS （FP32，AVX2： 2个 FMA × 8个数 × 2）</td></tr>
-    <tr><td>GPU 的理论性能</td><td>雪德核 × GHz × 2</td><td>3072 × 2，46 × 2 ≈ 15 100 GFLOPS ≈ 15，1 TFLOPS 在</td></tr>
-    <tr><td>加速时间</td><td>S = T 在<sub>CPU</sub> / T 的<sub>GPU</sub></td><td>560 / 48 ≈ 11,7</td></tr>
-    <tr><td>Amdal qonuni</td><td>S = 1 / （（1 − p） + p / N） 在</td><td>p = 0.95，N = 1000 → S ≈ 19.6 （边界为 20）</td></tr>
-    <tr><td>传递到 GPU 的时间</td><td>T = T<sub>时间：</sub> + T 在<sub>核心</sub> + T 在<sub>D→H 在</sub></td><td>192 MB / 25 GB/s ≈ 7.7 ms 的移动时间</td></tr>
-    <tr><td>顶线 （roofline）</td><td>P = 微P<sub>顶峰时间</sub>， AI × BW） 的</td><td>AI = 0.25 ， BW = 272 GB/s → 68 GFLOPS （内存限制）</td></tr>
-    <tr><td>产量 / 瓦</td><td>ball / W 或 FLOPS / W</td><td>用更少的能量完成相同的工作</td></tr>
+    <tr><td>CPU 理论性能</td><td>核心数 × GHz × 每周期 FLOP</td><td>8 × 4.5 × 32 = 1152 GFLOPS（FP32，AVX2：2 个 FMA × 8 个数 × 2）</td></tr>
+    <tr><td>GPU 理论性能</td><td>着色器核心数 × GHz × 2</td><td>3072 × 2.46 × 2 ≈ 15 100 GFLOPS ≈ 15.1 TFLOPS</td></tr>
+    <tr><td>加速比</td><td>S = T<sub>CPU</sub> / T<sub>GPU</sub></td><td>560 / 48 ≈ 11,7</td></tr>
+    <tr><td>Amdal qonuni</td><td>S = 1 / ((1 − p) + p / N)</td><td>p = 0.95，N = 1000 → S ≈ 19.6（上限 20）</td></tr>
+    <tr><td>交给 GPU 执行的时间</td><td>T = T<sub>H→D</sub> + T<sub>内核</sub> + T<sub>D→H</sub></td><td>192 MB / 25 GB/s ≈ 7.7 ms 传输时间</td></tr>
+    <tr><td>屋顶线模型（Roofline）</td><td>P = min(P<sub>peak</sub>, AI × BW)</td><td>AI = 0.25，BW = 272 GB/s → 68 GFLOPS（内存上限）</td></tr>
+    <tr><td>每瓦性能</td><td>得分 / W 或 FLOPS / W</td><td>用更少能量完成同样工作的设备更“绿色”</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"如果说GPU的理论FLOPS是CPU的10倍，那么任何应用程序在GPU上都会运行速度快10倍.","a":false,"e":"只有在具有良好的并行性和数量限制的任务中，它才会接近."},
@@ -701,21 +701,21 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="CPU 与 GPU 的比较" data-sub="实践课 16">
+<section class="sec" data-toc="CPU 与 GPU 对比" data-sub="实践课 16">
   <h2>比较 CPU 与 GPU 的计算性能</h2>
-  <p class="lead-p">这项工作有三个部分： （1） 从技术参数计算理论性能， （2） 在基准台上测量各种任务， （3） 分析结果. 真正的应用程序 （Blender， Geekbench） 不能在浏览器中运行，因此我们使用一个模拟它们的操作与真实的数据的台; 您可以在家的电脑上做同样的事情.</p>
+  <p class="lead-p">本次实践分三部分：(1) 根据技术参数计算理论性能；(2) 在基准测试台上测量不同任务；(3) 分析结果。真实软件（Blender、Geekbench）无法在浏览器中运行，因此我们使用一个以贴近实际的数据模拟其运行的测试台；回家后请在自己的电脑上完成同样的工作。</p>
 
-  <h3>范例任务 1.计算理论效率</h3>
-  <p><b>条件：</b> 台式电脑：一个8核处理器，稳定频率为4.5GHz，每个核心每次执行32个FP32动作;卡上有3072个CUDA芯片，2.46GHz. 从理论上说，哪一个更强大？</p>
+  <h3>示例任务 1：计算理论性能</h3>
+  <p><b>题目：</b>测试台电脑配有 8 核处理器，稳定频率 4.5 GHz，每个核心每周期执行 32 次 FP32 运算；显卡有 3072 个 CUDA 核心，频率 2.46 GHz。从理论上看哪个更强？强多少倍？</p>
   <ol class="steps">
-    <li><div class="st-title">确定CPU的FLOP/次数</div><p>AVX2： 在一个256位的注册表中 ，有8个FP32数字; 核心中有2个FMA块; FMA = 2个动作 → 8 × 2 × 2 = <b>32 FLOP/次</b>.</p></li>
-    <li><div class="st-title">CPU 的 GFLOPS</div><p>8 × 4.5 × 32 = 没有 <b>1152 GFLOPS 没有</b> ≈1.15 TFLOPS</p></li>
-    <li><div class="st-title">GPU 需要</div><p>每个 CUDA 核心每次1 FMA = 2 次： 3072 × 2，46 × 2 = 15 114 GFLOPS ≈ <b>15.1 失败时间</b>.</p></li>
-    <li><div class="st-title">比例和结论</div><p>15 114 / 1152 ≈ <b>13，1 倍以上</b>. 这就是 <i>上限值</i>在现实任务中，差异因移动性，并行性和内存而变小 （或反过来）.</p></li>
+    <li><div class="st-title">确定 CPU 的每周期 FLOP</div><p>AVX2：一个 256 位寄存器可容纳 8 个 FP32 数；每个核心有 2 个 FMA 单元；FMA = 2 次运算 → 8 × 2 × 2 = <b>32 FLOP/周期</b>。</p></li>
+    <li><div class="st-title">CPU 的 GFLOPS</div><p>8 × 4.5 × 32 = <b>1152 GFLOPS</b> ≈ 1.15 TFLOPS。</p></li>
+    <li><div class="st-title">GPU 的 TFLOPS</div><p>每个 CUDA 核心每周期执行 1 次 FMA = 2 次运算：3072 × 2.46 × 2 = 15 114 GFLOPS ≈ <b>15.1 TFLOPS</b>。</p></li>
+    <li><div class="st-title">比值与结论</div><p>15 114 / 1152 ≈ <b>13.1 倍</b>。这是<i>上限</i>。在实际任务中，由于数据传输、并行度和内存的影响，差距会更小（甚至反过来！）。</p></li>
   </ol>
 
-  <h3>样本任务2 ，标杆台</h3>
-  <p>台上有两种类型的计算机： <b>A</b> 桌面 （8核CPU+离散GPU，通过PCIe连接） 和 <b>B</b> 笔记本电脑 （4核CPU + 安装iGPU，通用内存）.选择任务并点击"启动".结果将被记录在表中;下面的"文本视图"是您在第6个任务中使用的. 在两个工作台上尝试至少5项任务.</p>
+  <h3>示例任务 2：基准测试台</h3>
+  <p>测试台上有两台不同的电脑：<b>A</b>——台式机（8 核 CPU + 通过 PCIe 连接的独立 GPU）；<b>B</b>——笔记本电脑（4 核 CPU + 集成 iGPU，共享内存）。选择一个任务，点击“运行”。结果会写入表格；下方的“文本视图”将在第 6 题中使用。请在两台测试机上至少试验 5 个任务。</p>
   <div class="card" id="a16-bench">
     <style>
       #a16-bench .a16-top{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -734,7 +734,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     </style>
     <h4 style="margin-top:0">:ik-grafik: 计算测试台（数据为近似值，与真实系统同一数量级）</h4>
     <div class="a16-top">
-      <div><label>支架</label><select class="a16-sys"><option value="A">A： 8 核心 CPU 4.5 GHz + 3072 核的离散 GPU （PCIe 4.0）</option><option value="B">B： 4 核心 CPU 4.2 GHz + iGPU 768 核 （总内存）</option></select></div>
+      <div><label>测试台</label><select class="a16-sys"><option value="A">A：8 核 CPU 4.5 GHz + 3072 核独立 GPU（PCIe 4.0）</option><option value="B">B：4 核 CPU 4.2 GHz + 768 核 iGPU（共享内存）</option></select></div>
       <div><label>任务</label><select class="a16-task"></select></div>
     </div>
     <div class="row" style="margin-top:10px"><button class="btn sm primary a16-go" type="button">▶ 运行</button><button class="btn sm a16-clr" type="button">清空表格</button></div>
@@ -742,10 +742,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       <div class="a16-ln"><span>CPU</span><div class="a16-tr"><i class="c"></i></div><span class="a16-tc">–</span></div>
       <div class="a16-ln"><span>GPU</span><div class="a16-tr"><b></b><i class="g"></i></div><span class="a16-tg">–</span></div>
     </div>
-    <p style="margin:.3em 0 0;font-size:.82rem;color:var(--text-2)">图中GPU线上的红色部分是将数据传输到显卡并返回结果的时间.</p>
-    <div class="a16-msg">选择一个任务.</div>
-    <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>支架</th><th>任务</th><th>在CPU，s</th><th>在GPU， s</th><th>加速时间</th></tr></thead><tbody class="a16-tb"></tbody></table></div>
-    <label>文本格式 （名为 cpu_s gpu_s） 复制到第 6 任务：</label>
+    <p style="margin:.3em 0 0;font-size:.82rem;color:var(--text-2)">GPU 条形中的红色部分是把数据复制到显卡并取回结果所用的时间。</p>
+    <div class="a16-msg">请选择任务。</div>
+    <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>测试台</th><th>任务</th><th>CPU，s</th><th>GPU，s</th><th>加速比</th></tr></thead><tbody class="a16-tb"></tbody></table></div>
+    <label>文本视图（名称 cpu_s gpu_s）——请复制用于第 6 题：</label>
     <textarea class="a16-txt" readonly></textarea>
   </div>
   <script>
@@ -797,16 +797,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   })();
   </script>
 
-  <div class="w-trials" data-title="预测，然后测量"><script type="application/json">
+  <div class="w-trials" data-title="先在测试台上预测，再测量"><script type="application/json">
   [{"t":"Kichik vazifa","task":"<p>站点A，收集一万个数字.</p>","predict":{"q":"Kim yutadi?","o":["CPU","GPU","Teng","GPU 的速度是 100 倍"],"a":0},"result":"CPU ≈ 4 µs, GPU ≈ 52 µs","why":"这笔交易太小了，把数据传输到GPU并运行核心 （几十微秒） 超过了账户的成本.","more":"在B站做同样的事情：iGPU没有移动，但仍然有核心运行成本."},
    {"t":"缩小： 中核和移动","task":"<p>展位A，4K图像的高斯模糊.</p>","predict":{"q":"总的GPU时间有多长？","o":["Taxminan yarmi","1% dan kam","Hammasi","Ko‘chirish yo‘q"],"a":0},"result":"1.0 秒移动 + 1.2 秒计算","why":"过器非常轻松，通过PCIe传输12MB的镜头等于计算.因此，编辑程序会在GPU上连续应用多个效果而不会返回镜头.","more":"在B站，没有移动 虽然iGPU速度较慢，但差异很小."},
    {"t":"ZIP siqish","task":"<p>压缩任何台2GB文件到ZIP.</p>","predict":{"q":"那么GPU的结果是什么呢？","o":["不支持 任务将留在 CPU 中","10 marta tez","2 marta tez","Ozgina sekin"],"a":0},"result":"没有GPU版本","why":"压缩算法 （LZ77+Huffman） 在每个步骤中都会查看前面的数据. 这是一个序列关系，而不是核数量，而是单个核速率和切割值.","more":"这就是7-Zip内部基准测试的 CPU （和内存滞后）."},
    {"t":"混合器：独立的和内置的GPU","task":"<p>在A和B台上运行混合器任务.</p>","predict":{"q":"在 iGPU 站 B 上，与 A 的 GPU 加速是多少？","o":["Ancha kichik (≈ 3×)","Kattaroq (≈ 20×)","Bir xil","不能在iGPU上染"],"a":0},"result":"A: ≈ 11,7×, B: ≈ 3,3×","why":"虽然iGPU的内核数量比GDDR6少4倍，而且总存储速度也低于GDDR6，但B的 GPU仍然比CPU快，并行染效果非常好.","more":"现在把结果从表格上转移出来，我们将在第6个任务中使用它们."}]
   </script></div>
 
-  <h3>范例任务 3. 矢量化：纯 Python 和 numpy</h3>
-  <p>通过SIMD命令和多流库，CPU本身也可以成为小GPU.下面的代码将100×100矩阵以两种方式复制：纯 Python循环 （单个流，每个操作是独立的） 和numpy （内部优化的BLAS SIMD和缓存兼容块）.结果相同，时间则有数百倍的差异. GPU （例如，CuPy或PyTorch CUDA） 将这一差异提升了一级.</p>
-  <div class="w-py" id="py-1" data-tez data-title="纯 Python 和 numpy：矩阵乘法" data-desc="运行 （numpy首次加载几秒）. 将 n 变为 60 或 150，然后观察时间如何增长：每循环 n3.">
+  <h3>示例任务 3：向量化——纯 Python 与 numpy</h3>
+  <p>CPU 本身借助 SIMD 指令和多线程库，也能充当一个“小型 GPU”。下面的代码用两种方法计算 100×100 矩阵乘法：纯 Python 循环（单线程，每次运算单独执行）和 numpy（内部使用优化过的 BLAS——SIMD 和适配缓存的分块）。结果相同，耗时却相差数百倍。GPU（例如 CuPy 或 PyTorch CUDA）还能把差距再提高一个台阶。</p>
+  <div class="w-py" id="py-1" data-tez data-title="纯 Python 与 numpy：矩阵乘法" data-desc="运行代码（首次加载 numpy 需要几秒钟）。把 n 改为 60 或 150，观察时间如何增长：循环版本为 n³。">
   <script type="text/plain" class="kod">
 import time
 import numpy as np
@@ -839,26 +839,26 @@ print(f"Tezlanish: {t_py / t_np:.0f} marta")
 print("Natijalar bir xilmi?", np.allclose(np.array(C), D))
   </script></div>
 
-  <h3>范例任务 4. 在您的计算机上执行</h3>
+  <h3>示例任务 4：在自己电脑上的操作步骤</h3>
   <ol class="steps">
-    <li><div class="st-title">准备</div><p>把笔记本电脑充电，将Windows电源模式设置为"最大化"，关闭浏览器和背景应用程序. 检查显卡驱动程序是否更新. 记录室温.</p></li>
-    <li><div class="st-title">集合参数</div><p>通过CPU-Z （核心，流量，频率，命令集：AVX2/AVX-512） 和GPU-Z或任务管理器 （GPU模型，内存）. 计算理论GFLOPS如第1作业.</p></li>
-    <li><div class="st-title">在Blender Benchmark</div><p>从blender.org安装Blender Benchmark Launcher 开始使用同样的场景 <b>CPU</b> 在，然后 <b>GPU</b> 现在，如果我们在一个小时内运行 CUDA/OptiX，HIP 或 oneAPI 的应用程序，那么就会得到"samples per minute"，即分钟的样本数量.</p></li>
-    <li><div class="st-title">在 Geekbench 6</div><p>测试CPU （单核和多核） 和GPU计算 （OpenCL和Vulkan）. 将分数写入表中.</p></li>
-    <li><div class="st-title">观察</div><p>在测试过程中，任务管理器 → 性能：CPU负载，GPU 3D / Compute图形，温度 （HWiNFO）.截图.</p></li>
-    <li><div class="st-title">复制和分析</div><p>通过每次测试三次，计算加速度 （GPU/CPU），功率/瓦特的中位数，并与理论比例进行比较.</p></li>
+    <li><div class="st-title">准备</div><p>给笔记本电脑接通电源，将 Windows 电源模式设为“最佳性能”，关闭浏览器和后台程序。检查显卡驱动是否为最新版本。记下室温。</p></li>
+    <li><div class="st-title">收集硬件参数</div><p>使用 CPU-Z（核心数、线程数、频率、指令集：AVX2/AVX-512）以及 GPU-Z 或任务管理器（GPU 型号、显存）。按任务 1 的方法计算理论 GFLOPS。</p></li>
+    <li><div class="st-title">Blender Benchmark</div><p>从 blender.org 下载安装 Blender Benchmark Launcher。用相同的场景先在 <b>CPU</b> 上运行，再在 <b>GPU</b> 上运行（CUDA/OptiX、HIP 或 oneAPI）。结果单位是“samples per minute”（每分钟采样数）：数值越大越好。</p></li>
+    <li><div class="st-title">Geekbench 6</div><p>CPU 测试（Single-Core 和 Multi-Core）以及 GPU Compute 测试（OpenCL 和 Vulkan）。把得分填入表格。</p></li>
+    <li><div class="st-title">观察</div><p>测试期间查看任务管理器 → 性能：CPU 占用率、GPU 的“3D”/“Compute”曲线图和温度（HWiNFO），并截图。</p></li>
+    <li><div class="st-title">重复测量与分析</div><p>每项测试运行 3 次，取中位数。计算加速比（GPU / CPU）和每瓦性能，并与理论比值对比。</p></li>
   </ol>
-  <div class="callout warn"><span class="ct">公平的比较</span><p>不要用不同的单位比较分数：在混合器中，samples/min （大更好），而在时间尺度上则是秒 （小更好）. 加速： <code>S = ball(GPU) / ball(CPU)</code> 或根据 <code>S = T(CPU) / T(GPU)</code>.</p></div>
+  <div class="callout warn"><span class="ct">公平比较</span><p>不要比较单位不同的分数：Blender 用“samples/min”（越大越好），时间测量用秒（越小越好）。加速比：<code>S = ball(GPU) / ball(CPU)</code> 或 <code>S = T(CPU) / T(GPU)</code>。</p></div>
 
   <h3>报告内容</h3>
   <ul class="checklist">
-    <li data-pts="1">系统配置表 （CPU，GPU，内存，驱动程序版本，室温）</li>
-    <li data-pts="2">计算CPU和GPU的理论GFLOPS （用公式）</li>
-    <li data-pts="2">混合器基准：CPU和GPU成绩 （中位数为3个）</li>
-    <li data-pts="1">Geekbench 6： CPU 和 GPU 计算分</li>
-    <li data-pts="2">加速，功率/瓦特和理论比较</li>
-    <li data-pts="1">任务管理器/HWiNFO屏幕截图 （加载和温度）</li>
-    <li data-pts="1">总结：哪些任务适合于GPU，哪些适合于CPU以及为什么</li>
+    <li data-pts="1">系统参数表（CPU、GPU、内存、驱动版本、室温）</li>
+    <li data-pts="2">CPU 和 GPU 的理论 GFLOPS 计算（附公式）</li>
+    <li data-pts="2">Blender Benchmark：CPU 和 GPU 结果（各测 3 次，取中位数）</li>
+    <li data-pts="1">Geekbench 6：CPU 和 GPU Compute 得分</li>
+    <li data-pts="2">加速比、每瓦性能以及与理论比值的对比</li>
+    <li data-pts="1">任务管理器/HWiNFO 截图（占用率和温度）</li>
+    <li data-pts="1">结论：哪些任务适合 GPU、哪些适合 CPU，为什么</li>
   </ul>
 </section>
 
@@ -866,7 +866,7 @@ print("Natijalar bir xilmi?", np.allclose(np.array(C), D))
   <h2>自主任务</h2>
   <p class="lead-p">由易到难的7道题。<code>input()</code>中不要写提示文字；输出格式须与题目一致。每道题都点击 :ik-tekshir: 检查按钮。</p>
 
-  <div class="w-py" id="py-2" data-title="1. CPU 的理论性能" data-desc="输入：核数，频率 （GHz），一个核心的FLOP/clock值. 输出：CPU：X GFLOPS （1间精度）." data-stdin="8\n4.5\n32">
+  <div class="w-py" id="py-2" data-title="1. CPU 理论性能" data-desc="输入：核心数、频率（GHz）、单个核心的每周期 FLOP 值。输出：“CPU: X GFLOPS”（保留 1 位小数）。" data-stdin="8\n4.5\n32">
   <script type="text/plain" class="kod">
 yadro = int(input())
 ghz = float(input())
@@ -880,7 +880,7 @@ flop_takt = int(input())
 print(f"CPU: {yadro * ghz * flop_takt:.1f} GFLOPS")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="2. GPU TFLOPS 和理论上的优势" data-desc="输入：GPU分片芯数，频率 （GHz），CPU的 GFLOPS值. GPU每节拍执行2次操作. 输出： GPU： X TFLOPS （2位） 和 理论优势： Y 次 （1位）." data-stdin="3072\n2.46\n1152">
+  <div class="w-py" id="py-3" data-title="2. GPU 的 TFLOPS 与理论优势" data-desc="输入：GPU 着色器核心数、频率（GHz）、CPU 的 GFLOPS 值。GPU 每个核心每周期执行 2 次运算。输出：“GPU: X TFLOPS”（2 位小数）和“Nazariy ustunlik: Y marta”（1 位小数）。" data-stdin="3072\n2.46\n1152">
   <script type="text/plain" class="kod">
 yadro = int(input())
 ghz = float(input())
@@ -896,7 +896,7 @@ print(f"GPU: {gpu_gflops / 1000:.2f} TFLOPS")
 print(f"Nazariy ustunlik: {gpu_gflops / cpu_gflops:.1f} marta")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="3. 加速和胜利" data-desc="输入：CPU时间和GPU时间 （秒）. 输出：速度：X （2位数，CPU/GPU） 和GPU更快，CPU更快或Teng." data-stdin="560\n48">
+  <div class="w-py" id="py-4" data-title="3. 加速比与胜者" data-desc="输入：CPU 时间和 GPU 时间（秒）。输出：“Tezlanish: X”（2 位小数，CPU/GPU）以及“GPU tezroq”“CPU tezroq”或“Teng”。" data-stdin="560\n48">
   <script type="text/plain" class="kod">
 t_cpu = float(input())
 t_gpu = float(input())
@@ -915,7 +915,7 @@ else:
     print("Teng")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="4. 法律法规" data-desc="输入：平行部分的百分比为 p （例如 95） 和处理器数量为 N. 输出：  加速： X （2 位） 和 边界： Y （2 位; 当 N 是无限时; 对于 p = 100 ， 边界：无限）." data-stdin="95\n1000">
+  <div class="w-py" id="py-5" data-title="4. 阿姆达尔定律" data-desc="输入：并行部分的百分比 p（例如 95）和处理器数 N。输出：“Tezlanish: X”（2 位小数）和“Chegara: Y”（2 位小数；即 N 为无穷大时；若 p = 100，输出“Chegara: cheksiz”）。" data-stdin="95\n1000">
   <script type="text/plain" class="kod">
 p = float(input()) / 100
 n = int(input())
@@ -932,7 +932,7 @@ else:
     print(f"Chegara: {1 / (1 - p):.2f}")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="5. 值得交给 GPU 的吗？" data-desc="输入：数据量 （MB，双向移动），PCIe速度 （GB/s），CPU时间 （ms），GPU核心时间 （ms）. 1 GB = 1000 MB. 输出： 传输： X ms （2 个区块，两边共计）， GPU总数： Y ms （2 个区域） 和 解析度： GPU或 解析度： CPU （等于 CPU）." data-stdin="12.4\n25\n45\n1.2">
+  <div class="w-py" id="py-6" data-title="5. 交给 GPU 划算吗？" data-desc="输入：数据量（MB，两个方向各传输这么多）、PCIe 速度（GB/s）、CPU 时间（ms）、GPU 内核时间（ms）。1 GB = 1000 MB。输出：“Ko‘chirish: X ms”（2 位小数，双向合计）、“GPU jami: Y ms”（2 位小数）以及“Qaror: GPU”或“Qaror: CPU”（相等时为 CPU）。" data-stdin="12.4\n25\n45\n1.2">
   <script type="text/plain" class="kod">
 hajm = float(input())
 pcie = float(input())
@@ -952,7 +952,7 @@ print(f"GPU jami: {jami:.2f} ms")
 print("Qaror: GPU" if jami < t_cpu else "Qaror: CPU")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="6. 分析展台结果" data-desc="在第一个行中，有n行，接着是： nom cpu_s gpu_s （如果不使用GPU，则将gpu_s替换为-）. 每个行： nom： GPU X.XXx （比或等于GPU更快）， nom： CPU X.XXx ？？ （比CPU更快，X=gpu/cpu） 或 nom：仅限于CPU. 最后是可用GPU任务的加速率 （cpu/gpu） 的几何平均值： Geometric mean： X.XX. 尝试在支架上输入文本视图." data-stdin="4\nA_SGEMM 0.18 0.02\nA_Blender 560 48\nA_ZIP2GB 38 -\nA_Sum10K 0.000004 0.000052">
+  <div class="w-py" id="py-7" data-title="6. 分析测试台结果" data-desc="第一行为 n，随后 n 行“nom cpu_s gpu_s”（若不支持 GPU，gpu_s 处为“-”）。每行输出：“nom: GPU X.XXx”（GPU 更快或相等）、“nom: CPU X.XXx”（CPU 更快，X = gpu/cpu）或“nom: faqat CPU”。最后输出有 GPU 结果的任务的加速比（cpu/gpu）的几何平均值：“Geometrik o‘rtacha: X.XX”。也可以把测试台的文本视图输入试一试。" data-stdin="4\nA_SGEMM 0.18 0.02\nA_Blender 560 48\nA_ZIP2GB 38 -\nA_Sum10K 0.000004 0.000052">
   <script type="text/plain" class="kod">
 import math
 n = int(input())
@@ -980,7 +980,7 @@ if s_list:
     print(f"Geometrik o‘rtacha: {gm:.2f}")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="7. 顶线：计算还是记忆？" data-desc="输入：设备的峰值性能 （GFLOPS），存储容量 （GB/s），任务算力强度 （FLOP / byte）. 输出： 可输出： X GFLOPS （1间） 和 存储限制或 数量限制 （如果AI × BW ≥峰值，则计算）." data-stdin="15100\n272\n0.25">
+  <div class="w-py" id="py-8" data-title="7. Roofline：受计算限制还是受内存限制？" data-desc="输入：设备的峰值性能（GFLOPS）、内存带宽（GB/s）、任务的算术强度（FLOP/字节）。输出：“Erishiladigan: X GFLOPS”（1 位小数）以及“Xotira bilan cheklangan”或“Hisob bilan cheklangan”（当 AI × BW ≥ peak 时为受计算限制）。" data-stdin="15100\n272\n0.25">
   <script type="text/plain" class="kod">
 peak = float(input())
 bw = float(input())
@@ -1001,21 +1001,21 @@ print("Hisob bilan cheklangan" if xotira >= peak else "Xotira bilan cheklangan")
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>仅比较核心数量</td><td>这是一个荒谬的结论，比384倍快.</td><td>FLOPS = 核心 × 频率 × 动作/秒; 在实时任务中测量</td></tr>
-    <tr><td>混合FP32和FP16 （或INT8） 的结果</td><td>GPU 显示为 24 的强度</td><td>比较具有相同精度的指标</td></tr>
-    <tr><td>不添加移动到 GPU 时间</td><td>放大加速度</td><td>T = H→D + 核 + D→H</td></tr>
-    <tr><td>第一次 （加热） 过关</td><td>由于编译驱动程序 ， GPU 看起来很慢</td><td>加热后的 3+ 度，中位数</td></tr>
-    <tr><td>笔记本电脑在使用</td><td>频率受限，结果较低</td><td>在充电时，使用功率模式</td></tr>
-    <tr><td>算术平均加速度</td><td>一个大值会破坏结果</td><td>比率的几何平均</td></tr>
+    <tr><td>只比较核心数量</td><td>得出“快 384 倍”之类的荒谬结论</td><td>FLOPS = 核心数 × 频率 × 每周期运算数；并在实际任务上测量</td></tr>
+    <tr><td>把 FP32 与 FP16（或 INT8）的结果混在一起</td><td>GPU 看起来“强”了 2–4 倍</td><td>比较相同精度的指标</td></tr>
+    <tr><td>GPU 时间里不计入数据传输</td><td>加速比被高估</td><td>T = H→D + 内核 + D→H</td></tr>
+    <tr><td>把第一次（预热）运行计入结果</td><td>由于驱动程序编译，GPU 显得很慢</td><td>预热后测量 3 次以上，取中位数</td></tr>
+    <tr><td>笔记本电脑用电池供电</td><td>频率受限，结果偏低</td><td>接通电源，启用高性能模式</td></tr>
+    <tr><td>用算术平均值计算加速比</td><td>一个很大的数值就会扭曲结果</td><td>对比值使用几何平均值</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>管理层： 比较报告生成器</h3>
-    <p>对于每个任务，CPU和GPU有3个维度 （加热后）. <b>电力</b>计算 （E = P × t） 的能量，选择一个装置. <span class="xp">+ 50 XP 的时间</span></p>
-    <p><b>输入：</b> 1 行 <code>P_cpu P_gpu</code> （W，整数）;第2行n;然后 n 行： <code>nom c1 c2 c3 g1 g2 g3</code> （秒） 时间 <b>退出</b> 每个任务：<br><code>nom: CPU X s, GPU Y s, tezlanish Z.ZZx, energiya A J / B J -&gt; GPU</code><br>在这里，X，Y 中位数 （2 个），A，B 能量 （1 个）;选择：低能耗设备 （等于CPU）. 最后： <code>总能耗： T J</code> （1位） 是每次任务中所选设备的CPU功率和能量分量的总和.</p>
+    <h3>终极关卡：基准测试报告生成器</h3>
+    <p>每个任务在 CPU 和 GPU 上各有 3 次测量值（预热之后）。程序要为每个任务计算时间中位数、加速比和<b>能耗</b>（E = P × t），并按能耗选择设备。<span class="xp">+50 XP</span></p>
+    <p><b>输入：</b>第 1 行为 <code>P_cpu P_gpu</code>（W，整数）；第 2 行为 n；随后 n 行：<code>nom c1 c2 c3 g1 g2 g3</code>（秒）。每个任务的<b>输出</b>：<br><code>nom: CPU X s, GPU Y s, tezlanish Z.ZZx, energiya A J / B J -&gt; GPU</code><br>其中 X、Y 为中位数（2 位小数），A、B 为能耗（1 位小数）；选择能耗较低的设备（相等时选 CPU）。最后输出：<code>Jami energiya tejaldi: T J</code>（1 位小数）——即各任务中 CPU 能耗减去所选设备能耗之差的总和。</p>
     <div class="w-py" id="py-9" data-title="报告生成器" data-stdin="95 160\n3\nRender 560 562 558 48 47 49\nSort 1.10 1.12 1.08 0.09 0.10 0.09\nKichik 0.00040 0.00041 0.00040 0.0050 0.0052 0.0051" data-rows="16">
     <script type="text/plain" class="kod">
 p_cpu, p_gpu = map(int, input().split())
@@ -1045,7 +1045,7 @@ print(f"Jami energiya tejaldi: {tejaldi:.1f} J")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"这是一个12核CPU，4.0GHz，32FLOP/次. 理论上的性能？","o":["1536 GFLOPS","384 GFLOPS","48 GFLOPS","15,36 TFLOPS"],"a":0,"e":"12 × 4 × 32 = 1536."},
    {"q":"80%的程序是并行的，那么16个核中的加速度大概是多少？","o":["4","16","12,8","5"],"a":0,"e":"1 / (0,2 + 0,8/16) = 1 / 0,25 = 4."},
    {"q":"在GPU中，哪个任务的效益最低？","o":["将文件压缩到ZIP","Matritsa ko‘paytmasi","Gauss filtri","使用光度追踪进行染"],"a":0,"e":"压缩是连续关联的算法."},
@@ -1057,20 +1057,20 @@ print(f"Jami energiya tejaldi: {tejaldi:.1f} J")
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>CPU和GPU的理论FLOPS是多少？</summary><p>CPU：核心 × 频率 × FLOP/次 （SIMD宽度 × FMA块 × 2）. GPU：分层核心 × 频率× 2 （FMA）.</p></details>
-    <details class="qa"><summary>如何确定加速和效率？</summary><p>例如，在8个核中加速度6倍是75%的效率.</p></details>
-    <details class="qa"><summary>律法是为了什么？</summary><p>程序的序列部分限制了加速： S ≤ 1/（1 − p） 不管有多少个处理器.</p></details>
-    <details class="qa"><summary>为什么离散GPU中的小任务会变慢？</summary><p>通过PCIe迁移和运行核心的成本会超过计算.</p></details>
+    <details class="qa"><summary>CPU 和 GPU 的理论 FLOPS 如何计算？</summary><p>CPU：核心数 × 频率 × 每周期 FLOP（SIMD 宽度 × FMA 单元数 × 2）。GPU：着色器核心数 × 频率 × 2（FMA）。</p></details>
+    <details class="qa"><summary>加速比和效率如何确定？</summary><p>S = T(旧)/T(新)，E = S/N。例如，8 核上加速 6 倍，效率为 75%。</p></details>
+    <details class="qa"><summary>阿姆达尔定律说明了什么？</summary><p>程序的串行部分限制了加速比：无论有多少处理器，都有 S ≤ 1/(1 − p)。</p></details>
+    <details class="qa"><summary>为什么小任务在独立 GPU 上反而慢？</summary><p>通过 PCIe 传输数据和启动内核的开销超过了计算本身。</p></details>
     <details class="qa"><summary>屋顶线模型是如何工作的？</summary><p>可达性能 = min(peak, AI × BW)。AI低时受内存限制，高时受计算限制。</p></details>
-    <details class="qa"><summary>如何将Blender Benchmark的结果与单位进行比较？</summary><p>每分钟的样本数; 较大更好. 加速 = GPU 分数 / CPU 分数.</p></details>
-    <details class="qa"><summary>如何正确执行基准的规则.</summary><p>记录充电和功率模式，关闭背景程序，加热切换，3+测量和中位数，温度和驱动版本.</p></details>
-    <details class="qa"><summary>为什么产能/瓦特是重要的？</summary><p>用更少的能量做同样的事情 - - 对于笔记本电脑电池，电力计算和热量来说是关键.</p></details>
+    <details class="qa"><summary>Blender Benchmark 的结果用什么单位表示，怎样比较？</summary><p>单位是每分钟采样数（samples per minute）；越大越好。加速比 = GPU 得分 / CPU 得分。</p></details>
+    <details class="qa"><summary>列举正确进行基准测试的规则。</summary><p>接通电源并启用高性能模式、关闭后台程序、预热运行、测量 3 次以上取中位数、记录温度和驱动版本。</p></details>
+    <details class="qa"><summary>为什么每瓦性能很重要？</summary><p>用更少的能量完成同样的工作，对笔记本续航、电费和发热都至关重要。更快的设备并不一定更节能。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的自主教育专题包括： <b>GPU和CPU架构的比较分析</b> （2小时） 和 <b>CUDA，OpenCL和GPU计算平台的功能</b> （2小时） 计算您的选项对理论性能，并将其与现有的公开基准结果 （Blender Open Data， Geekbench Browser） 相比较，并显示支持哪个计算平台 （CUDA，OpenCL，HIP，oneAPI，Metal）.</p>
+  <p>课程大纲中的自主学习题目：<b>《GPU 与 CPU 架构的对比分析》</b>（2 学时）和<b>《CUDA、OpenCL 及 GPU 计算平台的功能》</b>（2 学时）。针对你所在组别的那一对设备计算理论性能，与现有公开基准测试结果（Blender Open Data、Geekbench Browser）对比，并用表格列出它们支持哪些计算平台（CUDA、OpenCL、HIP、oneAPI、Metal）。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["英特尔核心i5 （6核） + NVIDIA GeForce RTX 3050",
    "AMD Ryzen 5 （6 核心） + AMD Radeon RX 6600 在使用中",
@@ -1086,24 +1086,24 @@ print(f"Jami energiya tejaldi: {tejaldi:.1f} J")
    "您的计算机 （或同类PC）"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>理论上计算的正确GFLOPS （包括源）</td><td>2</td></tr>
-    <tr><td>基准结果和加速分析</td><td>1</td></tr>
-    <tr><td>计算平台 （CUDA，OpenCL等） 的表</td><td>1</td></tr>
-    <tr><td>总结：哪个任务是什么设备</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>理论 GFLOPS 计算正确（注明来源）</td><td>2</td></tr>
+    <tr><td>基准测试结果与加速比分析</td><td>1</td></tr>
+    <tr><td>计算平台表格（CUDA、OpenCL 等）</td><td>1</td></tr>
+    <tr><td>结论：哪类任务用哪种设备</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>理论边界</b>CPU： 核心 × GHz × FLOP/次; GPU： 核心 × GHz×2.</div>
-    <div><b>实际尺寸</b>加速度是以实数计算的;移动时间当然会被加起来.</div>
-    <div><b>美国</b>一个连续的部分限制了加速： S ≤ 1/（1 − p）.</div>
-    <div><b>顶线 （roofline）</b>低的AI是内存，高的AI是计算限制.</div>
-    <div><b>用于GPU</b>矩阵，过器，染器和分类是很大的独立工作.</div>
-    <div><b>对于CPU</b>压力，逻辑和小任务.</div>
-    <div><b>正确的基准值</b>热量，3+度，中位数，几何平均值，能量.</div>
+    <div><b>理论上限</b>CPU：核心数 × GHz × 每周期 FLOP；GPU：核心数 × GHz × 2。</div>
+    <div><b>实际测量</b>加速比要在实际任务上测量；一定要加上数据传输时间。</div>
+    <div><b>阿姆达尔定律</b>串行部分限制加速比：S ≤ 1/(1 − p)。</div>
+    <div><b>Roofline</b>AI 低时受内存限制，AI 高时受计算限制。</div>
+    <div><b>适合 GPU</b>矩阵、滤镜、渲染、排序——规模大且相互独立的工作。</div>
+    <div><b>适合 CPU</b>压缩、逻辑判断、小任务。</div>
+    <div><b>正确的基准测试</b>预热、3 次以上测量、中位数、几何平均值、能耗。</div>
   </div>
 </section>
 <section class="final" id="natija">

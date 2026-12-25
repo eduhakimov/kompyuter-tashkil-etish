@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/13_Uzilishlar_bilan_ishlash_prinsipini_organish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "amaliy", "num": 13, "prog": "kte", "title": "学习中断处理的原理", "lead": "讲座中你一步步了解了中断是如何处理的。今天你坐到中断控制器的“控制台”前：亲自操控8259 PIC寄存器（IRR、IMR、ISR），在模拟器中观察优先级和嵌套中断，学习在Windows中测量中断负载的方法，并用Python完成全部计算。", "duration": "2 个学时（80 分钟）", "goals": ["解释8259断开控制器的IRR，IMR和ISR注册表的功能，让您可以读取并写入二进制和十六进制.", "通过在模拟器上观察固定的优先级和内置断路的运作，您可以预测结果", "通过投票，断开和DMA计算处理器时间，您可以选择合适的方法", "在Windows中，您可以使用\"系统中断\"，msinfo32和LatencyMon来检测故障的负载和有问题的驱动程序", "您可以编写一个Python程序来模拟优先级断路的服务顺序"], "plan": ["学习中断处理的原理"], "file": "13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "amaliy", "num": 13, "prog": "kte", "title": "学习中断处理的原理", "lead": "讲座中你一步步了解了中断是如何处理的。今天你坐到中断控制器的“控制台”前：亲自操控8259 PIC寄存器（IRR、IMR、ISR），在模拟器中观察优先级和嵌套中断，学习在Windows中测量中断负载的方法，并用Python完成全部计算。", "duration": "2 个学时（80 分钟）", "goals": ["解释 8259 中断控制器中 IRR、IMR、ISR 寄存器的作用，并用二进制和十六进制读写它们", "在模拟器中观察固定优先级和嵌套（nested）中断的工作方式，并预测结果", "计算轮询、中断和 DMA 三种方式占用的处理器时间，并选择合适的方式", "在 Windows 中借助“System interrupts”、msinfo32 和 LatencyMon 找出中断负载和问题驱动程序", "编写 Python 程序，模拟按优先级处理中断的顺序"], "plan": ["学习中断处理的原理"], "file": "13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -662,12 +662,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>解释8259断开控制器的IRR，IMR和ISR注册表的功能，让您可以读取并写入二进制和十六进制.</li><li>通过在模拟器上观察固定的优先级和内置断路的运作，您可以预测结果</li><li>通过投票，断开和DMA计算处理器时间，您可以选择合适的方法</li><li>在Windows中，您可以使用"系统中断"，msinfo32和LatencyMon来检测故障的负载和有问题的驱动程序</li><li>您可以编写一个Python程序来模拟优先级断路的服务顺序</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>学习中断处理的原理</li></ol></div></div><div class="pyto"><p>今天，我们需要再次计算二进制数：IMR注册表中的每个位是IRQ线的前1位. 1关闭 （掩盖），0打开. 从右到左计数比特： 0-bit  IRQ0.</p></div></section>
-<div class="hook"><b class="q">为什么音乐会""，为什么老鼠会"跳"？</b><p>电脑新，处理器强大，但是耳机里偶尔会有声，游戏中的鼠标也会暂时停顿. 通常是因为一个驱动程序 （通常Wi-Fi或过时的视频驱动器） 排在断路队列中太长时间而不是处理器. 如果你了解分离的顺序，以及谁能阻止谁，那么你就能够发现这些问题.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解释 8259 中断控制器中 IRR、IMR、ISR 寄存器的作用，并用二进制和十六进制读写它们</li><li>在模拟器中观察固定优先级和嵌套（nested）中断的工作方式，并预测结果</li><li>计算轮询、中断和 DMA 三种方式占用的处理器时间，并选择合适的方式</li><li>在 Windows 中借助“System interrupts”、msinfo32 和 LatencyMon 找出中断负载和问题驱动程序</li><li>编写 Python 程序，模拟按优先级处理中断的顺序</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>学习中断处理的原理</li></ol></div></div><div class="pyto"><p>今天又要用到二进制了：IMR 寄存器的每一位都是一条 IRQ 线的“门”。1 表示关闭（屏蔽），0 表示打开。从右向左数位：第 0 位是 IRQ0。</p></div></section>
+<div class="hook"><b class="q">为什么音乐会“爆音”、鼠标会“跳动”？</b><p>电脑是新的，处理器也很强，可耳机里时不时“咔哒”一声，或者游戏里鼠标突然卡一下。罪魁祸首往往不是处理器，而是某个在中断队列里“赖着”太久的驱动（常见的是 Wi-Fi 或过时的显卡驱动）。只要弄懂中断如何排队、谁能打断谁，你就能自己找出这类问题。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"中断请求注册 （IRR）","d":"8259 控制器的请求注册表：在哪些 IRC 线上有 （1 ） 的服务等待请求 ."},
    {"t":"IMR （中断口罩注册）","d":"面具寄存器： 1位，该IPC被禁用. 0x21端口 （主） 可以读写."},
@@ -684,46 +684,46 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
   <figure class="fig">
-    <svg viewBox="0 0 760 220" role="img" aria-label="8259 PIC的内部结构">
+    <svg viewBox="0 0 760 220" role="img" aria-label="8259 PIC 的内部结构">
       <defs><marker id="a13a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#22D3EE"/></marker></defs>
       <g font-family="Share Tech Mono, monospace" font-size="12">
-        <text x="40" y="24" fill="#9FC3D6">时间：</text>
+        <text x="40" y="24" fill="#9FC3D6">IRQ0…IRQ7</text>
         <g stroke="#FB923C" stroke-width="2"><line x1="20" y1="40" x2="110" y2="40"/><line x1="20" y1="60" x2="110" y2="60"/><line x1="20" y1="80" x2="110" y2="80"/><line x1="20" y1="100" x2="110" y2="100"/><line x1="20" y1="120" x2="110" y2="120"/><line x1="20" y1="140" x2="110" y2="140"/><line x1="20" y1="160" x2="110" y2="160"/><line x1="20" y1="180" x2="110" y2="180"/></g>
         <rect x="112" y="30" width="120" height="160" rx="10" fill="rgba(251,146,60,.15)" stroke="#FB923C" stroke-width="2"/><text x="172" y="105" text-anchor="middle" fill="#FB923C">IRR</text><text x="172" y="124" text-anchor="middle" fill="#9FC3D6" font-size="11">请求</text>
-        <rect x="290" y="30" width="150" height="70" rx="10" fill="rgba(167,139,250,.15)" stroke="#A78BFA" stroke-width="2"/><text x="365" y="62" text-anchor="middle" fill="#A78BFA">IMR</text><text x="365" y="82" text-anchor="middle" fill="#9FC3D6" font-size="11">面罩 （1 = 关闭）</text>
-        <rect x="290" y="120" width="150" height="70" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="365" y="150" text-anchor="middle" fill="#22D3EE">优先级</text><text x="365" y="170" text-anchor="middle" fill="#22D3EE">解决方案</text>
+        <rect x="290" y="30" width="150" height="70" rx="10" fill="rgba(167,139,250,.15)" stroke="#A78BFA" stroke-width="2"/><text x="365" y="62" text-anchor="middle" fill="#A78BFA">IMR</text><text x="365" y="82" text-anchor="middle" fill="#9FC3D6" font-size="11">屏蔽（1 = 关闭）</text>
+        <rect x="290" y="120" width="150" height="70" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="365" y="150" text-anchor="middle" fill="#22D3EE">优先级</text><text x="365" y="170" text-anchor="middle" fill="#22D3EE">优先级裁决器</text>
         <rect x="500" y="120" width="120" height="70" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"/><text x="560" y="150" text-anchor="middle" fill="#34D399">ISR</text><text x="560" y="170" text-anchor="middle" fill="#9FC3D6" font-size="11">xizmatda</text>
-        <rect x="660" y="60" width="90" height="100" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="705" y="105" text-anchor="middle" fill="#22D3EE">CPU</text><text x="705" y="125" text-anchor="middle" fill="#9FC3D6" font-size="11">时间 / 地点</text>
+        <rect x="660" y="60" width="90" height="100" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/><text x="705" y="105" text-anchor="middle" fill="#22D3EE">CPU</text><text x="705" y="125" text-anchor="middle" fill="#9FC3D6" font-size="11">INTR / INTA</text>
         <g stroke="#22D3EE" stroke-width="2" marker-end="url(#a13a1)"><line x1="234" y1="150" x2="286" y2="150"/><line x1="365" y1="102" x2="365" y2="116"/><line x1="442" y1="155" x2="496" y2="155"/><line x1="622" y1="140" x2="656" y2="125"/></g>
-        <text x="560" y="210" text-anchor="middle" fill="#5F8196" font-size="11">清除EORI → ISR位</text>
+        <text x="560" y="210" text-anchor="middle" fill="#5F8196" font-size="11">EOI → 清除 ISR 位</text>
       </g>
     </svg>
-    <figcaption><b>13.1 图</b> 8259 PIC：将请求写入IRR，IMR过，优先级处理器选择，ISR确定服务中的IRQ</figcaption>
+    <figcaption><b>图 13.1</b> 8259 PIC：请求记入 IRR，IMR 过滤，优先级裁决器进行选择，ISR 标记正在服务的 IRQ</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">表13.1 . 8259 PIC的主要注册表和端口 （master）</div>
-  <table><thead><tr><th>寄存器</th><th>谁来写入</th><th>如何读/写</th></tr></thead><tbody>
-    <tr><td>IRR</td><td>设备 （IRK线路）</td><td>命令OCW3 （0x0A） 在端口0x20上，然后从0x20读取</td></tr>
-    <tr><td>ISR</td><td>控制器 （在INTA中为1 ，在EOI中为0）</td><td>OCW3 （0x0B） 端口到 0x20，然后从 0x20读取</td></tr>
-    <tr><td>IMR</td><td>应用程序 （OT，驱动程序）</td><td>从端口 0x21 读写</td></tr>
-    <tr><td>电子邮件命令</td><td>在 ISR 末尾的程序</td><td><code>MOV AL, 20h</code> / <code>OUT 20h, AL</code></td></tr>
+  <div class="table-wrap"><div class="cap">表 13.1 8259 PIC（主片）的主要寄存器和端口</div>
+  <table><thead><tr><th>寄存器</th><th>由谁写入</th><th>读写方式</th></tr></thead><tbody>
+    <tr><td>IRR</td><td>设备（IRQ 线）</td><td>向端口 0x20 写 OCW3 命令（0x0A），再从 0x20 读取</td></tr>
+    <tr><td>ISR</td><td>控制器（INTA 时置 1，EOI 时清 0）</td><td>向端口 0x20 写 OCW3（0x0B），再从 0x20 读取</td></tr>
+    <tr><td>IMR</td><td>软件（操作系统、驱动）</td><td>通过端口 0x21 读写</td></tr>
+    <tr><td>EOI 命令</td><td>软件在 ISR 末尾执行</td><td><code>MOV AL, 20h</code> / <code>OUT 20h, AL</code></td></tr>
   </tbody></table></div>
-  <p><b>规则：</b> （1） 隐藏的IRC （IMR位=1） 不能到达处理器，但会留在IRR中; （2） 在强制模式下小数字是高优先级; （3） 新请求只能从ISR中的最高服务 <b>在上方</b> （4） 没有清除ISR位，直到EOI到来.</p>
+  <p><b>规则：</b>(1) 被屏蔽的 IRQ（IMR 位 = 1）到不了处理器，但仍保留在 IRR 中；(2) 固定优先级模式下，编号越小优先级越高；(3) 新请求只有优先级<b>高于</b> ISR 中正在服务的最高级时，才会打断处理器；(4) 在收到 EOI 之前，ISR 位不会清除。</p>
   <pre class="code"><span class="code-cap">设置屏蔽字：仅开放 IRQ0（定时器）和 IRQ1（键盘）</span><span class="tk">MOV</span> AL, <span class="tn">11111100b</span>   <span class="tc">; 1 = yopiq: IRQ2..IRQ7 taqiqlandi</span>
 <span class="tk">OUT</span> <span class="tn">21h</span>, AL          <span class="tc">; IMR ga yozish (= 0xFC)</span></pre>
 </section>
 
-<section class="sec" data-toc="处理分离" data-sub="实践课 13">
+<section class="sec" data-toc="中断实践" data-sub="实践课 13">
   <h2>学习中断处理的原理</h2>
-  <p class="lead-p"><b>工作目的：</b> 实践学习故障控制器的注册表，优先级和隐藏机制;在Windows中计算并测量故障负载. <b>需要的工具：</b> 这页面的PIC模拟器和 Python; 在Windows电脑上，我们可以使用 Task Manager，msinfo32，免费的 LatencyMon 实用程序.</p>
+  <p class="lead-p"><b>实验目的：</b>实践学习中断控制器的寄存器、优先级和屏蔽机制；计算中断负载并在 Windows 中测量。<b>所需工具：</b>本页的 PIC 模拟器和 Python；Windows 电脑上使用 Task Manager、msinfo32 和免费工具 LatencyMon。</p>
 
-  <h3>样本任务 1.计算IMR值</h3>
+  <h3>示范任务 1：计算 IMR 值</h3>
   <ol class="steps">
-    <li><div class="st-title">任务</div><p>只有计时器 （IRQ0），键盘 （IRQ1） 和幕 （IRQ2） 是打开的，其余都关闭.</p></li>
-    <li><div class="st-title">输入位数 （7 → 0）</div><p>IRQ7..IRQ3 = 1 （关闭），IRQ2..IRQ0 = 0 （打开）： <code>1111 1000</code>.</p></li>
-    <li><div class="st-title">将其转换为十六</div><p>1111是F，1000就是8 → <b>0xF8 没有</b>. 命令可以： <code>MOV AL, 0F8h</code> / <code>OUT 21h, AL</code>.</p></li>
-    <li><div class="st-title">检查</div><p>反向路径： 0xF8 → 11111000 → 0 的位为 0， 1， 2 → 开放的 IRQs 是： 0， 1， 2. ✓</p></li>
+    <li><div class="st-title">任务</div><p>只打开定时器（IRQ0）、键盘（IRQ1）和级联（IRQ2），其余全部关闭。</p></li>
+    <li><div class="st-title">写出各位（7 → 0）</div><p>IRQ7..IRQ3 = 1（关闭），IRQ2..IRQ0 = 0（打开）：<code>1111 1000</code>。</p></li>
+    <li><div class="st-title">转换为十六进制</div><p>1111 = F，1000 = 8 → <b>0xF8</b>。指令：<code>MOV AL, 0F8h</code> / <code>OUT 21h, AL</code>。</p></li>
+    <li><div class="st-title">检查</div><p>反向推导：0xF8 → 11111000 → 为 0 的位是 0、1、2 → 打开的 IRQ：0、1、2。✓</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="样本： 面具计算器" data-desc="修改开放的 IRC 清单，以观察 IMR 的值.">
+  <div class="w-py" id="py-1" data-title="样例：屏蔽字计算器" data-desc="修改保持打开的 IRQ 列表，观察 IMR 值。">
   <script type="text/plain" class="kod">
 ochiq = [0, 1, 2]           # ruxsat etilgan IRQ’lar
 imr = 0
@@ -736,8 +736,8 @@ for irq in range(8):
     print(f"IRQ{irq}: {holat}")
   </script></div>
 
-  <h3>模拟器： 8259 PIC控制面板</h3>
-  <p>每个 IRQ 都有一个"请求"按. 通过点击下面的位来改变 IMR，每次点击"触动"，时间就会提前1单位. 每一次 IDR 的持续时间是：IRQ0  2，IRQ1  3，IRQ3  4，IRQ5  5，其余的都为 3单位. 先运行"情景"，观察谁能阻止谁？</p>
+  <h3>模拟器：8259 PIC 控制面板</h3>
+  <p>每个 IRQ 都有一个“请求”按钮。点击下面的位来修改 IMR。每点一次“时钟节拍”，时间前进 1 个单位。各 ISR 的持续时间：IRQ0 为 2，IRQ1 为 3，IRQ3 为 4，IRQ5 为 5，其余为 3 个单位。先运行“情景演示”并观察：谁打断了谁？</p>
   <div class="card" id="a13-pic">
     <style>
       #a13-pic .a13-regs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
@@ -760,14 +760,14 @@ for irq in range(8):
     <h4 style="margin-top:0">:ik-sozlama: 8259 PIC：IRR、IMR、ISR</h4>
     <div class="row a13-req"></div>
     <div class="a13-regs">
-      <div class="a13-reg"><h5>查询量 （IRR）</h5><div class="a13-bits a13-irr"></div><div class="a13-hex a13-hirr"></div></div>
-      <div class="a13-reg"><h5>点击IMR （面具）</h5><div class="a13-bits a13-imr"></div><div class="a13-hex a13-himr"></div></div>
-      <div class="a13-reg"><h5>服务中的 ISR</h5><div class="a13-bits a13-isr"></div><div class="a13-hex a13-hisr"></div></div>
+      <div class="a13-reg"><h5>IRR（请求）</h5><div class="a13-bits a13-irr"></div><div class="a13-hex a13-hirr"></div></div>
+      <div class="a13-reg"><h5>IMR（屏蔽）——点击</h5><div class="a13-bits a13-imr"></div><div class="a13-hex a13-himr"></div></div>
+      <div class="a13-reg"><h5>ISR（服务中）</h5><div class="a13-bits a13-isr"></div><div class="a13-hex a13-hisr"></div></div>
     </div>
-    <div class="a13-cpu">时间： <b class="a13-t">0</b> 主要处理器： <b class="a13-run">主程序</b> 史泰克： <b class="a13-stk">—</b></div>
+    <div class="a13-cpu">时间：<b class="a13-t">0</b> | CPU：<b class="a13-run">主程序</b> | 栈：<b class="a13-stk">—</b></div>
     <div class="a13-gantt"></div>
     <div class="row"><button class="btn sm primary a13-tick" type="button">:ik-oldinga: 时钟周期</button><button class="btn sm a13-sc" type="button">:ik-ijro: 场景</button><button class="btn sm a13-rs" type="button">:ik-takror: 重来</button></div>
-    <div class="a13-log" style="margin-top:8px">; 期刊</div>
+    <div class="a13-log" style="margin-top:8px">; 日志</div>
   </div>
   <script>
   (function(){
@@ -817,16 +817,16 @@ for irq in range(8):
   })();
   </script>
 
-  <h3>模范任务 2. 在 Windows 上监控断路</h3>
+  <h3>示范任务 2：在 Windows 中观察中断</h3>
   <ol class="steps">
-    <li><div class="st-title">任务管理器：</div><p><code>Ctrl + Shift + Esc</code> → Processes → 下面是System interrupts. 这不是进程，而是硬件中断和 DPC 所花费的处理器时间. 通常为01%. 一直超过35%，这表明有驱动程序问题.</p></li>
-    <li><div class="st-title">msinfo32： IRQ 的列表</div><p>Hardware Resources → IRQs 哪个设备在哪个IRQ; Conflicts/Sharing 共享的IRQ.</p></li>
-    <li><div class="st-title">使用 LatencyMon 测量</div><p>运行该应用程序，然后在5到10分钟内做正常的工作 （浏览器，音乐，Wi-Fi下载）. 在"驱动程序"标签中按"最高执行 （μs） "进行排序.</p></li>
-    <li><div class="st-title">评估结果</div><p>对于实时音频，ISR/DPC执行时间最好不超过几百μs;超过1000μs （1ms） 的驱动程序是缩和延迟的来源.</p></li>
+    <li><div class="st-title">Task Manager：“System interrupts”</div><p><code>Ctrl + Shift + Esc</code> → “Processes” → 底部的“System interrupts”。它不是进程，而是处理硬件中断和 DPC 所花费的处理器时间。通常为 0–1%。持续高于 3–5% 是驱动问题的迹象。</p></li>
+    <li><div class="st-title">msinfo32：IRQ 列表</div><p>“Hardware Resources → IRQs”——哪个设备用哪个 IRQ；“Conflicts/Sharing”——共享的 IRQ。</p></li>
+    <li><div class="st-title">用 LatencyMon 测量</div><p>启动程序，像平常一样使用电脑 5–10 分钟（浏览器、音乐、通过 Wi-Fi 下载）。在“Drivers”选项卡中按“Highest execution (µs)”排序。</p></li>
+    <li><div class="st-title">评估结果</div><p>对于实时音频，ISR/DPC 的执行时间最好不超过几百 µs；超过 1000 µs（1 ms）的驱动就是“爆音”和延迟的来源。</p></li>
   </ol>
 
-  <h3>模拟器：驱动程序延迟报告 （学习版）</h3>
-  <p>这是一个类似于 LatencyMon 标签"驱动程序"的表格 （示例值）. 点击滚动列标题，找到有问题的驱动程序.</p>
+  <h3>模拟器：驱动延迟报告（教学版）</h3>
+  <p>类似 LatencyMon“Drivers”选项卡的表格（样例数值）。点击列标题排序，找出有问题的驱动。</p>
   <div class="card" id="a13-lat">
     <style>
       #a13-lat table{width:100%;border-collapse:collapse;font:.84rem var(--f-mono)}
@@ -838,8 +838,8 @@ for irq in range(8):
       #a13-lat .a13l-wrap{overflow-x:auto}
     </style>
     <h4 style="margin-top:0">:ik-grafik: Drivers — ISR / DPC execution</h4>
-    <div class="a13l-wrap"><table><thead><tr><th data-c="0">驱动程序</th><th data-c="1">作用</th><th data-c="2">总量</th><th data-c="3">最多的ISR，μs</th><th data-c="4">DPC 的数量</th><th data-c="5">DPC最大，微秒</th></tr></thead><tbody></tbody></table></div>
-    <div class="a13l-v">点击滚动标题</div>
+    <div class="a13l-wrap"><table><thead><tr><th data-c="0">驱动程序</th><th data-c="1">作用</th><th data-c="2">ISR 次数</th><th data-c="3">ISR 最大值，µs</th><th data-c="4">DPC 次数</th><th data-c="5">DPC 最大值，µs</th></tr></thead><tbody></tbody></table></div>
+    <div class="a13l-v">点击标题进行排序。</div>
   </div>
   <script>
   (function(){
@@ -866,9 +866,9 @@ for irq in range(8):
   </script></div>
 
   <h3>自主任务</h3>
-  <p class="lead-p">在 Python 中，按顺序轻易→困难的排列做 7 个任务. <code>input()</code> 没有邀请文本.</p>
+  <p class="lead-p">7 道练习，按由易 → 难排列。在 Python 中 <code>input()</code> 不要带提示文字。</p>
 
-  <div class="w-py" id="py-2" data-title="1. 计算IMR" data-desc="关闭 （掩盖） 的 IRC 数字是用一行空格输入的 （07;空格行没有关闭）. 取出 IMR： IMR = 0xFA （11111010） ." data-stdin="1 3 4 5 6 7">
+  <div class="w-py" id="py-2" data-title="1. 计算 IMR" data-desc="在一行中输入要关闭（屏蔽）的 IRQ 编号，用空格分隔（0–7；空行表示一个都不关闭）。输出 IMR：“IMR = 0xFA (11111010)”。" data-stdin="1 3 4 5 6 7">
   <script type="text/plain" class="kod">
 s = input()
   </script>
@@ -881,7 +881,7 @@ for x in s.split():
 print(f"IMR = 0x{imr:02X} ({imr:08b})")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="2. 哪些IRQ是开放的？" data-desc="输入IMR值以十六位数的形式 （例如0xB8）. 将打开的IRQ数字排列成序： 打开： 0 1 2 6. 如果所有都关闭了，那么打开：没有." data-stdin="0xB8">
+  <div class="w-py" id="py-3" data-title="2. 哪些 IRQ 是打开的？" data-desc="以十六进制输入 IMR 值（例如 0xB8）。按升序输出打开的 IRQ 编号：“Ochiq: 0 1 2 6”。如果全部关闭，输出“Ochiq: yo‘q”。" data-stdin="0xB8">
   <script type="text/plain" class="kod">
 imr = int(input(), 16)
   </script>
@@ -895,7 +895,7 @@ else:
     print("Ochiq: yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="3. 服务的是谁？" data-desc="三个十六位数值在单独的行中：IRR，IMR和ISR. 根据绝对优先级来找到向处理器发送的IRC：存在于IRR，打开在IMR并且必须高于ISR中的最高 （最小） 服务. 服务：IRQ k或等待：没有被发送的断路." data-stdin="0x2A\n0x02\n0x00">
+  <div class="w-py" id="py-4" data-title="3. 该为谁服务？" data-desc="三个十六进制值分行输入：IRR、IMR 和 ISR。按固定优先级找出应发给处理器的 IRQ：它必须在 IRR 中、在 IMR 中处于打开状态，并且优先级高于 ISR 中正在服务的最高级（编号最小者）。输出“Xizmat: IRQ k”或“Kutish: yuboriladigan uzilish yo‘q”。" data-stdin="0x2A\n0x02\n0x00">
   <script type="text/plain" class="kod">
 irr = int(input(), 16)
 imr = int(input(), 16)
@@ -922,7 +922,7 @@ else:
     print("Xizmat: IRQ", javob)
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="4. 投票，停电或DMA？" data-desc="序列：N （字节），v （设备速度，字节/秒），w （单词，字节），t_int （一次断开，μs），t_set （DMA设置，μs）. 在这三种方法中精确地计算出处理器工作时间为ms的3位数，并说出最好的. 模型：投票 = N/v;断开 = （N/w） · t_int; DMA = t_set + t_int" data-stdin="1000000\n100000000\n4\n2\n5">
+  <div class="w-py" id="py-5" data-title="4. 轮询、中断还是 DMA？" data-desc="依次输入：N（字节）、v（设备速度，字节/秒）、w（字长，字节）、t_int（单次中断，µs）、t_set（DMA 设置，µs）。对三种方式分别输出处理器占用时间（ms，保留 3 位小数），并指出最优方式。模型：轮询 = N/v；中断 = (N/w)·t_int；DMA = t_set + t_int。" data-stdin="1000000\n100000000\n4\n2\n5">
   <script type="text/plain" class="kod">
 N = int(input())
 v = int(input())
@@ -947,7 +947,7 @@ eng = min([(p, "Polling"), (u, "Uzilish"), (d, "DMA")])
 print("Eng yaxshi:", eng[1])
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="5. 分析 LatencyMon 的报告" data-desc="在第一行中，驱动程序的数量为n，然后在每行：名称，ISR max （μs） 和DPC max （μs），以空格. 根据最大执行时间 （ISR或DPC， whichever is greater） 来找出最糟糕的驱动程序： 最慢：名称 （X μs）. 然后：如果 X > 1000  对音频有危险，如果 X > 500  边界，否则  好 ." data-stdin="3\nndis.sys 0 312\nrtwlane.sys 96 2156\nnvlddmkm.sys 58 486">
+  <div class="w-py" id="py-6" data-title="5. 分析 LatencyMon 报告" data-desc="第一行是驱动程序数 n，之后每行依次是：名称、ISR max（µs）和 DPC max（µs），用空格分隔。按最长执行时间（ISR 与 DPC 中较大者）找出表现最差的驱动：“Eng sekin: nom (X µs)”。然后：若 X > 1000 输出“Audio uchun xavfli”，若 X > 500 输出“Chegarada”，否则输出“Yaxshi”。" data-stdin="3\nndis.sys 0 312\nrtwlane.sys 96 2156\nnvlddmkm.sys 58 486">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -969,49 +969,49 @@ else:
     print("Yaxshi")
   </script></div>
 
-  <div class="w-order" data-title="6. 8259 中的序列" data-desc="在控制器中排序单个查询的路径"><script type="application/json">
+  <div class="w-order" data-title="6. 8259 内部的处理顺序" data-desc="把一个请求在控制器内部经过的步骤排序。"><script type="application/json">
   ["设备激活 IRQ 线路  IRR 的位数为 1","检查IMR： 如果位为0 ，则会执行请求","优先级决定者将其与ISR当前服务进行比较","控制器向处理器发出INTR信号","处理器以INTA回复： IRR位为0 ， ISR位为1","控制器将矢量号码放到轮胎上","应用程序在 ISR 的最后发送 EOI 清除 ISR 比特"]
   </script></div>
 
-  <div class="w-match" data-title="7. 登记册，命令和含义"><script type="application/json">
+  <div class="w-match" data-title="7. 寄存器、命令及其含义"><script type="application/json">
   [["IRR","Kutayotgan so‘rovlar"],["IMR","Taqiqlangan liniyalar (1 = yopiq)"],["ISR (registr)","目前服务的 IRQ"],["OUT 20h, 20h","已处理 EOI"],["OUT 21h, AL","Maskani o‘rnatish"],["CLI","在处理器上禁用所有可隐藏的断路"]]
   </script></div>
 
-  <h3>在您的计算机上： 执行顺序和报告</h3>
+  <h3>在自己的电脑上：操作步骤与报告</h3>
   <ol class="steps">
-    <li><div class="st-title">没有状态</div><p>关闭所有应用程序. 在任务管理器中，输入每分钟的平均值 （System interrupts）.</p></li>
-    <li><div class="st-title">在上传下</div><p>同时：在YouTube上播放视频，下载大型文件 （通过Wi-Fi或以太网），将其复制到硬盘. 再输入"系统中断".</p></li>
-    <li><div class="st-title">时间延迟Mon</div><p>在上面的负载下测量5分钟. 记录在Main标签上的结论和Drivers中最慢的3个驱动程序 （ISR/DPCmax）.</p></li>
-    <li><div class="st-title">分析</div><p>最慢的驱动器属于哪个设备？ 在调控器中，它在哪个IRC （线路或MSI） ？ 更新驱动程序或关闭节能模式是否会改变结果？</p></li>
+    <li><div class="st-title">空闲状态</div><p>关闭所有程序。记录 Task Manager 中“System interrupts”在 1 分钟内的平均值。</p></li>
+    <li><div class="st-title">负载状态</div><p>同时进行：在 YouTube 上播放视频、下载大文件（Wi-Fi 或 Ethernet）、向 U 盘复制文件。再次记录“System interrupts”的值。</p></li>
+    <li><div class="st-title">LatencyMon</div><p>在上述负载下测量 5 分钟。记录“Main”选项卡中的结论以及“Drivers”中最慢的 3 个驱动（ISR/DPC max）。</p></li>
+    <li><div class="st-title">分析</div><p>最慢的驱动属于哪个设备？它在设备管理器中使用哪个 IRQ（线路中断还是 MSI）？更新驱动或关闭节能模式后结果有变化吗？</p></li>
   </ol>
   <ul class="checklist">
-    <li data-pts="2">计算IMR： 3个任务的二进制和十六进制值，反向检查</li>
-    <li data-pts="2">模拟 PIC 的情景表：每一个 IRQ 到达的时间，开始和结束时间，以及谁停止了谁</li>
-    <li data-pts="2">值为：空中和负载状态下 （屏幕截图）</li>
-    <li data-pts="2">LatencyMon结果：最慢的3个驱动程序，它们的设备和 IRC类型</li>
-    <li data-pts="1">一个实体设备的投票/断开 / DMA 计算 （含公式）</li>
-    <li data-pts="1">摘要：您的计算机是否适合实时音频以及为什么</li>
+    <li data-pts="2">IMR 计算：3 个任务的二进制和十六进制值，并做反向验证</li>
+    <li data-pts="2">PIC 模拟器情景的记录表：每个 IRQ 何时到达、何时开始、何时结束，谁打断了谁</li>
+    <li data-pts="2">“System interrupts”数值：空闲和负载状态（截图）</li>
+    <li data-pts="2">LatencyMon 结果：最慢的 3 个驱动、对应设备和 IRQ 类型</li>
+    <li data-pts="1">针对一个真实设备的轮询 / 中断 / DMA 计算（附公式）</li>
+    <li data-pts="1">结论：你的电脑是否适合实时音频处理，原因是什么</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>在IMR中假设1=开放</td><td>面罩可以倒置</td><td>1 封闭 （掩盖）， 0 开放</td></tr>
-    <tr><td>从左开始数位</td><td>IRQ0 和 IRQ7 交换</td><td>最右边的0位，与IRQ0相符</td></tr>
-    <tr><td>混ISR注册表与ISR程序</td><td>在解释中出现混</td><td>在服务注册表 控制器注册表; Interrupt Service Routine 程序</td></tr>
-    <tr><td>认为等级优先也延长</td><td>模拟结果是不正确的</td><td>仅传递一个更强大的 （小数） 查询</td></tr>
-    <tr><td>试图删除"系统中断 "作为病毒</td><td>浪费时间</td><td>这是一个 OT 的帐户;请从驱动程序中查找原因</td></tr>
-    <tr><td>混 μs 和 ms</td><td>LatencyMon 的结果被误解了 1000 次</td><td>1ms = 1000μs; 音频的极限为 ~ 1000μs</td></tr>
+    <tr><td>以为 IMR 中的 1 表示“打开”</td><td>屏蔽字刚好相反</td><td>1——关闭（屏蔽），0——打开</td></tr>
+    <tr><td>从左边开始数位</td><td>IRQ0 和 IRQ7 弄反</td><td>第 0 位在最右边，对应 IRQ0</td></tr>
+    <tr><td>混淆 ISR 寄存器和 ISR 程序</td><td>解释混乱</td><td>In-Service Register 是控制器寄存器；Interrupt Service Routine 是程序</td></tr>
+    <tr><td>以为同等优先级也能打断</td><td>模拟结果错误</td><td>只有优先级严格更高（编号更小）的请求才能打断</td></tr>
+    <tr><td>把“System interrupts”当病毒试图删除</td><td>浪费时间</td><td>这只是操作系统的一个统计项；原因要从驱动中找</td></tr>
+    <tr><td>混淆 µs 和 ms</td><td>对 LatencyMon 结果的理解相差 1000 倍</td><td>1 ms = 1000 µs；音频的界限约为 1000 µs</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>主级： 优先切断调度器</h3>
-    <p>在第一个行中出现的次数是n，然后在每一行： <code>kelish_vaqti IRQ davomiylik</code> （整数）. 处理器在每一个时间单位 <b>已到期和尚未完成</b> 执行最优先级 （最小的 IRQ 数;等于先到达） 的进程. 这是一个内部中断模型. 如果没有中断，处理器将执行主程序. <code>IRQk: vaqt</code> （结尾顺序），最后的 <code>主程序： X 个</code> 主程序的剩余时间，直到最后一个关闭结束. <span class="xp">+ 60 XP 的时间</span></p>
-    <div class="w-py" id="py-7" data-title="断开计划器" data-stdin="3\n0 3 4\n1 1 2\n2 0 1" data-rows="16">
+    <h3>Boss level：优先级中断调度器</h3>
+    <p>第一行是事件数 n，之后每行是：<code>kelish_vaqti IRQ davomiylik</code>（整数）。处理器在每个时间单位内，从<b>已到达且未完成</b>的中断中执行优先级最高的一个（IRQ 编号最小；相同时先到者优先）——这就是嵌套中断的模型。没有中断时，处理器执行主程序。每个中断完成时输出 <code>IRQk: vaqt</code>（按完成顺序），最后输出 <code>Asosiy dastur: X birlik</code>——即最后一个中断结束之前留给主程序的时间。<span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-7" data-title="中断调度器" data-stdin="3\n0 3 4\n1 1 2\n2 0 1" data-rows="16">
     <script type="text/plain" class="kod">
 n = int(input())
 hodisalar = []
@@ -1049,7 +1049,7 @@ print(f"Asosiy dastur: {bosh} birlik")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"IMR = 0xFD. Qaysi IRQ ochiq?","o":["Faqat IRQ1","Faqat IRQ0","IRQ0 和 IRQ2","Hammasi"],"a":0,"e":"0xFD = 11111101 → faqat 1-bit 0."},
    {"q":"在ISR注册表中，有3-bit 1. IRQ5和IRQ1的请求 （没有面具）. 谁能得到服务？","o":["IRQ1 （饮酒，暂停使用IRQ3）","IRQ5","两个同时","Hech kim"],"a":0,"e":"只有数量小于3的查询才会成功."},
    {"q":"8259 的 EOI 命令是什么？","o":["OUT 20h, 20h (AL = 20h)","OUT 21h, FFh","CLI","IRET"],"a":0,"e":"端口为 0x20 的 0x20 （非特定的 EOI）."},
@@ -1061,42 +1061,42 @@ print(f"Asosiy dastur: {bosh} birlik")
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>控制器 8259 的 IRR，IMR 和 ISR 注册表存储了什么？</summary><p>IRR 等待的请求; IMR 被禁线 （1 = 已关闭）; ISR 正在服务中的IRC （至EIC）.</p></details>
-    <details class="qa"><summary>如何计算IMR值？给一个例子.</summary><p>关闭线条的位数为1： IRQ3IRQ7如果是封闭的，则 11111000 = 0xF8.</p></details>
-    <details class="qa"><summary>在绝对优先级模式下，谁能击败谁？</summary><p>只有在ISR的最高级别服务中，一个严格高于 （小数） 的请求;等于或等于EOI.</p></details>
-    <details class="qa"><summary>如何在内部中断时保持上下文？</summary><p>停止的 ISR 的返回地址和旗会被写在板上;高优先级的 ISR 结束后，IRET 将使用它们来返回.</p></details>
-    <details class="qa"><summary>如果没有发送 EOI，会发生什么？</summary><p>不能清理 ISR 位：所有优先级和低优先级的断路都会被阻止.</p></details>
-    <details class="qa"><summary>在任务管理器中，什么是"系统中断"？</summary><p>设备故障和CPU处理时间;持续高值是驱动程序或硬件问题的标志.</p></details>
-    <details class="qa"><summary>如何解释LatencyMon的结果？</summary><p>每个驱动器的ISR和DPC最大执行时间;超过~1000μs对实时音频是危险的.</p></details>
-    <details class="qa"><summary>什么时候使用投票，断开和DMA？</summary><p>投票是指一个快速响应的设备中的短暂行为;断电是指缓慢而罕见的事件;DMA是指大数据块.</p></details>
+    <details class="qa"><summary>8259 控制器的 IRR、IMR、ISR 寄存器分别保存什么？</summary><p>IRR——等待中的请求；IMR——被禁止的线路（1 = 关闭）；ISR——当前正在服务的 IRQ（直到收到 EOI）。</p></details>
+    <details class="qa"><summary>IMR 值怎样计算？请举例。</summary><p>把关闭线路对应的位置 1：如果关闭 IRQ3–IRQ7，则为 11111000 = 0xF8。</p></details>
+    <details class="qa"><summary>在固定优先级模式下，谁能打断谁？</summary><p>只有优先级严格高于（编号小于）ISR 中正在服务的最高级的请求才能打断；同级或更低级的要等到 EOI 之后。</p></details>
+    <details class="qa"><summary>嵌套中断时上下文是怎样保存的？</summary><p>被打断的 ISR 的返回地址和标志寄存器压入栈中；高优先级 ISR 结束后，IRET 利用它们返回。</p></details>
+    <details class="qa"><summary>如果不发送 EOI 会怎样？</summary><p>ISR 位不会清除：该级及更低优先级的所有中断都被阻塞。</p></details>
+    <details class="qa"><summary>Task Manager 中的“System interrupts”显示什么？</summary><p>显示处理硬件中断和 DPC 所花费的处理器时间；持续偏高说明驱动或硬件有问题。</p></details>
+    <details class="qa"><summary>LatencyMon 的结果怎样解读？</summary><p>它给出每个驱动的 ISR 和 DPC 最长执行时间；超过约 1000 µs 的驱动对实时音频有风险。</p></details>
+    <details class="qa"><summary>轮询、中断和 DMA 分别在什么时候使用？</summary><p>轮询——用于响应极快的设备上的短操作；中断——慢速且不频繁的事件；DMA——大数据块。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>DMA技术和大数据传输</b> （2小时） 根据处理器时间计算您的选项场景的投票，断开和DMA方法 （使用第4任务中的模型），描述如何处理表示DMA传输结束的断开，并提供最终建议.</p>
+  <p>课程大纲中的自主学习题目：<b>“DMA 技术与大批量数据传输”</b>（2 学时）。针对你题号对应的情景，按处理器时间计算轮询、中断和 DMA 三种方式（使用练习 4 中的模型），说明通知 DMA 传输结束的中断是如何处理的，并给出最终建议。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["从NVMe SSD上读取2GB （3500MB/s） 的视频文件","通过千兆以太网接收 700 MB 的文件","USB 2.0 fleshkadan 4 GB nusxalash (35 MB/s)","音频接口：48kHz，24位，立体声，1小时录制","网络摄像头 1080p30 MJPEG （10 MB/s）， 10 分钟的课程","键盘： 3000 次按 / 小时","图像接收卡 4K30 （300 MB/s）， 1 分钟","在SATA硬盘上备份50GB （150MB/s）","通过Wi-Fi 6更新1.5GB的游戏 （100MB/s）","将20页的PDF （5 MB） 发送到打印机","传感器显示：每一个报告在120Hz 16字节， 1小时","Videokartaga 8 GB teksturalarni yuklash (PCIe 4.0 x16, 25 GB/s)"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>三种方法的计算是正确的 （公式，单位）</td><td>2</td></tr>
-    <tr><td>正确描述了DMA的阶段和最终断裂处理</td><td>1</td></tr>
-    <tr><td>推是有根据的 （设备速度，区块大小，延迟要求）</td><td>1</td></tr>
-    <tr><td>正式化和资料来源</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>三种方式的计算正确（公式、单位）</td><td>2</td></tr>
+    <tr><td>正确描述了 DMA 各阶段以及结束中断的处理</td><td>1</td></tr>
+    <tr><td>建议有依据（设备速度、数据块大小、延迟要求）</td><td>1</td></tr>
+    <tr><td>格式与参考来源</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>三个注册表</b>在等待，在被禁止，在服役.</div>
-    <div><b>面具：</b>1 = 关闭，0 = 开放; 0-bit  IRQ0;端口为 0x21.</div>
-    <div><b>优先级</b>小数字是高;只能提取更高的查询值 （进入）.</div>
-    <div><b>EOI</b>没有它，就会留下ISR位子，而那些低优先级的将被阻断.</div>
-    <div><b>选择方式</b>投票时间短;断路时间慢;DMA时间大.</div>
-    <div><b>在Windows中</b>系统中断，msinfo32，LatencyMon： ISR/DPC &gt; 这是一个1000微秒的问题.</div>
-    <div><b>下一步：</b>处理器的技术参数  第14练习.</div>
+    <div><b>三个寄存器</b>IRR——等待中，IMR——被禁止，ISR——服务中。</div>
+    <div><b>屏蔽字</b>1 = 关闭，0 = 打开；第 0 位对应 IRQ0；端口 0x21。</div>
+    <div><b>优先级</b>编号越小越高；只有优先级严格更高的请求才能打断（嵌套）。</div>
+    <div><b>EOI</b>不发送它，ISR 位会一直保留，低优先级中断被阻塞。</div>
+    <div><b>方式选择</b>轮询——短操作；中断——慢速事件；DMA——大数据块。</div>
+    <div><b>在 Windows 中</b>System interrupts、msinfo32、LatencyMon：ISR/DPC &gt; 1000 µs 即有问题。</div>
+    <div><b>下一步</b>GPU 技术参数——实践课 14。</div>
   </div>
 </section>
 <section class="final" id="natija">

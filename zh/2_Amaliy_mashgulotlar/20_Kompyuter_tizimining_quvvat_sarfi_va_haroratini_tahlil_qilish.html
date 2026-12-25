@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/20_Kompyuter_tizimining_quvvat_sarfi_va_haroratini_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/20_Kompyuter_tizimining_quvvat_sarfi_va_haroratini_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/20_Kompyuter_tizimining_quvvat_sarfi_va_haroratini_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/20_Kompyuter_tizimining_quvvat_sarfi_va_haroratini_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/20_Kompyuter_tizimining_quvvat_sarfi_va_haroratini_tahlil_qilish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "amaliy", "num": 20, "prog": "kte", "title": "分析计算机系统的功耗与温度", "lead": "电脑“吃”掉多少电，电在哪里变成热，处理器何时会自己降速？今天我们在<b>HWiNFO</b>传感器的副本中观察功耗和温度，通过改变散热方式和室温观察<b>降频</b>，以苏姆计算电费，并用Python编写计算温度余量和选择电源（PSU）功率的程序。", "duration": "2 个学时（80 分钟）", "goals": ["您可以区分TDP，PL1/PL2，PPT和TPG并评估组件的实际功耗.", "使用HWiNFO，您可以读取CPU，GPU和磁盘的功率，温度，频率以及压缩符号", "您可以根据PSU的效率 （80 PLUS） 来计算插座功率和损耗", "能耗 （kWt·小时） 和价格可以用苏姆计算", "通过测量热储 （TjMax −温度），您可以评估冷却系统.", "您可以选择备份的功率电源单元 （PSU）"], "plan": ["分析计算机系统的功耗与温度"], "file": "20_Kompyuter_tizimining_quvvat_sarfi_va_haroratini_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "amaliy", "num": 20, "prog": "kte", "title": "分析计算机系统的功耗与温度", "lead": "电脑“吃”掉多少电，电在哪里变成热，处理器何时会自己降速？今天我们在<b>HWiNFO</b>传感器的副本中观察功耗和温度，通过改变散热方式和室温观察<b>降频</b>，以苏姆计算电费，并用Python编写计算温度余量和选择电源（PSU）功率的程序。", "duration": "2 个学时（80 分钟）", "goals": ["区分 TDP、PL1/PL2、PPT、TGP，并估算部件的实际功耗", "用 HWiNFO 读取 CPU、GPU 和磁盘的功耗、温度、频率及降频标志", "根据电源效率（80 PLUS）计算从插座取用的功率和损耗", "计算电能（kWh）及其费用（苏姆）", "确定温度余量（TjMax − 温度）并评价散热系统", "为电源（PSU）选择留有余量的功率"], "plan": ["分析计算机系统的功耗与温度"], "file": "20_Kompyuter_tizimining_quvvat_sarfi_va_haroratini_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -662,8 +662,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">20</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以区分TDP，PL1/PL2，PPT和TPG并评估组件的实际功耗.</li><li>使用HWiNFO，您可以读取CPU，GPU和磁盘的功率，温度，频率以及压缩符号</li><li>您可以根据PSU的效率 （80 PLUS） 来计算插座功率和损耗</li><li>能耗 （kWt·小时） 和价格可以用苏姆计算</li><li>通过测量热储 （TjMax −温度），您可以评估冷却系统.</li><li>您可以选择备份的功率电源单元 （PSU）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>分析计算机系统的功耗与温度</li></ol></div></div><div class="pyto"><p>简单的物理定律：计算机消耗 <b>几乎所有</b> 电能最终会转化为热量.一个耗费400瓦的计算机就是房间里的一台400瓦加热器，所以功率和温度总是一起被分析.</p></div></section>
-<div class="hook"><b class="q">为什么在7月份的染速度会减慢20%，而在12月份，一切都正常了？</b><p>在安第的一个小视频工作室里，夏天的室温超过35°C. 编辑Nodira在12月份用了25分钟来染同一个项目，而7月份则花费30多分钟. 不是同一台计算机，也不是相同的软件. 当我打开HWiNFO时，一切都很明显：处理器温度 <b>100 °C 的</b> 现在我们将学习如何用数字来解释这些惊人的减速. 在这个过程中，当电池的温度降低到260度时，它会出现"热推迟：yes"，这意味着它的频率下降了，以防止其被烧毁. 当冷却器被清除灰尘后，换成热，并增加室内通风，问题就消失了. 今天我们将研究如何用数字来解释这种奇怪的减速.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>区分 TDP、PL1/PL2、PPT、TGP，并估算部件的实际功耗</li><li>用 HWiNFO 读取 CPU、GPU 和磁盘的功耗、温度、频率及降频标志</li><li>根据电源效率（80 PLUS）计算从插座取用的功率和损耗</li><li>计算电能（kWh）及其费用（苏姆）</li><li>确定温度余量（TjMax − 温度）并评价散热系统</li><li>为电源（PSU）选择留有余量的功率</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>分析计算机系统的功耗与温度</li></ol></div></div><div class="pyto"><p>一条简单的物理规律：计算机消耗的电能<b>几乎全部</b>最终变成热量。一台功耗 400 W 的电脑就是房间里一台 400 W 的电暖器。因此功耗和温度总要放在一起分析。</p></div></section>
+<div class="hook"><b class="q">为什么七月渲染慢了 20%，十二月却一切正常？</b><p>在安集延的一家小型视频工作室，夏天室温超过 35 °C。剪辑师 Nodira 十二月渲染某个项目用了 25 分钟，七月渲染同一项目却超过 30 分钟。电脑没变，软件也没变。打开 HWiNFO 后一切水落石出：处理器温度达到了 <b>100 °C</b>，出现了“Thermal Throttling: Yes”——处理器为防止烧毁而降低了频率。清理散热器灰尘、更换导热硅脂、给房间加装通风后，问题消失了。今天我们就学习用数字来解释这类“神秘”的变慢现象。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
@@ -685,30 +685,30 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <p>在第14讲中，你看到了能量消耗和热管理的理论;在第19实践中，你看到了电荷.今天我们将测量电荷的"成本"：瓦特，度数和姆.</p>
+  <p>第14讲中你学习了能耗与热管理理论，实践课 19 中观察了负载。今天我们测量负载的“代价”：瓦特、摄氏度和苏姆。</p>
   <div class="grid c2">
-    <div class="card"><h4>电源链</h4><p><b>电源插头 （230 V，交流）</b> 电源组 （PSU） +12 V，+5 V，+3.3 V （DC） → CPU 电压调节器 （VRM），GPU，磁盘，风扇. 在每个阶段中，一部分能量转化为热量.</p>
-    <p style="font-family:var(--f-mono)">时间：<sub>一个小区</sub> = P<sub>DC</sub> / η &nbsp;&nbsp; 损失 = P<sub>一个小区</sub> - P 时间<sub>DC</sub></p></div>
-    <div class="card"><h4>能源和价格</h4><p>能量是功率乘以时间的值，请记住把它从瓦特转换成千瓦.</p>
-    <p style="font-family:var(--f-mono)">E （kVt·小时） = P （W） × t （小时） / 1000<br>价格 = E × tarif （苏姆/千瓦时）</p></div>
+    <div class="card"><h4>供电链路</h4><p><b>插座（230 V，AC）</b> → 电源（PSU）→ +12 V、+5 V、+3.3 V（DC）→ CPU 供电模块（VRM）、GPU、磁盘、风扇。每个环节都有一部分能量变成热量。</p>
+    <p style="font-family:var(--f-mono)">P<sub>插座</sub> = P<sub>DC</sub> / η &nbsp;&nbsp; 损耗 = P<sub>插座</sub> − P<sub>DC</sub></p></div>
+    <div class="card"><h4>电能与费用</h4><p>电能是功率与时间的乘积。计算时别忘了把瓦换算成千瓦。</p>
+    <p style="font-family:var(--f-mono)">E（kWh）= P（W）× t（h）/ 1000<br>费用 = E × 电价（苏姆/kWh）</p></div>
   </div>
-  <div class="table-wrap"><div class="cap">表20.1 . 80 PLUS证书： 预计最低效率 （内部标准为 115 V; 230 V网络略高）</div>
-  <table><thead><tr><th>度</th><th>20% 的负载</th><th>50% 的负载</th><th>100% 的加载</th></tr></thead><tbody>
-    <tr><td>80 PLUS （普通）</td><td>80%</td><td>80%</td><td>80%</td></tr>
-    <tr><td>青铜</td><td>82%</td><td>85%</td><td>82%</td></tr>
-    <tr><td>黄金的</td><td>87%</td><td>90%</td><td>87%</td></tr>
-    <tr><td>金 的</td><td>90%</td><td>92%</td><td>89%</td></tr>
-    <tr><td>(T)</td><td>92%</td><td>94%</td><td>90%</td></tr>
+  <div class="table-wrap"><div class="cap">表 20.1 80 PLUS 认证：大致的最低效率（115 V 内部标准；230 V 电网下略高）</div>
+  <table><thead><tr><th>度</th><th>20% 负载</th><th>50% 负载</th><th>100% 负载</th></tr></thead><tbody>
+    <tr><td>80 PLUS（白牌）</td><td>80%</td><td>80%</td><td>80%</td></tr>
+    <tr><td>铜牌（Bronze）</td><td>82%</td><td>85%</td><td>82%</td></tr>
+    <tr><td>金牌（Gold）</td><td>87%</td><td>90%</td><td>87%</td></tr>
+    <tr><td>白金牌（Platinum）</td><td>90%</td><td>92%</td><td>89%</td></tr>
+    <tr><td>钛金牌（Titanium）</td><td>92%</td><td>94%</td><td>90%</td></tr>
   </tbody></table></div>
-  <div class="table-wrap"><div class="cap">表20.2 . 温度预期目标 （在制造商文件中明确界限）</div>
-  <table><thead><tr><th>组件</th><th>简单的</th><th>在重负荷下保持平衡</th><th>危险 / 压缩</th></tr></thead><tbody>
-    <tr><td>CPU （英特尔 13/14 代）</td><td>&lt; 70 °C 的</td><td>7090 °C 的</td><td>100 °C （TjMax） 在</td></tr>
-    <tr><td>处理器 （AMD Ryzen 7000/9000）</td><td>&lt; 70 °C 的</td><td>7090 °C 的</td><td>95 °C （TjMax） 在</td></tr>
-    <tr><td>GPU （核心）</td><td>&lt; 70 °C 的</td><td>6583 °C 的</td><td>低于8390 °C的频率</td></tr>
-    <tr><td>NVMe SSD</td><td>&lt; 50 °C 的</td><td>5070 °C 的</td><td>在7080°C下降速度</td></tr>
-    <tr><td>HDD</td><td>3045 °C 的</td><td>4550 °C 的</td><td>&gt; 55 °C 缩短寿命</td></tr>
+  <div class="table-wrap"><div class="cap">表 20.2 温度参考值（确切限值见厂商文档）</div>
+  <table><thead><tr><th>组件</th><th>舒适区间</th><th>重负载下的正常值</th><th>危险 / 降频</th></tr></thead><tbody>
+    <tr><td>CPU（Intel 第 13/14 代）</td><td>&lt; 70 °C</td><td>70–90 °C</td><td>100 °C（TjMax）</td></tr>
+    <tr><td>CPU（AMD Ryzen 7000/9000）</td><td>&lt; 70 °C</td><td>70–90 °C</td><td>95 °C（TjMax）</td></tr>
+    <tr><td>GPU（核心）</td><td>&lt; 70 °C</td><td>65–83 °C</td><td>约 83–90 °C 起频率下降</td></tr>
+    <tr><td>NVMe SSD</td><td>&lt; 50 °C</td><td>50–70 °C</td><td>约 70–80 °C 起速度下降</td></tr>
+    <tr><td>HDD</td><td>30–45 °C</td><td>45–50 °C</td><td>&gt; 55 °C——寿命缩短</td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">软件数据库≠计算器</span><p>在 HWiNFO 中， CPU Package Power 和 GPU Power  的组件本身的计算. <b>电源的损失，板块，风扇和磁盘</b> 整个系统的实际消耗量只能由电源插座连接到计算机之间的 <b>瓦特米</b> 这里显示的是一个电表.</p></div>
+  <div class="callout warn"><span class="ct">软件传感器 ≠ 计量仪表</span><p>HWiNFO 中的“CPU Package Power”和“GPU Power”是部件自己估算的值，<b>不包括电源损耗、主板、风扇和磁盘</b>。整机的真实功耗只能由接在插座与电脑之间的<b>功率计</b>（插座式电能表）测出。</p></div>
   <div class="w-tf" data-title="热身：5 个想法"><script type="application/json">
   [{"s":"TDP = 125 W bo‘lgan protsessor hech qachon 125 W dan ko‘p iste’mol qilmaydi.","a":false,"e":"TDP 用于冷却. 在轮模式 （PL2/PPT） 中，消耗量要高得多：在Core i7-13700K 上达到253W."},
    {"s":"获得金牌认证的750瓦电池在400瓦充电时，从插座上得到约445瓦.","a":true,"e":"400 / 0.90 ≈ 444 W. Farq (~44 W) blok ichida issiqlikka aylanadi."},
@@ -718,23 +718,23 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="电力和温度分析" data-sub="主题 20.1">
+<section class="sec" data-toc="功耗与温度分析" data-sub="主题 20.1">
   <h2>分析计算机系统的功耗与温度</h2>
-  <p class="lead-p">首先，我们在模拟器上检测HWiNFO的读数和压缩原因，然后在您自己的计算机上安全地进行测量，最后用Python计算结果：能量，成本，热储备和PSU选择.</p>
+  <p class="lead-p">我们先在模拟器中学习“解读”HWiNFO 传感器和分析降频原因，然后你按安全步骤在自己的电脑上测量，最后用 Python 计算结果：电能、以苏姆计的费用、温度余量和电源选型。</p>
 
   <div class="grid c2">
-    <div class="card"><h4>:ik-maqsad: 实验目的</h4><p>在多媒体负载下测量计算机组件的功耗和温度，识别压缩标志，计算能量消耗，评估冷却系统和电源块的充足性.</p></div>
+    <div class="card"><h4>:ik-maqsad: 实验目的</h4><p>测量多媒体负载下计算机部件的功耗和温度，识别降频迹象，计算电能费用，评价散热系统和电源是否够用。</p></div>
     <div class="card"><h4>:ik-asbob: 设备与软件</h4><ul>
-      <li>在Windows计算机或笔记本电脑上</li>
-      <li><b>没有任何问题</b> （免费; 只有传感器模式） CPU，GPU，磁盘文件和CSV日志</li>
-      <li>可选：GPU-Z， <code>nvidia-smi</code>，Cinebench或Blender （用于稳定加载）</li>
-      <li>可选：  розетка式水表 （用于全系统消费）</li>
-      <li>多媒体软件：手，达芬奇解决方案</li>
+      <li>Windows 台式机或笔记本</li>
+      <li><b>HWiNFO64</b>（免费；“Sensors-only”模式）——CPU、GPU、磁盘传感器及 CSV 日志</li>
+      <li>可选：GPU-Z、<code>nvidia-smi</code>、Cinebench 或 Blender（用于产生稳定负载）</li>
+      <li>可选：插座式功率计（测整机功耗）</li>
+      <li>多媒体软件：HandBrake、DaVinci Resolve、Blender</li>
     </ul></div>
   </div>
 
-  <h3>模拟器 1： HWiNFO 的触摸和压力实验室</h3>
-  <p>模型系统： <b>在 Intel Core i7-13700K</b> （PL1 125 W，PL2 253 W，TjMax 100 °C） 的电源是 <b>在 NVIDIA GeForce RTX 4070 中</b> （TGP 200 W） 的 <b>750 W 80 PLUS 金色</b> 调整装载量，气，机身空气流和室温. 这张表像HWiNFO一样 <b>当前，最小，最大，平均</b> 速度×10加速时间，不需要等待温度稳定.模型简化了 （T ≈ T<sub>空气 的</sub> + P × Rθ，与惯性），但这些数字接近于实数系统.</p>
+  <h3>模拟器 1：HWiNFO 传感器与降频实验室</h3>
+  <p>示例系统：<b>Intel Core i7-13700K</b>（PL1 125 W、PL2 253 W、TjMax 100 °C）、<b>NVIDIA GeForce RTX 4070</b>（TGP 200 W）、<b>750 W 80 PLUS Gold</b> 电源。请改变负载、散热器、机箱风道和室温。表格像 HWiNFO 一样显示<b>当前值、最小值、最大值、平均值</b>。“×10 速度”会加快时间——不必等温度稳定。模型经过简化（T ≈ T<sub>空气</sub> + P × Rθ，含热惯性），但数值接近真实系统。</p>
 
   <div class="card" id="a20-hw">
     <style>
@@ -763,10 +763,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     </style>
     <div class="a20-ctl">
       <div><label>负载</label><select class="a20-wl"></select></div>
-      <div><label>处理器的颜色</label><select class="a20-cl"></select></div>
-      <div><label>机体空气流量</label><select class="a20-air"><option value="4">很好 （3个输入，2个输出风扇）</option><option value="11">坏 （过器有污染，1个风扇）</option></select></div>
-      <div><label>房间温度： <b class="a20-rv">25</b> 在°C</label><input type="range" class="a20-room" min="18" max="40" value="25" aria-label="室温"></div>
-      <div><label>标价 （样本），苏姆/千瓦时</label><input type="number" class="a20-tar" value="1000" min="0" step="50"></div>
+      <div><label>CPU 散热器</label><select class="a20-cl"></select></div>
+      <div><label>机箱风道</label><select class="a20-air"><option value="4">良好（3 个进风扇、2 个出风扇）</option><option value="11">差（滤网积灰、仅 1 个风扇）</option></select></div>
+      <div><label>室温：<b class="a20-rv">25</b> °C</label><input type="range" class="a20-room" min="18" max="40" value="25" aria-label="室温"></div>
+      <div><label>电价（示例），苏姆/kWh</label><input type="number" class="a20-tar" value="1000" min="0" step="50"></div>
     </div>
     <div class="a20-row">
       <button class="btn sm a20-pause" type="button">:ik-pauza: 暂停</button>
@@ -776,10 +776,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       <span class="a20-time" style="font-family:var(--f-mono);font-size:.85rem;color:var(--text-2)"></span>
     </div>
     <div class="a20-kpi"></div>
-    <div class="a20-tw"><table><thead><tr><th>传感器</th><th>目前使用</th><th>Min</th><th>最大</th><th>平均值</th></tr></thead><tbody class="a20-tb"></tbody></table></div>
-    <div class="a20-hr"><div style="display:flex;justify-content:space-between;font-size:.9rem"><span>CPU 的热量储备 （TjMax − 温度）</span><b class="a20-hv" style="font-family:var(--f-mono)"></b></div><div class="a20-bar"><i></i></div></div>
+    <div class="a20-tw"><table><thead><tr><th>传感器（Sensor）</th><th>当前值</th><th>Min</th><th>最大</th><th>中等</th></tr></thead><tbody class="a20-tb"></tbody></table></div>
+    <div class="a20-hr"><div style="display:flex;justify-content:space-between;font-size:.9rem"><span>CPU 温度余量（TjMax − 温度）</span><b class="a20-hv" style="font-family:var(--f-mono)"></b></div><div class="a20-bar"><i></i></div></div>
     <div class="a20-msg"></div>
-    <textarea class="a20-ta" readonly aria-label="澳门银河官方网站" placeholder="点击 日志：将最后的测量记录为 Boss 的任务格式"></textarea>
+    <textarea class="a20-ta" readonly aria-label="功耗日志" placeholder="点击“日志”按钮：最近的测量值会按终极关卡题目的格式记录"></textarea>
   </div>
   <script>
   (function(){
@@ -848,26 +848,26 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   })();
   </script>
 
-  <h3>模范任务 1. 制压力</h3>
-  <p><b>条件：</b> 视频导出：x264加载的塔顶 （1×120mm） 是否稳定？ 如果室温从25°C升至38°C，并且空气流量恶化，会发生什么情况？ 哪个更改可以解决问题？</p>
+  <h3>示例任务 1：“抓住”降频</h3>
+  <p><b>题目：</b>在“视频导出：x264”负载下，使用塔式散热器（1×120 mm）的系统稳定吗？如果室温从 25 °C 升到 38 °C 且风道变差，会发生什么？哪项改动能解决问题？</p>
   <ol class="steps">
-    <li><div class="st-title">初始状态</div><p>装载量 x264，库勒 1×120毫米，空气流量好，室内温度 25°C.等待12分钟速度×10：CPU Package稳定在~9095 °C左右，功率~225W，核心热阻力No.备份很小，但可以工作.</p></li>
-    <li><div class="st-title">写作模式</div><p>设置室温为38°C，空气流量为负.预期温度： 38 + 11 + 6 + 225 × 0.27 ≈ 116 °C 高于TjMax.处理器在100°C时停止运行，并将其调整为 <b>降低功率</b>： 压缩 是的，P-core 的频率下降.</p></li>
-    <li><div class="st-title">测量结果</div><p>设置最小/最大/平均值，然后等待1分钟. 输入CPU Package Power的平均值和P-core 0 Clock的平均值. 出口速度会随着功率和频率下降而减少.</p></li>
-    <li><div class="st-title">测试解决方案</div><p>改变一个： （a） 将空气流量恢复到"良好的"; （b） 双塔式; （c） AIO 360 mm. 请在表中记录每一个是否会失去压力，以及有多少度的备份.</p></li>
-    <li><div class="st-title">小结</div><p>为了在炎热的天气中稳定地使用高功率CPU <b>在最差的室温状态下</b> 另一种方法是：在BIOS中降低功率限制 （PL1/PL2）：稍慢一点，但稳定和冷静.</p></li>
+    <li><div class="st-title">初始状态</div><p>负载——x264，散热器——1×120 mm，风道——良好，室温——25 °C。开启“×10 速度”等 1–2 分钟：CPU Package 稳定在约 90–95 °C，功耗约 225 W，“Core Thermal Throttling — No”。余量很小，但能正常工作。</p></li>
+    <li><div class="st-title">“夏季”模式</div><p>把室温设为 38 °C，风道设为“差”。预期温度：38 + 11 + 6 + 225 × 0.27 ≈ 116 °C——高于 TjMax。处理器温度停在 100 °C 并<b>降低功耗</b>：Throttling — Yes，P-core 频率下降。</p></li>
+    <li><div class="st-title">测量结果</div><p>重置 Min/Max/Average 后等待 1 分钟。记下“CPU Package Power”和“P-core 0 Clock”的平均值。导出速度大致随功耗和频率下降的比例而降低。</p></li>
+    <li><div class="st-title">尝试解决方案</div><p>每次只改一项：(a) 把风道恢复为“良好”；(b) 换双塔散热器；(c) 换 360 mm AIO 一体式水冷。分别在表格中记录降频是否消失、余量有多少度。</p></li>
+    <li><div class="st-title">小结</div><p>要让高功耗 CPU 在炎热气候下稳定运行，应按<b>室温最不利的情况</b>选择散热。另一个办法是在 BIOS 中降低功耗上限（PL1/PL2）：速度略慢，但稳定而凉爽。</p></li>
   </ol>
 
-  <h3>范例任务 2 ，使用 HWiNFO 在您的计算机上进行测量</h3>
+  <h3>示例任务 2：在自己电脑上用 HWiNFO 测量</h3>
   <ol class="steps">
-    <li><div class="st-title">运行HWiNFO</div><p>从官方网站下载，启动 <b>只有传感器</b> 按一下"小时". 在数据窗口中，列为： 当前， 最低， 最大， 中等. 下方的钟键将恢复到最小/最大/中等值.</p></li>
-    <li><div class="st-title">查找需要的文件</div><p>CPU： CPU Package Power，或CPU （Tctl/Tdie）  （AMD），Core Max，核心频率，压缩行 （Yes/No）. GPU： GPU Power，GPU Temperature，GPU Hot Spot，GPU Clock，Performance Limit. 磁盘： Drive Temperature. 名字可能会因版本和处理器类型而有所不同.</p></li>
-    <li><div class="st-title">启动日志</div><p>在文件窗口的"Start Logging"按将所有文件记录到一个CSV文件 （默认间隔为~2秒;设置可进行1秒）. 首先是空白2分钟，然后是510分钟的多媒体上传 （出口或染）.</p></li>
-    <li><div class="st-title">安全规则</div><p>将笔记本放在一个坚固的平面上 （而不是在纸板上）. 如果温度接近TjMax或系统不稳定，请立即停止载. 只有关闭并脱离网络的情况下才能打开机箱; <b>永远不要打开电源组件</b> 电容器可以保持危险的电压.</p></li>
-    <li><div class="st-title">如果是瓦米</div><p>在插件和电脑之间连接：记录停机和加载时的总功率. 将其与HWiNFO中的CPU + GPU相比较 差异包括盘，内存，磁盘，风扇和块损耗.</p></li>
-    <li><div class="st-title">分析</div><p>从CSV中取出功率和温度列，然后在下面的Python任务中计算：平均功率，能量 （Wh），月度耗费，热量储备，压缩比重.</p></li>
+    <li><div class="st-title">启动 HWiNFO</div><p>从官方网站下载，启动时勾选 <b>“Sensors-only”</b>。传感器窗口中的列为 Current、Minimum、Maximum、Average。下方的“时钟”按钮可重置最小值/最大值/平均值。</p></li>
+    <li><div class="st-title">找到需要的传感器</div><p>CPU：“CPU Package Power”、“CPU Package”或“CPU (Tctl/Tdie)”（AMD）、“Core Max”、各核心频率、降频相关行（Yes/No）。GPU：“GPU Power”“GPU Temperature”“GPU Hot Spot”“GPU Clock”以及“Performance Limit”各行。磁盘：“Drive Temperature”。名称可能因版本和处理器类型而略有不同。</p></li>
+    <li><div class="st-title">开启日志记录</div><p>传感器窗口中的“Start Logging”按钮会把所有传感器数据写入 CSV 文件（默认间隔约 2 s，可在设置中改为 1 s）。先空闲 2 分钟，再施加 5–10 分钟的多媒体负载（导出或渲染）。</p></li>
+    <li><div class="st-title">安全规则</div><p>把笔记本放在坚硬平整的表面上（不要放在被子上）。温度接近 TjMax 或系统不稳定时，立即停止负载。只有在关机并拔掉电源后才能打开机箱；<b>绝对不要拆开电源</b>——电容中残留着危险电压。</p></li>
+    <li><div class="st-title">如果有功率计</div><p>把它接在插座与电脑之间，记录空闲和负载时的整机功率。与 HWiNFO 中 CPU + GPU 之和比较——差值来自主板、内存、磁盘、风扇和电源损耗。</p></li>
+    <li><div class="st-title">分析</div><p>从 CSV 中取出功耗和温度两列，在下面的 Python 练习中计算：平均功率、电能（Wh）、月费用、温度余量、降频占比。</p></li>
   </ol>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>其他测量命令</span></div><pre><span class="tc"># NVIDIA：功耗、上限、温度、频率 — 每 1 秒</span>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>补充测量命令</span></div><pre><span class="tc"># NVIDIA：功耗、上限、温度、频率 — 每 1 秒</span>
 nvidia-smi --query-gpu=power.draw,power.limit,temperature.gpu,clocks.sm,clocks_throttle_reasons.active --format=csv -l 1
 
 <span class="tc"># Windows: batareya va quvvat iste’moli hisoboti (noutbuk) — HTML fayl</span>
@@ -877,8 +877,8 @@ powercfg /energy        <span class="tc"># 60 s kuzatuv va energiya samaradorlig
 <span class="tc"># Linux (Intel/AMD): paket quvvati va chastotalar</span>
 sudo turbostat --quiet --show PkgWatt,PkgTmp,Bzy_MHz --interval 1</pre></div>
 
-  <h3>模拟器2：能源和成本计算器</h3>
-  <p>已知元件消耗 （DC）.根据功率组合证书，每日工作时间和价格计算月度和年度成本. <b>描述  样本值</b>：从电力供应企业的账单或官方公告中获取实际价格.</p>
+  <h3>模拟器 2：电能与费用计算器</h3>
+  <p>已知各部件的功耗（DC）。请根据电源认证等级、每日工作时数和电价计算月费用与年费用。<b>电价为示例值</b>：实际电价请以供电企业的账单或官方公告为准。</p>
   <div class="card" id="a20-kw">
     <style>
       #a20-kw{padding:14px}
@@ -893,11 +893,11 @@ sudo turbostat --quiet --show PkgWatt,PkgTmp,Bzy_MHz --interval 1</pre></div>
       #a20-kw .a20k-n{margin-top:10px;font-size:.92rem}
     </style>
     <div class="a20k-g">
-      <div><label>组件消耗 （DC）： <b class="a20k-pv">350</b> 在W</label><input type="range" class="a20k-p" min="40" max="900" step="10" value="350" aria-label="直流电源"></div>
-      <div><label>每天工作时间： <b class="a20k-hv">8</b></label><input type="range" class="a20k-h" min="1" max="24" value="8" aria-label="小时"></div>
-      <div><label>每月工作日： <b class="a20k-dv">26</b></label><input type="range" class="a20k-d" min="1" max="31" value="26" aria-label="天"></div>
-      <div><label>电源</label><select class="a20k-e"><option value="80">80 PLUS （普通） ~ 80%</option><option value="85">铜 ~ 85%</option><option value="90" selected>黄金 ~ 90%</option><option value="92">金 ~ 92%</option><option value="94">~ 94% 的</option></select></div>
-      <div><label>标价 （样本），苏姆/千瓦时</label><input type="number" class="a20k-t" value="1000" min="0" step="50"></div>
+      <div><label>部件功耗（DC）：<b class="a20k-pv">350</b> W</label><input type="range" class="a20k-p" min="40" max="900" step="10" value="350" aria-label="DC 功率"></div>
+      <div><label>每天工作时数：<b class="a20k-hv">8</b></label><input type="range" class="a20k-h" min="1" max="24" value="8" aria-label="小时"></div>
+      <div><label>每月工作天数：<b class="a20k-dv">26</b></label><input type="range" class="a20k-d" min="1" max="31" value="26" aria-label="天"></div>
+      <div><label>电源</label><select class="a20k-e"><option value="80">80 PLUS（白牌）约 80%</option><option value="85">铜牌（Bronze）约 85%</option><option value="90" selected>金牌（Gold）约 90%</option><option value="92">白金牌（Platinum）约 92%</option><option value="94">钛金牌（Titanium）约 94%</option></select></div>
+      <div><label>电价（示例），苏姆/kWh</label><input type="number" class="a20k-t" value="1000" min="0" step="50"></div>
     </div>
     <div class="a20k-o"></div>
     <div class="a20k-n"></div>
@@ -918,7 +918,7 @@ sudo turbostat --quiet --show PkgWatt,PkgTmp,Bzy_MHz --interval 1</pre></div>
   })();
   </script>
 
-  <div class="w-match" data-title="达奇克 → 是什么意思"><script type="application/json">
+  <div class="w-match" data-title="传感器 → 说明什么"><script type="application/json">
   [["CPU Package Power","处理器包的当前功率 （W）"],
    ["核心热阻力： 是","由于兴趣而降低频率"],
    ["Package/Ring 超出电源限制： 是","已达到功率极限 （PL1/PL2）"],
@@ -944,29 +944,29 @@ sudo turbostat --quiet --show PkgWatt,PkgTmp,Bzy_MHz --interval 1</pre></div>
 
   <h3>报告格式</h3>
   <ul class="checklist">
-    <li data-pts="1">系统描述：CPU （TDP/PL1/PL2或PPT，TjMax），GPU （TGP），电源块 （W和证书），库勒类型.</li>
-    <li data-pts="2">HWiNFO 屏幕截图：空白和多媒体加载 （有当前/最小/最大/平均列）.</li>
-    <li data-pts="2">电力和温度日志 （CSV） 和Python计算：平均功率，能量，热量储备，压缩比.</li>
-    <li data-pts="1">功率 （通过瓦特米或效率计算） 和月费用 （以标示价格，设定）.</li>
-    <li data-pts="2">调节系统和电源组的结论：是否足够，夏天会发生什么情况，有什么建议.</li>
-    <li data-pts="1">关于遵守安全规则的记录 （温度限制，笔记本电脑状态）.</li>
+    <li data-pts="1">系统描述：CPU（TDP/PL1/PL2 或 PPT、TjMax）、GPU（TGP）、电源（W 和认证等级）、散热器类型。</li>
+    <li data-pts="2">HWiNFO 截图：空闲和多媒体负载状态（含当前/最小/最大/平均列）。</li>
+    <li data-pts="2">功耗与温度日志（CSV），并用 Python 计算：平均功率、电能、温度余量、降频占比。</li>
+    <li data-pts="1">从插座取用的功率（用功率计测量或按效率计算）和月费用（按示例电价，并注明）。</li>
+    <li data-pts="2">关于散热系统和电源的结论：是否够用、夏季条件下会怎样、有何建议。</li>
+    <li data-pts="1">关于遵守安全规则的说明（温度上限、笔记本放置情况）。</li>
   </ul>
 
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
-    <li>TDP 冷却目标，而不是最大消耗：PL2/PPT高于它.</li>
-    <li>时间：<sub>一个小区</sub> = P<sub>DC</sub> / η; 区别是块中的热量.</li>
-    <li>E （kWt·小时） = W × 小时/1000;价格=E × tarif.</li>
-    <li>T ≈ T<sub>空气 的</sub> + P × Rθ： 室温也就是组件的温度.</li>
-    <li>备份 = TjMax − T<sub>时间：</sub>在10°C以下危险.</li>
-    <li>有两种类型的压缩：热和功率限制 .</li>
+    <li>TDP 是散热设计指标，并非最大功耗：PL2/PPT 比它更高。</li>
+    <li>P<sub>插座</sub> = P<sub>DC</sub> / η；差值即电源内产生的热量。</li>
+    <li>E（kWh）= W × 小时数 / 1000；费用 = E × 电价。</li>
+    <li>T ≈ T<sub>空气</sub> + P × Rθ：室温升高，部件也跟着升温。</li>
+    <li>余量 = TjMax − T<sub>最高</sub>；低于 10 °C 就有危险。</li>
+    <li>降频有两种：温度降频（thermal）和功耗上限降频（power limit）。</li>
   </ol></div>
 </section>
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">7个任务：能量，耗费，热量储备，压力和电源组件选择. <code>input()</code> 所有的价格和费用都是样本.</p>
+  <p class="lead-p">7 道题：电能、费用、温度余量、降频和电源选型。<code>input()</code> 不要写提示文字。所有价格和电价均为示例。</p>
 
-  <div class="w-py" id="py-1" data-title="1. 能源和成本" data-desc="输入：平均功率P （W，整数），每天工作时间 （可能是分数），日数 （整数），费用 （元/kVt·hour，整数;样本）. 输出： 能量： X.XX kVt·hour和 成本： Y 元 （Y = round （（（kVt·hours × tariff））." data-stdin="350\n6\n30\n1000">
+  <div class="w-py" id="py-1" data-title="1. 电能与费用" data-desc="输入：平均功率 P（W，整数）、每天工作时数（可为小数）、天数（整数）、电价（苏姆/kWh，整数；示例）。输出：“Energiya: X.XX kVt·soat”和“Xarajat: Y so‘m”（Y = round(kWh × 电价)）。" data-stdin="350\n6\n30\n1000">
   <script type="text/plain" class="kod">
 p = int(input())
 soat = float(input())
@@ -984,7 +984,7 @@ print(f"Energiya: {kwh:.2f} kVt·soat")
 print(f"Xarajat: {round(kwh * tarif)} so‘m")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2. 领带的功率" data-desc="输入：组件的直流功率 （W，整） 和块效率 （%，整）. 输出：  连接器： X.X W （P·100/η） 和 热损失： Y.Y W." data-stdin="400\n90">
+  <div class="w-py" id="py-2" data-title="2. 从插座取用的功率" data-desc="输入：部件的 DC 功率（W，整数）和电源效率（%，整数）。输出：“Rozetkadan: X.X W”（P·100/η）和“Issiqlikka yo‘qotish: Y.Y W”。" data-stdin="400\n90">
   <script type="text/plain" class="kod">
 p = int(input())
 eta = int(input())
@@ -998,7 +998,7 @@ print(f"Rozetkadan: {devor:.1f} W")
 print(f"Issiqlikka yo‘qotish: {devor - p:.1f} W")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3 ， 热储备" data-desc="输入：TjMax （°C），测量次数为n，然后是连续的n个温度 （整体）. 输出： Maks： T °C， Zaxira： H °C （H = TjMax − T）. 状态： H ≥ 20  情况：安全; 10 ≤ H &lt; 20  情况：正常; 0 &lt; H &lt; 10  情况：在边界; H ≤ 0  情况：推进." data-stdin="100\n5\n72 85 91 88 90">
+  <div class="w-py" id="py-3" data-title="3. 温度余量" data-desc="输入：TjMax（°C）、测量次数 n，然后一行 n 个温度值（整数）。输出：“Maks: T °C”“Zaxira: H °C”（H = TjMax − T）。状态：H ≥ 20 为“Holat: xavfsiz”；10 ≤ H &lt; 20 为“Holat: me’yorida”；0 &lt; H &lt; 10 为“Holat: chegarada”；H ≤ 0 为“Holat: throttling”。" data-stdin="100\n5\n72 85 91 88 90">
   <script type="text/plain" class="kod">
 tj = int(input())
 n = int(input())
@@ -1023,7 +1023,7 @@ else:
     print("Holat: throttling")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4 ， 能量从电力杂志" data-desc="输入：测量区间 dt （s），数量为 n，然后在一行中计算n个功率值 （W）. 每次测量dt都算是持续了秒. 输出： 平均功率： X.X W， 峰值： Y W， 能量： Z.ZZ Wh （Z = ΣP·dt / 3600）." data-stdin="60\n6\n100 250 260 255 240 110">
+  <div class="w-py" id="py-4" data-title="4. 根据功耗日志计算电能" data-desc="输入：采样间隔 dt（s）、测量次数 n，然后一行 n 个功率值（W）。假定每次测量持续 dt 秒。输出：“O‘rtacha quvvat: X.X W”“Cho‘qqi: Y W”“Energiya: Z.ZZ Wh”（Z = ΣP·dt / 3600）。" data-stdin="60\n6\n100 250 260 255 240 110">
   <script type="text/plain" class="kod">
 dt = int(input())
 n = int(input())
@@ -1039,7 +1039,7 @@ print(f"Cho‘qqi: {max(q)} W")
 print(f"Energiya: {sum(q) * dt / 3600:.2f} Wh")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5. 选择电源区块" data-desc="输入：n，然后是n行数W （组件的峰值消耗）. 输出： 总负载： X W， 以 （×1.3） 为大小： Y W （Y  X·1.3 的上方圆为： （X·13 + 9） // 10）， 然后从标准层[450， 550， 650， 750， 850， 1000， 1200， 1600] 最小不小于Y： 编辑： Z 块 W和 最高负载比重： P% （P = X·100 // Z）. 如果没有合适的区块： 建议：大于1600W 两个区块或服务器PSU." data-stdin="4\nCPU 253\nGPU 200\nPlata_RAM 35\nSSD_fanlar 15">
+  <div class="w-py" id="py-5" data-title="5. 选择电源" data-desc="输入：n，然后 n 行“nom W”（各部件的峰值功耗）。输出：“Jami yuklama: X W”“Zaxira bilan (×1.3): Y W”（Y 为 X·1.3 向上取整：(X·13 + 9) // 10），然后从标准系列 [450, 550, 650, 750, 850, 1000, 1200, 1600] 中取不小于 Y 的最小值：“Tavsiya: Z W blok”和“Cho‘qqi yuklama ulushi: P%”（P = X·100 // Z）。若没有合适的电源，输出“Tavsiya: 1600 W dan katta — ikki blok yoki server PSU”。" data-stdin="4\nCPU 253\nGPU 200\nPlata_RAM 35\nSSD_fanlar 15">
   <script type="text/plain" class="kod">
 QATOR = [450, 550, 650, 750, 850, 1000, 1200, 1600]
 n = int(input())
@@ -1064,7 +1064,7 @@ else:
     print("Tavsiya: 1600 W dan katta — ikki blok yoki server PSU")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6. 压力控制检测器" data-desc="输入：TjMax，n，接下来是n行温度频率_MHz. 当温度≥TjMax时的测量是压缩. 如果压缩： 压缩： k个测量， 第一个： i-秒 （从1开始）， 平均频率： X MHz， 在压缩时： Y MHz. 不然： 压缩：&quot;没有&quot;和 平均频率：&quot;X MHz&quot;. X 和 Y&quot;整体）." data-stdin="100\n6\n85 5300\n95 5300\n100 4800\n100 4600\n99 4900\n100 4500">
+  <div class="w-py" id="py-6" data-title="6. 降频检测器" data-desc="输入：TjMax、n，然后 n 行“harorat chastota_MHz”。温度 ≥ TjMax 的测量视为降频。若发生降频，输出：“Throttling: k ta o‘lchov”“Birinchisi: i-soniya”（从 1 开始计数）“O‘rtacha chastota: X MHz”“Throttling paytida: Y MHz”。否则输出：“Throttling: yo‘q”和“O‘rtacha chastota: X MHz”。X 和 Y 用 round() 取整。" data-stdin="100\n6\n85 5300\n95 5300\n100 4800\n100 4600\n99 4900\n100 4500">
   <script type="text/plain" class="kod">
 tj = int(input())
 n = int(input())
@@ -1095,7 +1095,7 @@ else:
     print(f"O‘rtacha chastota: {round(sum(hammasi) / n)} MHz")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="7. 哪个系统更经济？" data-desc="两个行： 名量功率_W时间_s 两种系统执行相同的任务. 对每一个系统的名称是 X.X Wh （W·s/3600）. 然后是 更简单的名字 （Z%低能量） Z=（（（1 − Emin/Emax） ·100. 如果能量的等值 （乘以 W·s）  更简单的是" data-stdin="Noutbuk 65 1800\nStansiya 320 300">
+  <div class="w-py" id="py-7" data-title="7. 哪套系统更节能？" data-desc="两行“nom quvvat_W vaqt_s”——完成同一任务的两套系统。每套输出“nom: X.X Wh”（W·s/3600）。然后输出“Samaraliroq: nom (Z% kam energiya)”，Z = round((1 − Emin/Emax)·100)。若能耗相等（W·s 乘积相等），输出“Samaraliroq: teng”。" data-stdin="Noutbuk 65 1800\nStansiya 320 300">
   <script type="text/plain" class="kod">
 nom1, w1, s1 = input().split()
 nom2, w2, s2 = input().split()
@@ -1120,14 +1120,14 @@ else:
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>将 TDP 作为最大消耗</td><td>选择低功率的冷却区</td><td>Intel 的 PL2 （Maximum Turbo Power）， AMD 的 PPT</td></tr>
-    <tr><td>混合W和Kw</td><td>费用会增加1000倍</td><td>E （kWt·小时） = W × 小时 / 1000</td></tr>
-    <tr><td>将软件文件当作全系统使用</td><td>没有丢失的区块，盘子或磁盘</td><td>瓦米或DC + ~4060 W，然后 / η</td></tr>
-    <tr><td>选择一个单独可访问的块</td><td>在短跳中灭 （暂时），噪音，低效率</td><td>顶级载荷 × 1.3 或更大</td></tr>
-    <tr><td>仅测量空置温度</td><td>错误的结论是40°C很好</td><td>稳定的重负荷至少10分钟</td></tr>
-    <tr><td>仅从温度查找压力</td><td>没有电源限制的原因</td><td>在 HWiNFO 中的功率限制和性能限制行</td></tr>
+    <tr><td>把 TDP 当作最大功耗</td><td>导致电源和散热选得过弱</td><td>Intel 看 PL2（Maximum Turbo Power），AMD 看 PPT</td></tr>
+    <tr><td>混淆 W 和 kW</td><td>费用会算大 1000 倍</td><td>E（kWh）= W × 小时数 / 1000</td></tr>
+    <tr><td>把软件传感器读数当作整机功耗</td><td>忽略了电源损耗、主板和磁盘</td><td>用功率计，或 DC + 约 40–60 W，再 / η</td></tr>
+    <tr><td>电源选得“刚刚好”</td><td>瞬时功率尖峰（transient）时关机、噪声大、效率低</td><td>峰值负载 × 1.3 或更高</td></tr>
+    <tr><td>只在空闲时测温度</td><td>得出“40 °C，很好”的错误结论</td><td>至少 10 分钟的稳定重负载</td></tr>
+    <tr><td>只从温度上找降频原因</td><td>会漏掉功耗上限（power limit）这一原因</td><td>查看 HWiNFO 中的 Power Limit 和 Performance Limit 行</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-8" data-bug data-title="蒸汽：每月的电费" data-desc="任务1中的程序：P （W），每天的小时，日数，费用. 能源：X.XX kVt·hour 和 成本：Y 苏姆 （Y = round（kVt·hour × tariff））. 找到3个错误." data-stdin="350\n6\n30\n1000">
+  <div class="w-py" id="py-8" data-bug data-title="找 Bug：每月电费" data-desc="第 1 题的程序：P（W）、每天小时数、天数、电价。应输出“Energiya: X.XX kVt·soat”和“Xarajat: Y so‘m”（Y = round(kWh × 电价)）。请找出 3 个错误。" data-stdin="350\n6\n30\n1000">
   <script type="text/plain" class="kod">
 p = int(input())
 soat = float(input())
@@ -1154,19 +1154,19 @@ print(f"Xarajat: {narx} so‘m")
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level： 工作站的能源和热审计</h3>
-    <p>每台电脑都会被检查：是否有足够的，冷却能否承受夏天，每月消耗多少电力？ <span class="xp">+ 60 XP 的时间</span></p>
-    <p><b>输入时间</b> （每个排在单独的行）：TjMax （°C），区块功率 （W），区块效率 （%），电价 （/kVt·小时，样本），每天工作时间 （可能是分数），测量次数n，然后 n 行 cpu_W gpu_W 其他_W cpu_温度 （整数）. 在模拟器 1 中，按键"期刊"提供了这个格式.</p>
-    <p><b>输出时间：</b> DC电源=cpu+gpu+其他.</p>
+    <h3>终极关卡：工作站的能耗与散热审计</h3>
+    <p>培训中心检查每台剪辑电脑：电源够不够、散热能否扛过夏天、每月耗多少电？<span class="xp">+60 XP</span></p>
+    <p><b>输入</b>（每项单独一行）：TjMax（°C）、电源功率（W）、电源效率（%）、电价（苏姆/kWh，示例）、每天工作时数（可为小数）、测量次数 n，然后 n 行“cpu_W gpu_W boshqa_W cpu_harorat”（整数）。模拟器 1 中的“日志”按钮生成的正是这种格式。</p>
+    <p><b>输出：</b>DC 功率 = cpu + gpu + boshqa。</p>
     <ol class="num-list">
-      <li><code>平均直流功率： X.X W</code> 和第 <code>峰值直流功率： Y W</code></li>
-      <li><code>PSU yuklamasi (cho‘qqi): P%</code> Y·100 // 块</li>
-      <li><code>Rozetkadan (o‘rtacha): R.R W</code> 平均DC · 100 / 的效率</li>
-      <li><code>月度能源：E.E 千瓦时</code> R · 小时 · 30 / 1000 （30天） 和 <code>每月的费用： C 苏姆</code> 圆 （（E × tarif），没有 E 的圆</li>
-      <li><code>Issiqlik zaxirasi: H °C</code> TjMax - 最大温度</li>
-      <li>警告 （按该顺序）： P &gt; 如果是80 <code>警告： PSU 的备份不足</code>; H 在 &lt; 如果是10 <code>警告： 冷却不足</code>; 两者都没有 <code>状态： 在系统标准中</code></li>
+      <li><code>O‘rtacha DC quvvat: X.X W</code> 和 <code>Cho‘qqi DC quvvat: Y W</code></li>
+      <li><code>PSU yuklamasi (cho‘qqi): P%</code>——Y·100 // 电源功率</li>
+      <li><code>Rozetkadan (o‘rtacha): R.R W</code>——平均 DC 功率 · 100 / 效率</li>
+      <li><code>Oylik energiya: E.E kVt·soat</code>——R · 小时数 · 30 / 1000（30 天），以及 <code>Oylik xarajat: C so‘m</code>——round(E × 电价)，E 用未舍入的值</li>
+      <li><code>Issiqlik zaxirasi: H °C</code>——TjMax − 最高温度</li>
+      <li>警告（按此顺序）：若 P &gt; 80，输出 <code>Ogohlantirish: PSU zaxirasi kam</code>；若 H &lt; 10，输出 <code>Ogohlantirish: sovitish yetarli emas</code>；两者都不满足时输出 <code>Holat: tizim me’yorida</code></li>
     </ol>
-    <div class="w-py" id="py-9" data-title="能源审计" data-stdin="100\n750\n90\n1000\n8\n4\n180 150 45 88\n220 190 45 92\n225 195 45 94\n200 170 45 91" data-rows="18">
+    <div class="w-py" id="py-9" data-title="能耗审计" data-stdin="100\n750\n90\n1000\n8\n4\n180 150 45 88\n220 190 45 92\n225 195 45 94\n200 170 45 91" data-rows="18">
     <script type="text/plain" class="kod">
 tj = int(input())
 psu = int(input())
@@ -1212,13 +1212,13 @@ if zax < 10:
 if yaxshi:
     print("Holat: tizim me’yorida")
     </script></div>
-    <p><b>额外的 （+ 20 XP）：</b> 在审计中添加一行"夏季预测"：如果室温升高12°C，储备量是多少 （H - 12） 和是否存在压缩的风险？</p>
+    <p><b>附加题（+20 XP）：</b>在审计中增加一行“夏季预测”：如果室温升高 12 °C，余量将是多少（H − 12）？是否有降频风险？</p>
   </div>
 </section>
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"电池组件消耗300瓦，电池功率高达85%.","o":["~353 W","300 W","~255 W","~385 W"],"a":0,"e":"300 / 0.85 ≈ 352.9 W."},
    {"q":"这台电脑每天耗费400瓦，大约5小时.","o":["60 kVt·soat","60 000 kVt·soat","6 kVt·soat","2 kVt·soat"],"a":0,"e":"400 × 5 × 30 / 1000 = 60 kVt·soat."},
    {"q":"HWiNFO：温度为72°C，电力超出限度：是的，频率低.","o":["功率限制 （PL1/PL2）","Thermal throttling","固态硬盘过热","RAM yetmayapti"],"a":0,"e":"低温不是热量.频率被设置的功率限制所限制."},
@@ -1230,20 +1230,20 @@ if yaxshi:
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>TDP，PL1，PL2和PPT有什么不同？</summary><p>TDP 是冷却系统的目标. 在Intel，PL1 是处理器基础功率 （Processor Base Power） 的长期限制，PL2 是最大轮功率 （Maximum Turbo Power） 的短期限制. 在AMD，PPT 是数据包功率 （通常为TDP × 1.35） 的极限.</p></details>
-    <details class="qa"><summary>如何计算电源的，有什么区别？</summary><p>时间：<sub>一个小区</sub> = P<sub>DC</sub> / η. 差异转化为电源块 （变压器，晶体管，电容） 中的热量，并通过电池板风扇排放出来.</p></details>
-    <details class="qa"><summary>热阻塞和功率限制阻塞有什么不同？</summary><p>当热量达到TjMax时，频率会下降. 功率限制是温度的标准，但功率限制 （PL1/PL2，GPU功率限制） 会限制频率. HWiNFO将两者分别显示在Yes/No行中.</p></details>
-    <details class="qa"><summary>热储是什么，为什么它在夏天很重要？</summary><p>储备 = TjMax − 最大观察到的温度. 当室温升高时，元件的温度也会增加; 少量的储备会导致夏季的压缩.</p></details>
-    <details class="qa"><summary>如果我们把HWiNFO中的CPU和GPU的功率加起来，那么整个系统会消耗多少？</summary><p>没有. 它不包括电池板，存储器，磁盘，风扇，USB设备和最重要的是电源块的损耗. 正确的数据来自插座式计时器.</p></details>
-    <details class="qa"><summary>为什么在选择电源块时会有备份？</summary><p>现代GPU的短暂跳跃 （过渡） 是高于平均功率;在4060%负载时，区块的最高效率是4060;备份也需要用于未来的更新和老化.</p></details>
-    <details class="qa"><summary>你知道有什么方法可以降低温度吗？</summary><p>清除炉的灰尘，更换热罩，正确地安装进出口风扇在机身上，增加功率或AIO，降低室温，降低BIOS中的电源限制或Undervolt.</p></details>
-    <details class="qa"><summary>什么是"忙碌的竞赛"？</summary><p>更强大的系统 （更高的功率） 能够更快地完成任务，因此可以消耗更少的总能量 （W ×时间）.比较是以能量的形式进行的，而不是用功能的方式.</p></details>
+    <details class="qa"><summary>TDP、PL1、PL2 和 PPT 有什么区别？</summary><p>TDP 是散热系统的设计指标。Intel 的 PL1 是长时功耗上限（Processor Base Power），PL2 是短时睿频上限（Maximum Turbo Power）。AMD 的 PPT 是封装功耗上限（通常为 TDP × 1.35）。</p></details>
+    <details class="qa"><summary>从插座取用的功率如何计算？差值去了哪里？</summary><p>P<sub>插座</sub> = P<sub>DC</sub> / η。差值在电源内部（变压器、晶体管、电容）变成热量，由电源风扇排出。</p></details>
+    <details class="qa"><summary>温度降频和功耗上限降频有什么区别？</summary><p>温度降频（thermal）：温度达到 TjMax 导致频率下降。功耗上限降频（power limit）：温度正常，但功耗上限（PL1/PL2、GPU power limit）限制了频率。HWiNFO 用单独的 Yes/No 行分别显示两者。</p></details>
+    <details class="qa"><summary>什么是温度余量，为什么它在夏天很重要？</summary><p>余量 = TjMax − 观测到的最高温度。室温升高时，部件温度几乎升高同样的幅度；余量小就会在夏天降频。</p></details>
+    <details class="qa"><summary>把 HWiNFO 中 CPU 和 GPU 的功耗相加，就是整机功耗吗？</summary><p>不是。主板、内存、磁盘、风扇、USB 设备，尤其是电源损耗都没有计入。准确数值要靠插座式功率计。</p></details>
+    <details class="qa"><summary>选电源时为什么要留余量？</summary><p>现代 GPU 的瞬时功率尖峰（transient）高于平均功耗；电源在 40–60% 负载时效率最高；余量也是为将来升级和老化预留的。</p></details>
+    <details class="qa"><summary>你知道哪些降温方法？</summary><p>清理散热器灰尘、更换导热硅脂、合理布置机箱进/出风扇、换更强的散热器或 AIO、降低室温、在 BIOS 中降低功耗上限或降压（undervolting）。</p></details>
+    <details class="qa"><summary>“race to idle”原则是什么意思？</summary><p>性能更强（功率更大）的系统能更快完成任务并转入空闲，因此总能耗（W × 时间）反而可能更少。比较时应看能量，而不是功率。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>设计多媒体工作站：选择和根据CPU，GPU，RAM，NVMe，接口，电源和冷却系统</b> （6小时）. 在实践中 ， <b>电力和冷却</b> 在实践课程21中，你将完成整个项目. 根据你的系统的功率预算，电源组件，冷却和每月的能源成本 （用示例价格） 来计算出基础.</p>
+  <p>课程大纲中的自主学习题目：<b>《多媒体工作站设计：CPU、GPU、内存、NVMe、接口、供电与散热系统的选型与论证》</b>（6 学时）。本次实践课完成该题目中<b>供电与散热</b>部分；完整项目在实践课 21 中完成。针对你所在组别的系统，计算并论证功率预算、电源、散热和每月电费（按示例电价）。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["莱森5 7600 （65 W TDP） + RTX 5060 （145 W）：一个小型的系统，用于1080p安装. 电源组件，库勒，每天工作6小时的月度成本.",
    "核心i7-14700K （PL2 253 W） + RTX 4070 SUPER （220 W）： 4K组装. 当室温是38°C时，需要哪个电源？选择PSU.",
@@ -1259,25 +1259,25 @@ if yaxshi:
    "Render-server (2 ta RTX 4090, 450 W dan + Threadripper 350 W): blok(lar), sovitish va kuniga 24 soat ishlaganda oylik energiya."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>组件的功率 （TDP/PL2/PPT， TGP） 与源是正确的</td><td>1</td></tr>
-    <tr><td>功率预算和区块选择 （×1.3储备，证书，连接器）</td><td>1</td></tr>
-    <tr><td>调整选择：Rθ或制造商推，考虑到夏季条件</td><td>1</td></tr>
-    <tr><td>月/年能源和消耗 （设定样本价格），附带Python计算</td><td>1</td></tr>
-    <tr><td>结论和理由：为什么这就是解决方案</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>正确获取各部件功率指标（TDP/PL2/PPT、TGP）并注明来源</td><td>1</td></tr>
+    <tr><td>功率预算与电源选型（×1.3 余量、认证、接口）</td><td>1</td></tr>
+    <tr><td>散热选型：依据 Rθ 或厂商建议，并考虑夏季条件</td><td>1</td></tr>
+    <tr><td>月度/年度电能与费用（注明示例电价），附 Python 计算</td><td>1</td></tr>
+    <tr><td>结论与论证：为什么选这一方案</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>TDP ≠消费</b>真正的高峰是PL2 （英特尔） 或PPT （AMD）; GPU的TGP和短跳.</div>
-    <div><b>电源链</b>插件 → 块 （η） → 分子. P<sub>一个小区</sub> = P<sub>DC</sub> / η.</div>
-    <div><b>能源和苏姆</b>kV·小时 = W × 小时 / 1000; 费用 = kV·小时 × 价格 （设示例值）.</div>
-    <div><b>温度模型</b>T ≈ T<sub>空气 的</sub> + P × Rθ  这样，空气流和室温都会相互影响.</div>
-    <div><b>备份时间</b>TjMax - T 的时间<sub>时间：</sub>：如果温度低于10°C，则在夏季进行制.</div>
-    <div><b>两种类型的压缩</b>在HWiNFO中，热量和功率限制是分开的.</div>
-    <div><b>下一步：</b>在第21个实践中，我们将所有这些结合起来，选择一个完整的多媒体工作站.</div>
+    <div><b>TDP ≠ 实际功耗</b>真正的峰值是 PL2（Intel）或 PPT（AMD）；GPU 要看 TGP 和瞬时尖峰。</div>
+    <div><b>供电链路</b>插座 → 电源（η） → 部件。P<sub>插座</sub> = P<sub>DC</sub> / η。</div>
+    <div><b>电能与费用</b>kWh = W × 小时数 / 1000；费用 = kWh × 电价（注明为示例值）。</div>
+    <div><b>温度模型</b>T ≈ T<sub>空气</sub> + P × Rθ——散热器、风道和室温共同起作用。</div>
+    <div><b>温度余量</b>TjMax − T<sub>最高</sub>：若低于 10 °C，夏天很可能降频。</div>
+    <div><b>两种降频</b>温度降频（thermal）和功耗上限降频（power limit）——在 HWiNFO 中分开显示。</div>
+    <div><b>下一步</b>实践课 21 中我们把这些内容整合起来，选配一台完整的多媒体工作站。</div>
   </div>
 </section>
 <section class="final" id="natija">

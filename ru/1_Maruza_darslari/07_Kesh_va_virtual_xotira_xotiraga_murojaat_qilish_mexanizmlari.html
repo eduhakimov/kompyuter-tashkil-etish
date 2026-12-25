@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "kte", "title": "Кэш и виртуальная память, механизмы обращения к памяти", "lead": "Такт процессора длится сотни пикосекунд, а оперативная память «думает» перед ответом 60–100 наносекунд. Этот огромный разрыв скрывают две инженерные хитрости: <b>кэш-память</b> (держать нужные данные рядом с процессором) и <b>виртуальная память</b> (дать каждой программе собственное «воображаемое» адресное пространство). На этом занятии вы своими руками проследите в симуляторах, как кэш принимает решения, как адрес делится на <b>tag | index | offset</b> и как виртуальный адрес превращается в физический.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете привести примеры работы кэш-памяти, концепции хит/мисс и принципа локальности.", "Вы можете сравнить уровень кеша L1, L2, L3 по емкости, скорости и расположению.", "вы можете различать прямое, полное ассоциативное и сборное ассоциативное размещение, разделяя адрес на tag/index/offset", "Вы можете шаг за шагом преобразовать виртуальный адрес в физический с помощью таблицы страниц и TLB", "Вы можете описать , как обработать ошибку страницы", "Вы можете рассчитать влияние кэша и виртуальной памяти на производительность с помощью формулы AMAT"], "plan": ["Функции и принцип работы кэша", "Уровни кешированной памяти и механизмы размещения данных", "Принцип организации и работы виртуальной памяти", "Влияние кеша и виртуальной памяти на производительность компьютерной системы"], "file": "07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "kte", "title": "Кэш и виртуальная память, механизмы обращения к памяти", "lead": "Такт процессора длится сотни пикосекунд, а оперативная память «думает» перед ответом 60–100 наносекунд. Этот огромный разрыв скрывают две инженерные хитрости: <b>кэш-память</b> (держать нужные данные рядом с процессором) и <b>виртуальная память</b> (дать каждой программе собственное «воображаемое» адресное пространство). На этом занятии вы своими руками проследите в симуляторах, как кэш принимает решения, как адрес делится на <b>tag | index | offset</b> и как виртуальный адрес превращается в физический.", "duration": "2 академических часа (80 минут)", "goals": ["объяснять на примерах назначение кэш-памяти, понятия hit и miss и принцип локальности", "сравнивать уровни кэша L1, L2 и L3 по объёму, скорости и расположению", "различать прямое, полностью ассоциативное и множественно-ассоциативное отображение и разбивать адрес на tag/index/offset", "пошагово преобразовывать виртуальный адрес в физический с помощью таблицы страниц и TLB", "излагать по порядку, как обрабатывается ошибка страницы (page fault)", "рассчитывать по формуле AMAT влияние кэша и виртуальной памяти на производительность"], "plan": ["Назначение и принцип работы кэш-памяти", "Уровни кэш-памяти и механизмы размещения данных", "Организация и принцип работы виртуальной памяти", "Влияние кэш- и виртуальной памяти на производительность компьютерной системы"], "file": "07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Организация компьютера</span></a>
@@ -662,12 +662,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">07</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете привести примеры работы кэш-памяти, концепции хит/мисс и принципа локальности.</li><li>Вы можете сравнить уровень кеша L1, L2, L3 по емкости, скорости и расположению.</li><li>вы можете различать прямое, полное ассоциативное и сборное ассоциативное размещение, разделяя адрес на tag/index/offset</li><li>Вы можете шаг за шагом преобразовать виртуальный адрес в физический с помощью таблицы страниц и TLB</li><li>Вы можете описать , как обработать ошибку страницы</li><li>Вы можете рассчитать влияние кэша и виртуальной памяти на производительность с помощью формулы AMAT</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Функции и принцип работы кэша</li><li>Уровни кешированной памяти и механизмы размещения данных</li><li>Принцип организации и работы виртуальной памяти</li><li>Влияние кеша и виртуальной памяти на производительность компьютерной системы</li></ol></div></div><div class="pyto"><p>Самое важное о кэше: процессор берёт данные <b>не по байту, а строками по 64 байта</b>. Поэтому последовательное чтение массива быстрое, а случайные прыжки — медленные. Вы сами увидите это в симуляторах :ik-koz:</p></div></section>
-<div class="hook"><b class="q">Почему Telegram открывается сразу после того, как вы впервые его откроете?</b><p>Сначала приложение загружается с диска, его код и данные - в оперативную память, а затем в маленькую но очень быструю систему внутри процессора. <b>кеша</b>Второй раз, когда вы загружаете файлы, большая часть информации уже под рукой. Точно так же, если на вашем компьютере есть 8 ГБ оперативной памяти, а в Chrome одновременно открыты 40 вкладок, Photoshop и игра, система не будет запущена. <b>виртуальная память</b> Сегодня мы рассмотрим два секрета, которые помогут вам в этом разобраться.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>объяснять на примерах назначение кэш-памяти, понятия hit и miss и принцип локальности</li><li>сравнивать уровни кэша L1, L2 и L3 по объёму, скорости и расположению</li><li>различать прямое, полностью ассоциативное и множественно-ассоциативное отображение и разбивать адрес на tag/index/offset</li><li>пошагово преобразовывать виртуальный адрес в физический с помощью таблицы страниц и TLB</li><li>излагать по порядку, как обрабатывается ошибка страницы (page fault)</li><li>рассчитывать по формуле AMAT влияние кэша и виртуальной памяти на производительность</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Назначение и принцип работы кэш-памяти</li><li>Уровни кэш-памяти и механизмы размещения данных</li><li>Организация и принцип работы виртуальной памяти</li><li>Влияние кэш- и виртуальной памяти на производительность компьютерной системы</li></ol></div></div><div class="pyto"><p>Самое важное о кэше: процессор берёт данные <b>не по байту, а строками по 64 байта</b>. Поэтому последовательное чтение массива быстрое, а случайные прыжки — медленные. Вы сами увидите это в симуляторах :ik-koz:</p></div></section>
+<div class="hook"><b class="q">Почему при втором запуске Telegram открывается мгновенно?</b><p>В первый раз приложение загружается с диска: его код и данные попадают в оперативную память, а затем в маленький, но очень быстрый <b>кэш</b> внутри процессора. Во второй раз многое уже «под рукой». Точно так же, даже если в компьютере 8 ГБ RAM, а вы одновременно открыли 40 вкладок Chrome, Photoshop и игру, система не «рухнет»: с помощью <b>виртуальной памяти</b> она использует часть диска как продолжение RAM. Сегодня мы заглянем внутрь этих двух «чудес».</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
-  <p class="lead-p">Сначала выучите значение термина, а затем нажмите на карту и проверьте.</p>
+  <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
    {"t":"Кэш- память","d":"Это небольшая, очень быстрая SRAM-память между процессором и оперативной памятью. Хранит копии часто используемых данных и команд."},
@@ -684,30 +684,30 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Функция кэша" data-sub="Тема 7.1">
-  <h2>Функции и принцип работы кэша</h2>
-  <p class="lead-p">Представьте себе, что вы работаете в библиотеке, и для каждой цитаты вам нужно взять книгу из хранилища - это занимает неделю. <b>на стол</b> Стол - это кэш, хранилище - оперативная память, а вы - процессор.</p>
+<section class="sec" data-toc="Назначение кэша" data-sub="Тема 7.1">
+  <h2>Назначение и принцип работы кэш-памяти</h2>
+  <p class="lead-p">Представьте, что вы пишете реферат в библиотеке. Если за каждой цитатой ходить в хранилище за книгой, работа растянется на неделю. Умный студент кладёт нужные 5–6 книг <b>на стол</b>. Стол — это кэш, хранилище — оперативная память, а вы — процессор.</p>
 
-  <div class="callout def"><span class="ct">Определение</span><p><strong>Кэш- память</strong> Меморию, расположенную между центральным процессором и оперативной памятью (RAM), построенную на основе статической RAM (SRAM) с небольшой емкостью, но очень быстрой. <b>1 . Настоящее постановление</b> Уменьшает среднее время обращения к памяти.</p></div>
+  <div class="callout def"><span class="ct">Определение</span><p><strong>Кэш-память</strong> — это небольшая по объёму, но очень быстрая память на основе статической RAM (SRAM), расположенная между центральным процессором и оперативной памятью (RAM). Она хранит <b>копии</b> данных и команд, к которым процессор с большой вероятностью скоро обратится, и тем самым сокращает среднее время обращения к памяти.</p></div>
 
-  <h3>Проблема: Разница частот между процессором и памятью</h3>
-  <p>С 1980-х годов производительность процессоров выросла быстрее, чем память. <b>Стенка памяти</b> Сегодня один такт процессора с частотой 5 ГГ занимает 0,2 нс, а ожидание данных от DRAM - сотни тактов.</p>
-  <div class="table-wrap"><div class="cap">Таблица 7.1 Время обращения на современном настольном компьютере (приблизительные, типичные значения)</div>
-  <table><thead><tr><th>Откуда читать</th><th>Время</th><th>В тактах (≈ 45 GGs)</th><th>Если 1 такт = 1 секунда</th></tr></thead><tbody>
+  <h3>Проблема: «пропасть в скорости» между процессором и памятью</h3>
+  <p>С 1980-х годов производительность процессоров росла гораздо быстрее, чем скорость памяти. В англоязычной литературе этот разрыв называют <b>memory wall</b> («стена памяти»). Сегодня один такт процессора с частотой 5 ГГц длится 0,2 нс, а ожидание данных из DRAM равно сотням тактов.</p>
+  <div class="table-wrap"><div class="cap">Таблица 7.1. Время обращения в современном настольном компьютере (приблизительные, типичные значения)</div>
+  <table><thead><tr><th>Откуда читаем</th><th>Время</th><th>В тактах (≈ 4–5 ГГц)</th><th>Если 1 такт = 1 секунда</th></tr></thead><tbody>
     <tr><td>Регистр</td><td>&lt; 0,3 нс</td><td>≈ 1</td><td>1 секунда</td></tr>
-    <tr><td>Кэш L1</td><td>≈ 1 нс</td><td>≈ 4–5</td><td>5 секунд рукопожатие</td></tr>
-    <tr><td>Кэш L2</td><td>≈ 3 нс</td><td>≈ 12–16</td><td>15 секунд переход к точке</td></tr>
-    <tr><td>Кэш L3</td><td>≈ 10 нс</td><td>≈ 40–60</td><td>1 минута в соседнюю комнату</td></tr>
-    <tr><td>Оперативная память (DDR4/DDR5)</td><td>≈ 70100 нс</td><td>≈ 300–450</td><td>≈ 6 минут в магазин</td></tr>
-    <tr><td>NVMe SSD</td><td>≈ 50100 мс</td><td>≈ 250 000+</td><td>≈ 3 дня</td></tr>
-    <tr><td>Жесткий диск</td><td>≈ 510 мс</td><td>≈ 25 000 000+</td><td>≈ 10 месяцев</td></tr>
+    <tr><td>Кэш L1</td><td>≈ 1 нс</td><td>≈ 4–5</td><td>5 секунд — протянуть руку</td></tr>
+    <tr><td>Кэш L2</td><td>≈ 3 нс</td><td>≈ 12–16</td><td>15 секунд — подойти к полке</td></tr>
+    <tr><td>Кэш L3</td><td>≈ 10 нс</td><td>≈ 40–60</td><td>1 минута — в соседнюю комнату</td></tr>
+    <tr><td>Оперативная память (DDR4/DDR5)</td><td>≈ 70–100 нс</td><td>≈ 300–450</td><td>≈ 6 минут — в магазин</td></tr>
+    <tr><td>NVMe SSD</td><td>≈ 50–100 мкс</td><td>≈ 250 000+</td><td>≈ 3 дня</td></tr>
+    <tr><td>HDD (жёсткий диск)</td><td>≈ 5–10 мс</td><td>≈ 25 000 000+</td><td>≈ 10 месяцев</td></tr>
   </tbody></table></div>
 
-  <h3>Почему работает кеш?</h3>
-  <p>Кэш в тысячу раз меньше, чем RAM, но всё равно 90 на 99 процентов запросов попадает именно в кэш. <b>известная закономерность</b> Республики Узбекистан:</p>
+  <h3>Почему кэш работает? Принцип локальности</h3>
+  <p>Объём кэш-памяти в тысячи раз меньше объёма RAM, и всё же 90–99 процентов запросов находят данные именно в кэше. Причина в том, что программы обращаются к памяти не случайно, а с <b>определённой закономерностью</b>:</p>
   <div class="grid c2">
-    <div class="feature"><div class="ic">Т . С</div><h4>Локальность по времени (temporal)</h4><p>Недавно использованная информация будет использоваться в ближайшее время. Например: счетчик циклов <code>i</code>, суммарная переменная <code>s</code>, инструкции цикла должны повторяться в каждом обороте.</p></div>
-    <div class="feature"><div class="ic">Ф . (</div><h4>Локальность по пространству</h4><p>Вскоре вам понадобятся адреса, расположенные рядом с адресом. <code>a[0], a[1], a[2]…</code> они соединяются в памяти; команды выполняются последовательно.</p></div>
+    <div class="feature"><div class="ic">Т . С</div><h4>Временная локальность (temporal)</h4><p>Недавно использованные данные скоро понадобятся снова. Пример: счётчик цикла <code>i</code>, переменная суммы <code>s</code> и сами команды цикла нужны на каждой итерации.</p></div>
+    <div class="feature"><div class="ic">Ф . (</div><h4>Пространственная локальность (spatial)</h4><p>Скоро понадобятся и адреса по соседству с тем, к которому обратились. Пример: элементы массива <code>a[0], a[1], a[2]…</code> лежат в памяти рядом; команды тоже выполняются последовательно.</p></div>
   </div>
   <pre class="code"><span class="code-cap">На C — оба вида локальности в одном цикле</span><span class="tk">int</span> s = <span class="tn">0</span>;
 <span class="tk">for</span> (<span class="tk">int</span> i = <span class="tn">0</span>; i &lt; <span class="tn">1000000</span>; i++)
@@ -715,36 +715,36 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Как работает кэш: путь запроса</h3>
   <figure class="fig">
-    <svg viewBox="0 0 720 210" role="img" aria-label="Пути хитов и мисс в кэше">
+    <svg viewBox="0 0 720 210" role="img" aria-label="Путь при попадании и промахе кэша">
       <defs><marker id="m07a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22D3EE"/></marker>
       <marker id="m07a2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#FB923C"/></marker></defs>
       <g font-size="14" text-anchor="middle">
         <rect x="20" y="70" width="130" height="70" rx="10" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="2"/>
-        <text x="85" y="102" class="svg-text" font-weight="700">Ядро процессора</text><text x="85" y="122" class="svg-muted" font-size="12">запрашивает адрес</text>
+        <text x="85" y="102" class="svg-text" font-weight="700">Ядро CPU</text><text x="85" y="122" class="svg-muted" font-size="12">запрашивает адрес</text>
         <rect x="270" y="70" width="160" height="70" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"/>
-        <text x="350" y="100" class="svg-text" font-weight="700">Кэш (SRAM)</text><text x="350" y="120" class="svg-muted" font-size="12">подсвечивается</text>
+        <text x="350" y="100" class="svg-text" font-weight="700">Кэш (SRAM)</text><text x="350" y="120" class="svg-muted" font-size="12">сравнивается тег</text>
         <rect x="560" y="70" width="140" height="70" rx="10" fill="rgba(251,146,60,.12)" stroke="#FB923C" stroke-width="2"/>
-        <text x="630" y="100" class="svg-text" font-weight="700">RAM (DRAM)</text><text x="630" y="120" class="svg-muted" font-size="12">медленно, высоко</text>
+        <text x="630" y="100" class="svg-text" font-weight="700">RAM (DRAM)</text><text x="630" y="120" class="svg-muted" font-size="12">медленная, большая</text>
         <line x1="150" y1="90" x2="266" y2="90" stroke="#22D3EE" stroke-width="2" marker-end="url(#m07a1)"/>
         <text x="208" y="80" class="svg-muted" font-size="12">1-й запрос</text>
         <line x1="268" y1="125" x2="154" y2="125" stroke="#34D399" stroke-width="2" marker-end="url(#m07a1)"/>
-        <text x="208" y="150" fill="#34D399" font-size="12">HIT: 1 нс</text>
+        <text x="208" y="150" fill="#34D399" font-size="12">HIT: ≈ 1 нс</text>
         <line x1="430" y1="90" x2="556" y2="90" stroke="#FB923C" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m07a2)"/>
         <text x="493" y="80" fill="#FB923C" font-size="12">2. MISS → запрос</text>
         <line x1="558" y1="125" x2="434" y2="125" stroke="#FB923C" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m07a2)"/>
-        <text x="493" y="150" fill="#FB923C" font-size="12">3. выходит строка 64 B</text>
-        <text x="360" y="190" class="svg-muted" font-size="12">Miss записывается в кэш, затем запрошенный байт передается на CPU</text>
+        <text x="493" y="150" fill="#FB923C" font-size="12">3. Приходит строка 64 Б</text>
+        <text x="360" y="190" class="svg-muted" font-size="12">При промахе в кэш записывается вся строка, затем запрошенный байт передаётся в CPU</text>
       </g>
     </svg>
-    <figcaption><b>Рисунок 7.1</b> Кэш-хит и кэш-мисс: при miss выводят из оперативной памяти не один байт, а целую строку кэша</figcaption>
+    <figcaption><b>Рис. 7.1.</b> Попадание и промах кэша: при промахе из RAM доставляется не один байт, а целая кэш-строка</figcaption>
   </figure>
   <ol class="num-list">
-    <li>Процессор запрашивает информацию о месте.</li>
-    <li>Контроллер кэша выделяет номер набора из адреса, а затем определяет число строк в этом наборе <b>нижняя</b>и сопоставляет их с запрошенной темой.</li>
-    <li>Соответствует и строка <b>valid (действительный)</b> (достаточно) <b>попадание</b>: информация возвращается через несколько тактов.</li>
-    <li>Если нет совместимости <b>мисс</b>: запрос переходит на нижнюю ступень (L2 → L3 → RAM), пришедшая строка помещается в кэш (в случае необходимости старый ряд удаляется), затем информация передается процессору.</li>
+    <li>Процессор запрашивает данные по адресу.</li>
+    <li>Контроллер кэша выделяет из адреса номер множества (set) и одновременно сравнивает <b>теги</b> всех строк этого множества с запрошенным тегом.</li>
+    <li>Если есть совпадение и строка <b>valid</b> (действительна) — это <b>hit</b>: данные возвращаются за несколько тактов.</li>
+    <li>Если совпадения нет — это <b>miss</b>: запрос уходит на нижний уровень (L2 → L3 → RAM), полученная строка помещается в кэш (при необходимости вытесняя старую), после чего данные передаются процессору.</li>
   </ol>
-  <div class="callout info"><span class="ct">Основные показатели</span><p><b>Уровень попадания</b> (доля набора) = hit / (hit + miss). <b>Мисс-рейт</b> = 1 - скорость попадания. <b>Мисс пенальти</b> (Штраф) Дополнительное время ожидания при пропуске. Эти три элемента формулы АМАТ из темы 7.4.</p></div>
+  <div class="callout info"><span class="ct">Основные показатели</span><p><b>Hit rate</b> (доля попаданий) = hit / (hit + miss). <b>Miss rate</b> = 1 − hit rate. <b>Miss penalty</b> (штраф) — дополнительное время ожидания при промахе. Эти три величины — «кирпичики» формулы AMAT из темы 7.4.</p></div>
 
   <div class="w-tf" data-title="Быстрая проверка: тема 7.1"><script type="application/json">
   [{"s":"Кэш-память обычно построена на базе DRAM.","a":false,"e":"Кэш SRAM (статическая оперативная память): каждый бит хранится в триггере с 6 транзисторами, не требует обновления и очень быстрый."},
@@ -754,93 +754,93 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Уровни и расположение" data-sub="Тема 7.2">
-  <h2>Уровни кешированной памяти и механизмы размещения данных</h2>
-  <p class="lead-p">Невозможно создать один большой и быстрый кэш: чем больше кэш, тем дольше он занимает время для поиска и тем больше места на чипе. <b>на подъезды</b> Это было похоже на махаллинскую сдаточную точку Узума, городской склад и центральный склад республики.</p>
+<section class="sec" data-toc="Уровни и размещение" data-sub="Тема 7.2">
+  <h2>Уровни кэш-памяти и механизмы размещения данных</h2>
+  <p class="lead-p">Построить один большой и быстрый кэш невозможно: чем он больше, тем дольше в нём поиск и тем больше места он занимает на кристалле. Поэтому инженеры разделили кэш на <b>уровни</b> — как пункт выдачи Uzum в махалле, городской склад и центральный республиканский склад.</p>
 
-  <h3>L1, L2, L3 три ступени</h3>
+  <h3>L1, L2, L3 — три уровня</h3>
   <figure class="fig">
-    <svg viewBox="0 0 720 230" role="img" aria-label="Уровни кеша в многоядерном процессоре">
+    <svg viewBox="0 0 720 230" role="img" aria-label="Уровни кэша в многоядерном процессоре">
       <g font-size="13" text-anchor="middle">
         <rect x="10" y="10" width="700" height="210" rx="14" fill="none" class="svg-stroke" stroke-dasharray="5 5"/>
         <text x="360" y="30" class="svg-muted">Кристалл процессора (die)</text>
         <g>
           <rect x="30" y="42" width="150" height="110" rx="10" fill="rgba(34,211,238,.10)" stroke="#22D3EE"/>
           <text x="105" y="62" class="svg-text" font-weight="700">Ядро 0</text>
-          <rect x="42" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="72" y="92" class="svg-text" font-size="11">L1 - I</text>
+          <rect x="42" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="72" y="92" class="svg-text" font-size="11">L1-I</text>
           <rect x="108" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="138" y="92" class="svg-text" font-size="11">L1-D</text>
-          <rect x="42" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="105" y="131" class="svg-text" font-size="12">L2 (персональный)</text>
+          <rect x="42" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="105" y="131" class="svg-text" font-size="12">L2 (личный)</text>
         </g>
         <g>
           <rect x="200" y="42" width="150" height="110" rx="10" fill="rgba(34,211,238,.10)" stroke="#22D3EE"/>
           <text x="275" y="62" class="svg-text" font-weight="700">Ядро 1</text>
-          <rect x="212" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="242" y="92" class="svg-text" font-size="11">L1 - I</text>
+          <rect x="212" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="242" y="92" class="svg-text" font-size="11">L1-I</text>
           <rect x="278" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="308" y="92" class="svg-text" font-size="11">L1-D</text>
-          <rect x="212" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="275" y="131" class="svg-text" font-size="12">L2 (персональный)</text>
+          <rect x="212" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="275" y="131" class="svg-text" font-size="12">L2 (личный)</text>
         </g>
         <g>
           <rect x="370" y="42" width="150" height="110" rx="10" fill="rgba(34,211,238,.10)" stroke="#22D3EE"/>
           <text x="445" y="62" class="svg-text" font-weight="700">Ядро 2</text>
-          <rect x="382" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="412" y="92" class="svg-text" font-size="11">L1 - I</text>
+          <rect x="382" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="412" y="92" class="svg-text" font-size="11">L1-I</text>
           <rect x="448" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="478" y="92" class="svg-text" font-size="11">L1-D</text>
-          <rect x="382" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="445" y="131" class="svg-text" font-size="12">L2 (персональный)</text>
+          <rect x="382" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="445" y="131" class="svg-text" font-size="12">L2 (личный)</text>
         </g>
         <g>
           <rect x="540" y="42" width="150" height="110" rx="10" fill="rgba(34,211,238,.10)" stroke="#22D3EE"/>
           <text x="615" y="62" class="svg-text" font-weight="700">Ядро 3</text>
-          <rect x="552" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="582" y="92" class="svg-text" font-size="11">L1 - I</text>
+          <rect x="552" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="582" y="92" class="svg-text" font-size="11">L1-I</text>
           <rect x="618" y="72" width="60" height="30" rx="6" fill="rgba(34,211,238,.25)" stroke="#22D3EE"/><text x="648" y="92" class="svg-text" font-size="11">L1-D</text>
-          <rect x="552" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="615" y="131" class="svg-text" font-size="12">L2 (персональный)</text>
+          <rect x="552" y="110" width="126" height="32" rx="6" fill="rgba(167,139,250,.22)" stroke="#A78BFA"/><text x="615" y="131" class="svg-text" font-size="12">L2 (личный)</text>
         </g>
         <rect x="30" y="165" width="660" height="40" rx="10" fill="rgba(251,146,60,.16)" stroke="#FB923C"/>
-        <text x="360" y="190" class="svg-text" font-weight="700">L3 общее для всех ядра (LLC, Last Level Cache)</text>
+        <text x="360" y="190" class="svg-text" font-weight="700">L3 — общий для всех ядер (LLC, Last Level Cache)</text>
       </g>
     </svg>
-    <figcaption><b>Рисунок 7.2.</b> Типичная организация кеша в четырехядерном процессоре: L1 отдельно для команд (I) и данных (D), L2 индивидуально для каждого ядра, L3 общее</figcaption>
+    <figcaption><b>Рис. 7.2.</b> Типичная организация кэша в четырёхъядерном процессоре: L1 раздельный для команд (I) и данных (D), L2 — личный у каждого ядра, L3 — общий</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">Таблица 7.2: Типичные показатели уровней кэша для современных настольных процессоров с одним ядром</div>
+  <div class="table-wrap"><div class="cap">Таблица 7.2. Типичные показатели уровней кэша (современные настольные процессоры, на одно ядро)</div>
   <table><thead><tr><th>Степень</th><th>Ёмкость</th><th>Задержка</th><th>Кому принадлежит</th><th>Назначение</th></tr></thead><tbody>
-    <tr><td><b>L1</b> (I + D)</td><td>3264 КБ (команда) + 3248 КБ (данные)</td><td>≈ 45 тактов</td><td>на каждое ядро</td><td>самый быстрый; идея Гарварда команда и данные отдельно</td></tr>
-    <tr><td><b>L2</b></td><td>512 КБ 3 Мб</td><td>≈ 1216 тактов</td><td>на каждое ядро (иногда кластер)</td><td>Поймать падших из L1</td></tr>
-    <tr><td><b>L3</b> (ООО)</td><td>8 96 МБ и более</td><td>≈ 4060 тактов</td><td>общее для всех ядер</td><td>Обмен данными между ядрами, уменьшение обращений к RAM</td></tr>
+    <tr><td><b>L1</b> (I + D)</td><td>32–64 КБ (команды) + 32–48 КБ (данные)</td><td>≈ 4–5 тактов</td><td>каждому ядру</td><td>самый быстрый; гарвардская идея — команды и данные раздельно</td></tr>
+    <tr><td><b>L2</b></td><td>512 КБ – 3 МБ</td><td>≈ 12–16 тактов</td><td>каждому ядру (иногда кластеру)</td><td>перехватывает промахи L1</td></tr>
+    <tr><td><b>L3</b> (LLC)</td><td>8 – 96 МБ и более</td><td>≈ 40–60 тактов</td><td>общий для всех ядер</td><td>обмен данными между ядрами, сокращение обращений к RAM</td></tr>
   </tbody></table></div>
-  <div class="callout tip"><span class="ct">Проверить на компьютере</span><p>Окна: <b>Менеджер задач → производительность → процессор</b> в нижней части окна отображаются значения L1 cache, L2 cache и L3 cache. <b>Кэширование</b> Например, L1 Data 6 x 48 КБytes 12-way 6 ядра, каждое содержит 48 КБ, 12 путей ассоциативного.</p></div>
-  <p><b>Инклюзивный и эксклюзивный кеш.</b> В инклюзивной политике каждая строка в L1 также присутствует в L3 легко проверить когерентность (совместимость между ядрами). В эксклюзивной политике строка сохраняется только на одном уровне общая полезная емкость больше. В процессорах разных поколений используются различные подходы (и их смесь NINE, non-inclusive non-exclusive).</p>
+  <div class="callout tip"><span class="ct">Проверьте на своём компьютере</span><p>Windows: внизу окна <b>Task Manager → Performance → CPU</b> показаны значения «L1 cache», «L2 cache», «L3 cache». Подробные сведения даёт вкладка <b>Caches</b> программы CPU-Z: например, «L1 Data 6 x 48 KBytes 12-way» — это 6 ядер, по 48 КБ у каждого, 12-канальная ассоциативность.</p></div>
+  <p><b>Инклюзивный и эксклюзивный кэш.</b> При инклюзивной (inclusive) политике каждая строка из L1 есть и в L3 — это упрощает проверку когерентности (согласованности между ядрами). При эксклюзивной (exclusive) политике строка хранится только на одном уровне — суммарный полезный объём больше. В процессорах разных поколений применяются разные подходы (и их смесь — NINE, «non-inclusive non-exclusive»).</p>
 
-  <h3>Расположение: где блок попадает в кэш?</h3>
-  <p>Какой из миллионов блоков памяти будет записан в какую строку кэша <b>метод картирования</b> Существует три основных метода:</p>
+  <h3>Размещение: куда в кэше попадает блок?</h3>
+  <p>То, какой из миллионов блоков RAM попадёт в какую строку кэша, определяет <b>способ отображения (mapping)</b>. Основных способов три:</p>
   <div class="grid c3">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Прямой (direct-mapped)</h4><p>Каждый блок только <b>один конкретный</b> выстраивается: <code>qator = blok raqami mod qatorlar soni</code>. Простой и быстрый, но два конкурентных блока постоянно вытесняют друг друга (конфликт).</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Полностью ассоциативный (fully associative)</h4><p>Блок <b>любой</b> Нет конфликтов, но при поиске нужно сравнить все теги одновременно дорого. используется в небольших структурах вроде TLB.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Совокупный ассоциатив (N-way set-associative)</h4><p>Кэш делится на наборы, каждый из которых содержит N строк. <b>в совокупности</b>В современном L1/L2/L3 это точно так же.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Прямое отображение (direct-mapped)</h4><p>Каждый блок попадает только в <b>одну определённую</b> строку: <code>qator = blok raqami mod qatorlar soni</code>. Просто и быстро, но два блока-«соперника» постоянно вытесняют друг друга (конфликт).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Полностью ассоциативное (fully associative)</h4><p>Блок может попасть в <b>любую</b> строку. Конфликтов нет, но при поиске нужно одновременно сравнить все теги — это дорого. Применяется в небольших структурах вроде TLB.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Множественно-ассоциативное (N-way set-associative)</h4><p>Кэш делится на множества (set), в каждом по N строк. Блок попадает в одно определённое <b>множество</b>, а внутри него — в любое из N мест. Именно так устроены современные L1/L2/L3 (8–16 way).</p></div>
   </div>
 
-  <h3>Разделение адресов: tag.index.offset</h3>
+  <h3>Разбиение адреса: tag | index | offset</h3>
   <div class="callout def"><span class="ct">Формулы</span><p>
   <b>биты offset</b> = log₂(размер строки в байтах)<br>
   <b>число наборов</b> = ёмкость кэша / (размер строки × ways)<br>
   <b>биты index</b> = log₂(число наборов)<br>
   <b>биты tag</b> = биты адреса − index − offset</p></div>
-  <p><b>Пример.</b> Кэш L1-D: 32 KB, строка 64 B, путь 8, адрес 48 бит. Оффсет = log264 = <b>6 бит</b>. Совокупности = 32768 / (64 × 8) = 64 → index = <b>6 бит</b>. Тег = 48 − 6 − 6 = <b>36 бит</b>.</p>
+  <p><b>Пример.</b> Кэш L1-D: 32 КБ, строка 64 Б, 8-way, адрес 48 бит. Offset = log₂64 = <b>6 бит</b>. Число множеств = 32768 / (64 × 8) = 64 → index = <b>6 бит</b>. Tag = 48 − 6 − 6 = <b>36 бит</b>.</p>
   <figure class="fig">
-    <svg viewBox="0 0 720 120" role="img" aria-label="Оффсетные части индекса заголовка адреса">
+    <svg viewBox="0 0 720 120" role="img" aria-label="Части адреса: tag, index, offset">
       <g font-size="13" text-anchor="middle">
         <rect x="20" y="30" width="430" height="44" rx="8" fill="rgba(251,146,60,.16)" stroke="#FB923C"/>
         <rect x="450" y="30" width="130" height="44" rx="8" fill="rgba(167,139,250,.18)" stroke="#A78BFA"/>
         <rect x="580" y="30" width="120" height="44" rx="8" fill="rgba(34,211,238,.16)" stroke="#22D3EE"/>
-        <text x="235" y="57" class="svg-text" font-weight="700">TAG 36 бит</text>
-        <text x="515" y="57" class="svg-text" font-weight="700">INDEX 6</text>
-        <text x="640" y="57" class="svg-text" font-weight="700">ОФСЕТ 6</text>
-        <text x="235" y="98" class="svg-muted" font-size="12">Какой это блок? хранится в подкатегории</text>
-        <text x="515" y="98" class="svg-muted" font-size="12">Какой из 64 наборов</text>
-        <text x="640" y="98" class="svg-muted" font-size="12">Какой из 64 байт</text>
+        <text x="235" y="57" class="svg-text" font-weight="700">TAG — 36 бит</text>
+        <text x="515" y="57" class="svg-text" font-weight="700">INDEX — 6</text>
+        <text x="640" y="57" class="svg-text" font-weight="700">OFFSET — 6</text>
+        <text x="235" y="98" class="svg-muted" font-size="12">«какой это блок?» — хранится в памяти тегов</text>
+        <text x="515" y="98" class="svg-muted" font-size="12">какое из 64 множеств</text>
+        <text x="640" y="98" class="svg-muted" font-size="12">какой из 64 байтов</text>
         <text x="20" y="20" class="svg-muted" font-size="11" text-anchor="start">бит 47</text>
-        <text x="700" y="20" class="svg-muted" font-size="11" text-anchor="end">Биты 0</text>
+        <text x="700" y="20" class="svg-muted" font-size="11" text-anchor="end">бит 0</text>
       </g>
     </svg>
-    <figcaption><b>Рисунок 7.3 .</b> Разделение 48-битного адреса для 32 КБ, 8-way, 64 строки B</figcaption>
+    <figcaption><b>Рис. 7.3.</b> Разбиение 48-битного адреса для кэша 32 КБ, 8-way, со строкой 64 Б</figcaption>
   </figure>
-  <div class="w-py" id="py-1" data-title="Разделитель адресов" data-desc="Измените параметры кэша и местоположение, чтобы увидеть изменения тега, индекса и офсета.">
+  <div class="w-py" id="py-1" data-title="Разбиение адреса" data-desc="Меняйте параметры кэша и адрес и наблюдайте, как изменяются tag, index и offset.">
   <script type="text/plain" class="kod">
 import math
 
@@ -864,8 +864,8 @@ print(f"Bitlar: tag={tag_bit}, index={index_bit}, offset={offset_bit}")
 print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
   </script></div>
 
-  <h3>Симулятор: анимация кэш-хит/мисс</h3>
-  <p>Ниже учебный кейс состоит из 8 строк, каждый ряд <b>16 байт</b>, адреса 8 битов (00FF). Выберите способ размещения, дайте поток адресов и следите за ним шаг за шагом. <b>direct-mapped (показать)</b>, далее <b>2-й путь</b> Вы увидите разницу.</p>
+  <h3>Симулятор: анимация hit/miss кэша</h3>
+  <p>Учебный кэш ниже состоит из 8 строк по <b>16 байт</b>, адреса 8-битные (00–FF). Выберите способ отображения, задайте поток адресов и наблюдайте по шагам. Запустите поток «Конфликт» сначала с <b>direct-mapped</b>, а затем с <b>2-way</b> — увидите разницу.</p>
   <div class="card" id="m07-kesh">
     <style>
       #m07-kesh .k-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -891,13 +891,13 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
     </style>
     <h4 style="margin-top:0">:ik-kubik: Симулятор hit/miss кэша</h4>
     <div class="k-top">
-      <label>Метод: <select class="k-map"><option value="1">Direct-mapped (8 наборов × 1)</option><option value="2">2-й путь (4 комплекта × 2)</option><option value="4">4-й путь (2 набора × 4)</option><option value="8">Полностью ассоциативный (1 × 8)</option></select></label>
-      <label>Поток: <select class="k-pre"><option value="0">По массиву (местность пространства)</option><option value="1">Конфликт (по очереди 00 и 80)</option><option value="2">Повторное обращение в цикле</option><option value="3">Большой массив (не хватает пропускной способности)</option></select></label>
+      <label>Метод: <select class="k-map"><option value="1">Direct-mapped (8 множеств × 1)</option><option value="2">2-way (4 множества × 2)</option><option value="4">4-way (2 множества × 4)</option><option value="8">Полностью ассоциативный (1 × 8)</option></select></label>
+      <label>Поток: <select class="k-pre"><option value="0">Проход по массиву (пространственная локальность)</option><option value="1">Конфликт (00 и 80 по очереди)</option><option value="2">Повторные обращения внутри цикла</option><option value="3">Большой массив (не помещается)</option></select></label>
     </div>
-    <div class="k-top" style="margin-top:8px"><input type="text" class="k-str" aria-label="Поток адресов (хек)"></div>
+    <div class="k-top" style="margin-top:8px"><input type="text" class="k-str" aria-label="Поток адресов (hex)"></div>
     <div class="k-addr"></div>
     <div class="k-grid"></div>
-    <div class="k-stat"><span>Попадание: <b class="k-h" style="color:var(--ok)">0</b></span><span>Госпожа: <b class="k-m" style="color:var(--bad)">0</b></span><span>Показатель попадания: <b class="k-r">—</b></span><span>Шаг: <b class="k-n">0</b></span></div>
+    <div class="k-stat"><span>Hit: <b class="k-h" style="color:var(--ok)">0</b></span><span>Miss: <b class="k-m" style="color:var(--bad)">0</b></span><span>Hit rate: <b class="k-r">—</b></span><span>Шаг: <b class="k-n">0</b></span></div>
     <div class="k-log">Нажмите кнопку «Шаг».</div>
     <div class="k-hist"></div>
     <div class="row" style="margin-top:10px"><button class="btn sm primary k-step" type="button">:ik-oldinga: Шаг</button><button class="btn sm k-auto" type="button">:ik-ijro: Avto</button><button class="btn sm k-reset" type="button">:ik-takror: Заново</button></div>
@@ -958,18 +958,18 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
     str.value=PRE[0];reset();
   })();
   </script>
-  <div class="callout note"><span class="ct">Выводы из симулятора</span><p>1) В потоке по массиву один из каждых 4 обращений пропускает остальные 3 являются хитами (пространственная локальность) этого 16-байтового блока. 2) В потоке конфликта кеш с прямой картировкой работает почти на 0%: блоки 00 и 80 претендуют на одну строку. Во втором направлении они вмещаются обеими. 3) В потоке большого массива 10 блоков не могут вместить 8 строк это <b>емкость (capacity)</b> Это не ассоциативность, а просто большое количество людей.</p></div>
+  <div class="callout note"><span class="ct">Выводы из симулятора</span><p>1) В потоке «Проход по массиву» из каждых 4 обращений один промах, а остальные 3 — попадания в тот же 16-байтный блок (пространственная локальность). 2) В потоке «Конфликт» кэш direct-mapped работает почти на 0%: блоки 00 и 80 претендуют на одну строку. В 2-way помещаются оба. 3) В потоке «Большой массив» 10 блоков не помещаются в 8 строк — это промах по <b>объёму (capacity)</b>; его лечит не ассоциативность, а только больший кэш.</p></div>
 
-  <h3>Политика обмена и записи</h3>
-  <div class="table-wrap"><div class="cap">Таблица 7.3 . Политика кэша</div>
+  <h3>Политики замещения и записи</h3>
+  <div class="table-wrap"><div class="cap">Таблица 7.3. Политики кэша</div>
   <table><thead><tr><th>Вопрос</th><th>Варианты</th><th>Примечание</th></tr></thead><tbody>
-    <tr><td>Когда ячейка будет заполнена, кого мы вытащим?</td><td><b>LRU</b>, псевдо-LRU, FIFO, Random</td><td>В настоящих процессорах точные LRU дорогие, поэтому используются их упрощенные (псевдо-LRU) варианты.</td></tr>
-    <tr><td>Когда обновляется оперативная память при записи?</td><td><b>Переписать</b> немедленно; <b>write-back (написать обратно)</b> при выводе строки</td><td>Изменение строки в Write-back <b>dirty бит</b> запоминает; трафик низкий, поэтому L1/L2/L3 обычно write-back</td></tr>
-    <tr><td>А что, если она промахивается?</td><td><b>Написать- выделить</b> записывать строку в кэш; <b>no-write-allocate (не записывать)</b> Прямо в RAM</td><td>Write-back обычно сочетается с write-allocate</td></tr>
+    <tr><td>Если множество заполнено, кого вытеснить?</td><td><b>LRU</b>, pseudo-LRU, FIFO, Random</td><td>В реальных процессорах точный LRU дорог, поэтому применяются его упрощённые (pseudo-LRU) варианты</td></tr>
+    <tr><td>Когда при записи обновляется RAM?</td><td><b>Write-through</b> — сразу; <b>write-back</b> — при вытеснении строки</td><td>При write-back факт изменения строки запоминает <b>dirty bit</b>; трафик мал, поэтому L1/L2/L3 обычно работают по write-back</td></tr>
+    <tr><td>А если при записи произошёл промах?</td><td><b>Write-allocate</b> — загрузить строку в кэш и записать; <b>no-write-allocate</b> — записать напрямую в RAM</td><td>Write-back обычно сочетается с write-allocate</td></tr>
   </tbody></table></div>
-  <p><b>Три вида меди (модель 3С):</b> <b>Обязательно</b> (обязательно, холодно) первое обращение в блок ; <b>Пропускная мощность</b> (пропускная способность) рабочий набор не вмещает кеша; <b>Конфликт</b> (Столкновение) Есть место, но блоки собираются в один набор и выдавливают друг друга. <b>когеренция</b> (Когерентное) задание: копия будет отменена, потому что она изменила ряд других ядра.</p>
+  <p><b>Три вида промахов (модель 3C):</b> <b>Compulsory</b> (обязательный, «холодный») — первое обращение к блоку; <b>Capacity</b> (по объёму) — рабочий набор не помещается в кэш; <b>Conflict</b> (конфликтный) — место есть, но блоки попадают в одно множество и вытесняют друг друга. В многоядерных системах есть и четвёртый — промах <b>coherence</b> (когерентности): копия объявляется недействительной, потому что другое ядро изменило строку.</p>
 
-  <div class="w-quiz" data-title="Вопросы по размещению"><script type="application/json">
+  <div class="w-quiz" data-title="Вопросы по отображению"><script type="application/json">
   [{"q":"Сколько пакетов в кэше 64 KB, 4-way, строка 64 B?","o":["256","1024","64","16"],"a":0,"e":"65536 / (64 × 4) = 256 to‘plam → index 8 bit."},
    {"q":"Сколько битов офсета в 32-байтовом кэше?","o":["5","6","4","32"],"a":0,"e":"log₂32 = 5."},
    {"q":"Что является одним из наиболее эффективных способов уменьшить количество жертв конфликта?","o":["Assotsiativlikni oshirish","Уменьшить размер строки на 1 байт","Переключение на write-through","Keshni o‘chirish"],"a":0,"e":"Больше путей больше места для блоков, попадающих в кучу."},
@@ -978,67 +978,67 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
 </section>
 
 <section class="sec" data-toc="Виртуальная память" data-sub="Тема 7.3">
-  <h2>Принцип организации и работы виртуальной памяти</h2>
-  <p class="lead-p">Представьте себе отель: на каждом ключе может быть написано "комната 101", но по административному расписанию первый гость живет в комнате 312 на третьем этаже, а второй - в комнате 517 на пятом.</p>
+  <h2>Организация и принцип работы виртуальной памяти</h2>
+  <p class="lead-p">Представьте гостиницу: на ключе у каждого гостя может быть написано «номер 101», но по таблице администрации первый гость на самом деле живёт в номере 312 на 3-м этаже, а второй — в номере 517 на 5-м. Так и программы: каждая «думает», что она в памяти одна, а настоящее место определяют операционная система и аппаратура.</p>
 
-  <div class="callout def"><span class="ct">Определение</span><p><strong>Виртуальная память</strong> предоставление каждому процессу непрерывного и большого логического (виртуального) адресного поля, которое может быть использовано в оперативной памяти и дисковом пространстве (в Windows <code>pagefile.sys</code>В Linux это аппаратно-программный механизм , использующий Swap . Виртуальный адрес переводится в физический на базе процессора <b>MMU</b> (Memory Management Unit блок управления памятью)</p></div>
+  <div class="callout def"><span class="ct">Определение</span><p><strong>Виртуальная память</strong> — аппаратно-программный механизм, который предоставляет каждому процессу большое непрерывное логическое (виртуальное) адресное пространство и реализует его с помощью оперативной памяти и области на диске (<code>pagefile.sys</code> в Windows, swap в Linux). Виртуальный адрес в физический преобразует <b>MMU</b> (Memory Management Unit — блок управления памятью) в процессоре.</p></div>
 
-  <h3>Что делает виртуальная память?</h3>
+  <h3>Что даёт виртуальная память?</h3>
   <div class="grid c3">
-    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>Защита и изоляция</h4><p>Одна программа не может читать или искажать память другой: у каждой есть своя таблица страниц.</p></div>
-    <div class="feature"><div class="ic">:ik-quti:</div><h4>Превышение оперативной памяти</h4><p>Страницы с низким уровнем использования будут выгружены на диск, а при необходимости возвращены обратно.</p></div>
-    <div class="feature"><div class="ic">:ik-pazl:</div><h4>Иллюзия непрерывности</h4><p>В физической памяти страницы, разложенные по частям, представляются программе как единый массив.</p></div>
+    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>Защита и изоляция</h4><p>Одна программа не может прочитать или испортить память другой: у каждой своя таблица страниц.</p></div>
+    <div class="feature"><div class="ic">:ik-quti:</div><h4>Пространство больше объёма RAM</h4><p>Редко используемые страницы выгружаются на диск и возвращаются, когда понадобятся.</p></div>
+    <div class="feature"><div class="ic">:ik-pazl:</div><h4>Иллюзия непрерывности</h4><p>Страницы, разбросанные «кусочками» по физической памяти, программа видит как единый массив.</p></div>
   </div>
 
   <h3>Подкачка (paging)</h3>
-  <p>Разделение поля виртуального адреса на одинаковые части <b>на страницы</b> (page), физическая память - то же самое . <b>в рамки</b> (page frame) разделяется. x86-64 и стандартная страница в ARM <b>4 КБ</b> (2<sup>12</sup> байт); существуют также большие страницы (huge pages) размером 2 МБ и 1 ГБ для больших данных. Виртуальный адрес делится на две части:</p>
+  <p>Виртуальное адресное пространство делится на части одинакового размера — <b>страницы</b> (page), а физическая память — на такие же <b>фреймы</b> (page frame). Стандартная страница в x86-64 и ARM — <b>4 КБ</b> (2<sup>12</sup> байт); для больших данных есть и «большие страницы» (huge pages) по 2 МБ и 1 ГБ. Виртуальный адрес состоит из двух частей:</p>
   <figure class="fig">
-    <svg viewBox="0 0 720 210" role="img" aria-label="Перевести виртуальный адрес в физический">
+    <svg viewBox="0 0 720 210" role="img" aria-label="Преобразование виртуального адреса в физический">
       <defs><marker id="m07a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22D3EE"/></marker></defs>
       <g font-size="13" text-anchor="middle">
-        <text x="160" y="22" class="svg-muted">Виртуальный адрес (ВА)</text>
+        <text x="160" y="22" class="svg-muted">Виртуальный адрес (VA)</text>
         <rect x="20" y="32" width="170" height="40" rx="8" fill="rgba(251,146,60,.16)" stroke="#FB923C"/><text x="105" y="57" class="svg-text" font-weight="700">VPN (номер страницы)</text>
         <rect x="190" y="32" width="120" height="40" rx="8" fill="rgba(34,211,238,.16)" stroke="#22D3EE"/><text x="250" y="57" class="svg-text" font-weight="700">offset (12 бит)</text>
         <rect x="250" y="110" width="210" height="80" rx="10" fill="rgba(167,139,250,.14)" stroke="#A78BFA"/>
-        <text x="355" y="135" class="svg-text" font-weight="700">ТБ → таблица страниц</text>
+        <text x="355" y="135" class="svg-text" font-weight="700">TLB → таблица страниц</text>
         <text x="355" y="157" class="svg-muted" font-size="12">VPN → PFN, V, R/W, U/S, D, A, NX</text>
-        <text x="355" y="177" class="svg-muted" font-size="12">Используется аппаратом ОКМ</text>
+        <text x="355" y="177" class="svg-muted" font-size="12">выполняет аппаратура MMU</text>
         <path d="M105,72 C105,140 200,150 246,150" fill="none" stroke="#FB923C" stroke-width="2" marker-end="url(#m07a3)"/>
         <text x="560" y="22" class="svg-muted">Физический адрес (PA)</text>
-        <rect x="470" y="32" width="120" height="40" rx="8" fill="rgba(52,211,153,.16)" stroke="#34D399"/><text x="530" y="57" class="svg-text" font-weight="700">ПФН (фрейм)</text>
+        <rect x="470" y="32" width="120" height="40" rx="8" fill="rgba(52,211,153,.16)" stroke="#34D399"/><text x="530" y="57" class="svg-text" font-weight="700">PFN (фрейм)</text>
         <rect x="590" y="32" width="120" height="40" rx="8" fill="rgba(34,211,238,.16)" stroke="#22D3EE"/><text x="650" y="57" class="svg-text" font-weight="700">offset (12 бит)</text>
         <path d="M460,150 C520,150 530,110 530,76" fill="none" stroke="#34D399" stroke-width="2" marker-end="url(#m07a3)"/>
         <path d="M250,72 C260,95 600,95 646,76" fill="none" stroke="#22D3EE" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#m07a3)"/>
-        <text x="450" y="92" fill="#22D3EE" font-size="12">переносится офсет без изменений</text>
+        <text x="450" y="92" fill="#22D3EE" font-size="12">offset переносится без изменений</text>
       </g>
     </svg>
-    <figcaption><b>Рисунок 7.4</b> Перевод: номер страницы (VPN) заменяется номером фрейма (PFN), офсет внутри страницы не меняется</figcaption>
+    <figcaption><b>Рис. 7.4.</b> Преобразование: номер страницы (VPN) заменяется номером фрейма (PFN), смещение внутри страницы (offset) не меняется</figcaption>
   </figure>
-  <p><b>Пример (страница 4 КБ).</b> ВА = <code>0x00403A7C</code>. Оффсет последние 12 бит = последние 3 гексиметрические цифры: <code>A7C</code>. VPN = <code>0x00403</code>. Запись 0x403 в таблице страниц: PFN = <code>0x1F2B6</code> если PA = <code>0x1F2B6A7C</code>.</p>
+  <p><b>Пример (страница 4 КБ).</b> VA = <code>0x00403A7C</code>. Offset — последние 12 бит, то есть последние 3 hex-цифры: <code>A7C</code>. VPN = <code>0x00403</code>. Если в записи 0x403 таблицы страниц PFN = <code>0x1F2B6</code>, то PA = <code>0x1F2B6A7C</code>.</p>
 
   <h3>Запись таблицы страниц (PTE)</h3>
-  <div class="table-wrap"><div class="cap">Таблица 7.4 . Основные поля таблицы страниц (на примере x86-64)</div>
+  <div class="table-wrap"><div class="cap">Таблица 7.4. Основные поля записи таблицы страниц (на примере x86-64)</div>
   <table><thead><tr><th>Поле</th><th>Значение</th></tr></thead><tbody>
-    <tr><td><b>П / В</b> (присутствует, действителен)</td><td>Есть ли страницы в оперативной памяти? 0 означает в контакте <b>ошибка страницы</b> (page fault)</td></tr>
+    <tr><td><b>P / V</b> (present, valid)</td><td>Находится ли страница сейчас в RAM? Если 0, при обращении возникает <b>ошибка страницы</b> (page fault)</td></tr>
     <tr><td><b>PFN</b></td><td>Номер физического фрейма</td></tr>
-    <tr><td><b>С / В</b></td><td>Допустимо ли писать (страницы кода только для чтения)</td></tr>
-    <tr><td><b>U/S</b></td><td>Можно ли получить доступ в пользовательском режиме или только из ядра</td></tr>
-    <tr><td><b>A</b> (доступно), <b>D</b> (грязный)</td><td>Была ли страница посещена / изменена для алгоритмов замены</td></tr>
-    <tr><td><b>NX / XD</b></td><td>Запрещено выполнять байты этой страницы в качестве кода (безопасность)</td></tr>
+    <tr><td><b>С / В</b></td><td>Разрешена ли запись (страницы кода — только для чтения)</td></tr>
+    <tr><td><b>U/S</b></td><td>Доступна ли из пользовательского режима или только ядру (kernel)</td></tr>
+    <tr><td><b>A</b> (accessed), <b>D</b> (dirty)</td><td>Было ли обращение к странице / изменялась ли она — для алгоритмов замещения</td></tr>
+    <tr><td><b>NX / XD</b></td><td>Выполнять байты этой страницы как код запрещено (безопасность)</td></tr>
   </tbody></table></div>
-  <p><b>Многоуровневые таблицы.</b> Одна таблица для 48-битного виртуального адреса и страницы 4 КБ 2<sup>36</sup> Это очень большая цифра. x86-64 <b>4 уровень</b> использует таблицу: 48 = 9 + 9 + 9 +9 + 12 (таблица с 512 записей на каждом уровне). Новые серверы также имеют 5-уровневый вариант для 57-битового адреса. Создаются только те части таблицы, которые можно использовать.</p>
+  <p><b>Многоуровневые таблицы.</b> Для 48-битного виртуального адреса и страниц по 4 КБ одна плоская таблица содержала бы 2<sup>36</sup> записей — это слишком много. Поэтому x86-64 использует <b>4-уровневую</b> таблицу: 48 = 9 + 9 + 9 + 9 + 12 (на каждом уровне таблица из 512 записей). В новых серверах есть и 5-уровневый вариант для 57-битных адресов. Создаются только используемые части таблицы.</p>
 
-  <h3>Кэш переводов TLB</h3>
-  <p>Проход по странице (page walk) 4 дополнительных обращения в память. Это недопустимо, поэтому НМУ рекомендует использовать перевод недавнего времени <b>TLB</b> L1 TLB обычно состоит из нескольких десятков записей, тогда как второй уровень TLB может содержать до 1,3 тыс. записей.</p>
+  <h3>TLB — кэш преобразований</h3>
+  <p>«Обход» 4-уровневой таблицы (page walk) при каждом обращении — это 4 дополнительных обращения к памяти. Такое недопустимо, поэтому MMU хранит недавно использованные преобразования в <b>TLB</b>. В TLB первого уровня обычно несколько десятков записей, а в TLB второго уровня — до 1–3 тысяч. Благодаря локальности hit rate TLB обычно выше 99%.</p>
 
   <h3>Как обрабатывается ошибка страницы (page fault)?</h3>
   <div class="w-order" data-title="Порядок обработки ошибки страницы" data-desc="Расставьте шаги в правильной последовательности."><script type="application/json">
   ["Процессор обращается к виртуальному адресу, запись в TLB не найдена","MMU sahifa jadvalini o‘qiydi va P (present) = 0 ekanini ko‘radi","Устройство создает исключение page fault, управление переходит в ядро OT","ОТ найдет свободный фрейм или выберет жертвенную страницу с помощью алгоритма замены (если она грязная , записывает на диск)","Читать нужную страницу с диска (pagefile/swap или файл) в фрейм","Sahifa jadvali yangilanadi: PFN yoziladi, P = 1","Повторить выполнение отключенной команды теперь перевод завершен"]
   </script></div>
-  <div class="callout info"><span class="ct">Малозначительные и большие ошибки</span><p>Если страница уже находится в оперативной памяти (например, страница библиотеки, совместная с другим процессом) и требуется только запись в таблицу <b>мягкая (незначительная) ошибка</b>, микросекунд. <b>hard (мажорный) fault</b>Десятки сотен микросекунд на SSD, миллисекунды на HDD. Hard Faults/sec в Resource Monitor Windows считает именно второй.</p></div>
+  <div class="callout info"><span class="ct">Minor и major fault</span><p>Если страница уже есть в RAM (например, страница библиотеки, общей с другим процессом) и нужно лишь внести запись в таблицу, это <b>soft (minor) fault</b> — решается за микросекунды. Если приходится читать с диска, это <b>hard (major) fault</b>: на SSD десятки и сотни микросекунд, на HDD — миллисекунды. Столбец «Hard Faults/sec» в Resource Monitor в Windows считает именно вторые.</p></div>
 
-  <h3>Симулятор: от виртуального до физического адреса</h3>
-  <p>Система обучения: 16-битный виртуальный адрес, страница <b>4 КБ</b> (то есть, первая шестизначная цифра VPN, остальные 3 - offset), в RAM только <b>4 фрейма</b>, TLB 2 запись. Введите адрес или нажмите одну из кнопок. Проследите за появлением ошибок страницы, перейдя снова на ту же страницу и получив хит TLB; просмотрите ошибку страницы и замещение при открытии новой страницы.</p>
+  <h3>Симулятор: от виртуального адреса к физическому</h3>
+  <p>Учебная система: 16-битный виртуальный адрес, страница <b>4 КБ</b> (значит, первая hex-цифра — VPN, остальные 3 — offset), в RAM всего <b>4 фрейма</b>, TLB на 2 записи. Введите адрес или нажмите одну из кнопок. Обратитесь к той же странице повторно и увидите TLB hit; обращайтесь к новым страницам и наблюдайте page fault и замещение.</p>
   <div class="card" id="m07-vm">
     <style>
       #m07-vm .v-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:10px}
@@ -1054,14 +1054,14 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
       #m07-vm h5{margin:0 0 4px;font-size:.9rem;color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-kalit: Транслятор MMU</h4>
-    <div class="row"><span>VA = 0x</span><input class="v-in" value="2A7C" maxlength="4" aria-label="Виртуальный адрес"><button class="btn sm primary v-go" type="button">Перевод</button><button class="btn sm v-rnd" type="button">Случайно</button><button class="btn sm v-same" type="button">Та же страница, другой офсет</button><button class="btn sm v-reset" type="button">:ik-takror: Заново</button></div>
+    <div class="row"><span>VA = 0x</span><input class="v-in" value="2A7C" maxlength="4" aria-label="Виртуальный адрес, hex"><button class="btn sm primary v-go" type="button">Перевод</button><button class="btn sm v-rnd" type="button">Случайно</button><button class="btn sm v-same" type="button">Та же страница, другой offset</button><button class="btn sm v-reset" type="button">:ik-takror: Заново</button></div>
     <div class="v-g">
       <div><h5>TLB (2 записи, LRU)</h5><table class="v-tlb"></table></div>
       <div><h5>Таблица страниц (16 записей)</h5><table class="v-pt"></table></div>
       <div><h5>Физическая память (4 фрейма)</h5><table class="v-ram"></table></div>
     </div>
-    <div class="v-steps">Введите адрес и нажмите "Перевести".</div>
-    <div class="v-stat"><span>Показатель TLB: <b class="v-th" style="color:var(--ok)">0</b></span><span>Мисс ЛТБ: <b class="v-tm" style="color:var(--warn)">0</b></span><span>Ошибка страницы <b class="v-pf" style="color:var(--bad)">0</b></span></div>
+    <div class="v-steps">Введите адрес и нажмите «Преобразовать».</div>
+    <div class="v-stat"><span>TLB hit: <b class="v-th" style="color:var(--ok)">0</b></span><span>TLB miss: <b class="v-tm" style="color:var(--warn)">0</b></span><span>Page fault: <b class="v-pf" style="color:var(--bad)">0</b></span></div>
   </div>
   <script>
   (function(){
@@ -1072,7 +1072,7 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
       pt=[];for(var i=0;i<16;i++)pt.push({v:false,f:0});
       pt[0]={v:true,f:2};pt[2]={v:true,f:0};pt[5]={v:true,f:3};pt[9]={v:true,f:1};
       ram=[2,9,0,5];fifo=[2,9,0,5];tlb=[{v:true,p:2,f:0,t:0},{v:false,p:0,f:0,t:0}];clk=1;th=tm=pf=0;draw(-1,'');
-      w.querySelector('.v-steps').textContent='Введите адрес и нажмите "Перевести".';
+      w.querySelector('.v-steps').textContent='Введите адрес и нажмите «Преобразовать».';
     }
     function draw(vp,cls){
       var h='<tr><th>VPN</th><th>PFN</th></tr>';
@@ -1124,30 +1124,30 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
   </script></div>
 </section>
 
-<section class="sec" data-toc="Влияние на продуктивность" data-sub="Тема 7.4">
-  <h2>Влияние кеша и виртуальной памяти на производительность компьютерной системы</h2>
-  <p class="lead-p">У меня 5 ГГ процессора, почему программа медленна? Часто ответ не в частоте тактов, а в обращении к памяти. Эффективность кеша и виртуальной памяти можно измерить одним числом.</p>
-  <div class="callout def"><span class="ct">Формула АМАТ</span><p><strong>AMAT</strong> (Average Memory Access Time среднее время доступа к памяти) = <b>Время попадания + Мисс-рейс × Мисс-пенальти</b>.<br>Для многоуровневого кеша: AMAT = t<sub>L1</sub> + м<sub>L1</sub> × (т)<sub>L2</sub> + м<sub>L2</sub> × (т)<sub>L3</sub> + м<sub>L3</sub> × т<sub>RAM</sub>)), где m соответствует <b>локальный</b> доля мисс.</p></div>
-  <p><b>Пример.</b> L1: 1 нс, мисс 5%; L2: 4 нс, мисс 20%; RAM: 80 нс. AMAT = 1 + 0,05 × (4 + 0,2 × 80) = 1 + 0,05 x 20 = <b>2 нс</b>Если бы не кеширование, то каждая передача была бы 80 нс 40 раз медленнее!</p>
-  <div class="table-wrap"><div class="cap">Таблица 7.5 . Небольшое изменение Miss Rate приводит к значительным изменениям (t<sub>L1</sub> = 1 нс, мисс пенальти = 80 нс)</div>
-  <table><thead><tr><th>Уровень попадания L1</th><th>AMAT</th><th>по сравнению с 99%</th></tr></thead><tbody>
+<section class="sec" data-toc="Влияние на производительность" data-sub="Тема 7.4">
+  <h2>Влияние кэш- и виртуальной памяти на производительность компьютерной системы</h2>
+  <p class="lead-p">«У меня процессор на 5 ГГц, почему программа тормозит?» — часто ответ не в тактовой частоте, а в обращениях к памяти. Эффективность кэша и виртуальной памяти можно измерить одним числом.</p>
+  <div class="callout def"><span class="ct">Формула AMAT</span><p><strong>AMAT</strong> (Average Memory Access Time — среднее время обращения) = <b>Hit time + Miss rate × Miss penalty</b>.<br>Для многоуровневого кэша: AMAT = t<sub>L1</sub> + m<sub>L1</sub> × (t<sub>L2</sub> + m<sub>L2</sub> × (t<sub>L3</sub> + m<sub>L3</sub> × t<sub>RAM</sub>)), где m — <b>локальная</b> доля промахов данного уровня.</p></div>
+  <p><b>Пример.</b> L1: 1 нс, miss 5%; L2: 4 нс, miss 20%; RAM: 80 нс. AMAT = 1 + 0,05 × (4 + 0,2 × 80) = 1 + 0,05 × 20 = <b>2 нс</b>. Без кэша каждое обращение занимало бы 80 нс — в 40 раз медленнее!</p>
+  <div class="table-wrap"><div class="cap">Таблица 7.5. Небольшое изменение miss rate даёт большую разницу (t<sub>L1</sub> = 1 нс, miss penalty = 80 нс)</div>
+  <table><thead><tr><th>L1 hit rate</th><th>AMAT</th><th>По сравнению с 99%</th></tr></thead><tbody>
     <tr><td>99%</td><td>1 + 0,01 × 80 = 1,8 нс</td><td>1×</td></tr>
-    <tr><td>97%</td><td>1 + 0,03 × 80 = 3,4 нс</td><td>≈ 1,9х медленнее</td></tr>
-    <tr><td>90%</td><td>1 + 0,10 × 80 = 9 нс</td><td>5x медленнее</td></tr>
+    <tr><td>97%</td><td>1 + 0,03 × 80 = 3,4 нс</td><td>≈ в 1,9 раза медленнее</td></tr>
+    <tr><td>90%</td><td>1 + 0,10 × 80 = 9 нс</td><td>в 5 раз медленнее</td></tr>
   </tbody></table></div>
-  <h3>стоимость виртуальной памяти</h3>
-  <p><b>Время эффективного обращения</b> (EAT) с TLB: EAT ≈ TLB hit rate × t<sub>мем</sub> + TLB miss rate × (т)<sub>ходить</sub> + т<sub>мем</sub>С ошибками страницы: EAT = (1 − p) × t<sub>мем</sub> + п × т<sub>ошибка</sub>. Если t<sub>мем</sub> = 100 нс, если жесткий дефект 8 мс (HDD), даже <b>p = 0,001</b> (одна из тысячи) и EAT ≈ 8,1 μs на <b>80 раз</b> SSD-накопители дешевле, но всё равно в тысячу раз медленнее RAM.</p>
-  <div class="callout warn"><span class="ct">Thrashing ( просветление)</span><p>Если рабочий набор процессов не вмещает в себя оперативную память, большую часть времени система тратит на перемещение страниц между диском и RAM: индикатор диска постоянно горит, мышь отключается.</p></div>
+  <h3>«Цена» виртуальной памяти</h3>
+  <p><b>Эффективное время доступа</b> (EAT) с учётом TLB: EAT ≈ TLB hit rate × t<sub>mem</sub> + TLB miss rate × (t<sub>walk</sub> + t<sub>mem</sub>). А с учётом ошибок страниц: EAT = (1 − p) × t<sub>mem</sub> + p × t<sub>fault</sub>. Если t<sub>mem</sub> = 100 нс, а hard fault — 8 мс (HDD), то даже <b>p = 0,001</b> (один случай из тысячи) замедляет EAT до ≈ 8,1 мкс — в <b>80 раз</b>. На SSD fault дешевле, но всё равно в тысячи раз медленнее RAM.</p>
+  <div class="callout warn"><span class="ct">Thrashing («пробуксовка»)</span><p>Если рабочие наборы процессов не помещаются в RAM, система большую часть времени тратит на перекачку страниц между диском и RAM: индикатор диска горит без перерыва, мышь «замирает». Лечение — добавить RAM, закрыть программы или уменьшить рабочий набор. Увеличение pagefile лишь предотвращает сбой, но скорости не даёт.</p></div>
 
-  <h3>Программа может помочь с кэшем</h3>
-  <p>Двухмерная массивная память в C/C++ <b>строка-строка</b> Следующие два цикла рассчитывают одинаковую сумму, но на больших массивах первый работает в несколько раз быстрее:</p>
+  <h3>Программист тоже может помочь кэшу</h3>
+  <p>В C/C++ двумерный массив располагается в памяти <b>по строкам</b> (row-major). Два цикла ниже вычисляют одну и ту же сумму, но на больших массивах первый работает в несколько раз быстрее:</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ По строке (для удобства кэширования)</h4><pre class="code"><span class="tk">for</span> (i = <span class="tn">0</span>; i &lt; N; i++)
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ По строкам (удобно для кэша)</h4><pre class="code"><span class="tk">for</span> (i = <span class="tn">0</span>; i &lt; N; i++)
   <span class="tk">for</span> (j = <span class="tn">0</span>; j &lt; N; j++)
-    s += a[i][j];  <span class="tc">// qo‘shni manzillar</span></pre><p style="margin:0">16 штук из одного 64-байтового строка <code>int</code> и получается, что они будут заменены.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--bad)">По столбцу (постепенно)</h4><pre class="code"><span class="tk">for</span> (j = <span class="tn">0</span>; j &lt; N; j++)
+    s += a[i][j];  <span class="tc">// qo‘shni manzillar</span></pre><p style="margin:0">Из одной 64-байтной строки подряд берутся 16 значений <code>int</code>.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ По столбцам (медленно)</h4><pre class="code"><span class="tk">for</span> (j = <span class="tn">0</span>; j &lt; N; j++)
   <span class="tk">for</span> (i = <span class="tn">0</span>; i &lt; N; i++)
-    s += a[i][j];  <span class="tc">// har safar N×4 bayt sakrash</span></pre><p style="margin:0">Каждое обращение попадает в новую строку, много мисс; при большом N также увеличивается количество мисс TLB.</p></div>
+    s += a[i][j];  <span class="tc">// har safar N×4 bayt sakrash</span></pre><p style="margin:0">Каждое обращение попадает в новую строку, много промахов; при большом N растут и промахи TLB.</p></div>
   </div>
   <div class="hayot">
     <div><span class="e">:ik-video:</span><b>Монтаж 4K-видео</b>Если буфер кадров в Premiere Pro помещается в кэш и RAM, таймлайн идёт плавно; если нет — начинается подкачка страниц и превью зависает.</div>
@@ -1156,9 +1156,9 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
   </div>
 
   <div class="boss">
-    <h3>Мини-задание: Калькулятор АМАТ</h3>
-    <p>Программа вводит 5 цифр (каждая отдельной строкой): L1 время попадания (нс), L1 доля пропусков (%), L2 время попадания ( нс), L2 локальное количество пропусков (%), RAM время обращения (нс). <b>AMAT = X.XX ns</b> (в 2-х комнатах точности) <span class="xp">+ 30 ОК</span></p>
-    <div class="w-py" id="py-2" data-title="Калькулятор АМАТ" data-stdin="1\n5\n4\n20\n80">
+    <h3>Мини-задание: калькулятор AMAT</h3>
+    <p>Программа вводит 5 чисел (каждое в отдельной строке): время попадания L1 (ns), долю промахов L1 (%), время попадания L2 (ns), локальную долю промахов L2 (%), время обращения к RAM (ns). Выведите результат в виде <b>AMAT = X.XX ns</b> (с точностью до 2 знаков). <span class="xp">+30 XP</span></p>
+    <div class="w-py" id="py-2" data-title="Калькулятор AMAT" data-stdin="1\n5\n4\n20\n80">
     <script type="text/plain" class="kod">
 t1 = float(input())
 m1 = float(input())
@@ -1183,24 +1183,24 @@ print(f"AMAT = {amat:.2f} ns")
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Неверное мнение</th><th>На самом деле</th></tr></thead><tbody>
-    <tr><td>Кэш Часть RAM</td><td>Кэш представляет собой отдельную SRAM-память внутри кристалла процессора; RAM - DRAM в отдельных модулях.</td></tr>
-    <tr><td>Чем больше L3, тем быстрее процессор.</td><td>Только рабочая масса больше, чем в L2, но значительна для задач с вместимостью до L3.</td></tr>
-    <tr><td>Расчет битов сдвига из емкости кеша</td><td>Оффсет <b>строка</b> размер: log2(64) = 6. индекс определяет количество наборов в строке.</td></tr>
-    <tr><td>Забудьте делить сумму на ways</td><td>Sets = емкость / (строка × способы). 32 KB, 64 B, 8-way → 64 set, а не 512.</td></tr>
-    <tr><td>Виртуальная память = pagefile.sys</td><td>Pagefile место для извлечения только страниц. Виртуальная память весь механизм перевода (MMU, таблицы, TLB, защита).</td></tr>
-    <tr><td>Удаление Pagefile ускоряет работу компьютера</td><td>При достаточном объеме оперативной памяти практически нет разницы, а при недостаточном программное обеспечение закрывается с ошибкой "не хватает памяти".</td></tr>
-    <tr><td>Смешение L1 и TLB</td><td>Адрес TLB <b>tarjimalarini</b>, а L1 <b>информацию и команды</b> сохраняет.</td></tr>
+    <tr><td>«Кэш — это часть RAM»</td><td>Кэш — отдельная память SRAM внутри кристалла процессора; RAM — это DRAM на отдельных модулях.</td></tr>
+    <tr><td>«Чем больше L3, тем быстрее процессор»</td><td>Заметно только в задачах, где рабочий набор больше L2, но помещается в L3. С ростом объёма немного растёт и задержка.</td></tr>
+    <tr><td>Вычислять биты offset по объёму кэша</td><td>Offset определяется размером <b>строки</b>: log₂(64) = 6. Объём определяет число множеств (index).</td></tr>
+    <tr><td>Забыть разделить на ways при подсчёте множеств</td><td>Sets = объём / (строка × ways). 32 КБ, 64 Б, 8-way → 64 множества, а не 512.</td></tr>
+    <tr><td>«Виртуальная память = pagefile.sys»</td><td>Pagefile — это лишь место, куда выгружаются страницы. Виртуальная память — весь механизм преобразования (MMU, таблицы, TLB, защита).</td></tr>
+    <tr><td>«Если отключить pagefile, компьютер станет быстрее»</td><td>Когда RAM хватает, разницы почти нет, а когда не хватает, программы закрываются с ошибкой «недостаточно памяти». Рекомендация Windows — размер, управляемый системой.</td></tr>
+    <tr><td>Путать TLB и кэш L1</td><td>TLB хранит <b>преобразования</b> адресов, а L1 — <b>данные и команды</b>.</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="minut"><h4>// ЗАПОМНИТЕ ЗА 1 МИНУТУ</h4><ol>
-    <li>Кэш Быстрая SRAM между CPU и RAM; из-за локализации 9099% запросов обнаруживаются в кэше.</li>
-    <li>Строка = 64 В; адрес = tag . Индекс - offset . Sets = емкость / (стр. × ways).</li>
-    <li>Direct-mapped → много конфликтов; N-way → компромиссный; полностью ассоциативный → дорогой.</li>
-    <li>Виртуальный адрес = VPN оффсет; MMU, таблица страниц и TLB превращают его в физический адрес.</li>
-    <li>АМАТ = hit time + miss rate × miss penalty; page fault самая дорогая мисс.</li>
+    <li>Кэш — быстрая SRAM между CPU и RAM; благодаря локальности 90–99% запросов находят данные в кэше.</li>
+    <li>Строка = 64 Б; адрес = tag | index | offset; sets = объём / (строка × ways).</li>
+    <li>Direct-mapped → много конфликтов; N-way → компромисс; полностью ассоциативный → дорого.</li>
+    <li>Виртуальный адрес = VPN | offset; MMU, таблица страниц и TLB превращают его в физический.</li>
+    <li>AMAT = hit time + miss rate × miss penalty; page fault — самый дорогой промах.</li>
   </ol></div>
   <div class="w-match" data-title="Понятие и его описание"><script type="application/json">
   [["Compulsory miss","Первое обращение к блоку"],["Capacity miss","Рабочий набор не содержит кэша"],["Conflict miss","Блоки попадают в один набор, выдавливая друг друга."],["Write-back","Обновление при выходе из строки RAM"],["TLB","Кэширование переводов адресов"],["Hard page fault","Страница считывается с диска"]]
@@ -1232,26 +1232,26 @@ print(f"AMAT = {amat:.2f} ns")
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Зачем нужна кэш-память и какая технология её создает?</summary><p>Для скрытия разницы между скоростью процессора и оперативной памяти; часто сохраняет копию необходимой информации рядом с процессором.</p></details>
-    <details class="qa"><summary>Объясните локальность во времени и пространстве на примерах.</summary><p>Циклический счетчик по времени, циклические команды используются повторно. Соседние элементы массива по пространству, последовательные команды</p></details>
-    <details class="qa"><summary>Чем отличаются L1, L2 и L3 кэши?</summary><p>L1 самый маленький (десятки КБ) и быстрый (≈ 45 тактов), отдельно для команд/данных, на каждое ядро.</p></details>
-    <details class="qa"><summary>Сравните прямо-маппированный, полностью ассоциативный и сборный ассоциативный кэш.</summary><p>Direct-mapped: блок прост на один конкретный ряд, конфликт много. Полностью ассоциативный: любой из рядов не имеет конфликта, но сравнение всех тегов дорогостоящее. N-way: блок является компромиссным решением для одного из Н рядов в одном наборе.</p></details>
-    <details class="qa"><summary>Как разделить адрес на нижний колонтитул, индекс и офсет?</summary><p>Оффсет = log2 ((размер строки), индекс = log2 ((пространство / (строка × пути)), тег = оставшиеся верхние биты.</p></details>
-    <details class="qa"><summary>В чем разница между политикой write-through и write-back?</summary><p>Write-through обновляет оперативную память сразу при каждой записи (простой, с большим трафиком). Write-back обновляет только кэш, вставляется dirty bit, RAM обновляется при выводе строки.</p></details>
-    <details class="qa"><summary>Какие преимущества дает виртуальная память?</summary><p>Защита процессов друг от друга, адресная площадь больше RAM, иллюзия непрерывной памяти, совместное использование библиотек.</p></details>
-    <details class="qa"><summary>Как виртуальный адрес превращается в физический?</summary><p>ВА делится на VPN и offset; MMU сначала из TLB, а если нет, то найдет PFN в таблице страниц, соответствующую VPN; PA = PFN и неизменный offset.</p></details>
-    <details class="qa"><summary>Как обрабатывается page fault?</summary><p>MMU видит P = 0 и создает исключение; ОТ выделяет фрейм (извлекает жертвенную страницу, если это необходимо), загружает страницу с диска, обновляет таблицу и выполняет команду снова.</p></details>
-    <details class="qa"><summary>Что такое АМАТ и как его уменьшить?</summary><p>Среднее время обращения = hit time + miss rate × miss penalty. Снижение: увеличение кашера или повышение ассоциативности (miss rate), многоуровневый кэш (miss penalty), написание удобного кода для кэша</p></details>
+    <details class="qa"><summary>Зачем нужна кэш-память и по какой технологии она строится?</summary><p>Чтобы скрыть разницу в скорости процессора и RAM; она хранит копию часто нужных данных рядом с процессором. Строится на SRAM, внутри кристалла процессора.</p></details>
+    <details class="qa"><summary>Объясните временную и пространственную локальность на примерах.</summary><p>Временная — повторно используются счётчик цикла и команды цикла. Пространственная — соседние элементы массива, последовательные команды.</p></details>
+    <details class="qa"><summary>Чем различаются кэши L1, L2 и L3?</summary><p>L1 — самый маленький (десятки КБ) и быстрый (≈ 4–5 тактов), раздельный для команд и данных, у каждого ядра свой. L2 — от сотен КБ до нескольких МБ, ≈ 12–16 тактов, обычно у каждого ядра свой. L3 — десятки МБ, ≈ 40–60 тактов, общий для всех ядер.</p></details>
+    <details class="qa"><summary>Сравните кэши с прямым, полностью ассоциативным и множественно-ассоциативным отображением.</summary><p>Direct-mapped: блок попадает в одну определённую строку — просто, но много конфликтов. Полностью ассоциативный: в любую строку — конфликтов нет, но сравнивать все теги дорого. N-way: блок попадает в одну из N строк одного множества — компромиссное решение.</p></details>
+    <details class="qa"><summary>Как адрес разбивается на tag, index и offset?</summary><p>Offset = log₂(размер строки), index = log₂(объём / (строка × ways)), tag = оставшиеся старшие биты.</p></details>
+    <details class="qa"><summary>В чём разница между политиками write-through и write-back?</summary><p>Write-through — при каждой записи сразу обновляется и RAM (просто, много трафика). Write-back — обновляется только кэш, ставится dirty bit, а RAM обновляется при вытеснении строки.</p></details>
+    <details class="qa"><summary>Какие преимущества даёт виртуальная память?</summary><p>Защита процессов друг от друга, адресное пространство больше RAM, иллюзия непрерывной памяти, совместное использование общих библиотек.</p></details>
+    <details class="qa"><summary>Как виртуальный адрес преобразуется в физический?</summary><p>VA делится на VPN и offset; MMU ищет PFN, соответствующий VPN, сначала в TLB, а если там нет — в таблице страниц; PA = PFN и неизменённый offset.</p></details>
+    <details class="qa"><summary>Как обрабатывается page fault?</summary><p>MMU видит P = 0 и вызывает исключение; ОС выделяет фрейм (при необходимости вытесняя страницу-жертву), загружает страницу с диска, обновляет таблицу, и команда выполняется заново.</p></details>
+    <details class="qa"><summary>Что такое AMAT и как его уменьшить?</summary><p>Среднее время обращения = hit time + miss rate × miss penalty. Как уменьшить: увеличить кэш или повысить ассоциативность (miss rate), использовать многоуровневый кэш (miss penalty), писать удобный для кэша код.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Темы самостоятельного образования в программе предмета: <b>Уровни L1, L2 и L3 кэша</b> (2 часа) и <b>Принцип организации и работы виртуальной памяти</b> (2 часа).</p>
+  <p>Темы самостоятельной работы из программы дисциплины: <b>«Уровни L1, L2 и L3 кэш-памяти»</b> (2 часа) и <b>«Организация и принцип работы виртуальной памяти»</b> (2 часа).</p>
   <ol class="num-list">
-    <li>Определите параметры кеша L1, L2, L3 процессора на вашем компьютере (или лабораторном) с помощью Task Manager и CPU-Z: емкость, способы, размер строки.</li>
-    <li>Разделите местоположение для кэша вашего варианта на tag/index/offset и создайте вручную таблицу hits/miss для потока из 8 мест (проверьте это в симуляторе).</li>
-    <li>Преобразуйте ВА, выданный для виртуальной системы хранения данных, в ПА и покажите результат с помощью битовой схемы.</li>
+    <li>Определите с помощью Task Manager и CPU-Z параметры кэшей L1, L2, L3 процессора своего компьютера (или компьютера в лаборатории): объём, ways, размер строки. Приложите снимки экрана.</li>
+    <li>Для кэша из своего варианта разбейте адрес на tag/index/offset и вручную составьте таблицу hit/miss для потока из 8 адресов (проверьте в симуляторе).</li>
+    <li>Для системы виртуальной памяти из своего варианта преобразуйте заданный VA в PA и покажите результат на битовой схеме.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["Кэш: 32 KB, 8-way, строка 64 B, адрес 32 бит. VA 0x0040A3F4, страница 4 KB, VPN 0x0040A → PFN 0x1C3.",
@@ -1269,25 +1269,25 @@ print(f"AMAT = {amat:.2f} ns")
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Установлены и объяснены кэш- параметры вашего компьютера</td><td>1</td></tr>
-    <tr><td>Тег/index/offset правильно рассчитан (с формулами)</td><td>1</td></tr>
-    <tr><td>График хит/мисс правильный, виды мисс указаны (3C)</td><td>1</td></tr>
-    <tr><td>VA → PA верный перевод, битовая схема прорисована</td><td>1</td></tr>
-    <tr><td>Вывод: влияние кеша и виртуальной памяти на производительность (на примере АМАТ)</td><td>1</td></tr>
+    <tr><td>Параметры кэша своего компьютера определены и прокомментированы</td><td>1</td></tr>
+    <tr><td>Tag/index/offset вычислены верно (с формулами)</td><td>1</td></tr>
+    <tr><td>Таблица hit/miss верна, указаны типы промахов (3C)</td><td>1</td></tr>
+    <tr><td>Преобразование VA → PA верно, битовая схема начерчена</td><td>1</td></tr>
+    <tr><td>Вывод: влияние кэш- и виртуальной памяти на производительность (с примером AMAT)</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Кэширование</b>Быстрая SRAM между процессором и оперативной памятью; скрывает задержку RAM.</div>
-    <div><b>Локальность</b>Основа, по которой работает в пространстве и времени.</div>
-    <div><b>L1 / L2 / L3</b>От маленького и быстрого к большому и медленному; L3 общий.</div>
-    <div><b>Размещение</b>Direct-mapped, полностью ассоциированный, N-way; адрес = tag. индекс офсет.</div>
-    <div><b>Политики</b>Замена LRU; write-back + dirty bit; модель 3C miss.</div>
-    <div><b>Виртуальная память</b>ВА = VPN. офсет; MMU, таблица страниц, TLB; защита и большая площадь.</div>
-    <div><b>Page fault (страница ошибка)</b>Страница отсутствует в оперативной памяти → Загружает ОТ → Команда выполняется заново</div>
-    <div><b>AMAT</b>Hit time + miss rate × miss penalty небольшая разница в мисс-рейсе - большая разница в скорости.</div>
+    <div><b>Кэш</b>Быстрая SRAM между CPU и RAM; скрывает задержку RAM.</div>
+    <div><b>Локальность</b>Временная и пространственная — основа работы кэша.</div>
+    <div><b>L1 / L2 / L3</b>От маленького и быстрого к большому и медленному; L3 — общий.</div>
+    <div><b>Отображение</b>Direct-mapped, полностью ассоциативное, N-way; адрес = tag | index | offset.</div>
+    <div><b>Политики</b>Замещение LRU; write-back + dirty bit; модель промахов 3C.</div>
+    <div><b>Виртуальная память</b>VA = VPN | offset; MMU, таблица страниц, TLB; защита и большое пространство.</div>
+    <div><b>Page fault</b>Страницы нет в RAM → ОС загружает её → команда выполняется заново.</div>
+    <div><b>AMAT</b>Hit time + miss rate × miss penalty — малая разница в miss rate даёт большую разницу в скорости.</div>
   </div>
 </section>
 <section class="final" id="natija">

@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "amaliy", "num": 10, "prog": "kte", "title": "Determining the technical parameters of PCI Express devices", "lead": "In the lecture we studied PCI Express lanes and generations. Today we read the “passport” of every PCIe device in your computer: <b>Vendor ID</b> and <b>Device ID</b>, maximum and current <b>link speed</b> (GT/s) and <b>width</b> (x1…x16). You’ll learn to read the output of Device Manager, HWiNFO, GPU-Z and <code>lspci</code> on Linux, and to determine whether a device is running “at full power” or the slot is limiting it.", "duration": "2 academic hours (80 minutes)", "goals": ["You can find PCIe devices in Device Manager and read their hardware IDs and connection settings", "You can interpret the PCIe data from HWiNFO, GPU-Z, CrystalDiskInfo and lspci output", "You can identify the manufacturer and device from VEN/DEV IDs", "You can compare the maximum and current connection (LnkCap / LnkSta) to find out what caused the lowered connection", "You can write Python programs that calculate PCIe generation and bandwidth throughput", "You can define a narrow configuration of processor and chipset lines"], "plan": ["Determining the technical parameters of PCI Express devices"], "file": "10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "amaliy", "num": 10, "prog": "kte", "title": "Determining the technical parameters of PCI Express devices", "lead": "In the lecture we studied PCI Express lanes and generations. Today we read the “passport” of every PCIe device in your computer: <b>Vendor ID</b> and <b>Device ID</b>, maximum and current <b>link speed</b> (GT/s) and <b>width</b> (x1…x16). You’ll learn to read the output of Device Manager, HWiNFO, GPU-Z and <code>lspci</code> on Linux, and to determine whether a device is running “at full power” or the slot is limiting it.", "duration": "2 academic hours (80 minutes)", "goals": ["find PCIe devices in Device Manager and read their Hardware Ids and link parameters", "interpret the PCIe information in the output of HWiNFO, GPU-Z, CrystalDiskInfo and lspci", "identify the manufacturer and device from the VEN/DEV identifiers", "compare the maximum and current link (LnkCap / LnkSta) and find the cause of a downgraded link", "write Python programs that calculate bandwidth from the PCIe generation and width", "identify the bottleneck of a configuration with respect to processor and chipset lanes"], "plan": ["Determining the technical parameters of PCI Express devices"], "file": "10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>Computer Organization</span></a>
@@ -658,12 +658,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <span class="chip">:ik-kitob: <b>Practical class 10</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">🛰 <b>Hardware simulators</b></span>
-    <span class="chip">⚡ Every device has a passport</span>
+    <span class="chip">⚡ Every device has its own fact sheet</span>
   </div>
   <div class="num">10</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can find PCIe devices in Device Manager and read their hardware IDs and connection settings</li><li>You can interpret the PCIe data from HWiNFO, GPU-Z, CrystalDiskInfo and lspci output</li><li>You can identify the manufacturer and device from VEN/DEV IDs</li><li>You can compare the maximum and current connection (LnkCap / LnkSta) to find out what caused the lowered connection</li><li>You can write Python programs that calculate PCIe generation and bandwidth throughput</li><li>You can define a narrow configuration of processor and chipset lines</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Determining the technical parameters of PCI Express devices</li></ol></div></div><div class="pyto"><p>If an idle graphics card shows “PCIe 1.1”, don’t panic — that’s power saving. The real check is done <b>under load</b>: use the “?” button in GPU-Z (render test) or look again while a game is running :ik-koz:</p></div></section>
-<div class="hook"><b class="q">You get a new graphics card, but it doesn't have the FPS expected in games.</b><p>Sometimes the answer is on the motherboard: it's in a 16x16 slot, which is electrically insulated. <b>x 4</b> Or if the NVMe drive is Gen 4, but it's stuck in a Gen 3 cell, you can't see these errors. <b>technical parameters</b> Today, you're going to learn how to X-ray a computer without actually opening the inside of it.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>find PCIe devices in Device Manager and read their Hardware Ids and link parameters</li><li>interpret the PCIe information in the output of HWiNFO, GPU-Z, CrystalDiskInfo and lspci</li><li>identify the manufacturer and device from the VEN/DEV identifiers</li><li>compare the maximum and current link (LnkCap / LnkSta) and find the cause of a downgraded link</li><li>write Python programs that calculate bandwidth from the PCIe generation and width</li><li>identify the bottleneck of a configuration with respect to processor and chipset lanes</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Determining the technical parameters of PCI Express devices</li></ol></div></div><div class="pyto"><p>If an idle graphics card shows “PCIe 1.1”, don’t panic — that’s power saving. The real check is done <b>under load</b>: use the “?” button in GPU-Z (render test) or look again while a game is running :ik-koz:</p></div></section>
+<div class="hook"><b class="q">You bought a new graphics card, but the games don't reach the expected FPS. Who is to blame?</b><p>Sometimes the answer is in the motherboard: the card sits in the lower “x16” slot, which is electrically only <b>x4</b> and connected through the chipset. Or an NVMe drive is Gen 4 but ended up in a Gen 3 socket. Such mistakes are invisible to the eye — they can only be found by reading the device's <b>technical parameters</b>. Today you will learn to take an “X-ray” of a computer with software, without opening it.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -683,15 +683,15 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 10.1 PCIe generations, codes and single line speeds (in one direction)</div>
-  <table><thead><tr><th>Generation</th><th>GT / s</th><th>Encoding</th><th>One line</th><th>The Windows code *</th></tr></thead><tbody>
-    <tr><td>Gen 1</td><td>2,5</td><td>8b / 10b</td><td>250 MB / s or more</td><td>1</td></tr>
-    <tr><td>Gen 2 is</td><td>5,0</td><td>8b / 10b</td><td>500 MB / s or more</td><td>2</td></tr>
-    <tr><td>Gen 3 is</td><td>8,0</td><td>128b or 130b</td><td>≈ 985 MB/s</td><td>3</td></tr>
-    <tr><td>Gen 4 is</td><td>16,0</td><td>128b or 130b</td><td>≈ 1969 MB/s</td><td>4</td></tr>
-    <tr><td>Gen 5 is</td><td>32,0</td><td>128b or 130b</td><td>≈ 3938 MB/s</td><td>5</td></tr>
+  <div class="table-wrap"><div class="cap">Table 10.1. PCIe generations, codes and speed of one lane (in one direction)</div>
+  <table><thead><tr><th>Generation</th><th>GT/s</th><th>Coding</th><th>One lane</th><th>Windows code*</th></tr></thead><tbody>
+    <tr><td>Gen 1</td><td>2,5</td><td>8b/10b</td><td>250 MB/s</td><td>1</td></tr>
+    <tr><td>Gen 2</td><td>5,0</td><td>8b/10b</td><td>500 MB/s</td><td>2</td></tr>
+    <tr><td>Gen 3</td><td>8,0</td><td>128b/130b</td><td>≈ 985 MB/s</td><td>3</td></tr>
+    <tr><td>Gen 4</td><td>16,0</td><td>128b/130b</td><td>≈ 1969 MB/s</td><td>4</td></tr>
+    <tr><td>Gen 5</td><td>32,0</td><td>128b/130b</td><td>≈ 3938 MB/s</td><td>5</td></tr>
   </tbody></table></div>
-  <p style="font-size:.92rem;color:var(--text-2)">* In Windows device specifications (DEVPKEY_PciDevice_CurrentLinkSpeed, etc.), the speed is often given by this serial number.</p>
+  <p style="font-size:.92rem;color:var(--text-2)">* In Windows device properties (DEVPKEY_PciDevice_CurrentLinkSpeed, etc.) the speed is often given as this ordinal number.</p>
   <pre class="code"><span class="code-cap">formulas</span>liniya_MB_s = GT_s * 1000 * samaradorlik / 8     <span class="tc"># 0.8 yoki 128/130</span>
 tezlik      = liniya_MB_s * kenglik
 ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot))</pre>
@@ -704,28 +704,28 @@ ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot
 </section>
 
 <section class="sec" data-toc="Work procedure" data-sub="Preparation">
-  <h2>Purpose of work, programs and procedure</h2>
+  <h2>Purpose of the work, programs and procedure</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p>Identify PCI Express devices on the computer, read their identifiers and connection parameters (bandwidth, bandwidth), compare the agreed connection with device capability, and evaluate system configuration.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Programs</h4><ul><li><b>Device Manager is</b> (<code>devmgmt.msc</code>)</li><li><b>HWiNFO is</b> Bus section</li><li><b>The GPU-Z</b> Bus interface</li><li><b>This is CrystalDiskInfo</b> Transfer mode</li><li><b>Powered by:</b>; on Linux <code>lspci</code></li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p>To identify the PCI Express devices in a computer, read their identifiers and link parameters (generation, width), compare the negotiated link with the device's capability and assess the system configuration.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Programs</h4><ul><li><b>Device Manager</b> (<code>devmgmt.msc</code>)</li><li><b>HWiNFO</b> — the Bus section</li><li><b>GPU-Z</b> — Bus Interface</li><li><b>CrystalDiskInfo</b> — Transfer Mode</li><li><b>PowerShell</b>; on Linux <code>lspci</code></li></ul></div>
   </div>
-  <h3>How to play on your computer</h3>
+  <h3>Procedure on your own computer</h3>
   <ol class="steps">
-    <li><div class="st-title">Device Manager</div><p><code>Win + X → Device Manager</code>. In the menu <b>View → Devices by connection</b> select: indicates how devices are connected , starting from the PCI bus in the tree processor (PCI Express Root Port → device).</p></li>
-    <li><div class="st-title">Device specifications</div><p>Double click the video card, NVMe controller or network card → <b>It is ... Details</b> from the list of properties: <b>Hardware ids</b>, <b>Location information</b>, <b>PCI current link</b>, <b>PCI max link speed is</b>, <b>PCI current link</b>, <b>PCI max link width</b> (The names may vary slightly depending on the version of Windows).</p></li>
+    <li><div class="st-title">Device Manager</div><p><code>Win + X → Device Manager</code>. In the menu, choose <b>View → Devices by connection</b>: the tree shows how devices are connected, starting from the processor's PCI bus (PCI Express Root Port → device).</p></li>
+    <li><div class="st-title">Device properties</div><p>Double-click the graphics card, NVMe controller or network card → the <b>Details</b> tab → from the Property list: <b>Hardware Ids</b>, <b>Location information</b>, <b>PCI current link speed</b>, <b>PCI max link speed</b>, <b>PCI current link width</b>, <b>PCI max link width</b> (the names may differ slightly between Windows versions).</p></li>
     <li><div class="st-title">With PowerShell</div><p><code>Get-PnpDevice -PresentOnly | Where-Object InstanceId -like 'PCI\*' | Select-Object FriendlyName, InstanceId</code>. For the required installation: <code>Get-PnpDeviceProperty -InstanceId '&lt;InstanceId&gt;' -KeyName DEVPKEY_PciDevice_CurrentLinkSpeed, DEVPKEY_PciDevice_CurrentLinkWidth, DEVPKEY_PciDevice_MaxLinkSpeed, DEVPKEY_PciDevice_MaxLinkWidth</code>.</p></li>
-    <li><div class="st-title">HWiNFO and GPU-Z</div><p>HWiNFO (without Summary-only mode) → <b>Bus is the PCI bus # n</b> → device: Maximum/Current Link Width, Maximum/corrent link speed. GPU-Z: the area next to the bus interface <b>?</b> button (render test) to see the current speed under load.</p></li>
-    <li><div class="st-title">For disk</div><p>CrystalDiskInfo → Transfer Mode: example <code>PCIe 3.0 x4 | PCIe 4.0 x4</code> Current mode on the left, maximum supported mode on the right. <code>SATA/600 | SATA/600</code>.</p></li>
-    <li><div class="st-title">Table and analysis</div><p>Make a table for all PCIe devices: name, VEN/DEV, max and current (speed, width), connection (CPU or chipset). Calculate speeds with independent task programs.</p></li>
+    <li><div class="st-title">HWiNFO and GPU-Z</div><p>HWiNFO (without Summary-only mode) → <b>Bus → PCI Bus #n</b> → device: “Maximum/Current Link Width”, “Maximum/Current Link Speed”. GPU-Z: the “Bus Interface” field and the <b>?</b> button next to it (render test) — to see the current speed under load.</p></li>
+    <li><div class="st-title">For drives</div><p>CrystalDiskInfo → “Transfer Mode”: for example <code>PCIe 3.0 x4 | PCIe 4.0 x4</code> — the current mode on the left, the maximum supported mode on the right. For a SATA drive: <code>SATA/600 | SATA/600</code>.</p></li>
+    <li><div class="st-title">Table and analysis</div><p>Make a table for all PCIe devices: name, VEN/DEV, max and current (speed, width), connection (CPU or chipset). Calculate the speeds with the programs from the independent tasks.</p></li>
   </ol>
 </section>
 
-<section class="sec" data-toc="The PCIe settings" data-sub="Practical 10">
+<section class="sec" data-toc="PCIe parameters" data-sub="Practical 10">
   <h2>Determining the technical parameters of PCI Express devices</h2>
-  <p class="lead-p">Three sample tasks: (1) read the device "passport" in Device Manager, (2) interpret the output of HWiNFO, GPU-Z and lspci, (3) calculate the results to find a bottleneck.</p>
+  <p class="lead-p">Three worked tasks: (1) reading a device's “fact sheet” in Device Manager, (2) interpreting the output of HWiNFO, GPU-Z and lspci, (3) calculating the results and finding the bottleneck.</p>
 
-  <h3>Device Manager (replication of the training)</h3>
-  <p>Select a device in the left tree, right <b>It is ... Details</b> Select a property from the Data Realistic <b>example</b> (Some IDs are mandatory for the course.) Task: Determine if each device is running at full capacity. Click Upload for a video card.</p>
+  <h3>Worked task 1. Device Manager (teaching replica)</h3>
+  <p>Select a device in the tree on the left and a property in the <b>Details</b> section on the right. The data is a realistic <b>sample</b> (some IDs are made up for teaching). Task: determine whether each device is running at its full capability. For the graphics card, try the “Apply load” button.</p>
   <div class="card" id="a10-dm">
     <style>
       #a10-dm .dm-win{border:1px solid #6b7c93;border-radius:6px;background:#fff;color:#111;font:13px Segoe UI,Tahoma,sans-serif;overflow:hidden}
@@ -749,12 +749,12 @@ ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot
       #a10-dm .dm-an{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--surface-2);font-size:.95rem}
     </style>
     <h4 style="margin-top:0">:ik-kompyuter: Device Manager (learning replica)</h4>
-    <div class="dm-win"><div class="dm-tb">Device Manager</div><div class="dm-menu">The file &nbsp; The Action &nbsp; View of &nbsp; The Help</div>
+    <div class="dm-win"><div class="dm-tb">Device Manager</div><div class="dm-menu">File &nbsp; Action &nbsp; View &nbsp; Help</div>
       <div class="dm-g"><div class="dm-tree"></div>
-        <div class="dm-prop"><h5 class="dm-name">Select a Device</h5><div class="dm-tabs"><span>The General</span><span>The driver</span><span class="on">It is ... Details</span><span>The Events</span></div>
+        <div class="dm-prop"><h5 class="dm-name">Select a device</h5><div class="dm-tabs"><span>General</span><span>Driver</span><span class="on">Details</span><span>Events</span></div>
           <div style="font-size:12px;margin-bottom:3px">Property</div><select class="dm-sel"></select><div style="font-size:12px;margin-top:6px">Value</div><div class="dm-val"></div>
-          <button class="dm-btn" type="button" style="display:none">Rendering the GPU (render test)</button></div></div></div>
-    <div class="dm-an">Compare the PCI current link speed and the PCI max link speed for each device.</div>
+          <button class="dm-btn" type="button" style="display:none">Apply load to the GPU (render test)</button></div></div></div>
+    <div class="dm-an">For each device, compare “PCI current link speed” with “PCI max link speed”.</div>
   </div>
   <script>
   (function(){
@@ -796,27 +796,27 @@ ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot
       w.querySelector('.dm-name').textContent=DEV[cur].n+' Properties';w.querySelector('.dm-btn').style.display=DEV[cur].gpu?'':'none';
       w.querySelector('.dm-an').innerHTML=DEV[cur].an;val();});
     sel.addEventListener('change',val);
-    w.querySelector('.dm-btn').addEventListener('click',function(){var d=DEV[0];d.cs=d.cs===1?4:1;this.textContent=d.cs===4?'Yuklamani to‘xtatish':'Rendering the GPU (render test)';
+    w.querySelector('.dm-btn').addEventListener('click',function(){var d=DEV[0];d.cs=d.cs===1?4:1;this.textContent=d.cs===4?'Yuklamani to‘xtatish':'Apply load to the GPU (render test)';
       w.querySelector('.dm-an').innerHTML=d.cs===4?':ik-ok: Yuklama ostida ulanish Gen 4 x16 (16.0 GT/s) ga ko‘tarildi — karta to‘liq imkoniyatda. Yuklama tugagach, yana Gen 1 ga tushadi.':d.an;val();});
   })();
   </script>
-  <div class="w-quiz" data-title="Questions about replica"><script type="application/json">
+  <div class="w-quiz" data-title="Questions on the replica"><script type="application/json">
   [{"q":"Which device is restricted by the slot?","o":["Standard NVM Express Controller is also available .","This is a Realtek PCIe","Wi-Fi adapter","The SATA AHCI controller is"],"a":0,"e":"Max 4 (16 GT/s), current 3 (8 GT/s) is a constant deceleration, not an energy saving."},
    {"q":"Which manufacturer does VEN_144D belong to?","o":["Samsung","NVIDIA","Intel","Realtek"],"a":0,"e":"144D — Samsung Electronics."},
    {"q":"Why doesn't the SATA AHCI controller have link speed?","o":["It is integrated into the chipset (bus 0)","U buzilgan","U USB qurilma","Drayver o‘rnatilmagan"],"a":0,"e":"The integrated controller is not connected via an external PCIe line."},
    {"q":"Realtek's Gen 1 x1 network card, is that enough for a 1 Gbit Ethernet?","o":["Ha: 250 MB/s > 125 MB/s","No, you need Gen 3","Enough for Wi-Fi only","Bilib bo‘lmaydi"],"a":0,"e":"1 Gbit/s = 125 MB/s."}]
   </script></div>
 
-  <h3>This is a list of all the different ways HWiNFO, GPU-Z, CrystalDiskInfo, etc. is credited in the database.</h3>
-  <div class="table-wrap"><div class="cap">Table 10.2 The same data in different applications (sample)</div>
-  <table><thead><tr><th>Program</th><th>Appearance</th><th>How to read</th></tr></thead><tbody>
-    <tr><td>HWiNFO → Bus</td><td><code>Maximum Link Width: 16x</code><br><code>Current Link Width: 16x</code><br><code>Maximum Link Speed: 16.0 GT/s</code><br><code>Current Link Speed: 2.5 GT/s</code></td><td>Gen 4 x 16 card, currently empty</td></tr>
-    <tr><td>GPU-Z</td><td><code>Bus Interface: PCIe x16 4.0 @ x16 1.1</code></td><td>@ is preceded by opportunity (x16, Gen 4), followed by current state (x16, Gen 1.1)</td></tr>
-    <tr><td>This is CrystalDiskInfo</td><td><code>Transfer Mode: PCIe 3.0 x4 | PCIe 4.0 x4</code></td><td>Currently supported: Gen 4 disk in Gen 3 mode</td></tr>
-    <tr><td>This is CrystalDiskInfo (SATA)</td><td><code>Transfer Mode: SATA/600 | SATA/600</code></td><td>SATA III, with 6 Gbit/s</td></tr>
+  <h3>Worked task 2. HWiNFO, GPU-Z, CrystalDiskInfo and lspci</h3>
+  <div class="table-wrap"><div class="cap">Table 10.2. The same information in different programs (sample)</div>
+  <table><thead><tr><th>Program</th><th>Appearance</th><th>How to read it</th></tr></thead><tbody>
+    <tr><td>HWiNFO → Bus</td><td><code>Maximum Link Width: 16x</code><br><code>Current Link Width: 16x</code><br><code>Maximum Link Speed: 16.0 GT/s</code><br><code>Current Link Speed: 2.5 GT/s</code></td><td>A Gen 4 x16 card, currently idle at Gen 1</td></tr>
+    <tr><td>GPU-Z</td><td><code>Bus Interface: PCIe x16 4.0 @ x16 1.1</code></td><td>Before the “@” is the capability (x16, Gen 4), after it the current state (x16, Gen 1.1)</td></tr>
+    <tr><td>CrystalDiskInfo</td><td><code>Transfer Mode: PCIe 3.0 x4 | PCIe 4.0 x4</code></td><td>current | supported: a Gen 4 drive in Gen 3 mode</td></tr>
+    <tr><td>CrystalDiskInfo (SATA)</td><td><code>Transfer Mode: SATA/600 | SATA/600</code></td><td>SATA III, 6 Gbit/s</td></tr>
   </tbody></table></div>
-  <p>In Linux (or in the original Linux, not WSL on Windows) <code>lspci</code> with the order:</p>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>bash lspci</span></div><pre>$ lspci -nn | grep -i -E "vga|nvme|ethernet"
+  <p>On Linux (real Linux, not WSL on top of Windows), with the <code>lspci</code> command:</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>bash — lspci</span></div><pre>$ lspci -nn | grep -i -E "vga|nvme|ethernet"
 01:00.0 VGA compatible controller [0300]: NVIDIA Corporation … [10de:2803] (rev a1)
 04:00.0 Non-Volatile memory controller [0108]: Samsung Electronics … [144d:a80a]
 06:00.0 Ethernet controller [0200]: Realtek … RTL8111/8168 … [10ec:8168] (rev 15)
@@ -824,15 +824,15 @@ ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot
 $ sudo lspci -vv -s 04:00.0 | grep -E "LnkCap:|LnkSta:"
         LnkCap: Port #0, Speed 16GT/s, Width x4, ASPM L1, Exit Latency L1 &lt;64us
         LnkSta: Speed 8GT/s (downgraded), Width x4</pre></div>
-  <p><code>[0108]</code> class code (01 storage, 08 NVMe), <code>[144d:a80a]</code> WATCH: This is a video. <b>The LnkCap</b> capacity of the installation, <b>In the LnSta</b> current state; the notation (downgraded) indicates that the speed has been downgraded.</p>
+  <p><code>[0108]</code> is the class code (01 — storage, 08 — NVMe), <code>[144d:a80a]</code> is VEN:DEV. <b>LnkCap</b> is the device's capability, <b>LnkSta</b> the current state; the note “(downgraded)” means the speed has been reduced.</p>
 
-  <h3>Model assignment 3 . Calculation and narrow joint</h3>
+  <h3>Worked task 3. Calculation and bottleneck</h3>
   <ol class="steps">
-    <li><div class="st-title">Line speed</div><p>Gen 3: 8 × 1000 × 128/130 / 8 ≈ 984.6 MB/s; Gen 4: ≈ 1969,2 MB/s.  this data has been used in a database.</p></li>
-    <li><div class="st-title">Connection speed</div><p>NVMe capacity: Gen 4 x4 ≈ 7.88 GB/s; current: Gen 3 x4 ≈ 3.94 GB/s with a loss of 50%.</p></li>
-    <li><div class="st-title">Budget of lines</div><p>For example, in a processor there are 20 user lines: x16 (video card) + x4 (M.2). The DMI link is shared with other devices via the second M.2 chipset.</p></li>
+    <li><div class="st-title">Lane speed</div><p>Gen 3: 8 × 1000 × 128/130 / 8 ≈ 984.6 MB/s; Gen 4: ≈ 1969.2 MB/s.</p></li>
+    <li><div class="st-title">Link speed</div><p>NVMe capability: Gen 4 x4 ≈ 7.88 GB/s; current: Gen 3 x4 ≈ 3.94 GB/s — a 50% loss.</p></li>
+    <li><div class="st-title">Lane budget</div><p>A processor has, say, 20 user lanes: x16 (graphics card) + x4 (M.2). A second M.2 goes through the chipset — it shares the DMI link with other devices.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Sample: table of devices" data-desc="Replace the list of devices with data from your computer.">
+  <div class="w-py" id="py-1" data-title="Sample: table of devices" data-desc="Replace the list of devices with the data from your own computer.">
   <script type="text/plain" class="kod">
 GT = {1: 2.5, 2: 5, 3: 8, 4: 16, 5: 32}
 def liniya(g):
@@ -851,16 +851,16 @@ for nom, mg, mx, cg, cx in qurilmalar:
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"GPU-Z satri","task":"<p><code>Bus Interface: PCIe x16 4.0 @ x8 4.0</code> (o‘yin ishlab turibdi).</p>","predict":{"q":"Nima bo‘lgan?","o":["The card is working on x8 slots or divided lines","Energiya tejash","Hammasi normal x16","Drayver eski"],"a":0},"result":"Width decreased by x8","why":"Yuklama ostida avlod 4.0 — demak energiya tejash emas. Kenglik x8: karta ikkinchi slotda yoki M.2 uyasi bilan liniyalar bo‘lishilgan.","more":"Check the line breakdown table in the motherboard guide."},
-   {"t":"LnkSta","task":"<p><code>LnkCap: Speed 8GT/s, Width x4</code> / <code>LnkSta: Speed 8GT/s, Width x2 (downgraded)</code></p>","predict":{"q":"Tezlik qancha?","o":["≈ 1,97 GB/s","≈ 3,94 GB/s","≈ 985 MB/s","≈ 7,9 GB/s"],"a":0},"result":"Gen 3 x2 ≈ 1969 MB/s","why":"The width halved: 984.6 × 2."},
+   {"t":"LnkSta","task":"<p><code>LnkCap: Speed 8GT/s, Width x4</code> / <code>LnkSta: Speed 8GT/s, Width x2 (downgraded)</code></p>","predict":{"q":"Tezlik qancha?","o":["≈ 1,97 GB/s","≈ 3,94 GB/s","≈ 985 MB/s","≈ 7.9 GB/s"],"a":0},"result":"Gen 3 x2 ≈ 1969 MB/s","why":"The width halved: 984.6 × 2."},
    {"t":"Hardware Ids","task":"<p><code>PCI\\VEN_1022&amp;DEV_….</code></p>","predict":{"q":"Ishlab chiqaruvchi?","o":["AMD","Intel","NVIDIA","Samsung"],"a":0},"result":"AMD","why":"1022 AMD (processor and chipset devices). 1002 is also found on AMD (formerly ATI) graphics cards."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">7 tasks in easy → difficult order. <code>input()</code> All the speeds in one direction, 1 GB = 1000 MB.</p>
+  <p class="lead-p">7 tasks ordered from easy → hard. Write <code>input()</code> without a prompt text. All speeds are in one direction, 1 GB = 1000 MB.</p>
 
-  <div class="w-py" id="py-2" data-title="1 . Speed from generation and breadth" data-desc="The generation (15) and the width (1, 2, 4, 8, 16) are entered. PCIe 4.0 x4: 7.88 GB/s output (2 rooms). Gen 12: 8b/10b, Gen 35: 128b/130b." data-stdin="4\n4">
+  <div class="w-py" id="py-2" data-title="1. Speed from generation and width" data-desc="The generation (1–5) and width (1, 2, 4, 8, 16) are entered. Print in the form “PCIe 4.0 x4: 7.88 GB/s” (2 decimals). Gen 1–2: 8b/10b, Gen 3–5: 128b/130b." data-stdin="4\n4">
   <script type="text/plain" class="kod">
 g = int(input())
 x = int(input())
@@ -876,7 +876,7 @@ mb = GT[g] * 1000 * s / 8 * x
 print(f"PCIe {g}.0 x{x}: {mb / 1000:.2f} GB/s")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="2 . Agreed connection" data-desc="The generation and width of the device are entered, followed by the generation and width of slot (4 digits each in a separate row). Output: Connection: Gen G xX, Speed: Y.YY GB/s, Loss: Z% (relative to device capacity, integer)." data-stdin="4\n4\n3\n4">
+  <div class="w-py" id="py-3" data-title="2. The negotiated link" data-desc="The device's generation and width, then the slot's generation and width, are entered (4 numbers, each on a separate line). Output: “Ulanish: Gen G xX”, “Tezlik: Y.YY GB/s”, “Yo‘qotish: Z%” (relative to the device's capability, integer)." data-stdin="4\n4\n3\n4">
   <script type="text/plain" class="kod">
 dg = int(input())
 dx = int(input())
@@ -899,7 +899,7 @@ print(f"Tezlik: {mb(g, x) / 1000:.2f} GB/s")
 print(f"Yo‘qotish: {round(100 * (1 - mb(g, x) / mb(dg, dx)))}%")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="3 . Analyzing the Hardware Ids row" data-desc="Enter a line, such as PCI\VEN_10DE&amp;DEV_2803&amp;SUBSYS_40E81462&amp;REV_A1.Output: Manufacturer: ... (at least in the language Unknown (XXXX)), Device ID: XXXX, Revision: XX (if there is no REV Revision: none)." data-stdin="PCI\VEN_10DE&amp;DEV_2803&amp;SUBSYS_40E81462&amp;REV_A1">
+  <div class="w-py" id="py-4" data-title="3. Parsing a Hardware Ids string" data-desc="A string is entered, for example PCI\VEN_10DE&amp;DEV_2803&amp;SUBSYS_40E81462&amp;REV_A1. Output: “Ishlab chiqaruvchi: …” (if not in the dictionary — “Noma’lum (XXXX)”), “Device ID: XXXX”, “Revision: XX” (if there is no REV — “Revision: yo‘q”)." data-stdin="PCI\VEN_10DE&amp;DEV_2803&amp;SUBSYS_40E81462&amp;REV_A1">
   <script type="text/plain" class="kod">
 s = input()
 VEN = {"10DE": "NVIDIA", "8086": "Intel", "1022": "AMD", "1002": "AMD (ATI)",
@@ -922,7 +922,7 @@ print("Device ID:", qism["DEV"])
 print("Revision:", qism.get("REV", "yo‘q"))
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="Read the Windows code" data-desc="Four numbers are entered: current speed code, maximum speed code (15), current width, maximum width. The output is Current: 16.0 GT/s x4, Maximum: 16.0 GT/S x4 and the state is State: full, State: decreased speed, Stade: decreased width or State: reduced speed and width." data-stdin="3\n4\n4\n4">
+  <div class="w-py" id="py-5" data-title="4. Reading Windows codes" data-desc="Four numbers are entered: current speed code, maximum speed code (1–5), current width, maximum width. Output: “Joriy: 16.0 GT/s x4”, “Maksimal: 16.0 GT/s x4” and the status: “Holat: to‘liq”, “Holat: tezlik pasaygan”, “Holat: kenglik pasaygan” or “Holat: tezlik va kenglik pasaygan”." data-stdin="3\n4\n4\n4">
   <script type="text/plain" class="kod">
 cs = int(input())
 ms = int(input())
@@ -950,7 +950,7 @@ else:
     print("Holat: to‘liq")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="5 . Analysis of the lspci LnkCap / LnkSta" data-desc="Two lines are inserted: LnkCap and LnkSta (from lspci -vv). The output is Cap: 16GT/s x4, Sta: 8GT/s x4 ?? , and the conclusion is Mos, Speed decreased, Lightness decreased or Speed and width decreased." data-stdin="LnkCap: Port #0, Speed 16GT/s, Width x4, ASPM L1\nLnkSta: Speed 8GT/s (downgraded), Width x4">
+  <div class="w-py" id="py-6" data-title="5. Analysing lspci LnkCap / LnkSta" data-desc="Two lines are entered: LnkCap and LnkSta (from lspci -vv). Output: “Cap: 16GT/s x4”, “Sta: 8GT/s x4” and a conclusion: “Mos”, “Tezlik pasaygan”, “Kenglik pasaygan” or “Tezlik va kenglik pasaygan”." data-stdin="LnkCap: Port #0, Speed 16GT/s, Width x4, ASPM L1\nLnkSta: Speed 8GT/s (downgraded), Width x4">
   <script type="text/plain" class="kod">
 cap = input()
 sta = input()
@@ -980,7 +980,7 @@ else:
     print("Mos")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="6 . The budget of lines" data-desc="The number of user lines in the processor, n followed by name lines in row n. Devices are connected to the processor in a list order; the container is passed to the chipset. For each device, name: CPU or name: chipset, at the end of which Remaining CPU lines: K." data-stdin="20\n3\nGPU 16\nNVMe1 4\nNVMe2 4">
+  <div class="w-py" id="py-7" data-title="6. Lane budget" data-desc="The number of the processor's user lanes, n, then n lines of “nomi liniyalar”. Devices connect to the processor in list order; one that does not fit goes to the chipset. For each device print “nomi: CPU” or “nomi: chipset”, and at the end “Qolgan CPU liniyalari: K”." data-stdin="20\n3\nGPU 16\nNVMe1 4\nNVMe2 4">
   <script type="text/plain" class="kod">
 jami = int(input())
 n = int(input())
@@ -1000,7 +1000,7 @@ for _ in range(n):
 print(f"Qolgan CPU liniyalari: {jami}")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="7 . Efficiency of coding" data-desc="Enter the line speed (GT/s) and type of encoding (8b10b or 128b130b). Useful: X.X MB/s, Cost: Y.Y% (1 room)" data-stdin="8\n128b130b">
+  <div class="w-py" id="py-8" data-title="7. Encoding efficiency" data-desc="The lane speed (GT/s) and the encoding type (“8b10b” or “128b130b”) are entered. Print “Foydali: X.X MB/s” and “Xarajat: Y.Y%” (1 decimal)." data-stdin="8\n128b130b">
   <script type="text/plain" class="kod">
 gt = float(input())
 kod = input()
@@ -1019,21 +1019,21 @@ print(f"Xarajat: {100 * (1 - s):.1f}%")
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Define Gen 1 in the blank state as a failure</td><td>Unnecessary BIOS settings and reset</td><td>Test under load (GPU-Z render test)</td></tr>
-    <tr><td>Confidence in physical slot size</td><td>a video card to an x4 slot of size x16</td><td>Map guide and current link width</td></tr>
-    <tr><td>Read GT/s as GB/s</td><td>Error that 16 GT/s = 16 GB/s</td><td>One line is ≈ GT/s × 128/130 / 8 GB/s</td></tr>
-    <tr><td>Confusing VEN and SUBSYS</td><td>Incorrect manufacturer</td><td>SUBSYS board assembler (such as motherboard brand), VEN chip manufacturer</td></tr>
-    <tr><td>M.2 Not taking into account the linearity of cells</td><td>The video card goes to x8 or SATA port</td><td>Table lane sharing in the manual</td></tr>
-    <tr><td>Conclusion with one measure</td><td>Write the energy saving state as a failure</td><td>Write both empty and loaded</td></tr>
+    <tr><td>Treating “Gen 1” at idle as a fault</td><td>Unnecessary BIOS changes and reinstalling</td><td>Check under load (GPU-Z render test)</td></tr>
+    <tr><td>Trusting the physical size of the slot</td><td>A graphics card in an x4 slot that looks like x16</td><td>The motherboard manual and “current link width”</td></tr>
+    <tr><td>Reading GT/s as GB/s</td><td>The error 16 GT/s = 16 GB/s</td><td>One lane ≈ GT/s × 128/130 / 8 GB/s</td></tr>
+    <tr><td>Confusing VEN with SUBSYS</td><td>The wrong manufacturer</td><td>SUBSYS is the board assembler (for example, the motherboard brand), VEN is the chip manufacturer</td></tr>
+    <tr><td>Ignoring lane sharing between M.2 sockets</td><td>The graphics card drops to x8 or a SATA port is disabled</td><td>The “lane sharing” table in the manual</td></tr>
+    <tr><td>Drawing a conclusion from a single measurement</td><td>Recording a power-saving state as a fault</td><td>Record both: idle and under load</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: PCIe audit of the system</h3>
-    <p>Row 1: DMI (chipset reference) throughput, GB/s. Row 2: n. Then in row n: <code>nomi d_gen d_x s_gen s_x ulanish</code> (connection <code>CPU</code> or <code>PCH</code>) for each installation <code>nomi: Gen G xX, Y.YY GB/s</code> and if the agreed speed is less than the capacity of the device, <code> (cheklangan)</code> Add. Finally, the sum of the agreed speeds for PCH devices is: <code>PCH yig‘indisi: Z.ZZ GB/s</code> and <code>DMI narrow band</code> (if the total is greater than DMI) or <code>DMI yetarli</code>. <span class="xp">+ 50 of XP</span></p>
-    <div class="w-py" id="py-9" data-title="The PCIe audit" data-stdin="7.88\n4\nGPU 4 16 4 16 CPU\nNVMe1 4 4 4 4 CPU\nNVMe2 4 4 3 4 PCH\nLAN 3 4 3 4 PCH" data-rows="16">
+    <h3>Boss level: a PCIe audit of the system</h3>
+    <p>Line 1: DMI (chipset link) bandwidth, GB/s. Line 2: n. Then n lines of <code>nomi d_gen d_x s_gen s_x ulanish</code> (ulanish is <code>CPU</code> or <code>PCH</code>). For each device print <code>nomi: Gen G xX, Y.YY GB/s</code>, and if the negotiated speed is below the device's capability, append <code> (cheklangan)</code>. At the end, the sum of the negotiated speeds of the PCH devices: <code>PCH yig‘indisi: Z.ZZ GB/s</code> and <code>DMI tor bo‘g‘iz</code> (if the sum exceeds DMI) or <code>DMI yetarli</code>. <span class="xp">+50 XP</span></p>
+    <div class="w-py" id="py-9" data-title="PCIe audit" data-stdin="7.88\n4\nGPU 4 16 4 16 CPU\nNVMe1 4 4 4 4 CPU\nNVMe2 4 4 3 4 PCH\nLAN 3 4 3 4 PCH" data-rows="16">
     <script type="text/plain" class="kod">
 dmi = float(input())
 n = int(input())
@@ -1068,7 +1068,7 @@ print("DMI tor bo‘g‘iz" if pch > dmi else "DMI yetarli")
   [{"q":"What mode is required to view the connection tree of devices in Device Manager?","o":["View → Devices by connection","View → Devices by type","Action → Scan for hardware changes","View → Show hidden devices"],"a":0,"e":"This will show that the Root Port → device is connected."},
    {"q":"GPU-Z: «PCIe x16 3.0 @ x16 3.0». Xulosa?","o":["Gen 3 x16, at full capacity","Working on Gen 1","x8 ga tushgan","The card is not PCIe"],"a":0,"e":"The current state after @ is the same as the potential."},
    {"q":"Which device does the [0108] class code in lspci represent?","o":["NVMe kontroller","Videokarta","Ethernet","USB kontroller"],"a":0,"e":"01 is mass storage, 08 is non-volatile memory (NVMe)."},
-   {"q":"Gen 4 x4 NVMe, slot Gen 4 x2, what's the speed?","o":["≈ 3,94 GB/s","≈ 7,88 GB/s","≈ 1,97 GB/s","≈ 15,75 GB/s"],"a":0,"e":"1969 × 2 ≈ 3938 MB/s."},
+   {"q":"Gen 4 x4 NVMe, slot Gen 4 x2, what's the speed?","o":["≈ 3,94 GB/s","≈ 7.88 GB/s","≈ 1,97 GB/s","≈ 15.75 GB/s"],"a":0,"e":"1969 × 2 ≈ 3938 MB/s."},
    {"q":"CrystalDiskInfo: «PCIe 3.0 x4 | PCIe 4.0 x4». Qaysi qism joriy holat?","o":["Chapdagi (PCIe 3.0 x4)","O‘ngdagi","Both are the same","Hech biri"],"a":0,"e":"On the left is current mode, and on the right is applicable maximum."}]
   </script></div>
 </section>
@@ -1076,33 +1076,33 @@ print("DMI tor bo‘g‘iz" if pch > dmi else "DMI yetarli")
 <section class="sec" data-toc="Report" data-sub="Submit">
   <h2>Report format</h2>
   <ul class="checklist">
-    <li data-pts="1">Title, computer configuration and motherboard model (line distribution scheme from the manual)</li>
-    <li data-pts="2">Screenshots of Device Manager (Devices by connection) and at least 3 PCIe devices Details</li>
+    <li data-pts="1">Title page, computer configuration and motherboard model (lane allocation diagram from the manual)</li>
+    <li data-pts="2">Device Manager (Devices by connection) and screenshots of Details for at least 3 PCIe devices</li>
     <li data-pts="2">Table: device, VEN/DEV, max and current speed/width, CPU or chipset, calculated speed</li>
-    <li data-pts="1">Screenshots from the GPU-Z (idle state and rendering test) and CrystalDiskInfo Transfer Mode</li>
-    <li data-pts="2">Independent assignments 17: code and test result</li>
-    <li data-pts="1">Boss level: audit result with your computer data</li>
-    <li data-pts="1">Conclusions and recommendations (which device is limited, what to do)</li>
+    <li data-pts="1">Screenshots of GPU-Z (idle and render test) and of CrystalDiskInfo “Transfer Mode”</li>
+    <li data-pts="2">Independent tasks 1–7: code and Check result</li>
+    <li data-pts="1">Boss level: the audit result with data from your own computer</li>
+    <li data-pts="1">Conclusion and recommendations (which device is limited and what should be done)</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Why do you need Vendor ID and Device ID?</summary><p>To uniquely identify the device and select a suitable driver for OT; VEN manufacturer, DEV concrete chip.</p></details>
-    <details class="qa"><summary>Where do you see the current connection settings of a PCIe device in Windows?</summary><p>Device Manager → Properties of the device → Details → PCI current/max link speed and width; PowerShell Get-PnpDeviceProperty; HWiNFO, GPU-Z, CrystalDiskInfo.</p></details>
-    <details class="qa"><summary>What's the difference between LnkCap and LnkSta?</summary><p>LnkCap is the maximum speed and bandwidth supported by a device (port); LnkSta is the currently agreed state.</p></details>
-    <details class="qa"><summary>Why does a blank graphics card show PCIe Gen 1?</summary><p>Power saving (ASPM and driver control) The connection will be upgraded to full generation when a load is given.</p></details>
-    <details class="qa"><summary>Why is the current width smaller than the maximum?</summary><p>The slot is electrically narrow, the lines are shared with M.2, there's a bifurcation in the BIOS, contaminated/damaged contacts.</p></details>
-    <details class="qa"><summary>What's the difference between connecting a device to a processor or a chipset line?</summary><p>CPU lines are direct and fast; chipset devices share a common DMI link, and there is additional latency.</p></details>
-    <details class="qa"><summary>What does SUBSYS mean in the Hardware Ids row?</summary><p>The subsystem vendor and its model code for example, the brand that assembled the video card.</p></details>
-    <details class="qa"><summary>How would you calculate the speed of PCIe 4.0 x4 NVMe?</summary><p>16 GT/s × 128/130 / 8 ≈ 1.97 GB/s is one line × 4 ≈ 7.88 GB/s (in one direction, theoretically).</p></details>
+    <details class="qa"><summary>What are the Vendor ID and Device ID needed for?</summary><p>To identify a device uniquely and to choose the right driver for the OS; VEN is the manufacturer, DEV the specific chip.</p></details>
+    <details class="qa"><summary>Where can you see the current link parameters of a PCIe device in Windows?</summary><p>Device Manager → device Properties → Details → PCI current/max link speed and width; PowerShell Get-PnpDeviceProperty; HWiNFO, GPU-Z, CrystalDiskInfo.</p></details>
+    <details class="qa"><summary>What is the difference between LnkCap and LnkSta?</summary><p>LnkCap is the maximum speed and width the device (port) supports; LnkSta is the currently negotiated state.</p></details>
+    <details class="qa"><summary>Why does an idle graphics card show PCIe Gen 1?</summary><p>Power saving (ASPM and driver control): under load the link rises to its full generation.</p></details>
+    <details class="qa"><summary>Why might the current width be less than the maximum?</summary><p>The slot is electrically narrow, lanes are shared with M.2, bifurcation in the BIOS, dirty or damaged contacts.</p></details>
+    <details class="qa"><summary>What is the difference between connecting a device to processor lanes and to chipset lanes?</summary><p>CPU lanes are direct and fast; chipset devices share a common DMI link and have extra latency.</p></details>
+    <details class="qa"><summary>What does SUBSYS mean in a Hardware Ids string?</summary><p>The board manufacturer (subsystem vendor) and its model code — for example, the brand that assembled the graphics card.</p></details>
+    <details class="qa"><summary>How do you calculate the speed of a PCIe 4.0 x4 NVMe drive?</summary><p>16 GT/s × 128/130 / 8 ≈ 1.97 GB/s per lane × 4 ≈ 7.88 GB/s (in one direction, theoretical).</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Generation and development of PCI Express technology</b> (2 hours) Analyze the configuration of your option: calculate the agreed connection and speed for each device, find any limitations, recommend upgrades in terms of PCIe generation development.</p>
+  <p>Independent work topic from the course syllabus: <b>“Generations and development of PCI Express technology”</b> (2 hours). Analyse the configuration of your variant: calculate the negotiated link and speed of each device, find the limited ones and give an upgrade recommendation in the light of how the PCIe generations have developed.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["GPU Gen 4 x16 → slot Gen 3 x16; NVMe Gen 4 x4 → Gen 4 x4 (CPU); LAN Gen 1 x1 (PCH)",
    "GPU Gen 4 x8 → slot Gen 3 x16; NVMe Gen 3 x4 → Gen 3 x4 (PCH); Wi-Fi Gen 2 x1",
@@ -1119,23 +1119,23 @@ print("DMI tor bo‘g‘iz" if pch > dmi else "DMI yetarli")
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The connection and speed agreed for each device is correct</td><td>2</td></tr>
-    <tr><td>Restricted devices and DMI load detected</td><td>1</td></tr>
-    <tr><td>A brief description of the PCIe generation timeline and development trend</td><td>1</td></tr>
-    <tr><td>Reason for the update recommendation</td><td>1</td></tr>
+    <tr><td>The negotiated link and speed are correct for every device</td><td>2</td></tr>
+    <tr><td>The limited devices and the DMI load are identified</td><td>1</td></tr>
+    <tr><td>A table of PCIe generations and a brief account of the development trend</td><td>1</td></tr>
+    <tr><td>The upgrade recommendation is well founded</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>The passport</b>The VEN, DEV, SUBSYS, REV, class code and the BDF address.</div>
-    <div><b>Two pairs</b>Max and current: speed (GT/s) and width (x1...x16).</div>
-    <div><b>Tools and tools</b>It is also possible to use Device Manager, PowerShell, HWiNFO, GPU-Z, CrystalDiskInfo, etc.</div>
-    <div><b>Energy saving</b>Gen 1 normal in empty state; check under load.</div>
+    <div><b>Fact sheet</b>VEN, DEV, SUBSYS, REV, class code and BDF address.</div>
+    <div><b>Two pairs</b>Max and current: speed (GT/s) and width (x1…x16).</div>
+    <div><b>Tools</b>Device Manager, PowerShell, HWiNFO, GPU-Z, CrystalDiskInfo, lspci.</div>
+    <div><b>Power saving</b>Gen 1 at idle is normal; check under load.</div>
     <div><b>Negotiation</b>Link = min(generation) × min(width).</div>
-    <div><b>Narrow neck</b>Chipset devices share DMI; calculate the line budget.</div>
-    <div><b>Account name</b>One line is ≈ GT/s × 128/130 / 8; Gen 4 x4 is ≈ 7.88 GB/s.</div>
+    <div><b>Bottleneck</b>Chipset devices share DMI; calculate the lane budget.</div>
+    <div><b>Calculation</b>One lane ≈ GT/s × 128/130 / 8; Gen 4 x4 ≈ 7.88 GB/s.</div>
   </div>
 </section>
 <section class="final" id="natija">

@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A05", "kind": "amaliy", "num": 5, "prog": "kte", "title": "分析处理器核心与线程的运行", "lead": "Task Manager显示“6 cores, 12 logical processors”。这12个“处理器”中哪两个其实是同一个核心？可以把程序的线程“锁定”到哪些核心上，这对速度有什么影响？今天我们实际分析核心与线程：用系统命令获取档案，在Task Manager的Details选项卡中清点线程，用<b>affinity</b>（绑定核心）做实验，并用Python计算结果。", "duration": "2 个学时（80 分钟）", "goals": ["实际上，你可以区分物理核心，逻辑处理器和程序流.", "您可以使用任务管理器，资源监控器，PowerShell 和 Python 来确定核心和流的数量", "您可以通过跟踪流量数，并将其与负载图表联系起来.", "您可以创建和阅读 affinity bitmask，并将进程与特定的逻辑处理器联系起来.", "您可以从测量结果计算 SMT （Hyper-Threading） 的收益", "在混合处理器中 ，您可以分析流量数和核心类型"], "plan": ["分析处理器核心与线程的运行"], "file": "05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A05", "kind": "amaliy", "num": 5, "prog": "kte", "title": "分析处理器核心与线程的运行", "lead": "Task Manager显示“6 cores, 12 logical processors”。这12个“处理器”中哪两个其实是同一个核心？可以把程序的线程“锁定”到哪些核心上，这对速度有什么影响？今天我们实际分析核心与线程：用系统命令获取档案，在Task Manager的Details选项卡中清点线程，用<b>affinity</b>（绑定核心）做实验，并用Python计算结果。", "duration": "2 个学时（80 分钟）", "goals": ["在实践中区分物理核心、逻辑处理器和软件线程", "使用任务管理器、Resource Monitor、PowerShell 和 Python 查明核心数与线程数", "观察进程的线程数，并把它与负载曲线联系起来", "构造并解读亲和性掩码（bitmask），把进程绑定到指定的逻辑处理器", "根据测量结果计算 SMT（Hyper-Threading）带来的收益", "分析混合架构处理器的线程数和核心类型"], "plan": ["分析处理器核心与线程的运行"], "file": "05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -662,12 +662,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">05</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>实际上，你可以区分物理核心，逻辑处理器和程序流.</li><li>您可以使用任务管理器，资源监控器，PowerShell 和 Python 来确定核心和流的数量</li><li>您可以通过跟踪流量数，并将其与负载图表联系起来.</li><li>您可以创建和阅读 affinity bitmask，并将进程与特定的逻辑处理器联系起来.</li><li>您可以从测量结果计算 SMT （Hyper-Threading） 的收益</li><li>在混合处理器中 ，您可以分析流量数和核心类型</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>分析处理器核心与线程的运行</li></ol></div></div><div class="pyto"><p>今天的主面板 任务管理器 <b>没有详细信息</b> 标签和 <b>设置相关性</b> 试着用两个相同数量的逻辑处理器：一个为每个核心，另一个是两核的总和.结果可能会让你感到惊.</p></div></section>
-<div class="hook"><b class="q">4个逻辑处理器等于4个核？</b><p>如果你选择了正确的处理器，几乎是这样.如果你选择了错误的处理器，它只能提供2个核电和一些微小的 SMT 奖金. <b>在物理核中</b> 今天，我们将为自己做一个测量.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>在实践中区分物理核心、逻辑处理器和软件线程</li><li>使用任务管理器、Resource Monitor、PowerShell 和 Python 查明核心数与线程数</li><li>观察进程的线程数，并把它与负载曲线联系起来</li><li>构造并解读亲和性掩码（bitmask），把进程绑定到指定的逻辑处理器</li><li>根据测量结果计算 SMT（Hyper-Threading）带来的收益</li><li>分析混合架构处理器的线程数和核心类型</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>分析处理器核心与线程的运行</li></ol></div></div><div class="pyto"><p>今天的主面板是任务管理器 <b>Details</b> 选项卡和 <b>Set affinity</b> 窗口的仿真界面。请用两种方式选择相同数量的逻辑处理器：“每个核心各取一个”和“两个核心全部选上”。结果会让你吃惊。</p></div></section>
+<div class="hook"><b class="q">4 个逻辑处理器等于 4 个核心的性能吗？</b><p>如果选得对——几乎是的。选得不对——只有 2 个核心的性能外加一点 SMT 红利。差别在于这些逻辑处理器属于哪个<b>物理核心</b>。今天你将亲自测一测。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"物理核心 （physical core）","d":"晶体中真正的计算器：它有自己的输送机，ALU和L1/L2缓存."},
    {"t":"逻辑处理器","d":"计算机看到的\"处理器\"：一个物理核心可以提供两个逻辑处理器."},
@@ -683,14 +683,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <div class="table-wrap"><div class="cap">表5.1. 三个层次：铁，OT和软件</div>
-  <table><thead><tr><th>度</th><th>是什么</th><th>在哪里显示</th><th>示例</th></tr></thead><tbody>
-    <tr><td>物理核心</td><td>实际计算块</td><td>任务管理器： <b>在Cores</b></td><td>6</td></tr>
-    <tr><td>逻辑处理器</td><td>核心 × SMT 流 （组合为混合）</td><td>任务管理器： <b>逻辑处理器</b></td><td>12</td></tr>
-    <tr><td>应用程序流</td><td>所有流程的流量</td><td>任务管理器： <b>线程：</b>; Details → 线程列</td><td>1800+</td></tr>
+  <div class="table-wrap"><div class="cap">表 5.1 三个层次：硬件、操作系统与程序</div>
+  <table><thead><tr><th>度</th><th>内容</th><th>在哪里能看到</th><th>示例</th></tr></thead><tbody>
+    <tr><td>物理核心</td><td>真正的计算单元</td><td>Task Manager：<b>Cores</b></td><td>6</td></tr>
+    <tr><td>逻辑处理器</td><td>核心数 × SMT 线程数（混合架构中为各类之和）</td><td>Task Manager：<b>Logical processors</b></td><td>12</td></tr>
+    <tr><td>软件线程</td><td>所有进程的线程</td><td>Task Manager：<b>Threads</b>；Details → Threads 列</td><td>1800+</td></tr>
   </tbody></table></div>
-  <p>通常情况下 ， Windows 将一个物理核心的两个 SMT 流 <b>其他数字</b> 逻辑处理器0和10核，2和31核等. （Sysinternals Coreinfo等工具可以提供更明确的排序）. 在今天的实验中，我们将使用这个常规顺序.</p>
-  <div class="callout info"><span class="ct">混合处理器</span><p>例如，一个英特尔Core i7-12700： 8个P核 （SMT 16 流） + 4个E核 （SMT you） = 12个核心，20个逻辑处理器. 在这样的处理器中，任务管理器显示Cores：12，Logical processors：20而不是12 × 2！</p></div>
+  <p>Windows 通常用<b>相邻编号</b>标记同一物理核心的两个 SMT 线程：逻辑处理器 0 和 1 属于核心 0，2 和 3 属于核心 1，依此类推（确切顺序可用 Sysinternals Coreinfo 等工具查看）。今天的实验就采用这一常见顺序。</p>
+  <div class="callout info"><span class="ct">混合架构处理器</span><p>例如 Intel Core i7-12700：8 个 P 核（带 SMT，共 16 线程）+ 4 个 E 核（无 SMT）= 12 核、20 个逻辑处理器。在这样的处理器上，任务管理器显示“Cores: 12, Logical processors: 20”——而不是 12 × 2！</p></div>
   <div class="w-tf" data-title="热身"><script type="application/json">
   [{"s":"在任务管理器中，Threads的值等于逻辑处理器的数量.","a":false,"e":"Threads — tizimdagi barcha dastur oqimlari (minglab); mantiqiy protsessorlar esa «Logical processors» qatorida."},
    {"s":"八个核心的 SMT 是你在处理器中使用的 8 个逻辑处理器.","a":true,"e":"没有CMS，每个核心都是一个逻辑处理器."},
@@ -699,22 +699,22 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="核和流分析" data-sub="实践课 5">
+<section class="sec" data-toc="核心与线程分析" data-sub="实践课 5">
   <h2>分析处理器核心与线程的运行</h2>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>工作目的</h4><p>核数，逻辑处理器和流量数;观察亲密度以及 SMT 对效率的影响.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>设备</h4><p>一台Windows 10/11的电脑;多流软件 （如7Zip或视频转换器） 和Python.</p></div>
-    <div class="feature"><div class="ic">3</div><h4>工具</h4><p>任务管理器 （性能，详细信息），资源监控， PowerShell， Python <code>os.cpu_count()</code>这页上的副本.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>实验目的</h4><p>查明核心、逻辑处理器和线程的数量；观察亲和性与 SMT 对性能的影响。</p></div>
+    <div class="feature"><div class="ic">2</div><h4>设备</h4><p>装有 Windows 10/11 的电脑；一个多线程程序（如 7-Zip 或视频转换器）以及 Python。</p></div>
+    <div class="feature"><div class="ic">3</div><h4>工具</h4><p>任务管理器（Performance、Details）、Resource Monitor、PowerShell、Python 的 <code>os.cpu_count()</code>、本页面上的仿真界面。</p></div>
   </div>
 
-  <h3>步骤 1： 使用命令获取系统护照</h3>
+  <h3>第 1 步：用命令获取系统“身份”信息</h3>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0">PowerShell</h4><pre class="code">Get-CimInstance Win32_Processor |
   Select-Object Name, NumberOfCores,
                 NumberOfLogicalProcessors</pre></div>
-    <div class="card"><h4 style="margin-top:0">命令行 （cmd） 和 Python</h4><pre class="code">echo %NUMBER_OF_PROCESSORS%
+    <div class="card"><h4 style="margin-top:0">命令提示符（cmd）与 Python</h4><pre class="code">echo %NUMBER_OF_PROCESSORS%
 
-python -c "import os; print(os.cpu_count())"</pre><p style="margin:0">这两种 <b>没有逻辑</b> 这就是CPU的数量.</p></div>
+python -c "import os; print(os.cpu_count())"</pre><p style="margin:0">两者给出的都是<b>逻辑</b>处理器数。</p></div>
   </div>
   <div class="term"><pre>PS C:\Users\talaba&gt; Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors
 
@@ -722,9 +722,9 @@ Name                                  NumberOfCores NumberOfLogicalProcessors
 ----                                  ------------- -------------------------
 AMD Ryzen 5 5600X 6-Core Processor                6                        12</pre></div>
 
-  <h3>步骤 2： 复制  Details标签和 Set affinity</h3>
-  <p>在实时任务管理器中： <b>没有详细信息</b> 标签 → 右键点击列标题 → <b>选择列</b> → <b>线程：</b> 选择此选项. 右键按下过程 <b>设置相关性</b> 选择"是"，会显示出一个逻辑处理器列表. <code>render.exe</code> 现在它正在染12个流的视频.通过调整关联度，可以观察图形和染速度.</p>
-  <div class="callout note"><span class="ct">复制模型</span><p>如果每个核心运行一个流量，那么1.0个工作单位;如果两个 SMT 流都在运行，那么总数为1.25个 （SMT 奖金是25%），而实际值则取决于下载的速度. 染速率 = 总单位 × 6fps.</p></div>
+  <h3>第 2 步：仿真界面——Details 选项卡与 Set affinity</h3>
+  <p>在真实的任务管理器中：<b>Details</b> 选项卡 → 右键点击列标题 → <b>Select columns</b> → 勾选 <b>Threads</b>。右键点击进程并选择 <b>Set affinity</b>，会出现逻辑处理器列表。仿真界面中的 <code>render.exe</code> 正在用 12 个线程渲染视频。改变亲和性，观察曲线和渲染速度。</p>
+  <div class="callout note"><span class="ct">仿真界面的计算模型</span><p>一个核心上运行一个线程时为 1.0 个工作单位；两个 SMT 线程都运行时共 1.25 个单位（SMT 红利按 25% 计——实际值随负载而变）。渲染速度 = 总单位数 × 6 帧/秒。</p></div>
 
   <div class="card" id="a05-aff">
     <style>
@@ -752,20 +752,20 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
       #a05-aff .pre button{font:inherit;font-size:.78rem;padding:3px 8px;border-radius:5px;border:1px solid #555;background:#333;color:#EEE;cursor:pointer}
     </style>
     <div class="tm">
-      <div class="tm-top"><span>进程</span><span>在 Performance</span><span class="on">没有详细信息</span><span>服务</span></div>
-      <table><thead><tr><th>Name</th><th>PID</th><th>Status</th><th>CPU</th><th>线程：</th></tr></thead><tbody class="a05-pl"></tbody></table>
+      <div class="tm-top"><span>Processes</span><span>Performance</span><span class="on">Details</span><span>Services</span></div>
+      <table><thead><tr><th>Name</th><th>PID</th><th>Status</th><th>CPU</th><th>Threads</th></tr></thead><tbody class="a05-pl"></tbody></table>
       <div class="dlg">
-        <h5>处理器亲和度 <span class="a05-pn">render.exe</span></h5>
-        <div style="color:#BDBDBD;margin-bottom:6px">哪些处理器可以运行render.exe？</div>
+        <h5>Processor affinity — <span class="a05-pn">render.exe</span></h5>
+        <div style="color:#BDBDBD;margin-bottom:6px">Which processors are allowed to run «render.exe»?</div>
         <div class="cbs a05-cb"></div>
-        <div class="stat"><div class="a05-mask">面罩： 0xFFF</div><div class="a05-cores"></div><div class="a05-fps"></div><div class="a05-time"></div></div>
+        <div class="stat"><div class="a05-mask">掩码：0xFFF</div><div class="a05-cores"></div><div class="a05-fps"></div><div class="a05-time"></div></div>
       </div>
       <div class="pre"><span style="color:#AAA">快速选择：</span>
-        <button type="button" data-m="4095">总数 （12）</button>
-        <button type="button" data-m="85">0，2，4，6 （4个核心）</button>
-        <button type="button" data-m="15">0，1，2，3 （2个核心）</button>
-        <button type="button" data-m="1365">偶数为 0，2，...，10 （6个核心）</button>
-        <button type="button" data-m="1">仅使用CPU 0</button>
+        <button type="button" data-m="4095">全部（12）</button>
+        <button type="button" data-m="85">0,2,4,6（4 个核心）</button>
+        <button type="button" data-m="15">0,1,2,3（2 个核心）</button>
+        <button type="button" data-m="1365">偶数号 0,2,…,10（6 个核心）</button>
+        <button type="button" data-m="1">仅 CPU 0</button>
       </div>
       <div class="grid12 a05-g"></div>
       <div class="core-lbl"><span>核心 0</span><span>核心 1</span><span>核心 2</span><span>核心 3</span><span>核心 4</span><span>核心 5</span></div>
@@ -811,31 +811,31 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
   })();
   </script>
 
-  <div class="w-trials" data-title="在复制品中测试： 先预测"><script type="application/json">
+  <div class="w-trials" data-title="在仿真界面上试一试：先预测"><script type="application/json">
   [{"t":"同一个数量  不同的强度","task":"<p>首先按一下0，2，4，6 （4个核心） ，然后点击0，1，2，3 （2个核心）.</p>","predict":{"q":"哪个染方式更快？","o":["0,2,4,6","0,1,2,3","4 个逻辑处理器在同一个中","不是两倍，而是十倍."],"a":0},"result":"0,2,4,6: 4,0 birlik (24 kadr/s); 0,1,2,3: 2,5 birlik (15 kadr/s)","why":"在第一种情况下，有4个独立的物理核心.在第二种情况下，只有2个核，每个核都有两个电流，这只是25%的奖金.","more":"因此，计算机的设计者会先将流量分配到不同的物理核心."},
    {"t":"SMT qancha qo‘shadi?","task":"<p>比较 0，2，...，10 （6核） 的对数和所有 （12） .</p>","predict":{"q":"12个逻辑处理器比6个快多少倍？","o":["2 marta","1,25 marta","1 marta","6 marta"],"a":1},"result":"6.0 个 → 7.5 个： 1.25 次","why":"增加的6个逻辑处理器并不是新的核心，而是现有核心的第二股.","more":"实际上，这个奖金是30%左右，取决于任务的具体情况."},
    {"t":"一流应用程序","task":"<p>Jadvalda <code>python.exe</code> qatorini bosing (Threads = 1) va «Hammasi (12)» ni tanlang.</p>","predict":{"q":"有多少逻辑处理器？","o":["12","6","1","0"],"a":2},"result":"只有一个逻辑处理器占用了96%的时间，CPU总量约为8%","why":"如果一个程序是单流的，不管它允许多少处理器在affinity中，只能有一个.","more":"因此，Python中的普通循环在任务管理器中只显示8% （100/12） 的负载."}]
   </script></div>
 
-  <h3>步骤3： 在您的计算机上尝试</h3>
+  <h3>第 3 步：在自己的电脑上做实验</h3>
   <ol class="steps">
-    <li><div class="st-title">一个护照</div><p>从PowerShell命令和任务管理器 → 性能 → CPU中输入内核，逻辑处理器和缓存的数量. 请检查它们是否匹配.</p></li>
-    <li><div class="st-title">计算流量</div><p>在详细标签中，请打开线程列. 输入最多的5个进程. 使用资源监视器 （<b>获取 + R → 正式</b>） 打开，然后在 CPU 标签上对比相同进程的线程值.</p></li>
-    <li><div class="st-title">多流上传</div><p>打开第 7 个邮箱： <b>工具 → 基准</b>它会加载所有逻辑处理器. 在任务管理器中，查看逻辑处理器图表并记录结果 （MIPS）.</p></li>
-    <li><div class="st-title">一个 Affinity 实验</div><p>启动Zip7基准值时使用 Details → <code>7zFM.exe</code> → <b>设置相关性</b>在每一个情况下，写下结果： （a） 所有的核; （b） 每个核中的一根 （偶数）; （c） 两个核中的四种流.</p></li>
-    <li><div class="st-title">计算</div><p>使用下面的Python任务，计算 SMT 奖励，亲和度等级.</p></li>
-    <li><div class="st-title">恢复</div><p>在实验结束时 ，将相亲关系恢复到 All processors （重新启动程序也会恢复）.</p></li>
+    <li><div class="st-title">配置清单</div><p>用 PowerShell 命令和 Task Manager → Performance → CPU 记录核心数、逻辑处理器数和缓存，并检查两者是否一致。</p></li>
+    <li><div class="st-title">统计线程数</div><p>在 Details 选项卡中启用 Threads 列，记下线程最多的 5 个进程。打开 Resource Monitor（<b>Win + R → resmon</b>），在 CPU 选项卡中对比这些进程的 Threads 值。</p></li>
+    <li><div class="st-title">多线程负载</div><p>打开 7-Zip：<b>Tools → Benchmark</b>。它会让所有逻辑处理器满负荷运行。在 Task Manager 中观察 Logical processors 图表，并记录结果（MIPS）。</p></li>
+    <li><div class="st-title">Affinity 实验</div><p>在 7-Zip 基准测试运行时，进入 Details → <code>7zFM.exe</code> → <b>Set affinity</b>，依次选择：(a) 全部；(b) 每个核心各取一个（偶数编号）；(c) 两个核心的四个线程。记录每种情况的结果。</p></li>
+    <li><div class="st-title">计算</div><p>通过下面的 Python 练习计算 SMT 增益、affinity 掩码和可扩展性。</p></li>
+    <li><div class="st-title">恢复</div><p>实验结束后，把 affinity 恢复为“All processors”（重新打开程序时它也会自动复原）。</p></li>
   </ol>
-  <div class="w-match" data-title="工具和它显示的信息"><script type="application/json">
+  <div class="w-match" data-title="工具及其显示的信息"><script type="application/json">
   [["Task Manager → Performance → CPU","核心，逻辑处理器，缓存"],["任务管理器 → Details → Threads","每个过程的流量数"],["Set affinity","进程在哪些逻辑处理器上运行"],["资源监视器 （图）","每个逻辑处理器的图表和进程流"],["Get-CimInstance Win32_Processor","数字核心和逻辑处理器"],["os.cpu_count()","在 Python 中的逻辑处理器数量"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">7个任务，简单 → 难. <code>input()</code> 逻辑处理器通常是2k和2k+1 k-核心 （如果有SMT）.</p>
+  <p class="lead-p">7 道练习，由易 → 难。<code>input()</code> 不带提示语。逻辑处理器按常规顺序排列：2k 和 2k+1 属于核心 k（如果有 SMT）。</p>
 
-  <div class="w-py" id="py-1" data-title="1. 核心有多少电流？" data-desc="输入内核和逻辑处理器的数量. 如果等于SMT：不存在，逻辑 = 2 × 内核SMT：存在 （每个内核有2个流），否则是混合或非标准配置." data-stdin="6\n12">
+  <div class="w-py" id="py-1" data-title="1. 每个核心有几个线程？" data-desc="输入核心数和逻辑处理器数。如果两者相等，输出“SMT: yo‘q”；如果逻辑处理器数 = 2 × 核心数，输出“SMT: bor (har yadroda 2 oqim)”；其他情况输出“Gibrid yoki nostandart konfiguratsiya”。" data-stdin="6\n12">
   <script type="text/plain" class="kod">
 yadro = int(input())
 mantiqiy = int(input())
@@ -852,7 +852,7 @@ else:
     print("Gibrid yoki nostandart konfiguratsiya")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2. 混合处理器流" data-desc="输入P核的数量，E核的数量以及P核是否含有SMT （1或0）. E核没有SMT. 核：X，流：Y" data-stdin="8\n4\n1">
+  <div class="w-py" id="py-2" data-title="2. 混合架构处理器的线程数" data-desc="输入 P 核数量、E 核数量，以及 P 核是否支持 SMT（1 或 0）。E 核没有 SMT。输出“Yadrolar: X, oqimlar: Y”。" data-stdin="8\n4\n1">
   <script type="text/plain" class="kod">
 p = int(input())
 e = int(input())
@@ -866,7 +866,7 @@ smt = int(input())
 print(f"Yadrolar: {p + e}, oqimlar: {p * (2 if smt else 1) + e}")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3. 构建一个亲密面具" data-desc="输入一行逻辑处理器的数字用空格. 在十六位数中，以大写字母打开面罩： 0x55" data-stdin="0 2 4 6">
+  <div class="w-py" id="py-3" data-title="3. 构造 affinity 掩码" data-desc="在一行中输入逻辑处理器编号，用空格分隔。以大写字母的十六进制形式输出掩码：“Niqob: 0x55”。" data-stdin="0 2 4 6">
   <script type="text/plain" class="kod">
 raqamlar = list(map(int, input().split()))
 # har bir raqam uchun 1 << raqam bitini yoqing
@@ -880,7 +880,7 @@ for r in raqamlar:
 print(f"Niqob: 0x{m:X}")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4. 阅读面具" data-desc="输入十六个表格 （例如0x15或15），以CPU：0，2，4的形式，然后按上升顺序排列允许的逻辑处理器，然后取出数：3." data-stdin="0x15">
+  <div class="w-py" id="py-4" data-title="4. 解读掩码" data-desc="输入一个十六进制掩码（例如 0x15 或 15）。按升序以“CPU: 0, 2, 4”的形式输出允许使用的逻辑处理器，然后输出“Soni: 3”。" data-stdin="0x15">
   <script type="text/plain" class="kod">
 s = input().strip()
 m = int(s, 16)   # "0x15" ham, "15" ham o'qiladi
@@ -894,7 +894,7 @@ print("CPU:", ", ".join(map(str, r)))
 print("Soni:", len(r))
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5. 哪些物理核心是被占用的？" data-desc="逻辑处理器的数量在第一个行是n （偶数），第二个行是n负载 （%） 的空白. 逻辑2k和2k+1是一个k-core. 如果其中至少两个流中的一个超过50%，则核被认为是空缺的. Band核心：0，3 （或不） 和Sony： 2" data-stdin="12\n97 4 3 2 5 6 99 98 3 2 4 1">
+  <div class="w-py" id="py-5" data-title="5. 哪些物理核心处于忙碌状态？" data-desc="第一行是逻辑处理器数 n（偶数），第二行是 n 个占用率（%），用空格分隔。逻辑处理器 2k 和 2k+1 属于核心 k。只要核心的两个线程中至少有一个超过 50%，该核心就算忙碌。输出“Band yadrolar: 0, 3”（或“yo‘q”）和“Soni: 2”。" data-stdin="12\n97 4 3 2 5 6 99 98 3 2 4 1">
   <script type="text/plain" class="kod">
 n = int(input())
 yuk = list(map(int, input().split()))
@@ -908,7 +908,7 @@ print("Band yadrolar:", ", ".join(map(str, band)) if band else "yo‘q")
 print("Soni:", len(band))
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6 ， 从量计算 SMT 奖金" data-desc="7-Zip 结果 （MIPS）：只有对逻辑处理器 （1 个核心流） 和所有逻辑处理器. SMT 奖金：取出 X% （1 位）;如果奖金小于 5%，则在第二行中，SMT 在这个任务上几乎没有用处." data-stdin="52000\n63500">
+  <div class="w-py" id="py-6" data-title="6. 根据实测数据计算 SMT 增益" data-desc="7-Zip 测试结果（MIPS）：仅使用偶数编号逻辑处理器（每核 1 个线程）和使用全部逻辑处理器。输出“SMT bonusi: X%”（保留 1 位小数）；如果增益低于 5%，在第二行输出“Bu vazifada SMT deyarli foyda bermaydi”。" data-stdin="52000\n63500">
   <script type="text/plain" class="kod">
 bir = int(input())
 ikki = int(input())
@@ -923,7 +923,7 @@ if b < 5:
     print("Bu vazifada SMT deyarli foyda bermaydi")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="7 . 一个核心排队 （轮回）" data-desc="一个逻辑处理器将交替执行流程，每次为 q ms 的时间量.第一行是 q，第二行是流的运行时间 （ms）.每个流结束时，T1 终止：以 7 ms的方式输出 （按关闭顺序），最后是 上下文交换： X 从一个流转到另一个流的数目." data-stdin="3\n7 2 4">
+  <div class="w-py" id="py-7" data-title="7. 单核上的排队（时间片轮转）" data-desc="一个逻辑处理器轮流执行各线程，每次分给每个线程 q 毫秒的时间片。第一行是 q，第二行是各线程的运行时间（毫秒）。每当一个线程执行完毕，按“T1 tugadi: 7 ms”的形式输出（按完成顺序），最后输出“Kontekst almashtirishlar: X”，即从一个线程切换到另一个线程的次数。" data-stdin="3\n7 2 4">
   <script type="text/plain" class="kod">
 q = int(input())
 vaqtlar = list(map(int, input().split()))
@@ -956,21 +956,21 @@ print("Kontekst almashtirishlar:", almash)
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>读取线程： 1874</td><td>不正确的护照</td><td>逻辑处理器 在逻辑处理器列</td></tr>
-    <tr><td><code>os.cpu_count()</code> 计算为核数</td><td>如果是 SMT，那就多一倍.</td><td>它表示逻辑处理器的数量</td></tr>
-    <tr><td>在 Affinity 中选择两个同一个核心的流</td><td>速度远低于预期</td><td>首先选择不同的物理核心</td></tr>
-    <tr><td>在混合处理器中计算流量为核 × 2</td><td>错误的数量 （E核没有 SMT）</td><td>P × 2 + E 的值</td></tr>
-    <tr><td>将优先级调为 实时</td><td>系统结</td><td>足够高的体验</td></tr>
-    <tr><td>不恢复关联</td><td>应用程序之后仍会慢运行</td><td>在实验结束时 ， All processors</td></tr>
+    <tr><td>把“Threads: 1874”当成处理器的线程数</td><td>配置清单出错</td><td>逻辑处理器数要看“Logical processors”一行</td></tr>
+    <tr><td>把 <code>os.cpu_count()</code> 当成核心数</td><td>有 SMT 时，结果会多出一倍</td><td>它返回的是逻辑处理器数</td></tr>
+    <tr><td>在 affinity 中选了同一核心的两个线程</td><td>速度远低于预期</td><td>应先选择不同的物理核心</td></tr>
+    <tr><td>按“核心数 × 2”计算混合架构处理器的线程数</td><td>数字错误（E 核没有 SMT）</td><td>P × 2 + E</td></tr>
+    <tr><td>把优先级设为“Realtime”</td><td>系统卡死</td><td>做实验用“High”就够了</td></tr>
+    <tr><td>实验后不恢复 affinity</td><td>程序之后仍然运行缓慢</td><td>实验结束时选回“All processors”</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>管理层：智能亲和度选择器</h3>
-    <p>核心数量 <code>c</code> （每一个有2个流和SMT，逻辑的2k和2k+1  k-核） 和程序需要的流数 <code>t</code> 输入 （1 ≤ t ≤ 2c） . 选择最快的选项：首先 <b>每个核中的一个</b> （0， 2， 4， ...），它们结束时第二个流 （1， 3， 5， ...）. 输出：<br><code>CPU: 0, 2, 4, 6</code> （以增长顺序）<br><code>Niqob: 0x55</code><br><code>Ish: 4.00 birlik</code> 单流核是1.0个，双流核是1.25. <span class="xp">+ 60 XP 的时间</span></p>
-    <div class="w-py" id="py-8" data-title="关联选择器" data-stdin="6\n4" data-rows="14">
+    <h3>Boss level：智能 affinity 选择器</h3>
+    <p>输入核心数 <code>c</code>（每个核心通过 SMT 提供 2 个线程，逻辑处理器 2k 和 2k+1 属于核心 k）以及程序需要的线程数 <code>t</code>（1 ≤ t ≤ 2c）。请选出最快的方案：先<b>每个核心各取一个</b>（0、2、4……），取完后再用第二个线程（1、3、5……）。输出：<br><code>CPU: 0, 2, 4, 6</code>（按升序）<br><code>Niqob: 0x55</code><br><code>Ish: 4.00 birlik</code>——运行一个线程的核心计 1.0，运行两个线程的核心计 1.25 个单位。<span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-8" data-title="Affinity 选择器" data-stdin="6\n4" data-rows="14">
     <script type="text/plain" class="kod">
 c = int(input())
 t = int(input())
@@ -1001,7 +1001,7 @@ print(f"Ish: {ish:.2f} birlik")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"任务管理器：Cores 8，逻辑处理器 16. 这意味着什么？","o":["8个物理核心，启动了SMT","16个物理核","8个核心，两个处理器","Gibrid protsessor"],"a":0,"e":"每个核心都有两个逻辑处理器."},
    {"q":"对于逻辑处理器 1，3，5 的亲和力：","o":["0x2A","0x15","0x7","0x35"],"a":0,"e":"2 + 8 + 32 = 42 = 0x2A."},
    {"q":"一个流程程序在一个有16个逻辑处理器的计算机上运行时 ， CPU 总利用率大约为：","o":["6%","100%","50%","16%"],"a":0,"e":"100 / 16 ≈ 6%."},
@@ -1013,36 +1013,36 @@ print(f"Ish: {ish:.2f} birlik")
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>物理核心，逻辑处理器和程序流的区别是什么？</summary><p>物理内核是硬件块;逻辑处理器是OT看到的执行位置 （SMT中每个内核有2个）;程序流是程序中的执行序列，OT将其放置在逻辑处理器上.</p></details>
-    <details class="qa"><summary>核心和逻辑处理器的数量有哪些方法可以确定？</summary><p>任务管理器 → 性能 → CPU; PowerShell <code>Get-CimInstance Win32_Processor</code>; <code>%NUMBER_OF_PROCESSORS%</code>; Python 的 <code>os.cpu_count()</code>在 CPU-Z/HWiNFO 中.</p></details>
-    <details class="qa"><summary>什么是关联性，何时它会有用？</summary><p>一组可执行程序的逻辑处理器. 实验，与旧应用程序兼容，限制后台功能或将核心分离到重要的应用程序中.</p></details>
-    <details class="qa"><summary>如何构建一个关联度罩？为0，4，5找到一个关联度罩.</summary><p>每个处理器的数量都是比特： 20 + 24 + 25 = 1 + 16 + 32 = 49 = 0x31.</p></details>
-    <details class="qa"><summary>为什么0，2，4，6的选择比0，1，2，3更快？</summary><p>第一个占用了4个物理核心，第二个仅提供部分额外的电容.</p></details>
-    <details class="qa"><summary>你如何衡量你的 SMT 奖金？</summary><p>通过在每个核心上执行相同的测试 ，使用1个流 （偶数） 和所有逻辑处理器： （第二 / 第一 − 1） × 100% .</p></details>
-    <details class="qa"><summary>什么是上下文替换，为什么它很重要？</summary><p>核心中正在进行的流转换：记录和恢复状态，缓存中的"声音"，这些时间不会被用来做有用的事情.</p></details>
-    <details class="qa"><summary>在混合处理器中，流量是多少？</summary><p>如果是SMT，那么P=2+E=1. 例如6P + 8E → 12 + 8 = 20.</p></details>
+    <details class="qa"><summary>物理核心、逻辑处理器和程序线程有什么区别？</summary><p>物理核心是硬件单元；逻辑处理器是操作系统看到的执行位置（启用 SMT 时每个核心 2 个）；程序线程是程序中的一条执行序列，由操作系统安排到某个逻辑处理器上。</p></details>
+    <details class="qa"><summary>可以用哪些方法查出核心数和逻辑处理器数？</summary><p>Task Manager → Performance → CPU；PowerShell <code>Get-CimInstance Win32_Processor</code>；<code>%NUMBER_OF_PROCESSORS%</code>；Python <code>os.cpu_count()</code>；CPU-Z/HWiNFO。</p></details>
+    <details class="qa"><summary>什么是 affinity？它在什么情况下有用？</summary><p>它是进程可以在其上运行的逻辑处理器集合。可用于做实验、兼容旧程序、限制后台任务，或为重要程序预留核心。</p></details>
+    <details class="qa"><summary>affinity 掩码是怎样构造的？求 0、4、5 对应的掩码。</summary><p>每个处理器编号对应一个二进制位：2⁰ + 2⁴ + 2⁵ = 1 + 16 + 32 = 49 = 0x31。</p></details>
+    <details class="qa"><summary>为什么选 0,2,4,6 比选 0,1,2,3 运行得更快？</summary><p>前者占用 4 个物理核心，后者占用 2 个核心的 SMT 线程——而 SMT 只能带来部分额外性能。</p></details>
+    <details class="qa"><summary>如何测量 SMT 增益？</summary><p>分别以每核 1 个线程（偶数编号）和全部逻辑处理器运行同一测试：(第二次 / 第一次 − 1) × 100%。</p></details>
+    <details class="qa"><summary>什么是上下文切换？为什么说它“代价高”？</summary><p>即更换核心上正在运行的线程：要保存和恢复寄存器状态，缓存还会“变冷”——这些时间都没有用在有效工作上。</p></details>
+    <details class="qa"><summary>混合架构处理器的线程数怎样计算？</summary><p>P 核数 × 2（如果有 SMT）+ E 核数 × 1。例如 6P + 8E → 12 + 8 = 20。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>Intel和AMD现代处理器的架构特征</b> （2小时） 根据官方资料对比这两种处理器，并与您的计算机进行实验报告.</p>
+  <p>课程大纲中的自主学习题目：<b>“Intel 与 AMD 现代处理器的架构特点”</b>（2 学时）。根据官方资料比较你所分到题号中的两款处理器，并提交附有本机实验结果的报告。</p>
   <h3>报告格式</h3>
   <ul class="checklist">
-    <li data-pts="2">护照： PowerShell输出和任务管理器的CPU窗口 （屏幕截图），分析它们的兼容性</li>
-    <li data-pts="2">5个流量最多的进程表 （按任务管理器和资源监控）</li>
-    <li data-pts="3">7-Zip （或其他多流程序） 亲和体验： 3个情况的结果和面具</li>
-    <li data-pts="2">SMT 奖金的计算和说明</li>
-    <li data-pts="3">智能和AMD处理器的比较表：核心类型，流量，缓存，进程，TDP</li>
-    <li data-pts="2">总结：哪个处理器更适合哪个多媒体任务 ，为什么</li>
+    <li data-pts="2">配置清单：PowerShell 输出和 Task Manager 的 CPU 窗口（截图），并分析两者是否一致</li>
+    <li data-pts="2">线程最多的 5 个进程表（依据 Task Manager 和 Resource Monitor）</li>
+    <li data-pts="3">使用 7-Zip（或其他多线程程序）的 affinity 实验：3 种情况的结果和掩码</li>
+    <li data-pts="2">SMT 增益的计算与说明</li>
+    <li data-pts="3">所分题号中 Intel 与 AMD 处理器的对比表：核心类型、线程数、缓存、制程工艺、TDP</li>
+    <li data-pts="2">结论：哪款处理器更适合哪种多媒体任务，原因是什么</li>
   </ul>
-  <div class="w-variant" data-title="个人任务 （可比处理器）"><script type="application/json">
+  <div class="w-variant" data-title="个人任务（待比较的处理器）"><script type="application/json">
   ["英特尔酷睿i5-12400和AMD莱森5 5600","采用英特尔核心 i5-13600K 和AMD Ryzen 5 7600X","基于英特尔的i7-12700K和AMD Ryzen 7 5800X","英特尔酷睿i7-13700K和AMD莱森7 7700X","英特尔核心 i9-13900K 和 AMD Ryzen 9 7950X","英特尔核心 i3-12100 和 AMD Ryzen 3 4100","英特尔酷睿i5-1235U （笔记本电脑） 和AMD莱森 5 5625U","英特尔核心 i7-1360P 和 AMD Ryzen 7 7840U","英特尔酷睿Ultra 7 155H 和AMD瑞生7 8845HS","英特尔核心 i5-14400 和 AMD Ryzen 5 7500F","基于英特尔的 i7-14700K 和 AMD Ryzen 7 7800X3D","英特尔酷睿i9-12900H和AMD莱森9 6900HX"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>报告表单的项目</td><td>14</td></tr>
-    <tr><td>独立任务 （自动检查）</td><td>4</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>报告内容要求</td><td>14</td></tr>
+    <tr><td>自主练习（自动评测）</td><td>4</td></tr>
     <tr><td>Boss level</td><td>2</td></tr>
   </tbody></table></div>
 </section>
@@ -1050,13 +1050,13 @@ print(f"Ish: {ish:.2f} birlik")
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>三个级别</b>物理核心 → 逻辑处理器 → 程序流.</div>
-    <div><b>一个护照</b>任务管理器，PowerShell，os.cpu_count() 区分逻辑和实数</div>
-    <div><b>没有详细信息</b>Threads 列显示了进程的线程数量.</div>
-    <div><b>关联关系</b>比特组：0.2.4.6 → 0x55;经过实验后恢复.</div>
-    <div><b>物理核心优先</b>在不同核心中选择相同数量的逻辑处理器更快.</div>
-    <div><b>SMT</b>额外的产能取决于负载，通常为030%.</div>
-    <div><b>混合动力</b>流量是P × 2 + E.</div>
+    <div><b>三个层次</b>物理核心 → 逻辑处理器 → 程序线程。</div>
+    <div><b>配置清单</b>Task Manager、PowerShell、os.cpu_count()——要区分逻辑数量和物理数量。</div>
+    <div><b>Details</b>Threads 列显示进程的线程数。</div>
+    <div><b>Affinity</b>位掩码：0,2,4,6 → 0x55；实验后要恢复。</div>
+    <div><b>物理核心优先</b>数量相同的逻辑处理器，从不同核心选取会更快。</div>
+    <div><b>SMT</b>额外性能取决于负载类型，通常为 0–30%。</div>
+    <div><b>混合架构</b>线程数 = P × 2 + E。</div>
   </div>
 </section>
 <section class="final" id="natija">

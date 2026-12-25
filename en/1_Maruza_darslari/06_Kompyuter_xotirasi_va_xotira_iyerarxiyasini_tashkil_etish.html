@@ -662,7 +662,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">06</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>distinguish the types of memory (SRAM, DRAM, ROM, flash, magnetic memory) and their roles</li><li>list the levels of the memory hierarchy in order and state the approximate capacity and latency of each</li><li>explain why the principle of locality makes the hierarchy effective</li><li>calculate the average memory access time (AMAT), bandwidth and CAS latency</li><li>calculate the memory size and speed requirements for multimedia data (video, audio, images)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Main types and roles of computer memory</li><li>The memory hierarchy and its main levels</li><li>The relationship between memory speed, capacity and access time</li><li>Memory system requirements for storing multimedia data</li></ol></div></div><div class="pyto"><p>Today's main panel is the <b>interactive memory pyramid</b>. Click each level and, in the “if 1 ns were 1 second” mode, feel the latencies in human time. Spoiler: waiting for data from an HDD is about a four-month vacation.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>distinguish the types of memory (SRAM, DRAM, ROM, flash, magnetic memory) and their roles</li><li>list the levels of the memory hierarchy in order and state the approximate capacity and latency of each</li><li>explain why the principle of locality makes the hierarchy effective</li><li>calculate the average memory access time (AMAT), bandwidth and CAS latency</li><li>calculate the memory size and speed requirements for multimedia data (video, audio, images)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Main types and roles of computer memory</li><li>The memory hierarchy and its main levels</li><li>The relationship between memory speed, capacity and access time</li><li>Memory system requirements for storing multimedia data</li></ol></div></div><div class="pyto"><p>Today's main panel is the <b>interactive memory pyramid</b>. Click each level and, in the “if 1 ns were 1 second” mode, feel the latencies in human time. Spoiler: waiting for data from an HDD is about a four-month vacation.</p></div></section>
 <div class="hook"><b class="q">Why does a program slow down saying “not enough memory” even on a computer with 32 GB of RAM?</b><p>Because “memory” is not one thing. For the processor, the most important thing is <b>how far away</b> the data it needs is. Data comes from the L1 cache in one nanosecond, from RAM in a hundred nanoseconds, from an SSD in tens of microseconds. If a program often has to bring what it needs “from far away”, even the most powerful processor spends much of its time waiting. Today we will draw up this “map of distances”.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -806,7 +806,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p><code>CL16</code> on the module label is the CAS latency in clock cycles. To convert it to nanoseconds: <code>t(ns) = CL × 2000 / (MT/s)</code> (in DDR the clock frequency is half of MT/s). DDR4-3200 CL16: 16 × 2000 / 3200 = <b>10 ns</b>. DDR5-6000 CL30: 30 × 2000 / 6000 = <b>10 ns</b>. As you can see, even though the new standard has a bigger CL number, the real latency has hardly changed — while the bandwidth has grown a lot. A full RAM access (including the controller, opening a row, etc.) usually takes 60–100 ns.</p>
 
   <h3>3. Average memory access time (AMAT)</h3>
-  <div class="callout def"><span class="ct">Formula</span><p><code>AMAT = t(hit) + m × t(miss jarimasi)</code>, where <i>m</i> is the miss rate. With many levels the formula is nested: <code>AMAT = t₁ + m₁ × (t₂ + m₂ × (t₃ + m₃ × t(RAM)))</code>.</p></div>
+  <div class="callout def"><span class="ct">Formula</span><p><code>AMAT = t(hit) + m × t(miss penalty)</code>, where <i>m</i> is the miss rate. With several levels, the formula is nested: <code>AMAT = t₁ + m₁ × (t₂ + m₂ × (t₃ + m₃ × t(RAM)))</code>.</p></div>
 
   <div class="card" id="m06-amat">
     <style>
@@ -890,7 +890,7 @@ print(f"CAS: {cas:.2f} ns")
   <p>That is why video is always stored in a <b>compressed</b> form (H.264, H.265, AV1): tens of Mbit/s for streaming, hundreds of Mbit/s for editing codecs (ProRes, DNxHR). But during editing the frames are processed <b>uncompressed in RAM</b> — so RAM size and bandwidth still matter.</p>
 
   <div class="table-wrap"><div class="cap">Table 6.4. Requirements of a multimedia workstation on the memory system</div>
-  <table><thead><tr><th>Requirement</th><th>Why</th><th>In practice</th></tr></thead><tbody>
+  <table><thead><tr><th>Requirement</th><th>What it is for</th><th>In practice</th></tr></thead><tbody>
     <tr><td>Enough RAM</td><td>Frame caches, clips on the timeline, effects, programs open at the same time</td><td>Usually 16 GB is recommended for 1080p editing, 32 GB or more for 4K</td></tr>
     <tr><td>High bandwidth</td><td>Uncompressed frames are read/written at gigabytes per second</td><td>Dual (or multi) channel mode, high MT/s</td></tr>
     <tr><td>Fast external storage</td><td>Streaming reads of media files, cache/proxy files</td><td>NVMe SSD for the project and cache, HDD for the archive</td></tr>
@@ -1006,7 +1006,7 @@ print(f"1 daqiqa: {bps * 60 / 1e9:.1f} GB")
     <tr><td>The memory hierarchy table is complete and sourced</td><td>1</td></tr>
     <tr><td>The bandwidth, CAS and data size calculations are correct</td><td>2</td></tr>
     <tr><td>The RAM / ROM / flash comparison table</td><td>1</td></tr>
-    <tr><td>Reasoned conclusions and recommendations</td><td>1</td></tr>
+    <tr><td>A well-grounded conclusion and recommendations</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1015,12 +1015,12 @@ print(f"1 daqiqa: {bps * 60 / 1e9:.1f} GB")
   <div class="takeaways">
     <div><b>Memory types</b>SRAM (cache), DRAM (RAM), flash (SSD, firmware), magnetic (HDD).</div>
     <div><b>Volatility</b>RAM and cache — volatile; ROM, SSD, HDD — non-volatile.</div>
-    <div><b>Hierarchy</b>Register → L1 → L2 → L3 → RAM → SSD → HDD: speed ↓, capacity ↑, price/GB ↓.</div>
+    <div><b>Hierarchy</b>Register → L1 → L2 → L3 → RAM → SSD → HDD: speed ↓, capacity ↑, cost per GB ↓.</div>
     <div><b>Locality</b>Thanks to temporal and spatial locality, most accesses are found in the upper levels.</div>
     <div><b>Bandwidth</b>MT/s × 8 bytes × channels; dual channel — twice as much.</div>
     <div><b>Latency</b>CAS = CL × 2000 / MT/s; a full RAM access is ~60–100 ns.</div>
     <div><b>AMAT</b>Even a few percent of misses raise the average time noticeably.</div>
-    <div><b>Multimedia</b>Uncompressed 4K60 is close to a gigabyte per second: size, channels and NVMe are decisive.</div>
+    <div><b>Multimedia</b>Uncompressed 4K60 is close to a gigabyte per second: capacity, memory channels and NVMe are decisive.</div>
   </div>
 </section>
 <section class="final" id="natija">

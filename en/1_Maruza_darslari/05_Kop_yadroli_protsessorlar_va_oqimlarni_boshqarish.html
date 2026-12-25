@@ -662,7 +662,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </div>
   <div class="num">05</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>explain the structure of a multi-core processor (private and shared caches, inter-core communication, SMT, hybrid cores)</li><li>explain why the number of cores began to grow instead of the frequency</li><li>evaluate ways of distributing tasks among cores and the load balance</li><li>calculate speedup using Amdahl's and Gustafson's laws</li><li>explain race conditions, mutexes, semaphores, barriers and deadlocks with examples</li><li>analyze how video encoding, editing, audio and 3D rendering programs use multiple cores</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Organization and operating principle of multi-core processors</li><li>Distributing computing tasks among processor cores</li><li>Thread management and synchronization mechanisms</li><li>Using multi-core processors in multimedia programs</li></ol></div></div><div class="pyto"><p>Today you have three panels at hand: the <b>Amdahl calculator</b>, the <b>core dispatcher</b> and the <b>race condition lab</b>. In the last one especially, run two threads “in turn” yourself and see how a counter ends up with a wrong value — a programmer who has seen this bug once never forgets it.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the structure of a multi-core processor (private and shared caches, inter-core communication, SMT, hybrid cores)</li><li>explain why the number of cores began to grow instead of the frequency</li><li>evaluate ways of distributing tasks among cores and the load balance</li><li>calculate speedup using Amdahl's and Gustafson's laws</li><li>explain race conditions, mutexes, semaphores, barriers and deadlocks with examples</li><li>analyze how video encoding, editing, audio and 3D rendering programs use multiple cores</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Organization and operating principle of multi-core processors</li><li>Distributing computing tasks among processor cores</li><li>Thread management and synchronization mechanisms</li><li>Using multi-core processors in multimedia programs</li></ol></div></div><div class="pyto"><p>Today you have three panels at hand: the <b>Amdahl calculator</b>, the <b>core dispatcher</b> and the <b>race condition lab</b>. In the last one especially, run two threads “in turn” yourself and see how a counter ends up with a wrong value — a programmer who has seen this bug once never forgets it.</p></div></section>
 <div class="hook"><b class="q">Why is a 16-core laptop not faster than a 6-core one in some games?</b><p>In the shop, the label “16 cores, 24 threads” looks very attractive. But if a game computes its main logic in one or two threads, the remaining cores simply rest. In video export, though, the very same 16 cores work much faster than 6. The difference lies in <b>how much of the program is parallel</b>. Today we will learn to measure this “how much” with a formula.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -759,7 +759,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Amdahl's law: the sequential part makes everyone wait</h3>
   <p>A fraction <i>p</i> of the program's time can be parallelized, while the remaining (1 − <i>p</i>) runs only sequentially. On <i>N</i> cores:</p>
-  <div class="callout def"><span class="ct">Formulas</span><p><b>Amdahl</b> (problem size fixed): <code>S(N) = 1 / ((1 − p) + p / N)</code>, limit <code>N → ∞ da S → 1 / (1 − p)</code>.<br><b>Gustafson</b> (the problem grows as the cores grow): <code>S(N) = (1 − p) + p · N</code>.<br><b>Efficiency</b>: <code>E = S / N</code>.</p></div>
+  <div class="callout def"><span class="ct">Formulas</span><p><b>Amdahl</b> (fixed problem size): <code>S(N) = 1 / ((1 − p) + p / N)</code>, with the limit <code>S → 1 / (1 − p) as N → ∞</code>.<br><b>Gustafson</b> (the problem grows as the number of cores grows): <code>S(N) = (1 − p) + p · N</code>.<br><b>Efficiency</b>: <code>E = S / N</code>.</p></div>
   <p>For example, if p = 0.9, even 1000 cores give no more than a 10× speedup! Gustafson answers a different question: “With more cores, how much bigger a job can I do <b>in the same time</b>?” — for example, exporting 4K video instead of 1080p in the same time.</p>
 
   <div class="card" id="m05-amd">
@@ -927,7 +927,7 @@ print(f"Samaradorlik: {sa / n * 100:.1f}%")
     </div>
     <div class="m05r-msg"></div>
     <div class="log"></div>
-    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm m05r-bad" type="button">Show the dangerous order</button><button class="btn sm m05r-rs" type="button">From the start</button></div>
+    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm m05r-bad" type="button">Show the dangerous order</button><button class="btn sm m05r-rs" type="button">Start over</button></div>
   </div>
   <script>
   (function(){
@@ -1030,9 +1030,9 @@ for c in sorted(natijalar):
     <tr><td>Video encoding (H.264/H.265, x264/x265)</td><td>Frames, frame pieces (slice, tile), wavefront parallelism (WPP)</td><td>High</td><td>Dependence between frames (B/P frames)</td></tr>
     <tr><td>3D rendering (Blender Cycles, CPU)</td><td>Image pieces (tiles) or samples</td><td>Very high</td><td>Memory bandwidth</td></tr>
     <tr><td>Batch photo processing</td><td>Each picture is a separate task</td><td>Very high</td><td>Disk speed</td></tr>
-    <tr><td>Audio (DAW, multitrack)</td><td>Tracks and effect chains</td><td>Mean</td><td>Low-latency requirement, a single chain runs sequentially</td></tr>
+    <tr><td>Audio (DAW, multitrack)</td><td>Tracks and effect chains</td><td>Moderately often</td><td>Low-latency requirement, a single chain runs sequentially</td></tr>
     <tr><td>Video editing timeline (real-time preview)</td><td>Decoding, effects, compositing threads</td><td>Medium – high</td><td>The effect chain, exchange with the GPU</td></tr>
-    <tr><td>Games</td><td>Render preparation, physics, audio, AI threads</td><td>Mean</td><td>The main thread and frame synchronization</td></tr>
+    <tr><td>Games</td><td>Render preparation, physics, audio, AI threads</td><td>Moderately often</td><td>The main thread and frame synchronization</td></tr>
   </tbody></table></div>
 
   <div class="hayot">
@@ -1159,7 +1159,7 @@ print(f"Nomutanosiblik: eng band oqim o'rtachadan {makespan / (jami / oqimlar):.
     <div><b>Amdahl</b>The sequential part limits the speedup to 1/(1−p).</div>
     <div><b>Gustafson</b>Many cores — a bigger problem in the same time.</div>
     <div><b>Synchronization</b>Mutex, semaphore, atomic operations, barriers; beware of deadlock.</div>
-    <div><b>Multimedia</b>Frame, piece, track, tile — the natural units of parallelism; dynamic distribution matters.</div>
+    <div><b>Multimedia</b>Frame, slice, track, tile are natural units of parallelism; dynamic load distribution matters.</div>
   </div>
 </section>
 <section class="final" id="natija">
