@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Tezlanish (speedup)","d":"S = T(eski) / T(yangi). Masalan, CPU 560 s, GPU 48 s bo‘lsa, S = 11,7 marta."},
-   {"t":"Samaradorlik (efficiency)","d":"E = S / N — N ta yadro yoki qurilma qanchalik «halol» ishlatilgani. Ideal holda 100%."},
-   {"t":"Nazariy FLOPS","d":"Ядра × частота × действия плавающей точки в такте. Реальное программное обеспечение никогда не достигнет этого полностью."},
-   {"t":"FMA (fused multiplyadd)","d":"Выполнение a × b + c в одном команде является 2 действиями. Поэтому в формуле FLOPS GPU есть × 2."},
-   {"t":"Amdal qonuni","d":"S = 1 / ((1 − p) + p / N): dasturning parallel bo‘lmagan qismi (1 − p) tezlanishning yuqori chegarasini belgilaydi."},
-   {"t":"Arifmetik intensivlik","d":"Количество операций на один байт данных (FLOP/byte). Если меньше, то задание будет ограничено скоростью памяти."},
-   {"t":"Roofline modeli","d":"Erishiladigan unumdorlik = min(Peak FLOPS, AI × xotira o‘tkazuvchanligi). Vazifa «tom» ostidami yoki «qiyalik»dami — shuni ko‘rsatadi."},
-   {"t":"Разминка (warm-up)","d":"Первое, что не учитывается в бенчмарке: драйвер, кэш и частота стабилизируются."}
+   {"t":"Ускорение (speedup)","d":"S = T(старое) / T(новое). Например, если CPU — 560 с, а GPU — 48 с, то S = 11,7 раза."},
+   {"t":"Эффективность (efficiency)","d":"E = S / N — насколько «честно» использованы N ядер или устройств. В идеале 100%."},
+   {"t":"Nazariy FLOPS","d":"Ядра × частота × операции с плавающей точкой за такт. Реальная программа никогда полностью этого не достигает."},
+   {"t":"FMA (fused multiply–add)","d":"Выполнение a × b + c одной инструкцией — считается за 2 операции. Поэтому в формуле FLOPS для GPU есть «× 2»."},
+   {"t":"Amdal qonuni","d":"S = 1 / ((1 − p) + p / N): непараллельная часть программы (1 − p) задаёт верхний предел ускорения."},
+   {"t":"Арифметическая интенсивность","d":"Число операций на один байт данных (FLOP/байт). Если оно мало, задача упирается в скорость памяти."},
+   {"t":"Модель Roofline","d":"Достижимая производительность = min(Peak FLOPS, AI × пропускная способность памяти). Показывает, находится задача под «крышей» или на «скате»."},
+   {"t":"Прогревочный проход (warm-up)","d":"Первый, не учитываемый запуск в бенчмарке: стабилизируются драйвер, кэш и частота."}
   ]
   </script></div>
 </section>
@@ -694,10 +694,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td>Производительность на ватт</td><td>балл / W или FLOPS / W</td><td>Устройство, выполнившее ту же работу с меньшими затратами энергии, «зеленее»</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Если теоретический FLOPS графического процессора в 10 раз выше, чем у CPU, любая программа будет работать на графическом процессоре в 10 раз быстрее.","a":false,"e":"Только хорошо параллелирующие задачи с ограниченным вычислением приближаются к этому."},
-   {"s":"Команда FMA рассматривается как действие двух плавающих точек.","a":true,"e":"Ko‘paytirish + qo‘shish."},
-   {"s":"Закон Амдала гласит, что ускорение не превышает 10, если 10% программы последовательно.","a":true,"e":"Chegara 1 / (1 − p) = 1 / 0,1 = 10."},
-   {"s":"Для сравнения достаточно всего одного прохождения.","a":false,"e":"Не менее 3 раз (после перегрева) и получается медиана."}]
+  [{"s":"Если теоретические FLOPS у GPU в 10 раз больше, чем у CPU, любая программа работает на GPU в 10 раз быстрее.","a":false,"e":"К этому приближаются только хорошо распараллеливаемые задачи, ограниченные вычислениями."},
+   {"s":"Инструкция FMA считается за две операции с плавающей точкой.","a":true,"e":"Умножение + сложение."},
+   {"s":"По закону Амдала, если 10% программы последовательны, ускорение не превысит 10.","a":true,"e":"Chegara 1 / (1 − p) = 1 / 0,1 = 10."},
+   {"s":"Достаточно провести бенчмарк один раз.","a":false,"e":"Минимум 3 раза (после прогревочного прохода), берётся медиана."}]
   </script></div>
 </section>
 
@@ -752,18 +752,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   (function(){
     var w=document.getElementById('a16-bench'); if(!w) return;
     var K=[
-      {id:'SGEMM',n:'Умножение матрицы 4096×4096 (FP32)',A:[0.180,0.012,0.008],B:[0.450,0.090,0],e:'Классическая задача для GPU: 137 миллиардов действий, все самостоятельно.'},
-      {id:'Blur4K',n:'Гауссовое затемнение кадров 4K',A:[0.045,0.0012,0.0010],B:[0.110,0.0060,0],e:'Har piksel alohida — ideal parallellik; diskret GPU da ko‘chirish yadrodan uzoqroq!'},
-      {id:'Blender',n:'Рендер Blender Cycles (сцены)',A:[560,47.5,0.5],B:[1380,420,0],e:'Nur kuzatish (ray tracing) — millionlab mustaqil nurlar; GPU RT yadrolari yordam beradi.'},
-      {id:'Sort100M',n:'Отбор целого числа 100 млн',A:[1.10,0.060,0.032],B:[2.60,0.60,0],e:'Радикс-сортировка GPU быстрая, но для перемещения 400 МБ в обе стороны требуется 32 мс.'},
-      {id:'ZIP2GB',n:'Сжать файл размером 2 ГБ в ZIP',A:[38,null,0],B:[95,null,0],e:'Не существует полной версии алгоритма сжатия последовательностей GPU.'},
-      {id:'Sum10K',n:'Сбор 10 тыс. номеров',A:[0.000004,0.000012,0.000040],B:[0.000006,0.000015,0],e:'Работа очень проста: стоимость запуска и перемещения ядра в 10 раз больше, чем сама расчетная система.'}
+      {id:'SGEMM',n:'Умножение матриц 4096×4096 (FP32)',A:[0.180,0.012,0.008],B:[0.450,0.090,0],e:'Классическая задача «для GPU»: 137 млрд операций, и все независимы.'},
+      {id:'Blur4K',n:'Размытие по Гауссу кадра 4K',A:[0.045,0.0012,0.0010],B:[0.110,0.0060,0],e:'Каждый пиксель отдельно — идеальный параллелизм; на дискретном GPU копирование дольше самого ядра!'},
+      {id:'Blender',n:'Рендер Blender Cycles (сцена)',A:[560,47.5,0.5],B:[1380,420,0],e:'Трассировка лучей (ray tracing) — миллионы независимых лучей; помогают RT-ядра GPU.'},
+      {id:'Sort100M',n:'Сортировка 100 млн целых чисел',A:[1.10,0.060,0.032],B:[2.60,0.60,0],e:'Radix-сортировка на GPU быстрая, но перенос 400 МБ в обе стороны занимает 32 мс.'},
+      {id:'ZIP2GB',n:'Сжатие файла 2 ГБ в ZIP',A:[38,null,0],B:[95,null,0],e:'Алгоритм сжатия полон последовательных зависимостей — GPU-версии практически нет.'},
+      {id:'Sum10K',n:'Сложение 10 тысяч чисел',A:[0.000004,0.000012,0.000040],B:[0.000006,0.000015,0],e:'Задача слишком мала: затраты на запуск ядра и копирование в 10 раз больше самих вычислений.'}
     ];
     var ts=w.querySelector('.a16-task'), sy=w.querySelector('.a16-sys'), rows=[], busy=false, seen={};
     K.forEach(function(k,i){ var o=document.createElement('option'); o.value=i; o.textContent=k.n; ts.appendChild(o); });
-    function f(s){ if(s===null) return 'yo‘q'; if(s<0.001) return (s*1e6).toFixed(0)+' µs'; if(s<1) return (s*1000).toFixed(1)+' ms'; return s.toFixed(1)+' s'; }
+    function f(s){ if(s===null) return 'нет'; if(s<0.001) return (s*1e6).toFixed(0)+' µs'; if(s<1) return (s*1000).toFixed(1)+' ms'; return s.toFixed(1)+' s'; }
     function tbl(){
-      w.querySelector('.a16-tb').innerHTML=rows.map(function(r){ return '<tr><td>'+r.s+'</td><td>'+r.n+'</td><td>'+r.c+'</td><td>'+(r.g===null?'—':r.g)+'</td><td>'+(r.g===null?'faqat CPU':(r.c/r.g).toFixed(2)+'×')+'</td></tr>'; }).join('');
+      w.querySelector('.a16-tb').innerHTML=rows.map(function(r){ return '<tr><td>'+r.s+'</td><td>'+r.n+'</td><td>'+r.c+'</td><td>'+(r.g===null?'—':r.g)+'</td><td>'+(r.g===null?'только CPU':(r.c/r.g).toFixed(2)+'×')+'</td></tr>'; }).join('');
       w.querySelector('.a16-txt').value=rows.map(function(r){ return r.s+'_'+r.id+' '+r.c+' '+(r.g===null?'-':r.g); }).join('\n');
     }
     w.querySelector('.a16-go').addEventListener('click',function(){
@@ -780,13 +780,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
           ib.style.transition='width '+(dg*fr/100)+'ms linear'; ib.style.width=fr+'%';
           ig.style.transition='width '+dg+'ms linear'; ig.style.left='0'; ig.style.width='100%'; ig.style.opacity='.85';
           setTimeout(function(){ w.querySelector('.a16-tg').textContent=f(tg); },dg); }
-        else { w.querySelector('.a16-tg').textContent='qo‘llanmaydi'; }
+        else { w.querySelector('.a16-tg').textContent='неприменимо'; }
         setTimeout(function(){ w.querySelector('.a16-tc').textContent=f(tc); },dc);
         setTimeout(function(){
           busy=false;
           var m=w.querySelector('.a16-msg');
           if(tg===null) m.innerHTML=':ik-info: '+k.e;
-          else { var S=tc/tg; m.innerHTML=(S>=1?':ik-ok: GPU <b>'+S.toFixed(1)+' marta</b> tez. ':':ik-ogoh: CPU <b>'+(1/S).toFixed(1)+' marta</b> tez! ')+k.e+(d[2]>0?' Ko‘chirish ulushi: '+(d[2]/tg*100).toFixed(0)+'%.':' Общая память не переносится.'); }
+          else { var S=tc/tg; m.innerHTML=(S>=1?':ik-ok: GPU <b>'+S.toFixed(1)+' раз</b> быстрее. ':':ik-ogoh: CPU <b>'+(1/S).toFixed(1)+' раз</b> быстрее! ')+k.e+(d[2]>0?' Доля копирования: '+(d[2]/tg*100).toFixed(0)+'%.':' Общая память — копирования нет.'); }
           var c=+tc.toPrecision(3), g=tg===null?null:+tg.toPrecision(3);
           rows=rows.filter(function(r){ return !(r.s===s&&r.id===k.id); }); rows.push({s:s,id:k.id,n:k.n,c:c,g:g}); tbl();
           seen[s+k.id]=1; if(Object.keys(seen).length>=5 && window.KG && window.KG.setScore) window.KG.setScore('a16-bench',1,1,'Benchmark stendi');
@@ -798,10 +798,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <div class="w-trials" data-title="Спрогнозируйте на стенде, затем измерьте"><script type="application/json">
-  [{"t":"Kichik vazifa","task":"<p>Стенд А, Сбор 10 тысяч цифр.</p>","predict":{"q":"Kim yutadi?","o":["CPU","GPU","Teng","GPU в 100 раз быстрее"],"a":0},"result":"CPU ≈ 4 µs, GPU ≈ 52 µs","why":"Расчет очень маленький, загрузка данных на графический процессор и запуск ядра (десятки микросекунд) дороже расчета.","more":"Попробуйте то же самое на стенде Б: нет переноса iGPU, но все равно есть стоимость запуска ядра."},
-   {"t":"Ошибка: ядро и перенос","task":"<p>Стенд А, Гаусовское затемнение кадров 4K.</p>","predict":{"q":"Сколько времени GPU затрачивает на перемещение?","o":["Taxminan yarmi","1% dan kam","Hammasi","Ko‘chirish yo‘q"],"a":0},"result":"1,0 мс перемещение + 1,2 мс учет","why":"Фильтр очень легкий перенос 12 МБ кадра через PCIe равен расчету. По этой причине монтажные программы применяют несколько эффектов последовательно на GPU и не возвращают кадр.","more":"На стенде B отсутствует перенос Различие уменьшается, даже если iGPU медленнее."},
-   {"t":"ZIP siqish","task":"<p>Сжатие файла 2 ГБ в ZIP на любой стенд.</p>","predict":{"q":"Как работает графический процессор?","o":["Не поддерживается задача останется в процессоре","10 marta tez","2 marta tez","Ozgina sekin"],"a":0},"result":"Нет версии GPU","why":"Алгоритм сжатия (LZ77 + Huffman) на каждом шагу рассматривает предыдущие данные последовательность зависимости.","more":"7-Zip - это внутренний бенчмарк, который оценивает CPU (и задержку памяти)."},
-   {"t":"Блендер: дискретный и с встроенным GPU","task":"<p>Запустите функцию блендера на стендах А и Б.</p>","predict":{"q":"Каково ускорение GPU на стенде B по отношению к стенду A?","o":["Ancha kichik (≈ 3×)","Kattaroq (≈ 20×)","Bir xil","Невозможно произвести рендер в iGPU"],"a":0},"result":"A: ≈ 11,7×, B: ≈ 3,3×","why":"iGPU имеет в 4 раза меньше ядер, а общая память медленнее чем у GDDR6, но и GPU B также быстрее CPU с очень хорошим параллельным рендером.","more":"Перепишите результаты с таблицы в задании 6."}]
+  [{"t":"Маленькая задача","task":"<p>Стенд A, «Сложение 10 тысяч чисел».</p>","predict":{"q":"Кто победит?","o":["CPU","GPU","Равны","GPU быстрее в 100 раз"],"a":0},"result":"CPU ≈ 4 µs, GPU ≈ 52 µs","why":"Вычислений очень мало: доставить данные в GPU и запустить ядро (десятки микросекунд) дороже самих вычислений.","more":"Проверьте то же на стенде B: у iGPU нет копирования, но цена запуска ядра всё равно есть."},
+   {"t":"Размытие: ядро и копирование","task":"<p>Стенд A, «Размытие по Гауссу кадра 4K».</p>","predict":{"q":"Какая часть общего времени GPU уходит на копирование?","o":["Примерно половина","Меньше 1%","Все","Копирования нет"],"a":0},"result":"1,0 мс копирование + 1,2 мс вычисления","why":"Фильтр очень лёгкий — перегнать кадр 12 МБ по PCIe столько же, сколько вычислить. Поэтому программы монтажа применяют несколько эффектов на GPU подряд и не возвращают кадр.","more":"На стенде B копирования нет — хотя iGPU медленнее, разрыв сокращается."},
+   {"t":"Сжатие в ZIP","task":"<p>Любой стенд, «Сжатие файла 2 ГБ в ZIP».</p>","predict":{"q":"Какой результат даёт GPU?","o":["Неприменимо — задача остаётся на CPU","В 10 раз быстрее","В 2 раза быстрее","Чуть медленнее"],"a":0},"result":"GPU-версии нет","why":"Алгоритм сжатия (LZ77 + Huffman) на каждом шаге смотрит на предыдущие данные — последовательная зависимость. Важно не число ядер, а скорость одного ядра и кэш.","more":"Встроенный бенчмарк 7-Zip оценивает именно CPU (и задержку памяти)."},
+   {"t":"Blender: дискретный и встроенный GPU","task":"<p>Запустите задачу Blender на стендах A и B.</p>","predict":{"q":"Каково ускорение GPU на стенде B (iGPU) по сравнению с A?","o":["Намного меньше (≈ 3×)","Больше (≈ 20×)","Такой же","На iGPU рендер невозможен"],"a":0},"result":"A: ≈ 11,7×, B: ≈ 3,3×","why":"У iGPU в 4 раза меньше ядер, а общая память медленнее GDDR6. Но и на B GPU быстрее CPU — рендер отлично распараллеливается.","more":"Перепишите результаты из таблицы — они понадобятся в задании 6."}]
   </script></div>
 
   <h3>Пример задания 3. Векторизация: чистый Python и numpy</h3>
@@ -1046,11 +1046,11 @@ print(f"Jami energiya tejaldi: {tejaldi:.1f} J")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"12-ядерный процессор с частотой 4,0 ГГц, 32 FLOP/с. Теоретическая производительность?","o":["1536 GFLOPS","384 GFLOPS","48 GFLOPS","15,36 TFLOPS"],"a":0,"e":"12 × 4 × 32 = 1536."},
-   {"q":"80% программы параллельны. Какое приблизительно ускорение в 16 ядрах?","o":["4","16","12,8","5"],"a":0,"e":"1 / (0,2 + 0,8/16) = 1 / 0,25 = 4."},
-   {"q":"Какая задача дает наименьшую отдачу в графическом процессоре?","o":["Сжатие файлов в ZIP","Matritsa ko‘paytmasi","Gauss filtri","Рендер с отслеживанием света"],"a":0,"e":"Сжатие последовательно связанный алгоритм."},
-   {"q":"Что означает, что в Roofline модель задачи являются частью стоимости?","o":["Ограничение пропускной способности памяти","Ограниченный аккаунтом","Ko‘chirish yo‘q","Vazifa ketma-ket"],"a":0,"e":"P = AI × BW — xotira chegarasi."},
-   {"q":"Какая средняя является правильной для объединения эталонных ускорений?","o":["Geometrik o‘rtacha","Arifmetik o‘rtacha","Maksimum","Самый первый результат"],"a":0,"e":"Для пропорций используется геометрическая средняя."}]
+  [{"q":"12-ядерный CPU, 4,0 ГГц, 32 FLOP за такт. Теоретическая производительность?","o":["1536 GFLOPS","384 GFLOPS","48 GFLOPS","15,36 TFLOPS"],"a":0,"e":"12 × 4 × 32 = 1536."},
+   {"q":"80% программы параллельны. Каково примерно ускорение на 16 ядрах?","o":["4","16","12,8","5"],"a":0,"e":"1 / (0,2 + 0,8/16) = 1 / 0,25 = 4."},
+   {"q":"Какая задача получает от GPU меньше всего пользы?","o":["Сжатие файлов в ZIP","Умножение матриц","Gauss filtri","Рендер с трассировкой лучей"],"a":0,"e":"Сжатие — алгоритм с последовательными зависимостями."},
+   {"q":"Что означает в модели roofline, если задача находится на «скате»?","o":["Ограничена пропускной способностью памяти","Ограничена вычислениями","Копирования нет","Задача последовательная"],"a":0,"e":"P = AI × BW — xotira chegarasi."},
+   {"q":"Какое среднее правильно использовать для объединения ускорений в бенчмарках?","o":["Среднее геометрическое","Среднее арифметическое","Maksimum","Самый первый результат"],"a":0,"e":"Для отношений используют среднее геометрическое."}]
   </script></div>
 </section>
 
@@ -1074,16 +1074,16 @@ print(f"Jami energiya tejaldi: {tejaldi:.1f} J")
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["Intel Core i5 (6 ядер) + NVIDIA GeForce RTX 3050",
    "AMD Ryzen 5 (6 ядер) + AMD Radeon RX 6600",
-   "Intel Core i7 (8+ ядра) + NVIDIA GeForce RTX 4060 (включает в себя и другие процессоры)",
-   "AMD Ryzen 7 (8 ядра) + NVIDIA GeForce RTX 4070 (по умолчанию не более одного ядра)",
-   "Intel Core i9 (24 ядра) + NVIDIA GeForce RTX 4080 (включает в себя и другие процессоры)",
+   "Intel Core i7 (8+ ядер) + NVIDIA GeForce RTX 4060",
+   "AMD Ryzen 7 (8 ядер) + NVIDIA GeForce RTX 4070",
+   "Intel Core i9 (24 ядра) + NVIDIA GeForce RTX 4080",
    "AMD Ryzen 9 (16 ядер) + AMD Radeon RX 7900 XT",
-   "Ноутбук Intel Core Ultra: процессор и встроенная графика Arc",
-   "Ноутбук AMD Ryzen APU: ЦП и встроенная графика Radeon",
-   "Ноутбук серии Apple M: CPU и GPU (Metal)",
-   "Intel Core i5 + Intel Arc A750 (встроенная версия)",
-   "Офисный компьютер: Intel Core i3 + с UHD Graphics",
-   "Ваш компьютер (или ПК класса компьютеров)"]
+   "Ноутбук Intel Core Ultra: CPU и встроенная графика Arc",
+   "Ноутбук AMD Ryzen APU: CPU и встроенная графика Radeon",
+   "Ноутбук на Apple M: CPU и GPU (Metal)",
+   "Intel Core i5 + Intel Arc A750",
+   "Офисный компьютер: Intel Core i3 + встроенная UHD Graphics",
+   "Ваш собственный компьютер (или ПК в компьютерном классе)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1426,7 +1426,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

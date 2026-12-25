@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"In use (в использовании)","d":"Физическая память, которую сейчас используют процессы, драйверы и ядро ОТ. В Task Manager также отображается часть Compressed в скобках."},
-   {"t":"Committed (ajratilgan)","d":"Jarayonlarga va’da qilingan virtual xotira miqdori. Chegarasi (commit limit) = fizik RAM + sahifalash fayli."},
-   {"t":"Standby / Cached","d":"Файлы с недавним использованием страниц, которые сейчас никому не принадлежат файловое хранилище."},
-   {"t":"Рабочий набор","d":"Набор страниц процесса, находящихся в физической RAM."},
-   {"t":"Hard fault","d":"Необходимая страница не содержится в оперативной памяти и читается с диска (pagefile или файл)."},
-   {"t":"Sahifalash fayli (pagefile.sys)","d":"Специальный файл на диске: здесь хранятся страницы, извлеченные из оперативной памяти."},
-   {"t":"Сжатие памяти (memory compression)","d":"Windows 10/11 сжимает и сохраняет малоиспользуемые страницы в оперативной памяти, вместо того чтобы выводить их на диск быстрее, чем на диск."},
-   {"t":"EAT","d":"Effective Access Time Среднее время доступа, учитывающее TLB-миссию, кэш-миссию и ошибки страницы."}
+   {"t":"In use (используется)","d":"Физическая память, которую сейчас занимают процессы, драйверы и ядро ОС. В Task Manager в скобках показана и сжатая (Compressed) часть."},
+   {"t":"Committed (выделено)","d":"Объём виртуальной памяти, обещанной процессам. Её предел (commit limit) = физическая RAM + файл подкачки."},
+   {"t":"Standby / Cached","d":"Страницы, недавно использовавшиеся, но сейчас никому не принадлежащие, — файловый кэш. При необходимости освобождается сразу."},
+   {"t":"Working set (рабочий набор)","d":"Набор страниц процесса, находящихся сейчас в физической RAM."},
+   {"t":"Hard fault","d":"Нужной страницы нет в RAM, и она читается с диска (из pagefile или файла). Самое дорогое событие памяти."},
+   {"t":"Файл подкачки (pagefile.sys)","d":"Специальный файл на диске: здесь хранятся страницы, вытесненные из RAM."},
+   {"t":"Сжатие памяти (memory compression)","d":"Вместо выгрузки редко используемых страниц на диск Windows 10/11 хранит их сжатыми в самой RAM — это быстрее диска."},
+   {"t":"EAT","d":"Effective Access Time — среднее время обращения с учётом промахов TLB, промахов кэша и страничных ошибок."}
   ]
   </script></div>
 </section>
@@ -772,13 +772,13 @@ PA        = PFN * sahifa + offset;  VPN = VA // sahifa;  offset = VA % sahifa</p
   <script>
   (function(){
     var w=document.getElementById('a09-resmon'); if(!w) return;
-    var APPS=[['System + xizmatlar',2600,true,1],['chrome.exe (30 tab)',3400,false,0],['Telegram.exe',450,false,0],['Adobe Premiere Pro (проект 4K)',6200,false,0],['Игра (современный, открытый мир)',7400,false,0],['Виртуальная машина VirtualBox (4 ГБ)',4300,false,0],['python.exe (pandas tahlil)',2800,false,0]];
+    var APPS=[['Системные процессы + службы',2600,true,1],['chrome.exe (30 tab)',3400,false,0],['Telegram.exe',450,false,0],['Adobe Premiere Pro (проект 4K)',6200,false,0],['Игра (современная, открытый мир)',7400,false,0],['ВМ VirtualBox (4 ГБ)',4300,false,0],['python.exe (анализ в pandas)',2800,false,0]];
     var ap=w.querySelector('.rm-apps'),h='';
     APPS.forEach(function(a,i){h+='<label><input type="checkbox" data-i="'+i+'"'+(a[2]?' checked disabled':'')+'> '+a[0]+'</label>';});
     ap.innerHTML=h;
     function upd(){
       var ram=+w.querySelector('.rm-ram').value*1024,hr=200,phys=ram-hr,pf=Math.min(ram,16384);
-      w.querySelector('.rm-pf').textContent=(pf/1024)+' GB (управляет системой)';
+      w.querySelector('.rm-pf').textContent=(pf/1024)+' ГБ (управляет система)';
       var on=[],D=0;ap.querySelectorAll('input').forEach(function(c){if(c.checked){var a=APPS[+c.dataset.i];on.push(a);D+=a[1];}});
       var avail=phys*0.96,ratio=Math.min(1,avail/D),over=Math.max(0,D-avail)/avail;
       var comp=over>0?Math.min(D-avail,D*0.12):0;
@@ -791,22 +791,22 @@ PA        = PFN * sahifa + offset;  VPN = VA // sahifa;  offset = VA % sahifa</p
       seg.forEach(function(s){b+='<div style="width:'+(s[0]/ram*100)+'%;background:'+s[1]+'"></div>';});
       w.querySelector('.rm-bar').innerHTML=b;
       function g(x){return (x/1024).toFixed(1)+' GB';}
-      w.querySelector('.rm-sum').innerHTML='In Use '+g(inuse)+(comp?' (siqilgan ≈ '+g(comp)+')':'')+' · Modified '+g(mod)+' · Standby '+g(stb)+' · Free '+g(free)+'<br>Available = Standby + Free = '+g(stb+free)+'<br>Committed '+g(commit)+' / '+g(limit)+' ('+Math.round(commit/limit*100)+'%) · Всего Hard Faults/sec: '+hfTot;
+      w.querySelector('.rm-sum').innerHTML='In Use '+g(inuse)+(comp?' (сжато ≈ '+g(comp)+')':'')+' · Modified '+g(mod)+' · Standby '+g(stb)+' · Free '+g(free)+'<br>Available = Standby + Free = '+g(stb+free)+'<br>Committed '+g(commit)+' / '+g(limit)+' ('+Math.round(commit/limit*100)+'%) · Всего Hard Faults/sec: '+hfTot;
       var v;
-      if(commit>limit)v=':ik-taqiq: <b>Commit chegarasi oshdi!</b> Windows «Kompyuterda xotira yetarli emas» ogohlantirishini beradi va dasturlar yopilishi mumkin. Yechim: dasturlarni yoping yoki RAM qo‘shing.';
-      else if(over>0.15)v=':ik-xato: <b>Thrashing.</b> Ishchi to‘plamlar RAM’ga sig‘maydi ('+Math.round(over*100)+'% избыток). Сложные ошибки в секунду '+hfTot+' Диск работает бесперебойно, система замедляется значительно. В этом случае добавление оперативной памяти является наиболее эффективным решением.';
-      else if(over>0)v=':ik-ogoh: <b>Chegarada.</b> Standby kesh tugadi, Windows sahifalarni siqmoqda va diskka chiqarmoqda. Hard fault’lar paydo bo‘ldi — sekinlashish seziladi.';
-      else if(stb+free<ram*0.15)v=':ik-info: <b>Yuklama yuqori, lekin normal.</b> Available kam, ammo hard fault’lar deyarli yo‘q — RAM hali yetarli.';
-      else v=':ik-ok: <b>Hammasi joyida.</b> Bo‘sh RAM’ning katta qismi Standby — Windows uni fayl keshi sifatida foydali ishlatmoqda.';
+      if(commit>limit)v=':ik-taqiq: <b>Предел Commit превышен!</b> Windows выдаёт предупреждение «Недостаточно памяти на компьютере», и программы могут закрыться. Решение: закройте программы или добавьте RAM.';
+      else if(over>0.15)v=':ik-xato: <b>Thrashing.</b> Рабочие наборы не помещаются в RAM ('+Math.round(over*100)+'% сверх). Hard fault в секунду: '+hfTot+' — диск работает без остановки, система заметно тормозит. В этой ситуации самое эффективное решение — добавить RAM.';
+      else if(over>0)v=':ik-ogoh: <b>На пределе.</b> Кэш Standby исчерпан, Windows сжимает страницы и выгружает их на диск. Появились hard fault — замедление ощущается.';
+      else if(stb+free<ram*0.15)v=':ik-info: <b>Нагрузка высокая, но это нормально.</b> Available мало, но hard fault почти нет — RAM пока хватает.';
+      else v=':ik-ok: <b>Всё в порядке.</b> Большая часть свободной RAM — это Standby: Windows с пользой использует её как файловый кэш.';
       w.querySelector('.rm-ver').innerHTML=v;
     }
     ap.addEventListener('change',upd);w.querySelector('.rm-ram').addEventListener('change',upd);upd();
   })();
   </script>
   <div class="w-quiz" data-title="Вопросы по реплике"><script type="application/json">
-  [{"q":"Chrome, Telegram и Premiere Pro доступны на 16 ГБ. Available мало, но Hard Faults/sec почти 0.","o":["Достаточно оперативной памяти","Необходимо немедленно добавить оперативную память","Необходимо удалить файл страницы","Disk buzilgan"],"a":0,"e":"Нет жестких ошибок рабочие пакеты вмещают RAM."},
-   {"q":"Что происходит, когда игра и Chrome открываются вместе на 8 ГБ?","o":["Твердые разломы резко возрастают, рабочие массы сокращаются","Standby oshadi","Committed kamayadi","Ничего не изменится"],"a":0,"e":"Потребленная ОЗУ превышает страницы извлекаются на диск и зачитываются."},
-   {"q":"Что такое лимит Committed?","o":["Физическая оперативная память + файл редактирования","Только физическая оперативная память","Disk hajmi","L3 kesh × yadrolar"],"a":0,"e":"Это то, что Windows может обещать процессам в виде виртуальной памяти."}]
+  [{"q":"В системе с 16 ГБ открыты Chrome, Telegram и Premiere Pro. «Available» мало, но Hard Faults/sec почти 0. Вывод?","o":["RAM пока хватает","Срочно нужно добавить RAM","Нужно отключить pagefile","Диск неисправен"],"a":0,"e":"Hard fault нет — рабочие наборы помещаются в RAM."},
+   {"q":"Что будет наблюдаться в системе с 8 ГБ, если открыть игру и Chrome одновременно?","o":["Резко растут hard fault, рабочие наборы сжимаются","Standby растёт","Committed уменьшается","Ничего не изменится"],"a":0,"e":"Потребность превысила RAM — страницы выгружаются на диск и читаются снова."},
+   {"q":"Чему равен предел Committed (commit limit)?","o":["Физическая RAM + файл подкачки","Только физическая RAM","Объём диска","Кэш L3 × ядра"],"a":0,"e":"Windows может обещать процессам виртуальную память до этого предела."}]
   </script></div>
 
   <h3>Пример задания 2. Эффективное время доступа по всей цепочке</h3>
@@ -876,9 +876,9 @@ for n in (freym, freym + 1):
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Belady anomaliyasi","task":"<p>Yuqoridagi namunada <code>freym = 3</code>.</p>","predict":{"q":"В FIFO ошибка в 4 кадре от 3 кадра...","o":["ko‘p bo‘ladi (10 > 9)","kam bo‘ladi","teng bo‘ladi","0 bo‘ladi"],"a":0},"result":"<code>3 freym: FIFO=9 …</code>, <code>4 freym: FIFO=10 …</code>","why":"FIFO не обладает теком: при добавлении фрейма может возникнуть ошибка в некоторых строках, чего нет у LRU и OPT."},
-   {"t":"Task Manager 90%","task":"<p>Память в Task Manager 90%, ожидание в Resource Monitor 5 ГБ, Hard Faults/sec ≈ 0.</p>","predict":{"q":"Tashxis?","o":["Нормальный: занятость кэша, достаточно оперативной памяти","Thrashing","RAM nosoz","Virus"],"a":0},"result":"Normal holat","why":"Стоянка освобождаемый кэш. Нет жестких ошибок содержит рабочие пакеты"},
-   {"t":"Один модуль или два","task":"<p>Task Manager: 16 ГБ, Slots used: 1 of 2, Speed 3200 МТ/с.</p>","predict":{"q":"Что бы вы порекомендовали?","o":["Переход в двухканальный режим с добавлением одного модуля во второй слот","Hech narsa","Pagefile’ni kattalashtirish","Дефрагментация диска"],"a":0},"result":"Два канала пропускная способность ≈ 2 раза","why":"Bitta modul — bitta kanal (25,6 GB/s); ikki modul — 51,2 GB/s. Ayniqsa integratsiyalashgan grafika va video ishlov berishda sezilarli."}]
+  [{"t":"Belady anomaliyasi","task":"<p>Yuqoridagi namunada <code>freym = 3</code>.</p>","predict":{"q":"В FIFO при 4 фреймах ошибок по сравнению с 3 фреймами…","o":["будет больше (10 > 9)","будет меньше","будет поровну","будет 0"],"a":0},"result":"<code>3 freym: FIFO=9 …</code>, <code>4 freym: FIFO=10 …</code>","why":"У FIFO нет «стекового свойства»: при добавлении фрейма в некоторых последовательностях ошибок может стать больше. В LRU и OPT такого не бывает."},
+   {"t":"Task Manager 90%","task":"<p>В Task Manager Memory 90%, в Resource Monitor Standby 5 ГБ, Hard Faults/sec ≈ 0.</p>","predict":{"q":"Диагноз?","o":["Норма: кэш занят, RAM хватает","Thrashing","RAM nosoz","Virus"],"a":0},"result":"Нормальное состояние","why":"Standby — это кэш, который можно освободить. Hard fault нет — рабочие наборы помещаются."},
+   {"t":"Один модуль или два","task":"<p>Task Manager: 16 GB, Slots used: 1 of 2, Speed 3200 MT/s.</p>","predict":{"q":"Что вы посоветуете?","o":["Добавить во второй слот такой же модуль и перейти в двухканальный режим","Ничего","Увеличить pagefile","Дефрагментация диска"],"a":0},"result":"Два канала — пропускная способность ≈ в 2 раза выше","why":"Один модуль — один канал (25,6 ГБ/с); два модуля — 51,2 ГБ/с. Особенно заметно на встроенной графике и при обработке видео."}]
   </script></div>
 </section>
 
@@ -1128,11 +1128,11 @@ print(f"Jami vaqt: {vaqt / 1000:.1f} us")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какой самый верный признак дефицита памяти?","o":["Постоянно высоко Hard Faults/sec и ниже Available","80% памяти в диспетчере задач","Standby katta","Committed 30%"],"a":0,"e":"Читание страниц с диска является прямым признаком недостаточного объема оперативной памяти."},
-   {"q":"Sahifa 4096 B, VA = 0x5ABC, VPN 5 → PFN 0x12. PA = ?","o":["0x12abc","0x5abc","0x12005","0xabc"],"a":0,"e":"0x12 × 0x1000 + 0xABC = 0x12ABC."},
+  [{"q":"Какой самый надёжный признак нехватки памяти?","o":["Постоянно высокие Hard Faults/sec и мало Available","Memory 80% в Task Manager","Большой Standby","Committed 30%"],"a":0,"e":"Чтение страниц с диска — прямой признак нехватки RAM."},
+   {"q":"Страница 4096 Б, VA = 0x5ABC, VPN 5 → PFN 0x12. PA = ?","o":["0x12abc","0x5abc","0x12005","0xabc"],"a":0,"e":"0x12 × 0x1000 + 0xABC = 0x12ABC."},
    {"q":"TLB hit 99%, t_tlb 1 ns, t_mem 100 ns, 1 darajali jadval. EAT = ?","o":["102 ns","101 ns","200 ns","99 ns"],"a":0,"e":"0,99 × 101 + 0,01 × 201 = 102."},
-   {"q":"Какой алгоритм может столкнуться с аномалией Белади?","o":["FIFO","LRU","OPT","Hech biri"],"a":0,"e":"При добавлении фрейма с характеристикой стека LRU и OPT ошибка не увеличивается."},
-   {"q":"Где на диске хранятся страницы, извлеченные из оперативной памяти Windows?","o":["pagefile.sys","hiberfil.sys","bootmgr","System32\\config"],"a":0,"e":"hiberfil.sys — uyqu (hibernation) uchun, boshqa vazifa."}]
+   {"q":"Какой алгоритм может проявлять аномалию Белади?","o":["FIFO","LRU","OPT","Hech biri"],"a":0,"e":"LRU и OPT обладают стековым свойством — при добавлении фрейма ошибок не становится больше."},
+   {"q":"Где на диске Windows хранит страницы, вытесненные из RAM?","o":["pagefile.sys","hiberfil.sys","bootmgr","System32\\config"],"a":0,"e":"hiberfil.sys — для гибернации, это другая задача."}]
   </script></div>
 </section>
 
@@ -1520,7 +1520,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

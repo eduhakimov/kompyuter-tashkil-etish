@@ -672,13 +672,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   [
    {"t":"Архитектура набора команд (ISA)","d":"Instruction Set Architecture — команды, регистры, типы данных, способы адресации и модель памяти, понятные процессору. «Договор» между программным обеспечением и аппаратурой."},
    {"t":"Mikroarxitektura (microarchitecture)","d":"Внутренняя структура, реализующая ISA: конвейер, кэш, исполнительные блоки, предсказатель. Например, Zen 4, Golden Cove, Cortex-X4."},
-   {"t":"Mashina buyrug‘i","d":"Двоичный код, который процессор выполняет напрямую: код операции (opcode) и операнды."},
+   {"t":"Машинная команда","d":"Двоичный код, который процессор выполняет напрямую: код операции (opcode) и операнды."},
    {"t":"Opcode","d":"Часть команды, указывающая, какая это операция (сложение, чтение, переход…)."},
    {"t":"RISC","d":"Reduced Instruction Set Computer — простые команды одинаковой длины, много регистров, обращение к памяти только через LOAD/STORE (ARM, RISC-V)."},
    {"t":"CISC","d":"Complex Instruction Set Computer — сложные команды разной длины, одна команда может работать и с памятью (x86)."},
    {"t":"Mikroamal (µop)","d":"Простые внутренние операции, на которые внутри процессора разбивается сложная команда x86. Снаружи CISC, внутри похоже на RISC."},
    {"t":"CPI","d":"Cycles Per Instruction — среднее число тактов на одну команду. Обратная величина — IPC (команд за такт)."},
-   {"t":"Тактовая частота (clock rate)","d":"Protsessor taktlarining soniyadagi soni, GHz da. 4 GHz — soniyasiga 4 milliard takt; bitta takt 0,25 ns."},
+   {"t":"Тактовая частота (clock rate)","d":"Число тактов процессора в секунду, в ГГц. 4 ГГц — 4 миллиарда тактов в секунду; один такт равен 0,25 нс."},
    {"t":"Двоичная совместимость (binary compatibility)","d":"Способность программы, скомпилированной для одного процессора, работать на другом без изменений. Возможна при одинаковой ISA."}
   ]
   </script></div>
@@ -889,7 +889,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         '<table><tr><th></th><th>IC (млн)</th><th>CPI</th><th>f (ГГц)</th><th>Время</th></tr>'+
         '<tr><td>A</td><td>'+A.ic.toFixed(1)+'</td><td>'+A.cpi.toFixed(2)+'</td><td>'+(+ra.value).toFixed(1)+'</td><td>'+A.ms.toFixed(2)+' ms</td></tr>'+
         '<tr><td>B</td><td>'+B.ic.toFixed(1)+'</td><td>'+B.cpi.toFixed(2)+'</td><td>'+(+rb.value).toFixed(1)+'</td><td>'+B.ms.toFixed(2)+' ms</td></tr></table>'+
-        '<p style="margin:8px 0 0">'+tz+' yadro '+k.toFixed(2)+' раза быстрее. IC одинаков (одна ISA и компилятор), разница в CPI и частоте — то есть в микроархитектуре.</p>';
+        '<p style="margin:8px 0 0">'+tz+' ядро '+k.toFixed(2)+' раза быстрее. IC одинаков (одна ISA и компилятор), разница в CPI и частоте — то есть в микроархитектуре.</p>';
       }
       tm=setTimeout(step,0);
     });
@@ -950,7 +950,7 @@ AMD64</pre></div>
   <p>Поле <code>Architecture</code> выдаётся кодом: <b>0</b> — x86 (32-бит), <b>5</b> — ARM, <b>9</b> — x64, <b>12</b> — ARM64. Интересный факт: даже на процессоре Intel выводится <code>PROCESSOR_ARCHITECTURE</code> = <b>AMD64</b> — потому что 64-битное расширение x86 создала AMD, и Windows называет его этим именем. Старый способ: <code>wmic cpu get name, architecture</code> (в новых версиях Windows wmic считается устаревшим).</p>
 
   <div class="w-match" data-title="Архитектура или микроархитектура?"><script type="application/json">
-  [["Число и имена регистров","Arxitektura (ISA)"],["L2 kesh hajmi","Mikroarxitektura"],["Формат команды и коды операций","Arxitektura (ISA)"],["Число этапов конвейера","Mikroarxitektura"],["Способы адресации","Arxitektura (ISA)"],["Предсказатель условных переходов","Mikroarxitektura"]]
+  [["Число и имена регистров","Arxitektura (ISA)"],["Объём кеша L2","Mikroarxitektura"],["Формат команды и коды операций","Arxitektura (ISA)"],["Число этапов конвейера","Mikroarxitektura"],["Способы адресации","Arxitektura (ISA)"],["Предсказатель условных переходов","Mikroarxitektura"]]
   </script></div>
 
   <div class="boss">
@@ -1013,21 +1013,21 @@ else:
    {"s":"Наличие кэша L1 объёмом 48 КБ — требование архитектуры x86-64.","a":false,"e":"Kesh hajmi — mikroarxitektura qarori; turli x86 protsessorlarda turlicha."},
    {"s":"Начиная с Pentium Pro команды x86 внутри разбиваются на µop.","a":true,"e":"Так происходит начиная с микроархитектуры P6."},
    {"s":"Если CPI уменьшится, а остальные факторы не изменятся, программа выполнится быстрее.","a":true,"e":"Время прямо пропорционально CPI."},
-   {"s":"Win32_Processor.Architecture = 12 bo‘lsa, protsessor x64.","a":false,"e":"12 — ARM64; x64 uchun 9."}]
+   {"s":"Если Win32_Processor.Architecture = 12, то процессор x64.","a":false,"e":"12 — это ARM64; для x64 значение 9."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 2"><script type="application/json">
-  [{"q":"Что из перечисленного входит в ISA?","o":["Способы адресации","L3 kesh hajmi","Число этапов конвейера","Технология транзисторов (нм)"],"a":0,"e":"Остальное — микроархитектура и технология."},
-   {"q":"Zen 5 nima?","o":["Микроархитектура архитектуры x86-64, разработанная AMD","Новая архитектура набора команд","Operatsion tizim","Модель видеокарты"],"a":0,"e":"Zen — семейство микроархитектур AMD."},
-   {"q":"Какой признак характерен для архитектуры RISC?","o":["Обращение к памяти только через LOAD/STORE","1–15 baytli buyruqlar","Сложение непосредственно с операндом в памяти","Очень мало регистров"],"a":0,"e":"Load/store — основной принцип RISC."},
+  [{"q":"Что из перечисленного входит в ISA?","o":["Способы адресации","Объём кеша L3","Число этапов конвейера","Технология транзисторов (нм)"],"a":0,"e":"Остальное — микроархитектура и технология."},
+   {"q":"Что такое Zen 5?","o":["Микроархитектура архитектуры x86-64, разработанная AMD","Новая архитектура набора команд","Операционная система","Модель видеокарты"],"a":0,"e":"Zen — семейство микроархитектур AMD."},
+   {"q":"Какой признак характерен для архитектуры RISC?","o":["Обращение к памяти только через LOAD/STORE","Команды длиной 1–15 байт","Сложение непосредственно с операндом в памяти","Очень мало регистров"],"a":0,"e":"Load/store — основной принцип RISC."},
    {"q":"IC = 800 mln, CPI = 1,5, f = 4 GHz. Vaqt qancha?","o":["300 ms","200 ms","533 ms","3 ms"],"a":0,"e":"800 × 1,5 / 4 = 300 ms."},
-   {"q":"На какие факторы уравнения в основном влияет микроархитектура?","o":["CPI va f","Faqat IC","Только на результат программы","Только на формат команды"],"a":0,"e":"IC в основном зависит от ISA и компилятора."},
+   {"q":"На какие факторы уравнения в основном влияет микроархитектура?","o":["CPI и f","Только IC","Только на результат программы","Только на формат команды"],"a":0,"e":"IC в основном зависит от ISA и компилятора."},
    {"q":"Почему в потребительских процессорах Alder Lake отключён AVX-512?","o":["В E-ядрах этого расширения нет, а все ядра должны поддерживать одну ISA","AVX-512 очень старый","Windows не знает AVX-512","AMD не дала лицензию"],"a":0,"e":"Для гетерогенных ядер необходима одна и та же ISA."},
    {"q":"На каком уровне находится проблема уязвимости Spectre?","o":["Микроархитектура (следы спекулятивного выполнения)","Ошибка команды в ISA","Интерфейс операционной системы","Monitor drayveri"],"a":0,"e":"На уровне архитектуры результаты верны, утечка происходит через состояние кэша."},
-   {"q":"Win32_Processor.Architecture = 9 nimani bildiradi?","o":["x64","x86 (32-bit)","ARM64","ARM"],"a":0,"e":"0 — x86, 5 — ARM, 9 — x64, 12 — ARM64."},
+   {"q":"Что означает Win32_Processor.Architecture = 9?","o":["x64","x86 (32-bit)","ARM64","ARM"],"a":0,"e":"0 — x86, 5 — ARM, 9 — x64, 12 — ARM64."},
    {"q":"Что имеется в виду под «снаружи CISC, внутри RISC» в процессорах x86?","o":["Сложные команды внутри разбиваются на простые µop","В процессоре работают две разные ОС","Он выполняет и команды ARM","Кэш написан в стиле RISC"],"a":0,"e":"Декодер превращает команды x86 в µop."},
    {"q":"Какая архитектура открыта и может использоваться без лицензионных платежей?","o":["RISC-V","x86-64","ARMv9-A","IBM z/Architecture"],"a":0,"e":"RISC-V — открытый стандарт."}]
   </script></div>
@@ -1057,7 +1057,7 @@ else:
     <li>Этапы развития: покажите на временной шкале не менее 3 поколений этого семейства и напишите, что изменилось в каждом.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Intel Core i5-12400 (Golden Cove) и AMD Ryzen 5 7600 (Zen 4)","Процессоры Apple M1 и Apple M3","Qualcomm Snapdragon 8 Gen 2 и Snapdragon 8 Gen 3 (полноценный)","Intel Pentium 4 (NetBurst) и Intel Core 2 Duo (Core)","AMD Ryzen 7 5800X (Zen 3) и Ryzen 7 9700X (Zen 5)","Raspberry Pi 4 (Cortex-A72) и Raspberry Pi 5 (Cortex-A76)","Intel Core Ultra (Meteor Lake) и Intel Core 13-го поколения (Raptor Lake)","Микроконтроллеры ESP32 (Xtensa) и ESP32-C3 (RISC-V)","Процессоры PlayStation 4 (Jaguar) и PlayStation 5 (Zen 2)","Intel 8086 и Intel 80386 (этапы развития)","AMD Athlon 64 (первый x86-64) и Intel Core i7 (Nehalem)","MediaTek Dimensity и Samsung Exynos (выбранные модели)"]
+  ["Intel Core i5-12400 (Golden Cove) и AMD Ryzen 5 7600 (Zen 4)","Процессоры Apple M1 и Apple M3","Qualcomm Snapdragon 8 Gen 2 и Snapdragon 8 Gen 3","Intel Pentium 4 (NetBurst) и Intel Core 2 Duo (Core)","AMD Ryzen 7 5800X (Zen 3) и Ryzen 7 9700X (Zen 5)","Raspberry Pi 4 (Cortex-A72) и Raspberry Pi 5 (Cortex-A76)","Intel Core Ultra (Meteor Lake) и Intel Core 13-го поколения (Raptor Lake)","Микроконтроллеры ESP32 (Xtensa) и ESP32-C3 (RISC-V)","Процессоры PlayStation 4 (Jaguar) и PlayStation 5 (Zen 2)","Intel 8086 и Intel 80386 (этапы развития)","AMD Athlon 64 (первый x86-64) и Intel Core i7 (Nehalem)","MediaTek Dimensity и Samsung Exynos (выбранные модели)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1401,7 +1401,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

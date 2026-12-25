@@ -670,16 +670,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Cache memory","d":"A small, super-fast SRAM memory between the CPU and RAM that stores a copy of frequently used data and commands."},
-   {"t":"Cache line","d":"The smallest block exchanged between cache and RAM, typically 64 bytes in modern x86 and ARM processors."},
-   {"t":"Hit / Miss","d":"Hit The requested data is found in the cache. Miss Not found, it must be retrieved from a lower level (L2, L3, RAM)."},
-   {"t":"Lokallik (locality)","d":"Application behavior: Recently used data is reused (in time), and nearby locations are needed soon (in space)."},
-   {"t":"Tag | Index | Offset","d":"The three parts of the address are: an offset a byte inside a line, index a set number in a cache, and tag a symbol that identifies which block."},
-   {"t":"Assotsiativlik (ways)","d":"The number of rows in a set. 8-way Each block can land at any of the 8 locations on the set."},
-   {"t":"LRU","d":"Least Recently Used Policy to exclude the longest unused row."},
-   {"t":"Virtual manzil","d":"Dastur ko‘radigan manzil. Har bir jarayonning o‘z virtual manzil maydoni bor; apparat uni fizik manzilga aylantiradi."},
-   {"t":"Page and frame","d":"Virtual memory is divided into equal chunks of pages (usually 4 KB), while physical memory is divided into frames of the same size."},
-   {"t":"TLB","d":"Translation Lookaside Buffer A small cache inside the MMU that stores recent translations of page → frame."}
+   {"t":"Cache memory","d":"A small, very fast SRAM memory between the processor and main memory. It keeps copies of frequently used data and instructions."},
+   {"t":"Cache line","d":"The smallest block exchanged between the cache and RAM. In modern x86 and ARM processors it is usually 64 bytes."},
+   {"t":"Hit / Miss","d":"Hit — the requested data was found in the cache. Miss — it was not found and must be fetched from a lower level (L2, L3, RAM)."},
+   {"t":"Locality","d":"A property of programs: recently used data is used again (temporal), and neighbouring addresses will also be needed soon (spatial)."},
+   {"t":"Tag | Index | Offset","d":"The three parts of an address: offset — the byte within a line, index — the number of the set in the cache, tag — the “signature” confirming which block it is."},
+   {"t":"Associativity (ways)","d":"The number of lines in one set. 8-way means each block can go into any of the 8 places in its set."},
+   {"t":"LRU","d":"Least Recently Used — the policy of evicting the line that has not been used for the longest time."},
+   {"t":"Virtual manzil","d":"The address that a program sees. Each process has its own virtual address space; the hardware translates it into a physical address."},
+   {"t":"Page and frame","d":"Virtual memory is divided into equal parts called pages (usually 4 KB), and physical memory into frames of the same size."},
+   {"t":"TLB","d":"Translation Lookaside Buffer — a small cache inside the MMU that stores recent “page → frame” translations."}
   ]
   </script></div>
 </section>
@@ -747,10 +747,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="callout info"><span class="ct">Key metrics</span><p><b>Hit rate</b> = hit / (hit + miss). <b>Miss rate</b> = 1 − hit rate. <b>Miss penalty</b> is the extra waiting time on a miss. These three are the “building blocks” of the AMAT formula in topic 7.4.</p></div>
 
   <div class="w-tf" data-title="Quick check: Topic 7.1"><script type="application/json">
-  [{"s":"Cache memory is typically built on DRAM.","a":false,"e":"Cache SRAM (static RAM): each bit is stored in a 6-transistor trigger, requires no refresh and is very fast."},
-   {"s":"In the case of a miss, only one byte is read from RAM that was requested.","a":false,"e":"Import an entire cache line (usually 64 bytes) to take advantage of the spatial locality."},
-   {"s":"Circling the massif in succession is an example of spatial locality.","a":true,"e":"Neighboring elements fall into the same queue: first miss, next hit."},
-   {"s":"The hit rate is 95%, the miss rate is 5%.","a":true,"e":"Miss rate = 1 − hit rate."}]
+  [{"s":"Cache memory is usually built on DRAM.","a":false,"e":"A cache is SRAM (static RAM): each bit is stored in a 6-transistor flip-flop, needs no refresh and is very fast."},
+   {"s":"On a miss, only the single requested byte is read from RAM.","a":false,"e":"A whole cache line (usually 64 bytes) is brought in, to take advantage of spatial locality."},
+   {"s":"Traversing an array sequentially is an example of spatial locality.","a":true,"e":"Neighbouring elements fall into the same cache line: the first is a miss, the following ones are hits."},
+   {"s":"If the hit rate is 95%, the miss rate is 5%.","a":true,"e":"Miss rate = 1 − hit rate."}]
   </script></div>
 </section>
 
@@ -915,35 +915,35 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
       cache=[];for(var s=0;s<sets;s++){cache.push([]);for(var j=0;j<ways;j++)cache[s].push({v:false,tag:0,t:0});}
       list=str.value.split(/[\s,;]+/).filter(function(x){return x;}).map(function(x){return parseInt(x,16)&255;});
       pos=0;hits=0;miss=0;clock=0;stop();
-      w.querySelector('.k-hist').innerHTML='';w.querySelector('.k-log').textContent='«Qadam» tugmasini bosing. Manzil: 8 bit = tag '+(4-ib)+' bit | index '+ib+' bit | offset 4 bit.';
+      w.querySelector('.k-hist').innerHTML='';w.querySelector('.k-log').textContent='Press the “Step” button. Address: 8 bits = tag '+(4-ib)+' bit | index '+ib+' bit | offset 4 bit.';
       w.querySelector('.k-addr').innerHTML='';draw(-1,-1,'');
     }
     function draw(cs,cw,cls){
       var g=w.querySelector('.k-grid'),h='';
       for(var s=0;s<sets;s++){h+='<div class="k-set"><div class="k-sl">set '+s+'</div>';
         for(var j=0;j<ways;j++){var L=cache[s][j],c='k-ln'+(s===cs&&j===cw?' '+cls:'')+(s===cs&&cls===''?' cur':'');
-          h+='<div class="'+c+'">'+(L.v?'V=1 tag='+bin(L.tag,4-ib||0)+(4-ib?'':'—')+'<br><span style="color:var(--muted)">blok '+hx((L.tag<<(ib+4))|(s<<4))+'–'+hx(((L.tag<<(ib+4))|(s<<4))+15)+'</span>':'<span style="color:var(--muted)">bo‘sh (V=0)</span>')+'</div>';}
+          h+='<div class="'+c+'">'+(L.v?'V=1 tag='+bin(L.tag,4-ib||0)+(4-ib?'':'—')+'<br><span style="color:var(--muted)">blok '+hx((L.tag<<(ib+4))|(s<<4))+'–'+hx(((L.tag<<(ib+4))|(s<<4))+15)+'</span>':'<span style="color:var(--muted)">empty (V=0)</span>')+'</div>';}
         h+='</div>';}
       g.innerHTML=h;
       w.querySelector('.k-h').textContent=hits;w.querySelector('.k-m').textContent=miss;w.querySelector('.k-n').textContent=pos+'/'+list.length;
       w.querySelector('.k-r').textContent=(hits+miss)?Math.round(100*hits/(hits+miss))+'%':'—';
     }
     function step(){
-      if(pos>=list.length){stop();w.querySelector('.k-log').innerHTML=':ik-bayroq: Oqim tugadi. Hit rate = '+hits+'/'+(hits+miss)+'. Boshqa usulni tanlab, «Qayta» bosing va solishtiring.';return;}
+      if(pos>=list.length){stop();w.querySelector('.k-log').innerHTML=':ik-bayroq: The stream is finished. Hit rate = '+hits+'/'+(hits+miss)+'. Choose another method, press “Restart” and compare.';return;}
       var a=list[pos++],off=a&15,idx=(a>>4)&(sets-1),tag=a>>(4+ib),S=cache[idx],wj=-1,k;clock++;
       var tb=4-ib;
       w.querySelector('.k-addr').innerHTML='<b>0x'+hx(a)+'</b> = '+(tb?'<span class="k-t">tag '+bin(tag,tb)+'</span>':'')+(ib?'<span class="k-i">index '+bin(idx,ib)+'</span>':'')+'<span class="k-o">offset '+bin(off,4)+'</span>';
       for(k=0;k<ways;k++){if(S[k].v&&S[k].tag===tag){wj=k;break;}}
       var hist=w.querySelector('.k-hist'),sp=document.createElement('span');
       if(wj>=0){hits++;S[wj].t=clock;draw(idx,wj,'hit');
-        w.querySelector('.k-log').innerHTML='<b style="color:var(--ok)">HIT</b> — set '+idx+' da tag '+(tb?bin(tag,tb):'(yo‘q)')+' The data comes back in 1 over 4 bars.';
+        w.querySelector('.k-log').innerHTML='<b style="color:var(--ok)">HIT</b> — set '+idx+' da tag '+(tb?bin(tag,tb):'(none)')+' found. The data returns in 1–4 cycles.';
         sp.style.background='rgba(52,211,153,.3)';}
       else{miss++;var v=-1;for(k=0;k<ways;k++){if(!S[k].v){v=k;break;}}
         var msg;
-        if(v<0){v=0;for(k=1;k<ways;k++){if(S[k].t<S[v].t)v=k;}msg='total full Oldest row by LRU (block '+hx((S[v].tag<<(ib+4))|(idx<<4))+') chiqarildi';}
-        else msg='written to a blank line';
+        if(v<0){v=0;for(k=1;k<ways;k++){if(S[k].t<S[v].t)v=k;}msg='the set is full — the oldest line by LRU (block '+hx((S[v].tag<<(ib+4))|(idx<<4))+') chiqarildi';}
+        else msg='written into an empty line';
         S[v]={v:true,tag:tag,t:clock};draw(idx,v,'miss');
-        w.querySelector('.k-log').innerHTML='<b style="color:var(--bad)">MISS</b> — set '+idx+' There is no such tag. a 16-byte block of RAM '+hx(a&0xF0)+'–'+hx((a&0xF0)+15)+' olib kelindi, '+msg+'.';
+        w.querySelector('.k-log').innerHTML='<b style="color:var(--bad)">MISS</b> — set '+idx+' has no such tag. A 16-byte block from RAM '+hx(a&0xF0)+'–'+hx((a&0xF0)+15)+' fetched, '+msg+'.';
         sp.style.background='rgba(251,113,133,.3)';}
       sp.textContent=hx(a);hist.appendChild(sp);
       if(pos>=list.length)stop();
@@ -951,7 +951,7 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
     function stop(){if(timer){clearInterval(timer);timer=null;w.querySelector('.k-auto').innerHTML=':ik-ijro: Avto';}}
     w.querySelector('.k-step').addEventListener('click',step);
     w.querySelector('.k-reset').addEventListener('click',reset);
-    w.querySelector('.k-auto').addEventListener('click',function(){if(timer){stop();return;}if(pos>=list.length)reset();this.innerHTML=':ik-pauza: To‘xtat';timer=setInterval(step,700);});
+    w.querySelector('.k-auto').addEventListener('click',function(){if(timer){stop();return;}if(pos>=list.length)reset();this.innerHTML=':ik-pauza: Stop';timer=setInterval(step,700);});
     sel.addEventListener('change',reset);
     pre.addEventListener('change',function(){str.value=PRE[+pre.value];reset();});
     str.addEventListener('change',reset);
@@ -970,10 +970,10 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
   <p><b>Three types of misses (the 3C model):</b> <b>Compulsory</b> (“cold”): the first access to a block; <b>Capacity</b>: the working set does not fit in the cache; <b>Conflict</b>: there is room, but blocks map to the same set and keep evicting each other. Multi-core systems also have a fourth, the <b>coherence</b> miss: a copy is invalidated because another core modified the line.</p>
 
   <div class="w-quiz" data-title="Questions on placement"><script type="application/json">
-  [{"q":"How many sets are there in a cache with 64 KB, 4 way, row 64 B?","o":["256","1024","64","16"],"a":0,"e":"65536 / (64 × 4) = 256 to‘plam → index 8 bit."},
-   {"q":"What is the bit offset in a 32-byte cache?","o":["5","6","4","32"],"a":0,"e":"log₂32 = 5."},
-   {"q":"What's one of the most effective ways to reduce conflict losses?","o":["Assotsiativlikni oshirish","Reduce row size to 1 byte","Switch to write-through","Keshni o‘chirish"],"a":0,"e":"More way more space for blocks in a stack."},
-   {"q":"What policy needs a dirty bit?","o":["Write-back","Write-through","FIFO","Direct-mapped"],"a":0,"e":"Write-back’da RAM keyinroq yangilanadi; qator o‘zgarganini dirty bit eslab qoladi."}]
+  [{"q":"How many sets does a 64 KB, 4-way cache with 64 B lines have?","o":["256","1024","64","16"],"a":0,"e":"65536 / (64 × 4) = 256 sets → the index is 8 bits."},
+   {"q":"How many offset bits does a cache with 32-byte lines have?","o":["5","6","4","32"],"a":0,"e":"log₂32 = 5."},
+   {"q":"Which is one of the most suitable measures to reduce conflict misses?","o":["Increasing the associativity","Reducing the line size to 1 byte","Switching to write-through","Turning off the cache"],"a":0,"e":"More ways means more room for the blocks that map to the same set."},
+   {"q":"Which policy requires a dirty bit?","o":["Write-back","Write-through","FIFO","Direct-mapped"],"a":0,"e":"With write-back, RAM is updated later; the dirty bit remembers that the line has been changed."}]
   </script></div>
 </section>
 
@@ -1033,7 +1033,7 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
 
   <h3>How is a page fault handled?</h3>
   <div class="w-order" data-title="Page fault handling procedure" data-desc="Put the steps in the correct order."><script type="application/json">
-  ["Processor accesses the virtual address, record cannot be found in TLB","MMU sahifa jadvalini o‘qiydi va P (present) = 0 ekanini ko‘radi","The device creates an page fault exception, with control transferred to the OT kernel","The OT finds a free frame or uses an override algorithm to select the victim page (if dirty , writes it to disk)","Read the required page from disk (pagefile/swap or file) to frame","Sahifa jadvali yangilanadi: PFN yoziladi, P = 1","Re-run the linked command now successfully translated"]
+  ["The processor accesses a virtual address, and no entry is found in the TLB","The MMU reads the page table and sees that P (present) = 0","The hardware raises a “page fault” exception, and control passes to the OS kernel","The OS finds a free frame or selects a victim page using a replacement algorithm (writing it to disk if dirty)","The required page is read from disk (pagefile/swap or a file) into the frame","The page table is updated: the PFN is written and P = 1","The interrupted instruction is executed again — this time the translation succeeds"]
   </script></div>
   <div class="callout info"><span class="ct">Minor and major faults</span><p>If the page is already in RAM (for example, a library page shared with another process) and only the table needs updating, it is a <b>soft (minor) fault</b>, resolved in microseconds. If it has to be read from disk, it is a <b>hard (major) fault</b>: tens to hundreds of microseconds on an SSD, milliseconds on an HDD. The “Hard Faults/sec” column in Windows Resource Monitor counts exactly the latter.</p></div>
 
@@ -1081,29 +1081,29 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
       h='<tr><th>VPN</th><th>V</th><th>PFN</th></tr>';
       pt.forEach(function(e,i){h+='<tr class="'+(i===vp?(e.v?(cls==='pf'?'pf':'on'):'pf'):'')+'"><td>'+H(i,1)+'</td><td>'+(e.v?1:0)+'</td><td>'+(e.v?e.f:'disk')+'</td></tr>';});
       w.querySelector('.v-pt').innerHTML=h;
-      h='<tr><th>Frame by frame</th><th>Whose</th><th>PA range</th></tr>';
+      h='<tr><th>Frame</th><th>Owner</th><th>PA range</th></tr>';
       ram.forEach(function(p,f){h+='<tr class="'+(p===vp?'ok':'')+'"><td>'+f+'</td><td>sahifa '+H(p,1)+'</td><td>'+H(f*4096,4)+'–'+H(f*4096+4095,4)+'</td></tr>';});
       w.querySelector('.v-ram').innerHTML=h;
       w.querySelector('.v-th').textContent=th;w.querySelector('.v-tm').textContent=tm;w.querySelector('.v-pf').textContent=pf;
     }
     function go(){
       var s=w.querySelector('.v-in').value.trim().replace(/^0x/i,'');
-      if(!/^[0-9a-fA-F]{1,4}$/.test(s)){w.querySelector('.v-steps').innerHTML=':ik-xato: 1–4 ta hex raqam kiriting (0000–FFFF).';return;}
+      if(!/^[0-9a-fA-F]{1,4}$/.test(s)){w.querySelector('.v-steps').innerHTML=':ik-xato: Enter 1–4 hex digits (0000–FFFF).';return;}
       var va=parseInt(s,16),vp=va>>12,off=va&4095,out=[],i,e=null,cls='';clk++;
       out.push('1) VA 0x'+H(va,4)+' → VPN = '+H(vp,1)+', offset = 0x'+H(off,3));
       for(i=0;i<tlb.length;i++){if(tlb[i].v&&tlb[i].p===vp){e=tlb[i];break;}}
-      if(e){th++;e.t=clk;cls='ok';out.push('2) TLB HIT: VPN is '+H(vp,1)+' → freym '+e.f+'. Sahifa jadvaliga murojaat shart emas.');}
-      else{tm++;out.push('2) TLB MISS → MMU reads the page walk .');
-        if(pt[vp].v){cls='on';out.push('3) Jadvalda V = 1: sahifa RAM’da, freym '+pt[vp].f+'.');}
-        else{pf++;cls='pf';out.push('3) Jadvalda V = 0 → PAGE FAULT! Boshqaruv OT ga o‘tadi.');
+      if(e){th++;e.t=clk;cls='ok';out.push('2) TLB HIT: VPN '+H(vp,1)+' → freym '+e.f+'. No need to access the page table.');}
+      else{tm++;out.push('2) TLB MISS → the MMU reads the page table (page walk).');
+        if(pt[vp].v){cls='on';out.push('3) V = 1 in the table: the page is in RAM, frame '+pt[vp].f+'.');}
+        else{pf++;cls='pf';out.push('3) V = 0 in the table → PAGE FAULT! Control passes to the OS.');
           var victim=fifo.shift(),fr=pt[victim].f;pt[victim]={v:false,f:0};
           for(i=0;i<tlb.length;i++){if(tlb[i].v&&tlb[i].p===victim)tlb[i].v=false;}
-          out.push('4) There are no free frames. page by FIFO '+H(victim,1)+' freym '+fr+' removed from the disk (also deleted from the TLB).');
-          out.push('5) Sahifa '+H(vp,1)+' diskdan freym '+fr+' ga o‘qildi, jadvalda V = 1, PFN = '+fr+'.');
+          out.push('4) There is no free frame. By FIFO, page '+H(victim,1)+' freym '+fr+' was written out to disk from (and also removed from the TLB).');
+          out.push('5) Sahifa '+H(vp,1)+' from disk into frame '+fr+' was read, V = 1 in the table, PFN = '+fr+'.');
           pt[vp]={v:true,f:fr};ram[fr]=vp;fifo.push(vp);}
         var t=0;for(i=1;i<tlb.length;i++){if(!tlb[i].v||(tlb[t].v&&tlb[i].t<tlb[t].t))t=i;}
         if(!tlb[0].v)t=0;
-        tlb[t]={v:true,p:vp,f:pt[vp].f,t:clk};out.push('   TLB has been updated (LRU entry replaced).');}
+        tlb[t]={v:true,p:vp,f:pt[vp].f,t:clk};out.push('   TLB updated (the LRU entry was replaced).');}
       var f=pt[vp].f,pa=f*4096+off;
       out.push('→ PA = freym '+f+' × 4096 + offset = 0x'+H(pa,4));
       draw(vp,cls);w.querySelector('.v-steps').textContent=out.join('\n');
@@ -1117,10 +1117,10 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
   })();
   </script>
   <div class="w-tf" data-title="Quick check: Topic 7.3"><script type="application/json">
-  [{"s":"The offset on a 4 KB page is 12 bits.","a":true,"e":"4096 = 2¹²."},
-   {"s":"The offset also changes as you translate.","a":false,"e":"Only the page number is replaced by the frame number, and the offset moves exactly."},
-   {"s":"TLB special cache for page table entries.","a":true,"e":"It stores recently used VPN → PFN pairs."},
-   {"s":"Each page fault is a bug in the application that causes it to shut down.","a":false,"e":"Most common page fault Normal: The OT loads the page and executes the command again. Only a segmentation fault / access violation stops the application."}]
+  [{"s":"In a 4 KB page the offset consists of 12 bits.","a":true,"e":"4096 = 2¹²."},
+   {"s":"The offset also changes during translation.","a":false,"e":"Only the page number is replaced by the frame number; the offset is copied unchanged."},
+   {"s":"The TLB is a special cache for page table entries.","a":true,"e":"It stores recently used VPN → PFN pairs."},
+   {"s":"Every page fault is an error in the program and causes it to close.","a":false,"e":"Most page faults are normal: the OS loads the page and re-executes the instruction. Only access to a forbidden address (segmentation fault / access violation) stops the program."}]
   </script></div>
 </section>
 
@@ -1203,29 +1203,29 @@ print(f"AMAT = {amat:.2f} ns")
     <li>AMAT = hit time + miss rate × miss penalty; a page fault is the most expensive miss.</li>
   </ol></div>
   <div class="w-match" data-title="Concept and its description"><script type="application/json">
-  [["Compulsory miss","First time access to the block"],["Capacity miss","The workbook does not contain cache"],["Conflict miss","Blocks fall into a single heap, squeezing each other out."],["Write-back","Update when RAM is removed"],["TLB","Cache of address translations"],["Hard page fault","The page is read from disk"]]
+  [["Compulsory miss","The first access to a block"],["Capacity miss","The working set does not fit in the cache"],["Conflict miss","Blocks map to the same set and evict each other"],["Write-back","RAM is updated when a line is evicted"],["TLB","A cache of address translations"],["Hard page fault","The page is read from disk"]]
   </script></div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"The L1 cache is usually separate for commands and data.","a":true,"e":"The L1-I and L1-D are the small Harvard architecture inside the processor."},
-   {"s":"The full associative cache has no index field.","a":true,"e":"The set consists of only a single address and an offset."},
-   {"s":"Huge pages increase the efficiency of TLB.","a":true,"e":"A single TLB record covers 2 MB instead of 4 KB."},
-   {"s":"Increasing the page size is always helpful.","a":false,"e":"Larger pages increase internal fragmentation (waste of unused space) and make disk replacement expensive."}]
+  [{"s":"The L1 cache is usually split into separate instruction and data caches.","a":true,"e":"L1-I and L1-D are a “small Harvard architecture” inside the processor."},
+   {"s":"A fully associative cache has no index field.","a":true,"e":"There is only one set, so the address consists of just the tag and offset."},
+   {"s":"Huge pages improve TLB efficiency.","a":true,"e":"A single TLB entry covers 2 MB instead of 4 KB."},
+   {"s":"Increasing the page size is always beneficial.","a":false,"e":"With large pages internal fragmentation grows (unused space is wasted) and swapping with disk becomes more expensive."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 7"><script type="application/json">
-  [{"q":"What is the main function of a cache?","o":["Reduce the average memory access time","Increase RAM capacity","Save files to disk","Increase processor frequency"],"a":0,"e":"The cache stores a copy of frequently needed data next to the processor."},
-   {"q":"Repeatedly referring to the variable i in a loop is an example of what kind of locality?","o":["Temporally (temporal)","By space (spatial)","Ketma-ket (sequential)","Lokallik emas"],"a":0,"e":"The same address will be used again soon."},
-   {"q":"What is the common kesh level for all nuclei?","o":["L3","L1-D","L1-I","L2"],"a":0,"e":"L3 LLC (last level cache), shared between cores."},
-   {"q":"128 KB, 8 way, row 64 B in cache What is the index bit?","o":["8","7","9","6"],"a":0,"e":"131072 / (64 × 8) = 256 set → log₂256 = 8."},
-   {"q":"The main disadvantage of Direct-mapped cache?","o":["Many conflicts","Search is too slow","No need for tag","Read only"],"a":0,"e":"Two blocks that fall in the same row will always squeeze each other out."},
-   {"q":"4 KB sahifali tizimda VA = 0x00ABC123. Offset qaysi?","o":["0x123","0xC123","0xABC","0x23"],"a":0,"e":"The offset is the last 12 bits, or the last 3 hex digits."},
-   {"q":"Sahifa jadvalidagi P (present) = 0 bo‘lgan sahifaga murojaat nimaga olib keladi?","o":["Page fault","TLB hit","Cache hit","The computer restarts"],"a":0,"e":"The OT loads the page from disk and runs the command again."},
-   {"q":"What does BPD store?","o":["Translate the virtual page → physical frame","Last opened files","Cache row data","Uzilishlar vektorlarini"],"a":0,"e":"TLB translations are stored inside the cache, MMU."},
+  [{"q":"What is the main task of cache memory?","o":["Reducing the average memory access time","Increasing the capacity of RAM","Storing the files on the disk","Raising the processor frequency"],"a":0,"e":"A cache keeps a copy of frequently needed data close to the processor."},
+   {"q":"Repeatedly accessing the variable i inside a loop is an example of which locality?","o":["Temporal locality","Spatial locality","Sequential","Not locality"],"a":0,"e":"The same address is reused within a short time."},
+   {"q":"Which cache level is usually shared by all cores?","o":["L3","L1-D","L1-I","L2"],"a":0,"e":"L3 is the LLC (last level cache), shared among the cores."},
+   {"q":"How many index bits does a 128 KB, 8-way cache with 64 B lines have?","o":["8","7","9","6"],"a":0,"e":"131072 / (64 × 8) = 256 set → log₂256 = 8."},
+   {"q":"What is the main drawback of a direct-mapped cache?","o":["Many conflict misses","Lookup is very slow","No tag is needed","It works only for reading"],"a":0,"e":"Two blocks that map to the same line keep evicting each other."},
+   {"q":"In a system with 4 KB pages VA = 0x00ABC123. What is the offset?","o":["0x123","0xC123","0xABC","0x23"],"a":0,"e":"The offset is the last 12 bits, that is, the last 3 hex digits."},
+   {"q":"What happens on access to a page with P (present) = 0 in the page table?","o":["Page fault","TLB hit","Cache hit","The computer restarts"],"a":0,"e":"The OS loads the page from disk and re-executes the instruction."},
+   {"q":"What does the TLB store?","o":["Virtual page → physical frame translations","The most recently opened files","The data held in cache lines","The interrupt vectors"],"a":0,"e":"The TLB is a cache of translations located inside the MMU."},
    {"q":"L1: 1 ns, miss 10%, miss penalty 50 ns. AMAT = ?","o":["6 ns","5 ns","51 ns","1,5 ns"],"a":0,"e":"1 + 0,1 × 50 = 6 ns."},
-   {"q":"What characterizes a thrashing condition?","o":["The disk is constantly busy, the system is too slow, hard fault/sec high","The processor temperature drops","Cache hit rate is 100%","Internet speed increases"],"a":0,"e":"The workbook does not contain RAM Pages are constantly being replaced."}]
+   {"q":"Which sign is characteristic of thrashing?","o":["The disk is constantly busy, the system is very slow, hard fault/sec is high","The processor temperature drops","The cache hit rate becomes 100%","The Internet speed increases"],"a":0,"e":"The working set does not fit in RAM, so pages are swapped non-stop."}]
   </script></div>
 </section>
 
@@ -1254,18 +1254,18 @@ print(f"AMAT = {amat:.2f} ns")
     <li>For the virtual memory system in your variant, translate the given VA into a PA and show the result with a bit diagram.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["The cache is 32 KB, 8-way, row 64 B, address is 32 bits. VA 0x0040A3F4, page 4 KB, VPN 0x0040A → PFN 0x1C3.",
-   "Cache: 64 KB, 4-way, row 64 B, address 32 bits. and 0x7FFE1B20, page 4 KB, VPN 0x7FFE1, followed by PFN 0x0A9.",
-   "Cache: 16 KB, direct-mapped, row 32 B, address is 32 bits. VA 0x00012ABC, page 4 KB, VPN 0x00012 → PFN 0x3F0.",
-   "Cache: 256 KB, 8-way, row 64 B, address is 40 bits. and 0x0000C0DE, page 4 KB, VPN 0x0000C → PFN 0x015.",
-   "The cache is 512 KB, 16-way, row 64 B, address 36 bits. and 0x00BEEF00, page 4 KB, VPN 0x00BEE → PFN 0x2D1.",
-   "The cache is 8 KB, 2-way, row 16 B, address is 16 bits.",
-   "The cache is 1 MB, 16-way, row 64 B, address 48 bits. VA 0x00401000, page 4 KB, VPN 0x00401 → PFN 0x8A2.",
-   "Cache: 48 KB, 12-way, row 64 B, address is 48 bits. VA 0x00ABCDEF, page 4 KB, VPN is 0x00ABC → PFN is 0x777.",
-   "Kesh: 4 KB, to‘liq assotsiativ (64 qator), qator 64 B, manzil 32 bit. VA 0x1234F00D, sahifa 8 KB, VPN = VA >> 13 → PFN 0x40.",
-   "The cache is 2 MB, 16-way, row 64B, the address is 40 bits.",
-   "Cache: 32 KB, 4-way, row 32 B, address is 32 bits. VA 0x0001F004, page 4 KB, VPN 0x0001F → PFN 0x0B0.",
-   "Cache: 128 KB, 8-way, row 128 B, address is 32 bits. VA 0x80001FFF, page 4 KB, VPN 0x80001 → PFN 0x9C4."]
+  ["Cache: 32 KB, 8-way, 64 B line, 32-bit address. VA 0x0040A3F4, 4 KB page, VPN 0x0040A → PFN 0x1C3.",
+   "Cache: 64 KB, 4-way, 64 B line, 32-bit address. VA 0x7FFE1B20, 4 KB page, VPN 0x7FFE1 → PFN 0x0A9.",
+   "Cache: 16 KB, direct-mapped, 32 B line, 32-bit address. VA 0x00012ABC, 4 KB page, VPN 0x00012 → PFN 0x3F0.",
+   "Cache: 256 KB, 8-way, 64 B line, 40-bit address. VA 0x0000C0DE, 4 KB page, VPN 0x0000C → PFN 0x015.",
+   "Cache: 512 KB, 16-way, 64 B line, 36-bit address. VA 0x00BEEF00, 4 KB page, VPN 0x00BEE → PFN 0x2D1.",
+   "Cache: 8 KB, 2-way, 16 B line, 16-bit address. VA 0x3A7C, 1 KB page, VPN 0xE → PFN 0x5.",
+   "Cache: 1 MB, 16-way, 64 B line, 48-bit address. VA 0x00401000, 4 KB page, VPN 0x00401 → PFN 0x8A2.",
+   "Cache: 48 KB, 12-way, 64 B line, 48-bit address. VA 0x00ABCDEF, 4 KB page, VPN 0x00ABC → PFN 0x777.",
+   "Cache: 4 KB, fully associative (64 lines), 64 B line, 32-bit address. VA 0x1234F00D, 8 KB page, VPN = VA >> 13 → PFN 0x40.",
+   "Cache: 2 MB, 16-way, 64 B line, 40-bit address. VA 0x00FACE12, 4 KB page, VPN 0x00FAC → PFN 0x123.",
+   "Cache: 32 KB, 4-way, 32 B line, 32-bit address. VA 0x0001F004, 4 KB page, VPN 0x0001F → PFN 0x0B0.",
+   "Cache: 128 KB, 8-way, 128 B line, 32-bit address. VA 0x80001FFF, 4 KB page, VPN 0x80001 → PFN 0x9C4."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1610,7 +1610,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

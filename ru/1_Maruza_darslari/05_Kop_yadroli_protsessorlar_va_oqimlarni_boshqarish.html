@@ -674,8 +674,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Поток (thread)","d":"Независимо выполняемая последовательность команд внутри процесса. Потоки одного процесса используют общую память."},
    {"t":"Процесс","d":"Выполняющаяся программа: у неё есть своё адресное пространство, ресурсы и хотя бы один поток."},
    {"t":"SMT / Hyper-Threading","d":"Одновременное выполнение двух (или более) аппаратных потоков на одном физическом ядре. ОС видит их как отдельные логические процессоры."},
-   {"t":"Гибридная архитектура (P-core / E-core)","d":"Bir kristallda unumdor (Performance) va tejamkor (Efficient) yadrolarning birga ishlashi. ARM’da big.LITTLE deb ataladi."},
-   {"t":"Amdahl qonuni","d":"Dasturning ketma-ket qismi tezlanishni cheklaydi: S = 1 / ((1 − p) + p / N)."},
+   {"t":"Гибридная архитектура (P-core / E-core)","d":"Совместная работа производительных (Performance) и энергоэффективных (Efficient) ядер на одном кристалле. В ARM это называется big.LITTLE."},
+   {"t":"Amdahl qonuni","d":"Последовательная часть программы ограничивает ускорение: S = 1 / ((1 − p) + p / N)."},
    {"t":"Состояние гонки (race condition)","d":"Ошибка, при которой результат зависит от порядка (случайного) выполнения потоков. Обычно возникает при изменении общей переменной без защиты."},
    {"t":"Mutex (mutual exclusion)","d":"Замок, обеспечивающий правило «в каждый момент только один поток»: его захватывают перед входом в критическую секцию и освобождают при выходе."},
    {"t":"Взаимная блокировка (deadlock)","d":"Два или более потоков ждут блокировки друг друга и останавливаются навсегда."},
@@ -741,7 +741,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-tf" data-title="Быстрая проверка: тема 5.1"><script type="application/json">
   [{"s":"Главная причина перехода к многоядерности — ограничения по мощности и теплу при повышении частоты.","a":true,"e":"«Стена мощности» остановила рост частоты, а транзисторов становилось всё больше."},
    {"s":"Windows показывает 4-ядерный процессор с SMT как 8 логических процессоров.","a":true,"e":"Каждое физическое ядро даёт 2 аппаратных потока."},
-   {"s":"SMT вдвое увеличивает число АЛУ в ядре.","a":false,"e":"Bajaruvchi bloklar o‘sha-o‘sha; faqat ularni ikki oqim bo‘lishib ishlatadi."},
+   {"s":"SMT вдвое увеличивает число АЛУ в ядре.","a":false,"e":"Исполнительные блоки остаются теми же; их лишь делят между собой два потока."},
    {"s":"Кэш L3 обычно отдельный для каждого ядра, а L1 — общий.","a":false,"e":"Наоборот: L1 (и часто L2) — приватные, L3 — общий."}]
   </script></div>
 </section>
@@ -793,7 +793,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       h+='<line x1="'+X0+'" y1="'+Y0+'" x2="'+(X0+Wd)+'" y2="'+Y0+'" stroke="#5F8196"/><line x1="'+X0+'" y1="'+Y0+'" x2="'+X0+'" y2="'+(Y0-Hd)+'" stroke="#5F8196"/>';
       [1,16,32,48,64].forEach(function(n){ h+='<text x="'+x(n)+'" y="'+(Y0+16)+'" text-anchor="middle">'+n+'</text>'; });
       for(var k=0;k<=4;k++){ var s=maxY*k/4; h+='<text x="'+(X0-6)+'" y="'+(y(s)+4)+'" text-anchor="end">'+s.toFixed(0)+'</text><line x1="'+X0+'" x2="'+(X0+Wd)+'" y1="'+y(s)+'" y2="'+y(s)+'" stroke="#5F8196" stroke-opacity=".25"/>'; }
-      h+='<text x="'+(X0+Wd)+'" y="'+(Y0-6)+'" text-anchor="end">yadrolar N</text><text x="'+(X0+4)+'" y="'+(Y0-Hd-6)+'">tezlanish S</text>';
+      h+='<text x="'+(X0+Wd)+'" y="'+(Y0-6)+'" text-anchor="end">ядра N</text><text x="'+(X0+4)+'" y="'+(Y0-Hd-6)+'">ускорение S</text>';
       var pa='',pg='',pi=''; for(var n=1;n<=64;n++){ pa+=(n>1?'L':'M')+x(n).toFixed(1)+' '+y(A(p,n)).toFixed(1); pg+=(n>1?'L':'M')+x(n).toFixed(1)+' '+y(G(p,n)).toFixed(1); pi+=(n>1?'L':'M')+x(n).toFixed(1)+' '+y(n).toFixed(1); }
       h+='<path d="'+pi+'" fill="none" stroke="#5F8196" stroke-dasharray="4 4"/><path d="'+pg+'" fill="none" stroke="#FB923C" stroke-width="2"/><path d="'+pa+'" fill="none" stroke="#22D3EE" stroke-width="2.5"/>';
       h+='<circle cx="'+x(N)+'" cy="'+y(sa)+'" r="5" fill="#22D3EE"/><circle cx="'+x(N)+'" cy="'+y(sg)+'" r="4" fill="#FB923C"/>';
@@ -833,7 +833,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <script>
   (function(){
     var w=document.getElementById('m05-sch'); if(!w) return;
-    var T=[['Dekod',6],['Rang',3],['Titr',2],['Audio',5],['Effekt',4],['Ko‘rinish',4],['Masshtab',7],['Shovqin',9]];
+    var T=[['Dekod',6],['Цвет',3],['Titr',2],['Аудио',5],['Эффект',4],['Вид',4],['Масштаб',7],['Шум',9]];
     var C=['#22D3EE','#FB923C','#34D399','#A78BFA','#FBBF24','#60A5FA','#FB7185','#5EEAD4'];
     var ns=w.querySelector('.m05s-n'), ps=w.querySelector('.m05s-p'), ss=w.querySelector('.m05s-s');
     w.querySelector('.tasks').innerHTML=T.map(function(t,i){return '<span style="background:'+C[i]+'">'+t[0]+' '+t[1]+'</span>';}).join('');
@@ -846,21 +846,21 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       var mk=Math.max.apply(null,fin), work=0; T.forEach(function(t){work+=t[1];});
       var scale=Math.max(44,mk), h='';
       for(c=0;c<N;c++){
-        h+='<div class="lane"><b>Yadro '+c+'</b><div class="track">';
+        h+='<div class="lane"><b>Ядро '+c+'</b><div class="track">';
         if(ser && c===0) h+='<div class="blk" style="left:0;width:'+(ser/scale*100)+'%;background:#5F8196;color:#E6F6FF">ketma-ket</div>';
         lanes[c].forEach(function(x){ h+='<div class="blk" style="left:'+(x[1]/scale*100)+'%;width:'+(T[x[0]][1]/scale*100)+'%;background:'+C[x[0]]+'" title="'+T[x[0]][0]+'">'+T[x[0]][0]+'</div>'; });
         h+='</div></div>';
       }
       w.querySelector('.m05s-gantt').innerHTML=h;
       var t1=work+ser, S=t1/mk, util=(work+ser)/(mk*N)*100;
-      w.querySelector('.m05s-res').innerHTML='<div>Makespan: '+mk+'</div><div>1 yadroda: '+t1+'</div><div>Tezlanish: '+S.toFixed(2)+'×</div><div>Yadrolar bandligi: '+util.toFixed(0)+'%</div>';
+      w.querySelector('.m05s-res').innerHTML='<div>Makespan: '+mk+'</div><div>1 yadroda: '+t1+'</div><div>Ускорение: '+S.toFixed(2)+'×</div><div>Загрузка ядер: '+util.toFixed(0)+'%</div>';
     }
     [ns,ps,ss].forEach(function(e){e.addEventListener('change',run);}); run();
   })();
   </script>
   <div class="w-quiz" data-title="Вопросы по диспетчеру"><script type="application/json">
   [{"q":"При 4 ядрах и отсутствии последовательной части: каковы makespan у стратегий «В порядке очереди» и «LPT»?","o":["LPT короче (11 против 15)","В порядке очереди короче","Оба одинаковы","LPT короче в 2 раза"],"a":0,"e":"В порядке очереди самая длинная задача «Шум» (9) остаётся напоследок и создаёт большой «хвост» на одном ядре. Распределение длинных задач в первую очередь предотвращает это."},
-   {"q":"Почему при выборе 8 ядер ускорение не достигает 8?","o":["Самая длинная задача (Шум, 9) не делится, и есть последовательная часть","Yadrolar sekinlashadi","Kesh yetmaydi","ОС отключает ядра"],"a":0,"e":"Makespan не может быть меньше самой длинной неделимой задачи плюс последовательная часть — это практическое проявление закона Амдала."}]
+   {"q":"Почему при выборе 8 ядер ускорение не достигает 8?","o":["Самая длинная задача (Шум, 9) не делится, и есть последовательная часть","Ядра замедляются","Не хватает кеша","ОС отключает ядра"],"a":0,"e":"Makespan не может быть меньше самой длинной неделимой задачи плюс последовательная часть — это практическое проявление закона Амдала."}]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="Калькулятор Амдала (с тестом)" data-stdin="0.9\n8">
@@ -938,7 +938,7 @@ print(f"Samaradorlik: {sa / n * 100:.1f}%")
     function exec(t){
       var p=prog(), i=st.pc[t]; if(i>=p.length) return;
       var op=p[i];
-      if(op.indexOf('LOCK')===0 && op.indexOf('UN')!==0){ if(st.lock && st.lock!==t){ st.log.push(t+': LOCK kutmoqda — qulf '+st.lock+' oqimida'); draw(); return; } st.lock=t; }
+      if(op.indexOf('LOCK')===0 && op.indexOf('UN')!==0){ if(st.lock && st.lock!==t){ st.log.push(t+': ожидает LOCK — блокировка '+st.lock+' oqimida'); draw(); return; } st.lock=t; }
       else if(op.indexOf('UNLOCK')===0){ st.lock=null; }
       else if(op.indexOf('LOAD')===0){ st.r[t]=st.c; }
       else if(op.indexOf('ADD')===0){ st.r[t]=st.r[t]+1; }
@@ -953,13 +953,13 @@ print(f"Samaradorlik: {sa / n * 100:.1f}%")
       w.querySelector('.m05r-ra').textContent='registr r = '+(st.r.A===null?'—':st.r.A);
       w.querySelector('.m05r-rb').textContent='registr r = '+(st.r.B===null?'—':st.r.B);
       w.querySelector('.m05r-c').textContent=st.c;
-      w.querySelector('.m05r-lk').textContent=mx.checked?('qulf: '+(st.lock||'bo‘sh')):'qulf yo‘q';
+      w.querySelector('.m05r-lk').textContent=mx.checked?('блокировка: '+(st.lock||'пусто')):'без блокировки';
       w.querySelector('.log').textContent=st.log.join('\n')||'Журнал пуст. Запускайте потоки по очереди.';
       var m=w.querySelector('.m05r-msg');
       if(st.pc.A>=p.length && st.pc.B>=p.length){
-        if(st.c===2){ m.style.color='var(--ok)'; m.textContent='✓ counter = 2 — ikkala «like» ham hisoblandi.'; }
+        if(st.c===2){ m.style.color='var(--ok)'; m.textContent='✓ counter = 2 — оба «лайка» учтены.'; }
         else { m.style.color='var(--bad)'; m.textContent='✗ counter = '+st.c+' — одно обновление потеряно! Это состояние гонки (lost update).'; }
-      } else { m.style.color=''; m.textContent='Kutilgan natija: counter = 2.'; }
+      } else { m.style.color=''; m.textContent='Ожидаемый результат: counter = 2.'; }
     }
     w.querySelector('.m05r-ba').addEventListener('click',function(){exec('A');});
     w.querySelector('.m05r-bb').addEventListener('click',function(){exec('B');});
@@ -1087,10 +1087,10 @@ print(f"Nomutanosiblik: eng band oqim o'rtachadan {makespan / (jami / oqimlar):.
     <li>Общие данные → мьютекс / атомарная операция; захватывайте замки в одном порядке.</li>
   </ol></div>
   <div class="w-match" data-title="Понятие и пример"><script type="application/json">
-  [["Ma’lumotlar parallelligi","8 ядер обрабатывают 1000 картинок по 125 каждое"],["Vazifalar parallelligi","Один поток декодирует аудио, другой — видео"],["Poyga holati","Нажали два лайка, счётчик вырос на 1"],["Deadlock","Два потока вечно ждут замок друг друга"],["To‘siq (barrier)","Все фрагменты кадров объединяются, когда они готовы"],["Affinity","Поток привязан к работе только на ядрах 2 и 3"]]
+  [["Параллелизм данных","8 ядер обрабатывают 1000 картинок по 125 каждое"],["Параллелизм задач","Один поток декодирует аудио, другой — видео"],["Состояние гонки","Нажали два лайка, счётчик вырос на 1"],["Deadlock","Два потока вечно ждут замок друг друга"],["Барьер (barrier)","Все фрагменты кадров объединяются, когда они готовы"],["Affinity","Поток привязан к работе только на ядрах 2 и 3"]]
   </script></div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"p = 0,95 bo‘lsa, Amdahl bo‘yicha tezlanish hech qachon 20 dan oshmaydi.","a":true,"e":"Chegara 1 / (1 − 0,95) = 20."},
+  [{"s":"Если p = 0,95, то по закону Амдала ускорение никогда не превысит 20.","a":true,"e":"Chegara 1 / (1 − 0,95) = 20."},
    {"s":"Потоки одного процесса имеют общее адресное пространство.","a":true,"e":"Поэтому они быстро обмениваются данными, и синхронизация необходима."},
    {"s":"Семафор может впускать к ресурсу несколько потоков одновременно.","a":true,"e":"Семафор со счётчиком управляет N местами."},
    {"s":"Если все потоки захватывают замки в одном порядке, циклическое ожидание не возникает.","a":true,"e":"Это классический способ предотвратить deadlock."}]
@@ -1103,13 +1103,13 @@ print(f"Nomutanosiblik: eng band oqim o'rtachadan {makespan / (jami / oqimlar):.
   [{"q":"Главная причина перехода производителей процессоров к многоядерности:","o":["Ограничение по энергопотреблению и теплу при повышении частоты","Закончились транзисторы","Этого потребовала ОС","Кэш-память подешевела"],"a":0,"e":"Стена мощности: высокая частота → резко больше мощности и тепла."},
    {"q":"Сколько логических процессоров у 6-ядерного процессора с SMT?","o":["12","6","3","24"],"a":0,"e":"По 2 аппаратных потока на каждое ядро."},
    {"q":"При 8 P-ядрах (с SMT) и 4 E-ядрах (без SMT) число потоков равно:","o":["20","24","12","16"],"a":0,"e":"8×2 + 4×1 = 20."},
-   {"q":"p = 0,8, N = 4. Amdahl bo‘yicha tezlanish:","o":["2,5","3,2","4","1,25"],"a":0,"e":"1 / (0,2 + 0,8/4) = 1 / 0,4 = 2,5."},
+   {"q":"p = 0,8, N = 4. Ускорение по закону Амдала:","o":["2,5","3,2","4","1,25"],"a":0,"e":"1 / (0,2 + 0,8/4) = 1 / 0,4 = 2,5."},
    {"q":"Какую ситуацию описывает закон Густафсона?","o":["С ростом числа ядер растёт и размер задачи","Размер задачи неизменен","Только для GPU","Только последовательные программы"],"a":0,"e":"Выполнение более крупной работы за то же время — масштабируемое ускорение."},
-   {"q":"Что обеспечивает протокол когерентности кэшей?","o":["Согласованность копий одного и того же адреса в кэшах разных ядер","Увеличение размера кэша","Chastotani boshqarishni","Oqimlarni rejalashtirishni"],"a":0,"e":"Например, MESI: когда одно ядро пишет, копии в остальных становятся Invalid."},
-   {"q":"<code>counter += 1</code> ni ikki oqim himoyasiz bajarsa, nima bo‘lishi mumkin?","o":["Одно обновление может потеряться (результат 1)","Программа не скомпилируется","Natija doim 2","Natija doim 0"],"a":0,"e":"Если LOAD-ADD-STORE перемешаются, оба потока прочитают одно и то же старое значение."},
-   {"q":"Какое средство подходит, чтобы впускать к ресурсу одновременно не более 3 потоков?","o":["Hisoblagichli semafor","Mutex","Barrier","Atomar o‘qish"],"a":0,"e":"Значение семафора начинается с 3."},
-   {"q":"Что из перечисленного НЕ является условием Коффмана для deadlock?","o":["Высокая тактовая частота","O‘zaro istisno","Удержание и ожидание","Aylanma kutish"],"a":0,"e":"Четыре условия: взаимное исключение, удержание и ожидание, невытесняемость, циклическое ожидание."},
-   {"q":"Почему при кодировании видео статически равное деление кадров между потоками может быть плохим?","o":["Кадры различаются по сложности — нагрузка получается несбалансированной","Число кадров может быть нечётным","Кодек не поддерживает потоки","Кэш переполняется"],"a":0,"e":"Harakatli sahna kadrlari uzoqroq kodlanadi; dinamik taqsimlash (work stealing) yaxshiroq."}]
+   {"q":"Что обеспечивает протокол когерентности кэшей?","o":["Согласованность копий одного и того же адреса в кэшах разных ядер","Увеличение размера кэша","Управление частотой","Oqimlarni rejalashtirishni"],"a":0,"e":"Например, MESI: когда одно ядро пишет, копии в остальных становятся Invalid."},
+   {"q":"Что может произойти, если два потока выполняют <code>counter += 1</code> без защиты?","o":["Одно обновление может потеряться (результат 1)","Программа не скомпилируется","Результат всегда 2","Результат всегда 0"],"a":0,"e":"Если LOAD-ADD-STORE перемешаются, оба потока прочитают одно и то же старое значение."},
+   {"q":"Какое средство подходит, чтобы впускать к ресурсу одновременно не более 3 потоков?","o":["Hisoblagichli semafor","Mutex","Barrier","Атомарное чтение"],"a":0,"e":"Значение семафора начинается с 3."},
+   {"q":"Что из перечисленного НЕ является условием Коффмана для deadlock?","o":["Высокая тактовая частота","Взаимное исключение","Удержание и ожидание","Круговое ожидание"],"a":0,"e":"Четыре условия: взаимное исключение, удержание и ожидание, невытесняемость, циклическое ожидание."},
+   {"q":"Почему при кодировании видео статически равное деление кадров между потоками может быть плохим?","o":["Кадры различаются по сложности — нагрузка получается несбалансированной","Число кадров может быть нечётным","Кодек не поддерживает потоки","Кэш переполняется"],"a":0,"e":"Кадры с движущимися сценами кодируются дольше; лучше подходит динамическое распределение (work stealing)."}]
   </script></div>
 </section>
 
@@ -1138,7 +1138,7 @@ print(f"Nomutanosiblik: eng band oqim o'rtachadan {makespan / (jami / oqimlar):.
     <li>Объясните на 1 странице, как можно распараллелить мультимедийную задачу вашего варианта (параллелизм данных или задач, где нужна синхронизация).</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Intel Core i5-12400 · p = 0,90 · 4K video eksport","AMD Ryzen 5 5600X · p = 0,85 · fotosuratlarni paketli qayta ishlash","Intel Core i7-12700K · p = 0,95 · Blender’da 3D render","AMD Ryzen 7 7700X · p = 0,80 · ko‘p trekli audio miksing","Apple M1 · p = 0,92 · smartfon videosini montaj qilish","Intel Core i9-13900K · p = 0,97 · H.265 kodlash","AMD Ryzen 9 7950X · p = 0,98 · fotogrammetriya (3D skan)","Intel Core i3-12100 · p = 0,70 · onlayn dars translyatsiyasi (OBS)","Qualcomm Snapdragon 8 Gen 2 · p = 0,75 · telefon kamerasida HDR suratga olish","AMD Ryzen 5 7600 · p = 0,88 · GIF va qisqa videolar yaratish","Intel Core Ultra 7 155H · p = 0,90 · podkast shovqinini tozalash","AMD Ryzen 7 5800X3D · p = 0,60 · zamonaviy kompyuter o‘yini"]
+  ["Intel Core i5-12400 · p = 0,90 · 4K video eksport","AMD Ryzen 5 5600X · p = 0,85 · fotosuratlarni paketli qayta ishlash","Intel Core i7-12700K · p = 0,95 · 3D-рендер в Blender","AMD Ryzen 7 7700X · p = 0,80 · сведение многодорожечного аудио","Apple M1 · p = 0,92 · монтаж видео со смартфона","Intel Core i9-13900K · p = 0,97 · H.265 kodlash","AMD Ryzen 9 7950X · p = 0,98 · fotogrammetriya (3D skan)","Intel Core i3-12100 · p = 0,70 · трансляция онлайн-урока (OBS)","Qualcomm Snapdragon 8 Gen 2 · p = 0,75 · HDR-съёмка камерой телефона","AMD Ryzen 5 7600 · p = 0,88 · создание GIF и коротких видео","Intel Core Ultra 7 155H · p = 0,90 · podkast shovqinini tozalash","AMD Ryzen 7 5800X3D · p = 0,60 · современная компьютерная игра"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1482,7 +1482,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

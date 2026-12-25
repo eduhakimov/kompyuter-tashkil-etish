@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Physical core","d":"The actual computing unit in the crystal: it has its own conveyor, ALUs, L1/L2 cache."},
-   {"t":"Logical processor","d":"The processor that the AI sees: A CPU is one physical core giving two logical processors."},
-   {"t":"Software thread","d":"It's the sequence of execution within a process, and you have thousands of flows in your system that are being sorted out by the IT into logical processing."},
-   {"t":"Affinity (bog‘lanish)","d":"A set of logical processors that can execute a process or stream."},
-   {"t":"The Affinity mask","d":"Har bir bit bitta mantiqiy protsessorni bildiradi: 0, 2, 4 → 2⁰ + 2² + 2⁴ = 21 = 0x15."},
-   {"t":"Prioritet (priority)","d":"How much the planner can take advantage of: Low, Below normal, Normal, Above normal, High, Realtime."},
-   {"t":"Context switch","d":"In the kernel, switching from one stream to another: registers are stored and others are loaded."},
-   {"t":"Resource Monitor","d":"An advanced monitoring tool in Windows (picture): processes, number of flows, graphs for each processor."}
+   {"t":"Physical core","d":"A real compute unit on the die: it has its own pipeline, ALUs and L1/L2 caches."},
+   {"t":"Logical processor","d":"The “processor” that the OS sees: with SMT, one physical core provides 2 logical processors."},
+   {"t":"Software thread","d":"A sequence of execution within a process. A system has thousands of threads, which the OS places on logical processors in turn."},
+   {"t":"Affinity","d":"The set of logical processors on which a process or thread is allowed to run. It is given as a bit mask."},
+   {"t":"Affinity mask","d":"Each bit stands for one logical processor: 0, 2, 4 → 2⁰ + 2² + 2⁴ = 21 = 0x15."},
+   {"t":"Prioritet (priority)","d":"How much preference the scheduler gives a thread: Low, Below normal, Normal, Above normal, High, Realtime."},
+   {"t":"Context switch","d":"Switching a core from one thread to another: the register state is saved and that of the other thread is loaded."},
+   {"t":"Resource Monitor","d":"The extended monitoring tool in Windows (resmon): processes, thread counts, a graph for each processor."}
   ]
   </script></div>
 </section>
@@ -692,10 +692,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p>Windows usually gives the two SMT threads of one physical core <b>adjacent numbers</b>: logical processors 0 and 1 are core 0, 2 and 3 are core 1, and so on (tools such as Sysinternals Coreinfo show the exact order). In today’s experiments we use this usual order.</p>
   <div class="callout info"><span class="ct">Hybrid processors</span><p>For example, the Intel Core i7-12700: 8 P-cores (16 threads with SMT) + 4 E-cores (no SMT) = 12 cores, 20 logical processors. On such a processor Task Manager shows “Cores: 12, Logical processors: 20”, not 12 × 2!</p></div>
   <div class="w-tf" data-title="Warm-up"><script type="application/json">
-  [{"s":"The value of Threads in Task Manager is the number of logical processors.","a":false,"e":"Threads — tizimdagi barcha dastur oqimlari (minglab); mantiqiy protsessorlar esa «Logical processors» qatorida."},
-   {"s":"An eight-core CPU would have 8 logical processors in it.","a":true,"e":"Without an SMT, each core is a single logical processor."},
-   {"s":"When the affinity mask is 0x3, the process only runs on logical processor 0 and 1.","a":true,"e":"0x3 = 0b11: 0- va 1-bitlar yoqilgan."},
-   {"s":"It's always safe and useful to prioritize Realtime.","a":false,"e":"Real-time can also squeeze out system flows (mouse, keyboard), causing the computer to crash."}]
+  [{"s":"The “Threads” value in Task Manager equals the number of logical processors.","a":false,"e":"Threads is all the software threads in the system (thousands); logical processors are in the “Logical processors” line."},
+   {"s":"An 8-core processor without SMT has 8 logical processors.","a":true,"e":"Without SMT each core is one logical processor."},
+   {"s":"With an affinity mask of 0x3, the process runs only on logical processors 0 and 1.","a":true,"e":"0x3 = 0b11: bits 0 and 1 are set."},
+   {"s":"Setting the priority to “Realtime” is always safe and useful.","a":false,"e":"Realtime can crowd out even system threads (mouse, keyboard) and “freeze” the computer."}]
   </script></div>
 </section>
 
@@ -800,10 +800,10 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
       w.querySelector('.a05-pl').innerHTML=pl;
       Array.prototype.forEach.call(w.querySelectorAll('.a05-pl tr'),function(r){ r.addEventListener('click',function(){ sel=+r.dataset.i; if(P[sel][3]!==null && sel!==0 && sel!==5) sel=0; w.querySelector('.a05-pn').textContent=P[sel][0]; draw(); }); });
       Array.prototype.forEach.call(g.querySelectorAll('.lp'),function(d){ var i=+d.dataset.i, on=m.act.indexOf(i)>=0, allowed=!!(mask>>i&1); d.classList.toggle('off',!allowed); var load=on?96:(3+((i*7)%5)); d.querySelector('i').style.height=load+'%'; });
-      w.querySelector('.a05-mask').textContent='Niqob: 0x'+mask.toString(16).toUpperCase()+' ('+bits(mask).length+' logical processor)';
+      w.querySelector('.a05-mask').textContent='Niqob: 0x'+mask.toString(16).toUpperCase()+' ('+bits(mask).length+' logical processors)';
       w.querySelector('.a05-cores').textContent='Busy physical cores: '+m.cores;
-      var fps=m.work*6; w.querySelector('.a05-fps').textContent='Ish: '+m.work.toFixed(2)+' birlik · '+fps.toFixed(1)+' kadr/s';
-      w.querySelector('.a05-time').textContent=fps?('1800 kadr: '+(1800/fps).toFixed(0)+' s'):'—';
+      var fps=m.work*6; w.querySelector('.a05-fps').textContent='Ish: '+m.work.toFixed(2)+' units · '+fps.toFixed(1)+' fps';
+      w.querySelector('.a05-time').textContent=fps?('1800 frames: '+(1800/fps).toFixed(0)+' s'):'—';
     }
     cb.addEventListener('change',function(e){ var i=+e.target.dataset.i; var nm=e.target.checked?(mask|(1<<i)):(mask&~(1<<i)); if(!nm){ e.target.checked=true; return; } mask=nm; draw(); });
     Array.prototype.forEach.call(w.querySelectorAll('.pre button'),function(b){ b.addEventListener('click',function(){ mask=+b.dataset.m; draw(); }); });
@@ -812,9 +812,9 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
   </script>
 
   <div class="w-trials" data-title="Try it in the replica: predict first"><script type="application/json">
-  [{"t":"Same number different power","task":"<p>First, press 0,2,4,6 (four cores) and then 0,1,2,3 (two cores).</p>","predict":{"q":"Which render is faster?","o":["0,2,4,6","0,1,2,3","4 logical processors in both of the same","It's not twice the difference, it's ten times."],"a":0},"result":"0,2,4,6: 4,0 birlik (24 kadr/s); 0,1,2,3: 2,5 birlik (15 kadr/s)","why":"In the first case, there are four separate physical cores; in the second case, two cores, each with two SMT currents -- that's just a 25% bonus.","more":"That's why the AI planner tries to distribute currents into different physical nuclei first."},
-   {"t":"What does SMT add?","task":"<p>Compare Pairs of 0,2,...,10 (6 nuclei) and All of (12) .</p>","predict":{"q":"How many times faster are 12 logical processors than 6?","o":["2 marta","1,25 marta","1 marta","6 marta"],"a":1},"result":"6.0 units → 7.5 units: 1,25 times","why":"The six additional CPUs are not new cores, but a second stream of existing cores.","more":"On a real scale, this bonus is about 0.30% depending on the task."},
-   {"t":"One-stream program","task":"<p>Jadvalda <code>python.exe</code> qatorini bosing (Threads = 1) va «Hammasi (12)» ni tanlang.</p>","predict":{"q":"How many logical processors are occupied?","o":["12","6","1","0"],"a":2},"result":"Only one logical processor is 96% occupied, the total CPU ≈ 8%","why":"If the application is single-stream, no matter how many processors are allowed in an affinity, only one will run.","more":"That's why a simple cycle in Python shows only 8% (100/12) of the load on Task Manager."}]
+  [{"t":"The same number, different power","task":"<p>First press “0,2,4,6 (4 cores)”, then the “0,1,2,3 (2 cores)” button.</p>","predict":{"q":"In which option is the render faster?","o":["0,2,4,6","0,1,2,3","The same — both have 4 logical processors","The difference is not 2 times but 10 times"],"a":0},"result":"0,2,4,6: 4.0 units (24 fps); 0,1,2,3: 2.5 units (15 fps)","why":"In the first case 4 separate physical cores work. In the second there are 2 cores with 2 SMT threads each — only a 25% bonus.","more":"For the same reason the OS scheduler tries to spread threads across different physical cores first."},
+   {"t":"How much does SMT add?","task":"<p>Compare “Even numbers 0,2,…,10 (6 cores)” with “All (12)”.</p>","predict":{"q":"How many times faster are 12 logical processors than 6?","o":["2 marta","1.25 times","1 marta","6 marta"],"a":1},"result":"6.0 units → 7.5 units: 1.25 times","why":"The 6 added logical processors are not new cores but the second threads of existing ones.","more":"In real measurements this bonus is about 0–30% depending on the task — in Task 7 you will calculate it from your own result."},
+   {"t":"A single-threaded program","task":"<p>Click the <code>python.exe</code> row in the table (Threads = 1) and choose “All (12)”.</p>","predict":{"q":"How many logical processors will be busy?","o":["12","6","1","0"],"a":2},"result":"Only one logical processor is 96% busy; total CPU ≈ 8%","why":"If a program is single-threaded, only one processor works no matter how many the affinity allows.","more":"That is why a simple loop in Python shows only 8% (100/12) load in Task Manager."}]
   </script></div>
 
   <h3>Step 3: an experiment on your own computer</h3>
@@ -827,7 +827,7 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
     <li><div class="st-title">Recover</div><p>At the end of the experiment, set affinity back to “All processors” (it also resets on its own when the program is restarted).</p></li>
   </ol>
   <div class="w-match" data-title="Tool and the information it shows"><script type="application/json">
-  [["Task Manager → Performance → CPU","Cores, logical processors, caches, shared load"],["Task Manager → Details → Threads","Number of flows for each process"],["Set affinity","Which logical processors the process runs on"],["This is the Resource Monitor","Each logical processor graph and the flows of processes"],["Get-CimInstance Win32_Processor","NumberOfCores and NumberOfLogicalProcessors are not supported"],["os.cpu_count()","The number of logical processors from Python"]]
+  [["Task Manager → Performance → CPU","Cores, Logical processors, caches, overall load"],["Task Manager → Details → Threads","The number of threads of each process"],["Set affinity","Which logical processors a process runs on"],["Resource Monitor (resmon)","A graph for each logical processor and the threads of processes"],["Get-CimInstance Win32_Processor","NumberOfCores and NumberOfLogicalProcessors"],["os.cpu_count()","The number of logical processors from Python"]]
   </script></div>
 </section>
 
@@ -1002,11 +1002,11 @@ print(f"Ish: {ish:.2f} birlik")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Task Manager: Cores 8, Logical processors 16.What does that mean?","o":["8 physical cores, SMT is on","16 physical cores","8 cores, two processors","Gibrid protsessor"],"a":0,"e":"Each core has two logical processors."},
+  [{"q":"Task Manager: Cores 8, Logical processors 16. What does this mean?","o":["8 physical cores, SMT enabled","16 physical cores","8 cores, 2 processors","Hybrid processor"],"a":0,"e":"2 logical processors on each core."},
    {"q":"The affinity mask for logical processors 1, 3, 5:","o":["0x2A","0x15","0x7","0x35"],"a":0,"e":"2 + 8 + 32 = 42 = 0x2A."},
-   {"q":"When a single-threaded application is fully executed on a 16-bit CPU , the total CPU Utilization is approximately:","o":["6%","100%","50%","16%"],"a":0,"e":"100 / 16 ≈ 6%."},
-   {"q":"The fastest affinity selection for 4 logical processors (6 cores, SMT):","o":["0, 2, 4, 6","0, 1, 2, 3","8, 9, 10, 11","0, 1, 10, 11"],"a":0,"e":"Four distinct physical nuclei."},
-   {"q":"Where do you see the number of process streams in Task Manager?","o":["Details → Select columns → Threads","Performance → Memory","Startup apps","Services"],"a":0,"e":"The Threads column should be enabled in the Details tab."}]
+   {"q":"When a single-threaded program runs flat out on a computer with 16 logical processors, the overall CPU Utilization is about:","o":["6%","100%","50%","16%"],"a":0,"e":"100 / 16 ≈ 6%."},
+   {"q":"The fastest affinity choice for 4 logical processors (6 cores, SMT):","o":["0, 2, 4, 6","0, 1, 2, 3","8, 9, 10, 11","0, 1, 10, 11"],"a":0,"e":"Four separate physical cores."},
+   {"q":"Where do you see a process’s thread count in Task Manager?","o":["Details → Select columns → Threads","Performance → Memory","Startup apps","Services"],"a":0,"e":"The Threads column has to be enabled on the Details tab."}]
   </script></div>
 </section>
 
@@ -1037,7 +1037,7 @@ print(f"Ish: {ish:.2f} birlik")
     <li data-pts="2">Conclusion: which processor suits which multimedia task better, and why</li>
   </ul>
   <div class="w-variant" data-title="Individual assignment (processors to compare)"><script type="application/json">
-  ["Intel Core i5-12400 and AMD Ryzen 5 5600 are included","Intel Core i5-13600K and AMD Ryzen 5 7600X are included","Intel Core i7-12700K and AMD Ryzen 7 5800X are included","Intel Core i7-13700K and AMD Ryzen 7 7700X are included","Intel Core i9-13900K and AMD Ryzen 9 7950X are included","Intel Core i3-12100 and AMD Ryzen 3 4100 are included","Intel Core i5-1235U (notebook) and AMD Ryzen 5 5625U are included","Intel Core i7-1360P and AMD Ryzen 7 7840U are included","Intel Core Ultra 7 155H and AMD Ryzen 7 8845HS are included","Intel Core i5-14400 and AMD Ryzen 5 7500F are included","Intel Core i7-14700K and AMD Ryzen 7 7800X3D are included","Intel Core i9-12900H and AMD Ryzen 9 6900HX are included"]
+  ["Intel Core i5-12400 and AMD Ryzen 5 5600","Intel Core i5-13600K and AMD Ryzen 5 7600X","Intel Core i7-12700K and AMD Ryzen 7 5800X","Intel Core i7-13700K and AMD Ryzen 7 7700X","Intel Core i9-13900K and AMD Ryzen 9 7950X","Intel Core i3-12100 and AMD Ryzen 3 4100","Intel Core i5-1235U (laptop) and AMD Ryzen 5 5625U","Intel Core i7-1360P and AMD Ryzen 7 7840U","Intel Core Ultra 7 155H and AMD Ryzen 7 8845HS","Intel Core i5-14400 and AMD Ryzen 5 7500F","Intel Core i7-14700K and AMD Ryzen 7 7800X3D","Intel Core i9-12900H and AMD Ryzen 9 6900HX"]
   </script></div>
   <div class="table-wrap"><div class="cap">Evaluation criteria</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1379,7 +1379,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

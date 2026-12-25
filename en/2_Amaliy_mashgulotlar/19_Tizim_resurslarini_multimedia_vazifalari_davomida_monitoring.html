@@ -669,16 +669,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="10 terms"><script type="application/json">
   [
-   {"t":"Monitoring","d":"Monitoring the status of system resources (CPU, RAM, disk, GPU, network) over time by regularly measuring and monitoring them. <b>time line</b>."},
-   {"t":"Yuklama (utilization)","d":"The percentage of the resource that is occupied, in percent. CPU 70% In 70% of the measurement interval, the processor executes a command."},
-   {"t":"Task Manager (Deployed by the task manager)","d":"The main monitoring tool for Windows: <code>Ctrl+Shift+Esc</code>. CPU, memory, disk, network and GPU graphics in the tabs Processes and Performance."},
-   {"t":"This is the Resource Monitor","d":"Deeper than Task Manager: which process is reading which file, disk queue, response time (ms), network connections. <code>Win+R → resmon</code>."},
-   {"t":"Performance Monitor (perfmon) has been removed .","d":"Graphics and logs based on Windows performance counters (Data Collector Set). Command line <code>typeperf</code>."},
-   {"t":"The bottleneck","d":"The slowest/busiest resource limiting the speed of the entire system is like a bottleneck: how much water there is depends on how narrow the current is."},
-   {"t":"GPU engines","d":"Independent blocks within the GPU: <b>3D</b> (graphic), <b>Compute is</b> (CUDA/OpenCL), and <b>Copy from ...</b> (copying), <b>Encode the video</b> (NVENC/Quick Sync/AMF), <b>Decode the video</b> Each is loaded separately."},
-   {"t":"The page file (pagefile, subfolder) is","d":"RAM yetmaganda Windows xotira sahifalarini diskka (pagefile.sys) chiqaradi. Belgisi: RAM ~95–100%, disk faolligi keskin oshadi, dastur «qotadi»."},
-   {"t":"Response time","d":"The execution time of a disk request, ms. on an NVMe SSD is typically less than a few ms., while on a loaded HDD it's tens to hundreds of ms."},
-   {"t":"p95 (95-protsentil)","d":"95% of the measurements are not greater than this value. unlike the mean, it doesn't hide short jumps; unlike the maximum, it isn't fooled by a single random peak."}
+   {"t":"Monitoring","d":"Regularly measuring and tracking the state of system resources (CPU, RAM, disk, GPU, network) over time. Not a one-off “screenshot” but a <b>time series</b>."},
+   {"t":"Load (utilization)","d":"The share of time a resource was busy, in percent. CPU 70% — the processor executed instructions during 70% of the measurement interval."},
+   {"t":"Task Manager","d":"The main monitoring tool of Windows: <code>Ctrl+Shift+Esc</code>. The “Processes” and “Performance” tabs show graphs of CPU, memory, disk, network and GPU."},
+   {"t":"Resource Monitor (resmon)","d":"Deeper than Task Manager: which process is reading which file, disk queue, response time (ms), network connections. <code>Win+R → resmon</code>."},
+   {"t":"Performance Monitor (perfmon)","d":"Draws graphs and writes logs (Data Collector Set) from Windows performance counters. Its command-line “younger brother” is <code>typeperf</code>."},
+   {"t":"Bottleneck","d":"The slowest/busiest resource that limits the speed of the whole system. Like the neck of a bottle: however much water there is, the flow depends on the narrow spot."},
+   {"t":"GPU engines","d":"Independent blocks inside the GPU: <b>3D</b> (graphics), <b>Compute</b> (CUDA/OpenCL), <b>Copy</b> (copying), <b>Video Encode</b> (NVENC/Quick Sync/AMF), <b>Video Decode</b> (NVDEC). Each is loaded separately."},
+   {"t":"Page file (pagefile)","d":"When RAM runs short, Windows moves memory pages to disk (pagefile.sys). Signs: RAM ~95–100%, disk activity rises sharply, the program “freezes”."},
+   {"t":"Response time","d":"The time it takes to complete a disk request, ms. On an NVMe SSD it is usually below a few ms, on a loaded HDD tens to hundreds of ms. Visible in Resource Monitor."},
+   {"t":"p95 (95-protsentil)","d":"95% of measurements do not exceed this value. Unlike the average it does not hide short “spikes”, and unlike the maximum it is not fooled by one random peak."}
   ]
   </script></div>
 </section>
@@ -700,11 +700,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <div class="card"><h4>p95</h4><p>The “typical high” load. It shows the sustained heavy regime without being misled by short spikes.</p></div>
   </div>
   <div class="w-tf" data-title="Warm-up: 5 ideas"><script type="application/json">
-  [{"s":"If Task Manager uses 25% of the total CPU, it's not necessarily that thin.","a":false,"e":"A single-threaded application occupies 100% of a single logical processor, while on a 20-threaded CPU it appears to be ~5% of the total."},
-   {"s":"When exporting with NVENC, the 3D graph in Task Manager may be low.","a":true,"e":"Apparat kodlash alohida <b>Video Encode</b> dvigatelida bajariladi; 3D grafik deyarli bo‘sh qolishi tabiiy."},
-   {"s":"When the RAM is 98% occupied and disk activity goes from one to 100%, it's often a sign of page file usage.","a":true,"e":"Xotira yetmaganda Windows sahifalarni pagefile.sys ga chiqaradi — disk band bo‘ladi, ish sekinlashadi."},
-   {"s":"The larger the measurement range in the Monitoring journal, the more obvious short peaks will be.","a":false,"e":"On the contrary: every 10 seconds, a two-second peak will disappear in half."},
-   {"s":"The read speed must be hundreds of MB/s for Disk Active time to be 100%.","a":false,"e":"Many small random requests on the HDD occupy 100% of the disk, and speeds can be several MB/s. See also response time."}]
+  [{"s":"If total CPU in Task Manager is 25%, the processor is certainly not the bottleneck.","a":false,"e":"A single-threaded program keeps one logical processor 100% busy, which on a 20-thread CPU appears as ~5% overall. You must look at the per-core graphs."},
+   {"s":"During an NVENC export the “3D” graph in Task Manager may be low.","a":true,"e":"Hardware encoding runs on a separate <b>Video Encode</b> engine; it is natural for the 3D graph to stay almost empty."},
+   {"s":"If RAM is 98% full and disk activity suddenly jumps to 100%, this is often a sign that the page file is in use.","a":true,"e":"When memory is short, Windows moves pages to pagefile.sys — the disk gets busy and work slows down."},
+   {"s":"The longer the sampling interval in a monitoring log, the more clearly short peaks are seen.","a":false,"e":"The opposite: with a 10-second interval a 2-second peak is averaged out and “disappears”. For multimedia a 1 s interval is usually enough."},
+   {"s":"For disk “Active time” to be 100%, the read speed must be hundreds of MB/s.","a":false,"e":"On an HDD many small random requests keep the disk 100% busy while the speed may be a few MB/s. Look at response time too."}]
   </script></div>
 </section>
 
@@ -812,39 +812,39 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function R(a){ return a[0]+(Math.random()*2-1)*a[1]; }
     function C(v){ return Math.max(0,Math.min(100,v)); }
     var S=[
-      {n:"Free to use: Telegram + browser (5 tabs)",d:"Background mode: the system is nearly empty, so write this down as a null point and compare it to your next measurement.",
+      {n:"Idle: Telegram + browser (5 tabs)",d:"Background mode: the system is almost idle. Record this state as the “zero point” — you will compare later measurements with it.",
        core:"all",cpu:[4,3],e:{d3:[3,2],copy:[0,0],enc:[0,0],dec:[0,0],comp:[0,0]},vram:[0.9,0.05],ram:[9.6,0.2],disk:[2,2],rd:[0.3,0.3],wr:[0.4,0.3],resp:[0.4,0.2],
        pr:[["Google Chrome",2,1850,0.1,2,"3D"],["Telegram Desktop",0.4,310,0,0,"—"],["Desktop Window Manager",0.6,120,0,1,"3D"],["Windows Explorer",0.2,140,0,0,"—"],["Antimalware Service Executable",0.3,240,0.1,0,"—"]],
        fl:[["chrome.exe","C:\\Users\\Sardor\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Cache",0.2,0.3,0.4]]},
-      {n:"Premiere Pro: 4K H.264 eksport — dasturiy kodlash (CPU)",d:"In the export configuration, Software Encoding. The processor does the encoding: all 20 logical processors are busy and the GPU is nearly empty.",
+      {n:"Premiere Pro: 4K H.264 export — software encoding (CPU)",d:"“Software Encoding” in the export settings. The processor does the encoding: all 20 logical processors are busy, the GPU is almost idle.",
        core:"all",cpu:[97,3],e:{d3:[9,4],copy:[1,1],enc:[0,0],dec:[22,6],comp:[0,0]},vram:[2.6,0.1],ram:[18.4,0.4],disk:[14,5],rd:[38,8],wr:[6,2],resp:[1.1,0.4],
-       pr:[["Adobe Premiere Pro",92,9800,42,24,"Video Decode"],["Adobe Media Encoder has been removed",3,1300,4,2,"3D"],["Google Chrome",1,1700,0,1,"3D"],["Telegram Desktop",0.2,300,0,0,"—"]],
+       pr:[["Adobe Premiere Pro",92,9800,42,24,"Video Decode"],["Adobe Media Encoder",3,1300,4,2,"3D"],["Google Chrome",1,1700,0,1,"3D"],["Telegram Desktop",0.2,300,0,0,"—"]],
        fl:[["Adobe Premiere Pro.exe","D:\\Toy_2026\\A001_C003_4K.mp4",31,0,1.0],["Adobe Premiere Pro.exe","D:\\Toy_2026\\Eksport\\toy_final.mp4",0,6,0.9]]},
-      {n:"Premiere Pro: 4K H.264 eksport — apparat kodlash (NVENC)",d:"Hardware Encoding is enabled: the encoding is done by the Video Encode block inside the GPU. CPU is only busy processing effects and data.",
+      {n:"Premiere Pro: 4K H.264 export — hardware encoding (NVENC)",d:"“Hardware Encoding” is on: the Video Encode block inside the GPU does the encoding. The CPU is busy only with effects and preparing data.",
        core:"all",cpu:[36,9],e:{d3:[18,6],copy:[6,3],enc:[84,6],dec:[47,8],comp:[0,0]},vram:[4.1,0.2],ram:[17.2,0.4],disk:[22,6],rd:[115,20],wr:[24,6],resp:[1.0,0.3],
-       pr:[["Adobe Premiere Pro",33,9500,135,84,"Video Encode"],["Adobe Media Encoder has been removed",2,1250,3,3,"3D"],["Google Chrome",1,1650,0,1,"3D"],["Desktop Window Manager",0.5,120,0,2,"3D"]],
+       pr:[["Adobe Premiere Pro",33,9500,135,84,"Video Encode"],["Adobe Media Encoder",2,1250,3,3,"3D"],["Google Chrome",1,1650,0,1,"3D"],["Desktop Window Manager",0.5,120,0,2,"3D"]],
        fl:[["Adobe Premiere Pro.exe","D:\\Toy_2026\\A001_C003_4K.mp4",96,0,0.9],["Adobe Premiere Pro.exe","D:\\Toy_2026\\Eksport\\toy_final.mp4",0,24,0.8]]},
-      {n:"Blender Cycles: CPU is rendered",d:"Each logical processor counts its own plitka all of the cores to 100%.",
+      {n:"Blender Cycles: CPU render",d:"Each logical processor computes its own “tile” — all cores are at 100%. This is an example of a multithreaded load.",
        core:"all",cpu:[99.5,0.5],e:{d3:[4,2],copy:[0,0],enc:[0,0],dec:[0,0],comp:[0,0]},vram:[1.2,0.05],ram:[12.4,0.3],disk:[1,1],rd:[0.2,0.2],wr:[0.1,0.1],resp:[0.4,0.2],
        pr:[["Blender",98,5600,0.1,3,"3D"],["Google Chrome",0.8,1600,0,1,"3D"],["Telegram Desktop",0.2,300,0,0,"—"]],
        fl:[["blender.exe","C:\\Users\\Sardor\\AppData\\Local\\Temp\\blender_render.tmp",0,0.1,0.4]]},
-      {n:"Blender Cycles: GPU rendering with OptiX",d:"The rendering is in the graphics processing cores of a video card (CUDA/OptiX). 3D will look low unless you change the GPU graph to Cuda or Compute in Task Manager!",
+      {n:"Blender Cycles: GPU render (OptiX)",d:"Rendering runs on the graphics card's compute cores (CUDA/OptiX). Unless you switch the GPU graph in Task Manager to “Cuda” or “Compute”, 3D looks low!",
        core:"one",cpu:[7,3],e:{d3:[6,3],copy:[3,2],enc:[0,0],dec:[0,0],comp:[99,1]},vram:[10.9,0.3],ram:[10.1,0.3],disk:[1,1],rd:[0.2,0.2],wr:[0.1,0.1],resp:[0.4,0.2],
        pr:[["Blender",6,4800,0.1,99,"Cuda"],["Google Chrome",0.8,1600,0,1,"3D"],["Desktop Window Manager",0.5,120,0,2,"3D"]],
        fl:[["blender.exe","C:\\Users\\Sardor\\Documents\\sahna.blend",0,0,0.4]]},
-      {n:"DaVinci Resolve: 8 4K layers, not enough RAM",d:"Murakkab loyiha: ko‘p qatlam, Fusion effektlari. 32 GB xotira to‘lgan, Windows sahifalarni pagefile.sys ga chiqaryapti — SSD birdan band bo‘ldi.",
+      {n:"DaVinci Resolve: 8 layers of 4K, not enough RAM",d:"A complex project: many layers, Fusion effects. The 32 GB memory is full, Windows is moving pages to pagefile.sys — the SSD is suddenly busy.",
        core:"all",cpu:[52,12],e:{d3:[30,10],copy:[12,4],enc:[0,0],dec:[64,10],comp:[48,12]},vram:[11.6,0.2],ram:[31.4,0.3],disk:[88,8],rd:[180,40],wr:[95,30],resp:[14,6],
        pr:[["DaVinci Resolve",49,26800,240,64,"Video Decode"],["System (pagefile)",2,0,95,0,"—"],["Google Chrome",1,1500,0,1,"3D"]],
        fl:[["System","C:\\pagefile.sys",120,95,16],["Resolve.exe","D:\\Loyiha\\Kamera_B\\B007.mov",62,0,9]]},
-      {n:"Create a proxy from 4K material on the HDD",d:"Manba fayllar 5400 rpm HDD’da. Disk 100% band, javob vaqti katta; CPU va GPU kutib turibdi — ular «och qolgan».",
+      {n:"Creating proxies from 4K material on an HDD",d:"The source files are on a 5400 rpm HDD. The disk is 100% busy and response time is long; CPU and GPU are waiting — they are “starved”.",
        core:"all",cpu:[24,8],e:{d3:[5,3],copy:[2,1],enc:[22,10],dec:[18,8],comp:[0,0]},vram:[2.2,0.1],ram:[13.8,0.3],disk:[100,0],rd:[92,25],wr:[11,4],resp:[160,60],
-       pr:[["DaVinci Resolve",22,8800,103,22,"Video Encode"],["Google Chrome",1,1500,0,1,"3D"],["Windows search indexing tool",1,90,2,0,"—"]],
+       pr:[["DaVinci Resolve",22,8800,103,22,"Video Encode"],["Google Chrome",1,1500,0,1,"3D"],["Windows Search Indexer",1,90,2,0,"—"]],
        fl:[["Resolve.exe","E:\\Arxiv_HDD\\2025_Navruz\\C0041.MP4",88,0,170],["Resolve.exe","E:\\Arxiv_HDD\\Proxy\\C0041_proxy.mov",0,11,140],["SearchIndexer.exe","E:\\Arxiv_HDD\\$MFT",2,0,210]]},
-      {n:"Audacity: export to MP3 (LAME, single stream)",d:"The total CPU is only ~68%, but one logical processor is 100% occupied (which Windows moves to a different core from time to time).",
+      {n:"Audacity: MP3 export (LAME, one thread)",d:"Total CPU is only ~6–8%, but one logical processor is 100% busy (Windows moves it to another core from time to time). This is a single-thread limit.",
        core:"one",cpu:[2,1.5],e:{d3:[2,1],copy:[0,0],enc:[0,0],dec:[0,0],comp:[0,0]},vram:[0.8,0.05],ram:[8.9,0.2],disk:[3,2],rd:[2,1],wr:[1,0.5],resp:[0.5,0.2],
        pr:[["Audacity",5.2,640,1.8,0,"—"],["Google Chrome",0.8,1600,0,1,"3D"],["Telegram Desktop",0.2,300,0,0,"—"]],
        fl:[["Audacity.exe","D:\\Podkast\\epizod_12.aup3",1.5,0,0.6],["Audacity.exe","D:\\Podkast\\epizod_12.mp3",0,1,0.5]]},
-      {n:"OBS Studio streaming (x264) + play",d:"The game loads the GPU (3D), while OBS encodes the video into a processor (x264).",
+      {n:"OBS Studio streaming (x264) + game",d:"The game loads the GPU (3D), while OBS encodes video on the processor (x264). Both are at the limit — dropped frames are possible.",
        core:"all",cpu:[86,7],e:{d3:[96,3],copy:[8,3],enc:[0,0],dec:[0,0],comp:[0,0]},vram:[9.4,0.3],ram:[21.5,0.5],disk:[6,3],rd:[4,2],wr:[2,1],resp:[0.7,0.3],
        pr:[["eFootball",41,7400,3,95,"3D"],["OBS Studio",43,900,1,8,"3D"],["Discord",1,450,0,1,"3D"],["Google Chrome",1,1500,0,1,"3D"]],
        fl:[["eFootball.exe","C:\\Games\\eFootball\\data\\stadium_03.cpk",3,0,0.6]]}
@@ -872,28 +872,28 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function f1(v){ return (Math.round(v*10)/10).toFixed(1); }
     function verdict(){ var n=Math.min(5,H.cpu.length); if(!n) return '';
       var c=avg(H.cpu.slice(-n)), g=avg(H.gpu.slice(-n)), r=avg(H.ram.slice(-n)), d=avg(H.disk.slice(-n)), mx=Math.max.apply(null,last.cores);
-      if(g>=95) return ':ik-ogoh: Tashxis: <b>GPU tor bo‘g‘iz</b> — eng band dvigatel ~'+Math.round(g)+'%.Velocity is set by the graphics card.';
-      if(c>=90) return ':ik-ogoh: Tashxis: <b>CPU tor bo‘g‘iz</b> — barcha yadrolar band (~'+Math.round(c)+'%). Device encoding or more cores can help.';
-      if(r>=90) return ':ik-ogoh: Tashxis: <b>RAM tor bo‘g‘iz</b> — xotira ~'+Math.round(r)+'%, the disk is occupied with a page file.';
-      if(d>=90) return ':ik-ogoh: Tashxis: <b>Disk tor bo‘g‘iz</b> — faol vaqt ~'+Math.round(d)+'%, response time too long. Move files to the NVMe SSD.';
-      if(mx>=90 && c<50) return ':ik-ogoh: Tashxis: <b>bir oqimli cheklov</b> — umumiy CPU ~'+Math.round(c)+'%, but only one logical processor ~'+Math.round(mx)+'%.';
-      return ':ik-ok: Tashxis: aniq tor bo‘g‘iz yo‘q — hech bir resurs to‘yinmagan.'; }
+      if(g>=95) return ':ik-ogoh: Diagnosis: <b>GPU bottleneck</b> — the busiest engine is ~'+Math.round(g)+'%. The graphics card is setting the speed.';
+      if(c>=90) return ':ik-ogoh: Diagnosis: <b>CPU bottleneck</b> — all cores are busy (~'+Math.round(c)+'%). Hardware encoding or more cores will help.';
+      if(r>=90) return ':ik-ogoh: Diagnosis: <b>RAM bottleneck</b> — memory is ~'+Math.round(r)+'%, the disk is busy with the page file. The amount of memory should be increased.';
+      if(d>=90) return ':ik-ogoh: Diagnosis: <b>disk bottleneck</b> — active time is ~'+Math.round(d)+'%, response time is long. Move the files to an NVMe SSD.';
+      if(mx>=90 && c<50) return ':ik-ogoh: Diagnosis: <b>single-thread limit</b> — total CPU is ~'+Math.round(c)+'%, but one logical processor is ~'+Math.round(mx)+'%.';
+      return ':ik-ok: Diagnosis: there is no clear bottleneck — no resource is saturated.'; }
     var lastV='';
     function draw(){ if(!last) return;
       K.forEach(function(k){ var cv=mini[k].querySelector('canvas'); plot(cv,H[k],COL[k],false);
         var t= k==='cpu'? Math.round(last.cpu)+'% · '+(last.cpu>60?'4.6':'4.1')+' GHz' : k==='ram'? f1(last.ramGB)+'/32 GB ('+Math.round(last.ram)+'%)' : k==='disk'? 'HDD/SSD '+Math.round(last.disk)+'%' : 'RTX 3060 '+Math.round(last.gpu)+'%';
         mini[k].querySelector('small').textContent=t; });
-      var a=H[cur]; w.querySelector('.a19-bt').textContent= cur==='cpu'?'The CPU is Intel Core i7-12700': cur==='ram'?'The memory is 32 GB DDR4-3200': cur==='disk'?'Disk active time':'GPU 0 NVIDIA GeForce RTX 3060 is also supported';
-      w.querySelector('.a19-bs').textContent= cur==='gpu'? '% of the busiest engine · 60 s' : '% · 60 s';
+      var a=H[cur]; w.querySelector('.a19-bt').textContent= cur==='cpu'?'CPU — Intel Core i7-12700': cur==='ram'?'Memory — 32 GB DDR4-3200': cur==='disk'?'Disk — Active time':'GPU 0 — NVIDIA GeForce RTX 3060';
+      w.querySelector('.a19-bs').textContent= cur==='gpu'? '% busiest engine · 60 s' : '% · 60 s';
       plot(w.querySelector('.a19-bc'),a,COL[cur],true);
       var mx=Math.max.apply(null,a), st=w.querySelector('.a19-stats'), ex=w.querySelector('.a19-extra'), h='';
-      h+='<div>Joriy<b>'+Math.round(a[a.length-1])+'%</b></div><div>O‘rtacha (60 s)<b>'+f1(avg(a))+'%</b></div><div>Cho‘qqi<b>'+Math.round(mx)+'%</b></div>';
-      if(cur==='cpu') h+='<div>Jarayonlar<b>'+(212+Math.round(Math.random()*6))+'</b></div><div>Mantiqiy protsessor<b>20</b></div>';
-      if(cur==='ram') h+='<div>Ishlatilmoqda<b>'+f1(last.ramGB)+' GB</b></div><div>Mavjud<b>'+f1(32-last.ramGB)+' GB</b></div><div>Committed<b>'+f1(last.ramGB*1.18)+'/37.5 GB</b></div>';
-      if(cur==='disk') h+='<div>O‘qish<b>'+f1(last.rd)+' MB/s</b></div><div>Yozish<b>'+f1(last.wr)+' MB / s</b></div><div>Average response time<b>'+f1(last.resp)+' ms</b></div>';
-      if(cur==='gpu') h+='<div>Allocated GPU memory<b>'+f1(last.vram)+'/12.0 GB</b></div><div>Harorat<b>'+Math.round(38+last.gpu*0.36)+' °C</b></div>';
+      h+='<div>Joriy<b>'+Math.round(a[a.length-1])+'%</b></div><div>Average (60 s)<b>'+f1(avg(a))+'%</b></div><div>Peak<b>'+Math.round(mx)+'%</b></div>';
+      if(cur==='cpu') h+='<div>Processes<b>'+(212+Math.round(Math.random()*6))+'</b></div><div>Logical processors<b>20</b></div>';
+      if(cur==='ram') h+='<div>In use<b>'+f1(last.ramGB)+' GB</b></div><div>Available<b>'+f1(32-last.ramGB)+' GB</b></div><div>Committed<b>'+f1(last.ramGB*1.18)+'/37.5 GB</b></div>';
+      if(cur==='disk') h+='<div>Read<b>'+f1(last.rd)+' MB/s</b></div><div>Write<b>'+f1(last.wr)+' MB/s</b></div><div>Avg. response time<b>'+f1(last.resp)+' ms</b></div>';
+      if(cur==='gpu') h+='<div>Dedicated GPU memory<b>'+f1(last.vram)+'/12.0 GB</b></div><div>Harorat<b>'+Math.round(38+last.gpu*0.36)+' °C</b></div>';
       st.innerHTML=h;
-      if(cur==='cpu'){ var g='<div class="a19-cores">'; last.cores.forEach(function(v,i){ g+='<div class="a19-core" title="CPU '+i+'"><i class="'+(v>=90?'hot':'')+'" style="height:'+v.toFixed(0)+'%"></i><span>'+i+'</span></div>'; }); ex.innerHTML=g+'</div><div style="font-size:.82rem;color:var(--text-2);margin-top:4px">Logical processors (Task Manager: right-click → Change graph to → Logical processors). Red is above 90%.</div>'; }
+      if(cur==='cpu'){ var g='<div class="a19-cores">'; last.cores.forEach(function(v,i){ g+='<div class="a19-core" title="CPU '+i+'"><i class="'+(v>=90?'hot':'')+'" style="height:'+v.toFixed(0)+'%"></i><span>'+i+'</span></div>'; }); ex.innerHTML=g+'</div><div style="font-size:.82rem;color:var(--text-2);margin-top:4px">Logical processors (Task Manager: right-click → Change graph to → Logical processors). Red — above 90%.</div>'; }
       else if(cur==='gpu'){ var nm={d3:'3D',copy:'Copy',enc:'Video Encode',dec:'Video Decode',comp:'Cuda (Compute)'}, q='<div class="a19-eng">'; for(var k in nm){ q+='<div>'+nm[k]+' <b style="float:right;font-family:var(--f-mono)">'+Math.round(last.e[k])+'%</b><div class="a19-bar"><i style="width:'+last.e[k].toFixed(0)+'%"></i></div></div>'; } ex.innerHTML=q+'</div>'; }
       else ex.innerHTML='';
       var pt=w.querySelector('.a19-pt'), rows=sc.pr.map(function(p){ var j=function(v){ return v*(1+(Math.random()-0.5)*0.12); }; return [p[0],j(p[1]),j(p[2]),j(p[3]),p[4]?Math.min(100,j(p[4])):0,p[5]]; });
@@ -901,21 +901,21 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       pt.innerHTML=rows.map(function(r){ var cc=r[1]>=50?'a19-hh':r[1]>=10?'a19-h':'', mc=r[2]>=8000?'a19-hh':r[2]>=2000?'a19-h':'', dc=r[3]>=50?'a19-hh':r[3]>=10?'a19-h':'', gc=r[4]>=50?'a19-hh':r[4]>=10?'a19-h':'';
         return '<tr><td>'+r[0]+'</td><td class="'+cc+'">'+f1(r[1])+'%</td><td class="'+mc+'">'+Math.round(r[2]).toLocaleString('ru-RU')+' MB</td><td class="'+dc+'">'+f1(r[3])+' MB/s</td><td class="'+gc+'">'+Math.round(r[4])+'%</td><td>'+r[5]+'</td></tr>'; }).join('');
       w.querySelector('.a19-dt').innerHTML=sc.fl.map(function(f){ var j=function(v){ return Math.max(0,v*(1+(Math.random()-0.5)*0.25)); }; return '<tr><td>'+f[0]+'</td><td style="text-align:left;white-space:normal;word-break:break-all">'+f[1]+'</td><td>'+f1(j(f[2]))+'</td><td>'+f1(j(f[3]))+'</td><td>'+Math.round(j(f[4])*10)/10+'</td></tr>'; }).join('');
-      w.querySelector('.a19-dq').innerHTML='Queue length of disk: <b>'+f1(last.disk>=99?2+Math.random()*3:last.disk/100)+'</b> · faol vaqt: <b>'+Math.round(last.disk)+'%</b>';
+      w.querySelector('.a19-dq').innerHTML='Disk Queue Length: <b>'+f1(last.disk>=99?2+Math.random()*3:last.disk/100)+'</b> · active time: <b>'+Math.round(last.disk)+'%</b>';
       var v=verdict(); if(v!==lastV){ w.querySelector('.a19-verd').innerHTML=v; lastV=v; } }
     function step(){ if(paused||!vis) return; tick++; last=gen();
       H.cpu.push(last.cpu); H.ram.push(last.ram); H.disk.push(last.disk); H.gpu.push(last.gpu);
       K.forEach(function(k){ if(H[k].length>60) H[k].shift(); });
       if(rec){ t0++; log.push(t0+','+Math.round(last.cpu)+','+Math.round(last.gpu)+','+Math.round(last.ram)+','+Math.round(last.disk)); showLog(); }
       draw(); }
-    function showLog(){ w.querySelector('.a19-ta').value='t,cpu,gpu,ram,disk\n'+log.join('\n'); w.querySelector('.a19-cnt').textContent=log.length+' ta o‘lchov'; }
+    function showLog(){ w.querySelector('.a19-ta').value='t,cpu,gpu,ram,disk\n'+log.join('\n'); w.querySelector('.a19-cnt').textContent=log.length+' samples'; }
     function reset(){ sc=S[+sel.value]; H={cpu:[],ram:[],disk:[],gpu:[]}; w.querySelector('.a19-desc').textContent=sc.d; for(var i=0;i<8;i++){ tick++; last=gen(); H.cpu.push(last.cpu); H.ram.push(last.ram); H.disk.push(last.disk); H.gpu.push(last.gpu); } lastV=''; draw(); }
     sel.addEventListener('change',reset);
     w.querySelectorAll('.a19-tab').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.a19-tab').forEach(function(x){x.classList.toggle('on',x===b);}); w.querySelectorAll('.a19-pane').forEach(function(p){ p.classList.toggle('on',p.dataset.p===b.dataset.p); }); draw(); }); });
-    w.querySelector('.a19-pause').addEventListener('click',function(){ paused=!paused; this.innerHTML=paused?':ik-ijro: Davom ettirish':':ik-pauza: Pause'; });
-    w.querySelector('.a19-rec').addEventListener('click',function(){ rec=!rec; this.innerHTML=rec?':ik-toxta: Yozishni to‘xtatish':':ik-ijro: Record the log'; });
+    w.querySelector('.a19-pause').addEventListener('click',function(){ paused=!paused; this.innerHTML=paused?':ik-ijro: Resume':':ik-pauza: Pause'; });
+    w.querySelector('.a19-rec').addEventListener('click',function(){ rec=!rec; this.innerHTML=rec?':ik-toxta: Stop recording':':ik-ijro: Record the log'; });
     w.querySelector('.a19-clr').addEventListener('click',function(){ log=[]; t0=0; showLog(); w.querySelector('.a19-ta').value=''; });
-    w.querySelector('.a19-boss').addEventListener('click',function(){ if(!log.length){ w.querySelector('.a19-ta').value='First, collect at least a few second measurements by writing the journal.'; return; } var t=log.length+'\nt,cpu,gpu,ram,disk\n'+log.join('\n'); w.querySelector('.a19-ta').value=t; try{ navigator.clipboard.writeText(t); }catch(e){} });
+    w.querySelector('.a19-boss').addEventListener('click',function(){ if(!log.length){ w.querySelector('.a19-ta').value='First collect at least a few seconds of measurements with “Record log”.'; return; } var t=log.length+'\nt,cpu,gpu,ram,disk\n'+log.join('\n'); w.querySelector('.a19-ta').value=t; try{ navigator.clipboard.writeText(t); }catch(e){} });
     if('IntersectionObserver' in window){ new IntersectionObserver(function(en){ vis=en[0].isIntersecting; }).observe(w); }
     reset(); setInterval(step,1000);
   })();
@@ -1007,15 +1007,15 @@ print("\nDiqqat: 'Available MBytes' — BO‘SH xotira. Uning eng kichik qiymati
   <script>
   (function(){
     var w=document.getElementById('a19-det'); if(!w) return;
-    var O=[['cpu','CPU (multi- core) is'],['one','Bitta oqim'],['gpu','GPU'],['ram','RAM'],['disk','Disk'],['none','There are no nodes']];
+    var O=[['cpu','CPU (multi-core)'],['one','A single thread'],['gpu','GPU'],['ram','RAM'],['disk','Disk'],['none','No bottleneck']];
     var D=[
-      {t:'HandBrake: 1080p → H.265, x265 (dasturiy)',m:[96,7,41,12],x:'Logical processors: 20 out of 20, 92 to 100 percent, GPUs are 3D, video encoding is 0 percent.',a:'cpu',e:'Barcha yadrolar to‘yingan, GPU kodlash bloki ishlatilmayapti. Yechim: NVENC H.265 kodekni tanlash yoki ko‘proq yadroli CPU.'},
-      {t:'normalize audio with the old plugin',m:[7,3,28,2],x:'Logical processors: CPU 6 100%, the rest is 1 4%.',a:'one',e:'The overall 7% is misleading: a single stream has occupied one core at 100%, and it\'s not multiple cores that accelerate such an application, but the high efficiency of one core (IPC × frequency).'},
-      {t:'Blender Cycles: GPU rendering and 4K scene',m:[9,99,35,1],x:'GPU dvigatellari: Cuda 99%, 3D 5%. VRAM 11.2/12 GB. Harorat 76 °C.',a:'gpu',e:'The computing engine is fully loaded. Render faster through more powerful GPUs (more CUDA/RT cores) or stage simplification. VRAM is also at the limit!'},
-      {t:'DaVinci Resolve, a laptop with 16 GB of RAM',m:[41,35,98,94],x:'Committed: 23.8/24.0 GB. Disk: C:\\pagefile.sys — o‘qish 140 MB/s, yozish 80 MB/s. Hard faults/sec: 2 100.',a:'ram',e:'The cause of a busy disk is lack of memory (page file). The main treatment is increase RAM, while the disk is only symptom.'},
-      {t:'Import 4K clips from an external USB HDD',m:[16,8,37,100],x:'Resource Monitor: E:\\Kamera\\*.MP4 — o‘qish 35 MB/s, javob vaqti 190 ms, disk navbati 4.2.',a:'disk',e:'Uptime is 100%, response time is very high HDD is narrow. Copiing the file to an internal NVMe SSD first speeds up the process.'},
-      {t:'Export to 1080p with Shotcut: NVENC',m:[34,63,44,18],x:'GPU engines: Video Encode 63%, Video Decode 30%, 3D 9%, and the export speed is 260 fps.',a:'none',e:'No resource is saturated (less than 90%). In this case, the rate is determined by the sequence between the program\'s own constraints and resources which is a balanced state.'},
-      {t:'Premiere Pro: play 6 4K HEVC 10-bit clips at the same time',m:[58,100,62,21],x:'GPU engines: Video Decode 100%, 3D 22%, Video Encode 0%. the frame is being dropped in the viewing window.',a:'gpu',e:'The GPU in Task Manager is 100% the decoding engine. Solution: create proxy files (light codec) or reduce playback quality to 1/2.'}
+      {t:'HandBrake: 1080p → H.265, x265 (software)',m:[96,7,41,12],x:'Logical processors: 20 out of 20 at 92–100%. GPU: 3D 3%, Video Encode 0%.',a:'cpu',e:'All cores are saturated, the GPU encoding block is not used. Solution: choose the NVENC H.265 codec or a CPU with more cores.'},
+      {t:'Audio “normalize” with an old plugin',m:[7,3,28,2],x:'Logical processors: CPU 6 — 100%, the others 1–4%. The job has been running for 6 minutes.',a:'one',e:'The total 7% is deceptive: one thread keeps one core 100% busy. Such a program is sped up not by many cores but by high single-core performance (IPC × clock).'},
+      {t:'Blender Cycles: GPU render, 4K scene',m:[9,99,35,1],x:'GPU engines: Cuda 99%, 3D 5%. VRAM 11.2/12 GB. Temperature 76 °C.',a:'gpu',e:'The compute engine is fully busy. Faster render — a more powerful GPU (more CUDA/RT cores) or a simpler scene. VRAM is also at the limit!'},
+      {t:'DaVinci Resolve, a laptop with 16 GB RAM',m:[41,35,98,94],x:'Committed: 23.8/24.0 GB. Disk: C:\\pagefile.sys — read 140 MB/s, write 80 MB/s. Hard faults/sec: 2 100.',a:'ram',e:'The disk is busy because of a memory shortage (page file). The main cure is to add RAM; the disk is only a “symptom”.'},
+      {t:'Importing 4K clips from an external USB HDD',m:[16,8,37,100],x:'Resource Monitor: E:\\Kamera\\*.MP4 — read 35 MB/s, response time 190 ms, disk queue 4.2.',a:'disk',e:'Active time 100%, response time very long — the HDD is the bottleneck. Copying the file to the internal NVMe SSD first will speed up the work.'},
+      {t:'Shotcut: 1080p export with NVENC',m:[34,63,44,18],x:'GPU engines: Video Encode 63%, Video Decode 30%, 3D 9%. Export speed 260 fps.',a:'none',e:'No resource is saturated (below 90%). In this case speed is determined by the program\'s own limits and the queue between resources — a balanced state.'},
+      {t:'Premiere Pro: playing 6 4K HEVC 10-bit clips at once',m:[58,100,62,21],x:'GPU engines: Video Decode 100%, 3D 22%, Video Encode 0%. Frames are being dropped in the preview window.',a:'gpu',e:'The 100% GPU in Task Manager is the decode engine. Solution: create proxy files (a light codec) or lower playback quality to 1/2.'}
     ];
     var i=0, ball=0, javob=false;
     function show(){ var d=D[i]; javob=false; w.querySelector('.a19d-t').textContent=(i+1)+'/'+D.length+'. '+d.t; w.querySelector('.a19d-s').textContent='Ball: '+ball;
@@ -1024,27 +1024,27 @@ print("\nDiqqat: 'Available MBytes' — BO‘SH xotira. Uning eng kichik qiymati
       w.querySelector('.a19d-x').textContent='Tafsilot: '+d.x;
       var fb=w.querySelector('.a19d-fb'); fb.className='a19d-fb'; fb.innerHTML='';
       var bx=w.querySelector('.a19d-btns'); bx.innerHTML='';
-      O.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=o[1]; b.addEventListener('click',function(){ if(javob) return; javob=true; var ok=o[0]===d.a; if(ok) ball++; fb.className='a19d-fb '+(ok?'ok':'bad'); var t=''; O.forEach(function(p){ if(p[0]===d.a) t=p[1]; }); fb.innerHTML=(ok?':ik-ok: To‘g‘ri! ':':ik-xato: Javob: <b>'+t+'</b>. ')+d.e; w.querySelector('.a19d-s').textContent='Ball: '+ball; }); bx.appendChild(b); }); }
-    w.querySelector('.a19d-next').addEventListener('click',function(){ if(i===D.length-1){ w.querySelector('.a19d-fb').className='a19d-fb ok'; w.querySelector('.a19d-fb').innerHTML=':ik-kubok: Yakun: '+ball+'/'+D.length+'. '+(ball>=6?'You are the real system doctor!':'Try again Pay attention to detail.'); i=0; ball=0; javob=true; return; } i++; show(); });
+      O.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=o[1]; b.addEventListener('click',function(){ if(javob) return; javob=true; var ok=o[0]===d.a; if(ok) ball++; fb.className='a19d-fb '+(ok?'ok':'bad'); var t=''; O.forEach(function(p){ if(p[0]===d.a) t=p[1]; }); fb.innerHTML=(ok?':ik-ok: Correct! ':':ik-xato: Answer: <b>'+t+'</b>. ')+d.e; w.querySelector('.a19d-s').textContent='Ball: '+ball; }); bx.appendChild(b); }); }
+    w.querySelector('.a19d-next').addEventListener('click',function(){ if(i===D.length-1){ w.querySelector('.a19d-fb').className='a19d-fb ok'; w.querySelector('.a19d-fb').innerHTML=':ik-kubok: Result: '+ball+'/'+D.length+'. '+(ball>=6?'You are a real “system doctor”!':'Try once more — pay attention to the details.'); i=0; ball=0; javob=true; return; } i++; show(); });
     show();
   })();
   </script>
 
   <div class="w-match" data-title="Symptom → diagnosis"><script type="application/json">
-  [["CPU 100%, all cores are occupied, GPU Video Encode 0%","Hardware encoding: enable hardware encoding"],
-   ["Total CPU 6%, one logical processor is 100%","One-stream restriction"],
-   ["RAM 97%, disk birdan 90% band, pagefile.sys faol","Xotira yetishmovchiligi"],
-   ["Disk uptime is 100%, response time 150+ ms","Move files from a hard disk drive (HDD) to an SSD"],
-   ["GPU Cuda 99%, VRAM is almost full","Not enough GPU processing power"],
-   ["GPU Video Decode 100%, the frames are being dropped during playback","Needs to work with proxy files"]]
+  [["CPU 100%, all cores busy, GPU Video Encode 0%","Software encoding: turn on hardware encoding"],
+   ["Total CPU 6%, one logical processor 100%","Single-thread limit"],
+   ["RAM 97%, disk suddenly 90% busy, pagefile.sys active","Memory shortage"],
+   ["Disk active time 100%, response time 150+ ms","A slow disk (HDD) — move the files to an SSD"],
+   ["GPU Cuda 99%, VRAM almost full","Not enough GPU computing power"],
+   ["GPU Video Decode 100%, frames are dropped during playback","You need to work with proxy files"]]
   </script></div>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"How much is one flow in the overall graph?","task":"<p>The processor has 20 logical processors, and the program runs in a single stream with one logical processor 100% occupied and the rest idle.</p>","predict":{"q":"What is the total CPU in Task Manager?","o":["~5%","~50%","100%","~20%"],"a":0},"result":"<b>~5%</b> (100% / 20)","why":"Umumiy CPU — barcha mantiqiy protsessorlarning o‘rtachasi: 100 / 20 = 5%. Shu sababli umumiy grafik bir oqimli muammoni «yashiradi».","more":"Diagnostic rule: If the CPU is low, but the program is slow immediately switch to Logical processors."},
-   {"t":"10 soniyalik oraliq","task":"<p>typeperf is <code>-si 10</code> The CPU was at 100% for 3 of the 10 seconds, and 10% for the remaining 7 seconds.</p>","predict":{"q":"What is the value written to the log?","o":["~37%","100%","10%","55%"],"a":0},"result":"<b>~37%</b>","why":"<code>% Processor Time</code> — oraliq bo‘yicha o‘rtacha: (3·100 + 7·10) / 10 = 37. Qisqa cho‘qqi jurnalda ko‘rinmay qoldi.","more":"For multimedia tasks, the 1-second interval is a good balance: it's clear enough and the file is small."},
-   {"t":"NVENC is enabled GPU 3D graphics","task":"<p>Export hardware encoding (NVENC) has been converted. The student looks at the standard 3D graphic of the GPU display in Task Manager.</p>","predict":{"q":"What does a 3D graph represent?","o":["Past yuklama (5–20%)","100%","The graph disappears completely","Same as CPU"],"a":0},"result":"<b>Loading Down</b> encoding is not 3D","why":"NVENC is a separate special block within the GPU.","more":"Select Video Encode from the drop-down list in the graphic header or <code>nvidia-smi dmon -s u</code> of the <code>enc</code> See the column on the right."},
-   {"t":"Who's to blame for the full RAM?","task":"<p>Resolve slowed down on a laptop with 16 GB of RAM.Task Manager: 96% RAM, 98% Disk (C:) and 35% CPU</p>","predict":{"q":"What's the first thing you need to improve on?","o":["Increase RAM","Getting an SSD faster","Kuchliroq CPU","Videokartani almashtirish"],"a":0},"result":"<b>Increase RAM</b>","why":"Disk band bo‘lishining sababi — pagefile.sys. Xotira yetarli bo‘lsa, disk faolligi o‘z-o‘zidan tushadi.","more":"Distinguish symptom from cause: Hard Faults/sec in the Resource Monitor → Memory tab also confirms this."}]
+  [{"t":"One thread — how much on the total graph?","task":"<p>The processor has 20 logical processors. A program runs in one thread and keeps one logical processor 100% busy, the rest are idle.</p>","predict":{"q":"What will total CPU in Task Manager show?","o":["~5%","~50%","100%","~20%"],"a":0},"result":"<b>~5%</b> (100% / 20)","why":"Total CPU is the average of all logical processors: 100 / 20 = 5%. That is why the overall graph “hides” a single-thread problem.","more":"A diagnostic rule: if CPU is low but the program is slow, switch to the “Logical processors” view right away."},
+   {"t":"A 10-second interval","task":"<p>typeperf <code>-si 10</code> (every 10 s) is running. For 3 seconds of a 10-second interval CPU was 100%, for the other 7 seconds 10%.</p>","predict":{"q":"What value will be written to the log?","o":["~37%","100%","10%","55%"],"a":0},"result":"<b>~37%</b>","why":"<code>% Processor Time</code> is the average over the interval: (3·100 + 7·10) / 10 = 37. The short peak did not show in the log.","more":"For multimedia tasks a 1 s interval is a good balance: accurate enough, with a small file."},
+   {"t":"NVENC enabled — the GPU 3D graph","task":"<p>The export was switched to hardware encoding (NVENC). A student looked at the default “3D” graph of the GPU window in Task Manager.</p>","predict":{"q":"What will the 3D graph show?","o":["Low load (5–20%)","100%","The graph disappears altogether","The same as the CPU"],"a":0},"result":"<b>Low load</b> — encoding is not in 3D","why":"NVENC is a separate dedicated block inside the GPU. Its load shows on the “Video Encode” graph.","more":"Choose “Video Encode” from the drop-down list in the graph title, or look at the <code>enc</code> column in <code>nvidia-smi dmon -s u</code>."},
+   {"t":"RAM is full — who is to blame?","task":"<p>Resolve slowed down on a laptop with 16 GB RAM. Task Manager: RAM 96%, Disk (C:) 98%, CPU 35%.</p>","predict":{"q":"What should be improved first?","o":["Add more RAM","Get a faster SSD","Kuchliroq CPU","Replace the graphics card"],"a":0},"result":"<b>Add more RAM</b>","why":"The disk is busy because of pagefile.sys. If there is enough memory, disk activity drops by itself.","more":"Distinguish the symptom from the cause: “Hard Faults/sec” on the Resource Monitor → Memory tab confirms this too."}]
   </script></div>
 
   <div class="hayot">
@@ -1338,11 +1338,11 @@ else:
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"When the video is exported, CPU 99% occupies all cores, GPU Video Encode 0% - what's the best first step?","o":["Enable NVENC/Quick Sync/AMF when exporting","RAM qo‘shish","Defragmenting the disk","Monitorni almashtirish"],"a":0,"e":"The encoding goes into the processor, and a dedicated block of the GPU's coding is empty."},
-   {"q":"What does the GPU column show in the Projects tab of Task Manager?","o":["Percentage of the most active GPU drive used by a process","Sum of all engines","Faqat 3D dvigatelni","VRAM hajmini"],"a":0,"e":"GPU ustuni — jarayonning eng ko‘p yuklangan dvigateli (3D, Video Encode, Cuda…) foizi; qaysi dvigatel ekani yonidagi ustunda ko‘rinadi."},
-   {"q":"Which command displays the load of NVENC (enc) and NVDEC (dec) on an NVIDIA GPU in separate columns?","o":["<code>nvidia-smi dmon -s u</code>","<code>typeperf -q</code>","<code>resmon</code>","<code>ipconfig /all</code>"],"a":0,"e":"<code>dmon -s u</code> group of utilization: columns sm, mem, enc, dec."},
-   {"q":"20 ta o‘lchovdan iborat jurnalda p95 qaysi elementga teng (k = (95·n + 99) // 100)?","o":["Element 19 of the sorted list","20-elementi (maksimum)","10-elementi","O‘rtacha qiymatga"],"a":0,"e":"k = (1900 + 99) // 100 = 19. Eng katta bitta qiymat «tashlab yuboriladi»."},
-   {"q":"On a laptop with 16 GB of RAM, the RAM is 97%, the disk is 95% occupied, and the CPU is 30%.","o":["From the RAM disk activity page file","The disk is slow SSD","CPU","GPU"],"a":0,"e":"Disk — simptom: xotira yetmagani uchun Windows sahifalarni pagefile.sys ga chiqaryapti."}]
+  [{"q":"During video export CPU is 99%, all cores busy, GPU Video Encode 0%. The most correct first step?","o":["Turn on hardware encoding (NVENC/Quick Sync/AMF) in the export","Add RAM","Defragmenting the disk","Replace the monitor"],"a":0,"e":"Encoding is running on the processor while the GPU's dedicated encoding block is idle. Hardware encoding moves the load to that block."},
+   {"q":"What does the GPU column on the “Processes” tab of Task Manager show?","o":["The percentage of the busiest GPU engine used by the process","The sum of all engines","Only the 3D engine","VRAM capacity"],"a":0,"e":"The GPU column is the percentage of the process's most loaded engine (3D, Video Encode, Cuda…); the next column shows which engine it is."},
+   {"q":"Which command shows NVENC (enc) and NVDEC (dec) load on an NVIDIA GPU in separate columns?","o":["<code>nvidia-smi dmon -s u</code>","<code>typeperf -q</code>","<code>resmon</code>","<code>ipconfig /all</code>"],"a":0,"e":"<code>dmon -s u</code> — the utilisation group: sm, mem, enc, dec columns."},
+   {"q":"In a log of 20 measurements, which element equals p95 (k = (95·n + 99) // 100)?","o":["The 19th element of the sorted list","20-elementi (maksimum)","10-elementi","The average value"],"a":0,"e":"k = (1900 + 99) // 100 = 19. The single largest value is “thrown away”."},
+   {"q":"On a laptop with 16 GB RAM: RAM 97%, disk 95% busy, CPU 30%. The bottleneck?","o":["RAM — the disk activity comes from the page file","The disk — the SSD is slow","CPU","GPU"],"a":0,"e":"The disk is a symptom: because memory is short, Windows is moving pages to pagefile.sys."}]
   </script></div>
 </section>
 
@@ -1364,18 +1364,18 @@ else:
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Evaluating the performance of computer systems and benchmarking technologies”</b> (4 hours). Monitor the multimedia task in your variant on your own computer (or in the computer lab) for at least <b>3 minutes</b>, analyse the log with Python and compare two different settings.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["HandBrake: 1080p videoni H.264 ga kodlash — x264 (CPU) va NVENC/Quick Sync/AMF (GPU) rejimlarini solishtiring. CPU va Video Encode yuklamasi, eksport vaqti.",
-   "DaVinci Resolve: Playback of 4K timeline with original files and proxy files. Video Decode, CPU and discarded frames.",
-   "Blender Cycles: the process of rendering a single scene with CPU and GPU (CUDA/OptiX or HIP) for loading, VRAM, temperature and render time.",
-   "OBS Studio: 1080p60 recording with x264 and hardware encoder. CPU, GPU engines and warnings of Encoding overloaded",
-   "Audacity or Reaper: Applying effects chains to 1 hour of audio.",
-   "Premiere Pro or Shotcut: Export the same project with source files on both SSD and HDD (or USB flash drive).",
-   "4K YouTube video playback in the browser: hardware decoding turned on and off (browser settings). CPU and Video Decode.",
-   "GIMP or Krita: apply filters to large (8000×8000) images. use peak RAM, CPU cores and page file size.",
-   "FFmpeg: <code>-c:v libx265</code> va <code>-c:v hevc_nvenc</code> (yoki <code>hevc_qsv</code>/<code>hevc_amf</code>) bilan bir xil faylni kodlash. Tezlik (fps) va yuklama.",
-   "Two tasks at once: video export + a browser-based video call (Zoom/Telegram). Competition for resources and quality of the call.",
-   "Performing the same export on a laptop with charger connected and battery powered. CPU frequency, load time difference.",
-   "DaVinci Resolve: 30-second video rendering with fusion or noise reduction effects."]
+  ["HandBrake: encoding 1080p video to H.264 — compare the x264 (CPU) and NVENC/Quick Sync/AMF (GPU) modes. CPU and Video Encode load, export time.",
+   "DaVinci Resolve: playing a 4K timeline — with original files and with proxies. Video Decode, CPU and dropped frames.",
+   "Blender Cycles: rendering one scene with CPU and GPU (CUDA/OptiX or HIP). Load, VRAM, temperature and render time.",
+   "OBS Studio: 1080p60 recording — with x264 and a hardware encoder. CPU, GPU engines and “Encoding overloaded” warnings.",
+   "Audacity or Reaper: applying a chain of effects to 1 hour of audio. Load per logical processor — is there a single-thread limit?",
+   "Premiere Pro or Shotcut: exporting the same project with source files on an SSD and on an HDD (or USB flash drive). Disk active time and response time.",
+   "Playing 4K YouTube video in a browser: with hardware decoding on and off (browser settings). CPU and Video Decode.",
+   "GIMP or Krita: applying filters to a large (8000×8000) image. RAM peak, CPU cores and page file usage.",
+   "FFmpeg: encoding the same file with <code>-c:v libx265</code> and <code>-c:v hevc_nvenc</code> (or <code>hevc_qsv</code>/<code>hevc_amf</code>). Speed (fps) and load.",
+   "Two tasks at once: video export + a video call in the browser (Zoom/Telegram). Competition for resources and call quality.",
+   "Running the same export on a laptop with the charger connected and on battery. CPU clock, load and time difference.",
+   "DaVinci Resolve: rendering a 30-second clip with a Fusion or noise reduction effect. GPU Compute, VRAM and CPU."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1719,7 +1719,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

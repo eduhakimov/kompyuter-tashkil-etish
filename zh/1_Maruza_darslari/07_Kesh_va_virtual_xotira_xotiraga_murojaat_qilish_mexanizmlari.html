@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "kte", "title": "缓存与虚拟内存，内存访问机制", "lead": "处理器一个时钟周期只需几百皮秒，而内存要“思考” 60–100 纳秒才能应答。两个工程技巧掩盖了这一巨大差距：<b>高速缓存</b>（把需要的数据放在处理器身边）和<b>虚拟内存</b>（给每个程序一块自己的“虚拟”地址空间）。本课中，你将在模拟器里亲手观察缓存如何做决定、地址如何划分为 <b>tag | index | offset</b>，以及虚拟地址如何转换为物理地址。", "duration": "2 个学时（80 分钟）", "goals": ["举例解释缓存的作用、命中与缺失的概念以及局部性原理", "从容量、速度和位置三方面比较 L1、L2、L3 各级缓存", "区分直接映射、全相联和组相联，并将地址划分为 tag/index/offset", "利用页表和 TLB 一步步将虚拟地址转换为物理地址", "按顺序说明缺页异常（page fault）的处理过程", "用 AMAT 公式计算缓存和虚拟内存对性能的影响"], "plan": ["缓存的作用与工作原理", "缓存层级与数据映射机制", "虚拟内存的组织与工作原理", "缓存和虚拟内存对计算机系统性能的影响"], "file": "07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "kte", "title": "缓存与虚拟内存，内存访问机制", "lead": "处理器一个时钟周期只需几百皮秒，而内存要“思考” 60–100 纳秒才能应答。两个工程技巧掩盖了这一巨大差距：<b>高速缓存</b>（把需要的数据放在处理器身边）和<b>虚拟内存</b>（给每个程序一块自己的“虚拟”地址空间）。本课中，你将在模拟器里亲手观察缓存如何做决定、地址如何划分为 <b>tag | index | offset</b>，以及虚拟地址如何转换为物理地址。", "duration": "2课时（80分钟）", "goals": ["举例解释缓存的作用、命中与缺失的概念以及局部性原理", "从容量、速度和位置三方面比较 L1、L2、L3 各级缓存", "区分直接映射、全相联和组相联，并将地址划分为 tag/index/offset", "利用页表和 TLB 一步步将虚拟地址转换为物理地址", "按顺序说明缺页异常（page fault）的处理过程", "用 AMAT 公式计算缓存和虚拟内存对性能的影响"], "plan": ["缓存的作用与工作原理", "缓存层级与数据映射机制", "虚拟内存的组织与工作原理", "缓存和虚拟内存对计算机系统性能的影响"], "file": "07_Kesh_va_virtual_xotira_xotiraga_murojaat_qilish_mexanizmlari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -670,16 +670,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"缓冲内存","d":"它是处理器和操作内存之间的小型，高速的 SRAM 存储器.它可以保存常用数据和命令的副本."},
-   {"t":"缓存行 （cache line）","d":"缓存和RAM之间交换的最小块. 在现代x86和ARM处理器中，通常是64字节."},
-   {"t":"Hit / Miss","d":"击中查找的数据在缓存中. Miss 没有找到，需要从下层 （L2， L3， RAM） 获取."},
-   {"t":"Lokallik (locality)","d":"应用程序的特性：最近使用的数据会被重新使用 （按时间计算），并且很快就需要其旁边的地址 （按空间计算）."},
-   {"t":"Tag | Index | Offset","d":"地址的三个部分：offset 字节在行内，index 集中的缓存号码，tag 标志着哪个块."},
-   {"t":"Assotsiativlik (ways)","d":"一个集合中有多少行. 8-way  每块可以从集合中的任何8个位置落下."},
-   {"t":"LRU","d":"最不最近使用的  将删除已用最久的一行."},
-   {"t":"Virtual manzil","d":"Dastur ko‘radigan manzil. Har bir jarayonning o‘z virtual manzil maydoni bor; apparat uni fizik manzilga aylantiradi."},
-   {"t":"页面和框架","d":"虚拟内存被分为页 （通常是4KB），而实体内存则被分成相同尺寸的."},
-   {"t":"TLB","d":"Translation Lookaside Buffer  MMU 中的一个小缓冲存储了最近的翻译： 页面 → 框."}
+   {"t":"高速缓存（cache）","d":"位于处理器与主存之间的小容量高速 SRAM 存储器，保存常用数据和指令的副本。"},
+   {"t":"缓存行（cache line）","d":"缓存与 RAM 之间交换的最小数据块。在现代 x86 和 ARM 处理器中通常为 64 字节。"},
+   {"t":"Hit / Miss","d":"Hit（命中）——在缓存中找到了所请求的数据。Miss（未命中）——没有找到，需要从下一级（L2、L3、RAM）读取。"},
+   {"t":"局部性（locality）","d":"程序的特性：最近用过的数据会再次被使用（时间局部性），相邻地址也很快会被用到（空间局部性）。"},
+   {"t":"Tag | Index | Offset","d":"地址的三个部分：offset——行内字节位置，index——缓存中的组（set）号，tag——用于确认是哪个块的“签名”。"},
+   {"t":"相联度（ways）","d":"一组中包含的行数。8-way 表示每个块可以放入组内 8 个位置中的任意一个。"},
+   {"t":"LRU","d":"Least Recently Used——淘汰最长时间未被使用的行的替换策略。"},
+   {"t":"Virtual manzil","d":"程序所看到的地址。每个进程都有自己的虚拟地址空间；硬件将其转换为物理地址。"},
+   {"t":"页（page）与页框（frame）","d":"虚拟内存被划分为大小相等的页（通常为 4 KB），物理内存则划分为同样大小的页框。"},
+   {"t":"TLB","d":"Translation Lookaside Buffer——MMU 内部的小型缓存，保存最近使用过的“页 → 页框”地址转换结果。"}
   ]
   </script></div>
 </section>
@@ -747,10 +747,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="callout info"><span class="ct">主要指标</span><p><b>Hit rate</b>（命中率）= hit / (hit + miss)。<b>Miss rate</b>（缺失率）= 1 − hit rate。<b>Miss penalty</b>（缺失惩罚）是缺失时额外的等待时间。这三者是 7.4 节 AMAT 公式的“砖块”。</p></div>
 
   <div class="w-tf" data-title="快速检测：主题 7.1"><script type="application/json">
-  [{"s":"缓存通常基于DRAM.","a":false,"e":"缓存是SRAM （静态RAM）：每位存储在6个晶体管触发器中，不需要更新并且非常快."},
-   {"s":"错误时，只会读取一个请求的字节.","a":false,"e":"输入一个完整的缓存行 （通常为 64 字节），以利用空间局限性."},
-   {"s":"连续绕过一个大山脉是空间局部性的例子.","a":true,"e":"邻近的元素会落在一个等号线上：第一个是小姐，第二个是热门."},
-   {"s":"如果命中率是95%，失败率则为5%.","a":true,"e":"Miss rate = 1 − hit rate."}]
+  [{"s":"高速缓存通常基于 DRAM 构建。","a":false,"e":"缓存是 SRAM（静态 RAM）：每一位存储在由 6 个晶体管构成的触发器中，无需刷新（refresh），速度极快。"},
+   {"s":"未命中时，只从 RAM 中读取所请求的那一个字节。","a":false,"e":"会读入整个缓存行（通常 64 字节），以利用空间局部性。"},
+   {"s":"顺序遍历数组是空间局部性的一个例子。","a":true,"e":"相邻元素落在同一缓存行中：第一个未命中，后续的都命中。"},
+   {"s":"如果命中率为 95%，则未命中率为 5%。","a":true,"e":"Miss rate = 1 − hit rate."}]
   </script></div>
 </section>
 
@@ -915,35 +915,35 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
       cache=[];for(var s=0;s<sets;s++){cache.push([]);for(var j=0;j<ways;j++)cache[s].push({v:false,tag:0,t:0});}
       list=str.value.split(/[\s,;]+/).filter(function(x){return x;}).map(function(x){return parseInt(x,16)&255;});
       pos=0;hits=0;miss=0;clock=0;stop();
-      w.querySelector('.k-hist').innerHTML='';w.querySelector('.k-log').textContent='«Qadam» tugmasini bosing. Manzil: 8 bit = tag '+(4-ib)+' bit | index '+ib+' bit | offset 4 bit.';
+      w.querySelector('.k-hist').innerHTML='';w.querySelector('.k-log').textContent='请点击“单步”按钮。地址：8 位 = tag '+(4-ib)+' bit | index '+ib+' bit | offset 4 bit.';
       w.querySelector('.k-addr').innerHTML='';draw(-1,-1,'');
     }
     function draw(cs,cw,cls){
       var g=w.querySelector('.k-grid'),h='';
       for(var s=0;s<sets;s++){h+='<div class="k-set"><div class="k-sl">set '+s+'</div>';
         for(var j=0;j<ways;j++){var L=cache[s][j],c='k-ln'+(s===cs&&j===cw?' '+cls:'')+(s===cs&&cls===''?' cur':'');
-          h+='<div class="'+c+'">'+(L.v?'V=1 tag='+bin(L.tag,4-ib||0)+(4-ib?'':'—')+'<br><span style="color:var(--muted)">blok '+hx((L.tag<<(ib+4))|(s<<4))+'–'+hx(((L.tag<<(ib+4))|(s<<4))+15)+'</span>':'<span style="color:var(--muted)">bo‘sh (V=0)</span>')+'</div>';}
+          h+='<div class="'+c+'">'+(L.v?'V=1 tag='+bin(L.tag,4-ib||0)+(4-ib?'':'—')+'<br><span style="color:var(--muted)">blok '+hx((L.tag<<(ib+4))|(s<<4))+'–'+hx(((L.tag<<(ib+4))|(s<<4))+15)+'</span>':'<span style="color:var(--muted)">空（V=0）</span>')+'</div>';}
         h+='</div>';}
       g.innerHTML=h;
       w.querySelector('.k-h').textContent=hits;w.querySelector('.k-m').textContent=miss;w.querySelector('.k-n').textContent=pos+'/'+list.length;
       w.querySelector('.k-r').textContent=(hits+miss)?Math.round(100*hits/(hits+miss))+'%':'—';
     }
     function step(){
-      if(pos>=list.length){stop();w.querySelector('.k-log').innerHTML=':ik-bayroq: Oqim tugadi. Hit rate = '+hits+'/'+(hits+miss)+'. Boshqa usulni tanlab, «Qayta» bosing va solishtiring.';return;}
+      if(pos>=list.length){stop();w.querySelector('.k-log').innerHTML=':ik-bayroq: 访问序列已结束。命中率 = '+hits+'/'+(hits+miss)+'。请选择其他方式，点击“重新开始”进行比较。';return;}
       var a=list[pos++],off=a&15,idx=(a>>4)&(sets-1),tag=a>>(4+ib),S=cache[idx],wj=-1,k;clock++;
       var tb=4-ib;
       w.querySelector('.k-addr').innerHTML='<b>0x'+hx(a)+'</b> = '+(tb?'<span class="k-t">tag '+bin(tag,tb)+'</span>':'')+(ib?'<span class="k-i">index '+bin(idx,ib)+'</span>':'')+'<span class="k-o">offset '+bin(off,4)+'</span>';
       for(k=0;k<ways;k++){if(S[k].v&&S[k].tag===tag){wj=k;break;}}
       var hist=w.querySelector('.k-hist'),sp=document.createElement('span');
       if(wj>=0){hits++;S[wj].t=clock;draw(idx,wj,'hit');
-        w.querySelector('.k-log').innerHTML='<b style="color:var(--ok)">HIT</b> — set '+idx+' da tag '+(tb?bin(tag,tb):'(yo‘q)')+' 数据回报时间为14次.';
+        w.querySelector('.k-log').innerHTML='<b style="color:var(--ok)">HIT</b> — 组 '+idx+' da tag '+(tb?bin(tag,tb):'（无）')+' 中找到。数据在 1–4 个周期内返回。';
         sp.style.background='rgba(52,211,153,.3)';}
       else{miss++;var v=-1;for(k=0;k<ways;k++){if(!S[k].v){v=k;break;}}
         var msg;
-        if(v<0){v=0;for(k=1;k<ways;k++){if(S[k].t<S[v].t)v=k;}msg='整体完整  最古老的行 （区块） '+hx((S[v].tag<<(ib+4))|(idx<<4))+') chiqarildi';}
-        else msg='在空行中写入';
+        if(v<0){v=0;for(k=1;k<ways;k++){if(S[k].t<S[v].t)v=k;}msg='该组已满——按 LRU 最旧的行（块 '+hx((S[v].tag<<(ib+4))|(idx<<4))+') chiqarildi';}
+        else msg='已写入空行';
         S[v]={v:true,tag:tag,t:clock};draw(idx,v,'miss');
-        w.querySelector('.k-log').innerHTML='<b style="color:var(--bad)">MISS</b> — set '+idx+' 没有这样的底部. 这是一个16字节块的RAM '+hx(a&0xF0)+'–'+hx((a&0xF0)+15)+' olib kelindi, '+msg+'.';
+        w.querySelector('.k-log').innerHTML='<b style="color:var(--bad)">MISS</b> — 组 '+idx+' 中没有该 tag。从 RAM 读取 16 字节的块 '+hx(a&0xF0)+'–'+hx((a&0xF0)+15)+' 已载入， '+msg+'.';
         sp.style.background='rgba(251,113,133,.3)';}
       sp.textContent=hx(a);hist.appendChild(sp);
       if(pos>=list.length)stop();
@@ -951,7 +951,7 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
     function stop(){if(timer){clearInterval(timer);timer=null;w.querySelector('.k-auto').innerHTML=':ik-ijro: Avto';}}
     w.querySelector('.k-step').addEventListener('click',step);
     w.querySelector('.k-reset').addEventListener('click',reset);
-    w.querySelector('.k-auto').addEventListener('click',function(){if(timer){stop();return;}if(pos>=list.length)reset();this.innerHTML=':ik-pauza: To‘xtat';timer=setInterval(step,700);});
+    w.querySelector('.k-auto').addEventListener('click',function(){if(timer){stop();return;}if(pos>=list.length)reset();this.innerHTML=':ik-pauza: 停止';timer=setInterval(step,700);});
     sel.addEventListener('change',reset);
     pre.addEventListener('change',function(){str.value=PRE[+pre.value];reset();});
     str.addEventListener('change',reset);
@@ -970,10 +970,10 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
   <p><b>三类缺失（3C 模型）：</b><b>Compulsory</b>（强制缺失，“冷”缺失）——第一次访问某个块；<b>Capacity</b>（容量缺失）——工作集放不进缓存；<b>Conflict</b>（冲突缺失）——还有空位，但多个块落到同一组，互相挤占。多核系统中还有第四种——<b>coherence</b>（一致性）缺失：另一个核心修改了该行，本地副本因此失效。</p>
 
   <div class="w-quiz" data-title="关于映射方式的问题"><script type="application/json">
-  [{"q":"64KB，4way，行64B的缓存中有多少组？","o":["256","1024","64","16"],"a":0,"e":"65536 / (64 × 4) = 256 to‘plam → index 8 bit."},
-   {"q":"在 32 字节的缓存中，离位是多少？","o":["5","6","4","32"],"a":0,"e":"log₂32 = 5."},
-   {"q":"如何减少冲突造成的损失？","o":["Assotsiativlikni oshirish","将行大小降低为1字节","切换到写入","Keshni o‘chirish"],"a":0,"e":"更多的路径，就会给一个堆中的块提供更多空间."},
-   {"q":"在哪些政策中使用 Dirty Bit？","o":["Write-back","Write-through","FIFO","Direct-mapped"],"a":0,"e":"Write-back’da RAM keyinroq yangilanadi; qator o‘zgarganini dirty bit eslab qoladi."}]
+  [{"q":"容量 64 KB、4 路、行大小 64 B 的缓存有多少组？","o":["256","1024","64","16"],"a":0,"e":"65536 / (64 × 4) = 256 组 → index 为 8 位。"},
+   {"q":"行大小为 32 字节的缓存中，offset 占多少位？","o":["5","6","4","32"],"a":0,"e":"log₂32 = 5."},
+   {"q":"要减少冲突未命中，下列哪项是最合适的措施之一？","o":["提高相联度","将行大小减小到 1 字节","改用 write-through","关闭缓存"],"a":0,"e":"路数（way）越多，映射到同一组的块就有越多的存放位置。"},
+   {"q":"哪种策略需要脏位（dirty bit）？","o":["Write-back","Write-through","FIFO","Direct-mapped"],"a":0,"e":"采用 write-back 时，RAM 稍后才更新；脏位记录该行已被修改。"}]
   </script></div>
 </section>
 
@@ -1033,7 +1033,7 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
 
   <h3>缺页异常（page fault）是如何处理的？</h3>
   <div class="w-order" data-title="缺页异常的处理步骤" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
-  ["处理器访问虚拟地址，无法在TLB中找到记录","MMU sahifa jadvalini o‘qiydi va P (present) = 0 ekanini ko‘radi","设备创建了page fault的异常，控制权转移到OT核心","机器人可以找到空或使用替换算法选择牺牲页面 （如果是dirty ，则将其写入磁盘）","从磁盘 （pagefile/swap 或文件） 读取到中所需的页面","Sahifa jadvali yangilanadi: PFN yoziladi, P = 1","重新运行已关闭命令 现在成功转换"]
+  ["处理器访问某个虚拟地址，在 TLB 中未找到条目","MMU 读取页表，发现 P（present）= 0","硬件产生“page fault”异常，控制权转交给操作系统内核","操作系统找到空闲页框，或用置换算法选出牺牲页（若为脏页则写入磁盘）","将所需页面从磁盘（pagefile/swap 或文件）读入页框","更新页表：写入 PFN，P = 1","重新执行被中断的指令——这次地址转换成功"]
   </script></div>
   <div class="callout info"><span class="ct">Minor 与 major 缺页</span><p>如果页面已经在内存中（例如与其他进程共享的库页面），只需在页表中登记，就是 <b>soft (minor) fault</b>（软缺页），几微秒即可解决。如果需要从磁盘读取，就是 <b>hard (major) fault</b>（硬缺页）：SSD 上要几十到几百微秒，HDD 上要几毫秒。Windows 的 Resource Monitor 中“Hard Faults/sec”一列统计的正是后者。</p></div>
 
@@ -1081,29 +1081,29 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
       h='<tr><th>VPN</th><th>V</th><th>PFN</th></tr>';
       pt.forEach(function(e,i){h+='<tr class="'+(i===vp?(e.v?(cls==='pf'?'pf':'on'):'pf'):'')+'"><td>'+H(i,1)+'</td><td>'+(e.v?1:0)+'</td><td>'+(e.v?e.f:'disk')+'</td></tr>';});
       w.querySelector('.v-pt').innerHTML=h;
-      h='<tr><th>框架</th><th>是谁的</th><th>时间间隔</th></tr>';
+      h='<tr><th>页框</th><th>所属</th><th>PA 范围</th></tr>';
       ram.forEach(function(p,f){h+='<tr class="'+(p===vp?'ok':'')+'"><td>'+f+'</td><td>sahifa '+H(p,1)+'</td><td>'+H(f*4096,4)+'–'+H(f*4096+4095,4)+'</td></tr>';});
       w.querySelector('.v-ram').innerHTML=h;
       w.querySelector('.v-th').textContent=th;w.querySelector('.v-tm').textContent=tm;w.querySelector('.v-pf').textContent=pf;
     }
     function go(){
       var s=w.querySelector('.v-in').value.trim().replace(/^0x/i,'');
-      if(!/^[0-9a-fA-F]{1,4}$/.test(s)){w.querySelector('.v-steps').innerHTML=':ik-xato: 1–4 ta hex raqam kiriting (0000–FFFF).';return;}
+      if(!/^[0-9a-fA-F]{1,4}$/.test(s)){w.querySelector('.v-steps').innerHTML=':ik-xato: 请输入 1–4 位十六进制数字（0000–FFFF）。';return;}
       var va=parseInt(s,16),vp=va>>12,off=va&4095,out=[],i,e=null,cls='';clk++;
       out.push('1) VA 0x'+H(va,4)+' → VPN = '+H(vp,1)+', offset = 0x'+H(off,3));
       for(i=0;i<tlb.length;i++){if(tlb[i].v&&tlb[i].p===vp){e=tlb[i];break;}}
-      if(e){th++;e.t=clk;cls='ok';out.push('2） TLB HIT： VPN 提供 '+H(vp,1)+' → freym '+e.f+'. Sahifa jadvaliga murojaat shart emas.');}
-      else{tm++;out.push('2） 读取 TLB MISS → MMU 的页表 （page walk）.');
-        if(pt[vp].v){cls='on';out.push('3) Jadvalda V = 1: sahifa RAM’da, freym '+pt[vp].f+'.');}
-        else{pf++;cls='pf';out.push('3) Jadvalda V = 0 → PAGE FAULT! Boshqaruv OT ga o‘tadi.');
+      if(e){th++;e.t=clk;cls='ok';out.push('2) TLB HIT：VPN '+H(vp,1)+' → freym '+e.f+'。无需访问页表。');}
+      else{tm++;out.push('2) TLB MISS → MMU 读取页表（page walk）。');
+        if(pt[vp].v){cls='on';out.push('3) 页表中 V = 1：页面在 RAM 中，页框 '+pt[vp].f+'.');}
+        else{pf++;cls='pf';out.push('3) 页表中 V = 0 → PAGE FAULT！控制权转交给操作系统。');
           var victim=fifo.shift(),fr=pt[victim].f;pt[victim]={v:false,f:0};
           for(i=0;i<tlb.length;i++){if(tlb[i].v&&tlb[i].p===victim)tlb[i].v=false;}
-          out.push('4） 没有空. FIFO 的页面 '+H(victim,1)+' freym '+fr+' 已从TLB删除 .');
-          out.push('5) Sahifa '+H(vp,1)+' diskdan freym '+fr+' ga o‘qildi, jadvalda V = 1, PFN = '+fr+'.');
+          out.push('4) 没有空闲页框。按 FIFO，页面 '+H(victim,1)+' freym '+fr+' 已换出到磁盘（同时从 TLB 中删除），原页框为');
+          out.push('5) Sahifa '+H(vp,1)+' 已从磁盘读入页框 '+fr+' ，页表中 V = 1，PFN = '+fr+'.');
           pt[vp]={v:true,f:fr};ram[fr]=vp;fifo.push(vp);}
         var t=0;for(i=1;i<tlb.length;i++){if(!tlb[i].v||(tlb[t].v&&tlb[i].t<tlb[t].t))t=i;}
         if(!tlb[0].v)t=0;
-        tlb[t]={v:true,p:vp,f:pt[vp].f,t:clk};out.push('   更新了TLB （更换了LRU记录）.');}
+        tlb[t]={v:true,p:vp,f:pt[vp].f,t:clk};out.push('   TLB 已更新（替换了 LRU 条目）。');}
       var f=pt[vp].f,pa=f*4096+off;
       out.push('→ PA = freym '+f+' × 4096 + offset = 0x'+H(pa,4));
       draw(vp,cls);w.querySelector('.v-steps').textContent=out.join('\n');
@@ -1117,10 +1117,10 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
   })();
   </script>
   <div class="w-tf" data-title="快速检测：主题 7.3"><script type="application/json">
-  [{"s":"一个4KB的页面有12位偏移.","a":true,"e":"4096 = 2¹²."},
-   {"s":"在翻译过程中，偏移也会改变.","a":false,"e":"只有页号被号所替换，而偏移也会被移动."},
-   {"s":"TLB 页面表记录的特殊缓存","a":true,"e":"它保存最近使用的VPN → PFN对."},
-   {"s":"每一个页面故障都会导致程序关闭.","a":false,"e":"大多数的page fault 正常情况：OT会加载页面并重新执行命令.只有访问未经授权地址 （segmentation fault / access violation） 会导致程序停止运行."}]
+  [{"s":"在 4 KB 页面中，offset 由 12 位组成。","a":true,"e":"4096 = 2¹²."},
+   {"s":"地址转换时 offset 也会改变。","a":false,"e":"只是页号被替换为页框号，offset 原样复制。"},
+   {"s":"TLB 是专门缓存页表项的高速缓存。","a":true,"e":"它保存最近使用过的 VPN → PFN 对。"},
+   {"s":"每次缺页都是程序错误，会导致程序被关闭。","a":false,"e":"大多数缺页是正常现象：操作系统装入页面后重新执行指令。只有访问无权访问的地址（segmentation fault / access violation）才会使程序终止。"}]
   </script></div>
 </section>
 
@@ -1203,29 +1203,29 @@ print(f"AMAT = {amat:.2f} ns")
     <li>AMAT = hit time + miss rate × miss penalty；缺页是代价最高的缺失。</li>
   </ol></div>
   <div class="w-match" data-title="概念及其说明"><script type="application/json">
-  [["Compulsory miss","首次访问该块"],["Capacity miss","工作集无法容纳缓存"],["Conflict miss","这些块会被在一起，然后互相挤压."],["Write-back","在RAM行被删除时更新"],["TLB","地址翻译缓存"],["硬页错误","从磁盘读取页面"]]
+  [["Compulsory miss","首次访问某个块"],["Capacity miss","工作集无法装入缓存"],["Conflict miss","多个块映射到同一组并相互挤出"],["Write-back","缓存行被换出时才更新 RAM"],["TLB","地址转换缓存"],["硬缺页（hard page fault）","从磁盘读取页面"]]
   </script></div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"通常L1缓存是单独的命令和数据.","a":true,"e":"这里是L1-I和L1-D处理器内部的\"哈佛微型架构\"."},
-   {"s":"完全关联的 cache 没有索引字段.","a":true,"e":"集合只有一个地址的底部和偏移."},
-   {"s":"巨大的页面可以提高TLB的效率.","a":true,"e":"一个 TLB 记录是 2 MB 而不是 4 KB."},
-   {"s":"增加页面大小总是有用的.","a":false,"e":"较大的页面会增加内部碎片化 （浪费不用的空间），并且更换磁盘变得更加昂贵."}]
+  [{"s":"L1 缓存通常分为独立的指令缓存和数据缓存。","a":true,"e":"L1-I 和 L1-D 是处理器内部的“小型哈佛结构”。"},
+   {"s":"全相联缓存没有 index 字段。","a":true,"e":"只有一个组，因此地址仅由 tag 和 offset 组成。"},
+   {"s":"大页（huge pages）能提高 TLB 的效率。","a":true,"e":"一个 TLB 条目覆盖 2 MB，而不是 4 KB。"},
+   {"s":"增大页面大小总是有益的。","a":false,"e":"页面越大，内部碎片越多（未使用的空间被浪费），与磁盘的换页开销也越高。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 7 结业测试"><script type="application/json">
-  [{"q":"缓存的主要功能是什么？","o":["缩短访问内存的平均时间","增加RAM容量","在磁盘上保存文件","增加处理器的频率"],"a":0,"e":"缓存将经常需要的数据副本存储在处理器旁."},
-   {"q":"在循环中反复引用i是什么局部性的例子？","o":["时间 （temporal）","空间 （空间）","Ketma-ket (sequential)","Lokallik emas"],"a":0,"e":"同一个地址很快就会被重复使用."},
-   {"q":"对于所有原子核来说，一般的克希值是多少？","o":["L3","L1-D","L1-I","L2"],"a":0,"e":"L3  LLC （最后级别缓存），在核心之间是共享的."},
-   {"q":"128KB，第8行， 64 行 B 缓存中的索引是多少位？","o":["8","7","9","6"],"a":0,"e":"131072 / (64 × 8) = 256 set → log₂256 = 8."},
-   {"q":"直接映射缓存的主要缺点是什么？","o":["发生冲突的错误","搜索速度太慢","不需要标签","仅供阅读"],"a":0,"e":"两块在同一条线上总是会互相挤压."},
-   {"q":"4 KB sahifali tizimda VA = 0x00ABC123. Offset qaysi?","o":["0x123","0xC123","0xABC","0x23"],"a":0,"e":"位是最后12个比特，也就是最后3个六进制数字."},
-   {"q":"Sahifa jadvalidagi P (present) = 0 bo‘lgan sahifaga murojaat nimaga olib keladi?","o":["Page fault（缺页错误）","TLB hit","Cache hit","计算机会重启"],"a":0,"e":"计算机将从磁盘上加载页面并重新执行命令."},
-   {"q":"什么是LBT的存储？","o":["虚拟页面 → 物理翻译","最新打开的文件","查看缓存行数据","Uzilishlar vektorlarini"],"a":0,"e":"译文库的TLB位于MMU内部."},
+  [{"q":"高速缓存的主要任务是什么？","o":["缩短平均存储器访问时间","增大 RAM 的容量","保存磁盘上的文件","提高处理器的频率"],"a":0,"e":"缓存将常用数据的副本保存在靠近处理器的地方。"},
+   {"q":"在循环中反复访问变量 i 是哪种局部性的例子？","o":["时间局部性（temporal）","空间局部性（spatial）","顺序查找（sequential）","不属于局部性"],"a":0,"e":"同一地址在短时间内被重复使用。"},
+   {"q":"通常哪一级缓存由所有核心共享？","o":["L3","L1-D","L1-I","L2"],"a":0,"e":"L3 即 LLC（末级缓存），由各核心共享。"},
+   {"q":"容量 128 KB、8 路、行大小 64 B 的缓存，index 占多少位？","o":["8","7","9","6"],"a":0,"e":"131072 / (64 × 8) = 256 set → log₂256 = 8."},
+   {"q":"直接映射缓存的主要缺点是什么？","o":["冲突未命中多","查找速度很慢","不需要 tag","只能用于读操作"],"a":0,"e":"映射到同一行的两个块总是相互挤出。"},
+   {"q":"在页面大小为 4 KB 的系统中，VA = 0x00ABC123。offset 是多少？","o":["0x123","0xC123","0xABC","0x23"],"a":0,"e":"offset 是最低 12 位，即最后 3 个十六进制数字。"},
+   {"q":"访问页表中 P（present）= 0 的页面会导致什么？","o":["缺页异常（page fault）","TLB hit","Cache hit","计算机会重启"],"a":0,"e":"操作系统从磁盘装入该页面，然后重新执行指令。"},
+   {"q":"TLB 保存什么？","o":["虚拟页 → 物理页框的转换结果","最近打开过的文件","缓存行中的数据","中断向量"],"a":0,"e":"TLB 是地址转换缓存，位于 MMU 内部。"},
    {"q":"L1: 1 ns, miss 10%, miss penalty 50 ns. AMAT = ?","o":["6 ns","5 ns","51 ns","1,5 ns"],"a":0,"e":"1 + 0,1 × 50 = 6 ns."},
-   {"q":"什么是特征的冲动状态？","o":["磁盘一直处于工作状态，系统速度太慢，Hard Fault/sec高","处理器温度降低","缓存命中率为 100%","互联网速度增加"],"a":0,"e":"工作包容量超出了RAM的容量，会不断更换页面."}]
+   {"q":"下列哪项是抖动（thrashing）状态的特征？","o":["磁盘持续繁忙，系统很慢，hard fault/sec 很高","处理器温度下降","缓存命中率达到 100%","网络速度提高"],"a":0,"e":"工作集无法装入 RAM——页面被不停地换入换出。"}]
   </script></div>
 </section>
 
@@ -1254,18 +1254,18 @@ print(f"AMAT = {amat:.2f} ns")
     <li>针对你所分到的虚拟内存系统，将给定的 VA 转换为 PA，并用位结构图展示结果。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["缓存：32 KB，8路64行B，地址32位. VA 0x0040A3F4，页面4 KB，VPN 0x0040A → PFN 0x1C3.",
-   "缓存： 64KB，四路，行64B，地址32位. VA 0x7FFE1B20，页面4KB，VPN0x7FFE1 → PFN 0x0A9.",
-   "缓存： 16KB，直接映射，行32B，地址32位. VA 0x00012ABC，页面4KB，VPN 0x00012 → PFN 0x3F0.",
-   "缓存： 256 KB，8路，行64B，地址40位. VA 0x0000C0DE，页面4 KB，VPN 0x0000C → PFN 0x015.",
-   "缓存： 512 KB， 16-way， 行 64 B， 地址 36 比特. VA 0x00BEEF00， 页面 4 KB， VPN 0x00BEE → PFN 0x2D1.",
-   "缓存： 8KB，二路，行16B，地址16位. VA 0x3A7C，页面1KB，VPN 0xE → PFN 0x5.",
-   "缓存： 1 MB， 16-way， 行 64 B， 地址 48 比特. VA 0x00401000， 页面 4 KB， VPN 0x00401 → PFN 0x8A2.",
-   "缓存：48KB，第12个路径，行64B，地址48位. VA 0x00ABCDEF，页面4KB，VPN 0x00ABC → PFN 0x777.",
-   "Kesh: 4 KB, to‘liq assotsiativ (64 qator), qator 64 B, manzil 32 bit. VA 0x1234F00D, sahifa 8 KB, VPN = VA >> 13 → PFN 0x40.",
-   "缓存： 2 MB，16-way，行64B，地址40位. VA 0x00FACE12，页面4 KB，VPN 0x00FAC → PFN 0x123.",
-   "缓存：32KB，4way，行32B，地址32位. VA 0x0001F004，页面4KB，VPN 0x0001F → PFN 0x0B0.",
-   "缓存： 128KB，8-way，行128B，地址32位. VA 0x80001FFF，页面4KB，VPN 0x80001 → PFN 0x9C4."]
+  ["缓存：32 KB，8 路，行 64 B，地址 32 位。VA 0x0040A3F4，页面 4 KB，VPN 0x0040A → PFN 0x1C3。",
+   "缓存：64 KB，4 路，行 64 B，地址 32 位。VA 0x7FFE1B20，页面 4 KB，VPN 0x7FFE1 → PFN 0x0A9。",
+   "缓存：16 KB，直接映射，行 32 B，地址 32 位。VA 0x00012ABC，页面 4 KB，VPN 0x00012 → PFN 0x3F0。",
+   "缓存：256 KB，8 路，行 64 B，地址 40 位。VA 0x0000C0DE，页面 4 KB，VPN 0x0000C → PFN 0x015。",
+   "缓存：512 KB，16 路，行 64 B，地址 36 位。VA 0x00BEEF00，页面 4 KB，VPN 0x00BEE → PFN 0x2D1。",
+   "缓存：8 KB，2 路，行 16 B，地址 16 位。VA 0x3A7C，页面 1 KB，VPN 0xE → PFN 0x5。",
+   "缓存：1 MB，16 路，行 64 B，地址 48 位。VA 0x00401000，页面 4 KB，VPN 0x00401 → PFN 0x8A2。",
+   "缓存：48 KB，12 路，行 64 B，地址 48 位。VA 0x00ABCDEF，页面 4 KB，VPN 0x00ABC → PFN 0x777。",
+   "缓存：4 KB，全相联（64 行），行 64 B，地址 32 位。VA 0x1234F00D，页面 8 KB，VPN = VA >> 13 → PFN 0x40。",
+   "缓存：2 MB，16 路，行 64 B，地址 40 位。VA 0x00FACE12，页面 4 KB，VPN 0x00FAC → PFN 0x123。",
+   "缓存：32 KB，4 路，行 32 B，地址 32 位。VA 0x0001F004，页面 4 KB，VPN 0x0001F → PFN 0x0B0。",
+   "缓存：128 KB，8 路，行 128 B，地址 32 位。VA 0x80001FFF，页面 4 KB，VPN 0x80001 → PFN 0x9C4。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1464,7 +1464,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1478,7 +1478,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1610,7 +1610,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

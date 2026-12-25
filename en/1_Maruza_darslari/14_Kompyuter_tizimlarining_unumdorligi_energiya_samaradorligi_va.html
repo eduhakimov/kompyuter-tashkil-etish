@@ -681,16 +681,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Unumdorlik (performance)","d":"How fast the system does the work. <b>time of execution</b>The more time, the higher productivity."},
-   {"t":"O‘tkazuvchanlik (throughput)","d":"The amount of work done per unit time: frame/s, request/s, GB/s."},
-   {"t":"Kechikish (latency)","d":"The time from start to finish of a task: frame time (ms), audio delay, click-to-response."},
-   {"t":"IPC / CPI","d":"IPC — bir taktda bajariladigan buyruqlar soni; CPI — bitta buyruqqa ketadigan taktlar soni. CPI = 1 / IPC."},
-   {"t":"FLOPS","d":"The number of floating-point operations performed per second. The basic theoretical exponent for GPU and SI accelerators (TFLOPS)."},
-   {"t":"Benchmark","d":"The standard testing software used to measure productivity is Cinebench, Geekbench, 3DMark, AIDA64, and Blender Benchmark."},
-   {"t":"TDP (Thermal Design Power)","d":"The thermal power (W) that the cooling system is designed to use. This isn't a maximum consumption: the processor can consume more than TDP for short periods of time."},
-   {"t":"DVFS","d":"Dynamic Voltage and Frequency Scaling is the dynamic change of voltage and frequency depending on load."},
-   {"t":"Troting (throttling)","d":"Automatically decreases CPU/GPU frequency when temperature or power limits are reached Self-protection."},
-   {"t":"Thermal resistance","d":"Measured in °C/W: how many degrees each watt of heat increases the temperature difference."}
+   {"t":"Performance","d":"How fast a system does its work. The main measure is <b>execution time</b>: the less time, the higher the performance."},
+   {"t":"Throughput","d":"The amount of work done per unit of time: fps, requests/s, GB/s."},
+   {"t":"Latency","d":"The time one job takes from start to finish: frame time (ms), audio latency, the delay from a button press to the response."},
+   {"t":"IPC / CPI","d":"IPC is the number of instructions executed per cycle; CPI is the number of cycles spent per instruction. CPI = 1 / IPC."},
+   {"t":"FLOPS","d":"The number of floating-point operations performed per second. The main theoretical metric for GPUs and AI accelerators (TFLOPS)."},
+   {"t":"Benchmark","d":"A standard test program for measuring performance: Cinebench, Geekbench, 3DMark, AIDA64, Blender Benchmark."},
+   {"t":"TDP (Thermal Design Power)","d":"The heat output (W) the cooling system is designed for. It is not the maximum consumption: a processor can draw more than its TDP for short periods."},
+   {"t":"DVFS","d":"Dynamic Voltage and Frequency Scaling — changing voltage and frequency dynamically according to the load. The main way to save energy."},
+   {"t":"Troting (throttling)","d":"The automatic lowering of a processor/GPU frequency when a temperature or power limit is reached — self-protection."},
+   {"t":"Thermal resistance","d":"Measured in °C/W: by how many degrees each watt of heat raises the temperature difference. The better the cooler, the lower the resistance."}
   ]
   </script></div>
 </section>
@@ -804,7 +804,7 @@ else:
       var pm=P(5.6), em=best*1.1;
       cx.fillStyle='#9FC3D6'; cx.textAlign='center';
       for(var g=1;g<=5.6;g+=1){ cx.fillText(g.toFixed(0)+' GHz',X(g),B+18); }
-      cx.textAlign='left'; cx.fillStyle='#FB7185'; cx.fillText('Quvvat, W (0–'+Math.round(pm)+')',L+6,T+14);
+      cx.textAlign='left'; cx.fillStyle='#FB7185'; cx.fillText('Power, W (0–'+Math.round(pm)+')',L+6,T+14);
       cx.fillStyle='#22D3EE'; cx.fillText('ball / W',L+6,T+30);
       cx.lineWidth=2.5; cx.strokeStyle='#FB7185'; cx.beginPath();
       for(var f=1;f<=5.6001;f+=0.05){ var y=B-P(f)/pm*(B-T); if(f===1) cx.moveTo(X(f),y); else cx.lineTo(X(f),y); } cx.stroke();
@@ -821,9 +821,9 @@ else:
       w.querySelector('.m14-e').textContent=e.toFixed(1);
       w.querySelector('.m14-t').textContent=(600*4.0/f).toFixed(0);
       var n=w.querySelector('.m14-n');
-      if(e>=best*0.995){ n.innerHTML=':ik-ok: Eng samarali nuqta topildi: <b>'+f.toFixed(1)+' GHz</b>From here, each additional point becomes more expensive.'; if(!got&&window.KG&&window.KG.setScore){got=true;window.KG.setScore('m14-dvfs',1,1,'DVFS simulyatori');} }
-      else if(f>=5.0) n.innerHTML=':ik-olov: '+f.toFixed(1)+' GHz: quvvat '+p.toFixed(0)+' W. Speed with respect to 4,0 GHz '+(f/4*100-100).toFixed(0)+'% increase, and the power '+(p/P(4)*100-100).toFixed(0)+'% oshdi.';
-      else n.textContent='Kuchlanish '+V(f).toFixed(2)+' V. Although the power is smaller in frequency relative to V2, it does not grow infinitely at lower frequencies, due to static power (read, cache and controllers uncore).';
+      if(e>=best*0.995){ n.innerHTML=':ik-ok: The most efficient point has been found: <b>'+f.toFixed(1)+' GHz</b>. Above this point each extra point of score gets ever more expensive.'; if(!got&&window.KG&&window.KG.setScore){got=true;window.KG.setScore('m14-dvfs',1,1,'DVFS simulator');} }
+      else if(f>=5.0) n.innerHTML=':ik-olov: '+f.toFixed(1)+' GHz: power '+p.toFixed(0)+' W. Compared with 4.0 GHz, speed '+(f/4*100-100).toFixed(0)+'% higher, while power '+(p/P(4)*100-100).toFixed(0)+'% oshdi.';
+      else n.textContent='Voltage '+V(f).toFixed(2)+' V. Power is proportional to V² — and even at a low frequency, points per watt do not grow without limit, because of static power (leakage, cache and controllers — the “uncore”).';
       plot(f);
     }
     sl.addEventListener('input',upd); upd();
@@ -951,8 +951,8 @@ print(f"Narx: {round(e * tarif)} so‘m")
     function axes(){
       var Wd=cv.width,Ht=cv.height; cx.clearRect(0,0,Wd,Ht); cx.font='12px monospace';
       cx.strokeStyle='rgba(159,195,214,.3)'; cx.lineWidth=1; cx.strokeRect(46,12,Wd-92,Ht-40);
-      cx.fillStyle='#FB7185'; cx.textAlign='left'; cx.fillText('Harorat °C (20–110)',52,26);
-      cx.fillStyle='#22D3EE'; cx.textAlign='right'; cx.fillText('Chastota GHz (0–6)',Wd-52,26);
+      cx.fillStyle='#FB7185'; cx.textAlign='left'; cx.fillText('Temperature °C (20–110)',52,26);
+      cx.fillStyle='#22D3EE'; cx.textAlign='right'; cx.fillText('Frequency GHz (0–6)',Wd-52,26);
       cx.fillStyle='#9FC3D6'; cx.textAlign='center'; for(var s=0;s<=120;s+=30) cx.fillText(s+' s',46+s/120*(Wd-92),Ht-12);
       var y100=12+(1-(100-20)/90)*(Ht-40); cx.strokeStyle='rgba(251,113,133,.6)'; cx.setLineDash([6,4]); cx.beginPath(); cx.moveTo(46,y100); cx.lineTo(Wd-46,y100); cx.stroke(); cx.setLineDash([]);
       cx.fillStyle='#FB7185'; cx.textAlign='left'; cx.fillText('Tjmax 100°C',52,y100-4);
@@ -980,9 +980,9 @@ print(f"Narx: {round(e * tarif)} so‘m")
         w.querySelector('.m14-loss').textContent=(100-fa/5.5*100).toFixed(0)+'%';
         if(t>=120){ clearInterval(tm);
           var loss=100-fa/5.5*100, m=w.querySelector('.m14-msg');
-          if(loss<1) m.innerHTML=':ik-ok: Troting yo‘q: sovutgich '+(psum/n).toFixed(0)+' W gives off heat very easily. '+(Ta+P(5.5,tmax)*R).toFixed(0)+'°C.';
-          else m.innerHTML=':ik-ogoh: Troting! Protsessor 100°C da ushlanib, chastotani o‘rtacha '+fa.toFixed(2)+' The rendering is about <b>'+(5.5/fa*100-100).toFixed(0)+'% longer</b> The reason is: '+Ta+'°C + P × '+R.toFixed(2)+' °C/W > 100°C.';
-          runs[R.toFixed(2)+'_'+Ta]=1; if(Object.keys(runs).length>=3 && window.KG && window.KG.setScore) window.KG.setScore('m14-therm',1,1,'Issiqlik kamerasi');
+          if(loss<1) m.innerHTML=':ik-ok: No throttling: the cooler easily removes '+(psum/n).toFixed(0)+' W of heat. Steady temperature ≈ '+(Ta+P(5.5,tmax)*R).toFixed(0)+'°C.';
+          else m.innerHTML=':ik-ogoh: Throttling! The processor was held at 100°C and lowered its frequency to an average of '+fa.toFixed(2)+' GHz. The render will take about <b>'+(5.5/fa*100-100).toFixed(0)+'% longer</b>. Cause: '+Ta+'°C + P × '+R.toFixed(2)+' °C/W > 100°C.';
+          runs[R.toFixed(2)+'_'+Ta]=1; if(Object.keys(runs).length>=3 && window.KG && window.KG.setScore) window.KG.setScore('m14-therm',1,1,'Thermal camera');
         }
       },60);
     }
@@ -991,9 +991,9 @@ print(f"Narx: {round(e * tarif)} so‘m")
   })();
   </script>
   <div class="w-trials" data-title="Experiments in the thermal chamber"><script type="application/json">
-  [{"t":"Box cows and Andijan summer","task":"<p>Standard box cooler, room 40°C, Clean state Start the render.</p>","predict":{"q":"Nima bo‘ladi?","o":["Trotting: frequency drops significantly","Temperature does not exceed 70 ° C","The computer shuts off immediately","Frequency up to 6 GHz"],"a":0},"result":"Temperature reaches 100°C and frequency is maintained at about ≈ 4 GHz","why":"40 + 230 W × 0.45 ≈ 143°C should have been is T<sub>and jmax</sub> So let's say the processor reduces power to 40 + P × 0.45 ≈ 100, which is P ≈ 130 W.","more":"Test the same thing at 25°C and write down the difference."},
-   {"t":"Towers with dusty towers","task":"<p>Mineral wells , 30°C, 2 years: dust + dried pasta.</p>","predict":{"q":"Troting bo‘ladimi?","o":["Yeah, because R went from 0.22 to 0.47.","No, a tower is always enough","GPU only","Harorat pasayadi"],"a":0},"result":"Yes generates a trot that is not in the clean state","why":"Dust blocks the flow of air between the ribs, and dried pasta makes contact worse both increase heat resistance.","more":"That's why workstations are cleaned every 612 months."},
-   {"t":"AIO and hot room","task":"<p>AIO 360 mm, 45°C, and Clean.</p>","predict":{"q":"What's the maximum temperature going to be?","o":["≈ 79°C, troting yo‘q","≈ 100°C, troting bor","≈ 45°C","≈ 120°C"],"a":0},"result":"≈ 79°C","why":"45 + ≈ 245 W × 0.14 ≈ 79°C. A good refrigerator reduces the effect of room temperature, but does not eliminate it: if the room is 1°C hotter, then so is the processor.","more":"Air-conditioned room cheapest refreshment of the refrigerator."}]
+  [{"t":"A boxed cooler and an Andijan summer","task":"<p>“Stock boxed cooler”, room at 40°C, “Clean” condition — start the render.</p>","predict":{"q":"What happens?","o":["Throttling: the frequency drops noticeably","The temperature does not exceed 70°C","The computer shuts off immediately","The frequency rises to 6 GHz"],"a":0},"result":"The temperature reaches 100°C, and the frequency is held around 4 GHz","why":"It should have been 40 + 230 W × 0.45 ≈ 143°C — far above T<sub>jmax</sub>. The processor cuts power until 40 + P × 0.45 ≈ 100, that is, P ≈ 130 W.","more":"Try the same at 25°C and write down the difference."},
+   {"t":"A dusty tower cooler","task":"<p>“Tower cooler”, 30°C, “2 years: dust + dried-out paste”.</p>","predict":{"q":"Will there be throttling?","o":["Yes, because R rose from 0.22 to 0.47","No, a tower cooler is always enough","It happens only on the GPU","The temperature drops"],"a":0},"result":"Yes — throttling appears that was absent when clean","why":"Dust blocks the airflow between the fins, and dried paste worsens the contact — both raise the thermal resistance.","more":"That is why workstations are cleaned every 6–12 months."},
+   {"t":"AIO and a hot room","task":"<p>“AIO 360 mm”, 45°C, “Clean”.</p>","predict":{"q":"Around what will the maximum temperature be?","o":["≈ 79°C, no throttling","≈ 100°C, troting bor","≈ 45°C","≈ 120°C"],"a":0},"result":"≈ 79°C","why":"45 + ≈ 245 W × 0.14 ≈ 79°C. A good cooler reduces the effect of room heat but does not remove it: if the room warms by 1°C, the processor warms by ≈ 1°C too.","more":"An air-conditioned room is the cheapest “cooler upgrade”."}]
   </script></div>
 </section>
 
@@ -1027,7 +1027,7 @@ print(f"Narx: {round(e * tarif)} so‘m")
   </tbody></table></div>
 
   <div class="w-order" data-title="The computer switched off during a render: diagnostic procedure" data-desc="Put these in a logical order: first collect data, then check the most likely causes."><script type="application/json">
-  ["Download the Event Viewer log and error time","Log in to HWiNFO and restart the renderer","Analysis of temperature and trotting signs by log","Dust cleaning, checking the operation of ventilators","Turn off overclock/XMP and run a stress test","Check or replace the power block and UPS"]
+  ["Note down the Event Viewer entries and the time of the error","Turn on logging in HWiNFO and run the render again","Analyse the temperature and throttling indicators in the log","Clean out the dust and check that the fans are working","Disable overclocking/XMP and run a stress test","Check the power supply and UPS, or swap them to test"]
   </script></div>
 
   <div class="w-py" id="py-3" data-title="Sustained mode model" data-desc="A simple model: the processor obeys T = T_amb + P × R, and power is limited so that T does not exceed 100°C. Change the parameters and find which cooler makes throttling disappear.">
@@ -1075,27 +1075,27 @@ for nom, r in [("box", 0.45), ("tower", 0.22), ("AIO 360", 0.14)]:
     <li>Stability: long tests, monitoring (HWiNFO), cooling, dust, a UPS, a quality PSU.</li>
   </ol></div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"If the voltage increases by 10%, the dynamic power will increase by about 21% (without changing the frequency).","a":true,"e":"P ~ V²: 1,1² = 1,21."},
-   {"s":"If the room temperature rises by 10°C, the processor temperature also increases by about 10°C.","a":true,"e":"T<sub>j</sub> = T<sub>amb</sub> + P × R — T<sub>amb</sub> to‘g‘ridan-to‘g‘ri qo‘shiladi."},
-   {"s":"The power limit is only trodden when the temperature is high.","a":false,"e":"The PL1/PPT boundary limits the frequency even at low temperatures."},
-   {"s":"If the name of a laptop GPU is the same, then it's going to have the same speed regardless of what TGP is.","a":false,"e":"A mobile GPU of the same name provides significantly different speeds on different TGPs."},
-   {"s":"The geometric mean doesn't allow one very large result to override the overall estimate.","a":true,"e":"That's why sets like SPEC use the geometric mean."}]
+  [{"s":"If voltage rises by 10%, dynamic power rises by about 21% (at the same frequency).","a":true,"e":"P ~ V²: 1,1² = 1,21."},
+   {"s":"If room temperature rises by 10°C, the processor temperature also rises by about 10°C.","a":true,"e":"T<sub>j</sub> = T<sub>amb</sub> + P × R — T<sub>amb</sub> is added directly."},
+   {"s":"Power limit throttling happens only when the temperature is high.","a":false,"e":"Even at a low temperature the PL1/PPT limit restricts the frequency."},
+   {"s":"If laptop GPUs share the same name, their speed is the same whatever the TGP.","a":false,"e":"A mobile GPU with the same name delivers noticeably different speed at different TGPs."},
+   {"s":"The geometric mean does not let one very large result “drag along” the overall score.","a":true,"e":"That is why suites such as SPEC use the geometric mean."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 14"><script type="application/json">
-  [{"q":"Dastur 200 mlrd buyruqdan iborat, CPI = 0,5, chastota 4 GHz. Bajarilish vaqti?","o":["25 s","100 s","50 s","12,5 s"],"a":0,"e":"200·10⁹ × 0,5 / 4·10⁹ = 25 s."},
-   {"q":"IPC = 2 bo‘lsa, CPI nechaga teng?","o":["0,5","2","4","1"],"a":0,"e":"CPI = 1 / IPC."},
-   {"q":"How long does it take to shoot a single frame at 60 FPS?","o":["≈ 16,7 ms","60 ms","1,67 ms","6 ms"],"a":0,"e":"1000 / 60 ≈ 16,7 ms."},
-   {"q":"What's the formula for dynamic energy?","o":["P = α·C·V²·f","P = V·f²","P = C·V/f","P = α·f/V²"],"a":0,"e":"The intensity is proportional to the square of frequency."},
-   {"q":"What does TDP stand for?","o":["Designed heat capacity of cooling system","Maximum short-term processor consumption","The power block","Maksimal haroratni"],"a":0,"e":"Thermal Design Power is a measure of cooling."},
+  [{"q":"A program has 200 billion instructions, CPI = 0.5, frequency 4 GHz. Execution time?","o":["25 s","100 s","50 s","12,5 s"],"a":0,"e":"200·10⁹ × 0,5 / 4·10⁹ = 25 s."},
+   {"q":"If IPC = 2, what is CPI?","o":["0,5","2","4","1"],"a":0,"e":"CPI = 1 / IPC."},
+   {"q":"How much time is there for one frame at 60 FPS?","o":["≈ 16,7 ms","60 ms","1,67 ms","6 ms"],"a":0,"e":"1000 / 60 ≈ 16,7 ms."},
+   {"q":"Which is the dynamic power formula?","o":["P = α·C·V²·f","P = V·f²","P = C·V/f","P = α·f/V²"],"a":0,"e":"Proportional to the square of the voltage and to the frequency."},
+   {"q":"What does TDP indicate?","o":["The heat output the cooling system is designed for","The processor’s highest short-term consumption","The wattage of the power supply","Maksimal haroratni"],"a":0,"e":"Thermal Design Power is a figure for cooling."},
    {"q":"Xona 30°C, protsessor 150 W, R = 0,3 °C/W. Barqaror kristall harorati?","o":["75°C","45°C","120°C","60°C"],"a":0,"e":"30 + 150 × 0,3 = 75°C."},
-   {"q":"The processor temperature is T<sub>and jmax</sub> What happens when it reaches the end of its life?","o":["Frequency and voltage drop automatically (trotting)","Chastota oshadi","Hech narsa","Xotira o‘chadi"],"a":0,"e":"It's a self-defense mechanism."},
-   {"q":"When the processor is running low on heat, it's going to slow down during rendering.","o":["Trot of the power limit (PL1/PPT)","Issiqlik trotingi","Xotira yetishmasligi","Monitor chastotasi"],"a":0,"e":"The power limit is the lowest temperature at which it can operate."},
-   {"q":"A test that tests GPU stability and uses the 97% threshold?","o":["3DMark Stress Test","Prime95","CrystalDiskMark","CPU-Z"],"a":0,"e":"The 3DMark Stress Test measures employee resilience as a percentage of the workforce."},
-   {"q":"What's the most important device for a long-distance render in an area of fluctuating voltage?","o":["UPS (continuous power supply)","Ikkinchi monitor","Tezroq sichqoncha","Qo‘shimcha HDD"],"a":0,"e":"UPS protects against outages and jumps."}]
+   {"q":"What happens when the processor temperature reaches T<sub>jmax</sub>?","o":["Frequency and voltage drop automatically (throttling)","The frequency rises","Nothing","The memory is erased"],"a":0,"e":"It is a self-protection mechanism."},
+   {"q":"During a render the processor lowered its frequency even though it was not very hot. What is the most likely cause?","o":["Power limit (PL1/PPT) throttling","Thermal throttling","Running out of memory","Monitor refresh rate"],"a":0,"e":"The power limit applies even at a low temperature."},
+   {"q":"Which test checks GPU stability and uses a 97% threshold?","o":["3DMark Stress Test","Prime95","CrystalDiskMark","CPU-Z"],"a":0,"e":"3DMark Stress Test rates frame stability as a percentage."},
+   {"q":"Which device matters most for a long render where the mains voltage fluctuates?","o":["UPS (uninterruptible power supply)","A second monitor","A faster mouse","An extra HDD"],"a":0,"e":"A UPS protects against outages and surges."}]
   </script></div>
 </section>
 
@@ -1124,18 +1124,18 @@ for nom, r in [("box", 0.45), ("tower", 0.22), ("AIO 360", 0.14)]:
     <li>Calculate the system’s power budget and justify your choice of PSU and cooler.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Office computer (Core i5, box couleur): stability analysis in the assembly of video classes.",
-   "A gaming laptop (RTX GPU, 140 W TGP): 3 hours of running and power consumption during the stream.",
-   "Mounting station (16 core CPU, RTX GPU): select power budget and UPS for 8 hours of 4K rendering.",
-   "Cybersports club (20 PCs): performance and air conditioning needed in the summer heat.",
-   "The Mini-PC (35 W processor): stability and efficiency as a home media server.",
-   "Apple MacBook Air (without fan): passive cooling restrictions on long-range exports.",
-   "Transcoding server in the data center: CPU vs. GPU comparison by capacity/watt",
-   "The student notebook: export time and power in Battery Saving and High Performance modes.",
-   "3D visualization studio: power and heat plan for the GPU rendering farm (4 GPUs).",
-   "Streamer computer: gameplay + NVENC coding, steady FPS and temperature control in one PC.",
-   "Overclocked PC: a methodology for checking the stability (stress tests, logs and benchmarks).",
-   "Phone: Auto-restriction of the hotspot and camera app on long 4K video recording."]
+  ["An office computer (Core i5, boxed cooler): analysing stability while editing video lessons.",
+   "A gaming laptop (RTX GPU, 140 W TGP): throttling and power consumption during a 3-hour stream.",
+   "An editing workstation (16-core CPU, RTX GPU): the power budget for an 8-hour 4K render and choosing a UPS.",
+   "An esports club (20 PCs): performance in summer heat and the need for air conditioning.",
+   "A mini PC (35 W processor): stability and economy as a home media server.",
+   "Apple MacBook Air (fanless): the limits of passive cooling during a long export.",
+   "A transcoding server in a data centre: comparing CPU and GPU by performance per watt.",
+   "A student laptop: export time and power in the “Battery saver” and “High performance” modes.",
+   "A 3D visualisation studio: a power and heat plan for a GPU render farm (4 GPUs).",
+   "A streamer’s computer: gaming + NVENC encoding on one PC, stable FPS and temperature monitoring.",
+   "An overclocked PC: a methodology for checking stability (stress tests, logs, criteria).",
+   "A phone: heating during long 4K video recording and the camera app’s automatic limits."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1479,7 +1479,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

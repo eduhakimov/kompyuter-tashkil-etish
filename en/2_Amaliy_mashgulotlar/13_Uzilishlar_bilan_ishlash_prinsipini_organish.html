@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"IRR (Interrupt Request Register) is used","d":"The query registry of controller 8259: which IRC lines have a pending request (there is 1 )."},
-   {"t":"IMR (Interrupt Mask Register) is used","d":"The mask register: 1 bit this IRC is forbidden. read and write through port 0x21 (master)."},
-   {"t":"In-Service Register (ISR) is","d":"The controller register: which IRCs are currently being served. bit 1 until the EOI arrives (not to be confused with ISR Interrupt Service Routine!)"},
-   {"t":"Priority Resolver","d":"A scheme that selects a request with higher priority than the current service in ISR, based on IRR and IMR."},
-   {"t":"Internal disconnect (nested)","d":"Bir ISR bajarilayotganda yuqoriroq ustuvorlikdagi uzilish uni to‘xtatib, o‘zi bajariladi; tugagach avvalgisi davom etadi."},
-   {"t":"EOI (End of Interrupt)","d":"Order of termination: at 8259 <code>OUT 20h, 20h</code>. Cleans the bit in the ISR registry."},
-   {"t":"DPC (Deferred Procedure Call) is","d":"The delayed part of the Windows outage: ISR does a short job, while the main work is done in DPC's turn."},
-   {"t":"LatencyMon","d":"A free utility for Windows that measures the ISR and DPC runtime (in microseconds) of each driver to evaluate real-time audio reliability."}
+   {"t":"IRR (Interrupt Request Register)","d":"The request register of the 8259 controller: which IRQ lines have a request waiting for service (1 — yes)."},
+   {"t":"IMR (Interrupt Mask Register)","d":"The mask register: a bit set to 1 means that IRQ is disabled. It is read and written through port 0x21 (master)."},
+   {"t":"ISR (In-Service Register)","d":"A controller register: which IRQs are being serviced now. The bit stays 1 until the EOI arrives. (Do not confuse ISR with Interrupt Service Routine!)"},
+   {"t":"Priority resolver","d":"A circuit that looks at IRR and IMR and selects a request with higher priority than the current service in ISR. By default IRQ0 is the highest."},
+   {"t":"Nested interrupt","d":"While one ISR is running, a higher-priority interrupt stops it and executes itself; when it finishes, the previous one continues."},
+   {"t":"EOI (End Of Interrupt)","d":"The command that signals the end of processing: <code>OUT 20h, 20h</code> on the 8259. It clears the bit in the ISR register."},
+   {"t":"DPC (Deferred Procedure Call)","d":"The “deferred” part of an interrupt in Windows: the ISR does a short job, and the main work is done in the DPC queue."},
+   {"t":"LatencyMon","d":"A free Windows utility: it measures the ISR and DPC execution time of every driver (in microseconds) and assesses suitability for real-time audio."}
   ]
   </script></div>
 </section>
@@ -784,22 +784,22 @@ for irq in range(8):
       w.querySelector('.a13-hirr').textContent=hex(S.irr); w.querySelector('.a13-himr').textContent=hex(S.imr); w.querySelector('.a13-hisr').textContent=hex(S.isr);
       w.querySelectorAll('.a13-imr span').forEach(function(sp){ sp.addEventListener('click',function(){ var b=+sp.dataset.b; S.imr^=(1<<b); L('IMR: IRQ'+b+((S.imr>>b)&1?' maskalandi (yopiq)':' ochildi')); render(); }); });
       w.querySelector('.a13-t').textContent=S.t;
-      w.querySelector('.a13-run').textContent=S.cur<0?'asosiy dastur':('ISR IRQ'+S.cur+' ('+NAM[S.cur]+'), qoldi '+S.rem[S.cur]);
+      w.querySelector('.a13-run').textContent=S.cur<0?'main program':('ISR IRQ'+S.cur+' ('+NAM[S.cur]+'), left '+S.rem[S.cur]);
       w.querySelector('.a13-stk').textContent=S.stack.length?S.stack.map(function(k){return 'IRQ'+k;}).join(' ← '):'—';
       w.querySelector('.a13-gantt').innerHTML=S.g.map(function(k){ return k<0?'<i style="background:rgba(255,255,255,.08);color:#5F8196">M</i>':'<i style="background:'+COL[k]+';color:#04131c">'+k+'</i>'; }).join('');
     }
-    function req(k){ if((S.irr>>k)&1){ L('IRQ'+k+' already waiting in IRR new query merged'); return; } S.irr|=(1<<k); L('so‘rov: IRQ'+k+' ('+NAM[k]+') → IRR'+((S.imr>>k)&1?' but it\'s masked, it doesn\'t go to the CPU.':'')); render(); }
+    function req(k){ if((S.irr>>k)&1){ L('IRQ'+k+' already waiting in IRR — the new request was merged'); return; } S.irr|=(1<<k); L('request: IRQ'+k+' ('+NAM[k]+') → IRR'+((S.imr>>k)&1?' — but it is masked and does not reach the processor':'')); render(); }
     function highestIsr(){ for(var i=0;i<8;i++) if((S.isr>>i)&1) return i; return 8; }
     function tick(){
       var cand=-1, lim=highestIsr();
       for(var i=0;i<8;i++){ if(((S.irr>>i)&1) && !((S.imr>>i)&1)){ cand=i; break; } }
       if(cand>=0 && cand<lim){
-        if(S.cur>=0){ S.stack.push(S.cur); L('IRQ'+cand+' yuqoriroq → IRQ'+S.cur+' suspended (in-between), context window'); }
+        if(S.cur>=0){ S.stack.push(S.cur); L('IRQ'+cand+' yuqoriroq → IRQ'+S.cur+' suspended (nesting), context pushed to the stack'); }
         S.irr&=~(1<<cand); S.isr|=(1<<cand); S.cur=cand; S.rem[cand]=DUR[cand];
-        L('INTA: IRQ'+cand+' received (IRR to ISR), vector '+('0'+(8+cand).toString(16).toUpperCase()).slice(-2)+'h');
-      } else if(cand>=0 && S.cur>=0){ L('IRQ'+cand+' waiting: greater than or equal to IRR (IRQ)'+lim+') xizmatda'); }
+        L('INTA: IRQ'+cand+' taken into service (IRR→ISR), vector '+('0'+(8+cand).toString(16).toUpperCase()).slice(-2)+'h');
+      } else if(cand>=0 && S.cur>=0){ L('IRQ'+cand+' waiting: ISR holds a higher or equal (IRQ'+lim+') xizmatda'); }
       S.g.push(S.cur); if(S.g.length>40) S.g.shift();
-      if(S.cur>=0){ S.rem[S.cur]--; if(S.rem[S.cur]<=0){ var k=S.cur; S.isr&=~(1<<k); L('IRQ'+k+' ISR terminated → EOI (ISR bit has been cleared)'+(S.stack.length?', IRET → IRQ'+S.stack[S.stack.length-1]+' davom etadi':', IRET → main program'));
+      if(S.cur>=0){ S.rem[S.cur]--; if(S.rem[S.cur]<=0){ var k=S.cur; S.isr&=~(1<<k); L('IRQ'+k+' ISR finished → EOI (ISR bit cleared)'+(S.stack.length?', IRET → IRQ'+S.stack[S.stack.length-1]+' continues':', IRET → main program'));
           S.cur=S.stack.length?S.stack.pop():-1; } }
       S.t++; render();
     }
@@ -811,7 +811,7 @@ for irq in range(8):
     w.querySelector('.a13-sc').addEventListener('click',function(){
       if(timer){clearInterval(timer);} init(); S.imr=0x40; L('Ssenariy: IMR=0x40 (IRQ6 yopiq). t=0: IRQ5, t=1: IRQ3, t=2: IRQ6, t=3: IRQ0, t=5: IRQ1');
       var plan={0:[5],1:[3],2:[6],3:[0],5:[1]};
-      timer=setInterval(function(){ (plan[S.t]||[]).forEach(req); tick(); if(S.t>22){ clearInterval(timer); timer=null; L('The scenario is over. IRQ6 is still in the IRR: to open it, click on the 6th bit of the IMR and press Takt.'); } },600);
+      timer=setInterval(function(){ (plan[S.t]||[]).forEach(req); tick(); if(S.t>22){ clearInterval(timer); timer=null; L('The scenario is over. IRQ6 is still in IRR: to unmask it, click bit 6 in IMR and press “Cycle”.'); } },600);
     });
     init();
   })();
@@ -844,13 +844,13 @@ for irq in range(8):
   <script>
   (function(){
     var w=document.getElementById('a13-lat'); if(!w) return;
-    var R=[["ndis.sys","network driver interface",0,0,48210,312],["rtwlane.sys","What is Realtek Wi-Fi Adapter",1520,96,22140,2156],["nvlddmkm.sys","NVIDIA videodrayveri",8240,58,31570,486],["dxgkrnl.sys","DirectX graphics core",0,0,40510,221],["storport.sys","Port of storage for NVMe/SATA",15320,12,15320,145],["USBXHCI.SYS","USB 3 xost-kontrolleri",26100,9,26090,98],["HDAudBus.sys","High-Definition audio",9800,6,9800,64],["Wdf01000.sys","drayverlar freymvorki",0,0,12230,188],["ACPI.sys","quvvatni boshqarish",420,22,880,640],["tcpip.sys","TCP/IP steki",0,0,18760,276]];
+    var R=[["ndis.sys","network driver interface",0,0,48210,312],["rtwlane.sys","Realtek Wi-Fi adapter",1520,96,22140,2156],["nvlddmkm.sys","NVIDIA videodrayveri",8240,58,31570,486],["dxgkrnl.sys","DirectX graphics kernel",0,0,40510,221],["storport.sys","NVMe/SATA storage port",15320,12,15320,145],["USBXHCI.SYS","USB 3 xost-kontrolleri",26100,9,26090,98],["HDAudBus.sys","HD Audio bus",9800,6,9800,64],["Wdf01000.sys","driver framework",0,0,12230,188],["ACPI.sys","power management",420,22,880,640],["tcpip.sys","TCP/IP steki",0,0,18760,276]];
     var tb=w.querySelector('tbody'), dir=1, col=5;
     function draw(){
       var r=R.slice().sort(function(a,b){ return (a[col]>b[col]?1:a[col]<b[col]?-1:0)*dir; });
       tb.innerHTML=r.map(function(x){ var c=x[5]>1000||x[3]>1000?'hi':(x[5]>500?'md':''); return '<tr class="'+c+'"><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td>'+x[3]+'</td><td>'+x[4]+'</td><td>'+x[5]+'</td></tr>'; }).join('');
       var top=R.slice().sort(function(a,b){return b[5]-a[5];})[0];
-      w.querySelector('.a13l-v').innerHTML=':ik-ogoh: Eng uzun DPC: <b>'+top[0]+'</b> ('+top[1]+') — '+top[5]+' µs (> 1000 µs). Real vaqt audio uchun xavfli: drayverni yangilang yoki Wi-Fi quvvat tejash rejimini o‘chirib qayta o‘lchang. ACPI.sys (640 µs) — chegaraga yaqin.';
+      w.querySelector('.a13l-v').innerHTML=':ik-ogoh: Longest DPC: <b>'+top[0]+'</b> ('+top[1]+') — '+top[5]+' µs (> 1000 µs). Dangerous for real-time audio: update the driver or turn off Wi-Fi power saving and measure again. ACPI.sys (640 µs) is close to the limit.';
     }
     w.querySelectorAll('th').forEach(function(th){ th.addEventListener('click',function(){ var c=+th.dataset.c; dir=(c===col)?-dir:(c>=2?-1:1); col=c; draw(); }); });
     dir=-1; draw();
@@ -859,10 +859,10 @@ for irq in range(8):
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Maskalangan so‘rov","task":"<p>In the simulator, click on the 1st bit of IMR (IRQ1 closed), then send a request for IRQ1 and press Takt 3 times.</p>","predict":{"q":"What happens to IRQ1?","o":["Waiting in the IRR, not going to the processor","Yo‘qoladi","Immediate service","Converts to IRQ0"],"a":0},"result":"1 bit of IRR becomes 1, ISR is empty","why":"The mask doesn't delete the request it just passes it to the processor. If you reset the IMR bit to 0, the service will start at the next beat.","more":"Repeated requests on the same line are combined into a single bit in IRR so long masking can lose events."},
-   {"t":"Pastrakh is a priority","task":"<p>Send an IRQ5 request while IRQ1 is being serviced.</p>","predict":{"q":"When will IRQ5 be operational?","o":["After the EOI of IRQ1","Immediately stop IRQ1","Hech qachon","Only when IRQ0 arrives"],"a":0},"result":"IRQ5 waits at the IRR, starts when IRQ1 is over","why":"Only a request higher than the current service in ISR can do it.","more":"So the timer (IRQ0) is always on time, and the printer (IRQ7) has to wait."},
-   {"t":"Ichma-ich uzilish","task":"<p>When IRQ5 is in service (5 units), the IRQ0 comes (2 units).</p>","predict":{"q":"What does the stack look like?","o":["IRQ5 (paused)","IRQ0","Hech narsa","Both IRQ0 and IRQ5"],"a":0},"result":"Stek: IRQ5; CPU: IRQ0. IRQ0 tugagach IRQ5 davom etadi","why":"A higher priority breaks the current ISR, keeping context intact is an internal break.","more":"The ISR register has two bits (0 and 5) 1 at a time."},
-   {"t":"EOI unutildi","task":"<p>Suppose the IRQ3 driver did not send an EOI.</p>","predict":{"q":"Nima bo‘ladi?","o":["All disconnects with priority IRQ3 and below will be blocked","Hech narsa","Rework IRQ3 only","All the connections are blocked, including the timer."],"a":0},"result":"The 3rd bit of the ISR becomes 1: IRQ3IRQ7 can no longer receive service","why":"The priority resolver does not pass any bit lower than the highest bit in ISR, while IRQ0IRQ2 continues to work.","more":"This is a classic \"lost\" error in drivers."}]
+  [{"t":"A masked request","task":"<p>In the simulator, click bit 1 of IMR (IRQ1 closed), then send the “IRQ1” request and press “Cycle” 3 times.</p>","predict":{"q":"What happens to IRQ1?","o":["It waits in IRR and does not reach the processor","It disappears","It is serviced immediately","It turns into IRQ0"],"a":0},"result":"Bit 1 of IRR stays 1, ISR is empty","why":"The mask does not delete the request — it only does not pass it to the processor. If you set the IMR bit back to 0, service starts on the next cycle.","more":"Repeated requests on one line merge into a single bit in IRR — so long masking can lose events."},
+   {"t":"The lower priority waits","task":"<p>While IRQ1 is being serviced, send an IRQ5 request.</p>","predict":{"q":"When will IRQ5 be serviced?","o":["After the EOI of IRQ1","Immediately, interrupting IRQ1","Never","Only when IRQ0 arrives"],"a":0},"result":"IRQ5 waits in IRR and starts when IRQ1 finishes","why":"Only a request with higher priority (smaller number) than the current service in ISR can overtake it.","more":"That is why the timer (IRQ0) always runs on time, while the printer (IRQ7) has to wait."},
+   {"t":"Nested interrupt","task":"<p>While IRQ5 is in service (5 units), IRQ0 arrives (2 units).</p>","predict":{"q":"What can be seen on the stack?","o":["IRQ5 (suspended)","IRQ0","Nothing","Both IRQ0 and IRQ5"],"a":0},"result":"Stack: IRQ5; CPU: IRQ0. When IRQ0 finishes, IRQ5 continues","why":"A higher priority interrupts the current ISR, and the context is saved on the stack — this is a nested interrupt.","more":"In the ISR register two bits (0 and 5) are 1 at the same time."},
+   {"t":"EOI unutildi","task":"<p>Suppose the IRQ3 driver did not send an EOI.</p>","predict":{"q":"What happens?","o":["All interrupts of IRQ3 priority and lower are blocked","Nothing","Only IRQ3 is processed again","All interrupts are blocked, including the timer"],"a":0},"result":"Bit 3 of ISR stays 1: IRQ3–IRQ7 can no longer be serviced","why":"The priority resolver does not let through anything below the highest bit in ISR. IRQ0–IRQ2 keep working.","more":"This is the classic “freeze” bug in drivers."}]
   </script></div>
 
   <h3>Independent tasks</h3>
@@ -970,11 +970,11 @@ else:
   </script></div>
 
   <div class="w-order" data-title="6. The sequence inside the 8259" data-desc="Put the path of one request inside the controller in order."><script type="application/json">
-  ["The device activates the IRQ line Bit 1 at the IRR","Checking IMR: if bit is 0 the query will pass","Priority decider compares with current service in the IDF","The controller gives the processor an INTR signal","The processor responds with an INTA: IRR bit is 0, ISR bit is 1","The controller puts the vector number on the tire","The application sends an EOI at the end of a runtime A bit of the runtime is cleared"]
+  ["The device activates the IRQ line — the bit in IRR becomes 1","IMR is checked: if the bit is 0, the request passes","The priority resolver compares it with the current service in ISR","The controller sends the INTR signal to the processor","The processor replies with INTA: the IRR bit becomes 0 and the ISR bit becomes 1","The controller places the vector number on the bus","The program sends EOI at the end of the ISR — the ISR bit is cleared"]
   </script></div>
 
   <div class="w-match" data-title="7. Register, command and meaning"><script type="application/json">
-  [["IRR","Kutayotgan so‘rovlar"],["IMR","Taqiqlangan liniyalar (1 = yopiq)"],["ISR (registr)","Currently serviced IRCs"],["OUT 20h, 20h","EOI processed"],["OUT 21h, AL","Maskani o‘rnatish"],["CLI","Block all masked interrupts on the processor"]]
+  [["IRR","Pending requests"],["IMR","Disabled lines (1 = closed)"],["ISR (register)","IRQs being serviced now"],["OUT 20h, 20h","EOI — processing finished"],["OUT 21h, AL","Set the mask"],["CLI","Disable all maskable interrupts in the processor"]]
   </script></div>
 
   <h3>On your own computer: procedure and report</h3>
@@ -1050,11 +1050,11 @@ print(f"Asosiy dastur: {bosh} birlik")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"IMR = 0xFD. Qaysi IRQ ochiq?","o":["Faqat IRQ1","Faqat IRQ0","IRQ0 and IRQ2","Hammasi"],"a":0,"e":"0xFD = 11111101 → faqat 1-bit 0."},
-   {"q":"3-bit 1. IRQ5 and IRQ1 requests are received in the ISR registry (no mask).","o":["IRQ1 (drinking, with IRQ3 suspended)","IRQ5","Both at the same time","Hech kim"],"a":0,"e":"Only a query with less than 3 digits can pass."},
-   {"q":"What is the EOI command for 8259?","o":["OUT 20h, 20h (AL = 20h)","OUT 21h, FFh","CLI","IRET"],"a":0,"e":"Port 0x20 to 0x20 (non-specific EOI)."},
-   {"q":"LatencyMon’da drayver DPC max = 2156 µs. Bu nimani anglatadi?","o":["Dangerous for real-time audio: possible shrinkage","All very good","Drayver ishlamayapti","This is the disk speed"],"a":0,"e":"2,156 ms is close to or greater than the audio buffer period."},
-   {"q":"What's the fastest way to transfer a large block from an extremely complex structure in minimal CPU time?","o":["DMA","Disconnect for each word","Polling","Barchasi teng"],"a":0,"e":"DMA: just the setup and one final shutdown."}]
+  [{"q":"IMR = 0xFD. Which IRQ is open?","o":["Only IRQ1","Only IRQ0","IRQ0 and IRQ2","Hammasi"],"a":0,"e":"0xFD = 11111101 → only bit 1 is 0."},
+   {"q":"Bit 3 in the ISR register is 1. IRQ5 and IRQ1 requests arrived (no mask). Who is serviced?","o":["IRQ1 (nested, interrupting IRQ3)","IRQ5","Both at the same time","Nobody"],"a":0,"e":"Only a request with a number lower than 3 can interrupt."},
+   {"q":"Which is the EOI command for the 8259?","o":["OUT 20h, 20h (AL = 20h)","OUT 21h, FFh","CLI","IRET"],"a":0,"e":"0x20 to port 0x20 (non-specific EOI)."},
+   {"q":"In LatencyMon a driver has DPC max = 2156 µs. What does this mean?","o":["Dangerous for real-time audio: crackling is likely","Everything is very good","The driver is not working","It is the disk speed"],"a":0,"e":"2.156 ms is close to or longer than the audio buffer period."},
+   {"q":"Which method needs the least processor time when transferring a large block from a very fast device?","o":["DMA","An interrupt for every word","Polling","All are equal"],"a":0,"e":"DMA: only setup and one final interrupt."}]
   </script></div>
 </section>
 
@@ -1076,7 +1076,7 @@ print(f"Asosiy dastur: {bosh} birlik")
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“DMA technology and the transfer of large volumes of data”</b> (2 hours). For the scenario of your variant, calculate polling, interrupt and DMA methods by processor time (use the model from task 4), describe how the interrupt signalling the end of a DMA transfer is handled and give a final recommendation.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Reading a 2 GB video file from an NVMe SSD (3500 MB/s)","Receiving 700 MB of files over Gigabit Ethernet","USB 2.0 fleshkadan 4 GB nusxalash (35 MB/s)","Audio interface: 48 kHz, 24 bit, stereo, one hour of recording","Web camera 1080p30 MJPEG (10 MB/s), 10 minutes of class","Keyboard: 3000 keystrokes in 1 hour","The image card is 4K30 (300 MB / s), 1 minute","50 GB of backup from the SATA HDD (150 MB/s)","1.5 GB of game updates through Wi-Fi 6 (100 MB/s)","Sending a 20 page PDF to the printer (5 MB)","Touch screen: each report at 120 Hz 16 bytes, 1 hour","Videokartaga 8 GB teksturalarni yuklash (PCIe 4.0 x16, 25 GB/s)"]
+  ["Reading a 2 GB video file from an NVMe SSD (3500 MB/s)","Receiving a 700 MB file over Gigabit Ethernet","Copying 4 GB from a USB 2.0 flash drive (35 MB/s)","Audio interface: 48 kHz, 24-bit, stereo, 1-hour recording","Webcam 1080p30 MJPEG (10 MB/s), a 10-minute lesson","Keyboard: 3000 key presses in 1 hour","Video capture card 4K30 (300 MB/s), 1 minute","A 50 GB backup from a SATA HDD (150 MB/s)","A 1.5 GB game update over Wi-Fi 6 (100 MB/s)","Sending a 20-page PDF (5 MB) to a printer","Touchscreen: 16 bytes per report at 120 Hz, 1 hour","Loading 8 GB of textures into the graphics card (PCIe 4.0 x16, 25 GB/s)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1419,7 +1419,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

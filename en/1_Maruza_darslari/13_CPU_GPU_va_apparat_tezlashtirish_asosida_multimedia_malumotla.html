@@ -683,16 +683,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Multimedia pipeline (media pipeline)","d":"A chain of stages that video or audio data passes through: capture → decoding → processing (filters) → encoding → packing into a container (mux)."},
-   {"t":"Kodek (codec)","d":"<b>Ko</b>dlovchi + <b>dek</b>odlovchi. Videoni siqib (encode) va qayta ochib (decode) beruvchi algoritm: H.264/AVC, H.265/HEVC, AV1, VP9."},
-   {"t":"Heterogeneous computing","d":"Using computing devices of different architectures (CPU, GPU, NPU, DSP, FPGA, dedicated blocks) together in a single system."},
-   {"t":"Host and device","d":"In a heterogeneous program the controlling CPU is the host, and the GPU or accelerator that receives the work is the device. A function that runs on the device is called a kernel."},
-   {"t":"Hardware acceleration","d":"Performing a task faster and with less energy on hardware built specifically for it, instead of on general-purpose cores."},
-   {"t":"Fiksirlangan funksiyali blok (fixed-function)","d":"Faqat bitta ishni (masalan, H.264 kodlash) bajaradigan, dasturlab bo‘lmaydigan sxema. Juda tejamkor, lekin moslashuvchan emas."},
-   {"t":"NVENC / NVDEC","d":"Separate hardware video encoder and decoder blocks in NVIDIA GPUs. They do not occupy the CUDA cores."},
-   {"t":"Intel Quick Sync Video (QSV)","d":"The hardware media engine in the integrated graphics (iGPU) of Intel processors and in Arc cards. It first appeared in 2011 with Sandy Bridge."},
-   {"t":"AMD VCN and AMF","d":"VCN (Video Core Next) — AMD GPU va APU laridagi apparat video bloki; AMF (Advanced Media Framework) — unga dasturlar murojaat qiladigan SDK."},
-   {"t":"WPP (Wavefront Parallel Processing)","d":"A parallelism method in HEVC: the rows of a frame are processed as a \"wave\", and each next row works 2 blocks behind the previous one."}
+   {"t":"Media pipeline","d":"The chain of stages that video or audio data passes through: receiving → decoding → processing (filters) → encoding → packing into a container (mux)."},
+   {"t":"Codec","d":"<b>Co</b>der + <b>dec</b>oder. An algorithm that compresses video (encode) and unpacks it again (decode): H.264/AVC, H.265/HEVC, AV1, VP9."},
+   {"t":"Heterogeneous computing","d":"Using compute devices of different architectures (CPU, GPU, NPU, DSP, FPGA, special units) together in one system."},
+   {"t":"Host and device","d":"In a heterogeneous program the controlling CPU is the host, and the GPU or accelerator that receives the work is the device. A function executed on the device is a kernel."},
+   {"t":"Hardware acceleration","d":"Performing a task faster and with less energy on hardware built specifically for it instead of on general-purpose cores."},
+   {"t":"Fixed-function block","d":"A non-programmable circuit that does only one job (for example, H.264 encoding). Very economical, but inflexible."},
+   {"t":"NVENC / NVDEC","d":"Separate hardware video encoder and decoder units in NVIDIA GPUs. They do not occupy the CUDA cores."},
+   {"t":"Intel Quick Sync Video (QSV)","d":"The hardware media engine in the integrated graphics (iGPU) of Intel processors and in Arc cards. It appeared in 2011 with Sandy Bridge."},
+   {"t":"AMD VCN and AMF","d":"VCN (Video Core Next) is the hardware video unit in AMD GPUs and APUs; AMF (Advanced Media Framework) is the SDK that programs use to access it."},
+   {"t":"WPP (Wavefront Parallel Processing)","d":"A parallelism method in HEVC: the rows of a frame are processed as a “wave”, each following row lagging 2 blocks behind the previous one."}
   ]
   </script></div>
 </section>
@@ -806,10 +806,10 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
     var w=document.getElementById('m13-pipe'); if(!w) return;
     var S=[
       {n:'Dekodlash (4K H.264)',o:[5.0,12.0,1.0],an:'NVDEC',out:1.5},
-      {n:'Masshtab 4K → 1080p',o:[4.0,0.3,null],out:0.6},
-      {n:'Color correction (LUT)',o:[7.0,0.5,null],out:0.6},
-      {n:'Shovqin tozalash',o:[38.0,3.5,null],out:0.6},
-      {n:'Kodlash (H.264)',o:[22.0,15.0,2.0],an:'NVENC',out:0}
+      {n:'Scaling 4K → 1080p',o:[4.0,0.3,null],out:0.6},
+      {n:'Colour correction (LUT)',o:[7.0,0.5,null],out:0.6},
+      {n:'Noise removal',o:[38.0,3.5,null],out:0.6},
+      {n:'Encoding (H.264)',o:[22.0,15.0,2.0],an:'NVENC',out:0}
     ];
     var pick=[0,0,0,0,0], done=false;
     var rows=w.querySelector('.m13-rows');
@@ -817,7 +817,7 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
       var d=document.createElement('div'); d.className='m13-st';
       var h='<b>'+(i+1)+'. '+s.n+'</b>';
       ['CPU','GPU','Blok'].forEach(function(lb,k){
-        var v=s.o[k]; h+='<button type="button" data-i="'+i+'" data-k="'+k+'"'+(v===null?' disabled':'')+'>'+(k===2&&s.an?s.an:lb)+'<small>'+(v===null?'yo‘q':v.toFixed(1)+' ms')+'</small></button>';
+        var v=s.o[k]; h+='<button type="button" data-i="'+i+'" data-k="'+k+'"'+(v===null?' disabled':'')+'>'+(k===2&&s.an?s.an:lb)+'<small>'+(v===null?'no':v.toFixed(1)+' ms')+'</small></button>';
       });
       d.innerHTML=h; rows.appendChild(d);
     });
@@ -840,7 +840,7 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
       w.querySelectorAll('.m13-st button[data-i]').forEach(function(b){ b.classList.toggle('on',+b.dataset.k===pick[+b.dataset.i]); });
       var r=calc(), bars=w.querySelector('.m13-bars'), h='';
       var mx=Math.max(r.per,1);
-      [['CPU','CPU'],['GPU','GPU yadrolari'],['DEC','Dekoder bloki'],['ENC','Enkoder bloki'],['PCIe','PCIe uzatish']].forEach(function(p){
+      [['CPU','CPU'],['GPU','GPU yadrolari'],['DEC','Decoder block'],['ENC','Encoder block'],['PCIe','PCIe transfer']].forEach(function(p){
         var v=r.dev[p[0]]; h+='<div class="m13-bar'+(v===r.per&&v>0?' bn':'')+'"><span>'+p[1]+'</span><div class="tr"><i style="width:'+(v/mx*100)+'%"></i></div><span>'+v.toFixed(1)+' ms</span></div>';
       });
       bars.innerHTML=h;
@@ -849,12 +849,12 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
       w.querySelector('.m13-w').textContent=r.watt.toFixed(0);
       w.querySelector('.m13-j').textContent=r.J.toFixed(2);
       var m=w.querySelector('.m13-msg'), bn=Object.keys(r.dev).filter(function(k){return r.dev[k]===r.per;})[0];
-      var nm={CPU:'CPU',GPU:'GPU yadrolari',DEC:'dekoder bloki',ENC:'enkoder bloki',PCIe:'PCIe uzatish'}[bn];
+      var nm={CPU:'CPU',GPU:'GPU yadrolari',DEC:'decoder block',ENC:'encoder block',PCIe:'PCIe transfer'}[bn];
       if(r.fps>=60){
-        m.innerHTML=':ik-ok: <b>'+r.fps.toFixed(0)+' frames/s</b> — real time achieved. The "bottleneck" is '+nm+'. Uzatishlar soni: '+r.nt+'. '+(r.J<1.0?'The energy use is also very low (all heavy stages are on the GPU and dedicated blocks, with no transfers) — professional applications choose exactly this scheme.':'Try to reduce the energy per frame further: which stage causes unnecessary copying?');
+        m.innerHTML=':ik-ok: <b>'+r.fps.toFixed(0)+' fps</b> — real time achieved. The bottleneck is '+nm+'. Number of transfers: '+r.nt+'. '+(r.J<1.0?'Energy use is also very economical (all heavy stages are on the GPU and special units, with no transfers) — this is exactly the scheme professional software chooses.':'Try to lower the energy per frame further: which stage is causing unnecessary data movement?');
         if(!done && window.KG && window.KG.setScore){ done=true; window.KG.setScore('m13-pipe',1,1,'Konveyer dispetcheri'); }
       } else {
-        m.innerHTML=':ik-ogoh: '+r.fps.toFixed(0)+' frames/s — real time not reached. The busiest device: <b>'+nm+'</b> ('+r.per.toFixed(1)+' ms/kadr). '+(r.nt>1?'Kadr '+r.nt+' times between CPU ↔ GPU — this costs time too.':'Give the heavy stage on this device to another worker.');
+        m.innerHTML=':ik-ogoh: '+r.fps.toFixed(0)+' fps — short of real time. Busiest device: <b>'+nm+'</b> ('+r.per.toFixed(1)+' ms/frame). '+(r.nt>1?'Kadr '+r.nt+' moves between CPU ↔ GPU — that takes time too.':'Give the heavy stage on this device to another worker.');
       }
     }
     w.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b||b.disabled) return; pick[+b.dataset.i]=+b.dataset.k; draw(); });
@@ -864,9 +864,9 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
   })();
   </script>
   <div class="w-trials" data-title="Experiments with the dispatcher"><script type="application/json">
-  [{"t":"Everything on the CPU","task":"<p>Press the \"All on the CPU\" button.</p>","predict":{"q":"Roughly how many frames per second do you get?","o":["13 ga yaqin","60 dan ko‘p","30 ga yaqin","200 dan ko‘p"],"a":0},"result":"≈ 13 fps, ≈ 76 ms per frame","why":"Barcha bosqichlar bitta qurilmada ketma-ket: 5 + 4 + 7 + 38 + 22 = 76 ms. Shovqin tozalash va kodlash CPU uchun eng og‘ir ishlar.","more":"Give only denoising to the GPU — how many transfers appear?"},
-   {"t":"Giving decoding to the GPU cores","task":"<p>In stage 1 choose \"GPU\" (12 ms).</p>","predict":{"q":"Why is decoding on GPU cores even slower than on the CPU?","o":["Entropy decoding is sequential — thousands of cores sit idle","Because the GPU frequency is low","GPU H.264 ni bilmaydi","This is a simulator error"],"a":0},"result":"12 ms — slower than on the CPU (5 ms)","why":"The first part of unpacking a compressed stream (CABAC/CAVLC) runs bit by bit: every bit depends on the previous one. Such work cannot be split among thousands of threads. That is why a separate NVDEC block is placed inside the GPU.","more":"Now choose NVDEC: 1 ms."},
-   {"t":"“Jumbled” assignment","task":"<p>Press the \"Mixed distribution\" button and look at the PCIe line.</p>","predict":{"q":"How many times does a frame cross the CPU ↔ GPU boundary in this scheme?","o":["4 marta","1 marta","0 marta","2 marta"],"a":0},"result":"4 ta uzatish, PCIe ≈ 3,3 ms; CPU baribir 42 ms band","why":"Every crossing means copying an uncompressed frame over PCIe. In a heterogeneous system what matters is not only splitting the work but also <b>keeping the data in one place</b>.","more":"Arrange the stages so that the number of transfers is 0."}]
+  [{"t":"Everything on the CPU","task":"<p>Press the “Everything on the CPU” button.</p>","predict":{"q":"Roughly how many fps will you get?","o":["Close to 13","More than 60","Close to 30","More than 200"],"a":0},"result":"≈ 13 fps, ≈ 76 ms per frame","why":"All stages run one after another on one device: 5 + 4 + 7 + 38 + 22 = 76 ms. Noise removal and encoding are the heaviest jobs for the CPU.","more":"Move only noise removal to the GPU — how many transfers will appear?"},
+   {"t":"Giving decoding to the GPU cores","task":"<p>At stage 1 choose “GPU” (12 ms).</p>","predict":{"q":"Why is decoding on GPU cores even slower than on the CPU?","o":["Entropy decoding is sequential — thousands of cores sit idle","Because the GPU clock frequency is low","GPU H.264 ni bilmaydi","This is a simulator error"],"a":0},"result":"12 ms — slower than on the CPU (5 ms)","why":"The first part of unpacking a compressed stream (CABAC/CAVLC) runs sequentially, bit by bit: each bit depends on the previous one. Such work cannot be split across thousands of threads. That is why a separate NVDEC unit is built into the GPU.","more":"Now choose NVDEC: 1 ms."},
+   {"t":"“Jumbled” assignment","task":"<p>Press the “Jumbled distribution” button and watch the PCIe line.</p>","predict":{"q":"In this scheme, how many times does a frame cross the CPU ↔ GPU boundary?","o":["4 times","1 marta","0 times","2 marta"],"a":0},"result":"4 transfers, PCIe ≈ 3.3 ms; the CPU is still busy for 42 ms","why":"Every boundary crossing means copying an uncompressed frame over PCIe. In a heterogeneous system what matters is not only dividing the work but also <b>keeping the data in one place</b>.","more":"Arrange the stages so that the number of transfers is 0."}]
   </script></div>
 </section>
 
@@ -902,7 +902,7 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
   <p>Look at the figure: the GPU reads hundreds of gigabytes per second from its own memory, but fetching data from CPU memory over PCIe is much slower. So the golden rule of a heterogeneous program is: <b>move the data once, do a lot of work on it, return the result once</b>.</p>
 
   <div class="w-order" data-title="How work is handed to the GPU" data-desc="A host program wants to run a filter on the GPU. Put the steps in the correct order."><script type="application/json">
-  ["Allocate memory on the device (GPU)","Copy the frame from host memory to device memory (H→D)","Launch the kernel with thousands of threads","Wait for the kernel to finish (synchronization)","Copy the result from the device to host memory (D→H)","Free the memory on the device"]
+  ["Allocating memory on the device (GPU)","Copying the frame from host memory to device memory (H→D)","Launching the kernel with thousands of threads","Waiting for the kernel to finish (synchronisation)","Copying the result from the device to host memory (D→H)","Freeing the memory on the device"]
   </script></div>
 
   <h3>Software platforms</h3>
@@ -938,9 +938,9 @@ else:
   <div class="callout tip"><span class="ct">Engineer’s tip</span><p>In unified-memory systems (Apple M, modern APUs) the GPU and CPU see the same memory, so there is almost no “copying” (<b>zero-copy</b>, <b>unified memory</b>). That is why even a laptop with a relatively weak GPU can perform better than expected in video editing.</p></div>
 
   <div class="w-quiz" data-title="Quick check: topic 13.2"><script type="application/json">
-  [{"q":"What is the main idea of heterogeneous computing?","o":["Run each task on the device with the architecture best suited to it","Make all the cores identical","Use only the GPU","Raise the CPU frequency"],"a":0,"e":"\"Heterogeneous\" means different. Different devices work according to their strengths."},
-   {"q":"What is the main reason a small job on a discrete GPU can be slower than on the CPU?","o":["The cost of copying data over PCIe and launching the job","The GPU has few cores","The GPU does not understand images","The operating system forbids it"],"a":0,"e":"The computation itself is fast, but the copying time eats up the gain."},
-   {"q":"Which platform works only on GPUs of a single manufacturer?","o":["CUDA","OpenCL","Vulkan","SYCL"],"a":0,"e":"CUDA — NVIDIA ning xususiy platformasi; OpenCL va Vulkan ochiq standartlar."}]
+  [{"q":"What is the main idea of heterogeneous computing?","o":["Running each task on the device whose architecture suits it best","Making all the cores identical","Using only the GPU","Raising the CPU frequency"],"a":0,"e":"“Heterogeneous” means different. Different devices each work to their own strengths."},
+   {"q":"What is the main reason a small job becomes slower on a discrete GPU than on the CPU?","o":["The cost of moving data over PCIe and launching","The GPU has few cores","The GPU does not understand images","The operating system forbids it"],"a":0,"e":"The computation itself is fast, but the transfer time eats up the gain."},
+   {"q":"Which platform works only on one manufacturer’s GPUs?","o":["CUDA","OpenCL","Vulkan","SYCL"],"a":0,"e":"CUDA is NVIDIA’s proprietary platform; OpenCL and Vulkan are open standards."}]
   </script></div>
 </section>
 
@@ -983,7 +983,7 @@ else:
     <li><div class="st-title">Hardware block</div><p>The frame sits in GPU memory; the block reads it and returns a compressed bitstream.</p></li>
   </ol>
   <div class="w-match" data-title="An API and its owner"><script type="application/json">
-  [["NVENC / NVDEC SDK","NVIDIA"],["oneVPL (Quick Sync)","Intel"],["AMF","AMD"],["VideoToolbox","Apple"],["VA-API","A general video acceleration interface on Linux"],["D3D11VA / DXVA2","The hardware decoding interface on Windows"]]
+  [["NVENC / NVDEC SDK","NVIDIA"],["oneVPL (Quick Sync)","Intel"],["AMF","AMD"],["VideoToolbox","Apple"],["VA-API","The general video acceleration interface in Linux"],["D3D11VA / DXVA2","The hardware decoding interface in Windows"]]
   </script></div>
 
   <h3>Advantages and limitations</h3>
@@ -1003,10 +1003,10 @@ else:
   </div>
 
   <div class="w-tf" data-title="Quick check: topic 13.3"><script type="application/json">
-  [{"s":"When NVENC works, the GPU cores used for games become fully busy.","a":false,"e":"NVENC — alohida apparat blok; u asosan o‘zining sxemasidan foydalanadi."},
-   {"s":"Intel Quick Sync Video is tied to the processor's integrated graphics (iGPU).","a":true,"e":"QSV — Intel grafik yadrosidagi media dvigatel; iGPU o‘chirilgan bo‘lsa, odatda ishlamaydi."},
-   {"s":"On an old graphics card, hardware encoding of the new AV1 codec can always be added by updating the driver.","a":false,"e":"A fixed-function block knows only the codecs built in at design time. AV1 encoding needs a new-generation chip."},
-   {"s":"An ASIC is higher than a CPU in flexibility.","a":false,"e":"The opposite: an ASIC is the least flexible but the most efficient."}]
+  [{"s":"While NVENC is working, the GPU cores used by the game are fully occupied.","a":false,"e":"NVENC is a separate hardware unit; it mainly uses its own circuitry."},
+   {"s":"Intel Quick Sync Video is tied to the processor’s integrated graphics (iGPU).","a":true,"e":"QSV is the media engine in Intel’s graphics core; if the iGPU is disabled, it usually does not work."},
+   {"s":"Hardware encoding for the new AV1 codec can always be added to an old video card with a driver update.","a":false,"e":"A fixed-function unit knows only the codecs built in at design time. AV1 encoding needs a new-generation chip."},
+   {"s":"An ASIC ranks above a CPU in flexibility.","a":false,"e":"On the contrary: an ASIC is the least flexible but the most economical."}]
   </script></div>
 </section>
 
@@ -1081,13 +1081,13 @@ else:
     function run(){
       clearInterval(timer); var s=0, N=total();
       timer=setInterval(function(){ paint(s); var act=0; for(var r=0;r<H;r++)for(var c=0;c<W;c++) if(T(r,c)===s) act++;
-        out.textContent='Step '+Math.min(s+1,N)+' / '+N+' · threads working in this step: '+act;
+        out.textContent='Step '+Math.min(s+1,N)+' / '+N+' · threads working at this step: '+act;
         if(s>=N){ clearInterval(timer); var sp=60/N;
-          out.innerHTML='Tayyor: <b>'+N+' qadam</b>, tezlanish 60 / '+N+' = <b>'+sp.toFixed(1)+'×</b>. '+(mode==='seq'?'A single thread — no parallelism at all.':mode==='wpp'?'There are 6 threads, but the speedup is not 6×: at the start and end of the wave the threads wait. The compression efficiency is preserved, though.':'The tiles are independent, so 4 threads give 4×. But prediction across the red lines is impossible — the size grows slightly.');
-          seen[mode]=1; if(Object.keys(seen).length===3 && window.KG && window.KG.setScore) window.KG.setScore('m13-wpp',1,1,'WPP simulyatori'); }
+          out.innerHTML='Done: <b>'+N+' steps</b>, speedup 60 / '+N+' = <b>'+sp.toFixed(1)+'×</b>. '+(mode==='seq'?'A single thread — no parallelism at all.':mode==='wpp'?'There are 6 threads, but the speedup is not 6×: threads wait at the start and end of the wave. Compression efficiency, however, is preserved.':'Tiles are independent, so 4 threads give 4×. But prediction across the red lines is impossible — the size grows slightly.');
+          seen[mode]=1; if(Object.keys(seen).length===3 && window.KG && window.KG.setScore) window.KG.setScore('m13-wpp',1,1,'WPP simulator'); }
         s++; },mode==='seq'?110:260);
     }
-    w.querySelectorAll('[data-m]').forEach(function(b){ b.addEventListener('click',function(){ clearInterval(timer); mode=b.dataset.m; w.querySelectorAll('[data-m]').forEach(function(x){x.classList.toggle('on',x===b);}); paint(-1); out.textContent='Mode chosen. Guess how many steps it will take and run it.'; }); });
+    w.querySelectorAll('[data-m]').forEach(function(b){ b.addEventListener('click',function(){ clearInterval(timer); mode=b.dataset.m; w.querySelectorAll('[data-m]').forEach(function(x){x.classList.toggle('on',x===b);}); paint(-1); out.textContent='The mode is selected. Guess how many steps it will take, then run it.'; }); });
     w.querySelector('.m13-go').addEventListener('click',run);
     paint(-1);
   })();
@@ -1147,27 +1147,27 @@ print(f"Nazariy tezlanish: {ketma / wpp:.1f}x")
     <div><span class="e">:ik-bulut:</span><b>Cloud transcoding</b>An uploaded video is split into segments and encoded in parallel on hundreds of servers.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"Entropy coding (CABAC) parallelizes very well across thousands of GPU cores.","a":false,"e":"In CABAC every bit depends on the previous state — it is a sequential process."},
-   {"s":"In WPP each row is encoded 2 blocks behind the previous row.","a":true,"e":"Because a block uses data from the block above and the block above-right."},
-   {"s":"Because tiles are independent, compression efficiency drops slightly.","a":true,"e":"Prediction is not made across a tile boundary."},
-   {"s":"On shared-memory SoCs, copying data from the CPU to the GPU is done over PCIe.","a":false,"e":"In an SoC the CPU and GPU share one memory — there is no copying over PCIe."},
-   {"s":"The Windows Task Manager can show the GPU's Video Encode and Video Decode load separately.","a":true,"e":"The graph types in the GPU section can be switched to \"Video Encode\" and \"Video Decode\"."}]
+  [{"s":"Entropy coding (CABAC) parallelises very well on the thousands of cores of a GPU.","a":false,"e":"In CABAC every bit depends on the previous state — it is a sequential process."},
+   {"s":"In WPP each row is encoded 2 blocks behind the previous row.","a":true,"e":"This is because a block uses data from the block above and the one above-right."},
+   {"s":"Because tiles are independent, compression efficiency drops slightly.","a":true,"e":"No prediction is made across a tile boundary."},
+   {"s":"In SoCs with shared memory, data is moved from CPU to GPU over PCIe.","a":false,"e":"In an SoC the CPU and GPU share one memory — there is no transfer over PCIe."},
+   {"s":"The Windows Task Manager can show the GPU’s Video Encode and Video Decode loads separately.","a":true,"e":"In the GPU section the graph types can be switched to “Video Encode” and “Video Decode”."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 13"><script type="application/json">
-  [{"q":"1080p (1920×1080), YUV 4:2:0, 8 bit formatdagi bitta kadr taxminan qancha joy egallaydi?","o":["3,1 MB","6,2 MB","1,0 MB","12,4 MB"],"a":0,"e":"1920 × 1080 × 1,5 = 3 110 400 bayt."},
-   {"q":"Which stage of the video pipeline runs most efficiently on GPU cores?","o":["Color correction and scaling","Entropiya dekodlash","Fayldan o‘qish","Packing into a container (mux)"],"a":0,"e":"The same operation for every pixel — massive parallel work."},
-   {"q":"What is meant by heterogeneous computing?","o":["Using devices of different architectures together in one system","Multiplying identical cores","Computing only in the cloud","Computing only on the GPU"],"a":0,"e":"CPU + GPU + NPU + DSP + ASIC — each at its own job."},
-   {"q":"In the host–device model, what is a \"kernel\"?","o":["A function that runs on the device in thousands of threads","The operating system kernel","A physical core of the CPU","A type of video memory"],"a":0,"e":"In CUDA/OpenCL a function that runs on the GPU is called a kernel."},
-   {"q":"How long does it take to copy a 12 MB frame one way to a discrete GPU over PCIe (25 GB/s)?","o":["≈ 0,5 ms","≈ 50 ms","≈ 5 ms","≈ 0,005 ms"],"a":0,"e":"12 MB / 25 000 MB/s = 0,00048 s ≈ 0,5 ms."},
+  [{"q":"About how much space does one 1080p (1920×1080), YUV 4:2:0, 8-bit frame take?","o":["3,1 MB","6,2 MB","1,0 MB","12,4 MB"],"a":0,"e":"1920 × 1080 × 1,5 = 3 110 400 bayt."},
+   {"q":"Which stage of the video pipeline runs most efficiently on GPU cores?","o":["Colour correction and scaling","Entropy decoding","Reading from a file","Packing into a container (mux)"],"a":0,"e":"The same operation for every pixel — massively parallel work."},
+   {"q":"What is meant by heterogeneous computing?","o":["Using devices of different architectures together in one system","Adding more identical cores","Computing only in the cloud","Computing only on the GPU"],"a":0,"e":"CPU + GPU + NPU + DSP + ASIC — each at its own job."},
+   {"q":"In the host–device model, what is a “kernel”?","o":["A function executed on the device in thousands of threads","The operating system kernel","A physical core of the CPU","A type of video memory"],"a":0,"e":"In CUDA/OpenCL a function that runs on the GPU is called a kernel."},
+   {"q":"How long does it take to move a 12 MB frame one way to a discrete GPU over PCIe (25 GB/s)?","o":["≈ 0,5 ms","≈ 50 ms","≈ 5 ms","≈ 0,005 ms"],"a":0,"e":"12 MB / 25 000 MB/s = 0,00048 s ≈ 0,5 ms."},
    {"q":"What is the hardware video engine in Intel processors called?","o":["Quick Sync Video","NVENC","VCN","Media Engine"],"a":0,"e":"NVENC is NVIDIA, VCN is AMD, Media Engine is Apple."},
-   {"q":"What is the main drawback of a fixed-function video block?","o":["It knows only the codecs and modes built in at design time","It uses a lot of power","It is slower than the CPU","Programming it is very easy"],"a":0,"e":"Flexibility is the price paid for efficiency."},
-   {"q":"Which encoder stage needs the most computation and parallelizes well?","o":["Motion estimation","Entropiya kodlash","Mux","Writing the file header"],"a":0,"e":"For each block, many candidate positions are checked independently."},
-   {"q":"In how many steps is a frame of 10×6 CTUs encoded with WPP (with enough threads)?","o":["20","60","16","10"],"a":0,"e":"W + 2(H − 1) = 10 + 10 = 20."},
-   {"q":"Which encoder should you choose so the game's FPS does not drop while streaming?","o":["The hardware encoder on the graphics card (NVENC/AMF/QSV)","x264 «veryslow» preseti","Raw video without encoding","CPU dagi x265"],"a":0,"e":"A hardware block barely occupies the cores the game needs."}]
+   {"q":"What is the main drawback of a fixed-function video unit?","o":["It knows only the codecs and modes built in at design time","It consumes a great deal of power","It is slower than a CPU","It is very easy to program"],"a":0,"e":"Flexibility is the price paid for economy."},
+   {"q":"Which encoder stage needs the most computation and parallelises well?","o":["Motion estimation","Entropy encoding","Mux","Writing the file header"],"a":0,"e":"For every block many candidate positions are checked independently."},
+   {"q":"In how many steps is a 10×6 CTU frame encoded with WPP (enough threads)?","o":["20","60","16","10"],"a":0,"e":"W + 2(H − 1) = 10 + 10 = 20."},
+   {"q":"Which encoder should be chosen so that game FPS does not drop while streaming?","o":["The hardware encoder on the video card (NVENC/AMF/QSV)","x264 «veryslow» preseti","Raw video without encoding","x265 on the CPU"],"a":0,"e":"A hardware unit hardly occupies the cores the game needs."}]
   </script></div>
 </section>
 
@@ -1196,17 +1196,17 @@ print(f"Nazariy tezlanish: {ketma / wpp:.1f}x")
     <li>Prepare a 1–2 page analytical paper for your variant: a pipeline diagram, which device performs each stage and why.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Watching 4K video on YouTube: the pipeline from decoding to the screen and the performer of each stage.",
-   "A game stream to Twitch/YouTube Live: the division of work between the game, scene composition (OBS) and NVENC.",
-   "Smartfonda 4K60 video yozish: kamera sensori → ISP → kodek → xotira; qaysi bloklar ishtirok etadi.",
+  ["Watching a 4K video on YouTube: the pipeline from decoding to the screen and who performs each stage.",
+   "Streaming a game to Twitch/YouTube Live: how work is divided among the game, scene composition (OBS) and NVENC.",
+   "Recording 4K60 video on a smartphone: camera sensor → ISP → codec → storage; which units take part.",
    "A Zoom/Google Meet video call: encoding the camera image, decoding incoming streams, background blur.",
-   "Exporting a reel in CapCut/Premiere Pro: comparing software and hardware encoding modes.",
-   "Sending a compressed video in Telegram: the re-encoding process on the phone and its parameters.",
+   "Exporting reels in CapCut/Premiere Pro: comparing software and hardware encoding modes.",
+   "Sending a compressed video in Telegram: re-encoding on the phone and its parameters.",
    "A surveillance camera system (16 cameras): the decoding and recording load on the video recorder.",
-   "A cloud transcoding service: converting one video to 5 qualities (1080p, 720p, 480p…) and segment parallelism.",
+   "A cloud transcoding service: converting one video into 5 qualities (1080p, 720p, 480p…) and segment parallelism.",
    "The AV1 codec: the history of hardware support and why it requires new-generation chips.",
-   "The Media Engine and shared memory in the Apple M series: advantages in editing.",
-   "Intel Quick Sync Video: what changes in an editing program when the iGPU is disabled.",
+   "The Media Engine and unified memory in the Apple M series: advantages for video editing.",
+   "Intel Quick Sync Video: what changes in editing software when the iGPU is disabled.",
    "Audio processing: DSP, noise suppression and audio codecs (AAC, Opus) — hardware and software approaches."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
@@ -1551,7 +1551,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "kte", "title": "输入输出系统、控制器、端口与 DMA", "lead": "即使正在从U盘拷贝一部4 GB的电影，光标照样移动自如，Telegram里的音乐也不中断。此时处理器并没有一个字节一个字节地搬运——这项工作由<b>控制器</b>、<b>端口</b>和<b>DMA</b>完成。今天我们逐层揭开电脑的“海关与物流部门”——输入输出系统——并在模拟器中实测三种传输方式。", "duration": "2 个学时（80 分钟）", "goals": ["解释输入/输出（I/O）系统的功能，以及它在总线、芯片组、控制器和设备各层次上的结构", "举例说明控制器寄存器（状态、命令、数据）和端口（I/O port、MMIO）的工作原理", "从处理器负载角度比较程序查询（polling）、中断和 DMA 三种数据传输方式", "按顺序说出 DMA 传输的各个阶段（设置、占用总线、传送、结束中断）", "计算多媒体设备（摄像机、麦克风、视频采集卡）的数据流速率并选择合适的接口", "用 Python 编写计算 I/O 传输时间和数据流速率的小程序"], "plan": ["输入/输出系统的功能与组成", "控制器与端口的工作原理", "DMA 机制与数据直接送入内存", "多媒体设备数据的接收与发送过程"], "file": "10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "kte", "title": "输入输出系统、控制器、端口与 DMA", "lead": "即使正在从U盘拷贝一部4 GB的电影，光标照样移动自如，Telegram里的音乐也不中断。此时处理器并没有一个字节一个字节地搬运——这项工作由<b>控制器</b>、<b>端口</b>和<b>DMA</b>完成。今天我们逐层揭开电脑的“海关与物流部门”——输入输出系统——并在模拟器中实测三种传输方式。", "duration": "2课时（80分钟）", "goals": ["解释输入/输出（I/O）系统的功能，以及它在总线、芯片组、控制器和设备各层次上的结构", "举例说明控制器寄存器（状态、命令、数据）和端口（I/O port、MMIO）的工作原理", "从处理器负载角度比较程序查询（polling）、中断和 DMA 三种数据传输方式", "按顺序说出 DMA 传输的各个阶段（设置、占用总线、传送、结束中断）", "计算多媒体设备（摄像机、麦克风、视频采集卡）的数据流速率并选择合适的接口", "用 Python 编写计算 I/O 传输时间和数据流速率的小程序"], "plan": ["输入/输出系统的功能与组成", "控制器与端口的工作原理", "DMA 机制与数据直接送入内存", "多媒体设备数据的接收与发送过程"], "file": "10_Kiritish_chiqarish_tizimlari_kontrollerlar_portlar_va_DMA.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -670,16 +670,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"输入输出（I/O, Input/Output）","d":"处理器和内存与外部设备 （键盘，磁盘，摄像头，网络） 之间的数据交换以及支持该交换的硬件软件组."},
-   {"t":"Kontroller (I/O moduli)","d":"电子单元是将设备安装到电路上并控制它：USB主机控制器，SATA/AHCI，NVMe，音频 （HDA），网络控制器."},
-   {"t":"Port (I/O port)","d":"访问控制器注册表的地址. x86 有一个单独的 64 K 的端口空间 （<code>IN</code>/<code>OUT</code> 在日常生活中， port也可以是外接口 （USB，HDMI）."},
-   {"t":"状态注册表","d":"设备状态比特： band （BUSY）， ready （READY）， error （ERROR）， buffer full （OBF）."},
-   {"t":"MMIO (Memory-Mapped I/O)","d":"设备注册表将映射到简单的内存地址：处理器可以把它们 <code>MOV</code> 这就是PCIe设备的基本方式."},
-   {"t":"软件查询 （投票）","d":"处理器在循环中反复读取状态记录，等待设备准备好.这很简单，但却浪费了处理器的时间."},
-   {"t":"关闭 （中断， IRQ）","d":"设备向处理器发出\"关注我\"的硬件信号，该处理器将停止当前工作并运行专门的处理程序."},
-   {"t":"DMA (Direct Memory Access)","d":"直接访问内存：在没有处理器参与的情况下，将数据块传输到设备和操作内存之间的机制."},
-   {"t":"车轮拥有 （bus mastering）","d":"设备可以暂时自动控制磁盘并独立访问内存.这正是PCIe设备的DMA所实现的方式."},
-   {"t":"Drayver (driver)","d":"操作系统中的软件：它知道如何设置控制器注册表，连接和使用DMA."}
+   {"t":"输入输出（I/O, Input/Output）","d":"处理器和存储器与外部设备（键盘、磁盘、摄像头、网络）之间的数据交换，以及支持这种交换的软硬件的总称。"},
+   {"t":"控制器（I/O 模块）","d":"把设备接到总线上并对其进行控制的电子模块：USB 主机控制器、SATA/AHCI、NVMe、音频（HDA）、网络控制器。内部有寄存器和缓冲区。"},
+   {"t":"Port (I/O port)","d":"访问控制器寄存器所用的地址。x86 有独立的 64 K 端口空间（<code>IN</code>/<code>OUT</code> 指令）。日常用语中“端口”也指外部接口（USB、HDMI）。"},
+   {"t":"状态寄存器（status register）","d":"表示设备状态的位：“忙”（BUSY）、“就绪”（READY）、“错误”（ERROR）、“缓冲区满”（OBF）。"},
+   {"t":"MMIO (Memory-Mapped I/O)","d":"设备寄存器被“映射”到普通的内存地址上：处理器用 <code>MOV</code> 读写它们。这是 PCIe 设备的主要方式。"},
+   {"t":"程序查询（polling）","d":"处理器在循环中反复读取状态寄存器，等待设备就绪。简单，但白白浪费处理器时间。"},
+   {"t":"中断（interrupt，IRQ）","d":"设备向处理器发出的“请处理我”的硬件信号。处理器暂停当前工作，执行专门的处理程序。"},
+   {"t":"DMA (Direct Memory Access)","d":"直接存储器访问：无需处理器参与，在设备与主存之间传输数据块的机制。"},
+   {"t":"总线主控（bus mastering）","d":"设备能够暂时自行控制总线、独立访问内存。PCIe 设备的 DMA 正是这样实现的。"},
+   {"t":"驱动程序（driver）","d":"操作系统中的一个程序：它“懂得”如何设置控制器寄存器，以及如何处理中断和 DMA。"}
   ]
   </script></div>
 </section>
@@ -809,14 +809,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       return p;
     }
     function texts(sp){
-      if(m==='poll') return ':ik-xato: Polling: protsessor butun vaqt davomida «tayyormisan?» deb so‘rab turdi. Qurilma qanchalik sekin bo‘lsa, shuncha ko‘p vaqt behuda ketadi.';
-      if(m==='int' && sp==='fast') return ':ik-ogoh: Tez qurilmada har blok uchun uzilish — juda qimmat: kontekstni saqlash va tiklash har safar takrorlanadi. Protsessor deyarli faqat uzilishlarga xizmat qildi. Shuning uchun tez qurilmalar DMA ishlatadi.';
-      if(m==='int') return ':ik-ok: Sekin qurilmada uzilish — ideal: bloklar orasidagi uzun pauzalarda protsessor foydali ish qiladi, faqat ma’lumot kelganda qisqa ISR bajariladi.';
-      return ':ik-tabrik: DMA: protsessor faqat boshida kontrollerni sozladi va oxirida bitta «tayyor» uzilishini oldi. Qolgan vaqt to‘liq foydali ishga ketdi.';
+      if(m==='poll') return ':ik-xato: 查询方式：处理器自始至终都在问“准备好了吗？”。设备越慢，白白浪费的时间就越多。';
+      if(m==='int' && sp==='fast') return ':ik-ogoh: 对快速设备来说，每个数据块都中断一次代价极高：每次都要保存和恢复上下文。处理器几乎只在处理中断。因此快速设备使用 DMA。';
+      if(m==='int') return ':ik-ok: 对慢速设备来说，中断是理想方式：在数据块之间的长间隔里，处理器做有用的工作，只在数据到达时执行一个简短的 ISR。';
+      return ':ik-tabrik: DMA：处理器只在开始时设置控制器，结束时收到一次“完成”中断。其余时间全部用于有用的工作。';
     }
     w.querySelector('.m10-go').addEventListener('click',function(){
       clearInterval(timer); var p=plan(), k=0, sp=w.querySelector('.m10-sp').value, red=0, yel=0;
-      cells.forEach(function(c){c.className='';}); msg.textContent='Uzatilmoqda…';
+      cells.forEach(function(c){c.className='';}); msg.textContent='传输中…';
       timer=setInterval(function(){
         if(k>=60){ clearInterval(timer); msg.innerHTML=texts(sp); return; }
         cells[k].className=p[k]; if(p[k]!=='g'){ if(p[k]==='r') red++; else yel++; }
@@ -831,10 +831,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <div class="w-tf" data-title="快速检测：主题 10.1"><script type="application/json">
-  [{"s":"控制器 （I/O模块） 将设备与处理器之间的速度和格式差异平衡.","a":true,"e":"缓冲，格式调整和管理是I/O模块的主要功能."},
-   {"s":"在现代计算机中，所有的设备都通过芯片组连接在一起.","a":false,"e":"视频卡和通常一两个NVMe磁盘直接连接到处理器的PCIe线路."},
-   {"s":"在Polling方法中，等待处理器设备的时间也被认为是忙碌的.","a":true,"e":"处理器在循环中读取状态寄存器，没有其他有用的工作."},
-   {"s":"对于快速的构建，最有效的方式就是在每一个字上发送断路.","a":false,"e":"切断的成本 （保存/恢复） 在快速设备上，这个成本会重复很多次."}]
+  [{"s":"控制器（I/O 模块）用于协调设备与处理器之间在速度和格式上的差异。","a":true,"e":"缓冲、格式转换和控制是 I/O 模块的主要任务。"},
+   {"s":"在现代计算机中，所有设备都只通过芯片组连接。","a":false,"e":"显卡以及通常一两块 NVMe 硬盘直接连接到处理器自身的 PCIe 通道上。"},
+   {"s":"采用查询方式时，处理器等待设备的时间也算作被占用。","a":true,"e":"处理器在循环中不停读取状态寄存器——这段时间它不做其他有用的工作。"},
+   {"s":"对快速设备来说，每传一个字就发一次中断是最高效的方法。","a":false,"e":"中断本身有开销（保存/恢复上下文）。对快速设备来说，这一开销会重复非常多次——DMA 更合适。"}]
   </script></div>
 </section>
 
@@ -934,15 +934,15 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function L(s){ log.textContent+='\n'+s; log.scrollTop=log.scrollHeight; }
     function show(){ w.querySelector('.b0').className=obf?'b0 on':'b0'; w.querySelector('.m10k-d').textContent=obf?('0x'+q[0]):'--'; w.querySelector('.m10k-w').textContent=wasted; }
     w.querySelectorAll('[data-k]').forEach(function(b){ b.addEventListener('click',function(){
-      if(q.length>=4){ L('控制器缓冲区已经满了 ，没有新按'); return; }
-      q.push(SC[b.dataset.k]); obf=1; L('qurilma: «'+b.dataset.k+'» bosildi → skan-kod 0x'+SC[b.dataset.k]+' buferga'); show(); }); });
+      if(q.length>=4){ L('! 控制器缓冲区已满——新的按键丢失了'); return; }
+      q.push(SC[b.dataset.k]); obf=1; L('设备：«'+b.dataset.k+'» bosildi → skan-kod 0x'+SC[b.dataset.k]+' buferga'); show(); }); });
     w.querySelector('.m10k-st').addEventListener('click',function(){
-      L('IN AL,0x64 → AL = '+(obf?'0x01 (OBF=1: ma’lumot tayyor)':'0x00 (OBF=0: hali hech narsa yo‘q)'));
+      L('IN AL,0x64 → AL = '+(obf?'0x01（OBF=1：数据已就绪）':'0x00（OBF=0：暂时什么也没有）'));
       if(!obf){ wasted++; } show(); });
     w.querySelector('.m10k-rd').addEventListener('click',function(){
-      if(!obf){ wasted++; L('首先我们需要检查一下.'); show(); return; }
-      var v=q.shift(); L('IN AL,0x60 → AL = 0x'+v+'  (skan-kod o‘qildi)'); obf=q.length?1:0; show();
-      if(wasted>=5) L('; Xulosa: '+wasted+' 在现实系统中，这是 IRQ1 断开的结果.');
+      if(!obf){ wasted++; L('IN AL,0x60 → 过时/无效的值！应该先检查状态。'); show(); return; }
+      var v=q.shift(); L('IN AL,0x60 → AL = 0x'+v+'  （扫描码已读取）'); obf=q.length?1:0; show();
+      if(wasted>=5) L('; Xulosa: '+wasted+' 次无效查询——这就是查询方式的代价。在实际系统中，这项工作由 IRQ1 中断完成。');
     });
     show();
   })();
@@ -964,7 +964,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </tbody></table></div>
 
   <div class="w-match" data-title="寄存器还是端口——它起什么作用？"><script type="application/json">
-  [["状态寄存器","准备，禁断和错误位"],["命令寄存器","告诉设备读取行业"],["数据寄存器","扩展字节或词"],["输入/输出命令","Port-mapped I/O"],["在 BAR 窗口上播放 MOV","Memory-mapped I/O"],["xHCI","USB xost-kontrolleri"]]
+  [["状态寄存器","“就绪”“忙”“错误”位"],["命令寄存器","向设备发出“读扇区”指令"],["数据寄存器","正在传输的字节或字"],["IN / OUT 指令","Port-mapped I/O"],["通过 BAR 窗口执行 MOV","Memory-mapped I/O"],["xHCI","USB xost-kontrolleri"]]
   </script></div>
 </section>
 
@@ -1024,18 +1024,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function move(i){ S[i].className=''; S[i].textContent=''; D[i].className='n'; D[i].textContent='B'+i; }
     function run(mode){
       reset(); var k=0, fr=0, io=0, tick=0, bus=w.querySelector('.m10d-bus'), msg=w.querySelector('.m10d-msg');
-      if(mode==='dma'){ io=40; set('.m10d-io',io); set('.m10d-ra','设备'); set('.m10d-rb','0x8000'); set('.m10d-rc',N); set('.m10d-rs2','ishlamoqda'); msg.innerHTML='1） 处理器调整了注册表 （40次） 并恢复工作.'; }
-      else { msg.innerHTML='处理器自动读取和写入每个块：IN → MOV →状态检查...'; }
+      if(mode==='dma'){ io=40; set('.m10d-io',io); set('.m10d-ra','设备'); set('.m10d-rb','0x8000'); set('.m10d-rc',N); set('.m10d-rs2','ishlamoqda'); msg.innerHTML='1) 处理器设置好寄存器（40 个周期），然后回去做自己的工作。'; }
+      else { msg.innerHTML='处理器正在亲自读写每一个数据块：IN → MOV → 检查状态…'; }
       t=setInterval(function(){
         tick++;
         if(mode==='pio'){
           if(tick%2===0 && k<N){ move(k); k++; } io+=50; set('.m10d-io',io);
-          if(k>=N){ clearInterval(t); msg.innerHTML=':ik-xato: PIO tugadi. Protsessor '+io+' 只是在运输机 <b>没有</b> 视频无法计算图像.'; }
+          if(k>=N){ clearInterval(t); msg.innerHTML=':ik-xato: PIO 结束。处理器整整 '+io+' 个周期只忙于搬运数据，<b>一帧</b>视频也没能计算。'; }
         } else {
-          if(tick%2===0 && k<N){ bus.className='m10d-bus d'; bus.textContent='线路所有者： DMA （盗电）'; move(k); k++; set('.m10d-rc',N-k); set('.m10d-rb','0x'+(0x8000+k*512).toString(16).toUpperCase()); }
+          if(tick%2===0 && k<N){ bus.className='m10d-bus d'; bus.textContent='总线占用者：DMA（周期窃取）'; move(k); k++; set('.m10d-rc',N-k); set('.m10d-rb','0x'+(0x8000+k*512).toString(16).toUpperCase()); }
           else { bus.className='m10d-bus'; bus.textContent='总线主控者：CPU'; fr++; set('.m10d-fr',fr); }
-          if(k>=N){ clearInterval(t); io+=25; set('.m10d-io',io); set('.m10d-rs2','tugadi → IRQ'); bus.className='m10d-bus'; bus.textContent='总线主控者：CPU';
-            msg.innerHTML=':ik-tabrik: DMA tugadi va bitta uzilish keldi (25 takt). Protsessor jami '+io+' 在剩下的时间里 <b>'+fr+'</b> 每一个视频都被视为一段时间.'; }
+          if(k>=N){ clearInterval(t); io+=25; set('.m10d-io',io); set('.m10d-rs2','完成 → IRQ'); bus.className='m10d-bus'; bus.textContent='总线主控者：CPU';
+            msg.innerHTML=':ik-tabrik: DMA 完成，只来了一次中断（25 个周期）。处理器总共花了 '+io+' 个周期，并在剩余时间里<b>'+fr+'</b> 帧视频的计算已完成。'; }
         }
       },220);
     }
@@ -1057,7 +1057,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p>现代计算机几乎不再使用独立的“中央”DMA 芯片（老式的 Intel 8237）。取而代之的是，每个 PCIe 设备本身就是<b>总线主控者</b>（bus master），自行访问内存：NVMe 硬盘、网卡、显卡都有自己的 DMA 引擎。出于安全考虑，<b>IOMMU</b>（Intel VT-d、AMD-Vi）只允许设备写入获准的内存区域——否则一个“恶意”的 Thunderbolt 设备就能读走整个内存。</p>
 
   <div class="w-order" data-title="将 DMA 传输的各阶段按顺序排列" data-desc="拖动或使用 ↑ ↓ 按钮排成正确顺序。"><script type="application/json">
-  ["驱动程序将源，接收地址和字节数记录到DMA寄存器","处理器发出了命令，然后返回另一个任务","设备发送DMA请求 （DREQ）","DMA 控制器占据了车位 （HOLD / HLDA）","数据从设备传输到RAM，计算器减小","当计数器为零时，将向处理器发送断开"]
+  ["驱动程序向 DMA 寄存器写入源、目标地址和字节数","处理器发出“开始”命令后回去做其他工作","设备发出 DMA 请求（DREQ）","DMA 控制器接管总线（HOLD / HLDA）","数据从设备传到 RAM，计数器递减","计数器减到零时，向处理器发出中断"]
   </script></div>
 
   <h3>算一算：三种方式的代价</h3>
@@ -1198,27 +1198,27 @@ else:
     <div><span class="e">:ik-saqlash:</span><b>拷贝到U盘</b>文件系统通过DMA传输数据块——所以电脑不会“卡死”。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"在x86 <code>IN</code> 和第 <code>OUT</code> 这些命令用于端口映射的I/O.","a":true,"e":"它们会访问一个单独的64K端口空间."},
-   {"s":"在DMA传输完成后，无需向处理器发送任何消息.","a":false,"e":"连接完成后，DMA控制器会发送一个断开信号."},
-   {"s":"在同步的 USB 传输中，无法转发错误数据包.","a":true,"e":"对于音频/视频来说，延迟数据是无用的，所以保证时间更重要."},
-   {"s":"在循环窃取模式下，DMA将整个区块传输而不会释放链条.","a":false,"e":"这是一个突发模式，在循环窃取中，DMA每次传输一个单词都会返回一个字符串."},
-   {"s":"IOMMU 确保设备只能通过 DMA 写入允许的内存区域.","a":true,"e":"这可以防止DMA攻击 （例如恶意Thunderbolt设备）."}]
+  [{"s":"在 x86 中，<code>IN</code> 和 <code>OUT</code> 指令用于端口映射 I/O（port-mapped I/O）。","a":true,"e":"它们访问独立的 64 K 端口空间。"},
+   {"s":"DMA 传输完成后，处理器收不到任何通知。","a":false,"e":"传输完成后，DMA 控制器发出中断——处理器由此得知。"},
+   {"s":"在 USB 同步（isochronous）传输中，出错的数据包不会重传。","a":true,"e":"对音频/视频来说，迟到的数据毫无用处，因此有保证的时间更重要。"},
+   {"s":"在周期窃取模式下，DMA 在不释放总线的情况下传送整个数据块。","a":false,"e":"那是突发（burst）模式。在周期窃取中，DMA 每次只传一个字，然后交还总线。"},
+   {"s":"IOMMU 确保设备只能通过 DMA 写入允许访问的内存区域。","a":true,"e":"这可以防御 DMA 攻击（例如恶意的 Thunderbolt 设备）。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 10 结业测试"><script type="application/json">
-  [{"q":"一个I/O模块 （控制器） 的主要功能之一是什么？","o":["通过缓冲平衡设备与处理器之间的速度差异","编译应用程序","扩展工作内存","增加处理器的频率"],"a":0,"e":"缓冲，管理，格式调整和错误检测是I/O模块的任务."},
-   {"q":"状态记录的作用是什么？","o":["报告设备是否已准备好，正在使用或有故障","保存正在扩展的字节","发送一个构建命令","保存内存位置"],"a":0,"e":"状态记录中的比特是BUSY，READY，ERROR和OBF."},
-   {"q":"存储映射式的I/O与端口映射式 I/O的主要区别？","o":["设备注册表位于通用内存地址区，并通过普通的 MOV 来访问","仅使用IN/OUT命令","设备只能连接到芯片组","不能使用DMA"],"a":0,"e":"MMIO — xotira manzillari orqali; port-mapped — alohida port maydoni va IN/OUT."},
-   {"q":"什么是最浪费时间的处理器？","o":["软件查询 （投票）","DMA","通过切断 （缓冲）","Scatter-gather DMA"],"a":0,"e":"在等待的過程中，投票處理器也很忙."},
-   {"q":"如何让处理器知道DMA传输已结束？","o":["DMA 控制器发送断开","处理器每纳秒检查RAM","用户点击按","自动关闭车轮"],"a":0,"e":"最终断路是DMA循环的最后一个阶段."},
-   {"q":"在哪种DMA模式下，DMA每次传输一个单词都会将链条返回处理器？","o":["循环窃取 （cycle stealing）","Paketli (burst)","Shaffof","PIO"],"a":0,"e":"循环窃取从处理器中偷走一个节点."},
-   {"q":"1920×1080，2字节/像素，30/秒的未压缩视频流大约是多少？","o":["≈124 MB/s","≈12 MB/s","≈1,2 GB/s","≈480 MB/s"],"a":0,"e":"1920×1080×2×30 = 124 416 000 B/s."},
-   {"q":"这是一个可以通过USB传输音频和视频的保证传输模式？","o":["Izoxron (isochronous)","Ommaviy (bulk)","Boshqaruv (control)","Polling"],"a":0,"e":"传输时间是保证的，但不会转发错误."},
-   {"q":"现代PCIe设备 （NVM，网络卡） 是如何实现DMA的？","o":["他是车轮的主人 （bus master），可以独立访问内存","仅使用英特尔 8237","通过处理器的IN/OUT命令","DMA ishlatmaydi"],"a":0,"e":"总线掌握是现代DMA的基础."},
-   {"q":"在48kHz的频率下，一个480个音频样本缓冲器能提供多少延迟？","o":["10 ms","1 ms","48 ms","4,8 ms"],"a":0,"e":"480 / 48 000 = 0,01 s = 10 ms."}]
+  [{"q":"下列哪项是 I/O 模块（控制器）的主要任务之一？","o":["通过缓冲协调设备与处理器之间的速度差异","编译程序","扩充主存","提高处理器的频率"],"a":0,"e":"缓冲、控制、格式转换和检错是 I/O 模块的任务。"},
+   {"q":"状态寄存器的作用是什么？","o":["报告设备处于就绪、忙或错误状态","保存正在传输的字节","向设备发出命令","保存内存地址"],"a":0,"e":"BUSY、READY、ERROR、OBF 等位位于状态寄存器中。"},
+   {"q":"内存映射 I/O 与端口映射 I/O 的主要区别是什么？","o":["设备寄存器位于统一的内存地址空间中，用普通的 MOV 访问","只使用 IN/OUT 指令","设备只能连接到芯片组","无法使用 DMA"],"a":0,"e":"MMIO 通过内存地址访问；端口映射则使用独立的端口空间和 IN/OUT。"},
+   {"q":"哪种方式下处理器浪费的时间最多？","o":["程序查询（polling）","DMA","中断方式（慢速设备）","Scatter-gather DMA"],"a":0,"e":"采用查询方式时，处理器在等待期间也一直被占用。"},
+   {"q":"处理器怎样得知 DMA 传输已完成？","o":["DMA 控制器发出中断","处理器每纳秒检查一次 RAM","用户按下一个键","总线自动关闭"],"a":0,"e":"最后的中断是 DMA 周期的最后一个阶段。"},
+   {"q":"哪种 DMA 模式每次只传送一个字，然后把总线交还给处理器？","o":["周期窃取（cycle stealing）","Paketli (burst)","透明","PIO"],"a":0,"e":"周期窃取就是从处理器那里“偷走”一个周期。"},
+   {"q":"1920×1080、每像素 2 字节、30 帧/秒的未压缩视频流大约是多少？","o":["≈124 MB/s","≈12 MB/s","≈1,2 GB/s","≈480 MB/s"],"a":0,"e":"1920×1080×2×30 = 124 416 000 B/s."},
+   {"q":"通过 USB 传输音频和视频时，使用哪种带宽有保证的模式？","o":["Izoxron (isochronous)","批量（bulk）","控制（control）","Polling"],"a":0,"e":"同步（isochronous）传输保证时间，但出错时不重传。"},
+   {"q":"现代 PCIe 设备（NVMe、网卡）如何实现 DMA？","o":["自己充当总线主设备（bus master），独立访问内存","只能通过 Intel 8237 芯片","通过处理器的 IN/OUT 指令","DMA ishlatmaydi"],"a":0,"e":"总线主控是现代 DMA 的基础。"},
+   {"q":"在 48 kHz 采样率下，480 个采样的音频缓冲区带来多少延迟？","o":["10 ms","1 ms","48 ms","4,8 ms"],"a":0,"e":"480 / 48 000 = 0,01 s = 10 ms."}]
   </script></div>
 </section>
 
@@ -1247,7 +1247,7 @@ else:
     <li>用框图画出从设备到内存的数据通路。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["USB 网络摄像头 1080p30 （可使用 MJPEG 和 YUY2 模式）","USB 麦克风 48 kHz / 24 bit （计算缓冲延迟）","千兆以太网网络卡 （数据包流和DMA环缓冲区）","NVMe SSD (PCIe 4.0 x4, bus mastering DMA)","SATA SSD 和 AHCI 控制器","图像接收卡 （HDMI capture， 4K30）","USB 音频接口 （音乐录制，ASIO）","Wi-Fi 6 adapteri (PCIe yoki M.2)","Tashqi USB 3.2 Gen 2 SSD","蓝牙耳机 （USB/PCIe控制器，音频编解码器）","游戏鼠标的频率为 1000 Hz","Monitor 4K 60 Hz (HDMI 2.0 / DP 1.4 oqimi)"]
+  ["USB 摄像头 1080p30（比较 MJPEG 和 YUY2 两种模式）","USB 麦克风 48 kHz / 24 位（计算缓冲延迟）","千兆以太网卡（数据包流与 DMA 环形缓冲区）","NVMe SSD (PCIe 4.0 x4, bus mastering DMA)","SATA SSD 与 AHCI 控制器","视频采集卡（HDMI 采集，4K30）","USB 音频接口（音乐录制，ASIO）","Wi-Fi 6 网卡（PCIe 或 M.2）","外置 USB 3.2 Gen 2 SSD","蓝牙耳机（USB/PCIe 控制器，音频编解码器）","1000 Hz 游戏鼠标（中断频率）","4K 60 Hz 显示器（HDMI 2.0 / DP 1.4 数据流）"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1446,7 +1446,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1460,7 +1460,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1592,7 +1592,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Идентификатор поставщика","d":"16-битный код, присвоенный производителю PCI-SIG: 10DE NVIDIA, 8086 Intel, 1022 AMD, 10EC Realtek."},
-   {"t":"Идентификатор устройства","d":"16-битовый код, присвоенный производителем устройства. Пара VEN + DEV используется для выбора драйвера."},
-   {"t":"Hardware Ids","d":"Windows’dagi to‘liq identifikator satri: PCI\\VEN_xxxx&DEV_xxxx&SUBSYS_xxxxxxxx&REV_xx."},
-   {"t":"Class code","d":"Класс устройства: 03 контроллер дисплея, 01 хранилище (01 08 NVMe), 02 сеть, 06 мост (ротовый порт)."},
-   {"t":"Максимальная / текущая скорость ссылки","d":"Максимальная скорость линии , поддерживаемая устройством и согласованная в настоящее время (2,5 / 5 / 8 / 16 / 32 GT/s)."},
-   {"t":"Максимальная / текущая ширина ссылки","d":"Максимальное и текущее число линий: x1, x2, x4, x8, x16."},
-   {"t":"LnkCap / LnkSta","d":"Строки в выходе Linux lspci -vv: Link Capabilities и Link Status ."},
-   {"t":"Bus:Device.Function (BDF)","d":"PCI qurilmaning manzili, masalan 01:00.0 — 1-shina, 0-qurilma, 0-funksiya."}
+   {"t":"Vendor ID (VEN)","d":"16-битный код, выданный производителю организацией PCI-SIG: 10DE — NVIDIA, 8086 — Intel, 1022 — AMD, 10EC — Realtek."},
+   {"t":"Device ID (DEV)","d":"16-битный код, который производитель присвоил своему устройству. Пара VEN + DEV используется для выбора драйвера."},
+   {"t":"Hardware Ids","d":"Полная строка идентификатора в Windows: PCI\\VEN_xxxx&DEV_xxxx&SUBSYS_xxxxxxxx&REV_xx."},
+   {"t":"Class code","d":"Класс устройства: 03 — контроллер дисплея, 01 — хранение (01 08 — NVMe), 02 — сеть, 06 — мост (root port)."},
+   {"t":"Max / Current link speed","d":"Максимальная скорость линии, поддерживаемая устройством, и согласованная сейчас (2,5 / 5 / 8 / 16 / 32 GT/s)."},
+   {"t":"Max / Current link width","d":"Максимальное и текущее число линий: x1, x2, x4, x8, x16."},
+   {"t":"LnkCap / LnkSta","d":"Строки вывода Linux lspci -vv: Link Capabilities (возможности) и Link Status (текущее состояние)."},
+   {"t":"Bus:Device.Function (BDF)","d":"Адрес PCI-устройства, например 01:00.0 — шина 1, устройство 0, функция 0."}
   ]
   </script></div>
 </section>
@@ -687,7 +687,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <table><thead><tr><th>Поколение</th><th>GT/s</th><th>Кодирование</th><th>Одна линия</th><th>Код Windows*</th></tr></thead><tbody>
     <tr><td>Gen 1</td><td>2,5</td><td>8b/10b</td><td>250 МБ/с</td><td>1</td></tr>
     <tr><td>Gen 2</td><td>5,0</td><td>8b/10b</td><td>500 МБ/с</td><td>2</td></tr>
-    <tr><td>Gen 3</td><td>8,0</td><td>128b/130b</td><td>≈ 985 MB/s</td><td>3</td></tr>
+    <tr><td>Gen 3</td><td>8,0</td><td>128b/130b</td><td>≈ 985 МБ/с</td><td>3</td></tr>
     <tr><td>Gen 4</td><td>16,0</td><td>128b/130b</td><td>≈ 1969 MB/s</td><td>4</td></tr>
     <tr><td>Gen 5</td><td>32,0</td><td>128b/130b</td><td>≈ 3938 MB/s</td><td>5</td></tr>
   </tbody></table></div>
@@ -696,10 +696,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 tezlik      = liniya_MB_s * kenglik
 ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot))</pre>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"VEN_8086 Код компании Intel.","a":true,"e":"8086 Код, обозначающий знаменитый процессор Intel."},
-   {"s":"Если текущая скорость на пустой видеокарте равна 2,5 ГТ/с, то карта неисправна.","a":false,"e":"Energiya tejash rejimi; yuklama berilsa ko‘tariladi."},
-   {"s":"Текущая ширина обычно не меняется в зависимости от загрузки.","a":true,"e":"Kenglik odatda link training paytida aniqlanadi; x16 karta x8 ko‘rsatsa — slot yoki liniyalar bo‘lishilgan."},
-   {"s":"01:00.0 yozuvi 1-shinadagi 0-qurilmaning 0-funksiyasini bildiradi.","a":true,"e":"Bus:Device.Function — PCI manzili."}]
+  [{"s":"VEN_8086 — код компании Intel.","a":true,"e":"8086 — код, намекающий на знаменитый процессор Intel."},
+   {"s":"Если у простаивающей видеокарты текущая скорость 2,5 GT/s, карта неисправна.","a":false,"e":"Режим энергосбережения; под нагрузкой скорость повышается."},
+   {"s":"Текущая ширина (current width) обычно не меняется в зависимости от нагрузки.","a":true,"e":"Ширина обычно определяется при link training; если карта x16 показывает x8 — слот или линии разделены."},
+   {"s":"Запись 01:00.0 означает функцию 0 устройства 0 на шине 1.","a":true,"e":"Bus:Device.Function — адрес PCI."}]
   </script></div>
 </section>
 
@@ -761,22 +761,22 @@ ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot
     var w=document.getElementById('a10-dm'); if(!w) return;
     var SPD={1:'2.5 GT/s',2:'5.0 GT/s',3:'8.0 GT/s',4:'16.0 GT/s',5:'32.0 GT/s'};
     var DEV=[
-      {cat:'Display adapters',n:'NVIDIA GeForce GPU (образец)',hw:'PCI\\VEN_10DE&DEV_2803&SUBSYS_40E81462&REV_A1',loc:'PCI bus 1, device 0, function 0',cs:1,ms:4,cw:16,mw:16,gpu:1,
-       an:':ik-info: Bo‘sh holatda tezlik Gen 1 (2.5 GT/s) — energiya tejash. «Yuklama berish» ni bosing: Gen 4 ga ko‘tariladi. Kenglik x16/x16 — to‘liq.'},
-      {cat:'Storage controllers',n:'Стандартный контроллер NVM Express',hw:'PCI\\VEN_144D&DEV_A80A&SUBSYS_A801144D&REV_00',loc:'PCI bus 4, device 0, function 0',cs:3,ms:4,cw:4,mw:4,
-       an:':ik-ogoh: Disk Gen 4 x4 ni qo‘llaydi, lekin Gen 3 x4 da ishlayapti: u chipsetdagi Gen 3 M.2 uyasiga o‘rnatilgan. Tezlik ≈ 7,9 dan ≈ 3,9 GB/s ga tushgan — diskni protsessorga ulangan Gen 4 M.2 uyasiga ko‘chirish tavsiya etiladi.'},
-      {cat:'Storage controllers',n:'Контроллер Standard SATA AHCI',hw:'PCI\\VEN_8086&DEV_7AE2&SUBSYS_7D251462&REV_11',loc:'PCI bus 0, device 23, function 0',cs:0,ms:0,cw:0,mw:0,
-       an:':ik-info: Bu chipset ichidagi integratsiyalashgan kontroller (bus 0) — tashqi PCIe ulanish parametrlari yo‘q. SATA disklar shu orqali ishlaydi.'},
+      {cat:'Display adapters',n:'NVIDIA GeForce GPU (пример)',hw:'PCI\\VEN_10DE&DEV_2803&SUBSYS_40E81462&REV_A1',loc:'PCI bus 1, device 0, function 0',cs:1,ms:4,cw:16,mw:16,gpu:1,
+       an:':ik-info: В простое скорость Gen 1 (2.5 GT/s) — энергосбережение. Нажмите «Дать нагрузку»: поднимется до Gen 4. Ширина x16/x16 — полная.'},
+      {cat:'Storage controllers',n:'Standard NVM Express Controller',hw:'PCI\\VEN_144D&DEV_A80A&SUBSYS_A801144D&REV_00',loc:'PCI bus 4, device 0, function 0',cs:3,ms:4,cw:4,mw:4,
+       an:':ik-ogoh: Диск поддерживает Gen 4 x4, но работает на Gen 3 x4: он установлен в M.2-разъём Gen 3 на чипсете. Скорость упала с ≈ 7,9 до ≈ 3,9 ГБ/с — рекомендуется переставить диск в разъём M.2 Gen 4, подключённый к процессору.'},
+      {cat:'Storage controllers',n:'Standard SATA AHCI Controller',hw:'PCI\\VEN_8086&DEV_7AE2&SUBSYS_7D251462&REV_11',loc:'PCI bus 0, device 23, function 0',cs:0,ms:0,cw:0,mw:0,
+       an:':ik-info: Это встроенный в чипсет контроллер (bus 0) — параметров внешнего PCIe-соединения нет. Через него работают SATA-диски.'},
       {cat:'Network adapters',n:'Realtek PCIe GbE Family Controller',hw:'PCI\\VEN_10EC&DEV_8168&SUBSYS_7D251462&REV_15',loc:'PCI bus 6, device 0, function 0',cs:1,ms:1,cw:1,mw:1,
-       an:':ik-ok: Gen 1 x1 = 250 MB/s — 1 Gbit/s (125 MB/s) Ethernet uchun yetarli. Hammasi joyida.'},
-      {cat:'Network adapters',n:'Адаптер Intel Wi-Fi 6 (образец)',hw:'PCI\\VEN_8086&DEV_2725&SUBSYS_00248086&REV_1A',loc:'PCI bus 5, device 0, function 0',cs:2,ms:2,cw:1,mw:1,
-       an:':ik-ok: Gen 2 x1 = 500 MB/s ≈ 4 Gbit/s — Wi-Fi 6 ning 2,4 Gbit/s maksimumi uchun yetarli.'},
-      {cat:'System devices',n:'Корневой порт PCI Express',hw:'PCI\\VEN_8086&DEV_A70D&SUBSYS_7D251462&REV_01',loc:'PCI bus 0, device 1, function 0',cs:4,ms:5,cw:16,mw:16,
-       an:':ik-info: Videokarta ulangan protsessor porti. Port Gen 5 ni qo‘llaydi, karta esa Gen 4 — ulanish Gen 4 da kelishiladi (bo‘sh holatda port ham pasayadi).'}];
+       an:':ik-ok: Gen 1 x1 = 250 МБ/с — достаточно для Ethernet 1 Гбит/с (125 МБ/с). Всё в порядке.'},
+      {cat:'Network adapters',n:'Адаптер Intel Wi-Fi 6 (пример)',hw:'PCI\\VEN_8086&DEV_2725&SUBSYS_00248086&REV_1A',loc:'PCI bus 5, device 0, function 0',cs:2,ms:2,cw:1,mw:1,
+       an:':ik-ok: Gen 2 x1 = 500 МБ/с ≈ 4 Гбит/с — достаточно для максимума Wi-Fi 6 в 2,4 Гбит/с.'},
+      {cat:'System devices',n:'PCI Express Root Port',hw:'PCI\\VEN_8086&DEV_A70D&SUBSYS_7D251462&REV_01',loc:'PCI bus 0, device 1, function 0',cs:4,ms:5,cw:16,mw:16,
+       an:':ik-info: Порт процессора, к которому подключена видеокарта. Порт поддерживает Gen 5, а карта — Gen 4: соединение согласуется на Gen 4 (в простое порт тоже снижает скорость).'}];
     var tree=w.querySelector('.dm-tree'),sel=w.querySelector('.dm-sel'),cur=-1,h='',last='';
     DEV.forEach(function(d,i){if(d.cat!==last){h+='<div class="dm-cat">▾ '+d.cat+'</div>';last=d.cat;}h+='<div class="dm-dev" data-i="'+i+'">'+d.n+'</div>';});
     tree.innerHTML=h;
-    var PROPS=['Device description','Hardware Ids','Location information','Скорость текущей ссылки','PCI max speed ссылка','Ширина текущей ссылки PCI','Максимальная ширина ссылки PCI'];
+    var PROPS=['Device description','Hardware Ids','Location information','PCI current link speed','PCI max link speed','PCI current link width','PCI max link width'];
     sel.innerHTML=PROPS.map(function(p){return '<option>'+p+'</option>';}).join('');
     function val(){
       if(cur<0){w.querySelector('.dm-val').textContent='';return;}
@@ -784,10 +784,10 @@ ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot
       if(p==='Device description')v=d.n;
       else if(p==='Hardware Ids'){var b=d.hw.split('&');v=d.hw+'\n'+b[0]+'&'+b[1]+'&'+b[2]+'\n'+b[0]+'&'+b[1]+'&'+b[3]+'\n'+b[0]+'&'+b[1];}
       else if(p==='Location information')v=d.loc;
-      else if(!d.ms)v='(bu qurilma uchun mavjud emas)';
-      else if(p==='Скорость текущей ссылки')v=d.cs+'   ('+SPD[d.cs]+')';
-      else if(p==='PCI max speed ссылка')v=d.ms+'   ('+SPD[d.ms]+')';
-      else if(p==='Ширина текущей ссылки PCI')v=d.cw+'   (x'+d.cw+')';
+      else if(!d.ms)v='(для этого устройства нет)';
+      else if(p==='PCI current link speed')v=d.cs+'   ('+SPD[d.cs]+')';
+      else if(p==='PCI max link speed')v=d.ms+'   ('+SPD[d.ms]+')';
+      else if(p==='PCI current link width')v=d.cw+'   (x'+d.cw+')';
       else v=d.mw+'   (x'+d.mw+')';
       w.querySelector('.dm-val').textContent=v;
     }
@@ -796,15 +796,15 @@ ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot
       w.querySelector('.dm-name').textContent=DEV[cur].n+' Properties';w.querySelector('.dm-btn').style.display=DEV[cur].gpu?'':'none';
       w.querySelector('.dm-an').innerHTML=DEV[cur].an;val();});
     sel.addEventListener('change',val);
-    w.querySelector('.dm-btn').addEventListener('click',function(){var d=DEV[0];d.cs=d.cs===1?4:1;this.textContent=d.cs===4?'Yuklamani to‘xtatish':'Дать нагрузку на GPU (render test)';
-      w.querySelector('.dm-an').innerHTML=d.cs===4?':ik-ok: Yuklama ostida ulanish Gen 4 x16 (16.0 GT/s) ga ko‘tarildi — karta to‘liq imkoniyatda. Yuklama tugagach, yana Gen 1 ga tushadi.':d.an;val();});
+    w.querySelector('.dm-btn').addEventListener('click',function(){var d=DEV[0];d.cs=d.cs===1?4:1;this.textContent=d.cs===4?'Остановить нагрузку':'Дать нагрузку на GPU (render test)';
+      w.querySelector('.dm-an').innerHTML=d.cs===4?':ik-ok: Под нагрузкой соединение поднялось до Gen 4 x16 (16.0 GT/s) — карта работает в полную силу. После окончания нагрузки снова опустится до Gen 1.':d.an;val();});
   })();
   </script>
   <div class="w-quiz" data-title="Вопросы по реплике"><script type="application/json">
-  [{"q":"Какое устройство ограничено слотом?","o":["Стандартный контроллер NVM Express","Realtek PCIe GbE","Wi-Fi adapter","Контроллер SATA AHCI"],"a":0,"e":"Max 4 (16 ГТ/с), current 3 (8 ГТ/с) постоянное снижение, не экономия энергии."},
-   {"q":"К какому производителю принадлежит VEN_144D?","o":["Samsung","NVIDIA","Intel","Realtek"],"a":0,"e":"144D — Samsung Electronics."},
-   {"q":"Почему контроллер SATA AHCI не имеет скорости ссылки?","o":["Она интегрирована в чипсет (bus 0)","U buzilgan","U USB qurilma","Drayver o‘rnatilmagan"],"a":0,"e":"Интегрированный контроллер не подключен через внешнюю линию PCIe."},
-   {"q":"Сетевая карта Realtek Gen 1 x1. достаточно ли это для 1-гигабитного Ethernet?","o":["Ha: 250 MB/s > 125 MB/s","Нет, нужен ген 3","Достаточно только для Wi-Fi","Bilib bo‘lmaydi"],"a":0,"e":"1 Gbit/s = 125 MB/s."}]
+  [{"q":"Какое устройство ограничено из-за слота?","o":["Standard NVM Express Controller","Realtek PCIe GbE","Wi-Fi adapter","SATA AHCI Controller"],"a":0,"e":"Max 4 (16 GT/s), current 3 (8 GT/s) — постоянное понижение, а не энергосбережение."},
+   {"q":"Какому производителю принадлежит VEN_144D?","o":["Samsung","NVIDIA","Intel","Realtek"],"a":0,"e":"144D — Samsung Electronics."},
+   {"q":"Почему у SATA AHCI-контроллера нет link speed?","o":["Он встроен в чипсет (bus 0)","Он неисправен","Это USB-устройство","Не установлен драйвер"],"a":0,"e":"Встроенный контроллер не подключён через внешнюю линию PCIe."},
+   {"q":"Сетевая карта Realtek — Gen 1 x1. Этого достаточно для Ethernet 1 Гбит?","o":["Ha: 250 MB/s > 125 MB/s","Нет, нужен Gen 3","Хватает только для Wi-Fi","Узнать невозможно"],"a":0,"e":"1 Gbit/s = 125 MB/s."}]
   </script></div>
 
   <h3>Пример задания 2. HWiNFO, GPU-Z, CrystalDiskInfo и lspci</h3>
@@ -850,9 +850,9 @@ for nom, mg, mx, cg, cx in qurilmalar:
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"GPU-Z satri","task":"<p><code>Bus Interface: PCIe x16 4.0 @ x8 4.0</code> (o‘yin ishlab turibdi).</p>","predict":{"q":"Nima bo‘lgan?","o":["Карта работает на x8 с слотом или разделенными линиями","Energiya tejash","Hammasi normal x16","Drayver eski"],"a":0},"result":"Ширина уменьшена на х8","why":"Yuklama ostida avlod 4.0 — demak energiya tejash emas. Kenglik x8: karta ikkinchi slotda yoki M.2 uyasi bilan liniyalar bo‘lishilgan.","more":"Проверьте таблицу распределения линий в руководстве по карте."},
-   {"t":"LnkSta","task":"<p><code>LnkCap: Speed 8GT/s, Width x4</code> / <code>LnkSta: Speed 8GT/s, Width x2 (downgraded)</code></p>","predict":{"q":"Tezlik qancha?","o":["≈ 1,97 GB/s","≈ 3,94 GB/s","≈ 985 MB/s","≈ 7,9 ГБ/с"],"a":0},"result":"Gen 3 x2 ≈ 1969 MB/s","why":"Ширина уменьшена наполовину: 984,6 × 2."},
-   {"t":"Hardware Ids","task":"<p><code>PCI\\VEN_1022&amp;DEV_….</code></p>","predict":{"q":"Ishlab chiqaruvchi?","o":["AMD","Intel","NVIDIA","Samsung"],"a":0},"result":"AMD","why":"1022 AMD (процессоры и чипсетные устройства). 1002 также встречается на видеокартах AMD (бывшей ATI)."}]
+  [{"t":"Строка GPU-Z","task":"<p><code>Bus Interface: PCIe x16 4.0 @ x8 4.0</code> (идёт игра).</p>","predict":{"q":"Что произошло?","o":["Карта работает на x8 — слот или линии разделены","Энергосбережение","Всё нормально, x16","Драйвер устарел"],"a":0},"result":"Ширина снизилась до x8","why":"Под нагрузкой поколение 4.0 — значит, это не энергосбережение. Ширина x8: карта во втором слоте или линии разделены с разъёмом M.2.","more":"Проверьте таблицу распределения линий в руководстве к материнской плате."},
+   {"t":"LnkSta","task":"<p><code>LnkCap: Speed 8GT/s, Width x4</code> / <code>LnkSta: Speed 8GT/s, Width x2 (downgraded)</code></p>","predict":{"q":"Какая скорость?","o":["≈ 1,97 ГБ/с","≈ 3,94 ГБ/с","≈ 985 МБ/с","≈ 7,9 ГБ/с"],"a":0},"result":"Gen 3 x2 ≈ 1969 MB/s","why":"Ширина уменьшилась вдвое: 984,6 × 2."},
+   {"t":"Hardware Ids","task":"<p><code>PCI\\VEN_1022&amp;DEV_….</code></p>","predict":{"q":"Производитель?","o":["AMD","Intel","NVIDIA","Samsung"],"a":0},"result":"AMD","why":"1022 — AMD (устройства процессора и чипсета). У видеокарт AMD (бывшей ATI) встречается и 1002."}]
   </script></div>
 </section>
 
@@ -1065,11 +1065,11 @@ print("DMI tor bo‘g‘iz" if pch > dmi else "DMI yetarli")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какой режим требуется, чтобы просмотреть древо соединений устройств в Диспетчере устройств?","o":["Просмотреть → Устройства по соединению","Просмотреть → Устройства по типу","Action → Scan for hardware changes (Скачать изменения аппаратного обеспечения)","Просмотреть → Показывать скрытые устройства"],"a":0,"e":"Вы увидите, что Root Port → устройство подключено."},
-   {"q":"GPU-Z: «PCIe x16 3.0 @ x16 3.0». Xulosa?","o":["Gen 3 x16, в полном объеме","Работает на гене 1","x8 ga tushgan","Карта не является PCIe"],"a":0,"e":"Текущее состояние после @ равно возможности."},
-   {"q":"Код класса [0108] в lspci обозначает какое устройство?","o":["NVMe kontroller","Videokarta","Ethernet","USB kontroller"],"a":0,"e":"01 mass storage, 08 Non-Volatile memory (NVMe)."},
-   {"q":"Gen 4 x4 NVMe, слот Gen 4 x2.","o":["≈ 3,94 GB/s","≈ 7,88 ГБ/с","≈ 1,97 GB/s","≈ 15,75 ГБ/с"],"a":0,"e":"1969 × 2 ≈ 3938 MB/s."},
-   {"q":"CrystalDiskInfo: «PCIe 3.0 x4 | PCIe 4.0 x4». Qaysi qism joriy holat?","o":["Chapdagi (PCIe 3.0 x4)","O‘ngdagi","Оба одинаковы","Hech biri"],"a":0,"e":"Слева текущий режим, справа действующий максимум."}]
+  [{"q":"Какой режим нужен в диспетчере устройств, чтобы увидеть дерево подключения?","o":["View → Devices by connection","View → Devices by type","Action → Scan for hardware changes","View → Show hidden devices"],"a":0,"e":"Тогда будет видна связь Root Port → устройство."},
+   {"q":"GPU-Z: «PCIe x16 3.0 @ x16 3.0». Вывод?","o":["Gen 3 x16, в полную силу","Работает на Gen 1","x8 ga tushgan","Карта не PCIe"],"a":0,"e":"Текущее состояние после «@» совпадает с возможностями."},
+   {"q":"Какое устройство обозначает код класса [0108] в lspci?","o":["NVMe kontroller","Видеокарта","Ethernet","USB kontroller"],"a":0,"e":"01 — mass storage, 08 — Non-Volatile memory (NVMe)."},
+   {"q":"NVMe Gen 4 x4, слот Gen 4 x2. Скорость?","o":["≈ 3,94 ГБ/с","≈ 7,88 ГБ/с","≈ 1,97 ГБ/с","≈ 15,75 ГБ/с"],"a":0,"e":"1969 × 2 ≈ 3938 MB/s."},
+   {"q":"CrystalDiskInfo: «PCIe 3.0 x4 | PCIe 4.0 x4». Какая часть — текущее состояние?","o":["Левый (PCIe 3.0 x4)","Та, что справа","Оба одинаковы","Hech biri"],"a":0,"e":"Слева — текущий режим, справа — поддерживаемый максимум."}]
   </script></div>
 </section>
 
@@ -1458,7 +1458,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

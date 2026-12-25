@@ -671,15 +671,15 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
    {"t":"Pipeline (конвейер)","d":"A method of splitting instruction execution into successive stages so that each stage works on a different instruction at the same time."},
-   {"t":"Bosqich (stage)","d":"One part of the pipeline: for example, IF is instruction fetch, EX is execute. Each stage usually takes 1 cycle."},
-   {"t":"Clock cycle","d":"Protsessor soat signalining bitta davri. 4 GHz da 1 takt = 0,25 ns."},
+   {"t":"Stage","d":"One part of the pipeline: for example, IF is instruction fetch, EX is execute. Each stage usually takes 1 cycle."},
+   {"t":"Clock cycle","d":"One period of the processor clock signal. At 4 GHz, 1 cycle = 0.25 ns."},
    {"t":"CPI (Cycles Per Instruction)","d":"The average number of cycles per instruction. In an ideal pipeline, CPI → 1."},
-   {"t":"IPC (Instructions Per Cycle)","d":"Bir taktda o‘rtacha nechta buyruq yakunlanishi; IPC = 1 / CPI. Superskalyar protsessorda IPC 1 dan katta bo‘lishi mumkin."},
+   {"t":"IPC (Instructions Per Cycle)","d":"The average number of instructions completed per clock cycle; IPC = 1 / CPI. In a superscalar processor IPC can be greater than 1."},
    {"t":"Hazard (конфликт)","d":"A situation that prevents the next instruction from starting in the next cycle: a structural, data or control hazard."},
    {"t":"Stall, bubble","d":"An empty cycle inserted into the pipeline because of a hazard — no useful work is done in this cycle."},
    {"t":"Forwarding (bypassing, обход)","d":"Passing a result directly to the EX stage of the next instruction without waiting for it to be written to the register file."},
    {"t":"Branch prediction","d":"Guessing the outcome of a conditional branch in advance, so that instruction fetch continues without stopping the pipeline."},
-   {"t":"Superskalyar (superscalar)","d":"A processor architecture that issues and executes several instructions in parallel in a single cycle."}
+   {"t":"Superscalar","d":"A processor architecture that issues and executes several instructions in parallel in a single cycle."}
   ]
   </script></div>
 </section>
@@ -744,8 +744,8 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
   </script></div>
 
   <div class="w-tf" data-title="Quick check: Topic 4.1"><script type="application/json">
-  [{"s":"A pipeline reduces the execution time (latency) of each individual instruction.","a":false,"e":"Bitta buyruq baribir barcha bosqichlardan o‘tadi; hatto konveyer registrlari hisobiga biroz sekinlashishi ham mumkin. Konveyer o‘tkazish qobiliyatini oshiradi."},
-   {"s":"The speedup of an ideal k-stage pipeline approaches k as the number of instructions grows.","a":true,"e":"S = n·k/(k+n−1); n katta bo‘lsa, maxraj ≈ n, S ≈ k."},
+  [{"s":"A pipeline reduces the execution time (latency) of each individual instruction.","a":false,"e":"A single instruction still passes through all the stages; it may even become slightly slower because of the pipeline registers. A pipeline increases throughput."},
+   {"s":"The speedup of an ideal k-stage pipeline approaches k as the number of instructions grows.","a":true,"e":"S = n·k/(k+n−1); when n is large, the denominator ≈ n, so S ≈ k."},
    {"s":"A pipeline runs at the speed of its fastest stage.","a":false,"e":"On the contrary — the clock period is set by the slowest stage."},
    {"s":"In a 5-stage pipeline, 10 instructions are executed in 14 cycles in the ideal case.","a":true,"e":"k + n − 1 = 5 + 10 − 1 = 14."}]
   </script></div>
@@ -844,7 +844,7 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
         pr[i].s.forEach(function(s){
           for(var j=i-1;j>=0;j--){ if(pr[j].d===s){
             var need = F ? (pr[j].k==='load'? r[j].MEM+1 : r[j].EX+1) : r[j].WB+1;
-            if(need>ex){ ex=need; why = s+' registri '+pr[j].t.split(' ')[0]+' natijasini kutdi'+(F&&pr[j].k==='load'?' (load-use: forwarding ham yordam bermaydi)':''); }
+            if(need>ex){ ex=need; why = s+' register '+pr[j].t.split(' ')[0]+' — waited for this result'+(F&&pr[j].k==='load'?' (load-use: even forwarding does not help)':''); }
             break; } }
         });
         if(why) reason[i]=why;
@@ -859,7 +859,7 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
     }
     var reasons=[];
     function draw(){
-      var pr=P[+sel.value], h='<tr><th>Buyruq</th>';
+      var pr=P[+sel.value], h='<tr><th>Instruction</th>';
       for(var c=1;c<=total;c++) h+='<th'+(c===cur?' class="cur"':'')+'>'+c+'</th>';
       h+='</tr>';
       pr.forEach(function(ins,i){
@@ -871,15 +871,15 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
       var sh='';
       NAMES.forEach(function(n){
         var who='', bub=false;
-        pr.forEach(function(ins,i){ var k=cellOf(sched[i],cur); if(k===n) who=ins.t; if(k==='st' && ((n==='IF'&&cur<sched[i].ID)||(n==='ID'&&cur>sched[i].ID&&cur<sched[i].EX))) { who=ins.t+' (kutmoqda)'; bub=true; } });
+        pr.forEach(function(ins,i){ var k=cellOf(sched[i],cur); if(k===n) who=ins.t; if(k==='st' && ((n==='IF'&&cur<sched[i].ID)||(n==='ID'&&cur>sched[i].ID&&cur<sched[i].EX))) { who=ins.t+' (waiting)'; bub=true; } });
         sh+='<div class="m04-st'+(who?(bub?' bub':' on'):'')+'"><b>'+n+'</b><span>'+(who||'·')+'</span></div>';
       });
       stg.innerHTML=cur?sh:NAMES.map(function(n){return '<div class="m04-st"><b>'+n+'</b><span>·</span></div>';}).join('');
       var stalls=0; sched.forEach(function(o){ stalls+=(o.EX-o.ID-1)+(o.ID-o.IF-1); });
       var n=pr.length, ideal=n+4;
-      sum.innerHTML='<div>Takt: '+cur+' / '+total+'</div><div>Ideal: '+ideal+' takt</div><div>Pufakchalar: '+(total-ideal)+'</div><div>CPI (to‘ldirish bilan) = '+(total/n).toFixed(2)+'</div>';
+      sum.innerHTML='<div>Cycle: '+cur+' / '+total+'</div><div>Ideal: '+ideal+' cycles</div><div>Bubbles: '+(total-ideal)+'</div><div>CPI (including fill) = '+(total/n).toFixed(2)+'</div>';
       var m=''; for(var i=0;i<n;i++){ var o=sched[i]; if(reasons[i] && cur>=o.ID && cur<=o.EX){ m=pr[i].t+': '+reasons[i]+'.'; } }
-      if(cur>=total) m = total===ideal ? '✓ To‘qnashuvlarsiz: '+n+' buyruq '+total+' taktda (k + n − 1).' : 'Yakunlandi: '+(total-ideal)+' extra cycles lost. Try turning on forwarding or prediction.';
+      if(cur>=total) m = total===ideal ? '✓ Without hazards: '+n+' instructions '+total+' cycles (k + n − 1).' : 'Finished: '+(total-ideal)+' extra cycles lost. Try turning on forwarding or prediction.';
       msg.textContent=m;
     }
     function reset(){ stop(); reasons=compute(); cur=0; draw(); }
@@ -896,8 +896,8 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
 
   <div class="w-trials" data-title="Try it in the simulator: predict first"><script type="application/json">
   [{"t":"RAW dependence without forwarding","task":"<p>Choose program B and keep Forwarding off. Click “To the end”.</p>","predict":{"q":"How many bubbles appear compared with the ideal 9 cycles?","o":["0","2","4","6"],"a":3},"result":"15 cycles — 6 bubbles","why":"SUB waits for R1 (2 cycles), OR waits for R4 and R6 (2 cycles), the last ADD waits for R8 (2 cycles). Without forwarding, a value is written to the register only in WB, and the dependent instruction waits in ID until then.","more":"Now turn Forwarding on — the bubbles disappear: 9 cycles."},
-   {"t":"Load-use to‘qnashuvi","task":"<p>Choose program C and <b>turn on</b> Forwarding.</p>","predict":{"q":"Do the bubbles disappear completely?","o":["Ha, 0 ta","No, 1 remains after each LW","No, nothing changes","The pipeline stops completely"],"a":1},"result":"1 bubble remains in front of each dependent instruction that follows an LW","why":"The LW result arrives at the end of the MEM stage, while ADD needs it at the start of EX — time cannot be turned back.","more":"Compilers soften this problem by changing the order of instructions (instruction scheduling): they place an independent instruction between the LW and its use."},
-   {"t":"O‘tish bashorati","task":"<p>Choose program D. Try it first without prediction, then with “Branch prediction is correct”.</p>","predict":{"q":"How many cycles does a wrong prediction lose (in this model)?","o":["1","2","5","0"],"a":1},"result":"2 takt","why":"BEQ natijasi EX bosqichida aniqlanadi; shu vaqtgacha olingan buyruqlar bekor qilinadi. Chuqurroq konveyerda bu jarima 15–20 taktgacha yetadi.","more":"That is why the branch predictor is one of the most complex blocks in modern processors."}]
+   {"t":"Load-use hazard","task":"<p>Choose program C and <b>turn on</b> Forwarding.</p>","predict":{"q":"Do the bubbles disappear completely?","o":["Ha, 0 ta","No, 1 remains after each LW","No, nothing changes","The pipeline stops completely"],"a":1},"result":"1 bubble remains in front of each dependent instruction that follows an LW","why":"The LW result arrives at the end of the MEM stage, while ADD needs it at the start of EX — time cannot be turned back.","more":"Compilers soften this problem by changing the order of instructions (instruction scheduling): they place an independent instruction between the LW and its use."},
+   {"t":"Branch prediction","task":"<p>Choose program D. Try it first without prediction, then with “Branch prediction is correct”.</p>","predict":{"q":"How many cycles does a wrong prediction lose (in this model)?","o":["1","2","5","0"],"a":1},"result":"2 cycles","why":"The BEQ outcome is determined in the EX stage; instructions fetched before that are discarded. In a deeper pipeline this penalty reaches 15–20 cycles.","more":"That is why the branch predictor is one of the most complex blocks in modern processors."}]
   </script></div>
 
   <div class="callout note"><span class="ct">In real processors</span><p>The classic 5 stages are a teaching model. The pipelines of modern x86 and ARM cores are much longer (dozens of stages), and x86 instructions are internally split into simpler <b>micro-operations</b> (µop). The Pentium 4 (Prescott) went down in history with its 31-stage pipeline: the clock frequency was high, but a wrong prediction cost a great deal.</p></div>
@@ -991,18 +991,18 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
       var h='<tr><th>Cycle</th><th>Issued instructions</th></tr>';
       rows.forEach(function(g,k){
         var order=true;
-        h+='<tr><td>'+(k+1)+'</td><td>'+(g.length?g.map(function(i){ var before=false; for(var j=0;j<i;j++){ if(issue[j]>k+1) before=true; } return '<span class="slot'+(before?' ooo':'')+'">'+(i+1)+': '+pr[i][0].split(' ')[0]+'</span>'; }).join(''):'<span style="color:var(--muted)">— kutish —</span>')+'</td></tr>';
+        h+='<tr><td>'+(k+1)+'</td><td>'+(g.length?g.map(function(i){ var before=false; for(var j=0;j<i;j++){ if(issue[j]>k+1) before=true; } return '<span class="slot'+(before?' ooo':'')+'">'+(i+1)+': '+pr[i][0].split(' ')[0]+'</span>'; }).join(''):'<span style="color:var(--muted)">— stall —</span>')+'</td></tr>';
       });
       w.querySelector('.m04s-t').innerHTML=h;
       var ipc=n/finish;
-      w.querySelector('.m04s-res').innerHTML='<div>Oxirgi natija: '+finish+'-takt</div><div>IPC = '+n+' / '+finish+' = '+ipc.toFixed(2)+'</div><div>Nazariy maksimum IPC = '+W+'</div>'+(ooo?'<div style="color:#FB923C">orange — an instruction that jumped ahead</div>':'');
+      w.querySelector('.m04s-res').innerHTML='<div>Last result: '+finish+'-takt</div><div>IPC = '+n+' / '+finish+' = '+ipc.toFixed(2)+'</div><div>Nazariy maksimum IPC = '+W+'</div>'+(ooo?'<div style="color:#FB923C">orange — an instruction that jumped ahead</div>':'');
     }
     [ps,ws,ms].forEach(function(e){ e.addEventListener('change',run); }); run();
   })();
   </script>
   <div class="w-quiz" data-title="Simulator questions"><script type="application/json">
-  [{"q":"In the “Dependent chain” program, how does IPC change if you increase the width from 1 to 4?","o":["Deyarli o‘zgarmaydi","4 marta oshadi","2 marta oshadi","Kamayadi"],"a":0,"e":"Each instruction waits for the result of the previous one — there are no independent instructions to run in parallel. When ILP is low, width does not help."},
-   {"q":"In the “Independent operations” program, which factor limits IPC?","o":["Mainly the issue width","Ma’lumot bog‘liqligi","O‘tish bashorati","Kesh hajmi"],"a":0,"e":"There are no dependences, so in every cycle as many instructions are issued as the width allows."},
+  [{"q":"In the “Dependent chain” program, how does IPC change if you increase the width from 1 to 4?","o":["It hardly changes at all","Increases 4 times","Increases 2 times","It becomes shorter"],"a":0,"e":"Each instruction waits for the result of the previous one — there are no independent instructions to run in parallel. When ILP is low, width does not help."},
+   {"q":"In the “Independent operations” program, which factor limits IPC?","o":["Mainly the issue width","Data dependency","Branch prediction","Cache size"],"a":0,"e":"There are no dependences, so in every cycle as many instructions are issued as the width allows."},
    {"q":"In the “Video filter” program, why is out-of-order mode useful?","o":["Ready instructions such as LOAD r6 do not wait for MUL","The number of instructions decreases","The clock frequency increases","Cache misses disappear"],"a":0,"e":"While a dependent instruction waits, out-of-order mode moves the following independent instructions ahead and keeps the execution units busy."}]
   </script></div>
 </section>
@@ -1094,9 +1094,9 @@ print(f"Vaqt: {t * 1000:.3f} ms")
   [["IF","Read an instruction from the cache and increment the PC"],["ID","Decode the instruction and read the registers"],["EX","Perform an ALU operation or compute an address"],["MEM","Access memory for LOAD/STORE"],["WB","Write the result to the register file"]]
   </script></div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"IPC = 2 bo‘lsa, CPI = 0,5.","a":true,"e":"CPI = 1 / IPC."},
+  [{"s":"If IPC = 2, then CPI = 0.5.","a":true,"e":"CPI = 1 / IPC."},
    {"s":"One way to eliminate a structural hazard is separate caches for instructions and data.","a":true,"e":"Then IF and MEM access different blocks in the same cycle."},
-   {"s":"Register renaming eliminates RAW (true) dependences.","a":false,"e":"Renaming faqat soxta bog‘liqliklarni (WAR, WAW) yo‘qotadi; RAW — haqiqiy ma’lumot oqimi."},
+   {"s":"Register renaming eliminates RAW (true) dependences.","a":false,"e":"Renaming removes only false dependencies (WAR, WAW); RAW is a true data flow."},
    {"s":"The deeper the pipeline, the larger the penalty after a misprediction.","a":true,"e":"More instructions have to be discarded, and refilling the pipeline takes longer."}]
   </script></div>
 </section>
@@ -1105,14 +1105,14 @@ print(f"Vaqt: {t * 1000:.3f} ms")
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 4"><script type="application/json">
   [{"q":"In an ideal 6-stage pipeline, in how many cycles are 20 instructions executed?","o":["25","120","26","20"],"a":0,"e":"k + n − 1 = 6 + 20 − 1 = 25."},
-   {"q":"Which metric does a pipeline mainly improve?","o":["Throughput","The latency of one instruction","Xotira hajmi","The number of instructions (IC)"],"a":0,"e":"Because several instructions are in different stages at the same time, more instructions are completed per unit of time."},
-   {"q":"If <code>ADD R1,R2,R3</code> is followed by <code>SUB R4,R1,R5</code>, what kind of hazard is this?","o":["Data hazard (RAW)","Strukturaviy","Control","To‘qnashuv yo‘q"],"a":0,"e":"SUB reads R1, but ADD has not written it yet — “read after write”."},
-   {"q":"In which case does a 1-cycle stall remain even with forwarding?","o":["When the result of a LOAD is used by the very next instruction","When two ADDs come one after another","After a STORE","Mustaqil buyruqlarda"],"a":0,"e":"Load-use: the data arrives at the end of MEM, while the EX of the next instruction should have started before that."},
-   {"q":"In a classic pipeline, in which stage is the outcome of a conditional branch usually determined?","o":["EX (or ID in an optimized design)","WB","IF","After MEM"],"a":0,"e":"Shart va maqsad manzili ALU da hisoblanadi; ayrim loyihalarda taqqoslash ID ga ko‘chiriladi."},
-   {"q":"The main feature of a superscalar processor:","o":["It issues several instructions for execution per cycle","It has several cores","It executes only VLIW instructions","Konveyeri yo‘q"],"a":0,"e":"Kenglik (issue width) > 1."},
-   {"q":"Which dependences does register renaming eliminate?","o":["WAR and WAW (false)","Faqat RAW","Boshqaruv bog‘liqligini","Strukturaviy to‘qnashuvni"],"a":0,"e":"False dependences arise only because the register name is the same."},
-   {"q":"A: 5 GHz, CPI = 1,5. B: 3 GHz, CPI = 0,75. Bir xil dasturda qaysi tezroq?","o":["B (taxminan 1,2 marta)","A (1,67 marta)","Bir xil","Aniqlab bo‘lmaydi"],"a":0,"e":"A: 1,5/5 = 0,30; B: 0,75/3 = 0,25 (nisbiy vaqt). B 0,30/0,25 = 1,2 marta tezroq."},
-   {"q":"20% o‘tish, 90% bashorat aniqligi, 10 takt jarima, CPI₀ = 1. CPI = ?","o":["1,2","1,02","1,9","2,0"],"a":0,"e":"1 + 0,2 × 0,1 × 10 = 1,2."},
+   {"q":"Which metric does a pipeline mainly improve?","o":["Throughput","The latency of one instruction","Memory size","The number of instructions (IC)"],"a":0,"e":"Because several instructions are in different stages at the same time, more instructions are completed per unit of time."},
+   {"q":"If <code>ADD R1,R2,R3</code> is followed by <code>SUB R4,R1,R5</code>, what kind of hazard is this?","o":["Data hazard (RAW)","Strukturaviy","Control","No hazard"],"a":0,"e":"SUB reads R1, but ADD has not written it yet — “read after write”."},
+   {"q":"In which case does a 1-cycle stall remain even with forwarding?","o":["When the result of a LOAD is used by the very next instruction","When two ADDs come one after another","After a STORE","On independent instructions"],"a":0,"e":"Load-use: the data arrives at the end of MEM, while the EX of the next instruction should have started before that."},
+   {"q":"In a classic pipeline, in which stage is the outcome of a conditional branch usually determined?","o":["EX (or ID in an optimized design)","WB","IF","After MEM"],"a":0,"e":"The condition and target address are computed in the ALU; in some designs the comparison is moved to ID."},
+   {"q":"The main feature of a superscalar processor:","o":["It issues several instructions for execution per cycle","It has several cores","It executes only VLIW instructions","It has no pipeline"],"a":0,"e":"Issue width > 1."},
+   {"q":"Which dependences does register renaming eliminate?","o":["WAR and WAW (false)","RAW only","The control dependency","The structural hazard"],"a":0,"e":"False dependences arise only because the register name is the same."},
+   {"q":"A: 5 GHz, CPI = 1.5. B: 3 GHz, CPI = 0.75. Which is faster on the same program?","o":["B (about 1.2 times)","A (1.67 times)","The same","It cannot be determined"],"a":0,"e":"A: 1,5/5 = 0,30; B: 0,75/3 = 0,25 (nisbiy vaqt). B 0,30/0,25 = 1,2 marta tezroq."},
+   {"q":"20% branches, 90% prediction accuracy, 10-cycle penalty, CPI₀ = 1. CPI = ?","o":["1,2","1,02","1,9","2,0"],"a":0,"e":"1 + 0,2 × 0,1 × 10 = 1,2."},
    {"q":"Why is the reorder buffer (ROB) needed?","o":["To complete out-of-order executed instructions in program order","To cache instructions","To raise the clock frequency","To predict branches"],"a":0,"e":"Results are written to the architectural state (registers, memory) only in order — the program runs correctly."}]
   </script></div>
 </section>
@@ -1486,7 +1486,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

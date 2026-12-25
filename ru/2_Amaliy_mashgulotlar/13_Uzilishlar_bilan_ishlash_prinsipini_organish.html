@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"IRR (Реестр запросов прерывания)","d":"Реестр запросов контроллера 8259: на каких линиях IRQ есть ожидающий запрос (есть 1 )."},
-   {"t":"IMR (реестр масок прерывания)","d":"Регистр маски: 1 бит запрещен для этой ИПК. Читается и записывается через порт 0x21 (мастер)."},
-   {"t":"ISR (Реестр в службе)","d":"Реестр контроллеров: какие IRC обслуживаются в данный момент. Бит будет 1 до появления EOI (не путать с ISR Interrupt Service Routine!)"},
-   {"t":"Резольвер приоритетности","d":"Схема, выбирающая запрос с более высоким приоритетом по IRR и IMR, чем текущая служба в ISR."},
-   {"t":"Внутреннее отключение (нестед)","d":"Bir ISR bajarilayotganda yuqoriroq ustuvorlikdagi uzilish uni to‘xtatib, o‘zi bajariladi; tugagach avvalgisi davom etadi."},
-   {"t":"EOI (конец прерывания)","d":"Приказ об окончании обработки: на 8259 <code>OUT 20h, 20h</code>Очищает биты в регистре ISR."},
-   {"t":"Отложенный вызов процедуры (DPC)","d":"\"Задержка\" отключения в Windows: ISR работает коротко, основная работа выполняется в очереди DPC."},
-   {"t":"LatencyMon","d":"Бесплатная утилита для Windows, которая измеряет время выполнения ISR и DPC каждого драйвера (в микросекундах) и оценивает пригодность в режиме реального времени."}
+   {"t":"IRR (Interrupt Request Register)","d":"Регистр запросов контроллера 8259: на каких линиях IRQ есть запрос, ожидающий обслуживания (1 — есть)."},
+   {"t":"IMR (Interrupt Mask Register)","d":"Регистр маски: бит, равный 1, означает, что этот IRQ запрещён. Читается и записывается через порт 0x21 (ведущий)."},
+   {"t":"ISR (In-Service Register)","d":"Регистр контроллера: какие IRQ обслуживаются сейчас. Бит остаётся равным 1 до прихода EOI. (Не путайте ISR с Interrupt Service Routine!)"},
+   {"t":"Блок разрешения приоритетов (priority resolver)","d":"Схема, которая по IRR и IMR выбирает запрос с приоритетом выше, чем у текущего обслуживания в ISR. По умолчанию IRQ0 — самый высокий."},
+   {"t":"Вложенное прерывание (nested)","d":"Пока выполняется один ISR, прерывание с более высоким приоритетом останавливает его и выполняется само; после завершения продолжается предыдущее."},
+   {"t":"EOI (End Of Interrupt)","d":"Команда, сообщающая об окончании обработки: в 8259 — <code>OUT 20h, 20h</code>. Очищает бит в регистре ISR."},
+   {"t":"DPC (Deferred Procedure Call)","d":"«Отложенная» часть прерывания в Windows: ISR делает короткую работу, а основная выполняется в очереди DPC."},
+   {"t":"LatencyMon","d":"Бесплатная утилита для Windows: измеряет время выполнения ISR и DPC каждого драйвера (в микросекундах) и оценивает пригодность для аудио в реальном времени."}
   ]
   </script></div>
 </section>
@@ -784,22 +784,22 @@ for irq in range(8):
       w.querySelector('.a13-hirr').textContent=hex(S.irr); w.querySelector('.a13-himr').textContent=hex(S.imr); w.querySelector('.a13-hisr').textContent=hex(S.isr);
       w.querySelectorAll('.a13-imr span').forEach(function(sp){ sp.addEventListener('click',function(){ var b=+sp.dataset.b; S.imr^=(1<<b); L('IMR: IRQ'+b+((S.imr>>b)&1?' maskalandi (yopiq)':' ochildi')); render(); }); });
       w.querySelector('.a13-t').textContent=S.t;
-      w.querySelector('.a13-run').textContent=S.cur<0?'asosiy dastur':('ISR IRQ'+S.cur+' ('+NAM[S.cur]+'), qoldi '+S.rem[S.cur]);
+      w.querySelector('.a13-run').textContent=S.cur<0?'основная программа':('ISR IRQ'+S.cur+' ('+NAM[S.cur]+'), осталось '+S.rem[S.cur]);
       w.querySelector('.a13-stk').textContent=S.stack.length?S.stack.map(function(k){return 'IRQ'+k;}).join(' ← '):'—';
       w.querySelector('.a13-gantt').innerHTML=S.g.map(function(k){ return k<0?'<i style="background:rgba(255,255,255,.08);color:#5F8196">M</i>':'<i style="background:'+COL[k]+';color:#04131c">'+k+'</i>'; }).join('');
     }
-    function req(k){ if((S.irr>>k)&1){ L('IRQ'+k+' уже ожидается в IRR объединен новый запрос'); return; } S.irr|=(1<<k); L('so‘rov: IRQ'+k+' ('+NAM[k]+') → IRR'+((S.imr>>k)&1?' но маскированный, не попадает в процессор':'')); render(); }
+    function req(k){ if((S.irr>>k)&1){ L('IRQ'+k+' уже ждёт в IRR — новый запрос объединён'); return; } S.irr|=(1<<k); L('запрос: IRQ'+k+' ('+NAM[k]+') → IRR'+((S.imr>>k)&1?' — но замаскирован и до процессора не доходит':'')); render(); }
     function highestIsr(){ for(var i=0;i<8;i++) if((S.isr>>i)&1) return i; return 8; }
     function tick(){
       var cand=-1, lim=highestIsr();
       for(var i=0;i<8;i++){ if(((S.irr>>i)&1) && !((S.imr>>i)&1)){ cand=i; break; } }
       if(cand>=0 && cand<lim){
-        if(S.cur>=0){ S.stack.push(S.cur); L('IRQ'+cand+' yuqoriroq → IRQ'+S.cur+' приостановлено (внутреннее), контекстная сторона'); }
+        if(S.cur>=0){ S.stack.push(S.cur); L('IRQ'+cand+' yuqoriroq → IRQ'+S.cur+' приостановлен (вложенность), контекст в стек'); }
         S.irr&=~(1<<cand); S.isr|=(1<<cand); S.cur=cand; S.rem[cand]=DUR[cand];
-        L('INTA: IRQ'+cand+' введен в эксплуатацию (IRR→ISR), вектор '+('0'+(8+cand).toString(16).toUpperCase()).slice(-2)+'h');
-      } else if(cand>=0 && S.cur>=0){ L('IRQ'+cand+' ожидается: выше или равное по ИПР (ИРК'+lim+') xizmatda'); }
+        L('INTA: IRQ'+cand+' принят на обслуживание (IRR→ISR), вектор '+('0'+(8+cand).toString(16).toUpperCase()).slice(-2)+'h');
+      } else if(cand>=0 && S.cur>=0){ L('IRQ'+cand+' ждёт: в ISR выше или равный (IRQ'+lim+') xizmatda'); }
       S.g.push(S.cur); if(S.g.length>40) S.g.shift();
-      if(S.cur>=0){ S.rem[S.cur]--; if(S.rem[S.cur]<=0){ var k=S.cur; S.isr&=~(1<<k); L('IRQ'+k+' Окончание ISR → EOI (бит ISR удален)'+(S.stack.length?', IRET → IRQ'+S.stack[S.stack.length-1]+' davom etadi':', IRET → основная программа'));
+      if(S.cur>=0){ S.rem[S.cur]--; if(S.rem[S.cur]<=0){ var k=S.cur; S.isr&=~(1<<k); L('IRQ'+k+' ISR завершён → EOI (бит ISR сброшен)'+(S.stack.length?', IRET → IRQ'+S.stack[S.stack.length-1]+' продолжается':', IRET → основная программа'));
           S.cur=S.stack.length?S.stack.pop():-1; } }
       S.t++; render();
     }
@@ -811,7 +811,7 @@ for irq in range(8):
     w.querySelector('.a13-sc').addEventListener('click',function(){
       if(timer){clearInterval(timer);} init(); S.imr=0x40; L('Ssenariy: IMR=0x40 (IRQ6 yopiq). t=0: IRQ5, t=1: IRQ3, t=2: IRQ6, t=3: IRQ0, t=5: IRQ1');
       var plan={0:[5],1:[3],2:[6],3:[0],5:[1]};
-      timer=setInterval(function(){ (plan[S.t]||[]).forEach(req); tick(); if(S.t>22){ clearInterval(timer); timer=null; L('Сценарий окончен. IRQ6 все еще в ИЧУ: для его открытия нажмите 6-битный ключ IMR и нажмите Takt.'); } },600);
+      timer=setInterval(function(){ (plan[S.t]||[]).forEach(req); tick(); if(S.t>22){ clearInterval(timer); timer=null; L('Сценарий завершён. IRQ6 всё ещё в IRR: чтобы открыть его, нажмите бит 6 в IMR и нажмите «Такт».'); } },600);
     });
     init();
   })();
@@ -844,13 +844,13 @@ for irq in range(8):
   <script>
   (function(){
     var w=document.getElementById('a13-lat'); if(!w) return;
-    var R=[["ndis.sys","Интерфейс сетевых драйверов",0,0,48210,312],["rtwlane.sys","Wi-Fi адаптер Realtek",1520,96,22140,2156],["nvlddmkm.sys","NVIDIA videodrayveri",8240,58,31570,486],["dxgkrnl.sys","Графическое ядро DirectX",0,0,40510,221],["storport.sys","Порт хранения NVMe/SATA",15320,12,15320,145],["USBXHCI.SYS","USB 3 xost-kontrolleri",26100,9,26090,98],["HDAudBus.sys","Динамика HD Audio",9800,6,9800,64],["Wdf01000.sys","drayverlar freymvorki",0,0,12230,188],["ACPI.sys","quvvatni boshqarish",420,22,880,640],["tcpip.sys","TCP/IP steki",0,0,18760,276]];
+    var R=[["ndis.sys","интерфейс сетевых драйверов",0,0,48210,312],["rtwlane.sys","Wi-Fi-адаптер Realtek",1520,96,22140,2156],["nvlddmkm.sys","NVIDIA videodrayveri",8240,58,31570,486],["dxgkrnl.sys","графическое ядро DirectX",0,0,40510,221],["storport.sys","порт хранения NVMe/SATA",15320,12,15320,145],["USBXHCI.SYS","USB 3 xost-kontrolleri",26100,9,26090,98],["HDAudBus.sys","шина HD Audio",9800,6,9800,64],["Wdf01000.sys","фреймворк драйверов",0,0,12230,188],["ACPI.sys","управление питанием",420,22,880,640],["tcpip.sys","TCP/IP steki",0,0,18760,276]];
     var tb=w.querySelector('tbody'), dir=1, col=5;
     function draw(){
       var r=R.slice().sort(function(a,b){ return (a[col]>b[col]?1:a[col]<b[col]?-1:0)*dir; });
       tb.innerHTML=r.map(function(x){ var c=x[5]>1000||x[3]>1000?'hi':(x[5]>500?'md':''); return '<tr class="'+c+'"><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td>'+x[3]+'</td><td>'+x[4]+'</td><td>'+x[5]+'</td></tr>'; }).join('');
       var top=R.slice().sort(function(a,b){return b[5]-a[5];})[0];
-      w.querySelector('.a13l-v').innerHTML=':ik-ogoh: Eng uzun DPC: <b>'+top[0]+'</b> ('+top[1]+') — '+top[5]+' µs (> 1000 µs). Real vaqt audio uchun xavfli: drayverni yangilang yoki Wi-Fi quvvat tejash rejimini o‘chirib qayta o‘lchang. ACPI.sys (640 µs) — chegaraga yaqin.';
+      w.querySelector('.a13l-v').innerHTML=':ik-ogoh: Самый долгий DPC: <b>'+top[0]+'</b> ('+top[1]+') — '+top[5]+' мкс (> 1000 мкс). Опасно для аудио в реальном времени: обновите драйвер или отключите энергосбережение Wi-Fi и измерьте заново. ACPI.sys (640 мкс) — близко к пределу.';
     }
     w.querySelectorAll('th').forEach(function(th){ th.addEventListener('click',function(){ var c=+th.dataset.c; dir=(c===col)?-dir:(c>=2?-1:1); col=c; draw(); }); });
     dir=-1; draw();
@@ -859,10 +859,10 @@ for irq in range(8):
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Maskalangan so‘rov","task":"<p>В симуляторе нажмите 1 бит ИМР (IRQ1 закрыт), затем отправьте запрос IRQ1 и 3 раза нажмите Takt.</p>","predict":{"q":"Что происходит с IRQ1?","o":["Ожидает в ИЧУ, не идет к процессору","Yo‘qoladi","Немедленное обслуживание","Преобразуется в IRQ0"],"a":0},"result":"1 бит IRR будет равен 1, ISR пустой","why":"Маска не отключает запрос просто не передаёт его процессору. Если вы вернете бит IMR к нулю, служба начнётся в следующем такте.","more":"Повторные запросы на одной строке объединяются в один бит в IRR , поэтому длинная маскировка может потерять события."},
-   {"t":"Пастрак ожидает приоритета","task":"<p>Отправьте запрос IRQ5 при обслуживании IRQ1.</p>","predict":{"q":"Когда IRQ5 будет работать?","o":["после ИПИ IRQ1","Немедленно остановите IRQ1","Hech qachon","Только при поступлении IRQ0"],"a":0},"result":"IRQ5 ожидает в IRR, начинается по окончании IRQ1","why":"Только запрос выше текущей службы в ISR может его превзойти.","more":"Поэтому таймер (IRQ0) всегда работает вовремя, а принтер (IRQ7) вынужден ждать."},
-   {"t":"Ichma-ich uzilish","task":"<p>Когда IRQ5 находится в дежурстве (5 единиц), приходит IRQ0 (2 единицы).</p>","predict":{"q":"Что вы видите на стеке?","o":["IRQ5 (с приостановкой)","IRQ0","Hech narsa","И IRQ0 и IRQ5"],"a":0},"result":"Stek: IRQ5; CPU: IRQ0. IRQ0 tugagach IRQ5 davom etadi","why":"Более высокий приоритет прерывает текущий ИПР, а контекст сохраняется на столе это внутреннее прервание.","more":"В регистре ISR одновременно присутствуют два бита (0 и 5) 1."},
-   {"t":"EOI unutildi","task":"<p>Предположим, что драйвер IRQ3 не отправил EOI.</p>","predict":{"q":"Nima bo‘ladi?","o":["Блокируются все отключения приоритета IRQ3 и ниже","Hech narsa","Перезагружает только IRQ3","Все отключения блокируются, включая таймер"],"a":0},"result":"3-й бит ISR становится 1-м: IRQ3IRQ7 больше не может обслуживаться","why":"Приоритетное решение не передает ниже максимального бита в ISR, а IRQ0IRQ2 продолжает работать.","more":"Это классическая ошибка \"потеря\" в драйверах."}]
+  [{"t":"Замаскированный запрос","task":"<p>В симуляторе нажмите бит 1 в IMR (IRQ1 закрыт), затем отправьте запрос «IRQ1» и 3 раза нажмите «Такт».</p>","predict":{"q":"Что произойдёт с IRQ1?","o":["Ждёт в IRR и не доходит до процессора","Исчезнет","Обслуживается сразу","Превращается в IRQ0"],"a":0},"result":"Бит 1 в IRR остаётся равным 1, ISR пуст","why":"Маска не удаляет запрос — она лишь не пропускает его к процессору. Если вернуть бит IMR в 0, обслуживание начнётся на следующем такте.","more":"Повторные запросы по одной линии сливаются в один бит IRR — поэтому долгое маскирование может привести к потере событий."},
+   {"t":"Низший приоритет ждёт","task":"<p>Пока обслуживается IRQ1, отправьте запрос IRQ5.</p>","predict":{"q":"Когда обслужат IRQ5?","o":["После EOI от IRQ1","Сразу, прервав IRQ1","Никогда","Только при приходе IRQ0"],"a":0},"result":"IRQ5 ждёт в IRR и начнётся после завершения IRQ1","why":"Опередить его может только запрос с приоритетом выше (меньшим номером), чем текущее обслуживание в ISR.","more":"Поэтому таймер (IRQ0) всегда срабатывает вовремя, а принтеру (IRQ7) приходится ждать."},
+   {"t":"Вложенное прерывание","task":"<p>Пока обслуживается IRQ5 (5 единиц), приходит IRQ0 (2 единицы).</p>","predict":{"q":"Что будет видно в стеке?","o":["IRQ5 (в приостановленном виде)","IRQ0","Ничего","И IRQ0, и IRQ5"],"a":0},"result":"Стек: IRQ5; CPU: IRQ0. После завершения IRQ0 продолжится IRQ5","why":"Более высокий приоритет прерывает текущий ISR, контекст сохраняется в стеке — это вложенное прерывание.","more":"В регистре ISR одновременно два бита (0 и 5) равны 1."},
+   {"t":"EOI unutildi","task":"<p>Допустим, драйвер IRQ3 не отправил EOI.</p>","predict":{"q":"Что произойдёт?","o":["Блокируются все прерывания с приоритетом IRQ3 и ниже","Ничего","Только IRQ3 обрабатывается снова","Блокируются все прерывания, и таймер тоже"],"a":0},"result":"Бит 3 в ISR остаётся равным 1: IRQ3–IRQ7 больше не обслуживаются","why":"Блок приоритетов не пропускает запросы ниже старшего по приоритету бита в ISR. IRQ0–IRQ2 продолжают работать.","more":"Это классическая ошибка «зависания» в драйверах."}]
   </script></div>
 
   <h3>Самостоятельные задания</h3>
@@ -970,11 +970,11 @@ else:
   </script></div>
 
   <div class="w-order" data-title="6. Последовательность внутри 8259" data-desc="Расположите по порядку путь одного запроса внутри контроллера."><script type="application/json">
-  ["Устройство активирует линию IRQ В IRR будет 1 бит","Проверка IMR: проходит запрос , если бит равен 0","Приоритетный решающий сравнивает текущую службу в СНБ","Контроллер подает процессору сигнал INTR","Процессор отвечает INTA: бит IRR 0, бит ISR 1","Контроллер вставляет векторный номер на шину","Программа отправляет EOI в конце ISR Биты ISR очищаются"]
+  ["Устройство активирует линию IRQ — бит в IRR становится 1","Проверяется IMR: если бит равен 0, запрос проходит","Блок приоритетов сравнивает с текущим обслуживанием в ISR","Контроллер подаёт процессору сигнал INTR","Процессор отвечает INTA: бит IRR становится 0, бит ISR — 1","Контроллер выставляет номер вектора на шину","Программа отправляет EOI в конце ISR — бит ISR очищается"]
   </script></div>
 
   <div class="w-match" data-title="7. Регистр, команда и их значение"><script type="application/json">
-  [["IRR","Kutayotgan so‘rovlar"],["IMR","Taqiqlangan liniyalar (1 = yopiq)"],["ISR (registr)","В настоящее время обслуживаемые ИВЛ"],["OUT 20h, 20h","ЭЦП завершена обработка"],["OUT 21h, AL","Maskani o‘rnatish"],["CLI","Запретить все маскируемые отключения в процессоре"]]
+  [["IRR","Ожидающие запросы"],["IMR","Запрещённые линии (1 = закрыта)"],["ISR (регистр)","IRQ, обслуживаемые сейчас"],["OUT 20h, 20h","EOI — обработка завершена"],["OUT 21h, AL","Установить маску"],["CLI","Запретить в процессоре все маскируемые прерывания"]]
   </script></div>
 
   <h3>На своём компьютере: порядок выполнения и отчёт</h3>
@@ -1050,11 +1050,11 @@ print(f"Asosiy dastur: {bosh} birlik")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"IMR = 0xFD. Qaysi IRQ ochiq?","o":["Faqat IRQ1","Faqat IRQ0","IRQ0 и IRQ2","Hammasi"],"a":0,"e":"0xFD = 11111101 → faqat 1-bit 0."},
-   {"q":"В регистре ISR 3-бит 1. поступили запросы IRQ5 и IRQ1 (без маски). Кто получает услугу?","o":["IRQ1 (внутренний, с остановкой IRQ3)","IRQ5","Оба одновременно","Hech kim"],"a":0,"e":"Только запрос с числом меньше 3 может пройти."},
-   {"q":"Какая команда EOI для 8259?","o":["OUT 20h, 20h (AL = 20h)","OUT 21h, FFh","CLI","IRET"],"a":0,"e":"Порт 0x20 на 0x20 (неспецифический EOI)."},
-   {"q":"LatencyMon’da drayver DPC max = 2156 µs. Bu nimani anglatadi?","o":["Опасность для аудио в реальном времени: вероятность сокращения","Все очень хорошо","Drayver ishlamayapti","Это скорость диска"],"a":0,"e":"2,156 мс близко или больше цикла звукового буфера."},
-   {"q":"Какой способ передачи большого блока из очень быстрого устройства за минимальное время обработки?","o":["DMA","Отсоединиться по слову","Polling","Barchasi teng"],"a":0,"e":"DMA: только настройка и одно окончательное отключение."}]
+  [{"q":"IMR = 0xFD. Какой IRQ открыт?","o":["Только IRQ1","Только IRQ0","IRQ0 и IRQ2","Hammasi"],"a":0,"e":"0xFD = 11111101 → только бит 1 равен 0."},
+   {"q":"В регистре ISR бит 3 равен 1. Пришли запросы IRQ5 и IRQ1 (маски нет). Кого обслужат?","o":["IRQ1 (вложенно, прервав IRQ3)","IRQ5","Оба одновременно","Никто"],"a":0,"e":"Прервать может только запрос с номером меньше 3."},
+   {"q":"Какая команда EOI для 8259?","o":["OUT 20h, 20h (AL = 20h)","OUT 21h, FFh","CLI","IRET"],"a":0,"e":"0x20 в порт 0x20 (non-specific EOI)."},
+   {"q":"В LatencyMon у драйвера DPC max = 2156 мкс. Что это значит?","o":["Опасно для аудио в реальном времени: возможен треск","Всё очень хорошо","Драйвер не работает","Это скорость диска"],"a":0,"e":"2,156 мс — близко к периоду аудиобуфера или больше него."},
+   {"q":"Какой способ требует меньше всего времени процессора при передаче большого блока от очень быстрого устройства?","o":["DMA","Прерывание на каждое слово","Polling","Все равны"],"a":0,"e":"DMA: только настройка и одно финальное прерывание."}]
   </script></div>
 </section>
 
@@ -1076,7 +1076,7 @@ print(f"Asosiy dastur: {bosh} birlik")
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Технология DMA и передача больших объёмов данных»</b> (2 часа). Для сценария вашего варианта рассчитайте методы polling, прерываний и DMA по процессорному времени (используйте модель из задания 4), опишите, как обрабатывается прерывание об окончании передачи DMA, и дайте итоговую рекомендацию.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Загрузка видео файла объемом 2 ГБ (3500 Мб / с) со SSD NVMe","Прием 700 МБ файлов через Gigabit Ethernet","USB 2.0 fleshkadan 4 GB nusxalash (35 MB/s)","Аудио интерфейс: 48 кГц, 24 бит, стерео, запись в течение 1 часа","Веб-камера 1080p30 MJPEG (10 МБ / с), 10-минутный урок","Клавиатура: 3000 нажатий в час","Карта восприятия изображений 4K30 (300 МБ / с), 1 минута","Резервное копирование с жесткого диска SATA на 50 ГБ (150 Мб / с)","Обновление игры на 1,5 ГБ через Wi-Fi 6 (100 Мб / с)","Отправить 20 страниц PDF (5 MB) к принтеру","Сенсорный дисплей: каждый отчет на 120 Гц 16 байт, 1 час","Videokartaga 8 GB teksturalarni yuklash (PCIe 4.0 x16, 25 GB/s)"]
+  ["Чтение видеофайла 2 ГБ с NVMe SSD (3500 МБ/с)","Приём файла 700 МБ по Gigabit Ethernet","Копирование 4 ГБ с флешки USB 2.0 (35 МБ/с)","Аудиоинтерфейс: 48 кГц, 24 бит, стерео, запись 1 час","Веб-камера 1080p30 MJPEG (10 МБ/с), 10-минутное занятие","Клавиатура: 3000 нажатий клавиш за 1 час","Карта видеозахвата 4K30 (300 МБ/с), 1 минута","Резервная копия 50 ГБ с SATA HDD (150 МБ/с)","Обновление игры 1,5 ГБ по Wi-Fi 6 (100 МБ/с)","Отправка 20-страничного PDF (5 МБ) на принтер","Сенсорный экран: 16 байт на отчёт при 120 Гц, 1 час","Загрузка 8 ГБ текстур в видеокарту (PCIe 4.0 x16, 25 ГБ/с)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1419,7 +1419,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

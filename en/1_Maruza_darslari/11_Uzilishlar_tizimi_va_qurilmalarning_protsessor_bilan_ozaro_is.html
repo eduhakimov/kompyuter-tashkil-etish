@@ -670,16 +670,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Uzilish (interrupt)","d":"A signal or event that pauses the processor's current program to begin processing a specific event."},
-   {"t":"IRQ (Interrupt Request)","d":"Line and number of the device's disconnection request. IRQ0 timer on a classic PC, IRQ1 keyboard."},
-   {"t":"ISR (Interrupt Service Routine)","d":"A short piece of software (usually inside a driver) that handles disconnection, also called a disconnect handler."},
-   {"t":"Uzilish vektori","d":"The number of the type of disconnection (x86's 0255) is used to find the ISR address from the table."},
-   {"t":"IVT / IDT","d":"Table of break vectors: IVT in real mode (0 to 1 KB from the address), IDT in protected mode (address is in the IDTR register)."},
-   {"t":"Maskalash (masking)","d":"Temporary ban on disconnection: IF flag in the processor (CLI/STI), mask register in the controller (IMR)."},
-   {"t":"NMI (Non- Maskable Interrupt) is the","d":"Disconnection that cannot be masked: for serious hardware failures (memory parity error, watchdog)."},
-   {"t":"Istisno (exception)","d":"An internal outage caused by the CPU executing a command: divide by zero, page error."},
-   {"t":"EOI (End of Interrupt)","d":"The out of processing message that ISR sends to the shutdown controller."},
-   {"t":"Delay of disconnection","d":"The time between the disconnection request and the first ISR command is critical in audio and real-time systems."}
+   {"t":"Interrupt","d":"A signal or event that temporarily suspends the processor’s current program and switches it to handling a special event."},
+   {"t":"IRQ (Interrupt Request)","d":"A device’s interrupt request line and its number. In the classic PC, IRQ0 is the timer and IRQ1 the keyboard."},
+   {"t":"ISR (Interrupt Service Routine)","d":"A short routine that handles an interrupt (usually inside a driver). Also called an interrupt handler."},
+   {"t":"Interrupt vector","d":"The number of the interrupt type (0–255 on x86). This number is used to find the ISR address in a table."},
+   {"t":"IVT / IDT","d":"Interrupt vector table: in real mode the IVT (1 KB starting at address 0), in protected mode the IDT (its address is in the IDTR register)."},
+   {"t":"Maskalash (masking)","d":"Temporarily disabling interrupts: the IF flag in the processor (CLI/STI), the mask register (IMR) in the controller."},
+   {"t":"NMI (Non-Maskable Interrupt)","d":"A non-maskable interrupt: for serious hardware errors (memory parity error, watchdog)."},
+   {"t":"Istisno (exception)","d":"An internal interrupt caused by the instruction the processor itself is executing: division by zero, page fault."},
+   {"t":"EOI (End Of Interrupt)","d":"The “handling finished” message that an ISR sends to the interrupt controller. Without it the controller delivers no further interrupts."},
+   {"t":"Interrupt latency","d":"The time from an interrupt request until the first instruction of the ISR is executed. Very important in audio and real-time systems."}
   ]
   </script></div>
 </section>
@@ -725,7 +725,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </tbody></table></div>
 
   <div class="w-match" data-title="Event and interrupt type"><script type="application/json">
-  [["Keyboard button pressed","Apparat, maskalanadigan"],["The program tried to calculate 10 / 0","Istisno (fault)"],["Debugger has reached the stop point","The software (INT 3, trap)"],["Error that cannot be fixed in memory","NMI"],["Activate the OT scheduler","Timer break (IRQ0) is"],["The page that the application needs is not in RAM","Page error (# PF)"]]
+  [["A key was pressed on the keyboard","Hardware, maskable"],["A program tried to calculate 10 / 0","Exception (fault)"],["A debugger breakpoint was reached","Software (INT 3, trap)"],["An uncorrectable memory error","NMI"],["Waking up the OS scheduler","Timer interrupt (IRQ0)"],["The page the program needs is not in RAM","Page fault (#PF)"]]
   </script></div>
 </section>
 
@@ -778,8 +778,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <script>
   (function(){
     var w=document.getElementById('m11-isr'); if(!w) return;
-    var MAIN=[['0100','MOV CX, staff'],['0103','CALL dekodla'],['0106','CALL chiz'],['0109','INC kadr'],['010C','JMP 0100']];
-    var ISR=[['2000','PUSH AX'],['2001','IN AL, 60h'],['2003','MOV [buffer], AL'],['2006','MOV AL, 20h'],['2008','OUT 20h, AL   ; EOI'],['200A','POP AX'],['200B','IRET']];
+    var MAIN=[['0100','MOV CX, kadr'],['0103','CALL dekodla'],['0106','CALL chiz'],['0109','INC frame'],['010C','JMP 0100']];
+    var ISR=[['2000','PUSH AX'],['2001','IN AL, 60h'],['2003','MOV [bufer], AL'],['2006','MOV AL, 20h'],['2008','OUT 20h, AL   ; EOI'],['200A','POP AX'],['200B','IRET']];
     var codeEl=w.querySelector('.m11-code'), stEl=w.querySelector('.m11-stack'), logEl=w.querySelector('.m11-log');
     var S, timer=null;
     function init(){ S={mode:'main',pc:0,ifl:1,irq:0,stack:[],al:'00',fr:0,buf:[],phase:0,keys:['1E','30','2E']}; logEl.textContent='; jurnal'; render(); }
@@ -790,7 +790,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       h+='<div class="hd">; ISR (IVT[09h] → 0000:2000)</div>';
       ISR.forEach(function(r,i){ h+='<div class="isr '+(S.mode==='isr'&&S.pc===i?'pc':'')+'">'+r[0]+'  '+r[1]+'</div>'; });
       codeEl.innerHTML=h;
-      stEl.innerHTML=S.stack.length?S.stack.slice().reverse().map(function(x){return '<div>'+x+'</div>';}).join(''):'<div style="background:none;border:1px dashed var(--line-2)">bo‘sh</div>';
+      stEl.innerHTML=S.stack.length?S.stack.slice().reverse().map(function(x){return '<div>'+x+'</div>';}).join(''):'<div style="background:none;border:1px dashed var(--line-2)">empty</div>';
       var ip=S.mode==='main'?MAIN[S.pc][0]:ISR[S.pc][0];
       w.querySelector('.m11-ip').textContent='0000:'+ip;
       w.querySelector('.m11-if').textContent=S.ifl;
@@ -806,28 +806,28 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         S.pc=(S.pc+1)%MAIN.length;
         if(S.irq && S.ifl){
           var ret=MAIN[S.pc][0];
-          L('>> IRQ1 so‘rovi va IF=1: buyruq tugadi, uzilish qabul qilindi. INTA → vektor 09h');
+          L('>> IRQ1 request and IF=1: the instruction finished, the interrupt was accepted. INTA → vector 09h');
           S.stack.push('FLAGS (IF=1)'); S.stack.push('CS = 0000'); S.stack.push('IP = '+ret);
           L('>> stekka FLAGS, CS, IP='+ret+' yozildi; IF:=0');
           L('>> IVT[09h] manzili 09h×4 = 0024h → ISR 0000:2000');
           S.ifl=0; S.mode='isr'; S.pc=0; S.retPc=MAIN.findIndex(function(r){return r[0]===ret;});
-        } else if(S.irq && !S.ifl){ L('   (IRQ1 kutmoqda: IF=0, uzilish maskalangan)'); }
+        } else if(S.irq && !S.ifl){ L('   (IRQ1 is waiting: IF=0, the interrupt is masked)'); }
       } else {
         var c=ISR[S.pc]; L('   ISR '+c[0]+': '+c[1]);
-        if(S.pc===0) S.stack.push('AX (saqlangan)');
-        if(S.pc===1){ S.al=S.keys[S.buf.length%3]; S.irq=0; L('   skan-kod 0x'+S.al+' read, IRQ line is down'); }
+        if(S.pc===0) S.stack.push('AX (saved)');
+        if(S.pc===1){ S.al=S.keys[S.buf.length%3]; S.irq=0; L('   skan-kod 0x'+S.al+' read, the IRQ line dropped'); }
         if(S.pc===2){ S.buf.push(S.al); }
         if(S.pc===3){ S.al='20'; }
         if(S.pc===4){ L('   EOI sent to the PIC'); }
         if(S.pc===5){ S.stack.pop(); S.al='--'; }
-        if(S.pc===6){ S.stack.pop(); S.stack.pop(); S.stack.pop(); S.ifl=1; S.mode='main'; S.pc=S.retPc; L('<< IRET: IP, CS, FLAGS tiklandi (IF=1). Dastur o‘z joyidan davom etadi'); render(); return; }
+        if(S.pc===6){ S.stack.pop(); S.stack.pop(); S.stack.pop(); S.ifl=1; S.mode='main'; S.pc=S.retPc; L('<< IRET: IP, CS, FLAGS restored (IF=1). The program continues from where it was'); render(); return; }
         S.pc++;
       }
       render();
     }
     w.querySelector('.m11-step').addEventListener('click',step);
     w.querySelector('.m11-irq').addEventListener('click',function(){ if(S.irq){ L('! IRQ1 is already waiting'); return; } S.irq=1; L('** Klaviatura: tugma bosildi → IRQ1 liniyasi = 1'); render(); });
-    w.querySelector('.m11-cli').addEventListener('click',function(){ if(S.mode==='isr'){ L('! IF already has 0 in ISR'); return; } S.ifl=S.ifl?0:1; L(S.ifl?'STI: uzilishlarga ruxsat (IF=1)':'CLI: uzilishlar taqiqlandi (IF=0) — kritik bo‘lim'); render(); if(S.ifl&&S.irq) L('   waiting IRQ1 is accepted after the next command'); });
+    w.querySelector('.m11-cli').addEventListener('click',function(){ if(S.mode==='isr'){ L('! Inside an ISR, IF is already 0'); return; } S.ifl=S.ifl?0:1; L(S.ifl?'STI: uzilishlarga ruxsat (IF=1)':'CLI: interrupts disabled (IF=0) — critical section'); render(); if(S.ifl&&S.irq) L('   the waiting IRQ1 will be accepted after the next instruction'); });
     w.querySelector('.m11-auto').addEventListener('click',function(){ if(timer){ clearInterval(timer); timer=null; return; } timer=setInterval(step,650); });
     w.querySelector('.m11-rst').addEventListener('click',function(){ if(timer){clearInterval(timer);timer=null;} init(); });
     init();
@@ -835,7 +835,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <div class="w-order" data-title="Interrupt handling procedure" data-desc="Put the stages in the correct sequence."><script type="application/json">
-  ["The device activates the IRC line","Processor terminates the current command and checks IF flag","The processor gets a vector number from the controller","FLAGS, CS and IP are stored on disk","Obtain the ISR address from a vector table and perform an ISR","Sends EOI to the ISR controller","With IRET, context is restored and the program continues"]
+  ["The device asserts the IRQ line","The processor finishes the current instruction and checks the IF flag","The processor gets the vector number from the controller","FLAGS, CS and IP are saved on the stack","The ISR address is taken from the vector table and the ISR is executed","The ISR sends EOI to the controller","IRET restores the context and the program continues"]
   </script></div>
 
   <h3>Priority and nested interrupts</h3>
@@ -887,9 +887,9 @@ print(f"0x{n * 4:04X}")
   </tbody></table></div>
 
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
-  [{"t":"Mouse and processor load","task":"<p>The game mouse operates at 1000 Hz (1000 reports per second), with a service interrupt of 5 μs.</p>","predict":{"q":"What percentage of the CPU goes to those outages?","o":["0,5 %","5 %","50 %","0,05 %"],"a":0},"result":"1000 × 5 µs = 5 ms sekundiga → 0,5 %","why":"Yuklama = chastota × ishlov vaqti. Sichqoncha uchun bu juda kichik — uzilish mos usul.","more":"In 8000 Hz e-sports mice, this is up to 4%, so it's noticeable in some games."},
-   {"t":"10 Gbit/s tarmoq","task":"<p>800,000 packets per second, each with a separate outage, and the service life is 2 μs.</p>","predict":{"q":"The charge of a single nucleus?","o":["160 % Not large enough for one kernel","16 %","1,6 %","0,16 %"],"a":0},"result":"800 000 × 2 µs = 1,6 s sekundiga → 160 %","why":"A single kernel cannot physically do this: packets are lost, and must be split into multiple cores via coalescing and MSI-X.","more":"Therefore, the server network cards have 8×64 queues and separate disconnection vectors."},
-   {"t":"Button in the CLI","task":"<p>The driver is in the critical section <code>CLI</code> And then the button was pressed, and it worked for three seconds.</p>","predict":{"q":"Nima bo‘ladi?","o":["Waiting to be disconnected and accepted after the STI","The button disappears permanently","The processor switches to ISR immediately","The computer restarts"],"a":0},"result":"The IRQ is in the waiting state on the controller","why":"Masking doesn't delete the request, it only delays it. But if the delay is long enough, the controller buffer may be full and events will disappear.","more":"So the rule of thumb with CLI is to turn off interrupts for as short a time as possible."}]
+  [{"t":"The mouse and processor load","task":"<p>A gaming mouse runs at 1000 Hz (1000 reports per second); servicing one interrupt takes 5 µs.</p>","predict":{"q":"What percentage of the processor goes to these interrupts?","o":["0,5 %","5 %","50 %","0,05 %"],"a":0},"result":"1000 × 5 µs = 5 ms sekundiga → 0,5 %","why":"Load = frequency × handling time. For a mouse this is very small — interrupts are a suitable method.","more":"With 8000 Hz “e-sport” mice this reaches 4 % — which is why it is noticeable in some games."},
+   {"t":"10 Gbit/s tarmoq","task":"<p>800,000 packets per second, a separate interrupt for each, service time 2 µs.</p>","predict":{"q":"The load on a single core?","o":["160 % — one core cannot keep up","16 %","1,6 %","0,16 %"],"a":0},"result":"800 000 × 2 µs = 1,6 s sekundiga → 160 %","why":"A single core physically cannot do this: packets will be lost. It must be spread across several cores using coalescing and MSI-X.","more":"That is why server network cards have 8–64 queues and separate interrupt vectors."},
+   {"t":"A key press during CLI","task":"<p>A driver executed <code>CLI</code> in a critical section and ran for 3 ms. A key was pressed during that time.</p>","predict":{"q":"What happens?","o":["The interrupt waits and is accepted after STI","The key press is lost completely","The processor jumps to the ISR at once","The computer restarts"],"a":0},"result":"The IRQ stays “pending” in the controller","why":"Masking does not delete a request; it only delays it. But if the delay is long, the controller’s buffer may fill up and events may be lost.","more":"That is why the rule is to disable interrupts with CLI for as short a time as possible."}]
   </script></div>
 
   <div class="w-py" id="py-2" data-title="Mini-task: interrupt load" data-desc="The number of interrupts per second and the service time of one interrupt (microseconds, an integer) are entered. Print the processor load as a percentage with 1 decimal place: “Yuklama: 0.5%”. On the next line, if it is 20% or more print “Birlashtirish (coalescing) kerak”, otherwise “Me’yorda”." data-stdin="1000\n5">
@@ -964,10 +964,10 @@ else:
       V.innerHTML=h; A.innerHTML=g;
       w.querySelector('.m11a-o').textContent=(off>0?'+':'')+off+' ms';
       var r=w.querySelector('.m11a-res'), ab=Math.abs(off);
-      if(off<-30) r.innerHTML=':ik-xato: Ovoz tasvirdan '+ab+' ms OLDIN It doesn\'t happen in nature, the brain immediately senses it.';
-      else if(off>60) r.innerHTML=':ik-xato: Ovoz '+ab+' ms delay dubbing effect, which the viewer perceives.';
-      else if(ab>20) r.innerHTML=':ik-ogoh: '+ab+' ms near the edge. The player has to adjust frames to match the audio clock.';
-      else r.innerHTML=':ik-ok: Sinxron: farq '+ab+' ms — sezilmaydi.';
+      if(off<-30) r.innerHTML=':ik-xato: The sound is '+ab+' ms AHEAD of the picture — this never happens in nature, and the brain notices at once.';
+      else if(off>60) r.innerHTML=':ik-xato: Audio '+ab+' ms behind — a “dubbing” effect that viewers notice.';
+      else if(ab>20) r.innerHTML=':ik-ogoh: '+ab+' ms off — close to the limit. The player should adjust the frames to the audio clock.';
+      else r.innerHTML=':ik-ok: In sync: difference '+ab+' ms — not noticeable.';
     }
     sl.addEventListener('input',draw); draw();
   })();
@@ -1004,27 +1004,27 @@ else:
     <div><span class="e">:ik-video:</span><b>Zoom</b>Camera, microphone and network are three independent clocks. The app brings them into one rhythm using PTS.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"The NMI can be disabled with a CLI command.","a":false,"e":"NMI — maskalanmaydigan uzilish; IF bayrog‘iga bog‘liq emas."},
-   {"s":"Page fault Exception of type fault: the command is executed again after it has been corrected.","a":true,"e":"OT loads the page from disk and re-executes the command that caused the error."},
-   {"s":"The MSI interrupt is sent over a separate IRQ wire.","a":false,"e":"MSI — qurilma maxsus xotira manziliga yozadigan xabar; alohida sim yo‘q."},
-   {"s":"In PIC 8259, the priority of IRQ0 is higher than that of IRQ7.","a":true,"e":"In a fixed-priority scheme, the lower digit is the higher priority."},
-   {"s":"Video players often use the audio clock as their base clock.","a":true,"e":"Your ears are more sensitive to interruptions, so the video matches the audio."}]
+  [{"s":"NMI can be disabled with the CLI instruction.","a":false,"e":"NMI is a non-maskable interrupt; it does not depend on the IF flag."},
+   {"s":"A page fault is an exception of the fault type: after it is fixed, the instruction is executed again.","a":true,"e":"The OS loads the page from disk, and the instruction that caused the fault is executed again."},
+   {"s":"An MSI interrupt is sent over a separate IRQ wire.","a":false,"e":"MSI is a message that the device writes to a special memory address; there is no separate wire."},
+   {"s":"In the 8259 PIC, IRQ0 has a higher priority than IRQ7.","a":true,"e":"In the fixed scheme a lower number means a higher priority."},
+   {"s":"Video players often use the audio clock as the master clock.","a":true,"e":"The ear detects interruptions better, so the video adapts to the audio."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 11"><script type="application/json">
-  [{"q":"When is a breakup acceptable?","o":["Joriy buyruq tugagach, IF = 1 bo‘lsa","At any point in the command","Only when the program is finished","Only after the CLI has been executed"],"a":0,"e":"Between commands and when interrupts are allowed."},
-   {"q":"What does the processor automatically save to the disk when a disconnection is accepted (real-time)?","o":["FLAGS, CS and IP","Faqat AX","Use all of the memory","Vector number only"],"a":0,"e":"Minimum context needed to return."},
-   {"q":"Where is the location of vector 09h in real time on the ICD?","o":["0024h","0009h","0090h","0036h"],"a":0,"e":"9 × 4 = 36 = 24h."},
-   {"q":"What happens if the EOI is not sent at the end of the RCT?","o":["The controller no longer assigns the same or lower priority interrupts","Nothing changes","Protsessor tezlashadi","All interrupts are converted to NMI"],"a":0,"e":"The controller assumes that the ISR is not yet complete."},
-   {"q":"What is a zero-sum game?","o":["Istisno (fault)","External device disconnect","NMI","The software interrupt is INT 21h"],"a":0,"e":"The processor itself determines #DE, vector 0, when executing the command."},
-   {"q":"What's the main advantage of MSI-X?","o":["Routing multiple vectors and breaks to different cores","Only 8 IRCs","Permanently remove disconnections","Only work in an ISA"],"a":0,"e":"Until 2048, vector each row to its nucleus."},
-   {"q":"What's the point of a Top half / bottom half approach?","o":["Shortening the ISR to get the main job done without interruptions later","Split the break into two cores","Split the memory in half","Split the screen in half"],"a":0,"e":"DPC in Windows, and soft/threaded IRQ in Linux."},
-   {"q":"What is interrupt coalescing?","o":["Collect multiple events and send a single interrupt","Delete the breaks and use polling only","Convert the disconnection to an NMI","Cascading two PICs"],"a":0,"e":"It reduces the number of interrupts and lowers the CPU load."},
-   {"q":"How many audio breaks per second at 48 kHz and 256 sample cycles?","o":["187,5","48","256","750"],"a":0,"e":"48 000 / 256 = 187,5."},
-   {"q":"What does a video player usually do when it detects that the frame is lagging behind?","o":["Drops frame and reaches the audio hour","Audio’ni to‘xtatadi","Replay video from the beginning","Adjusts the monitor frequency"],"a":0,"e":"The video matches the audio clock."}]
+  [{"q":"When is an interrupt accepted?","o":["After the current instruction ends, if IF = 1","At any point within an instruction","Only when the program ends","Only after CLI has been executed"],"a":0,"e":"Between instructions, and when interrupts are enabled."},
+   {"q":"What does the processor automatically save on the stack when accepting an interrupt (real mode)?","o":["FLAGS, CS and IP","Only AX","All of main memory","Only the vector number"],"a":0,"e":"The minimum context needed to return."},
+   {"q":"At which address is the IVT entry for vector 09h in real mode?","o":["0024h","0009h","0090h","0036h"],"a":0,"e":"9 × 4 = 36 = 24h."},
+   {"q":"What happens if EOI is not sent at the end of an ISR?","o":["The controller stops delivering interrupts of this and lower priority","Nothing changes","The processor speeds up","All interrupts turn into NMI"],"a":0,"e":"The controller thinks the ISR has not finished yet."},
+   {"q":"What kind of event is division by zero?","o":["Exception (fault)","An external hardware interrupt","NMI","The software interrupt INT 21h"],"a":0,"e":"The processor itself detects it while executing the instruction — #DE, vector 0."},
+   {"q":"What is the main advantage of MSI-X?","o":["Many vectors and the ability to route interrupts to different cores","Only 8 IRQs","Eliminating interrupts altogether","Working only on the ISA bus"],"a":0,"e":"Up to 2048 vectors — each queue to its own core."},
+   {"q":"What is the purpose of the “top half / bottom half” approach?","o":["Keeping the ISR short and doing the main work later with interrupts enabled","Splitting an interrupt across two cores","Splitting the memory in two","Splitting the screen into two parts"],"a":0,"e":"DPC in Windows, softirq/threaded IRQ in Linux."},
+   {"q":"What is interrupt coalescing?","o":["Collecting several events and sending one interrupt","Turning interrupts off and using only polling","Turning an interrupt into an NMI","Cascading two PICs"],"a":0,"e":"It reduces the number of interrupts and lowers the processor load."},
+   {"q":"How many audio interrupts per second are there at 48 kHz with a period of 256 samples?","o":["187,5","48","256","750"],"a":0,"e":"48 000 / 256 = 187,5."},
+   {"q":"What does a video player usually do when it finds that a frame is late?","o":["Drops the frame (frame drop) and catches up with the audio clock","Stops the audio","Restarts the video from the beginning","Changes the monitor refresh rate"],"a":0,"e":"The video adapts to the audio clock."}]
   </script></div>
 </section>
 
@@ -1053,7 +1053,7 @@ else:
     <li>Estimate the interrupt frequency and handling time, calculate the processor load and suggest a way to reduce it.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Keyboard key press (IRQ1)","The system timer is disabled and the OT scheduler (IRQ0 / Local APIC timer)","Exception to divide by zero (#DE)","Page error (#PF) and virtual memory","Debugger stopping point (INT 3)","The system call (INT 80h / syscall)","NVMe disk: disconnect MSI-X when the command is executed","Gigabit network card: packet receiving and coalescing","HDA audio controller: periodically buffered","Disconnect VBlank from the video card and use V-Sync","1000 Hz reports from USB mouse","Memory error and NMI (ECC memory)"]
+  ["A keyboard key press (IRQ1)","System timer interrupt and the OS scheduler (IRQ0 / Local APIC timer)","Divide-by-zero exception (#DE)","Page fault (#PF) and virtual memory","Debugger breakpoint (INT 3)","System call (INT 80h / syscall)","NVMe drive: an MSI-X interrupt on command completion","Gigabit network card: packet reception and coalescing","HDA audio controller: periodic buffer interrupt","Video card VBlank interrupt and V-Sync","USB mouse reports at 1000 Hz","Memory error and NMI (ECC memory)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1398,7 +1398,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

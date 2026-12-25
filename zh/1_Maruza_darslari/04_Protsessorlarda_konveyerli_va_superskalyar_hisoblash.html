@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "kte", "title": "处理器中的流水线与超标量计算", "lead": "想想Evos里排队买lavash的场景：如果一个厨师从头到尾做完每一个卷饼，队伍就会排得很长。如果三个人分工“和面团 – 放馅 – 卷起来”，每个卷饼花的时间不变，但<b>每隔几秒</b>就能出下一个。处理器正是这样工作的：把指令送上<b>流水线</b>，强大的处理器还能在一个时钟周期内并行启动多条指令（<b>超标量</b>）。本课你将亲手“转动”一条5级流水线，观察冒险（hazard）和停顿（stall），并用公式计算性能。", "duration": "2 个学时（80 分钟）", "goals": ["借助时序图解释流水线计算的原理及其与顺序执行的区别", "说出经典 5 级流水线（IF、ID、EX、MEM、WB）各级的作用", "区分结构冒险、数据冒险和控制冒险，并解释转发（forwarding）和分支预测如何减少它们", "解释超标量处理器如何在一个时钟周期内发射多条指令，以及 ILP 的限制", "计算流水线执行时间、加速比、CPI 和 IPC", "用 CPU 时间基本方程（指令数 × CPI × 时钟周期）比较处理器"], "plan": ["流水线计算的概念及其工作原理", "处理器流水线的主要级", "超标量体系结构与多条指令的并行执行", "流水线与超标量计算对处理器性能的影响"], "file": "04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "kte", "title": "处理器中的流水线与超标量计算", "lead": "想想Evos里排队买lavash的场景：如果一个厨师从头到尾做完每一个卷饼，队伍就会排得很长。如果三个人分工“和面团 – 放馅 – 卷起来”，每个卷饼花的时间不变，但<b>每隔几秒</b>就能出下一个。处理器正是这样工作的：把指令送上<b>流水线</b>，强大的处理器还能在一个时钟周期内并行启动多条指令（<b>超标量</b>）。本课你将亲手“转动”一条5级流水线，观察冒险（hazard）和停顿（stall），并用公式计算性能。", "duration": "2课时（80分钟）", "goals": ["借助时序图解释流水线计算的原理及其与顺序执行的区别", "说出经典 5 级流水线（IF、ID、EX、MEM、WB）各级的作用", "区分结构冒险、数据冒险和控制冒险，并解释转发（forwarding）和分支预测如何减少它们", "解释超标量处理器如何在一个时钟周期内发射多条指令，以及 ILP 的限制", "计算流水线执行时间、加速比、CPI 和 IPC", "用 CPU 时间基本方程（指令数 × CPI × 时钟周期）比较处理器"], "plan": ["流水线计算的概念及其工作原理", "处理器流水线的主要级", "超标量体系结构与多条指令的并行执行", "流水线与超标量计算对处理器性能的影响"], "file": "04_Protsessorlarda_konveyerli_va_superskalyar_hisoblash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -671,15 +671,15 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"流水线（pipeline）","d":"把指令的执行拆分为连续的若干级，使每一级同时处理不同指令的方法。"},
-   {"t":"Bosqich (stage)","d":"流水线的一个组成部分：例如 IF 为取指，EX 为执行。每一级通常占用 1 个周期。"},
-   {"t":"时钟周期（clock cycle）","d":"Protsessor soat signalining bitta davri. 4 GHz da 1 takt = 0,25 ns."},
+   {"t":"阶段（stage）","d":"流水线的一个组成部分：例如 IF 为取指，EX 为执行。每一级通常占用 1 个周期。"},
+   {"t":"时钟周期（clock cycle）","d":"处理器时钟信号的一个周期。在 4 GHz 下，1 个周期 = 0.25 ns。"},
    {"t":"CPI（每条指令的周期数）","d":"每条指令平均所需的周期数。在理想流水线中，CPI → 1。"},
-   {"t":"IPC（每周期指令数）","d":"Bir taktda o‘rtacha nechta buyruq yakunlanishi; IPC = 1 / CPI. Superskalyar protsessorda IPC 1 dan katta bo‘lishi mumkin."},
+   {"t":"IPC（每周期指令数）","d":"平均每个时钟周期完成的指令数；IPC = 1 / CPI。在超标量处理器中，IPC 可以大于 1。"},
    {"t":"冒险（hazard）","d":"妨碍下一条指令在下一个周期开始的情形：结构冒险、数据冒险或控制冒险。"},
    {"t":"停顿、气泡（stall, bubble）","d":"因冒险而插入流水线的空周期，在这个周期内不做任何有用的工作。"},
    {"t":"转发（forwarding，也称旁路 bypassing）","d":"不等结果写入寄存器堆，而是把它直接送到下一条指令的 EX 级。"},
    {"t":"分支预测（branch prediction）","d":"提前猜测条件分支的结果，使取指继续进行而不必让流水线停下来。"},
-   {"t":"Superskalyar (superscalar)","d":"在一个周期内发射（issue）并并行执行多条指令的处理器体系结构。"}
+   {"t":"超标量（superscalar）","d":"在一个周期内发射（issue）并并行执行多条指令的处理器体系结构。"}
   ]
   </script></div>
 </section>
@@ -744,8 +744,8 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
   </script></div>
 
   <div class="w-tf" data-title="快速检测：主题 4.1"><script type="application/json">
-  [{"s":"流水线缩短每条指令自身的执行时间（延迟 latency）。","a":false,"e":"Bitta buyruq baribir barcha bosqichlardan o‘tadi; hatto konveyer registrlari hisobiga biroz sekinlashishi ham mumkin. Konveyer o‘tkazish qobiliyatini oshiradi."},
-   {"s":"随着指令数增加，理想 k 级流水线的加速比趋近于 k。","a":true,"e":"S = n·k/(k+n−1); n katta bo‘lsa, maxraj ≈ n, S ≈ k."},
+  [{"s":"流水线缩短每条指令自身的执行时间（延迟 latency）。","a":false,"e":"单条指令仍要经过所有阶段；由于流水线寄存器的开销，甚至可能略微变慢。流水线提高的是吞吐量。"},
+   {"s":"随着指令数增加，理想 k 级流水线的加速比趋近于 k。","a":true,"e":"S = n·k/(k+n−1)；当 n 很大时，分母 ≈ n，S ≈ k。"},
    {"s":"流水线以最快一级的速度运行。","a":false,"e":"恰恰相反，时钟周期由最慢的一级决定。"},
    {"s":"在 5 级流水线中，10 条指令在理想情况下需要 14 个周期。","a":true,"e":"k + n − 1 = 5 + 10 − 1 = 14."}]
   </script></div>
@@ -844,7 +844,7 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
         pr[i].s.forEach(function(s){
           for(var j=i-1;j>=0;j--){ if(pr[j].d===s){
             var need = F ? (pr[j].k==='load'? r[j].MEM+1 : r[j].EX+1) : r[j].WB+1;
-            if(need>ex){ ex=need; why = s+' registri '+pr[j].t.split(' ')[0]+' natijasini kutdi'+(F&&pr[j].k==='load'?' (load-use: forwarding ham yordam bermaydi)':''); }
+            if(need>ex){ ex=need; why = s+' 寄存器 '+pr[j].t.split(' ')[0]+' 的结果（已等待）'+(F&&pr[j].k==='load'?' （load-use：数据前递也无济于事）':''); }
             break; } }
         });
         if(why) reason[i]=why;
@@ -859,7 +859,7 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
     }
     var reasons=[];
     function draw(){
-      var pr=P[+sel.value], h='<tr><th>Buyruq</th>';
+      var pr=P[+sel.value], h='<tr><th>指令</th>';
       for(var c=1;c<=total;c++) h+='<th'+(c===cur?' class="cur"':'')+'>'+c+'</th>';
       h+='</tr>';
       pr.forEach(function(ins,i){
@@ -871,15 +871,15 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
       var sh='';
       NAMES.forEach(function(n){
         var who='', bub=false;
-        pr.forEach(function(ins,i){ var k=cellOf(sched[i],cur); if(k===n) who=ins.t; if(k==='st' && ((n==='IF'&&cur<sched[i].ID)||(n==='ID'&&cur>sched[i].ID&&cur<sched[i].EX))) { who=ins.t+' (kutmoqda)'; bub=true; } });
+        pr.forEach(function(ins,i){ var k=cellOf(sched[i],cur); if(k===n) who=ins.t; if(k==='st' && ((n==='IF'&&cur<sched[i].ID)||(n==='ID'&&cur>sched[i].ID&&cur<sched[i].EX))) { who=ins.t+' （等待中）'; bub=true; } });
         sh+='<div class="m04-st'+(who?(bub?' bub':' on'):'')+'"><b>'+n+'</b><span>'+(who||'·')+'</span></div>';
       });
       stg.innerHTML=cur?sh:NAMES.map(function(n){return '<div class="m04-st"><b>'+n+'</b><span>·</span></div>';}).join('');
       var stalls=0; sched.forEach(function(o){ stalls+=(o.EX-o.ID-1)+(o.ID-o.IF-1); });
       var n=pr.length, ideal=n+4;
-      sum.innerHTML='<div>Takt: '+cur+' / '+total+'</div><div>Ideal: '+ideal+' takt</div><div>Pufakchalar: '+(total-ideal)+'</div><div>CPI (to‘ldirish bilan) = '+(total/n).toFixed(2)+'</div>';
+      sum.innerHTML='<div>时钟周期： '+cur+' / '+total+'</div><div>Ideal: '+ideal+' 个周期</div><div>气泡数： '+(total-ideal)+'</div><div>CPI（含填充周期）= '+(total/n).toFixed(2)+'</div>';
       var m=''; for(var i=0;i<n;i++){ var o=sched[i]; if(reasons[i] && cur>=o.ID && cur<=o.EX){ m=pr[i].t+': '+reasons[i]+'.'; } }
-      if(cur>=total) m = total===ideal ? '✓ To‘qnashuvlarsiz: '+n+' buyruq '+total+' taktda (k + n − 1).' : 'Yakunlandi: '+(total-ideal)+' 个额外周期被浪费。试着打开转发或预测。';
+      if(cur>=total) m = total===ideal ? '✓ 无冒险时： '+n+' 条指令 '+total+' 个时钟周期 (k + n − 1)。' : '已完成： '+(total-ideal)+' 个额外周期被浪费。试着打开转发或预测。';
       msg.textContent=m;
     }
     function reset(){ stop(); reasons=compute(); cur=0; draw(); }
@@ -896,8 +896,8 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
 
   <div class="w-trials" data-title="在模拟器中试一试：先预测"><script type="application/json">
   [{"t":"没有转发时的 RAW 相关","task":"<p>选择程序 B，保持转发关闭。点击“运行到结束”。</p>","predict":{"q":"与理想的 9 个周期相比，会出现多少个气泡？","o":["0","2","4","6"],"a":3},"result":"15 个周期，6 个气泡","why":"SUB 等待 R1（2 个周期），OR 等待 R4 和 R6（2 个周期），最后一条 ADD 等待 R8（2 个周期）。没有转发时，值要到 WB 级才写入寄存器，相关指令在此之前一直在 ID 级等待。","more":"现在打开转发，气泡消失了：9 个周期。"},
-   {"t":"Load-use to‘qnashuvi","task":"<p>选择程序 C，并<b>打开</b>转发。</p>","predict":{"q":"气泡会完全消失吗？","o":["Ha, 0 ta","不会，每条 LW 之后仍剩 1 个","不会，没有任何变化","流水线完全停住"],"a":1},"result":"每条紧跟 LW 之后的相关指令前仍剩 1 个气泡","why":"LW 的结果在 MEM 级末尾才到达，而 ADD 在 EX 级开头就需要它，时间无法倒流。","more":"编译器通过调整指令顺序（instruction scheduling）来缓解这个问题：在 LW 和对其结果的使用之间插入一条独立的指令。"},
-   {"t":"O‘tish bashorati","task":"<p>选择程序 D。先在不做预测的情况下运行，再勾选“分支预测正确”运行。</p>","predict":{"q":"在这个模型中，一次预测错误会损失多少个周期？","o":["1","2","5","0"],"a":1},"result":"2 takt","why":"BEQ natijasi EX bosqichida aniqlanadi; shu vaqtgacha olingan buyruqlar bekor qilinadi. Chuqurroq konveyerda bu jarima 15–20 taktgacha yetadi.","more":"因此，分支预测器是现代处理器中最复杂的部件之一。"}]
+   {"t":"load-use 冒险","task":"<p>选择程序 C，并<b>打开</b>转发。</p>","predict":{"q":"气泡会完全消失吗？","o":["Ha, 0 ta","不会，每条 LW 之后仍剩 1 个","不会，没有任何变化","流水线完全停住"],"a":1},"result":"每条紧跟 LW 之后的相关指令前仍剩 1 个气泡","why":"LW 的结果在 MEM 级末尾才到达，而 ADD 在 EX 级开头就需要它，时间无法倒流。","more":"编译器通过调整指令顺序（instruction scheduling）来缓解这个问题：在 LW 和对其结果的使用之间插入一条独立的指令。"},
+   {"t":"分支预测","task":"<p>选择程序 D。先在不做预测的情况下运行，再勾选“分支预测正确”运行。</p>","predict":{"q":"在这个模型中，一次预测错误会损失多少个周期？","o":["1","2","5","0"],"a":1},"result":"2 个时钟周期","why":"BEQ 的结果在 EX 阶段才确定；在此之前取出的指令会被作废。在更深的流水线中，这一代价可达 15–20 个周期。","more":"因此，分支预测器是现代处理器中最复杂的部件之一。"}]
   </script></div>
 
   <div class="callout note"><span class="ct">在真实的处理器中</span><p>经典的 5 级只是教学模型。现代 x86 和 ARM 核心的流水线要长得多（几十级），x86 指令在内部会被拆分为更简单的<b>微操作</b>（µop）。Pentium 4（Prescott）以其 31 级流水线载入史册：时钟频率很高，但一次预测错误的代价极大。</p></div>
@@ -988,21 +988,21 @@ print(f"Samaradorlik: {s / k * 100:.1f} %")
         rows.push(got);
       }
       var finish=0; for(var i=0;i<n;i++) finish=Math.max(finish,done[i]-1);
-      var h='<tr><th>周期</th><th>已发射的指令</th></tr>';
+      var h='<tr><th>周期</th><th>发射的指令</th></tr>';
       rows.forEach(function(g,k){
         var order=true;
-        h+='<tr><td>'+(k+1)+'</td><td>'+(g.length?g.map(function(i){ var before=false; for(var j=0;j<i;j++){ if(issue[j]>k+1) before=true; } return '<span class="slot'+(before?' ooo':'')+'">'+(i+1)+': '+pr[i][0].split(' ')[0]+'</span>'; }).join(''):'<span style="color:var(--muted)">— kutish —</span>')+'</td></tr>';
+        h+='<tr><td>'+(k+1)+'</td><td>'+(g.length?g.map(function(i){ var before=false; for(var j=0;j<i;j++){ if(issue[j]>k+1) before=true; } return '<span class="slot'+(before?' ooo':'')+'">'+(i+1)+': '+pr[i][0].split(' ')[0]+'</span>'; }).join(''):'<span style="color:var(--muted)">— 停顿 —</span>')+'</td></tr>';
       });
       w.querySelector('.m04s-t').innerHTML=h;
       var ipc=n/finish;
-      w.querySelector('.m04s-res').innerHTML='<div>Oxirgi natija: '+finish+'-takt</div><div>IPC = '+n+' / '+finish+' = '+ipc.toFixed(2)+'</div><div>Nazariy maksimum IPC = '+W+'</div>'+(ooo?'<div style="color:#FB923C">橙色：越过前面指令提前执行的指令</div>':'');
+      w.querySelector('.m04s-res').innerHTML='<div>最后的结果： '+finish+'-takt</div><div>IPC = '+n+' / '+finish+' = '+ipc.toFixed(2)+'</div><div>Nazariy maksimum IPC = '+W+'</div>'+(ooo?'<div style="color:#FB923C">橙色：越过前面指令提前执行的指令</div>':'');
     }
     [ps,ws,ms].forEach(function(e){ e.addEventListener('change',run); }); run();
   })();
   </script>
   <div class="w-quiz" data-title="模拟器问题"><script type="application/json">
-  [{"q":"在“相关链”程序中，把宽度从 1 增加到 4，IPC 会如何变化？","o":["Deyarli o‘zgarmaydi","4 marta oshadi","2 marta oshadi","Kamayadi"],"a":0,"e":"每条指令都在等待前一条的结果，没有可以并行执行的独立指令。ILP 较低时，增加宽度也无济于事。"},
-   {"q":"在“独立运算”程序中，是什么因素限制了 IPC？","o":["主要是发射宽度","Ma’lumot bog‘liqligi","O‘tish bashorati","Kesh hajmi"],"a":0,"e":"没有相关性，因此每个周期能发射多少条指令完全取决于宽度。"},
+  [{"q":"在“相关链”程序中，把宽度从 1 增加到 4，IPC 会如何变化？","o":["几乎没有变化","提高到 4 倍","提高到 2 倍","反而缩短"],"a":0,"e":"每条指令都在等待前一条的结果，没有可以并行执行的独立指令。ILP 较低时，增加宽度也无济于事。"},
+   {"q":"在“独立运算”程序中，是什么因素限制了 IPC？","o":["主要是发射宽度","数据相关","分支预测","缓存容量"],"a":0,"e":"没有相关性，因此每个周期能发射多少条指令完全取决于宽度。"},
    {"q":"在“视频滤镜”程序中，乱序模式为什么有用？","o":["LOAD r6 这样已就绪的指令不必等待 MUL","指令数减少","时钟频率提高","缓存未命中消失"],"a":0,"e":"在相关指令等待期间，乱序模式会把后面的独立指令提前执行，让执行部件保持忙碌。"}]
   </script></div>
 </section>
@@ -1094,9 +1094,9 @@ print(f"Vaqt: {t * 1000:.3f} ms")
   [["IF","从缓存读取指令并使 PC 递增"],["ID","译码指令并读取寄存器"],["EX","执行 ALU 运算或计算地址"],["MEM","为 LOAD/STORE 访问存储器"],["WB","把结果写入寄存器堆"]]
   </script></div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"IPC = 2 bo‘lsa, CPI = 0,5.","a":true,"e":"CPI = 1 / IPC."},
+  [{"s":"如果 IPC = 2，则 CPI = 0.5。","a":true,"e":"CPI = 1 / IPC."},
    {"s":"消除结构冒险的一种办法是为指令和数据分别设置缓存。","a":true,"e":"这样 IF 和 MEM 在同一个周期访问的是不同的部件。"},
-   {"s":"寄存器重命名可以消除 RAW（真）相关。","a":false,"e":"Renaming faqat soxta bog‘liqliklarni (WAR, WAW) yo‘qotadi; RAW — haqiqiy ma’lumot oqimi."},
+   {"s":"寄存器重命名可以消除 RAW（真）相关。","a":false,"e":"重命名只能消除伪相关（WAR、WAW）；RAW 是真正的数据流。"},
    {"s":"流水线越深，预测错误之后的代价就越大。","a":true,"e":"需要作废的指令更多，重新填满流水线也需要更长时间。"}]
   </script></div>
 </section>
@@ -1105,14 +1105,14 @@ print(f"Vaqt: {t * 1000:.3f} ms")
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 4 结业测试"><script type="application/json">
   [{"q":"在理想的 6 级流水线中，20 条指令需要多少个周期？","o":["25","120","26","20"],"a":0,"e":"k + n − 1 = 6 + 20 − 1 = 25."},
-   {"q":"流水线主要改善哪个指标？","o":["吞吐量（throughput）","单条指令的延迟","Xotira hajmi","指令数（IC）"],"a":0,"e":"由于多条指令同时处于不同的级，单位时间内完成的指令更多。"},
-   {"q":"如果 <code>ADD R1,R2,R3</code> 之后是 <code>SUB R4,R1,R5</code>，这是哪种冒险？","o":["数据冒险（RAW）","Strukturaviy","控制","To‘qnashuv yo‘q"],"a":0,"e":"SUB 要读 R1，而 ADD 还没有把它写入，即“写后读”（read after write）。"},
-   {"q":"即使有转发，在哪种情况下仍会剩下 1 个周期的停顿？","o":["紧接着的下一条指令就使用 LOAD 的结果时","两条 ADD 连续出现时","STORE 之后","Mustaqil buyruqlarda"],"a":0,"e":"Load-use：数据在 MEM 级末尾才到达，而下一条指令的 EX 本应在此之前开始。"},
-   {"q":"在经典流水线中，条件分支的结果通常在哪一级确定？","o":["EX（优化设计中为 ID）","WB","IF","MEM 之后"],"a":0,"e":"Shart va maqsad manzili ALU da hisoblanadi; ayrim loyihalarda taqqoslash ID ga ko‘chiriladi."},
-   {"q":"超标量处理器的主要特征：","o":["每个周期发射多条指令去执行","拥有多个核心","只执行 VLIW 指令","Konveyeri yo‘q"],"a":0,"e":"Kenglik (issue width) > 1."},
-   {"q":"寄存器重命名消除哪些相关？","o":["WAR 和 WAW（假相关）","Faqat RAW","Boshqaruv bog‘liqligini","Strukturaviy to‘qnashuvni"],"a":0,"e":"假相关仅仅是因为寄存器名字相同而产生的。"},
-   {"q":"A: 5 GHz, CPI = 1,5. B: 3 GHz, CPI = 0,75. Bir xil dasturda qaysi tezroq?","o":["B (taxminan 1,2 marta)","A (1,67 marta)","Bir xil","Aniqlab bo‘lmaydi"],"a":0,"e":"A: 1,5/5 = 0,30; B: 0,75/3 = 0,25 (nisbiy vaqt). B 0,30/0,25 = 1,2 marta tezroq."},
-   {"q":"20% o‘tish, 90% bashorat aniqligi, 10 takt jarima, CPI₀ = 1. CPI = ?","o":["1,2","1,02","1,9","2,0"],"a":0,"e":"1 + 0,2 × 0,1 × 10 = 1,2."},
+   {"q":"流水线主要改善哪个指标？","o":["吞吐量（throughput）","单条指令的延迟","内存容量","指令数（IC）"],"a":0,"e":"由于多条指令同时处于不同的级，单位时间内完成的指令更多。"},
+   {"q":"如果 <code>ADD R1,R2,R3</code> 之后是 <code>SUB R4,R1,R5</code>，这是哪种冒险？","o":["数据冒险（RAW）","Strukturaviy","控制","无冒险"],"a":0,"e":"SUB 要读 R1，而 ADD 还没有把它写入，即“写后读”（read after write）。"},
+   {"q":"即使有转发，在哪种情况下仍会剩下 1 个周期的停顿？","o":["紧接着的下一条指令就使用 LOAD 的结果时","两条 ADD 连续出现时","STORE 之后","在相互独立的指令上"],"a":0,"e":"Load-use：数据在 MEM 级末尾才到达，而下一条指令的 EX 本应在此之前开始。"},
+   {"q":"在经典流水线中，条件分支的结果通常在哪一级确定？","o":["EX（优化设计中为 ID）","WB","IF","MEM 之后"],"a":0,"e":"条件和目标地址在 ALU 中计算；有些设计将比较操作提前到 ID 阶段。"},
+   {"q":"超标量处理器的主要特征：","o":["每个周期发射多条指令去执行","拥有多个核心","只执行 VLIW 指令","没有流水线"],"a":0,"e":"发射宽度（issue width）> 1。"},
+   {"q":"寄存器重命名消除哪些相关？","o":["WAR 和 WAW（假相关）","仅 RAW","控制相关","结构冒险"],"a":0,"e":"假相关仅仅是因为寄存器名字相同而产生的。"},
+   {"q":"A：5 GHz，CPI = 1.5。B：3 GHz，CPI = 0.75。运行同一程序时哪个更快？","o":["B（约 1.2 倍）","A（1.67 倍）","两者相同","无法确定"],"a":0,"e":"A: 1,5/5 = 0,30; B: 0,75/3 = 0,25 (nisbiy vaqt). B 0,30/0,25 = 1,2 marta tezroq."},
+   {"q":"分支占 20%，预测准确率 90%，惩罚 10 个周期，CPI₀ = 1。CPI = ?","o":["1,2","1,02","1,9","2,0"],"a":0,"e":"1 + 0,2 × 0,1 × 10 = 1,2."},
    {"q":"为什么需要重排序缓冲区（ROB）？","o":["让乱序执行的指令按程序顺序完成","用来缓存指令","用来提高时钟频率","用来预测分支"],"a":0,"e":"结果只会按顺序写入体系结构状态（寄存器、存储器），因此程序能够正确运行。"}]
   </script></div>
 </section>
@@ -1340,7 +1340,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1354,7 +1354,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1486,7 +1486,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

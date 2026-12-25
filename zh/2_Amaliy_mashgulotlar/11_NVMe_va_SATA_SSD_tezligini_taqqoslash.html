@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/11_NVMe_va_SATA_SSD_tezligini_taqqoslash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/11_NVMe_va_SATA_SSD_tezligini_taqqoslash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/11_NVMe_va_SATA_SSD_tezligini_taqqoslash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/11_NVMe_va_SATA_SSD_tezligini_taqqoslash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/11_NVMe_va_SATA_SSD_tezligini_taqqoslash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "amaliy", "num": 11, "prog": "kte", "title": "比较 NVMe 与 SATA SSD 的速度。（以 CrystalDiskMark、HD Tune 程序为例）", "lead": "“我的SSD能跑7000 MB/s！”——这个数字从哪来的，它总是这样吗？今天我们使用两款常用的磁盘测速工具——<b>CrystalDiskMark</b>和<b>HD Tune</b>。在它们的交互式复刻版中测试HDD、SATA SSD和NVMe硬盘，弄清SEQ和RND测试测的是什么、什么是IOPS和延迟、SLC缓存的“断崖”，并用Python分析结果。", "duration": "2 个学时（80 分钟）", "goals": ["解释 CrystalDiskMark 的各项测试（SEQ1M Q8T1、SEQ1M Q1T1、RND4K Q32T1、RND4K Q1T1）及其含义", "从 HD Tune 曲线图中读出最低、最高、平均速度和访问时间", "比较 NVMe 与 SATA SSD（以及 HDD）的结果，并说明哪里差距大、哪里差距小", "在 MB/s、IOPS 和延迟之间进行换算", "从结果中识别接口限制、SLC 缓存耗尽和过热", "在自己的电脑上正确进行磁盘基准测试并撰写报告"], "plan": ["比较 NVMe 与 SATA SSD 的速度。（以 CrystalDiskMark、HD Tune 程序为例）"], "file": "11_NVMe_va_SATA_SSD_tezligini_taqqoslash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "amaliy", "num": 11, "prog": "kte", "title": "比较 NVMe 与 SATA SSD 的速度。（以 CrystalDiskMark、HD Tune 程序为例）", "lead": "“我的SSD能跑7000 MB/s！”——这个数字从哪来的，它总是这样吗？今天我们使用两款常用的磁盘测速工具——<b>CrystalDiskMark</b>和<b>HD Tune</b>。在它们的交互式复刻版中测试HDD、SATA SSD和NVMe硬盘，弄清SEQ和RND测试测的是什么、什么是IOPS和延迟、SLC缓存的“断崖”，并用Python分析结果。", "duration": "2课时（80分钟）", "goals": ["解释 CrystalDiskMark 的各项测试（SEQ1M Q8T1、SEQ1M Q1T1、RND4K Q32T1、RND4K Q1T1）及其含义", "从 HD Tune 曲线图中读出最低、最高、平均速度和访问时间", "比较 NVMe 与 SATA SSD（以及 HDD）的结果，并说明哪里差距大、哪里差距小", "在 MB/s、IOPS 和延迟之间进行换算", "从结果中识别接口限制、SLC 缓存耗尽和过热", "在自己的电脑上正确进行磁盘基准测试并撰写报告"], "plan": ["比较 NVMe 与 SATA SSD 的速度。（以 CrystalDiskMark、HD Tune 程序为例）"], "file": "11_NVMe_va_SATA_SSD_tezligini_taqqoslash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"SEQ1M","d":"序列式读写，块大小为 1 MB. 模拟处理大型文件."},
-   {"t":"RND4K","d":"随机读写，块为4KB. 它可以模拟OT，应用程序和数据库的加载量."},
-   {"t":"Q (Queue depth)","d":"Navbat chuqurligi — bir vaqtda diskka yuborilgan so‘rovlar soni. Q1 — navbatsiz, bitta-bitta; Q32 — 32 ta parallel."},
-   {"t":"T (Threads)","d":"执行测试的流量数. Q8T1 一个流可以连续处理 8 个查询."},
-   {"t":"IOPS","d":"Sekundiga bajarilgan kiritish-chiqarish amallari: IOPS = MB/s × 10⁶ / blok_bayt."},
-   {"t":"Access time","d":"在HD Tune上，平均等待时间为1个随机读取. HDD： 1015 ms，SSD： 0.050.1 ms."},
-   {"t":"SLC kesh","d":"一些TLC/QLC SSD可以在SLC模式下快速写入.如果缓存充满，则写入速度会大跌."},
-   {"t":"Thermal throttling","d":"控制器在太热时减速以保护自己."}
+   {"t":"SEQ1M","d":"顺序（sequential）读写，块大小 1 MiB。模拟处理大文件。"},
+   {"t":"RND4K","d":"随机（random）读写，4 KiB 块。模拟操作系统、程序和数据库的负载。"},
+   {"t":"Q (Queue depth)","d":"队列深度——同时发给硬盘的请求数。Q1——无队列，逐个进行；Q32——32 个并行。"},
+   {"t":"T (Threads)","d":"执行测试的线程数。Q8T1——一个线程在队列中保持 8 个请求。"},
+   {"t":"IOPS","d":"每秒完成的输入输出操作数：IOPS = MB/s × 10⁶ / 块字节数。"},
+   {"t":"Access time","d":"HD Tune 中的访问时间——一次随机读取的平均等待。HDD：10–15 ms，SSD：0.05–0.1 ms。"},
+   {"t":"SLC kesh","d":"TLC/QLC SSD 的一部分以快速的 SLC 模式写入。缓存写满后，写入速度急剧下降。"},
+   {"t":"Thermal throttling","d":"控制器过热时为自我保护而降速。"}
   ]
   </script></div>
 </section>
@@ -694,10 +694,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 kechikish  = Q * T / IOPS * 1_000_000      <span class="tc"># mikrosekund (Little qonuni)</span>
 interfeys  = SATA III ≈ 600 MB/s · PCIe 3.0 x4 ≈ 3940 · PCIe 4.0 x4 ≈ 7880 · PCIe 5.0 x4 ≈ 15750</pre>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"在SATA SSD SEQ1M Q8T1，它不会超过600MB/s.","a":true,"e":"SATA III interfeysi shifti ≈ 600 MB/s; amalda ≈ 550–560."},
-   {"s":"在RND4K Q1T1，它比NVMe SATA SSD快10倍.","a":false,"e":"基本限制是NAND延迟的1.5×2."},
-   {"s":"在硬盘上，随机的4K读数通常在1 MB/s左右.","a":true,"e":"在每次访问中，移动头部并等待磁盘旋转约10毫秒."},
-   {"s":"CrystalDiskMark 读取测试会删除磁盘上的数据.","a":false,"e":"CDM 创建一个临时测试文件，然后删除它. 不会触摸数据. 而 HD Tune Pro 的写入测试需要无分割的磁盘！"}]
+  [{"s":"SATA SSD 在 SEQ1M Q8T1 中不超过 600 MB/s。","a":true,"e":"SATA III interfeysi shifti ≈ 600 MB/s; amalda ≈ 550–560."},
+   {"s":"在 RND4K Q1T1 中，NVMe 比 SATA SSD 快 10 倍。","a":false,"e":"通常为 1.5–2 倍——NAND 延迟是主要限制。"},
+   {"s":"HDD 上随机 4K 读取约 1 MB/s 是正常的。","a":true,"e":"每次访问都要移动磁头并等待盘片旋转——≈ 10 ms。"},
+   {"s":"CrystalDiskMark 的读取测试会删除硬盘上的数据。","a":false,"e":"CDM 创建临时测试文件，之后删除——不会动你的数据。而 HD Tune Pro 的写入测试要求硬盘没有分区！"}]
   </script></div>
 </section>
 
@@ -772,11 +772,11 @@ interfeys  = SATA III ≈ 600 MB/s · PCIe 3.0 x4 ≈ 3940 · PCIe 4.0 x4 ≈ 78
       [[7052.8,6611.4],[4108.5,5233.9],[882.7,761.2],[86.3,261.9]],
       [[3548.6,3305.2],[2913.7,3120.4],[829.5,722.6],[82.1,250.3]]];
     var NOTE=[
-      ':ik-info: <b>HDD:</b> ketma-ket ≈ 200 MB/s yaxshi, lekin RND4K Q1T1 < 1 MB/s — har murojaatda kallak harakati va aylanishni kutish (≈ 10 ms). Windows shu sababli HDD’da sekin yuklanadi.',
-      ':ik-info: <b>SATA SSD:</b> SEQ ≈ 560 MB/s — SATA III interfeysi shifti. RND4K Q1T1 ≈ 45 MB/s — HDD’dan ~60 barobar tez: SSD’ga o‘tishning asosiy foydasi aynan shu.',
-      ':ik-info: <b>NVMe Gen 3:</b> SEQ ≈ 3,5 GB/s — PCIe 3.0 x4 shiftiga (≈ 3,94) yaqin. RND4K Q1T1 SATA dan ~1,6 barobar tez — farq ketma-ketdagidek katta emas.',
-      ':ik-info: <b>NVMe Gen 4:</b> SEQ ≈ 7 GB/s — SATA dan ~12,6 barobar. RND4K Q32T1 dagi IOPS ham yuqori. Lekin RND4K Q1T1 SATA dan ~2 barobar tez xolos.',
-      ':ik-ogoh: <b>Gen 4 disk Gen 3 slotda:</b> SEQ1M Q8T1 ≈ 3,5 GB/s ga «kesilgan» — interfeys cheklovi! Tasodifiy testlar deyarli o‘zgarmagan — ular interfeys tezligiga emas, kechikishga bog‘liq.'];
+      ':ik-info: <b>HDD：</b>顺序 ≈ 200 MB/s 不错，但 RND4K Q1T1 < 1 MB/s——每次访问都要等待磁头移动和盘片旋转（≈ 10 ms）。这就是 Windows 在 HDD 上启动慢的原因。',
+      ':ik-info: <b>SATA SSD：</b>SEQ ≈ 560 MB/s——SATA III 接口上限。RND4K Q1T1 ≈ 45 MB/s——比 HDD 快约 60 倍：换 SSD 的主要好处正在于此。',
+      ':ik-info: <b>NVMe Gen 3：</b>SEQ ≈ 3.5 GB/s——接近 PCIe 3.0 x4 上限（≈ 3.94）。RND4K Q1T1 比 SATA 快约 1.6 倍——差距不像顺序读写那么大。',
+      ':ik-info: <b>NVMe Gen 4：</b>SEQ ≈ 7 GB/s——约为 SATA 的 12.6 倍。RND4K Q32T1 的 IOPS 也很高。但 RND4K Q1T1 仅比 SATA 快约 2 倍。',
+      ':ik-ogoh: <b>Gen 4 硬盘插在 Gen 3 插槽中：</b>SEQ1M Q8T1 被“压”到 ≈ 3.5 GB/s——这是接口限制！随机测试几乎没变——它们取决于延迟，而不是接口速度。'];
     var rows=w.querySelector('.cd-rows'),h='',busy=false,res=null;
     T.forEach(function(t,i){h+='<div class="cd-row"><button class="cd-btn cd-one" data-i="'+i+'" type="button">'+t[0]+'<br>'+t[1]+'</button><div class="cd-v"></div><div class="cd-v"></div></div>';});
     rows.innerHTML=h;
@@ -799,10 +799,10 @@ interfeys  = SATA III ≈ 600 MB/s · PCIe 3.0 x4 ≈ 3940 · PCIe 4.0 x4 ≈ 78
   })();
   </script>
   <div class="w-quiz" data-title="读懂 CrystalDiskMark 结果"><script type="application/json">
-  [{"q":"大约有多少倍的速度读取 Gen 4 NVMe SEQ1M Q8T1，而不是 SATA SSD？","o":["≈ 12,6","≈ 2","≈ 50","≈ 1,2"],"a":0,"e":"7052,8 / 561,2 ≈ 12,6."},
-   {"q":"在RND4K Q1T1读取中，Gen 4 NVMe与SATA SSD的比例是多少？","o":["≈ 1,9","≈ 12,6","≈ 100","≈ 0,5"],"a":0,"e":"86.3 / 44.8 ≈1.9 的差异很小."},
-   {"q":"当Gen 4将磁盘放入Gen 3的插槽时，哪个测试输掉了最多？","o":["SEQ1M Q8T1","RND4K Q1T1","RND4K Q32T1 yozish","Hech biri"],"a":0,"e":"仅限于对接口进行测试."},
-   {"q":"当单位转换为IOPS时，SATA SSD RND4K Q1T1的读数是多少？","o":["≈ 10 900 IOPS","≈ 44,8 IOPS","≈ 560 IOPS","≈ 1 000 000 IOPS"],"a":0,"e":"44,8 × 10⁶ / 4096 ≈ 10 938."}]
+  [{"q":"Gen 4 NVMe 的 SEQ1M Q8T1 读取大约是 SATA SSD 的多少倍？","o":["≈ 12,6","≈ 2","≈ 50","≈ 1,2"],"a":0,"e":"7052,8 / 561,2 ≈ 12,6."},
+   {"q":"RND4K Q1T1 读取时 Gen 4 NVMe 与 SATA SSD 的比值是多少？","o":["≈ 1,9","≈ 12,6","≈ 100","≈ 0,5"],"a":0,"e":"86.3 / 44.8 ≈ 1.9——差距小得多。"},
+   {"q":"把 Gen 4 硬盘插入 Gen 3 插槽时，哪项测试损失最大？","o":["SEQ1M Q8T1","RND4K Q1T1","RND4K Q32T1 yozish","Hech biri"],"a":0,"e":"只有“顶到”接口上限的顺序测试受到限制。"},
+   {"q":"把单位切换为 IOPS 后，SATA SSD 的 RND4K Q1T1 读取是多少？","o":["≈ 10 900 IOPS","≈ 44,8 IOPS","≈ 560 IOPS","≈ 1 000 000 IOPS"],"a":0,"e":"44,8 × 10⁶ / 4096 ≈ 10 938."}]
   </script></div>
 
   <h3>示范任务 2：读懂 HD Tune 曲线</h3>
@@ -859,10 +859,10 @@ interfeys  = SATA III ≈ 600 MB/s · PCIe 3.0 x4 ≈ 3940 · PCIe 4.0 x4 ≈ 78
           w.querySelector('.s-min').textContent=f(mn);w.querySelector('.s-max').textContent=f(mx);w.querySelector('.s-avg').textContent=f(av);
           w.querySelector('.s-acc').textContent=m==='r'?M.at.toFixed(m==='r'&&d===0?1:3)+' ms':'—';w.querySelector('.s-bur').textContent=m==='r'?M.burst+' MB/s':'—';w.querySelector('.s-cpu').textContent=M.cpu;
           var t;
-          if(d===0)t=':ik-info: <b>HDD:</b> tezlik diskning tashqi chetida (boshida) yuqori, markazga yaqinlashgan sari pasayadi — tashqi yo‘lakchalar uzunroq, bir aylanishda ko‘proq sektor o‘tadi. Access time ≈ 12 ms — kallak harakati va aylanish kutilishi.';
-          else if(d===1)t=':ik-info: <b>SATA SSD:</b> deyarli tekis chiziq — SSD’da «joylashuv» tezlikka ta’sir qilmaydi. Shift ≈ 530–560 MB/s — SATA III interfeysi. Kichik pastga tushishlar — kontrollerning fon ishlari. Access time ≈ 0,07 ms — HDD dan ~170 barobar kam.';
-          else if(m==='r')t=':ik-info: <b>NVMe (o‘qish):</b> HD Tune’ning standart blok o‘lchami (64 KB) va bitta navbat bilan NVMe CrystalDiskMark’dagi 7 GB/s ni ko‘rsatmaydi — test usuli natijaga ta’sir qiladi! Disklarni solishtirishda bir xil dastur va sozlamadan foydalaning.';
-          else t=':ik-ogoh: <b>NVMe (yozish):</b> taxminan 28% gacha (≈ 280 GB) ≈ 5 GB/s — bu SLC kesh. Kesh to‘lgach tezlik ≈ 1,5 GB/s ga tushadi — bu TLC xotiraga to‘g‘ridan-to‘g‘ri yozish tezligi. Katta video loyihalarni ko‘chirishda aynan shu ko‘rinadi.';
+          if(d===0)t=':ik-info: <b>HDD：</b>盘片外缘（起始处）速度高，越靠近中心越低——外圈磁道更长，转一圈经过的扇区更多。Access time ≈ 12 ms——磁头移动和等待旋转。';
+          else if(d===1)t=':ik-info: <b>SATA SSD：</b>几乎是一条平线——在 SSD 上“位置”不影响速度。上限 ≈ 530–560 MB/s 是 SATA III 接口。小的下凹是控制器的后台工作。Access time ≈ 0.07 ms——约为 HDD 的 1/170。';
+          else if(m==='r')t=':ik-info: <b>NVMe（读取）：</b>在 HD Tune 默认块大小（64 KB）和单队列下，NVMe 显示不出 CrystalDiskMark 中的 7 GB/s——测试方法会影响结果！比较硬盘时请使用相同的程序和设置。';
+          else t=':ik-ogoh: <b>NVMe（写入）：</b>大约前 28%（≈ 280 GB）为 ≈ 5 GB/s——这是 SLC 缓存。缓存写满后速度降到 ≈ 1.5 GB/s——即直接写入 TLC 闪存的速度。拷贝大型视频项目时看到的正是这一点。';
           w.querySelector('.ht-an').innerHTML=t;}
       },60);
     });
@@ -870,7 +870,7 @@ interfeys  = SATA III ≈ 600 MB/s · PCIe 3.0 x4 ≈ 3940 · PCIe 4.0 x4 ≈ 78
   })();
   </script>
   <div class="w-match" data-title="HD Tune 指标及其含义"><script type="application/json">
-  [["Minimum","图表中的最低速度  HDD 中的磁盘内部"],["Average","整个磁盘的平均读取速度"],["Access Time","一个随机访问的平均等待"],["Burst Rate","磁盘缓存/接口的短期最大速度"],["CPU Usage","在测试时处理器负载"]]
+  [["Minimum","图上的最低速度——在 HDD 上是盘片内圈"],["Average","整盘平均读取速度"],["Access Time","单次随机访问的平均等待时间"],["Burst Rate","来自硬盘缓存/接口的短时峰值速度"],["CPU Usage","测试期间的处理器占用率"]]
   </script></div>
 
   <h3>示范任务 3：通过计算分析结果</h3>
@@ -894,10 +894,10 @@ print(f"RND4K Q1T1 kechikish: SATA {1e6/q1[0]:.0f} us, NVMe {1e6/q1[1]:.0f} us")
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"M.2 lekin sekin","task":"<p>Talabaning M.2 diski CrystalDiskMark’da SEQ1M Q8T1 = 558 MB/s ko‘rsatdi.</p>","predict":{"q":"最可能的原因？","o":["Bu M.2 SATA SSD","在NVMe Gen 5磁盘上","Disk buzilgan","CrystalDiskMark eski"],"a":0},"result":"M.2 SATA SSD","why":"≈ 560 MB/s 正是SATA III的转变.CrystalDiskInfo表示接口为：串行ATA，传输模式为： SATA/600."},
-   {"t":"To‘la disk","task":"<p>同样的SSD：RND4K Q32T1在空状态下写入350MB/s，在95%充满时写入120MB/s.</p>","predict":{"q":"Sabab?","o":["缺少空块 控制器必须先进行垃圾收集","Interfeys o‘zgargan","Kabel","Antivirus"],"a":0},"result":"缺少空间","why":"SSD flesh xotirani faqat blok-blok o‘chira oladi; bo‘sh blok kam bo‘lsa, yozishdan oldin ko‘chirish-o‘chirish kerak (write amplification). 10–20% bo‘sh joy qoldirish tavsiya etiladi."},
-   {"t":"Uzoq yozish","task":"<p>现在，NVMe正在对200GB的文件进行复制.第一分钟是4 GB/s，然后是1.2 GB/s.</p>","predict":{"q":"Nima bo‘ldi?","o":["SLC 的缓存已满","界面已降至 Gen 1","Fayllar kichraydi","RAM to‘ldi"],"a":0},"result":"SLC 的缓存已用完","why":"缓存大小可能是几十至数百GB （取决于空间）. 然后显示 TLC/QLC 的实际写入速度."},
-   {"t":"Issiq disk","task":"<p>在没有散热器的NVMe中，长时间测试时温度升至82°C，速度从7GB/s下降到2GB/s，冷却后恢复.</p>","predict":{"q":"Bu nima?","o":["Thermal throttling","SLC kesh","Interfeys xatosi","Fragmentatsiya"],"a":0},"result":"Thermal throttling","why":"控制器降低了频率以保护自己.解决方案是散热器，箱体通风."}]
+  [{"t":"是 M.2 却很慢","task":"<p>某学生的 M.2 硬盘在 CrystalDiskMark 中显示 SEQ1M Q8T1 = 558 MB/s。</p>","predict":{"q":"最可能的原因？","o":["Bu M.2 SATA SSD","NVMe Gen 5 硬盘","磁盘损坏","CrystalDiskMark eski"],"a":0},"result":"M.2 SATA SSD","why":"≈ 560 MB/s 正是 SATA III 的上限。CrystalDiskInfo 中会显示 Interface: Serial ATA、Transfer Mode: SATA/600。"},
+   {"t":"硬盘已满","task":"<p>同一块 SSD：空盘时 RND4K Q32T1 写入 350 MB/s，写满 95% 时为 120 MB/s。</p>","predict":{"q":"Sabab?","o":["空闲块很少——控制器必须先做垃圾回收（garbage collection）","接口发生了变化","线缆","Antivirus"],"a":0},"result":"可用空间不足","why":"SSD 只能按块擦除闪存；空闲块少时，写入前必须先搬移和擦除（写放大）。建议保留 10–20% 的可用空间。"},
+   {"t":"长时间写入","task":"<p>正在向 NVMe 复制一个 200 GB 的文件夹。第一分钟 4 GB/s，之后 1.2 GB/s。</p>","predict":{"q":"发生了什么？","o":["SLC 缓存已写满","接口降到了 Gen 1","文件变小了","RAM 占满了"],"a":0},"result":"SLC 缓存用完了","why":"缓存容量可达几十到几百 GB（取决于可用空间）。之后显现的才是 TLC/QLC 的真实写入速度。"},
+   {"t":"Issiq disk","task":"<p>无散热片的 NVMe 在长时间测试中温度升到 82 °C，速度从 7 GB/s 降到 2 GB/s，冷却后恢复。</p>","predict":{"q":"这是什么？","o":["Thermal throttling","SLC kesh","接口错误","Fragmentatsiya"],"a":0},"result":"Thermal throttling","why":"控制器为自我保护降低了频率。解决办法是加装散热片（heatsink）和改善机箱通风。"}]
   </script></div>
 </section>
 
@@ -1086,11 +1086,11 @@ else:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"最接近Windows加载速度的CrystalDiskMark测试？","o":["RND4K Q1T1","SEQ1M Q8T1","SEQ1M Q1T1","RND4K Q32T1 yozish"],"a":0,"e":"随机查询很少，排队的深度也很低."},
-   {"q":"为什么 SATA SSD 的读取速度不能超过 560 MB/s？","o":["SATA III 界面的限制为 ≈ 600 MB/s","NAND sekin","CrystalDiskMark cheklaydi","Windows cheklaydi"],"a":0,"e":"6 Gbit/s × 0,8 / 8 = 600 MB/s nazariy."},
-   {"q":"为什么硬盘的HD Tune图表会变得越来越低？","o":["每次旋转的磁盘内行径会有更少的部门","Disk qiziydi","Kesh tugaydi","Interfeys pasayadi"],"a":0,"e":"角速是恒定的，线性速度随着接近中心而减小."},
-   {"q":"RND4K Q1T1 = 82 MB/s. Taxminiy kechikish?","o":["≈ 50 µs","≈ 5 ms","≈ 0,5 µs","≈ 500 µs"],"a":0,"e":"IOPS ≈ 20 020 → 1/IOPS ≈ 50 µs."},
-   {"q":"在长距离写入时，NVMe的速度急剧下降，并且一直很低.最可能的原因是？","o":["SLC 的缓存已用完","Interfeys almashdi","转换到读取磁盘","RAM yetmadi"],"a":0,"e":"然后直接写入TLC/QLC."}]
+  [{"q":"哪项 CrystalDiskMark 测试最接近 Windows 启动速度？","o":["RND4K Q1T1","SEQ1M Q8T1","SEQ1M Q1T1","RND4K Q32T1 yozish"],"a":0,"e":"小块随机请求，队列深度低。"},
+   {"q":"为什么 SATA SSD 的 SEQ 读取不超过 560 MB/s？","o":["SATA III 接口上限约为 600 MB/s","NAND 速度慢","CrystalDiskMark cheklaydi","Windows cheklaydi"],"a":0,"e":"6 Gbit/s × 0,8 / 8 = 600 MB/s nazariy."},
+   {"q":"为什么 HDD 的 HD Tune 曲线不断下降？","o":["在盘片内圈磁道上，每转一圈经过的扇区更少","硬盘发热","缓存耗尽","接口变慢"],"a":0,"e":"角速度恒定，越靠近中心线速度越小。"},
+   {"q":"RND4K Q1T1 = 82 MB/s。延迟大约是多少？","o":["≈ 50 µs","≈ 5 ms","≈ 0,5 µs","≈ 500 µs"],"a":0,"e":"IOPS ≈ 20 020 → 1/IOPS ≈ 50 µs."},
+   {"q":"长时间写入时 NVMe 速度骤降，并一直低到结束。最可能的原因是什么？","o":["SLC 缓存用完了","接口更换了","硬盘转为读取","RAM yetmadi"],"a":0,"e":"之后数据直接写入 TLC/QLC。"}]
   </script></div>
 </section>
 
@@ -1126,17 +1126,17 @@ else:
   <p>课程大纲中的自主学习题目：<b>“HDD、SATA SSD 与 NVMe SSD 技术的发展”</b>（4 学时）。针对你题号对应的任务，收集三类硬盘（HDD、SATA SSD、NVMe）的 CrystalDiskMark 结果（自己测量，或取自可靠评测并注明来源），进行比较，计算 IOPS 和延迟，论证最合适的选择。另附一份简短的技术发展年表（5–7 个阶段）。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["Talaba noutbuki: ofis, brauzer, Telegram; byudjet cheklangan",
-   "4K 视频组装站： 2 个磁盘 （系统 + 项目）",
-   "游戏电脑：快速加载，1TB的游戏",
-   "家庭服务器 / NAS： 8 TB 的存档，低功耗",
-   "视频监控记录器： 24/7 不断录制",
-   "数据库服务器： 多重随机查询 （IOPS）",
-   "摄影师： RAW文件，快速导入和导出",
-   "程序员：编译大型项目， Docker",
-   "音乐录音室：多条曲线的录制，低延迟",
-   "更新旧计算机：只有 SATA 端口",
-   "流媒体站： 可以同时录制和播放",
-   "部门实验室： 15台计算机，快速恢复 （image）"]
+   "4K 视频剪辑工作站：2 块硬盘（系统 + 项目）",
+   "游戏电脑：快速加载，1 TB 游戏",
+   "家用服务器 / NAS：8 TB 归档，低功耗",
+   "视频监控录像机：24/7 不间断写入",
+   "数据库服务器：大量随机请求（IOPS）",
+   "摄影师：RAW 文件，快速导入和导出",
+   "开发者：编译大型项目、Docker",
+   "音乐工作室：多轨录音，低延迟",
+   "旧电脑升级：只有 SATA 接口",
+   "直播工作站：OBS 录制的同时玩游戏",
+   "教研室实验室：15 台电脑，快速恢复（镜像）"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1334,7 +1334,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1348,7 +1348,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1480,7 +1480,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

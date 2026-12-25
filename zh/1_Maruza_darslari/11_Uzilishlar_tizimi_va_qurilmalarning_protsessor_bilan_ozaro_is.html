@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M11", "kind": "maruza", "num": 11, "prog": "kte", "title": "中断系统及设备与处理器的交互", "lead": "你的手机并不会每分钟向服务器询问“Telegram有新消息吗？”——消息到达时会弹出<b>通知</b>。电脑内部也有一模一样的机制：<b>中断</b>（interrupt）。今天你将一步步观察从按下键盘按键到字母出现在屏幕上，处理器内部发生了什么，并学习中断优先级、中断处理程序和音视频同步。", "duration": "2 个学时（80 分钟）", "goals": ["讲解中断的概念、作用和类型（硬件中断、软件中断、异常；可屏蔽中断和NMI）", "按顺序说出中断处理的各个阶段（请求、响应、保存现场、向量表、ISR、EOI、IRET）", "解释 PIC、APIC 和 MSI/MSI-X 中断控制器之间的区别", "根据中断频率和处理时间计算处理器负载", "解释多媒体设备中如何利用缓冲区、周期性中断和时间戳实现音视频同步"], "plan": ["中断的概念及其在计算机系统中的作用", "中断处理机制", "输入/输出设备与处理器的交互", "多媒体设备中的数据处理与同步"], "file": "11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M11", "kind": "maruza", "num": 11, "prog": "kte", "title": "中断系统及设备与处理器的交互", "lead": "你的手机并不会每分钟向服务器询问“Telegram有新消息吗？”——消息到达时会弹出<b>通知</b>。电脑内部也有一模一样的机制：<b>中断</b>（interrupt）。今天你将一步步观察从按下键盘按键到字母出现在屏幕上，处理器内部发生了什么，并学习中断优先级、中断处理程序和音视频同步。", "duration": "2课时（80分钟）", "goals": ["讲解中断的概念、作用和类型（硬件中断、软件中断、异常；可屏蔽中断和NMI）", "按顺序说出中断处理的各个阶段（请求、响应、保存现场、向量表、ISR、EOI、IRET）", "解释 PIC、APIC 和 MSI/MSI-X 中断控制器之间的区别", "根据中断频率和处理时间计算处理器负载", "解释多媒体设备中如何利用缓冲区、周期性中断和时间戳实现音视频同步"], "plan": ["中断的概念及其在计算机系统中的作用", "中断处理机制", "输入/输出设备与处理器的交互", "多媒体设备中的数据处理与同步"], "file": "11_Uzilishlar_tizimi_va_qurilmalarning_protsessor_bilan_ozaro_is.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -670,16 +670,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Uzilish (interrupt)","d":"一个信号或事件，暂停处理器的当前程序以处理特定事件."},
-   {"t":"IRQ (Interrupt Request)","d":"设备的断开请求线和号码. 在经典PC上，IRQ0 定时器，IRQ1 键盘."},
-   {"t":"ISR (Interrupt Service Routine)","d":"这是一个简短的程序 （通常在驱动器内） 处理断开，也称为断开处理器."},
-   {"t":"Uzilish vektori","d":"切断类型的编号 （x86'0255） 是从表中找到 ISR 地址."},
-   {"t":"IVT / IDT","d":"切断向量表：实时模式的IVT （0到1KB地址），保护模式的IDT （地址在IDTR注册表中）."},
-   {"t":"Maskalash (masking)","d":"暂时禁断：处理器的 IF 标志 （CLI / STI），控制器的掩盖注册表 （IMR）."},
-   {"t":"非隐蔽中断 （NMI）","d":"无法掩盖的故障：严重的硬件故障 （内存平价错误，监视）"},
-   {"t":"Istisno (exception)","d":"由于处理器执行命令而导致的内部断路：除以零，页面错误."},
-   {"t":"截止时间 （EOI）","d":"这是一个 ISR 发送给断路控制器的 '已完成处理' 消息. 如果没有它，控制器将不会提供下一个断路信息."},
-   {"t":"连接时间延迟","d":"从切断请求到ISR执行第一个命令的时间在音频和实时系统中都很重要."}
+   {"t":"中断（interrupt）","d":"使处理器暂停当前程序、转去处理特定事件的信号或事件。"},
+   {"t":"IRQ (Interrupt Request)","d":"设备的中断请求线及其编号。在经典 PC 中，IRQ0 是定时器，IRQ1 是键盘。"},
+   {"t":"ISR (Interrupt Service Routine)","d":"处理中断的简短程序（通常位于驱动程序中），也称中断处理程序。"},
+   {"t":"中断向量","d":"中断类型号（x86 中为 0–255）。按这个编号从表中查到 ISR 的地址。"},
+   {"t":"IVT / IDT","d":"中断向量表：实模式下为 IVT（从地址 0 起的 1 KB），保护模式下为 IDT（其地址存放在 IDTR 寄存器中）。"},
+   {"t":"Maskalash (masking)","d":"暂时禁止中断：处理器中用 IF 标志（CLI/STI），控制器中用屏蔽寄存器（IMR）。"},
+   {"t":"NMI（Non-Maskable Interrupt）","d":"不可屏蔽中断：用于严重的硬件错误（内存奇偶校验错误、看门狗）。"},
+   {"t":"Istisno (exception)","d":"由处理器自身正在执行的指令引发的内部中断：除以零、缺页。"},
+   {"t":"EOI（End Of Interrupt）","d":"ISR 向中断控制器发送的“处理完毕”消息。没有它，控制器不会再送出后续中断。"},
+   {"t":"中断延迟（latency）","d":"从发出中断请求到 ISR 第一条指令执行所经过的时间。在音频和实时系统中非常重要。"}
   ]
   </script></div>
 </section>
@@ -725,7 +725,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </tbody></table></div>
 
   <div class="w-match" data-title="事件与中断类型"><script type="application/json">
-  [["键盘上的按已被点击","Apparat, maskalanadigan"],["应用程序试图计算 10 / 0","Istisno (fault)"],["调试器已达到停止点","软件 （INT 3， trap）"],["无法在内存中修复的错误","NMI"],["启动OT调度器","计时器的终止 （IRQ0）"],["应用程序需要的页面在RAM中不存在","页面错误 （# PF）"]]
+  [["键盘上按下了一个键","硬件，可屏蔽"],["程序试图计算 10 / 0","异常（fault）"],["到达调试器断点","软件中断（INT 3，trap）"],["不可纠正的内存错误","NMI"],["唤醒操作系统调度器","定时器中断（IRQ0）"],["程序所需的页面不在 RAM 中","缺页异常（#PF）"]]
   </script></div>
 </section>
 
@@ -778,8 +778,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <script>
   (function(){
     var w=document.getElementById('m11-isr'); if(!w) return;
-    var MAIN=[['0100','国际货币基金'],['0103','CALL dekodla'],['0106','CALL chiz'],['0109','INC kadr'],['010C','JMP 0100']];
-    var ISR=[['2000','PUSH AX'],['2001','IN AL, 60h'],['2003','MOV [缓冲区]， AL'],['2006','MOV AL, 20h'],['2008','OUT 20h, AL   ; EOI'],['200A','POP AX'],['200B','IRET']];
+    var MAIN=[['0100','MOV CX, kadr'],['0103','CALL dekodla'],['0106','CALL chiz'],['0109','INC 帧'],['010C','JMP 0100']];
+    var ISR=[['2000','PUSH AX'],['2001','IN AL, 60h'],['2003','MOV [bufer], AL'],['2006','MOV AL, 20h'],['2008','OUT 20h, AL   ; EOI'],['200A','POP AX'],['200B','IRET']];
     var codeEl=w.querySelector('.m11-code'), stEl=w.querySelector('.m11-stack'), logEl=w.querySelector('.m11-log');
     var S, timer=null;
     function init(){ S={mode:'main',pc:0,ifl:1,irq:0,stack:[],al:'00',fr:0,buf:[],phase:0,keys:['1E','30','2E']}; logEl.textContent='; jurnal'; render(); }
@@ -790,7 +790,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       h+='<div class="hd">; ISR (IVT[09h] → 0000:2000)</div>';
       ISR.forEach(function(r,i){ h+='<div class="isr '+(S.mode==='isr'&&S.pc===i?'pc':'')+'">'+r[0]+'  '+r[1]+'</div>'; });
       codeEl.innerHTML=h;
-      stEl.innerHTML=S.stack.length?S.stack.slice().reverse().map(function(x){return '<div>'+x+'</div>';}).join(''):'<div style="background:none;border:1px dashed var(--line-2)">bo‘sh</div>';
+      stEl.innerHTML=S.stack.length?S.stack.slice().reverse().map(function(x){return '<div>'+x+'</div>';}).join(''):'<div style="background:none;border:1px dashed var(--line-2)">空</div>';
       var ip=S.mode==='main'?MAIN[S.pc][0]:ISR[S.pc][0];
       w.querySelector('.m11-ip').textContent='0000:'+ip;
       w.querySelector('.m11-if').textContent=S.ifl;
@@ -806,28 +806,28 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         S.pc=(S.pc+1)%MAIN.length;
         if(S.irq && S.ifl){
           var ret=MAIN[S.pc][0];
-          L('>> IRQ1 so‘rovi va IF=1: buyruq tugadi, uzilish qabul qilindi. INTA → vektor 09h');
+          L('>> IRQ1 请求且 IF=1：当前指令结束，中断被接受。INTA → 向量 09h');
           S.stack.push('FLAGS (IF=1)'); S.stack.push('CS = 0000'); S.stack.push('IP = '+ret);
           L('>> stekka FLAGS, CS, IP='+ret+' yozildi; IF:=0');
           L('>> IVT[09h] manzili 09h×4 = 0024h → ISR 0000:2000');
           S.ifl=0; S.mode='isr'; S.pc=0; S.retPc=MAIN.findIndex(function(r){return r[0]===ret;});
-        } else if(S.irq && !S.ifl){ L('   (IRQ1 kutmoqda: IF=0, uzilish maskalangan)'); }
+        } else if(S.irq && !S.ifl){ L('   （IRQ1 等待中：IF=0，中断被屏蔽）'); }
       } else {
         var c=ISR[S.pc]; L('   ISR '+c[0]+': '+c[1]);
-        if(S.pc===0) S.stack.push('AX (saqlangan)');
-        if(S.pc===1){ S.al=S.keys[S.buf.length%3]; S.irq=0; L('   skan-kod 0x'+S.al+' 已读取，IRQ线下降'); }
+        if(S.pc===0) S.stack.push('AX（已保存）');
+        if(S.pc===1){ S.al=S.keys[S.buf.length%3]; S.irq=0; L('   skan-kod 0x'+S.al+' 已读取，IRQ 线撤销'); }
         if(S.pc===2){ S.buf.push(S.al); }
         if(S.pc===3){ S.al='20'; }
-        if(S.pc===4){ L('   已发送到 PIC 的 EOI'); }
+        if(S.pc===4){ L('   已向 PIC 发送 EOI'); }
         if(S.pc===5){ S.stack.pop(); S.al='--'; }
-        if(S.pc===6){ S.stack.pop(); S.stack.pop(); S.stack.pop(); S.ifl=1; S.mode='main'; S.pc=S.retPc; L('<< IRET: IP, CS, FLAGS tiklandi (IF=1). Dastur o‘z joyidan davom etadi'); render(); return; }
+        if(S.pc===6){ S.stack.pop(); S.stack.pop(); S.stack.pop(); S.ifl=1; S.mode='main'; S.pc=S.retPc; L('<< IRET：IP、CS、FLAGS 已恢复（IF=1）。程序从原处继续执行'); render(); return; }
         S.pc++;
       }
       render();
     }
     w.querySelector('.m11-step').addEventListener('click',step);
-    w.querySelector('.m11-irq').addEventListener('click',function(){ if(S.irq){ L('！ IRQ1 已经在等待'); return; } S.irq=1; L('** Klaviatura: tugma bosildi → IRQ1 liniyasi = 1'); render(); });
-    w.querySelector('.m11-cli').addEventListener('click',function(){ if(S.mode==='isr'){ L('！ 已有 0 的 IF 在 ISR 中'); return; } S.ifl=S.ifl?0:1; L(S.ifl?'STI: uzilishlarga ruxsat (IF=1)':'CLI: uzilishlar taqiqlandi (IF=0) — kritik bo‘lim'); render(); if(S.ifl&&S.irq) L('   在下一个命令之后接收等待的 IRQ1'); });
+    w.querySelector('.m11-irq').addEventListener('click',function(){ if(S.irq){ L('! IRQ1 已经在等待'); return; } S.irq=1; L('** Klaviatura: tugma bosildi → IRQ1 liniyasi = 1'); render(); });
+    w.querySelector('.m11-cli').addEventListener('click',function(){ if(S.mode==='isr'){ L('! 在 ISR 内部 IF 已经是 0'); return; } S.ifl=S.ifl?0:1; L(S.ifl?'STI: uzilishlarga ruxsat (IF=1)':'CLI：中断已禁止（IF=0）——临界区'); render(); if(S.ifl&&S.irq) L('   等待中的 IRQ1 将在下一条指令执行后被接受'); });
     w.querySelector('.m11-auto').addEventListener('click',function(){ if(timer){ clearInterval(timer); timer=null; return; } timer=setInterval(step,650); });
     w.querySelector('.m11-rst').addEventListener('click',function(){ if(timer){clearInterval(timer);timer=null;} init(); });
     init();
@@ -835,7 +835,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <div class="w-order" data-title="中断处理顺序" data-desc="把各阶段按正确顺序排列。"><script type="application/json">
-  ["设备激活了 IRC 的线路","处理器终止当前命令并检查 IF","处理器从控制器获取矢量数","存储在FLAGS，CS和IP端","从矢量表中获取 ISR 地址并执行ISR","发送 EOI 到 ISR 的控制器","通过IRET，文本恢复并继续程序"]
+  ["设备使 IRQ 线有效","处理器执行完当前指令并检查 IF 标志","处理器从控制器取得向量号","FLAGS、CS 和 IP 压入堆栈保存","从向量表取出 ISR 地址并执行 ISR","ISR 向控制器发送 EOI","IRET 恢复上下文，程序继续执行"]
   </script></div>
 
   <h3>优先级与中断嵌套</h3>
@@ -887,9 +887,9 @@ print(f"0x{n * 4:04X}")
   </tbody></table></div>
 
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
-  [{"t":"鼠标和处理器负载","task":"<p>游戏鼠标以1000 Hz （每秒1000 个报告） 的频率运行，一次断电服务时间为5 μs.</p>","predict":{"q":"在这些断路中，有多少%的 CPU 耗费了？","o":["0,5 %","5 %","50 %","0,05 %"],"a":0},"result":"1000 × 5 µs = 5 ms sekundiga → 0,5 %","why":"Yuklama = chastota × ishlov vaqti. Sichqoncha uchun bu juda kichik — uzilish mos usul.","more":"在8000赫兹的电竞老鼠中，这可以达到4%，所以在某些游戏中是显著的."},
-   {"t":"10 Gbit/s tarmoq","task":"<p>每秒有80万个包，每一个都有单独的断路时间，运行时间为2微秒.</p>","predict":{"q":"一个核心的负载？","o":["160 %  不到一个核心","16 %","1,6 %","0,16 %"],"a":0},"result":"800 000 × 2 µs = 1,6 s sekundiga → 160 %","why":"单个核心无法做到这一点：数据包会被丢失.它必须通过聚合和MSI-X将其分成多个核心.","more":"因此，服务器的网卡上有864个排队和单独的切断向量."},
-   {"t":"在 CLI 中按","task":"<p>驱动程序在关键部分 <code>CLI</code> 按下了这个键，它就在那时被击中.</p>","predict":{"q":"Nima bo‘ladi?","o":["暂停连接并接受 STI","按将会永久消失","处理器立即切换到 ISR","计算机会重启"],"a":0},"result":"在 IRC 控制器上保持待置状态","why":"隐藏不会删除请求，只会延迟它.但是如果延迟太长，控制器的缓冲可能会被填满，事件也会消失.","more":"因此，我们应该尽可能短暂地使用CLI来关闭断路."}]
+  [{"t":"鼠标与处理器负载","task":"<p>一只游戏鼠标以 1000 Hz 工作（每秒 1000 次报告），处理一次中断需要 5 µs。</p>","predict":{"q":"这些中断占用处理器百分之多少？","o":["0,5 %","5 %","50 %","0,05 %"],"a":0},"result":"1000 × 5 µs = 5 ms sekundiga → 0,5 %","why":"负载 = 频率 × 处理时间。对鼠标来说非常小——中断是合适的方式。","more":"8000 Hz 的“电竞”鼠标会达到 4 %——所以在某些游戏中能感觉到。"},
+   {"t":"10 Gbit/s tarmoq","task":"<p>每秒 800 000 个数据包，每个都单独触发一次中断，处理时间 2 µs。</p>","predict":{"q":"单个核心的负载是多少？","o":["160 %——单个核心处理不过来","16 %","1,6 %","0,16 %"],"a":0},"result":"800 000 × 2 µs = 1,6 s sekundiga → 160 %","why":"单个核心在物理上做不到：数据包会丢失。必须借助 coalescing 和 MSI-X 把负载分配到多个核心。","more":"正因如此，服务器网卡有 8–64 个队列和独立的中断向量。"},
+   {"t":"CLI 期间按键","task":"<p>驱动程序在临界区执行了 <code>CLI</code>，并运行了 3 ms。此时按下了一个键。</p>","predict":{"q":"会发生什么？","o":["中断保持等待，在 STI 之后被接受","按键彻底丢失","处理器立即转入 ISR","计算机会重启"],"a":0},"result":"IRQ 在控制器中处于“挂起”状态","why":"屏蔽并不会删除请求，只是推迟它。但如果延迟太长，控制器缓冲区可能被填满，导致事件丢失。","more":"因此通行的规则是：用 CLI 关中断的时间应尽可能短。"}]
   </script></div>
 
   <div class="w-py" id="py-2" data-title="小任务：中断负载" data-desc="输入每秒中断次数和单次中断的处理时间（微秒，整数）。以百分比输出处理器负载，保留 1 位小数：“Yuklama: 0.5%”。下一行：若达到或超过 20%，输出“Birlashtirish (coalescing) kerak”，否则输出“Me’yorda”。" data-stdin="1000\n5">
@@ -964,10 +964,10 @@ else:
       V.innerHTML=h; A.innerHTML=g;
       w.querySelector('.m11a-o').textContent=(off>0?'+':'')+off+' ms';
       var r=w.querySelector('.m11a-res'), ab=Math.abs(off);
-      if(off<-30) r.innerHTML=':ik-xato: Ovoz tasvirdan '+ab+' 这不会在自然界发生，大脑会感觉到.';
-      else if(off>60) r.innerHTML=':ik-xato: Ovoz '+ab+' 时间延迟是观众感觉到的音效果.';
-      else if(ab>20) r.innerHTML=':ik-ogoh: '+ab+' ms 接近极限.播放器需要调整镜头以适应音频时钟.';
-      else r.innerHTML=':ik-ok: Sinxron: farq '+ab+' ms — sezilmaydi.';
+      if(off<-30) r.innerHTML=':ik-xato: 声音与画面相差 '+ab+' ms（声音超前）——自然界中不会有这种现象，大脑立刻就能察觉。';
+      else if(off>60) r.innerHTML=':ik-xato: 声音 '+ab+' ms（声音滞后）——出现“配音”效果，观众能察觉到。';
+      else if(ab>20) r.innerHTML=':ik-ogoh: '+ab+' ms——接近可察觉的界限。播放器应按音频时钟校正视频帧。';
+      else r.innerHTML=':ik-ok: 同步：相差 '+ab+' 毫秒——察觉不到。';
     }
     sl.addEventListener('input',draw); draw();
   })();
@@ -1004,27 +1004,27 @@ else:
     <div><span class="e">:ik-video:</span><b>Zoom</b>摄像头、麦克风和网络是三个独立的时钟。应用借助PTS让它们保持同一节奏。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"可以使用CLI命令禁止NMI.","a":false,"e":"NMI — maskalanmaydigan uzilish; IF bayrog‘iga bog‘liq emas."},
-   {"s":"页面故障 （page fault） 故障类型的异常：修复后命令会重新执行.","a":true,"e":"OT 将从磁盘上加载页面，并重新执行导致错误的命令."},
-   {"s":"通过单独的IRC线路传送MSI断开.","a":false,"e":"MSI — qurilma maxsus xotira manziliga yozadigan xabar; alohida sim yo‘q."},
-   {"s":"在 8259 PIC 中，IRQ0 的优先级高于 IRQ7.","a":true,"e":"在固定的图表中，小数字是优先级较高的."},
-   {"s":"视频播放器通常使用音频时钟作为主时钟.","a":true,"e":"视频与音频相匹配，因为你的耳朵能更好地感知中断."}]
+  [{"s":"可以用 CLI 指令禁止 NMI。","a":false,"e":"NMI 是不可屏蔽中断，与 IF 标志无关。"},
+   {"s":"缺页异常（page fault）属于故障（fault）类异常：处理完后指令会重新执行。","a":true,"e":"操作系统从磁盘装入页面，引发异常的指令重新执行。"},
+   {"s":"MSI 中断通过单独的 IRQ 线发送。","a":false,"e":"MSI 是设备写入特定内存地址的一条消息，没有单独的信号线。"},
+   {"s":"在 8259 PIC 中，IRQ0 的优先级高于 IRQ7。","a":true,"e":"在固定优先级方案中，编号越小优先级越高。"},
+   {"s":"视频播放器常以音频时钟作为主时钟。","a":true,"e":"耳朵对声音中断更敏感，因此让视频去适应音频。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 11 结业测试"><script type="application/json">
-  [{"q":"什么时候分手是可以接受的？","o":["Joriy buyruq tugagach, IF = 1 bo‘lsa","在命令的任意位置","只有在程序结束时","只有在执行了CLI之后"],"a":0,"e":"在命令之间以及允许中断时."},
-   {"q":"处理器在接收切断时会自动存储什么 （实时模式）？","o":["FLAGS，CS 和 IP","Faqat AX","删除所有操作内存","仅使用矢量数字"],"a":0,"e":"返回所需的最小环境."},
-   {"q":"在实时状态下，09h向量的位置在什么地方？","o":["0024h","0009h","0090h","0036h"],"a":0,"e":"9 × 4 = 36 = 24h."},
-   {"q":"如果在IPR结束时没有发送EOI，会发生什么？","o":["控制器将不再提供相同或更低优先级的断路","什么都不会改变","Protsessor tezlashadi","所有的断路都转换为NMI"],"a":0,"e":"控制器认为ISR还没有完成."},
-   {"q":"什么是分为零的事件？","o":["Istisno (fault)","外部设备断开","NMI","软件中断 INT 21h"],"a":0,"e":"处理器在执行该命令时会发现 #DE，向量为0."},
-   {"q":"什么是CMI-X的主要优势？","o":["将多个向量和断路定位到不同的核心","只有8个IQR","永久删除连接","仅在 ISA 中运行"],"a":0,"e":"在2048年之前，每个行向量都会到它的核心."},
-   {"q":"顶半/下半的目标是什么？","o":["缩短ISR，在没有中断的情况下完成主要工作","将断开分为两个核心","将内存分成两部分","将屏幕分成两部分"],"a":0,"e":"在Windows中使用DPC，在Linux中使用软/线程 IRQ."},
-   {"q":"什么是中断凝聚？","o":["汇集多个事件并发送一个中断","删除连接，只使用投票","将连接切断转换为NMI","连接两个 PIC"],"a":0,"e":"降低了处理器的负载."},
-   {"q":"在48kHz和256个样本周期中，每秒有多少音频失效？","o":["187,5","48","256","750"],"a":0,"e":"48 000 / 256 = 187,5."},
-   {"q":"视频播放器如果发现镜头迟到了，通常会怎么做？","o":["放下，然后达到音频时刻","Audio’ni to‘xtatadi","从视频开始播放","调整显示器的频率"],"a":0,"e":"视频与音频时间相匹配."}]
+  [{"q":"中断在什么时候被接受？","o":["当前指令执行完后，且 IF = 1 时","指令执行过程中的任意时刻","只有程序结束时","只有执行 CLI 之后"],"a":0,"e":"在指令之间，并且中断处于允许状态时。"},
+   {"q":"接受中断时，处理器自动把什么压入堆栈（实模式）？","o":["FLAGS、CS 和 IP","只有 AX","整个主存","只有向量号"],"a":0,"e":"返回所需的最小上下文。"},
+   {"q":"实模式下向量 09h 在 IVT 中的表项位于哪个地址？","o":["0024h","0009h","0090h","0036h"],"a":0,"e":"9 × 4 = 36 = 24h."},
+   {"q":"如果 ISR 结束时不发送 EOI，会发生什么？","o":["控制器不再送出同级及更低优先级的中断","什么都不会改变","处理器变快","所有中断都变成 NMI"],"a":0,"e":"控制器认为 ISR 尚未结束。"},
+   {"q":"除以零是什么类型的事件？","o":["异常（fault）","外部硬件中断","NMI","软件中断 INT 21h"],"a":0,"e":"由处理器在执行指令时自行检测到——#DE，向量 0。"},
+   {"q":"MSI-X 的主要优点是什么？","o":["向量数量多，且能把中断分派到不同核心","只有 8 个 IRQ","彻底消除中断","只能在 ISA 总线上工作"],"a":0,"e":"最多 2048 个向量——每个队列对应自己的核心。"},
+   {"q":"“top half / bottom half”方法的目的是什么？","o":["让 ISR 尽量短，主要工作稍后在开中断状态下完成","把一个中断分给两个核心","把内存分成两半","把屏幕分成两部分"],"a":0,"e":"Windows 中是 DPC，Linux 中是 softirq/threaded IRQ。"},
+   {"q":"什么是中断合并（interrupt coalescing）？","o":["把多个事件攒在一起，只发一次中断","关闭中断，只使用查询方式","把中断变成 NMI","将两个 PIC 级联"],"a":0,"e":"减少中断次数，从而降低处理器负载。"},
+   {"q":"48 kHz、周期为 256 个采样时，每秒有多少次音频中断？","o":["187,5","48","256","750"],"a":0,"e":"48 000 / 256 = 187,5."},
+   {"q":"视频播放器发现某一帧迟到时，通常怎么做？","o":["丢弃该帧（frame drop），追上音频时钟","暂停音频","从头播放视频","改变显示器刷新率"],"a":0,"e":"视频向音频时钟对齐。"}]
   </script></div>
 </section>
 
@@ -1053,7 +1053,7 @@ else:
     <li>估计中断频率和处理时间，计算处理器负载，并提出降低负载的方法。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["键盘按 （IRQ1）","系统定时器断开和OT调度器 （IRQ0 / 当地APIC定时器）","分为零的例外 （#DE）","页面错误 （#PF） 和虚拟内存","调试器终止点 （INT 3）","系统调用 （INT 80h / syscall）","在执行命令时切断NVMe磁盘： MSI-X","千兆网络卡：包接收和聚合","HDA 音频控制器：定期缓冲断开","切断视频卡VBlank并使用V-Sync","1000 Hz USB 鼠标报告","存储错误和 NMI （ECC 的记忆）"]
+  ["键盘按键（IRQ1）","系统定时器中断与操作系统调度器（IRQ0 / Local APIC 定时器）","除零异常（#DE）","缺页异常（#PF）与虚拟内存","调试器断点（INT 3）","系统调用（INT 80h / syscall）","NVMe 硬盘：命令完成时的 MSI-X 中断","千兆网卡：数据包接收与中断合并","HDA 音频控制器：周期性缓冲区中断","显卡 VBlank 中断与 V-Sync","USB 鼠标 1000 Hz 报告","内存错误与 NMI（ECC 内存）"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1252,7 +1252,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1266,7 +1266,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1398,7 +1398,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

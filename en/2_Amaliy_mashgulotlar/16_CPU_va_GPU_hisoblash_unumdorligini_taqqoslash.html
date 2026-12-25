@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Tezlanish (speedup)","d":"S = T(eski) / T(yangi). Masalan, CPU 560 s, GPU 48 s bo‘lsa, S = 11,7 marta."},
-   {"t":"Samaradorlik (efficiency)","d":"E = S / N — N ta yadro yoki qurilma qanchalik «halol» ishlatilgani. Ideal holda 100%."},
-   {"t":"Nazariy FLOPS","d":"Nuclei × frequency × floating-point actions per beat. A real program can never do that completely."},
-   {"t":"FMA (fused multiplyadd)","d":"Performing a × b + c in one instruction is 2 operations. That's why the GPU FLOPS formula has × 2."},
-   {"t":"Amdal qonuni","d":"S = 1 / ((1 − p) + p / N): dasturning parallel bo‘lmagan qismi (1 − p) tezlanishning yuqori chegarasini belgilaydi."},
-   {"t":"Arifmetik intensivlik","d":"The number of operations per byte (FLOP/byte). If less than , the task is limited to memory."},
-   {"t":"Roofline modeli","d":"Erishiladigan unumdorlik = min(Peak FLOPS, AI × xotira o‘tkazuvchanligi). Vazifa «tom» ostidami yoki «qiyalik»dami — shuni ko‘rsatadi."},
-   {"t":"Warm- up","d":"The first, non-measurable run in the benchmark: driver, cache and frequency stabilize."}
+   {"t":"Speedup","d":"S = T(old) / T(new). For example, if the CPU takes 560 s and the GPU 48 s, S = 11.7 times."},
+   {"t":"Efficiency","d":"E = S / N — how “honestly” N cores or devices are used. Ideally 100%."},
+   {"t":"Nazariy FLOPS","d":"Cores × clock × floating-point operations per cycle. A real program never fully reaches this."},
+   {"t":"FMA (fused multiply–add)","d":"Executing a × b + c in a single instruction — it counts as 2 operations. That is why the GPU FLOPS formula has “× 2”."},
+   {"t":"Amdal qonuni","d":"S = 1 / ((1 − p) + p / N): the non-parallel part of a program (1 − p) sets the upper limit of the speedup."},
+   {"t":"Arithmetic intensity","d":"The number of operations per byte of data (FLOP/byte). If it is low, the task is bottlenecked by memory speed."},
+   {"t":"Roofline model","d":"Attainable performance = min(Peak FLOPS, AI × memory bandwidth). It shows whether the task is under the “roof” or on the “slope”."},
+   {"t":"Warm-up run","d":"The first run in a benchmark, not counted: the driver, cache and clock stabilise."}
   ]
   </script></div>
 </section>
@@ -694,10 +694,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td>Performance per watt</td><td>score / W or FLOPS / W</td><td>A device that does the same work with less energy is “greener”</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"If a GPU's theoretical FLOPS is 10 times greater than that of a CPU, then any application on a GPU runs 10 times faster.","a":false,"e":"It's only in well-parallel, count-constrained problems that it gets close to this."},
-   {"s":"The FMA command is considered a two floating-point action.","a":true,"e":"Ko‘paytirish + qo‘shish."},
-   {"s":"Amdall's law says that if 10% of the program is sequential, the acceleration does not exceed 10.","a":true,"e":"Chegara 1 / (1 − p) = 1 / 0,1 = 10."},
-   {"s":"You only need to run the benchmark once.","a":false,"e":"Minimum of 3 times (after the heating pass) and median is taken."}]
+  [{"s":"If the theoretical FLOPS of a GPU is 10 times that of a CPU, any program runs 10 times faster on the GPU.","a":false,"e":"Only well-parallelisable, compute-bound tasks come close to this."},
+   {"s":"An FMA instruction counts as two floating-point operations.","a":true,"e":"Multiplication + addition."},
+   {"s":"According to Amdahl's law, if 10% of a program is sequential, the speedup does not exceed 10.","a":true,"e":"Chegara 1 / (1 − p) = 1 / 0,1 = 10."},
+   {"s":"Running a benchmark once is enough.","a":false,"e":"At least 3 times (after a warm-up run), and the median is taken."}]
   </script></div>
 </section>
 
@@ -752,18 +752,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   (function(){
     var w=document.getElementById('a16-bench'); if(!w) return;
     var K=[
-      {id:'SGEMM',n:'The product of the matrix is 4096×4096 (FP32)',A:[0.180,0.012,0.008],B:[0.450,0.090,0],e:'The classic GPU task: 137 billion actions, all of them independent.'},
-      {id:'Blur4K',n:'Gaussian blurring of a 4K frame',A:[0.045,0.0012,0.0010],B:[0.110,0.0060,0],e:'Har piksel alohida — ideal parallellik; diskret GPU da ko‘chirish yadrodan uzoqroq!'},
-      {id:'Blender',n:'Blender Cycles to render',A:[560,47.5,0.5],B:[1380,420,0],e:'Nur kuzatish (ray tracing) — millionlab mustaqil nurlar; GPU RT yadrolari yordam beradi.'},
-      {id:'Sort100M',n:'Sorting the whole number of 100 million',A:[1.10,0.060,0.032],B:[2.60,0.60,0],e:'Radix-sorting is fast on the GPU, but it takes 32 ms to move 400 MB back and forth.'},
-      {id:'ZIP2GB',n:'Compress the 2 GB file to a ZIP',A:[38,null,0],B:[95,null,0],e:'There is no GPU version of the compression algorithm with full sequential dependencies.'},
-      {id:'Sum10K',n:'Collect 10 thousand items',A:[0.000004,0.000012,0.000040],B:[0.000006,0.000015,0],e:'It\'s very small: the cost of running and moving a core is 10 times larger than the calculation itself.'}
+      {id:'SGEMM',n:'Matrix multiplication 4096×4096 (FP32)',A:[0.180,0.012,0.008],B:[0.450,0.090,0],e:'A classic “made for the GPU” task: 137 billion operations, all independent.'},
+      {id:'Blur4K',n:'Gaussian blur of a 4K frame',A:[0.045,0.0012,0.0010],B:[0.110,0.0060,0],e:'Each pixel is separate — ideal parallelism; on a discrete GPU the transfer is longer than the kernel!'},
+      {id:'Blender',n:'Blender Cycles render (scene)',A:[560,47.5,0.5],B:[1380,420,0],e:'Ray tracing — millions of independent rays; the GPU\'s RT cores help.'},
+      {id:'Sort100M',n:'Sorting 100 million integers',A:[1.10,0.060,0.032],B:[2.60,0.60,0],e:'Radix sort is fast on a GPU, but moving 400 MB both ways takes 32 ms.'},
+      {id:'ZIP2GB',n:'Compressing a 2 GB file into ZIP',A:[38,null,0],B:[95,null,0],e:'The compression algorithm is full of sequential dependencies — there is practically no GPU version.'},
+      {id:'Sum10K',n:'Adding up 10 thousand numbers',A:[0.000004,0.000012,0.000040],B:[0.000006,0.000015,0],e:'The job is very small: the cost of launching the kernel and transferring data is 10 times larger than the computation itself.'}
     ];
     var ts=w.querySelector('.a16-task'), sy=w.querySelector('.a16-sys'), rows=[], busy=false, seen={};
     K.forEach(function(k,i){ var o=document.createElement('option'); o.value=i; o.textContent=k.n; ts.appendChild(o); });
-    function f(s){ if(s===null) return 'yo‘q'; if(s<0.001) return (s*1e6).toFixed(0)+' µs'; if(s<1) return (s*1000).toFixed(1)+' ms'; return s.toFixed(1)+' s'; }
+    function f(s){ if(s===null) return 'no'; if(s<0.001) return (s*1e6).toFixed(0)+' µs'; if(s<1) return (s*1000).toFixed(1)+' ms'; return s.toFixed(1)+' s'; }
     function tbl(){
-      w.querySelector('.a16-tb').innerHTML=rows.map(function(r){ return '<tr><td>'+r.s+'</td><td>'+r.n+'</td><td>'+r.c+'</td><td>'+(r.g===null?'—':r.g)+'</td><td>'+(r.g===null?'faqat CPU':(r.c/r.g).toFixed(2)+'×')+'</td></tr>'; }).join('');
+      w.querySelector('.a16-tb').innerHTML=rows.map(function(r){ return '<tr><td>'+r.s+'</td><td>'+r.n+'</td><td>'+r.c+'</td><td>'+(r.g===null?'—':r.g)+'</td><td>'+(r.g===null?'CPU only':(r.c/r.g).toFixed(2)+'×')+'</td></tr>'; }).join('');
       w.querySelector('.a16-txt').value=rows.map(function(r){ return r.s+'_'+r.id+' '+r.c+' '+(r.g===null?'-':r.g); }).join('\n');
     }
     w.querySelector('.a16-go').addEventListener('click',function(){
@@ -780,13 +780,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
           ib.style.transition='width '+(dg*fr/100)+'ms linear'; ib.style.width=fr+'%';
           ig.style.transition='width '+dg+'ms linear'; ig.style.left='0'; ig.style.width='100%'; ig.style.opacity='.85';
           setTimeout(function(){ w.querySelector('.a16-tg').textContent=f(tg); },dg); }
-        else { w.querySelector('.a16-tg').textContent='qo‘llanmaydi'; }
+        else { w.querySelector('.a16-tg').textContent='not applicable'; }
         setTimeout(function(){ w.querySelector('.a16-tc').textContent=f(tc); },dc);
         setTimeout(function(){
           busy=false;
           var m=w.querySelector('.a16-msg');
           if(tg===null) m.innerHTML=':ik-info: '+k.e;
-          else { var S=tc/tg; m.innerHTML=(S>=1?':ik-ok: GPU <b>'+S.toFixed(1)+' marta</b> tez. ':':ik-ogoh: CPU <b>'+(1/S).toFixed(1)+' marta</b> tez! ')+k.e+(d[2]>0?' Ko‘chirish ulushi: '+(d[2]/tg*100).toFixed(0)+'%.':' No moving of shared memory.'); }
+          else { var S=tc/tg; m.innerHTML=(S>=1?':ik-ok: GPU <b>'+S.toFixed(1)+' times</b> faster. ':':ik-ogoh: CPU <b>'+(1/S).toFixed(1)+' times</b> faster! ')+k.e+(d[2]>0?' Transfer share: '+(d[2]/tg*100).toFixed(0)+'%.':' Shared memory — no transfer.'); }
           var c=+tc.toPrecision(3), g=tg===null?null:+tg.toPrecision(3);
           rows=rows.filter(function(r){ return !(r.s===s&&r.id===k.id); }); rows.push({s:s,id:k.id,n:k.n,c:c,g:g}); tbl();
           seen[s+k.id]=1; if(Object.keys(seen).length>=5 && window.KG && window.KG.setScore) window.KG.setScore('a16-bench',1,1,'Benchmark stendi');
@@ -798,10 +798,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <div class="w-trials" data-title="Predict on the rig, then measure"><script type="application/json">
-  [{"t":"Kichik vazifa","task":"<p>Stand A, collect the number 10,000.</p>","predict":{"q":"Kim yutadi?","o":["CPU","GPU","Teng","GPU is 100 times faster"],"a":0},"result":"CPU ≈ 4 µs, GPU ≈ 52 µs","why":"The cost is so small, it costs more to get data into the GPU and run the kernel (tens of microseconds).","more":"Try the same thing on Stand B: there's no portability to an iGPU, but it still has a cost of running the core."},
-   {"t":"Concentrate: core and move","task":"<p>Stand A, Gaussian blurring of the 4K frame.</p>","predict":{"q":"How much of the total GPU time does it take to move?","o":["Taxminan yarmi","1% dan kam","Hammasi","Ko‘chirish yo‘q"],"a":0},"result":"1.0 ms move + 1.2 ms count","why":"The filter is very light 12 MB of frame transport through PCIe equals the computation. That's why editing programs apply multiple effects in sequence to the GPU and don't return a frame.","more":"Stand B has no movement Even if the iGPU is slower, there's less of a difference."},
-   {"t":"ZIP siqish","task":"<p>Compress a 2 GB file to ZIP from any stand.</p>","predict":{"q":"What is the output of a GPU?","o":["Not supported task remains in CPU","10 marta tez","2 marta tez","Ozgina sekin"],"a":0},"result":"There is no GPU version","why":"The compression algorithm (LZ77 + Huffman) looks at the previous data in each step sequential relationship.","more":"The 7-Zip internal benchmark is the one that evaluates CPU (and memory latency)."},
-   {"t":"Blender: discrete and built-in GPU","task":"<p>Run the Blender task on booths A and B.</p>","predict":{"q":"What is the GPU acceleration on Stand B (iGPU) relative to A?","o":["Ancha kichik (≈ 3×)","Kattaroq (≈ 20×)","Bir xil","iGPU cannot be rendered"],"a":0},"result":"A: ≈ 11,7×, B: ≈ 3,3×","why":"The iGPU has four times fewer cores, and the total memory is slower than GDDR6, but B still renders very well in parallel - faster than GPU CPU.","more":"Copy the results from the table You'll need them in task 6."}]
+  [{"t":"A small task","task":"<p>Setup A, “Adding up 10 thousand numbers”.</p>","predict":{"q":"Who wins?","o":["CPU","GPU","Equal","The GPU is 100 times faster"],"a":0},"result":"CPU ≈ 4 µs, GPU ≈ 52 µs","why":"The computation is very small; delivering data to the GPU and launching the kernel (tens of microseconds) costs more than the computation.","more":"Try the same on setup B: the iGPU has no transfer, but there is still the cost of launching the kernel."},
+   {"t":"Blur: kernel and transfer","task":"<p>Setup A, “Gaussian blur of a 4K frame”.</p>","predict":{"q":"What part of the total GPU time goes on transfer?","o":["About half","Less than 1%","All of them","There is no transfer"],"a":0},"result":"1.0 ms transfer + 1.2 ms computation","why":"The filter is very light — moving a 12 MB frame over PCIe equals the computation. That is why video editors apply several effects one after another on the GPU and do not send the frame back.","more":"Setup B has no transfer — although the iGPU is slower, the gap narrows."},
+   {"t":"ZIP compression","task":"<p>Any setup, “Compressing a 2 GB file into ZIP”.</p>","predict":{"q":"What result does the GPU give?","o":["Not applicable — the task stays on the CPU","10 times faster","2 times faster","Slightly slower"],"a":0},"result":"There is no GPU version","why":"The compression algorithm (LZ77 + Huffman) looks at previous data at every step — a sequential dependency. What matters is not the number of cores but single-core speed and cache.","more":"The built-in 7-Zip benchmark rates exactly the CPU (and memory latency)."},
+   {"t":"Blender: discrete and integrated GPU","task":"<p>Run the Blender task on setups A and B.</p>","predict":{"q":"How does the GPU speedup on setup B (iGPU) compare with that on A?","o":["Much smaller (≈ 3×)","Larger (≈ 20×)","The same","Rendering is impossible on an iGPU"],"a":0},"result":"A: ≈ 11,7×, B: ≈ 3,3×","why":"The iGPU has 4 times fewer cores, and shared memory is slower than GDDR6. But on B too the GPU is faster than the CPU — rendering parallelises very well.","more":"Copy the results from the table — you will need them in task 6."}]
   </script></div>
 
   <h3>Sample task 3. Vectorisation: pure Python and numpy</h3>
@@ -1046,11 +1046,11 @@ print(f"Jami energiya tejaldi: {tejaldi:.1f} J")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"This is a 12-core CPU, 4.0 GHz, 32 FLOP per clock.","o":["1536 GFLOPS","384 GFLOPS","48 GFLOPS","15,36 TFLOPS"],"a":0,"e":"12 × 4 × 32 = 1536."},
-   {"q":"So what's the acceleration at 16 cores, approximately?","o":["4","16","12,8","5"],"a":0,"e":"1 / (0,2 + 0,8/16) = 1 / 0,25 = 4."},
-   {"q":"Which task is the least useful on a GPU?","o":["Compress the files to ZIP","Matritsa ko‘paytmasi","Gauss filtri","Render with light tracking"],"a":0,"e":"The compression is a sequential algorithm."},
-   {"q":"In the Roofline model, what does it mean when a task is part cost?","o":["Limited by memory throughput","Limited by account","Ko‘chirish yo‘q","Vazifa ketma-ket"],"a":0,"e":"P = AI × BW — xotira chegarasi."},
-   {"q":"What is the correct mean for combining the benchmark accelerations?","o":["Geometrik o‘rtacha","Arifmetik o‘rtacha","Maksimum","The earliest result"],"a":0,"e":"The geometric mean is used for ratios."}]
+  [{"q":"A 12-core CPU, 4.0 GHz, 32 FLOP per cycle. Theoretical performance?","o":["1536 GFLOPS","384 GFLOPS","48 GFLOPS","15,36 TFLOPS"],"a":0,"e":"12 × 4 × 32 = 1536."},
+   {"q":"80% of a program is parallel. About what speedup with 16 cores?","o":["4","16","12,8","5"],"a":0,"e":"1 / (0,2 + 0,8/16) = 1 / 0,25 = 4."},
+   {"q":"Which task benefits least from a GPU?","o":["Compressing files into ZIP","Matrix multiplication","Gauss filtri","Rendering with ray tracing"],"a":0,"e":"Compression is a sequentially dependent algorithm."},
+   {"q":"In the roofline model, what does it mean if a task is on the “slope” part?","o":["It is limited by memory bandwidth","It is limited by computation","There is no transfer","The task is sequential"],"a":0,"e":"P = AI × BW — xotira chegarasi."},
+   {"q":"Which mean is correct for combining benchmark speedups?","o":["Geometric mean","The arithmetic mean","Maksimum","The very first result"],"a":0,"e":"For ratios the geometric mean is used."}]
   </script></div>
 </section>
 
@@ -1072,18 +1072,18 @@ print(f"Jami energiya tejaldi: {tejaldi:.1f} J")
   <h2>Independent work</h2>
   <p>Independent work topics from the course syllabus: <b>“Comparative analysis of GPU and CPU architectures”</b> (2 hours) and <b>“Capabilities of CUDA, OpenCL and GPU computing platforms”</b> (2 hours). For the pair in your variant, calculate the theoretical performance, compare it with available public benchmark results (Blender Open Data, Geekbench Browser) and show in a table which computing platforms (CUDA, OpenCL, HIP, oneAPI, Metal) are supported.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Intel Core i5 (6 core) + NVIDIA GeForce RTX 3050 is included",
-   "AMD Ryzen 5 (6 core) + Radeon RX 6600 from the company",
-   "Intel Core i7 (8+ core) + NVIDIA GeForce RTX 4060 is included",
-   "This is the AMD Ryzen 7 (8 core) + NVIDIA GeForce RTX 4070",
-   "This is the Intel Core i9 (24 core) + NVIDIA GeForce RTX 4080",
-   "AMD Ryzen 9 (16 cores) + Radeon 7900 XT from the company",
-   "Intel Core Ultra: CPU and built-in Arc graphics",
-   "AMD Ryzen APU laptop: CPU and Radeon graphics included",
-   "Apple M series notebook: CPU and GPU (Metal)",
-   "Intel Core i5 + Intel Arc A750 is included",
-   "Office computer: Intel Core i3 + with UHD graphics installed",
-   "Your computer (or a PC in your class)"]
+  ["Intel Core i5 (6 cores) + NVIDIA GeForce RTX 3050",
+   "AMD Ryzen 5 (6 cores) + AMD Radeon RX 6600",
+   "Intel Core i7 (8+ cores) + NVIDIA GeForce RTX 4060",
+   "AMD Ryzen 7 (8 cores) + NVIDIA GeForce RTX 4070",
+   "Intel Core i9 (24 cores) + NVIDIA GeForce RTX 4080",
+   "AMD Ryzen 9 (16 cores) + AMD Radeon RX 7900 XT",
+   "Intel Core Ultra laptop: CPU and integrated Arc graphics",
+   "AMD Ryzen APU laptop: CPU and integrated Radeon graphics",
+   "Apple M-series laptop: CPU and GPU (Metal)",
+   "Intel Core i5 + Intel Arc A750",
+   "Office computer: Intel Core i3 + integrated UHD Graphics",
+   "Your own computer (or a PC in the computer lab)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1426,7 +1426,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "kte", "title": "处理器微架构与指令执行机制", "lead": "就在你在Telegram里点“发送”的那一秒，处理器执行了数十亿条指令。每条指令都跳着同一支“舞”：<b>取指 → 译码 → 执行 → 写回结果</b>。本课你将进入处理器内部，亲手一个时钟周期一个时钟周期地观察寄存器、ALU和控制单元如何协作。最后你会看到处理器如何同时处理几十个像素（SIMD），从而加速视频和图像处理。", "duration": "2 个学时（80 分钟）", "goals": ["解释处理器微架构主要组件（ALU、控制单元、寄存器、内部总线、缓存）的功能", "在寄存器层面（PC、MAR、MDR、IR）描述取指（fetch）和译码（decode）阶段", "解释执行、访存和写回阶段，以及状态标志（Z、C、S、O）", "在教学用处理器模拟器上逐步执行程序，并事先预测每个周期的结果", "通过计算说明 SIMD 指令（SSE、AVX、NEON）如何加速多媒体数据"], "plan": ["处理器微架构及其主要组件", "取指和译码过程", "指令执行与结果处理机制", "处理器处理多媒体数据的能力"], "file": "03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "kte", "title": "处理器微架构与指令执行机制", "lead": "就在你在Telegram里点“发送”的那一秒，处理器执行了数十亿条指令。每条指令都跳着同一支“舞”：<b>取指 → 译码 → 执行 → 写回结果</b>。本课你将进入处理器内部，亲手一个时钟周期一个时钟周期地观察寄存器、ALU和控制单元如何协作。最后你会看到处理器如何同时处理几十个像素（SIMD），从而加速视频和图像处理。", "duration": "2课时（80分钟）", "goals": ["解释处理器微架构主要组件（ALU、控制单元、寄存器、内部总线、缓存）的功能", "在寄存器层面（PC、MAR、MDR、IR）描述取指（fetch）和译码（decode）阶段", "解释执行、访存和写回阶段，以及状态标志（Z、C、S、O）", "在教学用处理器模拟器上逐步执行程序，并事先预测每个周期的结果", "通过计算说明 SIMD 指令（SSE、AVX、NEON）如何加速多媒体数据"], "plan": ["处理器微架构及其主要组件", "取指和译码过程", "指令执行与结果处理机制", "处理器处理多媒体数据的能力"], "file": "03_Protsessor_mikroarxitekturasi_va_buyruqlarni_bajarish_mexaniz.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -676,7 +676,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"IR（指令寄存器）","d":"Instruction Register——保存当前正在译码的指令代码。"},
    {"t":"MAR（存储器地址寄存器）","d":"Memory Address Register——送往存储器的地址。"},
    {"t":"MDR（存储器数据寄存器）","d":"Memory Data Register——从存储器读出或要写入存储器的数据。"},
-   {"t":"Akkumulyator (ACC)","d":"在简单处理器中，是写入 ALU 结果的主要寄存器。在现代处理器中，它的位置已被众多通用寄存器取代。"},
+   {"t":"累加器（ACC）","d":"在简单处理器中，是写入 ALU 结果的主要寄存器。在现代处理器中，它的位置已被众多通用寄存器取代。"},
    {"t":"状态标志（flags）","d":"关于上一次运算结果的各个位：Z——零，C——进位，S——符号，O——溢出。条件转移指令会查看它们。"},
    {"t":"指令周期（instruction cycle）","d":"每条指令都要重复的阶段：取指、译码、取操作数、执行、写回结果。"},
    {"t":"SIMD","d":"Single Instruction, Multiple Data——一条指令对多个数据执行同一种运算。SSE、AVX、NEON 是 SIMD 扩展。"}
@@ -873,21 +873,21 @@ CU: opcode → boshqaruv signallari to‘plami</pre>
       if(S.ph===0){
         S.mar=S.pc; S.mdr=S.m[S.mar]; S.ir=S.mdr; S.rd=S.mar; S.pc=(S.pc+1)&15;
         S.ch={mar:1,mdr:1,ir:1,pc:1};
-        t='OLISH:\nMAR ← PC ('+S.mar+')\nMDR ← M['+S.mar+'] = '+hx(S.mdr)+'\nIR ← MDR;  PC ← PC + 1 = '+S.pc;
+        t='取指：\nMAR ← PC ('+S.mar+')\nMDR ← M['+S.mar+'] = '+hx(S.mdr)+'\nIR ← MDR;  PC ← PC + 1 = '+S.pc;
         S.ph=1;
       } else if(S.ph===1){
         var o=S.ir>>4,a=S.ir&15;
-        t='DEKODLASH:\nIR = '+hx(S.ir)+' = '+('0000000'+S.ir.toString(2)).slice(-8).replace(/(\d{4})/,'$1 ')+'\nopcode = '+o+' ('+(o<8?MN[o]:'noma’lum')+'), adres = '+a+'\nCU kerakli signallarni tayyorladi.';
+        t='DEKODLASH:\nIR = '+hx(S.ir)+' = '+('0000000'+S.ir.toString(2)).slice(-8).replace(/(\d{4})/,'$1 ')+'\nopcode = '+o+' ('+(o<8?MN[o]:'未知')+'), adres = '+a+'\n控制单元已准备好所需信号。';
         S.ph=2;
       } else {
         var o=S.ir>>4,a=S.ir&15,v;
         if(o===0){S.halt=true;t='执行：HALT——处理器已停止。';}
-        else if(o===1){S.mar=a;S.mdr=S.m[a];S.acc=S.mdr;S.rd=a;S.ch={mar:1,mdr:1,acc:1};t='BAJARISH: LOAD '+a+'\nMAR ← '+a+';  MDR ← M['+a+'] = '+S.mdr+'\nACC ← MDR = '+S.acc;}
-        else if(o===2||o===3){S.mar=a;S.mdr=S.m[a];S.rd=a;v=o===2?S.acc+S.mdr:S.acc-S.mdr;S.c=(v>255||v<0)?1:0;var old=S.acc;S.acc=(v+256)&255;S.z=S.acc===0?1:0;S.ch={mar:1,mdr:1,acc:1,f:1};t='BAJARISH: '+MN[o]+' '+a+'\nMDR ← M['+a+'] = '+S.mdr+'\nALU: '+old+(o===2?' + ':' − ')+S.mdr+' = '+S.acc+'\nZ = '+S.z+', C = '+S.c;}
-        else if(o===4){S.mar=a;S.mdr=S.acc;S.m[a]=S.acc;S.wr=a;S.ch={mar:1,mdr:1};t='BAJARISH: STORE '+a+'\nMAR ← '+a+';  MDR ← ACC = '+S.acc+'\nM['+a+'] ← MDR（已写入存储器）';}
-        else if(o===5){S.pc=a;S.ch={pc:1};t='BAJARISH: JMP '+a+'\nPC ← '+a+' (shartsiz o‘tish)';}
-        else if(o===6){if(S.z){S.pc=a;S.ch={pc:1};t='BAJARISH: JZ '+a+'\nZ = 1 → PC ← '+a+' (o‘tish bajarildi)';}else t='BAJARISH: JZ '+a+'\nZ = 0 → o‘tish yo‘q, PC o‘zgarmaydi ('+S.pc+')';}
-        else if(o===7){S.out.push(S.acc);t='BAJARISH: OUT\nChiqish qurilmasiga ACC = '+S.acc+' yuborildi';}
+        else if(o===1){S.mar=a;S.mdr=S.m[a];S.acc=S.mdr;S.rd=a;S.ch={mar:1,mdr:1,acc:1};t='执行：LOAD '+a+'\nMAR ← '+a+';  MDR ← M['+a+'] = '+S.mdr+'\nACC ← MDR = '+S.acc;}
+        else if(o===2||o===3){S.mar=a;S.mdr=S.m[a];S.rd=a;v=o===2?S.acc+S.mdr:S.acc-S.mdr;S.c=(v>255||v<0)?1:0;var old=S.acc;S.acc=(v+256)&255;S.z=S.acc===0?1:0;S.ch={mar:1,mdr:1,acc:1,f:1};t='执行： '+MN[o]+' '+a+'\nMDR ← M['+a+'] = '+S.mdr+'\nALU: '+old+(o===2?' + ':' − ')+S.mdr+' = '+S.acc+'\nZ = '+S.z+', C = '+S.c;}
+        else if(o===4){S.mar=a;S.mdr=S.acc;S.m[a]=S.acc;S.wr=a;S.ch={mar:1,mdr:1};t='执行：STORE '+a+'\nMAR ← '+a+';  MDR ← ACC = '+S.acc+'\nM['+a+'] ← MDR（已写入存储器）';}
+        else if(o===5){S.pc=a;S.ch={pc:1};t='执行：JMP '+a+'\nPC ← '+a+' （无条件跳转）';}
+        else if(o===6){if(S.z){S.pc=a;S.ch={pc:1};t='执行：JZ '+a+'\nZ = 1 → PC ← '+a+' （已跳转）';}else t='执行：JZ '+a+'\nZ = 0 → 不跳转，PC 保持不变 ('+S.pc+')';}
+        else if(o===7){S.out.push(S.acc);t='执行：OUT\n输出到输出设备：ACC = '+S.acc+' yuborildi';}
         else {S.halt=true;t='错误：未知的 opcode'+o+' ——处理器进入了异常状态。';}
         S.ph=0;
       }
@@ -895,7 +895,7 @@ CU: opcode → boshqaruv signallari to‘plami</pre>
     }
     w.querySelector('.m03-ph1').addEventListener('click',phase);
     w.querySelector('.m03-in1').addEventListener('click',function(){ if(S.halt) return; do{ phase(); }while(S.ph!==0 && !S.halt); });
-    w.querySelector('.m03-run').addEventListener('click',function(){ var n=0; while(!S.halt && n<600){ phase(); n++; } if(n>=600) log.textContent+='\n(600 fazadan keyin to‘xtatildi — cheksiz sikl bo‘lishi mumkin)'; draw(); });
+    w.querySelector('.m03-run').addEventListener('click',function(){ var n=0; while(!S.halt && n<600){ phase(); n++; } if(n>=600) log.textContent+='\n（执行 600 个阶段后已停止——可能是无限循环）'; draw(); });
     w.querySelector('.m03-rst').addEventListener('click',reset);
     w.querySelector('.m03-prog').addEventListener('change',reset);
     buildMem(); reset();
@@ -950,9 +950,9 @@ print(f"Z={Z} C={C} S={S} O={O}")
   </script></div>
 
   <div class="w-trials" data-title="预测：模拟器与标志"><script type="application/json">
-  [{"t":"JZ 何时会跳转？","task":"<p>Simulyatorda 2-dastur: ACC = 1, keyin <code>SUB 15</code> (M[15] = 1) bajarildi.</p>","predict":{"q":"接下来的 JZ 5 会怎样？","o":["PC ← 5 (sakraydi)","Sakramaydi","Protsessor to‘xtaydi","输出 ACC"],"a":0},"result":"PC ← 5","why":"1 − 1 = 0 → Z = 1, shuning uchun JZ o‘tishni bajaradi."},
-   {"t":"取指阶段中哪个寄存器不变？","task":"<p>在模拟器中按“阶段”按钮，观察取指阶段。</p>","predict":{"q":"哪个寄存器不变？","o":["ACC","PC","IR","MAR"],"a":0},"result":"ACC o‘zgarmaydi","why":"取指阶段只涉及 MAR、MDR、IR 和 PC。ACC 只在执行阶段变化。"},
-   {"t":"Ayirishda ko‘chirish","task":"<p>8 位无符号减法：5 − 7。</p>","predict":{"q":"ACC 和 C 会是多少？","o":["ACC = 254, C = 1","ACC = −2, C = 0","ACC = 2, C = 1","ACC = 0, Z = 1"],"a":0},"result":"ACC = 254, C = 1 (qarz)","why":"−2 + 256 = 254. Ishorasiz ayirishda «qarz olish» C = 1 bilan belgilanadi. Ishorali talqinda 254 = −2 (qo‘shimcha kod)."}]
+  [{"t":"JZ 何时会跳转？","task":"<p>Simulyatorda 2-dastur: ACC = 1, keyin <code>SUB 15</code> (M[15] = 1) bajarildi.</p>","predict":{"q":"接下来的 JZ 5 会怎样？","o":["PC ← 5（跳转）","Sakramaydi","处理器停机","输出 ACC"],"a":0},"result":"PC ← 5","why":"1 − 1 = 0 → Z = 1，因此 JZ 执行跳转。"},
+   {"t":"取指阶段中哪个寄存器不变？","task":"<p>在模拟器中按“阶段”按钮，观察取指阶段。</p>","predict":{"q":"哪个寄存器不变？","o":["ACC","PC","IR","MAR"],"a":0},"result":"ACC 保持不变","why":"取指阶段只涉及 MAR、MDR、IR 和 PC。ACC 只在执行阶段变化。"},
+   {"t":"减法中的进位","task":"<p>8 位无符号减法：5 − 7。</p>","predict":{"q":"ACC 和 C 会是多少？","o":["ACC = 254, C = 1","ACC = −2, C = 0","ACC = 2, C = 1","ACC = 0, Z = 1"],"a":0},"result":"ACC = 254, C = 1 (qarz)","why":"−2 + 256 = 254。无符号减法中的“借位”用 C = 1 表示。按有符号数理解，254 = −2（补码）。"}]
   </script></div>
 </section>
 
@@ -1055,7 +1055,7 @@ print(f"Farq: {n / m:.2f} marta")
     <div><span class="e">:ik-pul:</span><b>银行应用</b>加密 Click 和 Payme 的请求时，AES-NI 之类的专用指令可把加密速度提高数倍。</div>
   </div>
   <div class="w-match" data-title="寄存器及其功能"><script type="application/json">
-  [["PC","下一条指令的地址"],["IR","Dekodlanayotgan buyruq"],["MAR","送往存储器的地址"],["MDR","从存储器读出 / 写入存储器的数据"],["ACC","ALU 的结果（累加器）"],["FLAGS","Z, C, S, O holat bitlari"]]
+  [["PC","下一条指令的地址"],["IR","正在译码的指令"],["MAR","送往存储器的地址"],["MDR","从存储器读出 / 写入存储器的数据"],["ACC","ALU 的结果（累加器）"],["FLAGS","Z, C, S, O holat bitlari"]]
   </script></div>
 </section>
 
@@ -1065,12 +1065,12 @@ print(f"Farq: {n / m:.2f} marta")
   [{"q":"取指阶段首先执行哪一个传送？","o":["MAR ← PC","IR ← MDR","PC ← PC + 1","ACC ← MDR"],"a":0,"e":"首先必须把地址送往存储器。"},
    {"q":"指令译码是什么意思？","o":["从 IR 的各位中分离出 opcode 和操作数，并产生控制信号","从存储器读取指令","把结果写入寄存器","清空缓存"],"a":0,"e":"译码在处理器内部进行。"},
    {"q":"在教学处理器中，指令 0x4F 做什么？","o":["STORE 15: M[15] ← ACC","LOAD 15","JMP 15","ADD 4"],"a":0,"e":"Yuqori 4 bit = 4 (STORE), quyi 4 bit = 15."},
-   {"q":"在 8 位下执行了 200 + 100。哪些标志变为 1？","o":["Faqat C","C va O","Z va C","Faqat S"],"a":0,"e":"300 → 44: ishorasiz to‘lish (C = 1); ishorali talqinda −56 + 100 = 44 to‘g‘ri, O = 0."},
+   {"q":"在 8 位下执行了 200 + 100。哪些标志变为 1？","o":["仅 C","C 和 O","Z 和 C","仅 S"],"a":0,"e":"300 → 44：无符号溢出（C = 1）；按有符号数理解，−56 + 100 = 44 是正确的，O = 0。"},
    {"q":"微程序控制单元的优点是什么？","o":["能灵活实现复杂指令，并且可以更新微码","总是运行得最快","增加寄存器的数量","取代缓存"],"a":0,"e":"硬连线控制更快，微程序控制更灵活。"},
-   {"q":"为什么 x86 译码器比 ARM 译码器复杂？","o":["指令长度可变（1–15 字节）","x86 没有寄存器","ARM 指令不需要译码","x86 faqat 8 bitli"],"a":0,"e":"确定指令边界需要额外的工作。"},
-   {"q":"<code>cmp eax, ebx</code> 这条指令做什么？","o":["执行减法，只更新标志","把 eax 复制到 ebx","把两者相加并写入 eax","Dasturni to‘xtatadi"],"a":0,"e":"Natija saqlanmaydi; keyingi shartli o‘tish bayroqlarga qaraydi."},
+   {"q":"为什么 x86 译码器比 ARM 译码器复杂？","o":["指令长度可变（1–15 字节）","x86 没有寄存器","ARM 指令不需要译码","x86 只有 8 位"],"a":0,"e":"确定指令边界需要额外的工作。"},
+   {"q":"<code>cmp eax, ebx</code> 这条指令做什么？","o":["执行减法，只更新标志","把 eax 复制到 ebx","把两者相加并写入 eax","使程序停止"],"a":0,"e":"结果不保存；下一条条件跳转指令会检查标志位。"},
    {"q":"AVX2 向量寄存器一条指令可以处理多少个 8 位像素？","o":["32","8","16","64"],"a":0,"e":"256 bit / 8 = 32 bayt."},
-   {"q":"To‘yinish bilan 8 bitli qo‘shish: 250 + 40 = ?","o":["255","290","34","0"],"a":0,"e":"结果不超过 255。"},
+   {"q":"8 位饱和加法：250 + 40 = ?","o":["255","290","34","0"],"a":0,"e":"结果不超过 255。"},
    {"q":"在指令周期结束时，处理器检查什么？","o":["是否有待处理的中断","磁盘的剩余空间","Monitor ulanganini","Internet aloqasini"],"a":0,"e":"如果有中断，就保存状态并转到处理程序。"}]
   </script></div>
 </section>
@@ -1297,7 +1297,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1311,7 +1311,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1332,7 +1332,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1443,7 +1443,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

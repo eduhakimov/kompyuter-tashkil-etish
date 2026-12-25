@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/13_Uzilishlar_bilan_ishlash_prinsipini_organish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "amaliy", "num": 13, "prog": "kte", "title": "学习中断处理的原理", "lead": "讲座中你一步步了解了中断是如何处理的。今天你坐到中断控制器的“控制台”前：亲自操控8259 PIC寄存器（IRR、IMR、ISR），在模拟器中观察优先级和嵌套中断，学习在Windows中测量中断负载的方法，并用Python完成全部计算。", "duration": "2 个学时（80 分钟）", "goals": ["解释 8259 中断控制器中 IRR、IMR、ISR 寄存器的作用，并用二进制和十六进制读写它们", "在模拟器中观察固定优先级和嵌套（nested）中断的工作方式，并预测结果", "计算轮询、中断和 DMA 三种方式占用的处理器时间，并选择合适的方式", "在 Windows 中借助“System interrupts”、msinfo32 和 LatencyMon 找出中断负载和问题驱动程序", "编写 Python 程序，模拟按优先级处理中断的顺序"], "plan": ["学习中断处理的原理"], "file": "13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "amaliy", "num": 13, "prog": "kte", "title": "学习中断处理的原理", "lead": "讲座中你一步步了解了中断是如何处理的。今天你坐到中断控制器的“控制台”前：亲自操控8259 PIC寄存器（IRR、IMR、ISR），在模拟器中观察优先级和嵌套中断，学习在Windows中测量中断负载的方法，并用Python完成全部计算。", "duration": "2课时（80分钟）", "goals": ["解释 8259 中断控制器中 IRR、IMR、ISR 寄存器的作用，并用二进制和十六进制读写它们", "在模拟器中观察固定优先级和嵌套（nested）中断的工作方式，并预测结果", "计算轮询、中断和 DMA 三种方式占用的处理器时间，并选择合适的方式", "在 Windows 中借助“System interrupts”、msinfo32 和 LatencyMon 找出中断负载和问题驱动程序", "编写 Python 程序，模拟按优先级处理中断的顺序"], "plan": ["学习中断处理的原理"], "file": "13_Uzilishlar_bilan_ishlash_prinsipini_organish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"中断请求注册 （IRR）","d":"8259 控制器的请求注册表：在哪些 IRC 线上有 （1 ） 的服务等待请求 ."},
-   {"t":"IMR （中断口罩注册）","d":"面具寄存器： 1位，该IPC被禁用. 0x21端口 （主） 可以读写."},
-   {"t":"在服务注册表","d":"控制器注册表：当前正在服务的IRC. 在EOI到来之前，bit为1. （不要与ISR Interrupt Service Routine混！）"},
-   {"t":"优先级解析器","d":"根据IRR和IMR，选择在ISR中比当前服务更高优先级的查询方案. IRQ0 是最高的."},
-   {"t":"内部断开 （嵌套）","d":"Bir ISR bajarilayotganda yuqoriroq ustuvorlikdagi uzilish uni to‘xtatib, o‘zi bajariladi; tugagach avvalgisi davom etadi."},
-   {"t":"截止时间 （EOI）","d":"终止处理的命令： 8259 <code>OUT 20h, 20h</code>清除ISR寄存器中的位."},
-   {"t":"延期程序调用 （DPC）","d":"在Windows中，ISR短暂地工作，而 DPC 则轮流完成主要的工作."},
-   {"t":"LatencyMon","d":"这是一个免费的 Windows 工具，可以测量每个驱动程序的 ISR 和 DPC 运行时间 （微秒），以评估其实时音频适用性."}
+   {"t":"IRR (Interrupt Request Register)","d":"8259 控制器的请求寄存器：哪些 IRQ 线上有等待服务的请求（1——有）。"},
+   {"t":"IMR (Interrupt Mask Register)","d":"屏蔽寄存器：某位为 1 表示该 IRQ 被禁止。通过端口 0x21（主片）读写。"},
+   {"t":"ISR (In-Service Register)","d":"控制器寄存器：当前正在服务哪些 IRQ。在收到 EOI 之前该位一直为 1。（不要把 ISR 与 Interrupt Service Routine 混淆！）"},
+   {"t":"优先级判决器（priority resolver）","d":"根据 IRR 和 IMR，选出优先级高于 ISR 中当前服务的请求的电路。默认 IRQ0 最高。"},
+   {"t":"嵌套中断（nested）","d":"某个 ISR 执行时，更高优先级的中断将其打断并自己执行；结束后先前的继续。"},
+   {"t":"EOI（End Of Interrupt）","d":"表示处理完成的命令：8259 上为 <code>OUT 20h, 20h</code>。它清除 ISR 寄存器中的相应位。"},
+   {"t":"DPC (Deferred Procedure Call)","d":"Windows 中断的“延后”部分：ISR 只做简短工作，主要工作在 DPC 队列中完成。"},
+   {"t":"LatencyMon","d":"免费的 Windows 实用工具：测量每个驱动程序的 ISR 和 DPC 执行时间（以微秒计），评估是否适合实时音频。"}
   ]
   </script></div>
 </section>
@@ -784,22 +784,22 @@ for irq in range(8):
       w.querySelector('.a13-hirr').textContent=hex(S.irr); w.querySelector('.a13-himr').textContent=hex(S.imr); w.querySelector('.a13-hisr').textContent=hex(S.isr);
       w.querySelectorAll('.a13-imr span').forEach(function(sp){ sp.addEventListener('click',function(){ var b=+sp.dataset.b; S.imr^=(1<<b); L('IMR: IRQ'+b+((S.imr>>b)&1?' maskalandi (yopiq)':' ochildi')); render(); }); });
       w.querySelector('.a13-t').textContent=S.t;
-      w.querySelector('.a13-run').textContent=S.cur<0?'asosiy dastur':('ISR IRQ'+S.cur+' ('+NAM[S.cur]+'), qoldi '+S.rem[S.cur]);
+      w.querySelector('.a13-run').textContent=S.cur<0?'主程序':('ISR IRQ'+S.cur+' ('+NAM[S.cur]+')，剩余 '+S.rem[S.cur]);
       w.querySelector('.a13-stk').textContent=S.stack.length?S.stack.map(function(k){return 'IRQ'+k;}).join(' ← '):'—';
       w.querySelector('.a13-gantt').innerHTML=S.g.map(function(k){ return k<0?'<i style="background:rgba(255,255,255,.08);color:#5F8196">M</i>':'<i style="background:'+COL[k]+';color:#04131c">'+k+'</i>'; }).join('');
     }
-    function req(k){ if((S.irr>>k)&1){ L('IRQ'+k+' 已经在 IRR 中等待了 ，  新的查询已被整合'); return; } S.irr|=(1<<k); L('so‘rov: IRQ'+k+' ('+NAM[k]+') → IRR'+((S.imr>>k)&1?' 但它是掩盖的，不会进入处理器':'')); render(); }
+    function req(k){ if((S.irr>>k)&1){ L('IRQ'+k+' 已在 IRR 中等待——新请求已合并'); return; } S.irr|=(1<<k); L('请求：IRQ'+k+' ('+NAM[k]+') → IRR'+((S.imr>>k)&1?' ——但已被屏蔽，不会送到处理器':'')); render(); }
     function highestIsr(){ for(var i=0;i<8;i++) if((S.isr>>i)&1) return i; return 8; }
     function tick(){
       var cand=-1, lim=highestIsr();
       for(var i=0;i<8;i++){ if(((S.irr>>i)&1) && !((S.imr>>i)&1)){ cand=i; break; } }
       if(cand>=0 && cand<lim){
-        if(S.cur>=0){ S.stack.push(S.cur); L('IRQ'+cand+' yuqoriroq → IRQ'+S.cur+' 已停止 （内置）， 在文本页面'); }
+        if(S.cur>=0){ S.stack.push(S.cur); L('IRQ'+cand+' yuqoriroq → IRQ'+S.cur+' 被打断（嵌套），上下文压栈'); }
         S.irr&=~(1<<cand); S.isr|=(1<<cand); S.cur=cand; S.rem[cand]=DUR[cand];
-        L('INTA: IRQ'+cand+' 已使用 （IRR→ISR），矢量 '+('0'+(8+cand).toString(16).toUpperCase()).slice(-2)+'h');
-      } else if(cand>=0 && S.cur>=0){ L('IRQ'+cand+' 等待： 较高或等于IQR （IRQ）'+lim+') xizmatda'); }
+        L('INTA: IRQ'+cand+' 进入服务（IRR→ISR），向量 '+('0'+(8+cand).toString(16).toUpperCase()).slice(-2)+'h');
+      } else if(cand>=0 && S.cur>=0){ L('IRQ'+cand+' 等待中：ISR 中有更高或同级的（IRQ'+lim+') xizmatda'); }
       S.g.push(S.cur); if(S.g.length>40) S.g.shift();
-      if(S.cur>=0){ S.rem[S.cur]--; if(S.rem[S.cur]<=0){ var k=S.cur; S.isr&=~(1<<k); L('IRQ'+k+' 已结束ISR → EOI （清除了ISR位）'+(S.stack.length?', IRET → IRQ'+S.stack[S.stack.length-1]+' davom etadi':'， IRET → 主要程序'));
+      if(S.cur>=0){ S.rem[S.cur]--; if(S.rem[S.cur]<=0){ var k=S.cur; S.isr&=~(1<<k); L('IRQ'+k+' ISR 结束 → EOI（ISR 位已清除）'+(S.stack.length?', IRET → IRQ'+S.stack[S.stack.length-1]+' 继续执行':'，IRET → 主程序'));
           S.cur=S.stack.length?S.stack.pop():-1; } }
       S.t++; render();
     }
@@ -811,7 +811,7 @@ for irq in range(8):
     w.querySelector('.a13-sc').addEventListener('click',function(){
       if(timer){clearInterval(timer);} init(); S.imr=0x40; L('Ssenariy: IMR=0x40 (IRQ6 yopiq). t=0: IRQ5, t=1: IRQ3, t=2: IRQ6, t=3: IRQ0, t=5: IRQ1');
       var plan={0:[5],1:[3],2:[6],3:[0],5:[1]};
-      timer=setInterval(function(){ (plan[S.t]||[]).forEach(req); tick(); if(S.t>22){ clearInterval(timer); timer=null; L('场景结束了. IRQ6仍在IRR：请点击IMR中的第六位并按键打开它.'); } },600);
+      timer=setInterval(function(){ (plan[S.t]||[]).forEach(req); tick(); if(S.t>22){ clearInterval(timer); timer=null; L('场景结束。IRQ6 仍在 IRR 中：要放开它，请点击 IMR 的第 6 位，再点击“时钟周期”。'); } },600);
     });
     init();
   })();
@@ -844,13 +844,13 @@ for irq in range(8):
   <script>
   (function(){
     var w=document.getElementById('a13-lat'); if(!w) return;
-    var R=[["ndis.sys","网络驱动器界面",0,0,48210,312],["rtwlane.sys","提供一个Wi-Fi适配器",1520,96,22140,2156],["nvlddmkm.sys","NVIDIA videodrayveri",8240,58,31570,486],["dxgkrnl.sys","DirectX 图形核心",0,0,40510,221],["storport.sys","在NVMe/SATA存储端口",15320,12,15320,145],["USBXHCI.SYS","USB 3 xost-kontrolleri",26100,9,26090,98],["HDAudBus.sys","高清音频系统",9800,6,9800,64],["Wdf01000.sys","drayverlar freymvorki",0,0,12230,188],["ACPI.sys","quvvatni boshqarish",420,22,880,640],["tcpip.sys","TCP/IP 协议栈",0,0,18760,276]];
+    var R=[["ndis.sys","网络驱动程序接口",0,0,48210,312],["rtwlane.sys","Realtek Wi-Fi 适配器",1520,96,22140,2156],["nvlddmkm.sys","NVIDIA videodrayveri",8240,58,31570,486],["dxgkrnl.sys","DirectX 图形内核",0,0,40510,221],["storport.sys","NVMe/SATA 存储端口",15320,12,15320,145],["USBXHCI.SYS","USB 3 xost-kontrolleri",26100,9,26090,98],["HDAudBus.sys","HD Audio 总线",9800,6,9800,64],["Wdf01000.sys","驱动程序框架",0,0,12230,188],["ACPI.sys","电源管理",420,22,880,640],["tcpip.sys","TCP/IP 协议栈",0,0,18760,276]];
     var tb=w.querySelector('tbody'), dir=1, col=5;
     function draw(){
       var r=R.slice().sort(function(a,b){ return (a[col]>b[col]?1:a[col]<b[col]?-1:0)*dir; });
       tb.innerHTML=r.map(function(x){ var c=x[5]>1000||x[3]>1000?'hi':(x[5]>500?'md':''); return '<tr class="'+c+'"><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td>'+x[3]+'</td><td>'+x[4]+'</td><td>'+x[5]+'</td></tr>'; }).join('');
       var top=R.slice().sort(function(a,b){return b[5]-a[5];})[0];
-      w.querySelector('.a13l-v').innerHTML=':ik-ogoh: Eng uzun DPC: <b>'+top[0]+'</b> ('+top[1]+') — '+top[5]+' µs (> 1000 µs). Real vaqt audio uchun xavfli: drayverni yangilang yoki Wi-Fi quvvat tejash rejimini o‘chirib qayta o‘lchang. ACPI.sys (640 µs) — chegaraga yaqin.';
+      w.querySelector('.a13l-v').innerHTML=':ik-ogoh: 最长的 DPC：<b>'+top[0]+'</b> ('+top[1]+') — '+top[5]+' µs（> 1000 µs）。对实时音频有风险：请更新驱动程序或关闭 Wi-Fi 节能后重新测量。ACPI.sys（640 µs）接近临界值。';
     }
     w.querySelectorAll('th').forEach(function(th){ th.addEventListener('click',function(){ var c=+th.dataset.c; dir=(c===col)?-dir:(c>=2?-1:1); col=c; draw(); }); });
     dir=-1; draw();
@@ -859,10 +859,10 @@ for irq in range(8):
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Maskalangan so‘rov","task":"<p>在模拟器中，单击IMR的1位 （IRQ1关闭），然后发送IRQ1请求并点击Takt三次.</p>","predict":{"q":"那么 IRQ1 的情况是什么呢？","o":["在IRR中等待，而不是去处理器","Yo‘qoladi","立即提供服务","转换为 IRQ0"],"a":0},"result":"一位的IRR是1，ISR为空","why":"掩护不会删除请求，只会将其传递给处理器. 如果把IMR位重置为0，下一个节点就开始服务了.","more":"单行中的重复请求在IRR中被合并为一个位，因此长时间的掩盖可能会丢失事件."},
-   {"t":"帕斯托克将成为首选","task":"<p>在服务 IRQ1 时发送IRQ5 请求.</p>","predict":{"q":"什么时候IRQ5开始运营？","o":["在 IRQ1 的 EOI 后","立即停止 IRQ1","Hech qachon","只有当 IRQ0 来时"],"a":0},"result":"在IRQ5等待，在IRQ1结束后启动","why":"只有一个比ISR当前服务更高 （小数） 的请求才能实现.","more":"因此，定时器 （IRQ0） 始终按时运行，而打印机 （IRQ7） 就必须等待."},
-   {"t":"Ichma-ich uzilish","task":"<p>当IRQ5在服务时 （5个单位），就会出现IRQ0 （2个单位）.</p>","predict":{"q":"堆里面看到了什么？","o":["IRQ5 （暂停使用）","IRQ0","Hech narsa","IRQ0 和 IRQ5 两个"],"a":0},"result":"Stek: IRQ5; CPU: IRQ0. IRQ0 tugagach IRQ5 davom etadi","why":"较高的优先级会导致当前ISR断开，而上下文则保留在中.","more":"在ISR注册表中，同时存在两个位 （0和5） 1."},
-   {"t":"EOI unutildi","task":"<p>假设 IRQ3 的驱动程序没有发送 EOI.</p>","predict":{"q":"Nima bo‘ladi?","o":["所有优先级为 IRQ3 和以下的断路都将被阻止","Hech narsa","仅重复 IRQ3","所有的断路都被封锁了，"],"a":0},"result":"3 位的 ISR 将变成 1： IRQ3IRQ7 不能再服务","why":"优先级解析器将不会在 ISR 的最高位下移动，而 IRQ0IRQ2 将继续工作.","more":"这是一个经典的\"丢失\"错误."}]
+  [{"t":"被屏蔽的请求","task":"<p>在模拟器中点击 IMR 的第 1 位（关闭 IRQ1），然后发送“IRQ1”请求，并点击 3 次“时钟周期”。</p>","predict":{"q":"IRQ1 会怎样？","o":["留在 IRR 中等待，不送到处理器","会消失","立即得到服务","变成 IRQ0"],"a":0},"result":"IRR 的第 1 位保持为 1，ISR 为空","why":"屏蔽并不删除请求——只是不把它送给处理器。把 IMR 位重新置 0，下一个周期就开始服务。","more":"同一条线上的重复请求在 IRR 中合并为一位——因此长时间屏蔽可能丢失事件。"},
+   {"t":"较低优先级等待","task":"<p>在 IRQ1 正在被服务时发送 IRQ5 请求。</p>","predict":{"q":"IRQ5 何时得到服务？","o":["在 IRQ1 的 EOI 之后","立即，打断 IRQ1","从不","仅当 IRQ0 到来时"],"a":0},"result":"IRQ5 在 IRR 中等待，IRQ1 结束后开始","why":"只有优先级高于（编号小于）ISR 中当前服务的请求才能抢占它。","more":"因此定时器（IRQ0）总能按时运行，而打印机（IRQ7）只能等待。"},
+   {"t":"嵌套中断","task":"<p>IRQ5 正在服务中（5 个单位）时，IRQ0 到来（2 个单位）。</p>","predict":{"q":"栈中会看到什么？","o":["IRQ5（处于挂起状态）","IRQ0","什么都没有","IRQ0 和 IRQ5 两者"],"a":0},"result":"栈：IRQ5；CPU：IRQ0。IRQ0 结束后 IRQ5 继续","why":"更高优先级打断当前 ISR，上下文保存到栈中——这就是嵌套中断。","more":"ISR 寄存器中同时有两位（0 和 5）为 1。"},
+   {"t":"EOI unutildi","task":"<p>假设 IRQ3 驱动程序没有发送 EOI。</p>","predict":{"q":"会发生什么？","o":["IRQ3 及更低优先级的所有中断被阻塞","什么都没有","只有 IRQ3 会再次处理","所有中断被阻塞，包括定时器"],"a":0},"result":"ISR 的第 3 位一直为 1：IRQ3–IRQ7 再也得不到服务","why":"优先级判决器不放行低于 ISR 中最高优先级位的请求。IRQ0–IRQ2 仍继续工作。","more":"这是驱动程序中典型的“卡死”错误。"}]
   </script></div>
 
   <h3>自主任务</h3>
@@ -970,11 +970,11 @@ else:
   </script></div>
 
   <div class="w-order" data-title="6. 8259 内部的处理顺序" data-desc="把一个请求在控制器内部经过的步骤排序。"><script type="application/json">
-  ["设备激活 IRQ 线路  IRR 的位数为 1","检查IMR： 如果位为0 ，则会执行请求","优先级决定者将其与ISR当前服务进行比较","控制器向处理器发出INTR信号","处理器以INTA回复： IRR位为0 ， ISR位为1","控制器将矢量号码放到轮胎上","应用程序在 ISR 的最后发送 EOI 清除 ISR 比特"]
+  ["设备激活 IRQ 线——IRR 中的位变为 1","检查 IMR：该位为 0 则请求通过","优先级判决器将其与 ISR 中的当前服务比较","控制器向处理器发出 INTR 信号","处理器以 INTA 应答：IRR 位变为 0，ISR 位变为 1","控制器把向量号放到总线上","程序在 ISR 末尾发送 EOI——ISR 位被清除"]
   </script></div>
 
   <div class="w-match" data-title="7. 寄存器、命令及其含义"><script type="application/json">
-  [["IRR","Kutayotgan so‘rovlar"],["IMR","Taqiqlangan liniyalar (1 = yopiq)"],["ISR (registr)","目前服务的 IRQ"],["OUT 20h, 20h","已处理 EOI"],["OUT 21h, AL","Maskani o‘rnatish"],["CLI","在处理器上禁用所有可隐藏的断路"]]
+  [["IRR","等待中的请求"],["IMR","被禁止的线路（1 = 关闭）"],["ISR（寄存器）","当前正在服务的 IRQ"],["OUT 20h, 20h","EOI——处理结束"],["OUT 21h, AL","设置屏蔽"],["CLI","在处理器中禁止所有可屏蔽中断"]]
   </script></div>
 
   <h3>在自己的电脑上：操作步骤与报告</h3>
@@ -1050,11 +1050,11 @@ print(f"Asosiy dastur: {bosh} birlik")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"IMR = 0xFD. Qaysi IRQ ochiq?","o":["Faqat IRQ1","Faqat IRQ0","IRQ0 和 IRQ2","Hammasi"],"a":0,"e":"0xFD = 11111101 → faqat 1-bit 0."},
-   {"q":"在ISR注册表中，有3-bit 1. IRQ5和IRQ1的请求 （没有面具）. 谁能得到服务？","o":["IRQ1 （饮酒，暂停使用IRQ3）","IRQ5","两个同时","Hech kim"],"a":0,"e":"只有数量小于3的查询才会成功."},
-   {"q":"8259 的 EOI 命令是什么？","o":["OUT 20h, 20h (AL = 20h)","OUT 21h, FFh","CLI","IRET"],"a":0,"e":"端口为 0x20 的 0x20 （非特定的 EOI）."},
-   {"q":"LatencyMon’da drayver DPC max = 2156 µs. Bu nimani anglatadi?","o":["危险的实时音频：可能会出现缩","这很好.","Drayver ishlamayapti","这是磁盘速度"],"a":0,"e":"音频缓冲周期大于或接近2.156毫秒."},
-   {"q":"如何在最短的处理时间内从一个非常快速的构建中传输一大块数据？","o":["DMA","在每个单词中断","Polling","Barchasi teng"],"a":0,"e":"DMA：只有调整和一个终端断开."}]
+  [{"q":"IMR = 0xFD。哪个 IRQ 是开放的？","o":["仅 IRQ1","仅 IRQ0","IRQ0 和 IRQ2","Hammasi"],"a":0,"e":"0xFD = 11111101 → 只有第 1 位为 0。"},
+   {"q":"ISR 寄存器第 3 位为 1。IRQ5 和 IRQ1 请求到来（无屏蔽）。谁得到服务？","o":["IRQ1（嵌套，打断 IRQ3）","IRQ5","两者同时","无人提供"],"a":0,"e":"只有编号小于 3 的请求才能打断它。"},
+   {"q":"8259 的 EOI 命令是哪个？","o":["OUT 20h, 20h (AL = 20h)","OUT 21h, FFh","CLI","IRET"],"a":0,"e":"向端口 0x20 写 0x20（non-specific EOI）。"},
+   {"q":"LatencyMon 中某驱动程序的 DPC max = 2156 µs。这说明什么？","o":["对实时音频有风险：可能出现爆音","一切非常好","驱动程序无法工作","这是磁盘速度"],"a":0,"e":"2.156 ms——接近或超过音频缓冲区周期。"},
+   {"q":"从高速设备传输大数据块时，哪种方式占用的处理器时间最少？","o":["DMA","每个字一次中断","Polling","全部相同"],"a":0,"e":"DMA：只需设置和一次最终中断。"}]
   </script></div>
 </section>
 
@@ -1076,7 +1076,7 @@ print(f"Asosiy dastur: {bosh} birlik")
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“DMA 技术与大批量数据传输”</b>（2 学时）。针对你题号对应的情景，按处理器时间计算轮询、中断和 DMA 三种方式（使用练习 4 中的模型），说明通知 DMA 传输结束的中断是如何处理的，并给出最终建议。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["从NVMe SSD上读取2GB （3500MB/s） 的视频文件","通过千兆以太网接收 700 MB 的文件","USB 2.0 fleshkadan 4 GB nusxalash (35 MB/s)","音频接口：48kHz，24位，立体声，1小时录制","网络摄像头 1080p30 MJPEG （10 MB/s）， 10 分钟的课程","键盘： 3000 次按 / 小时","图像接收卡 4K30 （300 MB/s）， 1 分钟","在SATA硬盘上备份50GB （150MB/s）","通过Wi-Fi 6更新1.5GB的游戏 （100MB/s）","将20页的PDF （5 MB） 发送到打印机","传感器显示：每一个报告在120Hz 16字节， 1小时","Videokartaga 8 GB teksturalarni yuklash (PCIe 4.0 x16, 25 GB/s)"]
+  ["从 NVMe SSD 读取 2 GB 视频文件（3500 MB/s）","通过千兆以太网接收 700 MB 文件","从 USB 2.0 U 盘复制 4 GB（35 MB/s）","音频接口：48 kHz、24 bit、立体声、录音 1 小时","摄像头 1080p30 MJPEG（10 MB/s），10 分钟的课","键盘：1 小时内按键 3000 次","视频采集卡 4K30（300 MB/s），1 分钟","从 SATA HDD 备份 50 GB（150 MB/s）","通过 Wi-Fi 6 下载 1.5 GB 游戏更新（100 MB/s）","向打印机发送 20 页的 PDF（5 MB）","触摸屏：120 Hz，每次报告 16 字节，1 小时","向显卡载入 8 GB 纹理（PCIe 4.0 x16，25 GB/s）"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1273,7 +1273,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1287,7 +1287,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1419,7 +1419,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

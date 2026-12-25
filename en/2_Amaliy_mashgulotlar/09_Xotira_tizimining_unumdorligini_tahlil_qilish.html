@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"In use (in use)","d":"Processes, drivers and the physical memory that is currently occupied by the OT core. The Task Manager also displays the Compressed portion in parenthesis."},
-   {"t":"Committed (ajratilgan)","d":"Jarayonlarga va’da qilingan virtual xotira miqdori. Chegarasi (commit limit) = fizik RAM + sahifalash fayli."},
-   {"t":"Standby / Cached","d":"Pages that have been recently used but are not currently owned by anyone file cache."},
-   {"t":"Working set","d":"The set of pages that the process currently has in physical RAM."},
-   {"t":"Hard fault","d":"The required page is not in RAM, and it's being read from disk (pagefile or file)."},
-   {"t":"Sahifalash fayli (pagefile.sys)","d":"A special file on disk: this is where pages extracted from RAM are stored."},
-   {"t":"Memory compression","d":"Windows 10/11 compresses and stores pages that are underused in RAM itself instead of on disk faster than on disk."},
-   {"t":"EAT","d":"Effective Access Time The average access time, which takes into account the TLB mission, cache mission and page errors."}
+   {"t":"In use","d":"Physical memory currently occupied by processes, drivers and the OS kernel. Task Manager also shows the compressed (Compressed) part in brackets."},
+   {"t":"Committed","d":"The amount of virtual memory promised to processes. Its limit (commit limit) = physical RAM + page file."},
+   {"t":"Standby / Cached","d":"Pages used recently but now belonging to no one — the file cache. It is freed at once when needed."},
+   {"t":"Working set","d":"The set of a process's pages currently in physical RAM."},
+   {"t":"Hard fault","d":"The required page is not in RAM and is read from disk (pagefile or a file). The most expensive memory event."},
+   {"t":"Paging file (pagefile.sys)","d":"A special file on disk: pages evicted from RAM are stored here."},
+   {"t":"Memory compression","d":"Instead of writing rarely used pages to disk, Windows 10/11 keeps them compressed in RAM itself — faster than disk."},
+   {"t":"EAT","d":"Effective Access Time — the average access time taking into account TLB misses, cache misses and page faults."}
   ]
   </script></div>
 </section>
@@ -772,13 +772,13 @@ PA        = PFN * sahifa + offset;  VPN = VA // sahifa;  offset = VA % sahifa</p
   <script>
   (function(){
     var w=document.getElementById('a09-resmon'); if(!w) return;
-    var APPS=[['System + xizmatlar',2600,true,1],['chrome.exe (30 tab)',3400,false,0],['Telegram.exe',450,false,0],['Adobe Premiere Pro (4K project) is also available .',6200,false,0],['The game (modern, open world)',7400,false,0],['VirtualBox VM (4 GB) is installed',4300,false,0],['python.exe (pandas tahlil)',2800,false,0]];
+    var APPS=[['System + services',2600,true,1],['chrome.exe (30 tab)',3400,false,0],['Telegram.exe',450,false,0],['Adobe Premiere Pro (4K project)',6200,false,0],['Game (modern, open world)',7400,false,0],['VirtualBox VM (4 GB)',4300,false,0],['python.exe (pandas analysis)',2800,false,0]];
     var ap=w.querySelector('.rm-apps'),h='';
     APPS.forEach(function(a,i){h+='<label><input type="checkbox" data-i="'+i+'"'+(a[2]?' checked disabled':'')+'> '+a[0]+'</label>';});
     ap.innerHTML=h;
     function upd(){
       var ram=+w.querySelector('.rm-ram').value*1024,hr=200,phys=ram-hr,pf=Math.min(ram,16384);
-      w.querySelector('.rm-pf').textContent=(pf/1024)+' GB (manages the system)';
+      w.querySelector('.rm-pf').textContent=(pf/1024)+' GB (system managed)';
       var on=[],D=0;ap.querySelectorAll('input').forEach(function(c){if(c.checked){var a=APPS[+c.dataset.i];on.push(a);D+=a[1];}});
       var avail=phys*0.96,ratio=Math.min(1,avail/D),over=Math.max(0,D-avail)/avail;
       var comp=over>0?Math.min(D-avail,D*0.12):0;
@@ -791,22 +791,22 @@ PA        = PFN * sahifa + offset;  VPN = VA // sahifa;  offset = VA % sahifa</p
       seg.forEach(function(s){b+='<div style="width:'+(s[0]/ram*100)+'%;background:'+s[1]+'"></div>';});
       w.querySelector('.rm-bar').innerHTML=b;
       function g(x){return (x/1024).toFixed(1)+' GB';}
-      w.querySelector('.rm-sum').innerHTML='In Use '+g(inuse)+(comp?' (siqilgan ≈ '+g(comp)+')':'')+' · Modified '+g(mod)+' · Standby '+g(stb)+' · Free '+g(free)+'<br>Available = Standby + Free = '+g(stb+free)+'<br>Committed '+g(commit)+' / '+g(limit)+' ('+Math.round(commit/limit*100)+'%) · Total Hard Faults/sec: '+hfTot;
+      w.querySelector('.rm-sum').innerHTML='In Use '+g(inuse)+(comp?' (compressed ≈ '+g(comp)+')':'')+' · Modified '+g(mod)+' · Standby '+g(stb)+' · Free '+g(free)+'<br>Available = Standby + Free = '+g(stb+free)+'<br>Committed '+g(commit)+' / '+g(limit)+' ('+Math.round(commit/limit*100)+'%) · Total Hard Faults/sec: '+hfTot;
       var v;
-      if(commit>limit)v=':ik-taqiq: <b>Commit chegarasi oshdi!</b> Windows «Kompyuterda xotira yetarli emas» ogohlantirishini beradi va dasturlar yopilishi mumkin. Yechim: dasturlarni yoping yoki RAM qo‘shing.';
-      else if(over>0.15)v=':ik-xato: <b>Thrashing.</b> Ishchi to‘plamlar RAM’ga sig‘maydi ('+Math.round(over*100)+'% excess). Hard faults per second '+hfTot+' The hard drive is clogged, the system slows down significantly, and adding RAM is a more efficient solution in this case.';
-      else if(over>0)v=':ik-ogoh: <b>Chegarada.</b> Standby kesh tugadi, Windows sahifalarni siqmoqda va diskka chiqarmoqda. Hard fault’lar paydo bo‘ldi — sekinlashish seziladi.';
-      else if(stb+free<ram*0.15)v=':ik-info: <b>Yuklama yuqori, lekin normal.</b> Available kam, ammo hard fault’lar deyarli yo‘q — RAM hali yetarli.';
-      else v=':ik-ok: <b>Hammasi joyida.</b> Bo‘sh RAM’ning katta qismi Standby — Windows uni fayl keshi sifatida foydali ishlatmoqda.';
+      if(commit>limit)v=':ik-taqiq: <b>Commit limit exceeded!</b> Windows shows the “Your computer is low on memory” warning and programs may close. Solution: close programs or add RAM.';
+      else if(over>0.15)v=':ik-xato: <b>Thrashing.</b> The working sets do not fit into RAM ('+Math.round(over*100)+'% over). Hard faults per second: '+hfTot+' — the disk works non-stop and the system slows down noticeably. In this case adding RAM is the most effective solution.';
+      else if(over>0)v=':ik-ogoh: <b>At the limit.</b> The Standby cache is used up, Windows is compressing pages and writing them to disk. Hard faults have appeared — the slowdown is noticeable.';
+      else if(stb+free<ram*0.15)v=':ik-info: <b>The load is high but normal.</b> Available is low, but there are almost no hard faults — RAM is still sufficient.';
+      else v=':ik-ok: <b>Everything is fine.</b> Most of the free RAM is Standby — Windows is using it usefully as a file cache.';
       w.querySelector('.rm-ver').innerHTML=v;
     }
     ap.addEventListener('change',upd);w.querySelector('.rm-ram').addEventListener('change',upd);upd();
   })();
   </script>
   <div class="w-quiz" data-title="Questions on the replica"><script type="application/json">
-  [{"q":"Chrome, Telegram and Premiere Pro are available on a 16 GB system. Available is low, but Hard Faults/sec is almost 0.","o":["Not enough RAM for now","Need to add RAM immediately","Pagefile needs to be deleted","Disk buzilgan"],"a":0,"e":"No hard disk failures workbooks can hold RAM."},
-   {"q":"What happens when you open a game and Chrome together on an 8 GB system?","o":["Hard faults increase sharply, workloads shrink","Standby oshadi","Committed kamayadi","Nothing changes"],"a":0,"e":"Demand exceeds RAM pages are being extracted and read back."},
-   {"q":"What is the committed limit?","o":["Physical RAM + page layout file","Physical RAM only","Disk hajmi","L3 kesh × yadrolar"],"a":0,"e":"This is the limit that Windows can commit virtual memory to processes."}]
+  [{"q":"On a 16 GB system Chrome, Telegram and Premiere Pro are open. “Available” is low, but Hard Faults/sec is almost 0. Conclusion?","o":["RAM is sufficient for now","RAM must be added immediately","The pagefile must be disabled","The disk is faulty"],"a":0,"e":"There are no hard faults — the working sets fit into RAM."},
+   {"q":"What is observed when a game and Chrome are opened together on an 8 GB system?","o":["Hard faults rise sharply, working sets shrink","Standby increases","Committed decreases","Nothing changes"],"a":0,"e":"Demand has exceeded RAM — pages are written to disk and read back."},
+   {"q":"What does the Committed limit (commit limit) equal?","o":["Physical RAM + page file","Only physical RAM","Disk size","L3 cache × cores"],"a":0,"e":"Windows can promise virtual memory to processes up to this limit."}]
   </script></div>
 
   <h3>Worked task 2. Effective access time over the whole chain</h3>
@@ -876,9 +876,9 @@ for n in (freym, freym + 1):
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Belady anomaliyasi","task":"<p>Yuqoridagi namunada <code>freym = 3</code>.</p>","predict":{"q":"In FIFO, the error in 4 frames is from 3 frames...","o":["ko‘p bo‘ladi (10 > 9)","kam bo‘ladi","teng bo‘ladi","0 bo‘ladi"],"a":0},"result":"<code>3 freym: FIFO=9 …</code>, <code>4 freym: FIFO=10 …</code>","why":"FIFO does not have a \"steak\" property: when the frame is inserted, it may cause errors in some rows. LRU and OPT do not."},
-   {"t":"Task Manager 90%","task":"<p>Memory in the Task Manager is 90%, Standby in the Resource Monitor is 5 GB, Hard Faults/sec ≈ 0.</p>","predict":{"q":"Tashxis?","o":["Normal: cache busy, not enough RAM","Thrashing","RAM nosoz","Virus"],"a":0},"result":"Normal holat","why":"Standby Cache that can be cleared. No hard failures Supporting workbooks"},
-   {"t":"One module or two","task":"<p>Task Manager: 16 GB, Slots used: 1 of 2, Speed is 3200 MT/s.</p>","predict":{"q":"What do you recommend?","o":["Switching to dual channel mode by adding the same module to a second slot","Hech narsa","Pagefile’ni kattalashtirish","Defragmenting the disk"],"a":0},"result":"Two channels transmittance ≈ 2 times","why":"Bitta modul — bitta kanal (25,6 GB/s); ikki modul — 51,2 GB/s. Ayniqsa integratsiyalashgan grafika va video ishlov berishda sezilarli."}]
+  [{"t":"Belady anomaliyasi","task":"<p>Yuqoridagi namunada <code>freym = 3</code>.</p>","predict":{"q":"With FIFO, faults with 4 frames compared with 3 frames…","o":["are more (10 > 9)","are fewer","are equal","are 0"],"a":0},"result":"<code>3 freym: FIFO=9 …</code>, <code>4 freym: FIFO=10 …</code>","why":"FIFO does not have the “stack property”: when a frame is added, faults may increase for some reference strings. This does not happen with LRU and OPT."},
+   {"t":"Task Manager 90%","task":"<p>Task Manager shows Memory 90%, Resource Monitor shows Standby 5 GB, Hard Faults/sec ≈ 0.</p>","predict":{"q":"Diagnosis?","o":["Normal: the cache is in use, RAM is sufficient","Thrashing","RAM nosoz","Virus"],"a":0},"result":"Normal case","why":"Standby is cache that can be freed. There are no hard faults — the working sets fit."},
+   {"t":"One module or two","task":"<p>Task Manager: 16 GB, Slots used: 1 of 2, Speed 3200 MT/s.</p>","predict":{"q":"What would you recommend?","o":["Add an identical module to the second slot and switch to dual-channel mode","Nothing","Enlarge the pagefile","Defragmenting the disk"],"a":0},"result":"Two channels — bandwidth ≈ 2 times","why":"One module — one channel (25.6 GB/s); two modules — 51.2 GB/s. Especially noticeable with integrated graphics and video processing."}]
   </script></div>
 </section>
 
@@ -1128,11 +1128,11 @@ print(f"Jami vaqt: {vaqt / 1000:.1f} us")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What's the most reliable sign of a memory deficit?","o":["Constantly high Hard Faults/sec and low Available","80% Memory in the Task Manager","Standby katta","Committed 30%"],"a":0,"e":"Reading pages from disk is a direct sign of insufficient RAM."},
-   {"q":"Sahifa 4096 B, VA = 0x5ABC, VPN 5 → PFN 0x12. PA = ?","o":["0x12abc","0x5abc","0x12005","0xabc"],"a":0,"e":"0x12 × 0x1000 + 0xABC = 0x12ABC."},
+  [{"q":"What is the most reliable sign of memory shortage?","o":["Constantly high Hard Faults/sec and low Available","Memory 80% in Task Manager","A large Standby","Committed 30%"],"a":0,"e":"Reading pages from disk is a direct sign that RAM is insufficient."},
+   {"q":"Page 4096 B, VA = 0x5ABC, VPN 5 → PFN 0x12. PA = ?","o":["0x12abc","0x5abc","0x12005","0xabc"],"a":0,"e":"0x12 × 0x1000 + 0xABC = 0x12ABC."},
    {"q":"TLB hit 99%, t_tlb 1 ns, t_mem 100 ns, 1 darajali jadval. EAT = ?","o":["102 ns","101 ns","200 ns","99 ns"],"a":0,"e":"0,99 × 101 + 0,01 × 201 = 102."},
-   {"q":"Which algorithm is likely to encounter a Belady anomaly?","o":["FIFO","LRU","OPT","Hech biri"],"a":0,"e":"Adding a frame with LRU and OPT stack properties does not increase the error."},
-   {"q":"Where are pages extracted from RAM stored on disk in Windows?","o":["pagefile.sys","hiberfil.sys","bootmgr","System32\\config"],"a":0,"e":"hiberfil.sys — uyqu (hibernation) uchun, boshqa vazifa."}]
+   {"q":"Which algorithm can suffer Belady's anomaly?","o":["FIFO","LRU","OPT","Hech biri"],"a":0,"e":"LRU and OPT have the stack property — adding a frame does not increase faults."},
+   {"q":"Where on disk does Windows store pages evicted from RAM?","o":["pagefile.sys","hiberfil.sys","bootmgr","System32\\config"],"a":0,"e":"hiberfil.sys is for hibernation, a different job."}]
   </script></div>
 </section>
 
@@ -1520,7 +1520,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

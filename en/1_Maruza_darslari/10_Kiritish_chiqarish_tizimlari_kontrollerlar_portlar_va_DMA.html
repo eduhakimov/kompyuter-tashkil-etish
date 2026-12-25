@@ -670,16 +670,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Input/Output (I/O)","d":"A set of hardware and software tools that provide data exchange between the processor and memory with external devices (keyboard, disk, camera, network)."},
-   {"t":"Kontroller (I/O moduli)","d":"The electronic unit that connects the device to the bus and controls it: USB host-controller, SATA/AHCI, NVMe, audio (HDA), network controller."},
-   {"t":"Port (I/O port)","d":"The address to access the controller register. x86 has a separate 64K port space (<code>IN</code>/<code>OUT</code> In everyday language, port also means external connector (USB, HDMI)."},
-   {"t":"The status register","d":"Bits that represent the state of a device are: band (BUSY), ready (READY), error (ERROR), buffer full (OBF)."},
-   {"t":"MMIO (Memory-Mapped I/O)","d":"Device registries are mapped to plain memory addresses: the processor maps them <code>MOV</code> It reads/writes with the standard PCIe device."},
-   {"t":"Polling by software","d":"The processor reads the status register over and over again in a loop, waiting for the device to be ready."},
-   {"t":"Disconnect (interrupt, IRQ)","d":"A hardware signal from the device to the processor that says \"Pay attention to me\". The processor stops its current work and runs a special processing program."},
-   {"t":"DMA (Direct Memory Access)","d":"Direct memory access: A mechanism for transferring a block of data between the device and the working memory without involving the processor."},
-   {"t":"Bus mastering","d":"It's the ability of a device to temporarily control itself and access memory independently, which is how DMA works in PCIe devices."},
-   {"t":"Drayver (driver)","d":"An operating system software that knows how to configure controller registers, disconnect and work with DMA."}
+   {"t":"Input/Output (I/O)","d":"The exchange of data between the processor and memory and external devices (keyboard, disk, camera, network), and the hardware and software that provide it."},
+   {"t":"Controller (I/O module)","d":"An electronic unit that connects a device to the bus and controls it: USB host controller, SATA/AHCI, NVMe, audio (HDA), network controller. It contains registers and a buffer."},
+   {"t":"Port (I/O port)","d":"The address at which a controller register is accessed. x86 has a separate 64 K port space (the <code>IN</code>/<code>OUT</code> instructions). In everyday speech a “port” is also an external connector (USB, HDMI)."},
+   {"t":"Status register","d":"Bits that report the device’s state: “busy” (BUSY), “ready” (READY), “error” (ERROR), “buffer full” (OBF)."},
+   {"t":"MMIO (Memory-Mapped I/O)","d":"Device registers are “mapped” to ordinary memory addresses: the processor reads and writes them with <code>MOV</code>. This is the main method for PCIe devices."},
+   {"t":"Polling","d":"The processor reads the status register over and over in a loop, waiting for the device to become ready. Simple, but it wastes processor time."},
+   {"t":"Interrupt (IRQ)","d":"A hardware signal from a device telling the processor “pay attention to me”. The processor suspends its current work and runs a special handler routine."},
+   {"t":"DMA (Direct Memory Access)","d":"Direct Memory Access: a mechanism for transferring a block of data between a device and main memory without the processor’s involvement."},
+   {"t":"Bus mastering","d":"A device’s ability to take control of the bus temporarily and access memory on its own. This is exactly how DMA works in PCIe devices."},
+   {"t":"Driver","d":"A program that is part of the operating system: it “knows” how to configure the controller’s registers and how to work with interrupts and DMA."}
   ]
   </script></div>
 </section>
@@ -809,14 +809,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       return p;
     }
     function texts(sp){
-      if(m==='poll') return ':ik-xato: Polling: protsessor butun vaqt davomida «tayyormisan?» deb so‘rab turdi. Qurilma qanchalik sekin bo‘lsa, shuncha ko‘p vaqt behuda ketadi.';
-      if(m==='int' && sp==='fast') return ':ik-ogoh: Tez qurilmada har blok uchun uzilish — juda qimmat: kontekstni saqlash va tiklash har safar takrorlanadi. Protsessor deyarli faqat uzilishlarga xizmat qildi. Shuning uchun tez qurilmalar DMA ishlatadi.';
-      if(m==='int') return ':ik-ok: Sekin qurilmada uzilish — ideal: bloklar orasidagi uzun pauzalarda protsessor foydali ish qiladi, faqat ma’lumot kelganda qisqa ISR bajariladi.';
-      return ':ik-tabrik: DMA: protsessor faqat boshida kontrollerni sozladi va oxirida bitta «tayyor» uzilishini oldi. Qolgan vaqt to‘liq foydali ishga ketdi.';
+      if(m==='poll') return ':ik-xato: Polling: the processor kept asking “are you ready?” the whole time. The slower the device, the more time is wasted.';
+      if(m==='int' && sp==='fast') return ':ik-ogoh: With a fast device, an interrupt for every block is very expensive: saving and restoring the context repeats every time. The processor did almost nothing but service interrupts. That is why fast devices use DMA.';
+      if(m==='int') return ':ik-ok: For a slow device an interrupt is ideal: in the long pauses between blocks the processor does useful work, and a short ISR runs only when data arrives.';
+      return ':ik-tabrik: DMA: the processor only configured the controller at the start and received a single “done” interrupt at the end. All the rest of the time went to useful work.';
     }
     w.querySelector('.m10-go').addEventListener('click',function(){
       clearInterval(timer); var p=plan(), k=0, sp=w.querySelector('.m10-sp').value, red=0, yel=0;
-      cells.forEach(function(c){c.className='';}); msg.textContent='Uzatilmoqda…';
+      cells.forEach(function(c){c.className='';}); msg.textContent='Transferring…';
       timer=setInterval(function(){
         if(k>=60){ clearInterval(timer); msg.innerHTML=texts(sp); return; }
         cells[k].className=p[k]; if(p[k]!=='g'){ if(p[k]==='r') red++; else yel++; }
@@ -831,10 +831,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <div class="w-tf" data-title="Quick check: Topic 10.1"><script type="application/json">
-  [{"s":"The controller (I/O module) smooths out the speed and format differences between the device and the processor.","a":true,"e":"Buffering, formatting and management are the main functions of an I/O module."},
-   {"s":"In a modern computer, all the devices are connected only by chipsets.","a":false,"e":"The graphics card and often one or two NVMe disks connect directly to the PCIe lines of the processor itself."},
-   {"s":"In the polling method, time spent waiting for a processor device is also considered busy.","a":true,"e":"The processor reads the state register in a loop while doing no other useful work."},
-   {"s":"The most efficient way for a fast device to do this is by sending a break in every word.","a":false,"e":"There's a cost of disconnection (context saving/restore) that is repeated too many times on the high-speed device DMA preferred."}]
+  [{"s":"The controller (I/O module) evens out the differences in speed and format between the device and the processor.","a":true,"e":"Buffering, format conversion and control are the main tasks of an I/O module."},
+   {"s":"In a modern computer all devices are connected only through the chipset.","a":false,"e":"The video card and often one or two NVMe drives connect directly to the processor’s own PCIe lanes."},
+   {"s":"With polling, the time the processor spends waiting for the device also counts as busy time.","a":true,"e":"The processor sits in a loop reading the status register and does no other useful work during that time."},
+   {"s":"For a fast device, raising an interrupt for every word is the most efficient method.","a":false,"e":"An interrupt has its own cost (saving/restoring the context). With a fast device this cost repeats very many times — DMA is preferable."}]
   </script></div>
 </section>
 
@@ -934,15 +934,15 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function L(s){ log.textContent+='\n'+s; log.scrollTop=log.scrollHeight; }
     function show(){ w.querySelector('.b0').className=obf?'b0 on':'b0'; w.querySelector('.m10k-d').textContent=obf?('0x'+q[0]):'--'; w.querySelector('.m10k-w').textContent=wasted; }
     w.querySelectorAll('[data-k]').forEach(function(b){ b.addEventListener('click',function(){
-      if(q.length>=4){ L('Controller buffer is full missing new button'); return; }
-      q.push(SC[b.dataset.k]); obf=1; L('qurilma: «'+b.dataset.k+'» bosildi → skan-kod 0x'+SC[b.dataset.k]+' buferga'); show(); }); });
+      if(q.length>=4){ L('! The controller buffer is full — a new keystroke was lost'); return; }
+      q.push(SC[b.dataset.k]); obf=1; L('device: «'+b.dataset.k+'» bosildi → skan-kod 0x'+SC[b.dataset.k]+' buferga'); show(); }); });
     w.querySelector('.m10k-st').addEventListener('click',function(){
-      L('IN AL,0x64 → AL = '+(obf?'0x01 (OBF=1: ma’lumot tayyor)':'0x00 (OBF=0: hali hech narsa yo‘q)'));
+      L('IN AL,0x64 → AL = '+(obf?'0x01 (OBF=1: data is ready)':'0x00 (OBF=0: nothing yet)'));
       if(!obf){ wasted++; } show(); });
     w.querySelector('.m10k-rd').addEventListener('click',function(){
-      if(!obf){ wasted++; L('IN AL,0x60 → old/not valid! I should have checked first.'); show(); return; }
-      var v=q.shift(); L('IN AL,0x60 → AL = 0x'+v+'  (skan-kod o‘qildi)'); obf=q.length?1:0; show();
-      if(wasted>=5) L('; Xulosa: '+wasted+' In a real system, this is done by the IRQ1 interrupt.');
+      if(!obf){ wasted++; L('IN AL,0x60 → stale/invalid value! The status should have been checked first.'); show(); return; }
+      var v=q.shift(); L('IN AL,0x60 → AL = 0x'+v+'  (scan code read)'); obf=q.length?1:0; show();
+      if(wasted>=5) L('; Xulosa: '+wasted+' wasted polls — the price of polling. In a real system this job is done by the IRQ1 interrupt.');
     });
     show();
   })();
@@ -964,7 +964,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </tbody></table></div>
 
   <div class="w-match" data-title="A register or a port: what does it do?"><script type="application/json">
-  [["Status register","Taylor, band, and error bits"],["Command register","Tell the device to read sector"],["Data register","Extending byte or word"],["IN / OUT commands","Port-mapped I/O"],["MOV through BAR window","Memory-mapped I/O"],["xHCI","USB xost-kontrolleri"]]
+  [["Status register","The “ready”, “busy” and “error” bits"],["Command register","Telling the device to “read a sector”"],["Data register","The byte or word being transferred"],["IN / OUT instructions","Port-mapped I/O"],["MOV through a BAR window","Memory-mapped I/O"],["xHCI","USB xost-kontrolleri"]]
   </script></div>
 </section>
 
@@ -1024,18 +1024,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function move(i){ S[i].className=''; S[i].textContent=''; D[i].className='n'; D[i].textContent='B'+i; }
     function run(mode){
       reset(); var k=0, fr=0, io=0, tick=0, bus=w.querySelector('.m10d-bus'), msg=w.querySelector('.m10d-msg');
-      if(mode==='dma'){ io=40; set('.m10d-io',io); set('.m10d-ra','DEVICE'); set('.m10d-rb','0x8000'); set('.m10d-rc',N); set('.m10d-rs2','ishlamoqda'); msg.innerHTML='1) The processor has set the registers (40 clock) and is back to work.'; }
-      else { msg.innerHTML='The processor automatically reads and writes each block: IN → MOV → status check...'; }
+      if(mode==='dma'){ io=40; set('.m10d-io',io); set('.m10d-ra','DEVICE'); set('.m10d-rb','0x8000'); set('.m10d-rc',N); set('.m10d-rs2','ishlamoqda'); msg.innerHTML='1) The processor configured the registers (40 cycles) and returned to its own work.'; }
+      else { msg.innerHTML='The processor is reading and writing every block itself: IN → MOV → check the status…'; }
       t=setInterval(function(){
         tick++;
         if(mode==='pio'){
           if(tick%2===0 && k<N){ move(k); k++; } io+=50; set('.m10d-io',io);
-          if(k>=N){ clearInterval(t); msg.innerHTML=':ik-xato: PIO tugadi. Protsessor '+io+' was engaged only in transporting cargo and <b>not one</b> The video cannot compute frames.'; }
+          if(k>=N){ clearInterval(t); msg.innerHTML=':ik-xato: PIO is finished. The processor was busy '+io+' cycles only with moving data and could not compute <b>a single</b> video frame.'; }
         } else {
-          if(tick%2===0 && k<N){ bus.className='m10d-bus d'; bus.textContent='Owner of the circuit: DMA (cycle steal)'; move(k); k++; set('.m10d-rc',N-k); set('.m10d-rb','0x'+(0x8000+k*512).toString(16).toUpperCase()); }
+          if(tick%2===0 && k<N){ bus.className='m10d-bus d'; bus.textContent='Bus owner: DMA (cycle stealing)'; move(k); k++; set('.m10d-rc',N-k); set('.m10d-rb','0x'+(0x8000+k*512).toString(16).toUpperCase()); }
           else { bus.className='m10d-bus'; bus.textContent='Bus master: CPU'; fr++; set('.m10d-fr',fr); }
-          if(k>=N){ clearInterval(t); io+=25; set('.m10d-io',io); set('.m10d-rs2','tugadi → IRQ'); bus.className='m10d-bus'; bus.textContent='Bus master: CPU';
-            msg.innerHTML=':ik-tabrik: DMA tugadi va bitta uzilish keldi (25 takt). Protsessor jami '+io+' spent a beat, the rest of it <b>'+fr+'</b> And so that\'s what I did.'; }
+          if(k>=N){ clearInterval(t); io+=25; set('.m10d-io',io); set('.m10d-rs2','finished → IRQ'); bus.className='m10d-bus'; bus.textContent='Bus master: CPU';
+            msg.innerHTML=':ik-tabrik: DMA is finished and a single interrupt arrived (25 cycles). In total the processor spent '+io+' cycles, and in the remaining time <b>'+fr+'</b> video frames were computed by it.'; }
         }
       },220);
     }
@@ -1057,7 +1057,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p>In modern computers a separate “central” DMA chip (the old Intel 8237) is hardly used. Instead, every PCIe device is itself a <b>bus master</b> and accesses memory on its own: the NVMe drive, the network card and the graphics card all have their own DMA engine. For security, an <b>IOMMU</b> (Intel VT-d, AMD-Vi) lets a device write only to permitted memory areas; otherwise an “evil” Thunderbolt device could read the whole of RAM.</p>
 
   <div class="w-order" data-title="Put the stages of a DMA transfer in order" data-desc="Drag, or use the ↑ ↓ buttons, to put them in the correct order."><script type="application/json">
-  ["The driver writes the source, receiving address and number of bytes to DMA registers","The processor returns to another task by giving the command boshla","The device sends a DMA request (DREQ)","The DMA controller is occupying the disk (HOLD / HLDA)","Data is transferred from the device to RAM, reducing counter","When the counter reaches zero, a disconnect is sent to the processor"]
+  ["The driver writes the source, destination address and byte count into the DMA registers","The processor issues the “start” command and returns to other work","The device sends a DMA request (DREQ)","The DMA controller takes over the bus (HOLD / HLDA)","Data is transferred from the device to RAM, and the counter decreases","When the counter reaches zero, an interrupt is sent to the processor"]
   </script></div>
 
   <h3>Let’s calculate: the cost of the three methods</h3>
@@ -1198,27 +1198,27 @@ else:
     <div><span class="e">:ik-saqlash:</span><b>Copying to a flash drive</b>The file system transfers blocks via DMA — that’s why the computer doesn’t “freeze”.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"in x86 <code>IN</code> and <code>OUT</code> commands for port-mapped I/O.","a":true,"e":"They access a separate 64K port area."},
-   {"s":"No message is sent to the processor when the DMA transmission ends.","a":false,"e":"When the connection is complete, the DMA controller sends a disconnect."},
-   {"s":"An isochronous USB transfer will not forward the erroneous packet.","a":true,"e":"Delayed data is useless for audio/video, so guaranteed uptime is more important."},
-   {"s":"In cycle stealing mode, DMA transmits the entire block without releasing a circuit.","a":false,"e":"This is a burst mode, where the DMA sends one word each time it steals a cycle and returns a string."},
-   {"s":"IOMMU ensures that the device writes to only authorized memory areas via DMA.","a":true,"e":"This protects against DMA attacks (such as a malicious Thunderbolt device)."}]
+  [{"s":"In x86 the <code>IN</code> and <code>OUT</code> instructions are used for port-mapped I/O.","a":true,"e":"They access a separate 64 K port space."},
+   {"s":"When a DMA transfer finishes, the processor receives no notification at all.","a":false,"e":"When the transfer finishes, the DMA controller sends an interrupt — that is how the processor finds out."},
+   {"s":"In an isochronous USB transfer a packet with an error is not retransmitted.","a":true,"e":"For audio/video, late data is useless, so guaranteed timing matters more."},
+   {"s":"In cycle stealing mode DMA transfers the whole block without releasing the bus.","a":false,"e":"That is burst mode. In cycle stealing, DMA transfers one word at a time and gives the bus back."},
+   {"s":"The IOMMU ensures that a device can write via DMA only to permitted memory regions.","a":true,"e":"This protects against DMA attacks (for example, a malicious Thunderbolt device)."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 10"><script type="application/json">
-  [{"q":"What is one of the main functions of an I/O module (controller)?","o":["Alignment of the speed difference between device and processor by buffering","Compile the applications","Expansion of RAM","Increase processor frequency"],"a":0,"e":"Buffering, management, reformatting and debugging are the functions of an I/O module."},
-   {"q":"What is the function of a status register?","o":["Indicate if the device is ready, busy or faulty","Save the extended byte","Giving a command to build","Save memory location"],"a":0,"e":"BUSY, READY, ERROR, OBF are the bits in the state register."},
-   {"q":"What's the main difference between memory-mapped I/O and port-mapped?","o":["Device registers are located in the common memory address space and can be accessed with a simple MOV","Use only IN/OUT commands","Devices are only connected to the chipset","DMA cannot be used"],"a":0,"e":"MMIO — xotira manzillari orqali; port-mapped — alohida port maydoni va IN/OUT."},
-   {"q":"In what way does the CPU waste the most time?","o":["Polling by software","DMA","By disconnection (in slow build)","Scatter-gather DMA"],"a":0,"e":"The polling processor is busy even while waiting."},
-   {"q":"How does the processor know when DMA transmission is complete?","o":["The DMA controller will send a disconnect","The processor checks RAM every nanosecond","The user clicks the button","Shut down the bus automatically"],"a":0,"e":"Final break The last stage of the DMA cycle."},
-   {"q":"In what DMA mode does the DMA send a word back to the processor every time it's sent?","o":["Cycle stealing","Paketli (burst)","Shaffof","PIO"],"a":0,"e":"Cycle stealing Steals a beat from the processor ."},
-   {"q":"1920×1080, 2 bytes/pixel, 30 frames/s -- what's the approximate size of an uncompressed video stream?","o":["≈124 MB/s","≈12 MB/s","≈1,2 GB/s","≈480 MB/s"],"a":0,"e":"1920×1080×2×30 = 124 416 000 B/s."},
-   {"q":"A guaranteed throughput mode used for audio and video transmission over USB?","o":["Izoxron (isochronous)","Ommaviy (bulk)","Boshqaruv (control)","Polling"],"a":0,"e":"Isochronous transmission guarantees time, but does not re-transmit the error."},
-   {"q":"How do modern PCIe devices (NVMs, network cards) perform DMA?","o":["He is the bus master, and he accesses memory independently","Only with Intel 8237 chips","Through the processor's IN/OUT commands","DMA ishlatmaydi"],"a":0,"e":"Bus mastering is the foundation of modern DMA."},
-   {"q":"How much delay does a 480 sample audio buffer give at 48 kHz?","o":["10 ms","1 ms","48 ms","4,8 ms"],"a":0,"e":"480 / 48 000 = 0,01 s = 10 ms."}]
+  [{"q":"Which is one of the main tasks of an I/O module (controller)?","o":["Evening out the speed difference between device and processor by buffering","Compiling programs","Expanding main memory","Raising the processor frequency"],"a":0,"e":"Buffering, control, format conversion and error detection are the tasks of an I/O module."},
+   {"q":"What is the purpose of the status register?","o":["Reporting that the device is ready, busy or in error","Storing the byte being transferred","Giving commands to the device","Storing a memory address"],"a":0,"e":"Bits such as BUSY, READY, ERROR and OBF are in the status register."},
+   {"q":"What is the main difference between memory-mapped I/O and port-mapped I/O?","o":["Device registers sit in the common memory address space and are accessed with an ordinary MOV","Only the IN/OUT instructions are used","Devices connect only to the chipset","DMA cannot be used"],"a":0,"e":"MMIO works through memory addresses; port-mapped uses a separate port space and IN/OUT."},
+   {"q":"In which method does the processor waste the most time?","o":["Polling","DMA","With interrupts (on a slow device)","Scatter-gather DMA"],"a":0,"e":"With polling the processor is also busy while it waits."},
+   {"q":"How does the processor find out that a DMA transfer has finished?","o":["The DMA controller sends an interrupt","The processor checks RAM every nanosecond","The user presses a key","The bus switches off automatically"],"a":0,"e":"The final interrupt is the last stage of the DMA cycle."},
+   {"q":"In which DMA mode does DMA transfer one word at a time and return the bus to the processor?","o":["Cycle stealing","Paketli (burst)","Transparent","PIO"],"a":0,"e":"Cycle stealing “steals” one clock cycle from the processor."},
+   {"q":"Roughly how large is an uncompressed 1920×1080, 2 bytes/pixel, 30 frames/s video stream?","o":["≈124 MB/s","≈12 MB/s","≈1,2 GB/s","≈480 MB/s"],"a":0,"e":"1920×1080×2×30 = 124 416 000 B/s."},
+   {"q":"Which mode with guaranteed bandwidth is used for audio and video transfer over USB?","o":["Izoxron (isochronous)","Bulk","Control","Polling"],"a":0,"e":"Isochronous transfer guarantees timing but does not retransmit on error."},
+   {"q":"How do modern PCIe devices (NVMe, network card) carry out DMA?","o":["They become bus master themselves and access memory independently","Only through the Intel 8237 chip","Through the processor’s IN/OUT instructions","DMA ishlatmaydi"],"a":0,"e":"Bus mastering is the basis of modern DMA."},
+   {"q":"What latency does a 480-sample audio buffer add at 48 kHz?","o":["10 ms","1 ms","48 ms","4,8 ms"],"a":0,"e":"480 / 48 000 = 0,01 s = 10 ms."}]
   </script></div>
 </section>
 
@@ -1247,7 +1247,7 @@ else:
     <li>Draw the data path from the device to RAM as a diagram (block diagram).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["USB webcam 1080p30 (compare the MJPEG and YUY2 modes)","USB microphone 48 kHz / 24 bit (calculate the buffer delay)","Gigabit Ethernet network card (packet stream and DMA ring buffer)","NVMe SSD (PCIe 4.0 x4, bus mastering DMA)","SATA SSD and AHCI controllers","Capture the image with HDMI capture, 4K30","USB audio interface (music recording, ASIO)","Wi-Fi 6 adapteri (PCIe yoki M.2)","Tashqi USB 3.2 Gen 2 SSD","Bluetooth headset (USB/PCIe controller, audio codec included)","Game mouse 1000 Hz (breaking frequency)","Monitor 4K 60 Hz (HDMI 2.0 / DP 1.4 oqimi)"]
+  ["USB webcam 1080p30 (compare the MJPEG and YUY2 modes)","USB microphone 48 kHz / 24-bit (calculate the buffer latency)","Gigabit Ethernet network card (packet stream and DMA ring buffer)","NVMe SSD (PCIe 4.0 x4, bus mastering DMA)","SATA SSD and AHCI controller","Video capture card (HDMI capture, 4K30)","USB audio interface (music recording, ASIO)","Wi-Fi 6 adapter (PCIe or M.2)","External USB 3.2 Gen 2 SSD","Bluetooth headset (USB/PCIe controller, audio codec)","Gaming mouse 1000 Hz (interrupt rate)","4K 60 Hz monitor (HDMI 2.0 / DP 1.4 stream)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1592,7 +1592,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

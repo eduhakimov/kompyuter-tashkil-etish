@@ -673,7 +673,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Computer system","d":"A set of hardware and software that receives, stores and processes data and delivers results."},
    {"t":"Computer organization","d":"The hardware blocks that implement the architecture and how they are connected: signals, interfaces, memory technology, buses. The \"internal construction\" that is invisible to the programmer."},
    {"t":"Computer architecture","d":"The properties visible to the programmer: instruction set, registers, data types, addressing modes. The main topic of the next lecture."},
-   {"t":"Modul (module)","d":"An independent block with a specific function that connects to other parts through a standard interface: processor, memory module, graphics card, SSD."},
+   {"t":"Module","d":"An independent block with a specific function that connects to other parts through a standard interface: processor, memory module, graphics card, SSD."},
    {"t":"Iyerarxiya (hierarchy)","d":"Dividing a system into levels: each level uses the level below it and serves the level above it."},
    {"t":"Abstraksiya (abstraction)","d":"Hiding unnecessary details. A programmer does not think about transistors; they work with instructions and functions."},
    {"t":"Von Neumann principles","d":"Ideas set out in the 1945 EDVAC project report: binary coding, a stored program, uniform memory, addressability, program control."},
@@ -812,19 +812,19 @@ print("Nazariy chegara:", round(1 / (1 - p), 2))
   (function(){
     var w=document.getElementById('m01-lvl'); if(!w) return;
     var L=[
-      {n:"6. Foydalanuvchi ilovasi",w:"Foydalanuvchi",d:"You tap the heart icon. The heart turns red on the screen and the like count goes up by 1.",c:"[Yoqtirish] tugmasi bosildi\nlikes: 1 204 -> 1 205"},
+      {n:"6. User application",w:"Foydalanuvchi",d:"You tap the heart icon. The heart turns red on the screen and the like count goes up by 1.",c:"[Yoqtirish] tugmasi bosildi\nlikes: 1 204 -> 1 205"},
       {n:"5. High-level language",w:"Programmer (Kotlin, Swift, Python)",d:"The app code handles the event and sends a request to the server.",c:"def on_like(post):\n    post.likes += 1\n    api.send('like', post.id)"},
-      {n:"4. Assembler tili",w:"Kompilyator",d:"The compiler turns the high-level code into a text form of processor instructions.",c:"ldr  w8, [x0, #16]   ; likes ni o‘qish\nadd  w8, w8, #1      ; +1\nstr  w8, [x0, #16]   ; qaytarib yozish"},
-      {n:"3. Operatsion tizim",w:"OS kernel (Android, iOS, Windows)",d:"OT tarmoq kartasiga kirish, xotira ajratish va ekranni yangilashni boshqaradi; ilova tizim chaqiruvi (system call) orqali murojaat qiladi.",c:"syscall: sendto(socket, buf, 128)\nscheduler: ilova oqimi -> 2-yadro"},
+      {n:"4. Assembly language",w:"Kompilyator",d:"The compiler turns the high-level code into a text form of processor instructions.",c:"ldr  w8, [x0, #16]   ; read likes\nadd  w8, w8, #1      ; +1\nstr  w8, [x0, #16]   ; write it back"},
+      {n:"3. Operating system",w:"OS kernel (Android, iOS, Windows)",d:"The OS manages access to the network card, memory allocation and screen updates; an application requests them through a system call.",c:"syscall: sendto(socket, buf, 128)\nscheduler: ilova oqimi -> 2-yadro"},
       {n:"2. Instruction set architecture (ISA)",w:"Arxitektura (ARMv8, x86-64)",d:"Every instruction has a binary code. This is exactly the \"language\" the processor understands. It is the contract between hardware and software.",c:"add w8, w8, #1\n-> 0x11000508\n-> 0001 0001 0000 0000 0000 0101 0000 1000"},
       {n:"1. Mikroarxitektura",w:"Processor microarchitecture",d:"The instruction is fetched and decoded, registers are read, the ALU adds, and the result is written to a register. The pipeline, cache and prediction blocks work.",c:"Fetch -> Decode -> Rename -> Issue\n-> ALU0: 1204 + 1 = 1205 -> Writeback"},
-      {n:"0. Raqamli mantiq",w:"Mantiqiy ventillar",d:"The adder inside the ALU is built from XOR, AND and OR gates. A \"sum\" and a \"carry\" are computed for each bit.",c:"S = A XOR B XOR Cin\nCout = (A AND B) OR (Cin AND (A XOR B))"},
-      {n:"−1. Qurilmalar (tranzistorlar)",w:"Physics and technology",d:"Har bir ventil bir necha MOSFET tranzistordan iborat. Kuchlanish yuqori = 1, past = 0. Bitta zamonaviy yadroda yuzlab million tranzistor bor.",c:"V(gate) > V(threshold) -> kanal ochiq -> '1'\nTexnologiya: 3–7 nm sinf"}
+      {n:"0. Digital logic",w:"Logic gates",d:"The adder inside the ALU is built from XOR, AND and OR gates. A \"sum\" and a \"carry\" are computed for each bit.",c:"S = A XOR B XOR Cin\nCout = (A AND B) OR (Cin AND (A XOR B))"},
+      {n:"−1. Devices (transistors)",w:"Physics and technology",d:"Each gate consists of several MOSFET transistors. High voltage = 1, low = 0. A single modern core contains hundreds of millions of transistors.",c:"V(gate) > V(threshold) -> kanal ochiq -> '1'\nTexnologiya: 3–7 nm sinf"}
     ];
     var st=w.querySelector('.m01-stack'), v=w.querySelector('.m01-view'), bs=[];
     function show(i){
       bs.forEach(function(b,j){b.className=(j===i?'on':'');});
-      var x=L[i]; v.innerHTML='<h4>'+x.n+'</h4><div class="m01-who">Kim ishlaydi: '+x.w+'</div><p>'+x.d+'</p><pre></pre>';
+      var x=L[i]; v.innerHTML='<h4>'+x.n+'</h4><div class="m01-who">Who works here: '+x.w+'</div><p>'+x.d+'</p><pre></pre>';
       v.querySelector('pre').textContent=x.c;
     }
     L.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.textContent=x.n;b.addEventListener('click',function(){show(i);});st.appendChild(b);bs.push(b);});
@@ -835,7 +835,7 @@ print("Nazariy chegara:", round(1 / (1 - p), 2))
   <div class="callout note"><span class="ct">Two directions of the hierarchy</span><p><b>Abstraction hierarchy</b> — levels of "language" (application → OS → ISA → microarchitecture → logic). <b>Structural hierarchy</b> — "parts inside parts": system → blocks (CPU, RAM) → processor cores → ALU, registers → gates → transistors. Both serve to manage complexity.</p></div>
 
   <div class="w-order" data-title="Arrange the levels from top to bottom" data-desc="Place them from the highest level (closest to the user) to the lowest."><script type="application/json">
-  ["Application (Telegram, CapCut)","High-level programming language","Assembler tili","Operatsion tizim","Instruction set architecture (ISA)","Mikroarxitektura","Digital logic (gates)","Tranzistorlar"]
+  ["Application (Telegram, CapCut)","High-level programming language","Assembly language","Operating system","Instruction set architecture (ISA)","Mikroarxitektura","Digital logic (gates)","Tranzistorlar"]
   </script></div>
 </section>
 
@@ -913,8 +913,8 @@ print("Nazariy chegara:", round(1 / (1 - p), 2))
         r.innerHTML='<span>'+NOM[k]+'</span><div class="m01-tr"><div class="m01-f'+(k===bot?' hot':'')+'" style="width:'+p+'%"></div></div><span>'+p+'%</span>';
         bars.appendChild(r);
       });
-      var msg='Approximate time (relative units): <span class="m01-t">'+total.toFixed(1)+'</span><br>Tor bo‘g‘iz: <b>'+NOM[bot]+'</b>. ';
-      if(bot==='ram') msg+='Xotira yetmayapti ('+gb+' GB &lt; '+t.need+' GB needed) — the OS works by "swapping" data out to disk, and everything slows down.';
+      var msg='Approximate time (relative units): <span class="m01-t">'+total.toFixed(1)+'</span><br>Bottleneck: <b>'+NOM[bot]+'</b>. ';
+      if(bot==='ram') msg+='Not enough memory ('+gb+' GB &lt; '+t.need+' GB needed) — the OS works by "swapping" data out to disk, and everything slows down.';
       else if(bot==='disk') msg+='File reads and writes are slow. Moving to an SSD/NVMe gives the biggest gain.';
       else if(bot==='gpu') msg+='Graphics/parallel work dominates. A stronger GPU is needed — replacing the processor will hardly help.';
       else msg+='The processor cannot keep up with the computation. More cores or a newer microarchitecture is needed.';
@@ -939,7 +939,7 @@ TotalPhysicalMemory       : 17015451648</pre></div>
   <p><code>TotalPhysicalMemory</code> is given in bytes: 17 015 451 648 / 1024³ ≈ 15.85 GiB. Why not 16? Part of the memory is reserved for the integrated graphics and hardware.</p>
 
   <div class="w-match" data-title="Function and component"><script type="application/json">
-  [["Reads instructions and sends signals to other blocks","Control unit (CU)"],["Addition, comparison, AND/OR operations","ALU"],["Stores running programs and data","Main memory (RAM)"],["Transfers data between devices","Shina / interconnect"],["Connects an external device to the processor","Kiritish-chiqarish kontrolleri"],["Keeps data even when the computer is turned off","SSD / HDD"]]
+  [["Reads instructions and sends signals to other blocks","Control unit (CU)"],["Addition, comparison, AND/OR operations","ALU"],["Stores running programs and data","Main memory (RAM)"],["Transfers data between devices","Shina / interconnect"],["Connects an external device to the processor","I/O controller"],["Keeps data even when the computer is turned off","SSD / HDD"]]
   </script></div>
 </section>
 
@@ -1047,16 +1047,16 @@ print(f"Tezlanish: {S:.2f} marta")
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 1"><script type="application/json">
-  [{"q":"Which principle is NOT among the von Neumann principles?","o":["Separate memory for instructions and data","Ikkilik kodlash","Uniform memory","Adreslilik"],"a":0,"e":"Separate memory is the mark of the Harvard architecture."},
+  [{"q":"Which principle is NOT among the von Neumann principles?","o":["Separate memory for instructions and data","Binary encoding","Uniform memory","Adreslilik"],"a":0,"e":"Separate memory is the mark of the Harvard architecture."},
    {"q":"What does the \"von Neumann bottleneck\" mean?","o":["The processor waiting for memory because of the single path between processor and memory","Too few processor cores","An insufficient power supply","A low monitor refresh rate"],"a":0,"e":"Both instructions and data are read over one path — the throughput is limited."},
    {"q":"Which idea does the separation of the L1i and L1d caches in modern processors correspond to?","o":["Modified Harvard architecture","Pure von Neumann architecture","Amdal qonuni","Modullilik"],"a":0,"e":"It is separated at the cache level, while main memory is shared."},
-   {"q":"In Tanenbaum's model, which level lies directly below the \"Instruction set architecture\" level?","o":["Mikroarxitektura","Operatsion tizim","Assembler tili","Ilova"],"a":0,"e":"The ISA is implemented by the microarchitecture."},
-   {"q":"What is the main condition of modularity?","o":["Standart interfeyslar","All parts being made by a single company","Being used only in laptops","Having a cache memory"],"a":0,"e":"Standart interfeys (soket, DIMM, PCIe, M.2, USB) modullarni almashtirish imkonini beradi."},
-   {"q":"60% of a program is parallel. By Amdahl's law, what is the approximate speedup on 4 cores?","o":["1,82 marta","2,4 marta","4 marta","1,6 marta"],"a":0,"e":"1 / (0,4 + 0,6/4) = 1 / 0,55 ≈ 1,82."},
-   {"q":"In video editing, if RAM runs short, what is observed first?","o":["The system swaps to disk and slows down sharply","The processor frequency increases","The GPU shuts down","Monitor o‘chadi"],"a":0,"e":"The OS works by swapping data in and out of the slow disk."},
+   {"q":"In Tanenbaum's model, which level lies directly below the \"Instruction set architecture\" level?","o":["Mikroarxitektura","Operating system","Assembly language","App"],"a":0,"e":"The ISA is implemented by the microarchitecture."},
+   {"q":"What is the main condition of modularity?","o":["Standard interfaces","All parts being made by a single company","Being used only in laptops","Having a cache memory"],"a":0,"e":"A standard interface (socket, DIMM, PCIe, M.2, USB) makes it possible to swap modules."},
+   {"q":"60% of a program is parallel. By Amdahl's law, what is the approximate speedup on 4 cores?","o":["1.82 times","2.4 times","4 times","1.6 times"],"a":0,"e":"1 / (0,4 + 0,6/4) = 1 / 0,55 ≈ 1,82."},
+   {"q":"In video editing, if RAM runs short, what is observed first?","o":["The system swaps to disk and slows down sharply","The processor frequency increases","The GPU shuts down","The monitor turns off"],"a":0,"e":"The OS works by swapping data in and out of the slow disk."},
    {"q":"The total power of the components is 400 W. With a 30% reserve, in steps of 50 W, which power supply should be chosen?","o":["550 W","400 W","450 W","500 W"],"a":0,"e":"400 × 1,3 = 520 → 50 ga karrali yuqori qiymat — 550 W."},
-   {"q":"Which of these is an example of \"dependability via redundancy\"?","o":["A RAID 1 array (the same copy on two disks)","Konveyer","Predicting a conditional branch","Kesh xotira"],"a":0,"e":"If one disk fails, the copy on the other keeps working."},
-   {"q":"What does the design of a multimedia workstation start with?","o":["Determining the task profile and software requirements","Choosing the most expensive GPU","Choosing the case color","Quvvat blokidan"],"a":0,"e":"First you must know what work will be done, then the components are chosen in balance."}]
+   {"q":"Which of these is an example of \"dependability via redundancy\"?","o":["A RAID 1 array (the same copy on two disks)","Konveyer","Predicting a conditional branch","Cache memory"],"a":0,"e":"If one disk fails, the copy on the other keeps working."},
+   {"q":"What does the design of a multimedia workstation start with?","o":["Determining the task profile and software requirements","Choosing the most expensive GPU","Choosing the case color","From the power supply unit"],"a":0,"e":"First you must know what work will be done, then the components are chosen in balance."}]
   </script></div>
 </section>
 
@@ -1429,7 +1429,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

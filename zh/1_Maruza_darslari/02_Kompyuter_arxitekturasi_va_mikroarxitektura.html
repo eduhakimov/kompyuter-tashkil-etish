@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/02_Kompyuter_arxitekturasi_va_mikroarxitektura.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/02_Kompyuter_arxitekturasi_va_mikroarxitektura.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/02_Kompyuter_arxitekturasi_va_mikroarxitektura.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/02_Kompyuter_arxitekturasi_va_mikroarxitektura.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/02_Kompyuter_arxitekturasi_va_mikroarxitektura.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M02", "kind": "maruza", "num": 2, "prog": "kte", "title": "计算机体系结构与微架构", "lead": "Intel Core和AMD Ryzen来自相互竞争的公司，内部结构完全不同。但Windows、Telegram Desktop和CapCut在两者上都能原样运行。为什么？因为它们遵循同一种<b>体系结构</b>（x86-64），却用不同的<b>微体系结构</b>来实现。本课你将学会区分这两个概念、了解它们的界限，以及它们在现代处理器中如何“共存”。", "duration": "2 个学时（80 分钟）", "goals": ["解释计算机体系结构（ISA）的概念及其组成部分", "比较 RISC 与 CISC 两种思路，以及 x86-64、ARM 和 RISC-V 体系结构", "说明什么是微架构，并列出处理器核心的内部模块", "通过例子说明体系结构与微架构之间的区别", "用处理器性能基本方程（IC × CPI × T）进行计算", "用 PowerShell 查出自己电脑处理器的体系结构"], "plan": ["计算机体系结构的概念及其基本原则", "微架构的概念与处理器的内部组织", "计算机体系结构与微架构的区别", "现代处理器中体系结构与微架构的相互关系"], "file": "02_Kompyuter_arxitekturasi_va_mikroarxitektura.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M02", "kind": "maruza", "num": 2, "prog": "kte", "title": "计算机体系结构与微架构", "lead": "Intel Core和AMD Ryzen来自相互竞争的公司，内部结构完全不同。但Windows、Telegram Desktop和CapCut在两者上都能原样运行。为什么？因为它们遵循同一种<b>体系结构</b>（x86-64），却用不同的<b>微体系结构</b>来实现。本课你将学会区分这两个概念、了解它们的界限，以及它们在现代处理器中如何“共存”。", "duration": "2课时（80分钟）", "goals": ["解释计算机体系结构（ISA）的概念及其组成部分", "比较 RISC 与 CISC 两种思路，以及 x86-64、ARM 和 RISC-V 体系结构", "说明什么是微架构，并列出处理器核心的内部模块", "通过例子说明体系结构与微架构之间的区别", "用处理器性能基本方程（IC × CPI × T）进行计算", "用 PowerShell 查出自己电脑处理器的体系结构"], "plan": ["计算机体系结构的概念及其基本原则", "微架构的概念与处理器的内部组织", "计算机体系结构与微架构的区别", "现代处理器中体系结构与微架构的相互关系"], "file": "02_Kompyuter_arxitekturasi_va_mikroarxitektura.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -672,13 +672,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   [
    {"t":"指令集体系结构（ISA）","d":"Instruction Set Architecture——处理器能理解的指令、寄存器、数据类型、寻址方式和存储模型。软件与硬件之间的“契约”。"},
    {"t":"Mikroarxitektura (microarchitecture)","d":"实现 ISA 的内部结构：流水线、缓存、执行单元、预测器。例如 Zen 4、Golden Cove、Cortex-X4。"},
-   {"t":"Mashina buyrug‘i","d":"处理器直接执行的二进制代码：操作码（opcode）和操作数。"},
+   {"t":"机器指令","d":"处理器直接执行的二进制代码：操作码（opcode）和操作数。"},
    {"t":"Opcode","d":"指令中表明它是哪种操作的部分（加、读取、跳转…）。"},
    {"t":"RISC","d":"Reduced Instruction Set Computer——简单、等长的指令，寄存器多，只通过 LOAD/STORE 访问存储器（ARM、RISC-V）。"},
    {"t":"CISC","d":"Complex Instruction Set Computer——复杂、变长的指令，一条指令也可以操作存储器（x86）。"},
    {"t":"Mikroamal (µop)","d":"复杂的 x86 指令在处理器内部被拆分成的简单内部操作。外部是 CISC，内部类似 RISC。"},
    {"t":"CPI","d":"Cycles Per Instruction——每条指令平均消耗的时钟周期数。其倒数是 IPC（每周期指令数）。"},
-   {"t":"时钟频率（clock rate）","d":"Protsessor taktlarining soniyadagi soni, GHz da. 4 GHz — soniyasiga 4 milliard takt; bitta takt 0,25 ns."},
+   {"t":"时钟频率（clock rate）","d":"处理器每秒的时钟周期数，以 GHz 为单位。4 GHz 即每秒 40 亿个周期；一个周期为 0.25 ns。"},
    {"t":"二进制兼容（binary compatibility）","d":"为某一种处理器编译的程序无需修改就能在另一种处理器上运行。若 ISA 相同，则可以做到。"}
   ]
   </script></div>
@@ -886,10 +886,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       function fin(){
         var tz=A.ms<B.ms?'A':'B', k=Math.max(A.ms,B.ms)/Math.min(A.ms,B.ms);
         w.querySelector('.m02-out').innerHTML='<b>'+p.res+'</b>——两个核心上相同（ISA 相同）。'+
-        '<table><tr><th></th><th>IC（百万）</th><th>CPI</th><th>f (GHz)</th><th>时间</th></tr>'+
+        '<table><tr><th></th><th>IC（百万）</th><th>CPI</th><th>f（GHz）</th><th>时间</th></tr>'+
         '<tr><td>A</td><td>'+A.ic.toFixed(1)+'</td><td>'+A.cpi.toFixed(2)+'</td><td>'+(+ra.value).toFixed(1)+'</td><td>'+A.ms.toFixed(2)+' ms</td></tr>'+
         '<tr><td>B</td><td>'+B.ic.toFixed(1)+'</td><td>'+B.cpi.toFixed(2)+'</td><td>'+(+rb.value).toFixed(1)+'</td><td>'+B.ms.toFixed(2)+' ms</td></tr></table>'+
-        '<p style="margin:8px 0 0">'+tz+' yadro '+k.toFixed(2)+' 倍。IC 相同（ISA 和编译器相同），差别在 CPI 和频率——也就是微架构。</p>';
+        '<p style="margin:8px 0 0">'+tz+' 核 '+k.toFixed(2)+' 倍。IC 相同（ISA 和编译器相同），差别在 CPI 和频率——也就是微架构。</p>';
       }
       tm=setTimeout(step,0);
     });
@@ -950,7 +950,7 @@ AMD64</pre></div>
   <p><code>Architecture</code> 字段以代码给出：<b>0</b>——x86（32 位），<b>5</b>——ARM，<b>9</b>——x64，<b>12</b>——ARM64。有趣的事实：即使是 Intel 处理器，也会显示 <code>PROCESSOR_ARCHITECTURE</code> = <b>AMD64</b>——因为 x86 的 64 位扩展是 AMD 创建的，Windows 就用这个名字称呼它。旧方法：<code>wmic cpu get name, architecture</code>（wmic 在新版 Windows 中已被视为过时）。</p>
 
   <div class="w-match" data-title="体系结构还是微架构？"><script type="application/json">
-  [["寄存器的数量和名称","Arxitektura (ISA)"],["L2 kesh hajmi","Mikroarxitektura"],["指令格式和操作码","Arxitektura (ISA)"],["流水线级数","Mikroarxitektura"],["寻址方式","Arxitektura (ISA)"],["条件转移预测器","Mikroarxitektura"]]
+  [["寄存器的数量和名称","Arxitektura (ISA)"],["L2 缓存容量","Mikroarxitektura"],["指令格式和操作码","Arxitektura (ISA)"],["流水线级数","Mikroarxitektura"],["寻址方式","Arxitektura (ISA)"],["条件转移预测器","Mikroarxitektura"]]
   </script></div>
 
   <div class="boss">
@@ -1013,21 +1013,21 @@ else:
    {"s":"L1 缓存为 48 KB 是 x86-64 体系结构的要求。","a":false,"e":"Kesh hajmi — mikroarxitektura qarori; turli x86 protsessorlarda turlicha."},
    {"s":"从 Pentium Pro 开始，x86 指令在内部被拆分为 µop。","a":true,"e":"从 P6 微架构起就是这样。"},
    {"s":"如果 CPI 降低而其他因素不变，程序运行得更快。","a":true,"e":"时间与 CPI 成正比。"},
-   {"s":"Win32_Processor.Architecture = 12 bo‘lsa, protsessor x64.","a":false,"e":"12 — ARM64; x64 uchun 9."}]
+   {"s":"如果 Win32_Processor.Architecture = 12，则处理器是 x64。","a":false,"e":"12 表示 ARM64；x64 对应的是 9。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 2 结业测试"><script type="application/json">
-  [{"q":"下列哪一项属于 ISA 的组成部分？","o":["寻址方式","L3 kesh hajmi","流水线级数","晶体管工艺（nm）"],"a":0,"e":"其余属于微架构和工艺。"},
-   {"q":"Zen 5 nima?","o":["AMD 研发的 x86-64 体系结构的微架构","一种新的指令集体系结构","Operatsion tizim","显卡型号"],"a":0,"e":"Zen 是 AMD 的微架构系列。"},
-   {"q":"下列哪项是 RISC 体系结构的特征？","o":["只通过 LOAD/STORE 访问存储器","1–15 baytli buyruqlar","直接与存储器中的操作数相加","寄存器极少"],"a":0,"e":"Load/store 是 RISC 的基本原则。"},
+  [{"q":"下列哪一项属于 ISA 的组成部分？","o":["寻址方式","L3 缓存容量","流水线级数","晶体管工艺（nm）"],"a":0,"e":"其余属于微架构和工艺。"},
+   {"q":"什么是 Zen 5？","o":["AMD 研发的 x86-64 体系结构的微架构","一种新的指令集体系结构","操作系统","显卡型号"],"a":0,"e":"Zen 是 AMD 的微架构系列。"},
+   {"q":"下列哪项是 RISC 体系结构的特征？","o":["只通过 LOAD/STORE 访问存储器","长度为 1–15 字节的指令","直接与存储器中的操作数相加","寄存器极少"],"a":0,"e":"Load/store 是 RISC 的基本原则。"},
    {"q":"IC = 800 mln, CPI = 1,5, f = 4 GHz. Vaqt qancha?","o":["300 ms","200 ms","533 ms","3 ms"],"a":0,"e":"800 × 1,5 / 4 = 300 ms."},
-   {"q":"微架构主要影响方程中的哪些因素？","o":["CPI va f","Faqat IC","只影响程序结果","只影响指令格式"],"a":0,"e":"IC 主要取决于 ISA 和编译器。"},
+   {"q":"微架构主要影响方程中的哪些因素？","o":["CPI 和 f","仅 IC","只影响程序结果","只影响指令格式"],"a":0,"e":"IC 主要取决于 ISA 和编译器。"},
    {"q":"为什么 Alder Lake 消费级处理器中禁用了 AVX-512？","o":["E 核没有这一扩展，而所有核心必须支持同一种 ISA","AVX-512 太老了","Windows 不认识 AVX-512","AMD 没有授予许可"],"a":0,"e":"异构核心需要同一种 ISA。"},
    {"q":"Spectre 漏洞属于哪个层面的问题？","o":["微架构（推测执行留下的痕迹）","ISA 中的指令错误","操作系统接口","Monitor drayveri"],"a":0,"e":"在体系结构层面结果是正确的，泄露是通过缓存状态发生的。"},
-   {"q":"Win32_Processor.Architecture = 9 nimani bildiradi?","o":["x64","x86 (32-bit)","ARM64","ARM"],"a":0,"e":"0 — x86, 5 — ARM, 9 — x64, 12 — ARM64."},
+   {"q":"Win32_Processor.Architecture = 9 表示什么？","o":["x64","x86 (32-bit)","ARM64","ARM"],"a":0,"e":"0 — x86, 5 — ARM, 9 — x64, 12 — ARM64."},
    {"q":"x86 处理器中的“外部是 CISC，内部是 RISC”指的是什么？","o":["复杂指令在内部被拆分为简单的 µop","处理器上运行两个不同的操作系统","它也能执行 ARM 指令","缓存是用 RISC 风格编写的"],"a":0,"e":"译码器把 x86 指令转换为 µop。"},
    {"q":"哪种体系结构是开放的，可以免许可费使用？","o":["RISC-V","x86-64","ARMv9-A","IBM z/Architecture"],"a":0,"e":"RISC-V 是开放标准。"}]
   </script></div>
@@ -1057,7 +1057,7 @@ else:
     <li>发展阶段：在时间轴上展示同一家族至少 3 代产品，并写出每一代有什么变化。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Intel Core i5-12400（Golden Cove）和 AMD Ryzen 5 7600（Zen 4）","果M1和果M3处理器","高通龙8代2和龙8代3","Intel Pentium 4（NetBurst）和 Intel Core 2 Duo（Core）","AMD Ryzen 7 5800X（Zen 3）和 Ryzen 7 9700X（Zen 5）","Raspberry Pi 4（Cortex-A72）和 Raspberry Pi 5（Cortex-A76）","Intel Core Ultra（Meteor Lake）和 Intel 第 13 代 Core（Raptor Lake）","ESP32（Xtensa）和 ESP32-C3（RISC-V）微控制器","PlayStation 4（Jaguar）和 PlayStation 5（Zen 2）处理器","Intel 8086 和 Intel 80386（发展阶段）","AMD Athlon 64（第一款 x86-64）和 Intel Core i7（Nehalem）","联发科 Dimensity 和三星 Exynos（所选型号）"]
+  ["Intel Core i5-12400（Golden Cove）和 AMD Ryzen 5 7600（Zen 4）","Apple M1 和 Apple M3 处理器","Qualcomm Snapdragon 8 Gen 2 和 Snapdragon 8 Gen 3","Intel Pentium 4（NetBurst）和 Intel Core 2 Duo（Core）","AMD Ryzen 7 5800X（Zen 3）和 Ryzen 7 9700X（Zen 5）","Raspberry Pi 4（Cortex-A72）和 Raspberry Pi 5（Cortex-A76）","Intel Core Ultra（Meteor Lake）和 Intel 第 13 代 Core（Raptor Lake）","ESP32（Xtensa）和 ESP32-C3（RISC-V）微控制器","PlayStation 4（Jaguar）和 PlayStation 5（Zen 2）处理器","Intel 8086 和 Intel 80386（发展阶段）","AMD Athlon 64（第一款 x86-64）和 Intel Core i7（Nehalem）","联发科 Dimensity 和三星 Exynos（所选型号）"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1255,7 +1255,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1269,7 +1269,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1401,7 +1401,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

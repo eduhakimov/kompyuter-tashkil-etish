@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/17_GPU_yordamida_multimedia_malumotlarini_qayta_ishlashni_organi.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/17_GPU_yordamida_multimedia_malumotlarini_qayta_ishlashni_organi.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/17_GPU_yordamida_multimedia_malumotlarini_qayta_ishlashni_organi.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/17_GPU_yordamida_multimedia_malumotlarini_qayta_ishlashni_organi.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/17_GPU_yordamida_multimedia_malumotlarini_qayta_ishlashni_organi.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "amaliy", "num": 17, "prog": "kte", "title": "学习使用 GPU 处理多媒体数据", "lead": "在CapCut或Instagram里拖动滤镜滑块，效果立刻显现——手机每一帧都在重新计算数百万像素。今天你将亲眼测量：浏览器中的<b>真实GPU</b>（WebGL着色器）和普通的JavaScript循环应用同一个滤镜，你来比较耗时。然后用Python亲手编写像素滤镜，并了解剪辑软件中的GPU加速设置。", "duration": "2 个学时（80 分钟）", "goals": ["把图像或视频帧理解为像素数组，并区分滤镜类型（逐像素、邻域、全局）", "在 CPU 和 GPU 上应用同一滤镜，测量时间并与帧时间预算比较", "用 Python 编写灰度、亮度/对比度、模糊、Sobel 和直方图滤镜", "计算色度抽样（4:4:4、4:2:2、4:2:0）对内存用量的影响", "在剪辑软件（Premiere Pro、DaVinci Resolve）和 FFmpeg 中启用 GPU 加速并评估效果"], "plan": ["学习使用 GPU 处理多媒体数据"], "file": "17_GPU_yordamida_multimedia_malumotlarini_qayta_ishlashni_organi.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "amaliy", "num": 17, "prog": "kte", "title": "学习使用 GPU 处理多媒体数据", "lead": "在CapCut或Instagram里拖动滤镜滑块，效果立刻显现——手机每一帧都在重新计算数百万像素。今天你将亲眼测量：浏览器中的<b>真实GPU</b>（WebGL着色器）和普通的JavaScript循环应用同一个滤镜，你来比较耗时。然后用Python亲手编写像素滤镜，并了解剪辑软件中的GPU加速设置。", "duration": "2课时（80分钟）", "goals": ["把图像或视频帧理解为像素数组，并区分滤镜类型（逐像素、邻域、全局）", "在 CPU 和 GPU 上应用同一滤镜，测量时间并与帧时间预算比较", "用 Python 编写灰度、亮度/对比度、模糊、Sobel 和直方图滤镜", "计算色度抽样（4:4:4、4:2:2、4:2:0）对内存用量的影响", "在剪辑软件（Premiere Pro、DaVinci Resolve）和 FFmpeg 中启用 GPU 加速并评估效果"], "plan": ["学习使用 GPU 处理多媒体数据"], "file": "17_GPU_yordamida_multimedia_malumotlarini_qayta_ishlashni_organi.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"像素与通道","d":"像素是图像中最小的点.在RGB图像中，每个像素有3个通道 （红色，绿色，蓝色），每一个为0255 （8位）."},
-   {"t":"点过器","d":"每个像素只能根据它的值变化：灰色，反向，亮度，对比度."},
-   {"t":"邻近过器 （卷积）","d":"像素与它的邻居一起计算：模糊，化，Sobel. 内核 （kernel） 重量矩阵，例如3×3."},
-   {"t":"全球实践 （减值）","d":"整个图像只有一个结果：基因组，平均亮度. GPU需要部分的缩小."},
-   {"t":"Sheyder (shader)","d":"片段剪切器是图像过器的基础，它可以在GPU中执行每一个三角形 （vertex） 或每个像素 （fragment）."},
-   {"t":"Kadr byudjeti","d":"一个的处理时间： 30 /秒 → 33.3 ms， 60 /秒 → 16.7 ms. 如果增加了，就会减少."},
-   {"t":"YUV 和分离","d":"Video odatda YUV da saqlanadi: Y — yorqinlik, U/V — rang. 4:2:0 da rang to‘rt pikselga bitta — hajm ikki barobar kichik."},
-   {"t":"在 Mercury 播放引擎中","d":"在Adobe Premiere Pro的播放和染引擎中，它可以在\"GPU加速 （CUDA/OpenCL/Metal） \"模式下计算视频卡上的效果."}
+   {"t":"像素与通道","d":"像素是图像的最小点。RGB 图像中每个像素有 3 个通道（红、绿、蓝），每个为 0–255（8 位）。"},
+   {"t":"逐点（point）滤镜","d":"每个像素只根据自身的值变化：灰度、反色、亮度、对比度。理想的并行工作。"},
+   {"t":"邻域滤镜（卷积）","d":"像素与邻居一起计算：模糊、锐化、Sobel。核（kernel）是权重矩阵，例如 3×3。"},
+   {"t":"全局操作（归约）","d":"整幅图像得到一个结果：直方图、平均亮度。在 GPU 上需要合并部分结果（归约，reduction）。"},
+   {"t":"Sheyder (shader)","d":"在 GPU 上对每个顶点（vertex）或像素（fragment）执行的小程序。片元着色器是图像滤镜的基础。"},
+   {"t":"帧时间预算","d":"处理一帧可用的时间：30 帧/秒 → 33.3 ms，60 帧/秒 → 16.7 ms。超出就会丢帧。"},
+   {"t":"YUV 与色度子采样","d":"视频通常以 YUV 存储：Y 是亮度，U/V 是色彩。4:2:0 中每四个像素共用一个色彩值——体积减半。"},
+   {"t":"Mercury Playback Engine","d":"Adobe Premiere Pro 的播放与渲染引擎。在“GPU Acceleration (CUDA/OpenCL/Metal)”模式下用显卡计算效果。"}
   ]
   </script></div>
 </section>
@@ -697,10 +697,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   [-2  0  +2]       [ 0   0   0]
   [-1  0  +1]       [+1  +2  +1]      chegara kuchi = |Gx| + |Gy|  (yoki √(Gx² + Gy²))</pre>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"在灰色镜中，每个像素与其他像素无关.","a":true,"e":"所以它非常适合GPU：每个像素都有一个独立的流."},
-   {"s":"在3×3缩中，每个输出像素都会读取9个输入像素.","a":true,"e":"Markaz + 8 qo‘shni."},
-   {"s":"对于60fps的视频，人力预算为60 ms.","a":false,"e":"1000 / 60 ≈ 16,7 ms."},
-   {"s":"绿色在灰色公式中占据了最大的权重.","a":true,"e":"人类眼睛对绿色最敏感：0.587."}]
+  [{"s":"在灰度滤镜中，每个像素都不依赖其他像素。","a":true,"e":"因此它非常适合 GPU：每个像素一个线程。"},
+   {"s":"3×3 模糊中，每个输出像素要读取 9 个输入像素。","a":true,"e":"中心像素 + 8 个邻居。"},
+   {"s":"60 帧/秒视频的帧预算是 60 ms。","a":false,"e":"1000 / 60 ≈ 16,7 ms."},
+   {"s":"绿色在灰度公式中的权重最大。","a":true,"e":"人眼对绿色最敏感：0.587。"}]
   </script></div>
 </section>
 
@@ -777,7 +777,7 @@ print("O‘rtacha yorqinlik:", round(float(gray.mean()), 1))
       sx.fillStyle='#064e3b'; sx.beginPath(); sx.moveTo(0,H); sx.lineTo(220,250); sx.lineTo(440,H); sx.fill();
       sx.fillStyle='#14532d'; sx.beginPath(); sx.moveTo(260,H); sx.lineTo(540,210); sx.lineTo(820,H); sx.fill();
       for(var y=0;y<6;y++)for(var x=0;x<10;x++){ if((x+y)%2){ sx.fillStyle='#0b1020'; sx.fillRect(590+x*34,330+y*30,34,30);} else { sx.fillStyle='#e5e7eb'; sx.fillRect(590+x*34,330+y*30,34,30);} }
-      sx.fillStyle='#ffffff'; sx.font='bold 62px 没有字体'; sx.fillText('ANDIJON 2026',50,100);
+      sx.fillStyle='#ffffff'; sx.font='bold 62px sans-serif'; sx.fillText('ANDIJON 2026',50,100);
       var d=sx.getImageData(0,0,W,H), p=d.data; for(var i=0;i<p.length;i+=4){ var n=(Math.random()-.5)*36; p[i]+=n; p[i+1]+=n; p[i+2]+=n; } sx.putImageData(d,0,0);
     }
     gen();
@@ -856,23 +856,23 @@ print("O‘rtacha yorqinlik:", round(float(gray.mean()), 1))
     }
     function med(a){ a=a.slice().sort(function(x,y){return x-y;}); return a[1]; }
     function table(){
-      w.querySelector('.a17-tb').innerHTML=Object.keys(res).map(function(k){ var r=res[k]; return '<tr><td>'+NM[k]+'</td><td>'+r[0].toFixed(1)+'</td><td>'+(r[1]===null?'—':r[1].toFixed(1))+'</td><td>'+(r[1]?(r[0]/r[1]).toFixed(1)+'×':'—')+'</td><td>CPU: '+(r[0]<=16.7?'ha':'yo‘q')+' · GPU: '+(r[1]===null?'—':(r[1]<=16.7?'ha':'yo‘q'))+'</td></tr>'; }).join('');
+      w.querySelector('.a17-tb').innerHTML=Object.keys(res).map(function(k){ var r=res[k]; return '<tr><td>'+NM[k]+'</td><td>'+r[0].toFixed(1)+'</td><td>'+(r[1]===null?'—':r[1].toFixed(1))+'</td><td>'+(r[1]?(r[0]/r[1]).toFixed(1)+'×':'—')+'</td><td>CPU: '+(r[0]<=16.7?'ha':'否')+' · GPU: '+(r[1]===null?'—':(r[1]<=16.7?'ha':'否'))+'</td></tr>'; }).join('');
     }
-    w.querySelector('.a17-cpu').addEventListener('click',function(){ var t=cpu(prm()); msg.innerHTML='处理器 （JavaScript，一个流）： <b>'+t.toFixed(1)+' ms</b> — '+(W*H).toLocaleString()+' piksel birma-bir.'; });
-    w.querySelector('.a17-gpu').addEventListener('click',function(){ var t=gpu(prm()); msg.innerHTML=t===null?':ik-ogoh: Bu brauzerda WebGL mavjud emas yoki o‘chirilgan — GPU qismi ishlamaydi. Brauzer sozlamalarida apparat tezlashtirishni tekshiring.':'GPU （WebGL分层）： <b>'+t.toFixed(1)+' ms 在线</b> 上传，计算并返回结果.'; });
+    w.querySelector('.a17-cpu').addEventListener('click',function(){ var t=cpu(prm()); msg.innerHTML='CPU（JavaScript，1 线程）：<b>'+t.toFixed(1)+' ms</b> — '+(W*H).toLocaleString()+' 个像素逐个处理。'; });
+    w.querySelector('.a17-gpu').addEventListener('click',function(){ var t=gpu(prm()); msg.innerHTML=t===null?':ik-ogoh: 此浏览器不支持 WebGL 或已将其关闭——GPU 部分无法运行。请在浏览器设置中检查硬件加速。':'GPU（WebGL 着色器）：<b>'+t.toFixed(1)+' ms</b>——包括上传、计算和结果回传。'; });
     w.querySelector('.a17-cmp').addEventListener('click',function(){
-      var P=prm(); msg.textContent='O‘lchanmoqda…';
+      var P=prm(); msg.textContent='正在测量……';
       setTimeout(function(){
         gpu(P);
         var c=[],g=[]; for(var k=0;k<3;k++){ c.push(cpu(P)); var tg=gpu(P); if(tg!==null) g.push(tg); }
         var mc=med(c), mg=g.length?med(g):null; res[P.m]=[mc,mg]; table();
-        msg.innerHTML=mg===null?':ik-ogoh: WebGL yo‘q — faqat CPU o‘lchandi.':':ik-ok: '+NM[P.m]+': CPU '+mc.toFixed(1)+' ms, GPU '+mg.toFixed(1)+' ms → <b>'+(mc/mg).toFixed(1)+'×</b>. '+(P.m===3||P.m===4?'在相邻的过器中，CPU对每个像素进行了大量读取 差异很大.':'像素过器对CPU来说也很轻，因此GPU的加载/返回比率非常高.');
-        if(Object.keys(res).length>=3 && window.KG && window.KG.setScore) window.KG.setScore('a17-lab',1,1,'Filtr laboratoriyasi');
+        msg.innerHTML=mg===null?':ik-ogoh: 没有 WebGL——只测量了 CPU。':':ik-ok: '+NM[P.m]+': CPU '+mc.toFixed(1)+' ms, GPU '+mg.toFixed(1)+' ms → <b>'+(mc/mg).toFixed(1)+'×</b>. '+(P.m===3||P.m===4?'在邻域滤镜中，CPU 每个像素要读很多次——差距很大。':'逐点滤镜对 CPU 也很轻松，因此 GPU 上的上传/回传占比很明显。');
+        if(Object.keys(res).length>=3 && window.KG && window.KG.setScore) window.KG.setScore('a17-lab',1,1,'过滤实验室');
       },30);
     });
     w.querySelector('.a17-file').addEventListener('change',function(){
       var f=this.files&&this.files[0]; if(!f) return; var im=new Image(), url=URL.createObjectURL(f);
-      im.onload=function(){ sx.fillStyle='#000'; sx.fillRect(0,0,W,H); var s=Math.min(W/im.width,H/im.height), dw=im.width*s, dh=im.height*s; sx.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh); URL.revokeObjectURL(url); res={}; table(); msg.textContent='图片已上传 （仅在此页面，不会发送到任何地方）. 选择过器.'; };
+      im.onload=function(){ sx.fillStyle='#000'; sx.fillRect(0,0,W,H); var s=Math.min(W/im.width,H/im.height), dw=im.width*s, dh=im.height*s; sx.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh); URL.revokeObjectURL(url); res={}; table(); msg.textContent='图片已加载（仅在本页面，不会发送到任何地方）。请选择滤镜。'; };
       im.src=url;
     });
     ox.drawImage(src,0,0);
@@ -880,9 +880,9 @@ print("O‘rtacha yorqinlik:", round(float(gray.mean()), 1))
   </script>
 
   <div class="w-trials" data-title="实验中的预测"><script type="application/json">
-  [{"t":"Pikselli filtr","task":"<p>比较一个反向波器.</p>","predict":{"q":"什么是GPU加速？","o":["小 （15×）：工作轻松，加载/退回时间大","100× dan ko‘p","始终保持CPU速度","Bir xil"],"a":0},"result":"通常多次 （取决于计算机）","why":"每个像素的分数也会使 CPU 运行得更快. GPU 的大部分时间都花在将图片传输到视频内存并读取结果上.","more":"因此，编辑器可以在 GPU 中连续使用许多效果."},
-   {"t":"Qo‘shnili filtr","task":"<p>Box blur 5×5 的比较</p>","predict":{"q":"速度与反向的关系是什么？","o":["Kattaroq","Kichikroq","Bir xil","在 GPU 上不使用模糊"],"a":0},"result":"通常是几十次","why":"每个输出像素有25个读数和加值：计算增加了，而移动没有变化.随着算术强度的提高，GPU优势也在增长 （应用16中的 roofline）.","more":"试着和萨贝尔一起做."},
-   {"t":"Kadr byudjeti","task":"<p>在图表中，请参见\"是否容纳60/s？\"</p>","predict":{"q":"在0.5MP的图像中，CPU模糊能容纳60/秒吗？在4K （8.3MP） 中呢？","o":["在大多数计算机上，它只需要0.5MP的难度，而在4K CPU中几乎是不可能的.","两者都可以","仅支持 4K","人员预算不取决于规模"],"a":0},"result":"4K图像大16倍 时间也≈ 16倍","why":"工作量与像素数无关，所以在4K的剪辑中，GPU无法实时看到效果.","more":"在第六课中，你将它放入公式."}]
+  [{"t":"像素滤波器","task":"<p>比较“反色”滤镜。</p>","predict":{"q":"GPU 加速比会是多少？","o":["很小（1–5×）：工作轻，上传/回传时间占比大","超过 100×","CPU 总是更快","两者相同"],"a":0},"result":"通常几倍（取决于电脑）","why":"每个像素一次减法——CPU 也做得很快。GPU 的时间大部分花在把图像送入显存和读回结果上。","more":"因此剪辑软件在帧留在 GPU 上时连续应用多个效果。"},
+   {"t":"邻域滤镜","task":"<p>比较“Box blur 5×5”。</p>","predict":{"q":"加速比与反色相比如何？","o":["更大","Kichikroq","两者相同","模糊在 GPU 上无法运行"],"a":0},"result":"通常几十倍","why":"每个输出像素读取并相加 25 次：计算增多，而传输不变。算术强度越高，GPU 优势越大（实践课 16 的 roofline）。","more":"再用 Sobel 试一试。"},
+   {"t":"帧时间预算","task":"<p>查看表格中“能否达到 60 帧/秒？”一列。</p>","predict":{"q":"对 0.5 MP 图片，CPU 模糊能达到 60 帧/秒吗？4K（8.3 MP）呢？","o":["很多电脑在 0.5 MP 时就吃力，4K 时用 CPU 几乎不可能","两种情况都轻松","只有 4K 能达到","帧预算与尺寸无关"],"a":0},"result":"4K 帧大 16 倍——时间也约为 16 倍","why":"工作量与像素数成正比。因此 4K 剪辑中没有 GPU 就无法实时预览效果。","more":"在任务 6 中你要把它写成公式。"}]
   </script></div>
 
   <h3>示例任务 3：剪辑软件中的 GPU 加速</h3>
@@ -928,12 +928,12 @@ print("O‘rtacha yorqinlik:", round(float(gray.mean()), 1))
       var mult=rn==='cuda'?1:(rn==='ocl'?1.15:15);
       var t=dec+fx*k*mult, fps=Math.min(30,1000/t), bar=w.querySelector('.a17-bar'), st=w.querySelector('.a17-st');
       var col, txt;
-      if(rendered){ col='#34D399'; txt='绿色  从预先染的文件播放： 30 fps'; seenGreen=true; }
-      else if(t<=33.3){ col='#FBBF24'; txt='预计将在实时播放.'; }
-      else { col='#FB7185'; txt='红色需要染器才能清晰地播放.'; seenRed=true; }
+      if(rendered){ col='#34D399'; txt='绿色——从预渲染文件播放：30 帧/秒。'; seenGreen=true; }
+      else if(t<=33.3){ col='#FBBF24'; txt='黄色——预计可实时播放。'; }
+      else { col='#FB7185'; txt='红色——需要渲染才能流畅播放。'; seenRed=true; }
       bar.style.background=col;
-      st.innerHTML='位时间： <b>'+t.toFixed(1)+' ms 在线</b> （预算33.3 ms） · 执行： <b>'+(rendered?30:fps.toFixed(0))+' kadr/s</b>'+(rendered||t<=33.3?'':' · 落后的人员： ≈ '+(100-fps/30*100).toFixed(0)+'%')+'<br>'+txt+(rn==='sw'&&!rendered?' 在"软件仅限"模式下，所有效果和解码都在CPU中.':'');
-      if(seenRed&&seenGreen&&window.KG&&window.KG.setScore) window.KG.setScore('a17-pr',1,1,'Renderer sozlamalari');
+      st.innerHTML='每帧耗时：<b>'+t.toFixed(1)+' ms</b>（预算 33.3 ms）· 播放：<b>'+(rendered?30:fps.toFixed(0))+' 帧/秒</b>'+(rendered||t<=33.3?'':' · 丢帧：≈ '+(100-fps/30*100).toFixed(0)+'%')+'<br>'+txt+(rn==='sw'&&!rendered?' 在“Software Only”模式下，所有效果和解码都在 CPU 上。':'');
+      if(seenRed&&seenGreen&&window.KG&&window.KG.setScore) window.KG.setScore('a17-pr',1,1,'渲染器设置');
     }
     w.addEventListener('change',function(){ rendered=false; upd(); });
     w.querySelector('.a17-rd').addEventListener('click',function(){ rendered=true; upd(); });
@@ -1196,11 +1196,11 @@ print("Amallar:", k)
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"哪个过器可以从GPU中获取最多的效果 （在相同图像大小下）？","o":["大核化 （例如 15×15）","Inversiya","从磁盘读取图片","重命名文件"],"a":0,"e":"每个像素的计算量高算术强度."},
-   {"q":"4K 30人/小时的人力预算是多少？","o":["33,3 ms","16,7 ms","30 ms","8,3 ms"],"a":0,"e":"1000 / 30."},
-   {"q":"在Premiere Pro的时间表上，红色线代表什么？","o":["需要预先进行染才能清晰播放","Render qilingan","Klip o‘chirilgan","Ovoz yo‘q"],"a":0,"e":"绿色染了，黄色可以实时染，红色需要染."},
-   {"q":"1080p, 4:2:0, 8 bit kadr hajmi?","o":["≈ 3,11 MB","≈ 6,22 MB","≈ 2,07 MB","≈ 1,04 MB"],"a":0,"e":"1920 × 1080 × 1,5."},
-   {"q":"在FFmpeg中，从解码到编码的将使用什么参数来存储在GPU内存中？","o":["-waccel_output_format 在线","-preset slow","-crf 23","-an"],"a":0,"e":"没有将图像返回CPU，节省PCIe流量."}]
+  [{"q":"（图像尺寸相同时）哪个滤镜从 GPU 获益最大？","o":["大核模糊（例如 15×15）","Inversiya","从磁盘读取图片","重命名文件"],"a":0,"e":"每个像素计算量大——算术强度高。"},
+   {"q":"4K 30 帧/秒时的帧预算是多少？","o":["33,3 ms","16,7 ms","30 ms","8,3 ms"],"a":0,"e":"1000 / 30."},
+   {"q":"Premiere Pro 时间轴上的红线表示什么？","o":["需要预渲染才能流畅播放","已渲染","片段已停用","没有声音"],"a":0,"e":"绿色——已渲染，黄色——可实时播放，红色——需要渲染。"},
+   {"q":"1080p、4:2:0、8 位的帧大小是多少？","o":["≈ 3,11 MB","≈ 6,22 MB","≈ 2,07 MB","≈ 1,04 MB"],"a":0,"e":"1920 × 1080 × 1,5."},
+   {"q":"FFmpeg 用哪个参数让帧从解码到编码一直留在 GPU 内存中？","o":["-hwaccel_output_format cuda","-preset slow","-crf 23","-an"],"a":0,"e":"帧不传回 CPU——节省了 PCIe 带宽。"}]
   </script></div>
 </section>
 
@@ -1222,18 +1222,18 @@ print("Amallar:", k)
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>《多媒体软件中的 CPU 与 GPU 加速机制》</b>（4 学时）。针对你所在组别的软件或效果制作表格：如何开启 GPU 加速、使用哪种 API（CUDA、OpenCL、Metal、DirectX、Vulkan）、哪些效果在 GPU 上执行、哪些在 CPU 上执行；如条件允许，在自己电脑上测量两种模式的导出时间。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Adobe Premiere Pro： 水星播放引擎和彩色光电",
-   "在DaVinci Resolve中使用GPU处理模式和降噪",
-   "在Adobe After Effects中使用 GPU 加速效果",
-   "CapCut （PC版）： 硬件加快出口和效果",
-   "OBS Studio：场景组合，过器和GPU加载",
-   "Adobe Photoshop：使用 GPU 的功能 （液态，模糊画廊）",
-   "GIMP： 加速GEGL和OpenCL",
-   "Blender 视频序列编辑器和作曲器： GPU 处理",
-   "FFmpeg： scale_cuda， overlay_cuda和其他GPU过器",
-   "浏览器：使用 WebGL/WebGPU 的图像过器",
-   "智能手机组装应用程序 （VN，InShot）：使用手机GPU",
-   "手：过器 （denoise，deinterlace） 在CPU和编码在GPU"]
+  ["Adobe Premiere Pro：Mercury Playback Engine 与 Lumetri Color",
+   "DaVinci Resolve：GPU Processing Mode 与 Noise Reduction",
+   "Adobe After Effects：GPU 加速效果",
+   "CapCut（电脑版）：导出和效果中的硬件加速",
+   "OBS Studio：场景合成、滤镜与 GPU 占用",
+   "Adobe Photoshop：使用 GPU 的功能（Liquify、Blur Gallery）",
+   "GIMP：GEGL 与 OpenCL 加速",
+   "Blender Video Sequence Editor 与 Compositor：GPU 处理",
+   "FFmpeg：scale_cuda、overlay_cuda 及其他 GPU 滤镜",
+   "浏览器：通过 WebGL/WebGPU 实现图像滤镜",
+   "手机剪辑应用（VN、InShot）：使用手机 GPU",
+   "HandBrake：滤镜（denoise、deinterlace）在 CPU 上，编码在 GPU 上"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1430,7 +1430,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1444,7 +1444,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1576,7 +1576,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

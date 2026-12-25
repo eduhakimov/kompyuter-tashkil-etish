@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/15_GPU_unumdorligini_benchmark_orqali_baholash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "amaliy", "num": 15, "prog": "kte", "title": "通过 benchmark 评估 GPU 性能", "lead": "上节课你读了显卡的“档案”并计算了TFLOPS。但对玩家来说只有一个问题重要：<b>游戏里能有多少帧，流畅吗？</b>只有<b>基准测试</b>能回答。今天我们学习正确地进行基准测试，读懂结果窗口中的平均FPS、1% low和帧时间曲线图，然后用Python分析结果。", "duration": "2 个学时（80 分钟）", "goals": ["解释合成基准测试与实际（游戏内置）基准测试的区别及各自的优点和局限", "在可重复的条件下运行基准测试（驱动程序、温度、电源模式、多次测量）", "理解 FPS 与帧时间的关系，并正确计算平均 FPS 和 1% low 指标", "根据结果找出限制因素（GPU、CPU、显存、过热）", "从性能、能效和价格方面比较不同的 GPU", "编写分析帧时间列表的 Python 程序"], "plan": ["通过 benchmark 评估 GPU 性能"], "file": "15_GPU_unumdorligini_benchmark_orqali_baholash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "amaliy", "num": 15, "prog": "kte", "title": "通过 benchmark 评估 GPU 性能", "lead": "上节课你读了显卡的“档案”并计算了TFLOPS。但对玩家来说只有一个问题重要：<b>游戏里能有多少帧，流畅吗？</b>只有<b>基准测试</b>能回答。今天我们学习正确地进行基准测试，读懂结果窗口中的平均FPS、1% low和帧时间曲线图，然后用Python分析结果。", "duration": "2课时（80分钟）", "goals": ["解释合成基准测试与实际（游戏内置）基准测试的区别及各自的优点和局限", "在可重复的条件下运行基准测试（驱动程序、温度、电源模式、多次测量）", "理解 FPS 与帧时间的关系，并正确计算平均 FPS 和 1% low 指标", "根据结果找出限制因素（GPU、CPU、显存、过热）", "从性能、能效和价格方面比较不同的 GPU", "编写分析帧时间列表的 Python 程序"], "plan": ["通过 benchmark 评估 GPU 性能"], "file": "15_GPU_unumdorligini_benchmark_orqali_baholash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Benchmark","d":"在标准条件下测量系统或组件的性能，通过重复测试并用数字表示结果."},
-   {"t":"Sintetik benchmark","d":"测试场景： 3DMark Time Spy，UniGine Superposition，Blender Benchmark. 结果是分数 （score） 或FPS."},
-   {"t":"实时 （游戏中的） 基准","d":"游戏本身的试玩模式或重复游戏部分，最接近于用户体验."},
-   {"t":"FPS （每秒）","d":"Sekundiga chiziladigan kadrlar soni. FPS = 1000 / kadr vaqti (ms)."},
-   {"t":"时间","d":"60 FPS ≈ 16.7 ms，144 FPS ≈ 6.9 ms. 这就是为什么我们需要时间来完成每一张照片."},
-   {"t":"1% low","d":"最慢的1%是平均FPS. 表示音和流度."},
-   {"t":"Throttling","d":"在达到温度或功率极限时，频率自动降低 在基准的末端，FPS会下降."},
-   {"t":"瓶 （限制因素）","d":"最慢的部件决定了整个系统的速度：GPU，CPU，视频存储量或冷却."}
+   {"t":"Benchmark","d":"在标准条件下用可重复的测试测量系统或部件的性能，并用数值表示结果。"},
+   {"t":"Sintetik benchmark","d":"专门制作的测试场景：3DMark Time Spy、Unigine Superposition、Blender Benchmark。结果为分数（score）或 FPS。"},
+   {"t":"实际（游戏内）基准测试","d":"游戏自带的测试模式或可重复的游戏片段。最接近用户体验。"},
+   {"t":"FPS (frames per second)","d":"每秒绘制的帧数。FPS = 1000 / 帧时间（ms）。"},
+   {"t":"帧时间（frame time）","d":"准备一帧所用的时间，单位 ms。60 FPS ≈ 16.7 ms，144 FPS ≈ 6.9 ms。"},
+   {"t":"1% low","d":"最慢的 1 % 帧的平均 FPS。反映卡顿（stutter）和流畅度。"},
+   {"t":"Throttling","d":"达到温度或功耗上限时自动降频——基准测试末段 FPS 下降。"},
+   {"t":"Bottleneck（瓶颈因素）","d":"决定整个系统速度的最慢部件：GPU、CPU、显存容量或散热。"}
   ]
   </script></div>
 </section>
@@ -797,15 +797,15 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         if(t<6){ raf=setTimeout(function(){ loop(performance.now()); },33); return; }
         var hot=ki===1, maxT=M.c.t+(hot?17:Math.round(ri*2+qi*2)), clk=hot?Math.round(M.c.clk*0.82):M.c.clk;
         w.querySelector('.a15-score').textContent=Math.round(st.avg*62+st.low*15);
-        w.querySelector('.a15-cfg').textContent=M.c.n+' | '+RN[ri]+' | '+(qi?'Ultra':'Medium')+' | VRAM kerak ≈ '+M.need+' GB';
+        w.querySelector('.a15-cfg').textContent=M.c.n+' | '+RN[ri]+' | '+(qi?'Ultra':'Medium')+' | 所需 VRAM ≈ '+M.need+' GB';
         w.querySelector('.k0').textContent=st.avg.toFixed(1); w.querySelector('.k1').textContent=st.low.toFixed(1);
         w.querySelector('.k2').textContent=st.min.toFixed(0)+' / '+st.max.toFixed(0); w.querySelector('.k3').textContent=maxT+' °C / '+clk+' MHz';
         var v=[];
-        if(M.over) v.push(':ik-ogoh: Videoxotira yetmadi ('+M.c.vram+' GB < '+M.need+' GB： 1%低 的下降，图表上的直线是高峰和小结.');
-        if(hot) v.push(':ik-olov: Throttling: harorat '+maxT+' °C, chastota '+clk+' 在测试的下半年，FPS降低了.');
-        if(st.low/st.avg>0.75 && !M.over) v.push(':ik-ok: 1% low o‘rtachaning '+Math.round(st.low/st.avg*100)+' % i — o‘yin silliq.');
-        if(st.avg<30) v.push(':ik-xato: O‘rtacha FPS 30 dan past: bu sozlamalar shu karta uchun og‘ir.');
-        else if(st.avg>=60 && !M.over && !hot) v.push(':ik-tabrik: 60+ FPS: qulay o‘yin. Energiya samaradorligi ≈ '+(st.avg/M.c.pw).toFixed(2)+' FPS/W.');
+        if(M.over) v.push(':ik-ogoh: 显存不足（'+M.c.vram+' GB < '+M.need+' GB）：1% low 骤降，图上出现陡峭的“尖峰”——卡顿。');
+        if(hot) v.push(':ik-olov: 降频：温度 '+maxT+' °C，频率 '+clk+' MHz（频率降至此值）——测试后半段 FPS 下降。');
+        if(st.low/st.avg>0.75 && !M.over) v.push(':ik-ok: 1% low 为平均值的 '+Math.round(st.low/st.avg*100)+' %——游戏流畅。');
+        if(st.avg<30) v.push(':ik-xato: 平均 FPS 低于 30：这些设置对该显卡来说过重。');
+        else if(st.avg>=60 && !M.over && !hot) v.push(':ik-tabrik: 60+ FPS：游戏体验舒适。能效 ≈ '+(st.avg/M.c.pw).toFixed(2)+' FPS/W.');
         w.querySelector('.a15-ver').innerHTML=v.join('<br>');
         w.querySelector('.a15-csv').value=M.ft.slice(0,60).join(' ');
         w.querySelector('.a15-res').classList.add('on'); drawFt(M.ft);
@@ -818,9 +818,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Ruxsatni oshirish","task":"<p>在RTX 4060上，首先使用1080p的中等分辨率，然后1440p.</p>","predict":{"q":"平均FPS的变化是什么？","o":["减少约三分之一","Deyarli o‘zgarmaydi","增加一倍","Nolga tushadi"],"a":0},"result":"像素在1440p是1.78倍 FPS大约下降了3035%","why":"在GPU-bound状态下，FPS与像素数量几乎相反比例，但不完全 （几何和CPU部分无关许可）.","more":"如果FPS在容量增加时没有变化，那么系统将被CPU绑定."},
-   {"t":"在 4K Ultra 中使用 4 GB 卡","task":"<p>在3840×2160的Ultra中测试GTX 1650</p>","predict":{"q":"哪一个指标受到了最大的损失？","o":["1% low 视频内存不足的补充","仅限最大FPS","Harorat 0 °C bo‘ladi","Ball oshadi"],"a":0},"result":"图表时间的峰，1% low 比平均水平低几倍","why":"纹理不支持VRAM，并通过PCIe从RAM中提取 - 这太慢了.","more":"因此，VRAM的容量在高分辨率和质量方面是重要的."},
-   {"t":"Yomon sovitish","task":"<p>在任何一张卡片上，选择\"相符：坏\".</p>","predict":{"q":"时间图是什么样子？","o":["下半年 ，人数时间增加 （FPS下降）","Butunlay tekis","只有在开始时达到顶峰","Grafik chizilmaydi"],"a":0},"result":"大约在中间之后 ，图表将被高了","why":"在达到温度极限时 ，GPU会降低频率 （即加速）.","more":"短时间的基准测试可能不会显示出这一点，因此也会进行10分钟到20分钟的测试."}]
+  [{"t":"提高分辨率","task":"<p>在 RTX 4060 的 Medium 画质下，先运行 1080p，再运行 1440p。</p>","predict":{"q":"平均 FPS 会如何变化？","o":["大约下降三分之一","几乎没有变化","增加一倍","降为零"],"a":0},"result":"1440p 的像素数是 1.78 倍——FPS 约下降 30–35 %","why":"在 GPU-bound 情况下，FPS 几乎与像素数成反比，但并不完全（几何处理和 CPU 部分与分辨率无关）。","more":"如果分辨率提高而 FPS 不变——系统是 CPU-bound。"},
+   {"t":"4 GB 显卡跑 4K Ultra","task":"<p>在 3840×2160、Ultra 下测试 GTX 1650。</p>","predict":{"q":"哪项指标受影响最大？","o":["1% low——因显存不足而卡顿","仅最高 FPS","温度会是 0 °C","分数上升"],"a":0},"result":"帧时间图上出现陡峭尖峰，1% low 仅为平均值的几分之一","why":"纹理放不进 VRAM，要经 PCIe 从 RAM 读取——非常慢。","more":"因此在高分辨率和高画质下，VRAM 容量很重要。"},
+   {"t":"散热不良","task":"<p>任选一张显卡，选择“散热：差”。</p>","predict":{"q":"帧时间曲线会是什么样？","o":["后半段帧时间增加（FPS 下降）","完全平坦","仅开头有一个尖峰","图表不显示"],"a":0},"result":"大约过半后曲线呈“台阶”状上升","why":"达到温度上限后，GPU 降低频率（throttling）。","more":"短时基准测试可能看不出来——因此还要做 10–20 分钟的测试。"}]
   </script></div>
 
   <h3>自主任务</h3>
@@ -919,14 +919,14 @@ else:
   </script></div>
 
   <div class="w-quiz" data-title="7. 读懂结果窗口"><script type="application/json">
-  [{"q":"平均图像速度92 FPS，1%低31 FPS，VRAM 7.9 / 8GB. 主要问题是？","o":["缺少视频内存 错误","处理器速度过快","显示频率低","Hammasi ideal"],"a":0,"e":"1% low 是平均值的 3 倍，且 VRAM 充满."},
-   {"q":"GPU 负载为 58%，而单个 CPU 内核为 100%. 将 1080p 的容量降低到 720p 并没有提高 FPS. 有限制吗？","o":["CPU","GPU","Videoxotira","Quvvat bloki"],"a":0,"e":"没有完全加载 GPU 它正在等待 CPU."},
-   {"q":"测试开始时120 FPS，10分钟后95 FPS，温度为87°C. 为什么？","o":["压缩  冷却不足","Drayver yangilandi","Ruxsat oshdi","Benchmark xatosi"],"a":0,"e":"在极端温度下，它会经常被降低."},
-   {"q":"在同一张卡上，A测试得到10，000分，B测试获得60 FPS.","o":["不能直接比较不同测试的结果","结果A比B更好","B比A更好","两者相同"],"a":0,"e":"只有在测试本身的尺度上得分才有意义."}]
+  [{"q":"平均 92 FPS，1% low 31 FPS，VRAM 7.9 / 8 GB。主要问题是什么？","o":["显存不足——卡顿","CPU 太快","显示器刷新率低","一切理想"],"a":0,"e":"1% low 只有平均值的三分之一，且 VRAM 已满。"},
+   {"q":"GPU 占用 58 %，CPU 有一个核心达到 100 %。分辨率从 1080p 降到 720p，FPS 没有提高。瓶颈是什么？","o":["CPU","GPU","Videoxotira","电源"],"a":0,"e":"GPU 没有满载——它在等待 CPU。"},
+   {"q":"测试开始时 120 FPS，10 分钟后 95 FPS，温度 87 °C。原因是什么？","o":["Throttling——散热不足","驱动程序已更新","Ruxsat oshdi","基准测试出错"],"a":0,"e":"到达温度上限时频率会降低。"},
+   {"q":"同一张显卡在测试 A 中得 10 000 分，在测试 B 中为 60 FPS。哪个结论正确？","o":["不同测试的结果不能直接比较","结果 A 好于 B","结果 B 好于 A","两者相同"],"a":0,"e":"分数只在该测试自身的标尺上有意义。"}]
   </script></div>
 
   <div class="w-order" data-title="8. 正确的基准测试步骤"><script type="application/json">
-  ["更新驱动程序并关闭背景应用","配置电源模式和监控 （GPU-Z / Afterburner）","记录设置 （允许，预设，打开V-Sync）","一次启动用于加热 （不计）","测量三次，记录结果和传感器","分析平均值，差异和限制因素"]
+  ["更新驱动程序并关闭后台程序","设置电源模式和监控（GPU-Z / Afterburner）","记录设置（分辨率、预设、V-Sync 关闭）","预热运行一次（不计入结果）","测量三次，记录结果和传感器数据","分析平均值、离散程度和瓶颈因素"]
   </script></div>
 
   <h3>在自己的电脑上：操作步骤与报告</h3>
@@ -1006,11 +1006,11 @@ else:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"镜头时间是8.3毫秒.","o":["120","83","60","240"],"a":0,"e":"1000 / 8,3 ≈ 120."},
-   {"q":"低于1%表示什么？","o":["根据最慢的图像来实现光滑","最快的","仅使用平均FPS","GPU haroratini"],"a":0,"e":"隐藏在FPS的平均值，显示在1%以下."},
-   {"q":"为什么要在基准之前启动加热？","o":["卡片和影像存储器稳定，结果重复","为了人工增加蜂蜜","删除驱动程序","Shart emas"],"a":0,"e":"第一个通道通常是由于阴影编译和冷卡而有所不同."},
-   {"q":"降低访问权限时，FPS没有变化. 这意味着什么？","o":["Tizim CPU-bound","GPU 速度太慢","VRAM yetmaydi","Monitor buzilgan"],"a":0,"e":"像素减少了，但是正在等待CPU."},
-   {"q":"什么是FurMark的主要用途？","o":["压力测试：稳定性和温度检查","准确预测游戏的FPS","Diskni sinash","测量内存频率"],"a":0,"e":"U GPU’ni maksimal qizdiradi; unumdorlik reytingi uchun emas."}]
+  [{"q":"帧时间 8.3 ms。大约是多少 FPS？","o":["120","83","60","240"],"a":0,"e":"1000 / 8,3 ≈ 120."},
+   {"q":"1% low 反映什么？","o":["基于最慢帧的流畅度","最快的一帧","仅平均 FPS","GPU haroratini"],"a":0,"e":"卡顿会被平均 FPS 掩盖，却能在 1% low 中看出来。"},
+   {"q":"基准测试前为什么要先做“预热”运行？","o":["让显卡和着色器缓存进入稳定状态，使结果可重复","为了人为提高分数","为了停用驱动程序","并非必需"],"a":0,"e":"第一遍常因着色器编译和显卡未热而有差异。"},
+   {"q":"降低分辨率后 FPS 没有变化。这说明什么？","o":["系统受 CPU 限制","GPU 很慢","显存不足","显示器损坏"],"a":0,"e":"像素减少了，但帧仍在等待 CPU。"},
+   {"q":"FurMark 主要用来做什么？","o":["压力测试：检查稳定性和温度","准确预测游戏 FPS","测试硬盘","测量显存频率"],"a":0,"e":"它让 GPU 发热到最大；不用于性能排名。"}]
   </script></div>
 </section>
 
@@ -1032,7 +1032,7 @@ else:
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>《计算机系统性能评估与基准测试技术》</b>（4 学时）。针对你所在组别的场景制定基准测试方案：做哪些测试、采用哪些设置、记录哪些指标；如条件允许，请在自己的电脑上运行（否则使用模拟器结果），并用 Python 分析结果。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["网络体育： 1080p，高 FPS （144+） 和 1% 的低关键","AAA游戏：比较1440p超级，RTX 3060和RTX 4060","4K 视频编辑：使用 DaVinci Resolve 的 GPU 效果","3D 染：Blender Benchmark （CUDA/OptiX） 在线提供","笔记本电脑GPU： 电池和充电器的区别","将集成GPU与离散GPU进行比较","流：游戏 + OBS （NVENC） 的同时 FPS","压缩效率：在20分钟的压力测试中进行制","放大： 1080p → 1440p → 4K 的 FPS 变化","进行旧版本与新版本的比较","人工智能图像生成：使用张量核的效率","能源效率： 在降低功率限值70%的FPS/W"]
+  ["电竞：1080p，重视高 FPS（144+）和 1% low","3A 大作：1440p Ultra，对比 RTX 3060 和 RTX 4060","4K 视频剪辑：DaVinci Resolve 中的 GPU 特效","3D 渲染：Blender Benchmark（CUDA/OptiX）","笔记本 GPU：用电池与接电源时的差异","对比集成 GPU 与独立 GPU","直播：游戏 + OBS（NVENC）同时运行——FPS 下降多少","散热效率：20 分钟压力测试中的 throttling","分辨率缩放：1080p → 1440p → 4K 时 FPS 的变化","对比驱动版本（旧版与新版）","AI 图像生成：使用张量核心时的性能","能效：功耗上限降到 70 % 时的 FPS/W"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1230,7 +1230,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1244,7 +1244,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1376,7 +1376,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

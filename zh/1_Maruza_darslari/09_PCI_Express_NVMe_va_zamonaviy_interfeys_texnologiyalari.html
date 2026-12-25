@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/09_PCI_Express_NVMe_va_zamonaviy_interfeys_texnologiyalari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/09_PCI_Express_NVMe_va_zamonaviy_interfeys_texnologiyalari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/09_PCI_Express_NVMe_va_zamonaviy_interfeys_texnologiyalari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/09_PCI_Express_NVMe_va_zamonaviy_interfeys_texnologiyalari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/09_PCI_Express_NVMe_va_zamonaviy_interfeys_texnologiyalari.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "kte", "title": "PCI Express、NVMe 与现代接口技术", "lead": "显卡、NVMe SSD、万兆网卡、Wi-Fi模块——它们在电脑内部都说同一种“语言”：<b>PCI Express</b>。SSD已抛弃老旧的SATA，改用运行在PCIe之上的专用协议——<b>NVMe</b>。本课你将在模拟器中看到PCIe的通道（lanes）和代数、数据包如何发送、NVMe队列为何远比AHCI高效，并学会正确评估硬盘速度。", "duration": "2 个学时（80 分钟）", "goals": ["按用途和速度对现代内部接口和外部接口进行分类", "解释 PCIe 的拓扑结构（root complex、switch、endpoint）、通道和协议分层", "根据 PCIe 代次和通道数计算带宽", "从队列、延迟和处理器负载三方面比较 NVMe 与 AHCI 协议", "正确识别M.2插槽和SSD的类型（SATA或NVMe）", "用 MB/s、IOPS、延迟和队列深度评价存储设备的性能"], "plan": ["现代计算机接口及其功能", "PCI Express 接口的组成与工作原理", "NVMe 技术及其与 SSD 配合工作的特点", "高速存储设备的数据交换效率"], "file": "09_PCI_Express_NVMe_va_zamonaviy_interfeys_texnologiyalari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "kte", "title": "PCI Express、NVMe 与现代接口技术", "lead": "显卡、NVMe SSD、万兆网卡、Wi-Fi模块——它们在电脑内部都说同一种“语言”：<b>PCI Express</b>。SSD已抛弃老旧的SATA，改用运行在PCIe之上的专用协议——<b>NVMe</b>。本课你将在模拟器中看到PCIe的通道（lanes）和代数、数据包如何发送、NVMe队列为何远比AHCI高效，并学会正确评估硬盘速度。", "duration": "2课时（80分钟）", "goals": ["按用途和速度对现代内部接口和外部接口进行分类", "解释 PCIe 的拓扑结构（root complex、switch、endpoint）、通道和协议分层", "根据 PCIe 代次和通道数计算带宽", "从队列、延迟和处理器负载三方面比较 NVMe 与 AHCI 协议", "正确识别M.2插槽和SSD的类型（SATA或NVMe）", "用 MB/s、IOPS、延迟和队列深度评价存储设备的性能"], "plan": ["现代计算机接口及其功能", "PCI Express 接口的组成与工作原理", "NVMe 技术及其与 SSD 配合工作的特点", "高速存储设备的数据交换效率"], "file": "09_PCI_Express_NVMe_va_zamonaviy_interfeys_texnologiyalari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -670,16 +670,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"接口","d":"物理连接器，电信号和交换规则 （协议） 的集合来连接设备."},
-   {"t":"在PCI Express中","d":"这是一个连续的，点对点的，包式的高速度内部接口：用于视频卡，NVMe，网络卡."},
-   {"t":"Liniya (lane)","d":"最小的PCIe通道：两个微分对，一个用于传输 （TX），另一个用于接收 （RX）. 完全双重."},
-   {"t":"GT/s","d":"Gigatransfers per second — sekundiga milliard uzatish (simvol). PCIe 4.0 — 16 GT/s har bir liniyada."},
-   {"t":"Root Complex","d":"PCIe 层次结构的根是处理器 （或芯片组） 内的一块，它将PCIe 与内存和核心连接起来."},
-   {"t":"TLP","d":"交易层包 （Transaction Layer Packet） 是PCIe读写请求和响应的数据包."},
-   {"t":"NVMe","d":"NVM Express  是一个基于 PCIe 的闪存 （SSD） 协议：多个队列，较少的延迟."},
-   {"t":"AHCI","d":"Advanced Host Controller Interface — SATA disklari uchun protokol; bitta navbat, 32 ta buyruq. HDD davri uchun yaratilgan."},
-   {"t":"M.2","d":"小扩展板的连接器 （形式因素）. 它可以连接SATA或NVMe SSD，Wi-Fi模块."},
-   {"t":"IOPS","d":"输入/输出操作每秒 （大多是4KB的随机请求）"}
+   {"t":"接口","d":"用于连接设备的物理接口、电气信号和通信规则（协议）的总和。"},
+   {"t":"PCI Express（PCIe）","d":"串行、点对点、基于数据包的高速内部接口，用于显卡、NVMe 和网卡。"},
+   {"t":"Liniya (lane)","d":"PCIe 中最小的通道单位：两对差分线——一对用于发送（TX），一对用于接收（RX）。全双工。"},
+   {"t":"GT/s","d":"Gigatransfers per second——每秒十亿次传输（符号）。PCIe 4.0 每条通道为 16 GT/s。"},
+   {"t":"Root Complex","d":"PCIe 层次结构的根——处理器（或芯片组）内部把 PCIe 与内存和核心连接起来的模块。"},
+   {"t":"TLP","d":"Transaction Layer Packet——PCIe 中传送读/写请求及响应的数据包。"},
+   {"t":"NVMe","d":"NVM Express——专为在 PCIe 上访问闪存（SSD）而设计的协议：多队列、低延迟。"},
+   {"t":"AHCI","d":"Advanced Host Controller Interface——SATA 硬盘使用的协议；一个队列，32 条命令。为 HDD 时代设计。"},
+   {"t":"M.2","d":"用于小型扩展板的接口（外形规格）。可插接 SATA 或 NVMe SSD、Wi-Fi 模块。"},
+   {"t":"IOPS","d":"Input/Output Operations Per Second——每秒完成的输入输出操作数（主要指随机 4 KB 请求）。"}
   ]
   </script></div>
 </section>
@@ -704,7 +704,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">连接器 ≠ 协议</span><p>USB-C 只是一种<b>接口外形</b>。它既可以传 USB 2.0（480 Mbit/s），也可以传 USB4（40 Gbit/s）、DisplayPort 视频或 240 W 电力——取决于设备和线缆支持什么。同样，M.2 插座可能是 SATA 的，也可能是 NVMe 的。一定要确认<b>协议和代次</b>。</p></div>
   <div class="w-match" data-title="设备及其适配接口"><script type="application/json">
-  [["RTX videokarta","PCIe x16"],["2,5 dyuymli SSD","SATA III"],["Tez M.2 SSD (7000 MB/s)","PCIe 4.0 x4, NVMe"],["4K monitor 144 Gs","DisplayPort 1.4 / 2.1"],["Sichqoncha, klaviatura","USB 2.0"],["外部eGPU盒","Thunderbolt 4 / USB4"]]
+  [["RTX 显卡","PCIe x16"],["2.5 英寸 SSD","SATA III"],["Tez M.2 SSD (7000 MB/s)","PCIe 4.0 x4, NVMe"],["4K monitor 144 Gs","DisplayPort 1.4 / 2.1"],["鼠标、键盘","USB 2.0"],["外置 eGPU 扩展坞","Thunderbolt 4 / USB4"]]
   </script></div>
 </section>
 
@@ -796,10 +796,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         h+='<div class="p-lane'+(on?'':' off')+'">'+(on?'<i style="animation-duration:'+d+'s"></i><i class="b" style="animation-duration:'+d+'s;animation-delay:-'+(d/2)+'s"></i>':'')+'</div>';}
       q('.p-lanes').innerHTML=h;
       var t=10000/mb,lost=Math.round(100*(1-mb/best));
-      q('.p-res').innerHTML='<span class="p-big">预约的连接： Gen '+g+' x'+x+'</span>\n'+
-        'Bir liniya: '+lane(g).toFixed(0)+' MB/s × '+x+' = '+(mb>=1000?(mb/1000).toFixed(2)+' GB/s':mb.toFixed(0)+' MB/s')+' (har yo‘nalishda; to‘q sariq — teskari oqim)\n'+
-        '10 GB fayl: ≈ '+(t<60?t.toFixed(1)+' s':(t/60).toFixed(1)+' daqiqa')+' (faqat interfeys cheklasa)\n'+
-        (lost>0?':ik-ogoh: Qurilma imkoniyatidan '+lost+'% yo‘qotildi: '+(dg>sg?'机器人是低级的. ':'')+(dw>sw?'这是一个狭窄的插槽. ':''):':ik-ok: Qurilma to‘liq imkoniyatida ishlayapti.')+(sw>dw||sg>dg?'\nSlot qurilmadan kuchliroq — ortiqcha imkoniyat ishlatilmaydi.':'');
+      q('.p-res').innerHTML='<span class="p-big">协商后的连接：Gen '+g+' x'+x+'</span>\n'+
+        '单条通道： '+lane(g).toFixed(0)+' MB/s × '+x+' = '+(mb>=1000?(mb/1000).toFixed(2)+' GB/s':mb.toFixed(0)+' MB/s')+' （每个方向；橙色为反向数据流）\n'+
+        '10 GB fayl: ≈ '+(t<60?t.toFixed(1)+' s':(t/60).toFixed(1)+' daqiqa')+' （假设仅受接口限制）\n'+
+        (lost>0?':ik-ogoh: 设备能力中有 '+lost+'% 未能发挥： '+(dg>sg?'插槽的代次较低。 ':'')+(dw>sw?'插槽的通道宽度不足。 ':''):':ik-ok: 设备正在以全部性能工作。')+(sw>dw||sg>dg?'\n插槽性能强于设备——多余的能力用不上。':'');
     }
     ['.p-dg','.p-dw','.p-sg','.p-sw'].forEach(function(c){q(c).addEventListener('change',upd);});
     upd();
@@ -807,10 +807,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
   <div class="callout tip"><span class="ct">试一试</span><p>1）把 Gen 4 x4 SSD 插到 Gen 3 x4 插槽上——损失约 50%。2）把 Gen 4 x16 显卡插到 Gen 4 x8 插槽上——带宽减半，但很多游戏的 FPS 几乎不变：显卡把大部分数据存放在自己的显存里。3）Gen 3 x16 卡插在 Gen 5 插槽上——按 Gen 3 运行。</p></div>
   <div class="w-tf" data-title="快速检测：主题 9.2"><script type="application/json">
-  [{"s":"PCIe 线路是完全双重的：可以同时传输到两个方向.","a":true,"e":"TX 和 RX  是独立的微分对."},
-   {"s":"PCIe 3.0 da 8b/10b kodlash ishlatiladi.","a":false,"e":"Gen 3 dan boshlab 128b/130b; 8b/10b — Gen 1 va Gen 2 da."},
-   {"s":"基因4x4固态硬盘不会在基因3x4插槽上工作.","a":false,"e":"它是可以的，它有向后兼容性，但速度只有3个基因."},
-   {"s":"在PCIe中，一个错误的数据包在Data Link层被NAC重新请求.","a":true,"e":"检查LCRC，如果是错误的NAK包将被重新发送."}]
+  [{"s":"PCIe 通道是全双工的：可同时双向传输。","a":true,"e":"TX 和 RX 是各自独立的差分线对。"},
+   {"s":"PCIe 3.0 使用 8b/10b 编码。","a":false,"e":"从 Gen 3 起使用 128b/130b；8b/10b 用于 Gen 1 和 Gen 2。"},
+   {"s":"Gen 4 x4 SSD 无法在 Gen 3 x4 插槽中工作。","a":false,"e":"可以工作——向下兼容，但只能达到 Gen 3 的速度。"},
+   {"s":"在 PCIe 中，出错的数据包会在数据链路层（Data Link）通过 NAK 请求重传。","a":true,"e":"校验 LCRC，若出错则发送 NAK——数据包重新发送。"}]
   </script></div>
 </section>
 
@@ -830,7 +830,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h3>NVMe 命令是如何执行的？</h3>
   <p>主机（计算机）内存中会建立成对的队列：<b>Submission Queue</b>（SQ，提交队列）和 <b>Completion Queue</b>（CQ，完成队列）。它们以环形缓冲区（ring buffer）方式工作。</p>
   <div class="w-order" data-title="NVMe 命令的生命周期" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
-  ["驱动程序将64字节的命令 （例如读） 写入内存中的提交队列","驱动程序将在SSD控制器的SQ register中写入一个新的终端索引","SSD 控制器可以通过 DMA 从 RAM 读取命令","控制器可以从NAND磁盘读取数据并通过DMA写入主机内存","控制器将结果记录添加到完成队列","控制器在 MSI-X 中断时通知处理器","驱动程序将重新处理结果并通过CQ门释放记录"]
+  ["驱动程序把一条 64 字节的命令（如 Read）写入 RAM 中的 Submission Queue","驱动程序把新的队尾索引写入 SSD 控制器中的 SQ“门铃”（doorbell）寄存器","SSD 控制器通过 DMA 从 RAM 中读取该命令","控制器从 NAND 芯片读取数据，并通过 DMA 写入主机内存","控制器向 Completion Queue 中添加一条结果记录","控制器用 MSI-X 中断通知处理器","驱动程序处理结果，并通过 CQ doorbell “释放”该记录"]
   </script></div>
 
   <h3>模拟器：AHCI 与 NVMe 队列</h3>
@@ -867,7 +867,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     var w=document.getElementById('m09-q'); if(!w) return;
     var tm=null;
     function q(c){return w.querySelector(c);}
-    var rows='';for(var i=0;i<4;i++)rows+='<div class="q-row"><b>Yadro '+i+'</b><div class="q-bar"><i style="width:0"></i></div><span>0</span></div>';
+    var rows='';for(var i=0;i<4;i++)rows+='<div class="q-row"><b>核心 '+i+'</b><div class="q-bar"><i style="width:0"></i></div><span>0</span></div>';
     q('.qn-rows').innerHTML=rows;
     q('.q-go').addEventListener('click',function(){
       if(tm)return;var t=0,aq=0,wait=0,ad=0,nq=[0,0,0,0],nd=0,btn=this;btn.disabled=true;
@@ -883,14 +883,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         for(var i=0;i<4;i++){nq[i]=Math.min(nq[i]+arr[i],1024);}
         for(var k=0;k<4;k++){var s=Math.min(nq[k],3);nq[k]-=s;nd+=s;}
         q('.qa-bar').style.width=(aq/32*100)+'%';q('.qa-n').textContent=aq+'/32';
-        q('.qa-w').textContent='yadrolar: '+wait+' 查询正在锁前等待';
+        q('.qa-w').textContent='核心： '+wait+' 个请求在锁前等待';
         q('.q-lock').className='q-lock'+(t%2?' on':'');
         q('.qa-done').textContent=ad;
         var rr=q('.qn-rows').querySelectorAll('.q-row');
         for(var j=0;j<4;j++){rr[j].querySelector('i').style.width=Math.min(100,nq[j]/32*100)+'%';rr[j].querySelector('span').textContent=nq[j];}
         q('.qn-done').textContent=nd;
         if(t>=25){clearInterval(tm);tm=null;btn.disabled=false;
-          q('.q-res').innerHTML=':ik-grafik: Natija: NVMe '+nd+' ta, AHCI '+ad+' ta amal — '+(nd/Math.max(ad,1)).toFixed(1)+' barobar ko‘p. AHCI’da so‘rovlar qulf oldida to‘planib qoldi: bu kechikishning oshishi demak.<br>Model soddalashtirilgan; real farq disk, yuklama va navbat chuqurligiga bog‘liq.';}
+          q('.q-res').innerHTML=':ik-grafik: 结果：NVMe '+nd+' 次，AHCI '+ad+' 次操作—— '+(nd/Math.max(ad,1)).toFixed(1)+' 倍。在 AHCI 中，请求堆积在锁前：这意味着延迟增加。<br>本模型为简化模型；实际差异取决于磁盘、负载和队列深度。';}
       },200);
     });
   })();
@@ -990,29 +990,29 @@ else:
     <li>性能指标：MB/s、IOPS、延迟、QD；IOPS ≈ QD / latency。</li>
   </ol></div>
   <div class="w-match" data-title="数字及其含义"><script type="application/json">
-  [["8b/10b","PCIe 1.0–2.0 va SATA kodlashi (80%)"],["128b/130b","PCIe 3.0–5.0 kodlashi (≈ 98,5%)"],["32","排队深度的 AHCI"],["16 GT/s","PCIe 4.0 bir liniya tezligi"],["2280","M.2 plata o‘lchami 22 × 80 mm"],["≈ 550 MB/s","在 SATA SSD 实用转移"]]
+  [["8b/10b","PCIe 1.0–2.0 和 SATA 的编码（80%）"],["128b/130b","PCIe 3.0–5.0 kodlashi (≈ 98,5%)"],["32","AHCI 队列深度"],["16 GT/s","PCIe 4.0 单通道速率"],["2280","M.2 板卡尺寸 22 × 80 mm"],["≈ 550 MB/s","SATA SSD 的实际速度上限"]]
   </script></div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"NVMe faqat M.2 form-faktorida bo‘ladi.","a":false,"e":"PCIe kengaytirish platasi (AIC), U.2, EDSFF ham NVMe bo‘lishi mumkin."},
-   {"s":"PCIe 5.0 x4 ning nazariy tezligi PCIe 4.0 x8 ga taxminan teng.","a":true,"e":"每个都大约是15.75GB/s."},
-   {"s":"在随机读取中，QD1的速度是NVMe SATA SSD的10倍.","a":false,"e":"Odatda 1,5–2 barobar; asosiy cheklov — NAND kechikishi."},
-   {"s":"命令TRIM告诉SSD不再需要哪些块.","a":true,"e":"这可以提高垃圾收集和写作速度."}]
+  [{"s":"NVMe 只有 M.2 这一种外形规格。","a":false,"e":"PCIe 扩展卡（AIC）、U.2、EDSFF 也可以是 NVMe。"},
+   {"s":"PCIe 5.0 x4 的理论速度大致等于 PCIe 4.0 x8。","a":true,"e":"两者都约为 15.75 GB/s。"},
+   {"s":"在 QD1 随机读取中，NVMe 比 SATA SSD 快 10 倍。","a":false,"e":"Odatda 1,5–2 barobar; asosiy cheklov — NAND kechikishi."},
+   {"s":"TRIM 命令告诉 SSD 哪些块已经不再需要。","a":true,"e":"这能改善垃圾回收（garbage collection）和写入速度。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 9 结业测试"><script type="application/json">
-  [{"q":"一个PCIe线有多少对？","o":["2个 （TX和RX）","1 ta","4 ta","16 ta"],"a":0,"e":"一个传输对和一个接收对共4根线."},
-   {"q":"PCIe 4.0 x4 ning bir yo‘nalishdagi taxminiy tezligi?","o":["≈ 7.9 GB/s","≈ 3,9 GB/s","≈ 16 GB/s","≈ 600 MB/s"],"a":0,"e":"≈ 1,97 GB/s × 4."},
-   {"q":"现在，Gen 4 x16的电子卡被安装在Gen 3 x8的插槽中.它是如何连接的？","o":["Gen 3 x8","Gen 4 x16","Gen 4 x8","Ishlamaydi"],"a":0,"e":"这两个参数的总最小值."},
-   {"q":"在PCIe中，ACK/NAK和LCRC属于哪个层？","o":["数据链接","Tranzaksiya","Jismoniy","Ilova"],"a":0,"e":"数据链路层保证数据包的到达."},
-   {"q":"什么是ACHI的排序和深度？","o":["1 navbat × 32 buyruq","64K × 64K","4 × 256","8 × 32"],"a":0,"e":"艾哈迈德电脑是为硬盘时代而创建的."},
-   {"q":"在NVMe中，驱动程序如何向SSD通知新命令？","o":["写入门注册表","Uzilish yuborib","使用SATA FIS套件","BIOS orqali"],"a":0,"e":"SQ tail doorbell 是一个注册记录."},
-   {"q":"Faqat M kalitli M.2 SSD odatda qanday disk?","o":["NVMe (PCIe x4)","SATA","USB","Optik"],"a":0,"e":"B+M kalit ko‘pincha SATA M.2 da uchraydi."},
-   {"q":"在写一个大文件的中间，TLC SSD 的速度急剧下降.最可能的原因是什么？","o":["SLC 的缓存已满","TRIM yoqilgan","PCIe线路断开了","文件太小了"],"a":0,"e":"缓存结束后，可以看到实际的 TLC 写入速度."},
-   {"q":"QD = 1, kechikish 100 µs. Taxminiy IOPS?","o":["10 000","1 000","100 000","100"],"a":0,"e":"1 / 0,0001 s = 10 000."},
-   {"q":"60 MB/s 随机 4K （4096 B） 读数 IOPS 是多少？","o":["≈ 14 650","≈ 1 465","≈ 60 000","≈ 240"],"a":0,"e":"60 000 000 / 4096 ≈ 14 648."}]
+  [{"q":"一条 PCIe 通道由多少对差分线组成？","o":["2个 （TX和RX）","1 ta","4 ta","16 ta"],"a":0,"e":"一对发送线和一对接收线——共 4 根线。"},
+   {"q":"PCIe 4.0 x4 单向速度大约是多少？","o":["≈ 7.9 GB/s","≈ 3,9 GB/s","≈ 16 GB/s","≈ 600 MB/s"],"a":0,"e":"≈ 1,97 GB/s × 4."},
+   {"q":"把一块 Gen 4 x16 显卡装进 Gen 3 x8 插槽，连接会是怎样的？","o":["Gen 3 x8","Gen 4 x16","Gen 4 x8","无法运行"],"a":0,"e":"两项参数都取双方的共同最小值。"},
+   {"q":"PCIe 中的 ACK/NAK 和 LCRC 属于哪一层？","o":["数据链路层（Data Link）","Tranzaksiya","物理","应用"],"a":0,"e":"Data Link Layer 保证数据包能够送达。"},
+   {"q":"AHCI 有多少个队列、深度是多少？","o":["1 个队列 × 32 条命令","64K × 64K","4 × 256","8 × 32"],"a":0,"e":"AHCI 是为 HDD 时代设计的。"},
+   {"q":"在 NVMe 中，驱动程序如何通知 SSD 有新命令？","o":["写 doorbell 寄存器","发送中断","用 SATA FIS 数据包","通过 BIOS"],"a":0,"e":"SQ tail doorbell 只需一次寄存器写入。"},
+   {"q":"只有 M 键的 M.2 SSD 通常是哪种硬盘？","o":["NVMe (PCIe x4)","SATA","USB","光学"],"a":0,"e":"B+M 键常见于 SATA M.2。"},
+   {"q":"写入大文件的过程中，TLC SSD 速度骤降。最可能的原因是什么？","o":["SLC 缓存已写满","TRIM 已启用","PCIe 通道断开了","文件太小"],"a":0,"e":"缓存用完后，就显现出 TLC 真实的写入速度。"},
+   {"q":"QD = 1，延迟 100 µs。IOPS 大约是多少？","o":["10 000","1 000","100 000","100"],"a":0,"e":"1 / 0,0001 s = 10 000."},
+   {"q":"60 MB/s 的随机 4K（4096 B）读取相当于多少 IOPS？","o":["≈ 14 650","≈ 1 465","≈ 60 000","≈ 240"],"a":0,"e":"60 000 000 / 4096 ≈ 14 648."}]
   </script></div>
 </section>
 
@@ -1042,17 +1042,17 @@ else:
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["Gen 4 x4 NVMe → Gen 3 x4 M.2 uyasi; vazifa: 4K video montaj.",
-   "Gen 5 x4 NVMe → Gen 4 x4 uyasi; vazifa: o‘yin kompyuteri.",
+   "Gen 5 x4 NVMe → Gen 4 x4 插槽；任务：游戏电脑。",
    "Gen 3 x2 NVMe (arzon) → Gen 4 x4 uyasi; vazifa: ofis kompyuteri.",
    "Gen 4 x16 videokarta → Gen 4 x8 slot (ikkinchi slot); vazifa: 3D render.",
    "Gen 3 x4 NVMe chipset orqali (DMI 3.0) + 10 GbE tarmoq kartasi; vazifa: uy serveri.",
-   "M.2 SATA SSD (B+M) → faqat NVMe’ni qo‘llaydigan M.2 uyasi; nima bo‘ladi?",
+   "M.2 SATA SSD（B+M）→ 只支持 NVMe 的 M.2 插槽；会发生什么？",
    "Gen 4 x4 capture-karta → Gen 3 x1 slot; vazifa: 4K60 striming.",
    "Ikki Gen 4 x4 NVMe RAID 0, ikkalasi CPU liniyalarida; vazifa: 8K montaj.",
    "Gen 2 x1 Wi-Fi 6 karta → Gen 4 x1 slot; vazifa: 2,4 Gbit/s Wi-Fi.",
    "Noutbuk: Gen 4 x4 M.2 2280 uyasi, eski 2,5″ SATA SSD; yangilash rejasini tuzing.",
-   "Gen 5 x16 videokarta → Gen 5 x16 slot, lekin M.2_2 ishlatilsa slot x8 ga o‘tadi; muvozanatni toping.",
-   "Server: 8 ta Gen 4 x4 U.2 NVMe, PCIe switch orqali Gen 4 x16 havola; umumiy tor bo‘g‘iz."]
+   "Gen 5 x16 显卡 → Gen 5 x16 插槽，但若使用 M.2_2，该插槽降为 x8；请找出平衡点。",
+   "服务器：8 块 Gen 4 x4 U.2 NVMe，经 PCIe 交换芯片接到一条 Gen 4 x16 链路；总体瓶颈。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1250,7 +1250,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1264,7 +1264,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1396,7 +1396,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

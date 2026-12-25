@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "amaliy", "num": 6, "prog": "kte", "title": "观察多核处理器上的并行运行", "lead": "在第5讲中，我们把阿姆达尔定律当作公式来认识。今天我们来<b>测量</b>它。用1、2、4、6、8和12个线程执行同一项工作并记录时间，在Task Manager中观察各核心如何亮起，再由测量结果反推程序的可并行部分（p）。你先在浏览器的“并行启动观测台”模拟器中练习，然后用7-Zip和Python脚本在自己的电脑上重复同样的实验。", "duration": "2 个学时（80 分钟）", "goals": ["通过 Task Manager 的 Logical processors 图表观察并解释并行执行", "测量不同线程数下的运行时间，并制作加速比和效率表", "根据实测数据计算 Amdahl 模型中的并行部分和 Karp–Flatt 指标", "解释计算密集型与内存密集型负载在可扩展性上的差异", "比较静态与动态任务分配，评估负载不均衡程度", "在自己的电脑上进行并行实验并撰写报告"], "plan": ["观察多核处理器上的并行运行"], "file": "06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "amaliy", "num": 6, "prog": "kte", "title": "观察多核处理器上的并行运行", "lead": "在第5讲中，我们把阿姆达尔定律当作公式来认识。今天我们来<b>测量</b>它。用1、2、4、6、8和12个线程执行同一项工作并记录时间，在Task Manager中观察各核心如何亮起，再由测量结果反推程序的可并行部分（p）。你先在浏览器的“并行启动观测台”模拟器中练习，然后用7-Zip和Python脚本在自己的电脑上重复同样的实验。", "duration": "2课时（80分钟）", "goals": ["通过 Task Manager 的 Logical processors 图表观察并解释并行执行", "测量不同线程数下的运行时间，并制作加速比和效率表", "根据实测数据计算 Amdahl 模型中的并行部分和 Karp–Flatt 指标", "解释计算密集型与内存密集型负载在可扩展性上的差异", "比较静态与动态任务分配，评估负载不均衡程度", "在自己的电脑上进行并行实验并撰写报告"], "plan": ["观察多核处理器上的并行运行"], "file": "06_Kop_yadroli_protsessorlarda_parallel_ishlashni_kuzatish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Tezlanish (speedup)","d":"S(n) = T(1) / T(n): bir oqimdagi vaqtning n oqimdagi vaqtga nisbati."},
-   {"t":"Samaradorlik (efficiency)","d":"E(n) = S(n) / n. 100% — ideal; 50% — har bir oqim vaqtining yarmini kutish yoki ortiqcha ishga sarflaydi."},
-   {"t":"强度扩展 （strong scaling）","d":"随着物质的量保持不变，流量的增加."},
-   {"t":"弱缩放 （weak scaling）","d":"每个流动所涉及的工作都是不变的，随着流动的问题也会扩大."},
-   {"t":"在 KarpFlatt 索引中","d":"O‘lchangan tezlanishdan ketma-ket qism ulushini baholash: e = (1/S − 1/n) / (1 − 1/n)."},
-   {"t":"有限计算 （compute-bound）","d":"时间主要由处理器计算来决定：染，编码，存档."},
-   {"t":"在内存中 （memory-bound）","d":"时间主要取决于存储器的数据传输.即使添加流，RAM也会被压到容量极限."},
-   {"t":"静态 / 动态配置","d":"Statik — ish oldindan teng bo‘laklarga bo‘linadi; dinamik — bo‘shagan oqim navbatdagi bo‘lakni o‘zi oladi."}
+   {"t":"加速比（speedup）","d":"S(n) = T(1) / T(n)：单线程时间与 n 个线程时间之比。"},
+   {"t":"效率（efficiency）","d":"E(n) = S(n) / n。100% 为理想值；50% 表示每个线程有一半时间花在等待或额外工作上。"},
+   {"t":"强扩展性（strong scaling）","d":"问题规模固定，增加线程数——阿姆达尔定律。"},
+   {"t":"弱扩展性（weak scaling）","d":"每个线程的工作量固定，问题规模随线程数一起增大——古斯塔夫森定律。"},
+   {"t":"Karp–Flatt 指标","d":"根据实测加速比估计串行部分所占比例：e = (1/S − 1/n) / (1 − 1/n)。"},
+   {"t":"计算密集型（compute-bound）","d":"耗时主要由处理器的计算决定：渲染、编码、压缩。能很好地随核心数扩展。"},
+   {"t":"内存密集型（memory-bound）","d":"耗时主要由从内存搬运数据决定。即使增加线程，也会撞上 RAM 带宽的上限。"},
+   {"t":"静态 / 动态分配","d":"静态——事先把工作分成相等的份；动态——空闲下来的线程自己领取下一份。"}
   ]
   </script></div>
 </section>
@@ -693,10 +693,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </tbody></table></div>
   <p>注意：Karp–Flatt 指标等于 <code>e = 1 − p</code>。它的价值要在对<b>不同的 n</b> 分别计算时才能体现：如果 <i>e</i> 随 n 增大而上升，说明限制加速比的不是串行部分，而是<b>并行开销</b>（同步、内存、SMT）。</p>
   <div class="w-tf" data-title="热身"><script type="application/json">
-  [{"s":"T(1) = 40 s, T(4) = 10 s bo‘lsa, samaradorlik 100%.","a":true,"e":"S = 4, E = 4/4 = 1."},
-   {"s":"在微弱的梯度中，随着流量增加，物质的大小不会变化.","a":false,"e":"这是一种强度的缩放.在弱度上，物质随着流动而变大."},
-   {"s":"随着核数的增加，内存负载将会无限加速.","a":false,"e":"总的RAM容量是，当它充满了时，额外的存储就没有用."},
-   {"s":"随着KarpFlatt的比率增加n，并行性成本也会上升.","a":true,"e":"在纯粹的阿姆达尔模型中，e应该是不变的."}]
+  [{"s":"如果 T(1) = 40 s、T(4) = 10 s，则效率为 100%。","a":true,"e":"S = 4, E = 4/4 = 1."},
+   {"s":"在弱扩展中，线程增加时问题规模保持不变。","a":false,"e":"那是强扩展。弱扩展中问题规模随线程数一起增大。"},
+   {"s":"内存密集型负载会随核心数无限加速。","a":false,"e":"RAM 带宽是共享的——一旦饱和，增加线程就没有收益。"},
+   {"s":"如果 Karp–Flatt 指标随 n 增大，说明并行开销在上升。","a":true,"e":"在纯阿姆达尔模型中，e 本应保持不变。"}]
   </script></div>
 </section>
 
@@ -750,7 +750,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <script>
   (function(){
     var w=document.getElementById('a06-obs'); if(!w) return;
-    var W=[['3D render',120,0.97,99],['Arxivlash',90,0.93,99],['Massiv nusxalash',40,0.95,3.5],['O‘yin kadri',30,0.60,99]];
+    var W=[['3D render',120,0.97,99],['压缩归档',90,0.93,99],['数组复制',40,0.95,3.5],['游戏帧',30,0.60,99]];
     var ws=w.querySelector('.a06-w'), ns=w.querySelector('.a06-n'), lps=w.querySelector('.lps'), res={}, busy=false;
     var order=[0,2,4,6,8,10,1,3,5,7,9,11], h='';
     for(var i=0;i<12;i++) h+='<div class="lp"><b>CPU '+i+'</b><i></i></div>'; lps.innerHTML=h;
@@ -762,7 +762,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       var k=+ws.value, r=res[k]||{}, ks=Object.keys(r).map(Number).sort(function(a,b){return a-b;});
       var t1=r[1], hh='<tr><th>n</th><th>T(n), s</th><th>S</th><th>E</th></tr>';
       ks.forEach(function(n){ var s=t1?t1/r[n]:null; hh+='<tr><td>'+n+'</td><td>'+r[n].toFixed(1)+'</td><td>'+(s?s.toFixed(2):'—')+'</td><td>'+(s?Math.round(s/n*100)+'%':'—')+'</td></tr>'; });
-      w.querySelector('.a06-t').innerHTML=ks.length?hh:'<tr><td>Hali o‘lchov yo‘q. Avval n = 1 ni o‘lchang (T(1) kerak).</td></tr>';
+      w.querySelector('.a06-t').innerHTML=ks.length?hh:'<tr><td>还没有测量数据。请先测 n = 1（需要 T(1)）。</td></tr>';
       var g='<g font-family="Share Tech Mono, monospace" font-size="11" fill="#9FC3D6">', X0=40,Y0=195,Wd=580,Hd=170;
       function x(n){return X0+(n-1)/11*Wd;} function y(s){return Y0-s/12*Hd;}
       g+='<line x1="'+X0+'" y1="'+Y0+'" x2="'+(X0+Wd)+'" y2="'+Y0+'" stroke="#5F8196"/><line x1="'+X0+'" y1="'+Y0+'" x2="'+X0+'" y2="'+(Y0-Hd)+'" stroke="#5F8196"/>';
@@ -770,7 +770,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       [0,3,6,9,12].forEach(function(s){ g+='<text x="'+(X0-6)+'" y="'+(y(s)+4)+'" text-anchor="end">'+s+'</text>'; });
       g+='<line x1="'+x(1)+'" y1="'+y(1)+'" x2="'+x(12)+'" y2="'+y(12)+'" stroke="#5F8196" stroke-dasharray="4 4"/>';
       if(t1){ var pth=''; ks.forEach(function(n,j){ pth+=(j?'L':'M')+x(n)+' '+y(t1/r[n]); }); g+='<path d="'+pth+'" fill="none" stroke="#22D3EE" stroke-width="2.5"/>'; ks.forEach(function(n){ g+='<circle cx="'+x(n)+'" cy="'+y(t1/r[n])+'" r="4" fill="#22D3EE"/>'; }); }
-      g+='<text x="'+(X0+6)+'" y="'+(Y0-Hd+10)+'">S(n) — o‘lchangan; punktir — ideal</text></g>';
+      g+='<text x="'+(X0+6)+'" y="'+(Y0-Hd+10)+'">S(n)——实测值；虚线——理想值</text></g>';
       w.querySelector('.a06-g').innerHTML=g;
     }
     function run(n,done){
@@ -788,10 +788,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <div class="w-quiz" data-title="关于观测结果的问题"><script type="application/json">
-  [{"q":"在3D染中，当我们从6个流转到12个流时，加速度大约会增加多少？","o":["大约1.21.25倍 （SMT奖金）","2 marta","Umuman oshmaydi","Kamayadi"],"a":0,"e":"新流量现有核的 SMT 流量：n_eff从6增加到7.5."},
-   {"q":"在大规模复制中，四个流之后会发生什么？","o":["加速几乎没有变化  RAM容量充足","加速线性增长","应用程序返回错误","Yadrolar o‘chadi"],"a":0,"e":"Xotiraga bog‘liq yuklama umumiy resursga tiraladi; grafiklarda yadrolar ham to‘liq yuklanmaydi (kutish)."},
-   {"q":"«O‘yin kadri» (p = 0,6) uchun 12 oqimdagi maksimal tezlanish taxminan:","o":["≈ 2,1","≈ 7","≈ 12","≈ 1"],"a":0,"e":"1 / (0,4 + 0,6/7,5) = 1 / 0,48 ≈ 2,08. Ketma-ket qism 40% — chegara 2,5."},
-   {"q":"在哪个负载上，E12流的效率最高？","o":["3D render","O‘yin kadri","Massiv nusxalash","全部相同"],"a":0,"e":"没有最大p和内存限制."}]
+  [{"q":"在“3D 渲染”中从 6 线程增到 12 线程，加速比大约提高多少倍？","o":["约 1.2–1.25 倍（SMT 带来的收益）","2 marta","完全不会提升","反而缩短"],"a":0,"e":"新增线程是现有核心的 SMT 线程：n_eff 从 6 增到 7.5。"},
+   {"q":"“数组复制”在超过 4 个线程后会怎样？","o":["加速比几乎不变——RAM 带宽已饱和","加速比线性增长","程序报错","核心关闭"],"a":0,"e":"内存密集型负载受限于共享资源；图表上核心也没有满载（在等待）。"},
+   {"q":"对“游戏帧”（p = 0.6），12 线程时的最大加速比约为：","o":["≈ 2,1","≈ 7","≈ 12","≈ 1"],"a":0,"e":"1 / (0,4 + 0,6/7,5) = 1 / 0,48 ≈ 2,08. Ketma-ket qism 40% — chegara 2,5."},
+   {"q":"哪种负载在 12 线程时效率 E 最高？","o":["3D render","游戏帧","数组复制","全部相同"],"a":0,"e":"p 最大且不受内存限制。"}]
   </script></div>
 
   <h3>在你自己的电脑上：实验 1（7-Zip）</h3>
@@ -827,8 +827,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="callout tip"><span class="ct">为什么用进程而不是线程？</span><p>在标准 Python（CPython）中，由于 GIL 的限制，线程无法并行执行 Python 代码——第5讲中提到过这一点。<code>multiprocessing</code> 为每个工作单元开启独立的进程，它们确实能在不同核心上并行运行。启动进程也要花时间——这一小笔“并行开销”会体现在 Karp–Flatt 指标上。</p></div>
 
   <div class="w-trials" data-title="请预测"><script type="application/json">
-  [{"t":"Pool(1) va oddiy sikl","task":"<p>在脚本中使用单进程池和简单 <code>for</code> 现在我们可以比较</p>","predict":{"q":"哪个更快？","o":["简单循环稍快一些","Pool(1) 2 marta tez","一样精确","Pool(1) ishlamaydi"],"a":0},"result":"简单循环稍快一些","why":"波尔花费了更多的时间来启动这个过程，传输数据并收集结果.","more":"因此，平行处理非常微小的任务通常是没有效果的."},
-   {"t":"如果任务数不分为核心","task":"<p>VAZIFA = 24 va 6 jarayon, keyin VAZIFA = 7 va 6 jarayon.</p>","predict":{"q":"那么第二种情况的效率是什么？","o":["非常低：最后一个dum任务只能在单个进程中完成","Bir xil","Yuqoriroq","100%"],"a":0},"result":"7个任务，其中6个过程 2 波，另一个有5个空白","why":"负载不平衡：如果工作分配不均，有人会等待.","more":"在第6课中，你将计算出动态分布是如何缓解的."}]
+  [{"t":"Pool(1) 与普通循环","task":"<p>如果在脚本中比较 1 个进程的 Pool 和普通的 <code>for</code> 循环。</p>","predict":{"q":"哪个更快？","o":["普通循环略快","Pool(1) 2 marta tez","完全相同","Pool(1) ishlamaydi"],"a":0},"result":"普通循环略快","why":"Pool 要额外花时间启动进程、传递数据和收集结果。","more":"因此把很小的任务并行化往往得不到好处。"},
+   {"t":"当任务数不能在核心间均分时","task":"<p>先取 VAZIFA = 24、6 个进程，再取 VAZIFA = 7、6 个进程。</p>","predict":{"q":"第二种情况下效率会怎样？","o":["低很多：最后那个“拖尾”任务由一个进程单独执行","两者相同","Yuqoriroq","100%"],"a":0},"result":"7 个任务分给 6 个进程——需要 2 “波”，第二波中 5 个进程空闲","why":"负载不均衡：工作分不均时，总有人要等待。","more":"在任务 6 中您将计算动态分配如何缓解这一问题。"}]
   </script></div>
 </section>
 
@@ -1036,11 +1036,11 @@ print(f"Bashorat S(32) = {model(eng_p, 32):.2f}")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"T(1) = 80 s, T(8) = 16 s. Samaradorlik:","o":["62,5%","50%","80%","20%"],"a":0,"e":"S = 5; E = 5/8 = 0,625."},
-   {"q":"7-Zip reytingi: R(1) = 5000 MIPS, R(6) = 27000 MIPS. Tezlanish:","o":["5,4","0,19","6","27"],"a":0,"e":"Reyting — tezlik: S = 27000 / 5000 = 5,4."},
+  [{"q":"T(1) = 80 s，T(8) = 16 s。效率为：","o":["62,5%","50%","80%","20%"],"a":0,"e":"S = 5; E = 5/8 = 0,625."},
+   {"q":"7-Zip 评分：R(1) = 5000 MIPS，R(6) = 27000 MIPS。加速比为：","o":["5,4","0,19","6","27"],"a":0,"e":"评分代表速度：S = 27000 / 5000 = 5.4。"},
    {"q":"n = 4, S = 3,2. Parallel qism p = ?","o":["≈ 0,917","0,8","0,75","0,96"],"a":0,"e":"(1 − 1/3,2) / (1 − 1/4) = 0,6875 / 0,75 ≈ 0,917."},
-   {"q":"增加存储量负载中的流时，任务管理器应该显示什么？","o":["核心不会完全达到100%，加速会停止","Barcha grafiklar 0%","频率增加一倍","什么都不会改变"],"a":0,"e":"流量等待存储器总传输容量充满."},
-   {"q":"什么时候动态分布比静态分布更有用？","o":["当任务持续时间不同时","当所有任务都相同","只有一个流","Hech qachon"],"a":0,"e":"这种空的电流可以减少不平衡，从而减轻工作."}]
+   {"q":"对内存密集型负载增加线程时，在 Task Manager 中可能看到什么？","o":["核心达不到 100%，加速停滞","所有图表都是 0%","频率翻倍","什么都不会改变"],"a":0,"e":"线程在等内存——共享带宽已饱和。"},
+   {"q":"什么时候动态分配比静态分配特别有利？","o":["当各任务耗时不同时","当所有任务相同时","当只有一个线程时","从不"],"a":0,"e":"空闲线程领取下一项工作，从而减少不均衡。"}]
   </script></div>
 </section>
 
@@ -1071,7 +1071,7 @@ print(f"Bashorat S(32) = {model(eng_p, 32):.2f}")
     <li data-pts="2">结论：SMT 增益、饱和点、针对多媒体任务的建议</li>
   </ul>
   <div class="w-variant" data-title="个人任务（附加分析）"><script type="application/json">
-  ["在Python脚本中，减少 10 倍的 JVM：在小任务中的效率如何变化？","VAZIFA = 7 va VAZIFA = 24 holatlarini solishtirib, yuk nomutanosibligini tushuntiring.","在Zip 7中，仅对\"压缩\"和\"解压\"的分级进行比较.","在电池和插座上测试笔记本电脑，并比较一个流与所有流的结果.","测量和解释逻辑处理器的流数 （例如24） 的两倍.","在任务管理器中，使用Details → Set affinity将Zip 7连接到偶数处理器，以确定 SMT 奖励.","在Python脚本中，将工作函数转换为大列表复制器 （内存依赖），并比较缩放.","在观测站的4个负载中，用Boss级代码找出p并与给出的值进行比较.","测量7-Zip在 4K 视频播放的背景下，所有流量的输出值会减少多少.","通过HandBrake （或其他视频转换器） 在标准和1流设置下对比1分钟的视频编码时间.","Ikki xil kompyuterda (uy va kompyuter sinfi) tajribani bajarib, S(n) grafiklarini bitta diagrammada solishtiring.","根据古斯塔夫森的说法，当你增加流量两倍时，你也可以将HEMI增加一倍，然后检查时间是否保持不变."]
+  ["在 Python 脚本中把 HAJM 缩小 10 倍：小任务下的效率如何变化？","比较 VAZIFA = 7 与 VAZIFA = 24 两种情况，并解释负载不均衡。","在 7-Zip 中分别比较“Compressing”评分和“Decompressing”评分的扩展性。","分别在电池和电源供电下测试笔记本，比较 1 线程和全部线程的结果。","把线程数设为逻辑处理器数的 2 倍（例如 24）进行测量，并解释结果。","在 Task Manager 中用 Details → Set affinity 把 7-Zip 只绑定到偶数号处理器上，测定 SMT 带来的收益。","把 Python 脚本中的工作函数改为复制大列表（内存密集型），比较扩展性。","用 Boss level 代码求出观测台中 4 种负载的 p，并与给定值比较。","测量后台播放 4K 视频时，7-Zip 全线程成绩下降多少。","比较在 HandBrake（或其他视频转换器）中用默认设置和“1 线程”设置编码 1 分钟视频所需的时间。","在两台不同的计算机（家里和机房）上做实验，并在同一张图中比较 S(n) 曲线。","按古斯塔夫森定律：线程数加倍时 HAJM 也加倍，检验时间能保持多大程度不变。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1267,7 +1267,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1281,7 +1281,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1302,7 +1302,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1413,7 +1413,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

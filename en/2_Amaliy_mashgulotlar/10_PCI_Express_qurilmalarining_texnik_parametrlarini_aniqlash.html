@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Provider ID (VEN) or","d":"The 16-bit code assigned to the manufacturer by PCI-SIG is 10DE NVIDIA, 8086 Intel, 1022 AMD, 10EC Realtek."},
-   {"t":"The device ID (DEV)","d":"The 16-bit code that the manufacturer assigned to its device. The VEN + DEV pair is used to select a driver."},
-   {"t":"Hardware Ids","d":"Windows’dagi to‘liq identifikator satri: PCI\\VEN_xxxx&DEV_xxxx&SUBSYS_xxxxxxxx&REV_xx."},
-   {"t":"Class code","d":"The class of the device: 03 display controller, 01 storage (01 08 NVMe), 02 network, 06 bridge (root port)."},
-   {"t":"Max / Current link speed","d":"Maximum and current line speed supported by the device (2.5 / 5 / 8 / 16 / 32 GT/s)."},
-   {"t":"Max / Current link width","d":"Maximum and current number of lines: x1, x2, x4, x8, x16."},
-   {"t":"LnkCap / LnkSta","d":"The rows in the Linux lspci -vv output are Link Capabilities and Link Status ."},
-   {"t":"Bus:Device.Function (BDF)","d":"PCI qurilmaning manzili, masalan 01:00.0 — 1-shina, 0-qurilma, 0-funksiya."}
+   {"t":"Vendor ID (VEN)","d":"A 16-bit code given to the manufacturer by PCI-SIG: 10DE — NVIDIA, 8086 — Intel, 1022 — AMD, 10EC — Realtek."},
+   {"t":"Device ID (DEV)","d":"A 16-bit code the manufacturer assigns to its device. The VEN + DEV pair is used to choose the driver."},
+   {"t":"Hardware Ids","d":"The full identifier string in Windows: PCI\\VEN_xxxx&DEV_xxxx&SUBSYS_xxxxxxxx&REV_xx."},
+   {"t":"Class code","d":"Device class: 03 — display controller, 01 — storage (01 08 — NVMe), 02 — network, 06 — bridge (root port)."},
+   {"t":"Max / Current link speed","d":"The maximum lane speed the device supports and the one currently negotiated (2.5 / 5 / 8 / 16 / 32 GT/s)."},
+   {"t":"Max / Current link width","d":"Maximum and current number of lanes: x1, x2, x4, x8, x16."},
+   {"t":"LnkCap / LnkSta","d":"Lines in Linux lspci -vv output: Link Capabilities (capability) and Link Status (current state)."},
+   {"t":"Bus:Device.Function (BDF)","d":"The address of a PCI device, e.g. 01:00.0 — bus 1, device 0, function 0."}
   ]
   </script></div>
 </section>
@@ -696,10 +696,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 tezlik      = liniya_MB_s * kenglik
 ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot))</pre>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"VEN_8086 The code is from Intel.","a":true,"e":"8086 The code for Intel's famous processor."},
-   {"s":"A blank graphics card with a current speed of 2.5 Gbit/s is faulty.","a":false,"e":"Energiya tejash rejimi; yuklama berilsa ko‘tariladi."},
-   {"s":"The current width doesn't usually change as you load.","a":true,"e":"Kenglik odatda link training paytida aniqlanadi; x16 karta x8 ko‘rsatsa — slot yoki liniyalar bo‘lishilgan."},
-   {"s":"01:00.0 yozuvi 1-shinadagi 0-qurilmaning 0-funksiyasini bildiradi.","a":true,"e":"Bus:Device.Function — PCI manzili."}]
+  [{"s":"VEN_8086 is the code of Intel.","a":true,"e":"8086 is a code that refers to Intel's famous processor."},
+   {"s":"If the current speed of an idle graphics card is 2.5 GT/s, the card is faulty.","a":false,"e":"Power-saving mode; it goes up under load."},
+   {"s":"The current width usually does not change with load.","a":true,"e":"Width is usually determined during link training; if an x16 card shows x8, the slot or lanes are shared."},
+   {"s":"The entry 01:00.0 means function 0 of device 0 on bus 1.","a":true,"e":"Bus:Device.Function — the PCI address."}]
   </script></div>
 </section>
 
@@ -761,22 +761,22 @@ ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot
     var w=document.getElementById('a10-dm'); if(!w) return;
     var SPD={1:'2.5 GT/s',2:'5.0 GT/s',3:'8.0 GT/s',4:'16.0 GT/s',5:'32.0 GT/s'};
     var DEV=[
-      {cat:'Display adapters',n:'NVIDIA GeForce GPU (sample) is',hw:'PCI\\VEN_10DE&DEV_2803&SUBSYS_40E81462&REV_A1',loc:'PCI bus 1, device 0, function 0',cs:1,ms:4,cw:16,mw:16,gpu:1,
-       an:':ik-info: Bo‘sh holatda tezlik Gen 1 (2.5 GT/s) — energiya tejash. «Yuklama berish» ni bosing: Gen 4 ga ko‘tariladi. Kenglik x16/x16 — to‘liq.'},
-      {cat:'Storage controllers',n:'Standard NVM Express Controller is also available .',hw:'PCI\\VEN_144D&DEV_A80A&SUBSYS_A801144D&REV_00',loc:'PCI bus 4, device 0, function 0',cs:3,ms:4,cw:4,mw:4,
-       an:':ik-ogoh: Disk Gen 4 x4 ni qo‘llaydi, lekin Gen 3 x4 da ishlayapti: u chipsetdagi Gen 3 M.2 uyasiga o‘rnatilgan. Tezlik ≈ 7,9 dan ≈ 3,9 GB/s ga tushgan — diskni protsessorga ulangan Gen 4 M.2 uyasiga ko‘chirish tavsiya etiladi.'},
-      {cat:'Storage controllers',n:'The standard SATA AHCI controller is',hw:'PCI\\VEN_8086&DEV_7AE2&SUBSYS_7D251462&REV_11',loc:'PCI bus 0, device 23, function 0',cs:0,ms:0,cw:0,mw:0,
-       an:':ik-info: Bu chipset ichidagi integratsiyalashgan kontroller (bus 0) — tashqi PCIe ulanish parametrlari yo‘q. SATA disklar shu orqali ishlaydi.'},
+      {cat:'Display adapters',n:'NVIDIA GeForce GPU (sample)',hw:'PCI\\VEN_10DE&DEV_2803&SUBSYS_40E81462&REV_A1',loc:'PCI bus 1, device 0, function 0',cs:1,ms:4,cw:16,mw:16,gpu:1,
+       an:':ik-info: At idle the speed is Gen 1 (2.5 GT/s) — power saving. Click “Apply load”: it rises to Gen 4. Width x16/x16 — full.'},
+      {cat:'Storage controllers',n:'Standard NVM Express Controller',hw:'PCI\\VEN_144D&DEV_A80A&SUBSYS_A801144D&REV_00',loc:'PCI bus 4, device 0, function 0',cs:3,ms:4,cw:4,mw:4,
+       an:':ik-ogoh: The drive supports Gen 4 x4 but runs at Gen 3 x4: it is installed in a Gen 3 M.2 slot on the chipset. The speed has dropped from ≈ 7.9 to ≈ 3.9 GB/s — it is recommended to move the drive to the Gen 4 M.2 slot wired to the processor.'},
+      {cat:'Storage controllers',n:'Standard SATA AHCI Controller',hw:'PCI\\VEN_8086&DEV_7AE2&SUBSYS_7D251462&REV_11',loc:'PCI bus 0, device 23, function 0',cs:0,ms:0,cw:0,mw:0,
+       an:':ik-info: This is an integrated controller inside the chipset (bus 0) — there are no external PCIe link parameters. SATA drives work through it.'},
       {cat:'Network adapters',n:'Realtek PCIe GbE Family Controller',hw:'PCI\\VEN_10EC&DEV_8168&SUBSYS_7D251462&REV_15',loc:'PCI bus 6, device 0, function 0',cs:1,ms:1,cw:1,mw:1,
-       an:':ik-ok: Gen 1 x1 = 250 MB/s — 1 Gbit/s (125 MB/s) Ethernet uchun yetarli. Hammasi joyida.'},
-      {cat:'Network adapters',n:'Intel Wi-Fi 6 adapter (sample) is also available',hw:'PCI\\VEN_8086&DEV_2725&SUBSYS_00248086&REV_1A',loc:'PCI bus 5, device 0, function 0',cs:2,ms:2,cw:1,mw:1,
-       an:':ik-ok: Gen 2 x1 = 500 MB/s ≈ 4 Gbit/s — Wi-Fi 6 ning 2,4 Gbit/s maksimumi uchun yetarli.'},
-      {cat:'System devices',n:'The PCI Express Root Port is',hw:'PCI\\VEN_8086&DEV_A70D&SUBSYS_7D251462&REV_01',loc:'PCI bus 0, device 1, function 0',cs:4,ms:5,cw:16,mw:16,
-       an:':ik-info: Videokarta ulangan protsessor porti. Port Gen 5 ni qo‘llaydi, karta esa Gen 4 — ulanish Gen 4 da kelishiladi (bo‘sh holatda port ham pasayadi).'}];
+       an:':ik-ok: Gen 1 x1 = 250 MB/s — enough for 1 Gbit/s (125 MB/s) Ethernet. Everything is fine.'},
+      {cat:'Network adapters',n:'Intel Wi-Fi 6 adapter (sample)',hw:'PCI\\VEN_8086&DEV_2725&SUBSYS_00248086&REV_1A',loc:'PCI bus 5, device 0, function 0',cs:2,ms:2,cw:1,mw:1,
+       an:':ik-ok: Gen 2 x1 = 500 MB/s ≈ 4 Gbit/s — enough for the 2.4 Gbit/s maximum of Wi-Fi 6.'},
+      {cat:'System devices',n:'PCI Express Root Port',hw:'PCI\\VEN_8086&DEV_A70D&SUBSYS_7D251462&REV_01',loc:'PCI bus 0, device 1, function 0',cs:4,ms:5,cw:16,mw:16,
+       an:':ik-info: The processor port the graphics card is connected to. The port supports Gen 5 and the card Gen 4 — the link is negotiated at Gen 4 (at idle the port also slows down).'}];
     var tree=w.querySelector('.dm-tree'),sel=w.querySelector('.dm-sel'),cur=-1,h='',last='';
     DEV.forEach(function(d,i){if(d.cat!==last){h+='<div class="dm-cat">▾ '+d.cat+'</div>';last=d.cat;}h+='<div class="dm-dev" data-i="'+i+'">'+d.n+'</div>';});
     tree.innerHTML=h;
-    var PROPS=['Device description','Hardware Ids','Location information','PCI current link','PCI max link speed is','PCI current link','PCI max link width'];
+    var PROPS=['Device description','Hardware Ids','Location information','PCI current link speed','PCI max link speed','PCI current link width','PCI max link width'];
     sel.innerHTML=PROPS.map(function(p){return '<option>'+p+'</option>';}).join('');
     function val(){
       if(cur<0){w.querySelector('.dm-val').textContent='';return;}
@@ -784,10 +784,10 @@ ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot
       if(p==='Device description')v=d.n;
       else if(p==='Hardware Ids'){var b=d.hw.split('&');v=d.hw+'\n'+b[0]+'&'+b[1]+'&'+b[2]+'\n'+b[0]+'&'+b[1]+'&'+b[3]+'\n'+b[0]+'&'+b[1];}
       else if(p==='Location information')v=d.loc;
-      else if(!d.ms)v='(bu qurilma uchun mavjud emas)';
-      else if(p==='PCI current link')v=d.cs+'   ('+SPD[d.cs]+')';
-      else if(p==='PCI max link speed is')v=d.ms+'   ('+SPD[d.ms]+')';
-      else if(p==='PCI current link')v=d.cw+'   (x'+d.cw+')';
+      else if(!d.ms)v='(not available for this device)';
+      else if(p==='PCI current link speed')v=d.cs+'   ('+SPD[d.cs]+')';
+      else if(p==='PCI max link speed')v=d.ms+'   ('+SPD[d.ms]+')';
+      else if(p==='PCI current link width')v=d.cw+'   (x'+d.cw+')';
       else v=d.mw+'   (x'+d.mw+')';
       w.querySelector('.dm-val').textContent=v;
     }
@@ -796,15 +796,15 @@ ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot
       w.querySelector('.dm-name').textContent=DEV[cur].n+' Properties';w.querySelector('.dm-btn').style.display=DEV[cur].gpu?'':'none';
       w.querySelector('.dm-an').innerHTML=DEV[cur].an;val();});
     sel.addEventListener('change',val);
-    w.querySelector('.dm-btn').addEventListener('click',function(){var d=DEV[0];d.cs=d.cs===1?4:1;this.textContent=d.cs===4?'Yuklamani to‘xtatish':'Apply load to the GPU (render test)';
-      w.querySelector('.dm-an').innerHTML=d.cs===4?':ik-ok: Yuklama ostida ulanish Gen 4 x16 (16.0 GT/s) ga ko‘tarildi — karta to‘liq imkoniyatda. Yuklama tugagach, yana Gen 1 ga tushadi.':d.an;val();});
+    w.querySelector('.dm-btn').addEventListener('click',function(){var d=DEV[0];d.cs=d.cs===1?4:1;this.textContent=d.cs===4?'Stop the load':'Apply load to the GPU (render test)';
+      w.querySelector('.dm-an').innerHTML=d.cs===4?':ik-ok: Under load the link rose to Gen 4 x16 (16.0 GT/s) — the card is at full capability. When the load ends it drops to Gen 1 again.':d.an;val();});
   })();
   </script>
   <div class="w-quiz" data-title="Questions on the replica"><script type="application/json">
-  [{"q":"Which device is restricted by the slot?","o":["Standard NVM Express Controller is also available .","This is a Realtek PCIe","Wi-Fi adapter","The SATA AHCI controller is"],"a":0,"e":"Max 4 (16 GT/s), current 3 (8 GT/s) is a constant deceleration, not an energy saving."},
+  [{"q":"Which device is limited because of its slot?","o":["Standard NVM Express Controller","Realtek PCIe GbE","Wi-Fi adapter","SATA AHCI Controller"],"a":0,"e":"Max 4 (16 GT/s), current 3 (8 GT/s) — a permanent downgrade, not power saving."},
    {"q":"Which manufacturer does VEN_144D belong to?","o":["Samsung","NVIDIA","Intel","Realtek"],"a":0,"e":"144D — Samsung Electronics."},
-   {"q":"Why doesn't the SATA AHCI controller have link speed?","o":["It is integrated into the chipset (bus 0)","U buzilgan","U USB qurilma","Drayver o‘rnatilmagan"],"a":0,"e":"The integrated controller is not connected via an external PCIe line."},
-   {"q":"Realtek's Gen 1 x1 network card, is that enough for a 1 Gbit Ethernet?","o":["Ha: 250 MB/s > 125 MB/s","No, you need Gen 3","Enough for Wi-Fi only","Bilib bo‘lmaydi"],"a":0,"e":"1 Gbit/s = 125 MB/s."}]
+   {"q":"Why does the SATA AHCI controller have no link speed?","o":["It is integrated inside the chipset (bus 0)","It is faulty","It is a USB device","The driver is not installed"],"a":0,"e":"An integrated controller is not connected through an external PCIe lane."},
+   {"q":"A Realtek network card is Gen 1 x1. Is this enough for 1 Gbit Ethernet?","o":["Ha: 250 MB/s > 125 MB/s","No, Gen 3 is needed","It is enough only for Wi-Fi","It cannot be known"],"a":0,"e":"1 Gbit/s = 125 MB/s."}]
   </script></div>
 
   <h3>Worked task 2. HWiNFO, GPU-Z, CrystalDiskInfo and lspci</h3>
@@ -850,9 +850,9 @@ for nom, mg, mx, cg, cx in qurilmalar:
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"GPU-Z satri","task":"<p><code>Bus Interface: PCIe x16 4.0 @ x8 4.0</code> (o‘yin ishlab turibdi).</p>","predict":{"q":"Nima bo‘lgan?","o":["The card is working on x8 slots or divided lines","Energiya tejash","Hammasi normal x16","Drayver eski"],"a":0},"result":"Width decreased by x8","why":"Yuklama ostida avlod 4.0 — demak energiya tejash emas. Kenglik x8: karta ikkinchi slotda yoki M.2 uyasi bilan liniyalar bo‘lishilgan.","more":"Check the line breakdown table in the motherboard guide."},
-   {"t":"LnkSta","task":"<p><code>LnkCap: Speed 8GT/s, Width x4</code> / <code>LnkSta: Speed 8GT/s, Width x2 (downgraded)</code></p>","predict":{"q":"Tezlik qancha?","o":["≈ 1,97 GB/s","≈ 3,94 GB/s","≈ 985 MB/s","≈ 7.9 GB/s"],"a":0},"result":"Gen 3 x2 ≈ 1969 MB/s","why":"The width halved: 984.6 × 2."},
-   {"t":"Hardware Ids","task":"<p><code>PCI\\VEN_1022&amp;DEV_….</code></p>","predict":{"q":"Ishlab chiqaruvchi?","o":["AMD","Intel","NVIDIA","Samsung"],"a":0},"result":"AMD","why":"1022 AMD (processor and chipset devices). 1002 is also found on AMD (formerly ATI) graphics cards."}]
+  [{"t":"GPU-Z line","task":"<p><code>Bus Interface: PCIe x16 4.0 @ x8 4.0</code> (a game is running).</p>","predict":{"q":"What has happened?","o":["The card is running at x8 — the slot or lanes are shared","Power saving","Everything is normal, x16","The driver is outdated"],"a":0},"result":"The width dropped to x8","why":"The generation is 4.0 under load — so it is not power saving. Width x8: the card is in the second slot or lanes are shared with an M.2 slot.","more":"Check the lane allocation table in the motherboard manual."},
+   {"t":"LnkSta","task":"<p><code>LnkCap: Speed 8GT/s, Width x4</code> / <code>LnkSta: Speed 8GT/s, Width x2 (downgraded)</code></p>","predict":{"q":"What is the speed?","o":["≈ 1.97 GB/s","≈ 3.94 GB/s","≈ 985 MB/s","≈ 7.9 GB/s"],"a":0},"result":"Gen 3 x2 ≈ 1969 MB/s","why":"The width is halved: 984.6 × 2."},
+   {"t":"Hardware Ids","task":"<p><code>PCI\\VEN_1022&amp;DEV_….</code></p>","predict":{"q":"The manufacturer?","o":["AMD","Intel","NVIDIA","Samsung"],"a":0},"result":"AMD","why":"1022 — AMD (processor and chipset devices). On AMD (formerly ATI) graphics cards 1002 also appears."}]
   </script></div>
 </section>
 
@@ -1065,11 +1065,11 @@ print("DMI tor bo‘g‘iz" if pch > dmi else "DMI yetarli")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What mode is required to view the connection tree of devices in Device Manager?","o":["View → Devices by connection","View → Devices by type","Action → Scan for hardware changes","View → Show hidden devices"],"a":0,"e":"This will show that the Root Port → device is connected."},
-   {"q":"GPU-Z: «PCIe x16 3.0 @ x16 3.0». Xulosa?","o":["Gen 3 x16, at full capacity","Working on Gen 1","x8 ga tushgan","The card is not PCIe"],"a":0,"e":"The current state after @ is the same as the potential."},
-   {"q":"Which device does the [0108] class code in lspci represent?","o":["NVMe kontroller","Videokarta","Ethernet","USB kontroller"],"a":0,"e":"01 is mass storage, 08 is non-volatile memory (NVMe)."},
-   {"q":"Gen 4 x4 NVMe, slot Gen 4 x2, what's the speed?","o":["≈ 3,94 GB/s","≈ 7.88 GB/s","≈ 1,97 GB/s","≈ 15.75 GB/s"],"a":0,"e":"1969 × 2 ≈ 3938 MB/s."},
-   {"q":"CrystalDiskInfo: «PCIe 3.0 x4 | PCIe 4.0 x4». Qaysi qism joriy holat?","o":["Chapdagi (PCIe 3.0 x4)","O‘ngdagi","Both are the same","Hech biri"],"a":0,"e":"On the left is current mode, and on the right is applicable maximum."}]
+  [{"q":"Which view is needed in Device Manager to see the connection tree of devices?","o":["View → Devices by connection","View → Devices by type","Action → Scan for hardware changes","View → Show hidden devices"],"a":0,"e":"Then the link Root Port → device is visible."},
+   {"q":"GPU-Z: “PCIe x16 3.0 @ x16 3.0”. Conclusion?","o":["Gen 3 x16, at full capability","It is running at Gen 1","x8 ga tushgan","The card is not PCIe"],"a":0,"e":"The current state after “@” equals the capability."},
+   {"q":"Which device does the class code [0108] in lspci denote?","o":["NVMe kontroller","Graphics card","Ethernet","USB kontroller"],"a":0,"e":"01 — mass storage, 08 — Non-Volatile memory (NVMe)."},
+   {"q":"Gen 4 x4 NVMe, slot Gen 4 x2. Speed?","o":["≈ 3.94 GB/s","≈ 7.88 GB/s","≈ 1.97 GB/s","≈ 15.75 GB/s"],"a":0,"e":"1969 × 2 ≈ 3938 MB/s."},
+   {"q":"CrystalDiskInfo: “PCIe 3.0 x4 | PCIe 4.0 x4”. Which part is the current state?","o":["The one on the left (PCIe 3.0 x4)","The one on the right","Both are the same","Hech biri"],"a":0,"e":"On the left is the current mode, on the right the supported maximum."}]
   </script></div>
 </section>
 
@@ -1458,7 +1458,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

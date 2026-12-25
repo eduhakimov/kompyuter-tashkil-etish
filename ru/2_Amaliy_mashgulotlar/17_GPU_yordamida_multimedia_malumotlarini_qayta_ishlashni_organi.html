@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Пиксель и канал","d":"Пиксель самая маленькая точка изображения. В RGB-изображении на каждом пикселе 3 канала (красный, зеленый, синий), каждый 0255 (8 бит)."},
-   {"t":"Фильтр с точками","d":"Каждый пиксель меняется только в зависимости от его значения: серость, инверсия, яркость, контраст."},
-   {"t":"Соседний фильтр (конвульсия)","d":"Пиксель рассчитывается вместе с соседями: затуманивание, заострение, Собель. Ядро (ядро) матрица весов, например 3×3."},
-   {"t":"Глобальное действие (редукция)","d":"Один результат для всего изображения: гистограмма, средняя яркость."},
-   {"t":"Sheyder (shader)","d":"Фрагментный шейдер является основой фильтров изображений."},
-   {"t":"Kadr byudjeti","d":"Время обработки одного кадра: 30 кадров/с → 33,3 мс, 60 кадров/с → 16,7 мс. Увеличивая снижаем кадры."},
-   {"t":"ЮВ и субдискретизация","d":"Video odatda YUV da saqlanadi: Y — yorqinlik, U/V — rang. 4:2:0 da rang to‘rt pikselga bitta — hajm ikki barobar kichik."},
-   {"t":"Mercury Playback Engine (двигатель воспроизведения)","d":"Двигатель воспроизведения и рендеринга для Adobe Premiere Pro. В режиме GPU Acceleration (CUDA/OpenCL/Metal) рассчитывает эффекты на видеокарте."}
+   {"t":"Пиксель и канал","d":"Пиксель — наименьшая точка изображения. В RGB-изображении у каждого пикселя 3 канала (красный, зелёный, синий), каждый 0–255 (8 бит)."},
+   {"t":"Точечный (point) фильтр","d":"Каждый пиксель меняется только в зависимости от своего значения: оттенки серого, инверсия, яркость, контраст. Идеально параллельная работа."},
+   {"t":"Фильтр по соседям (свёртка)","d":"Пиксель вычисляется вместе с соседями: размытие, резкость, Sobel. Ядро (kernel) — матрица весов, например 3×3."},
+   {"t":"Глобальная операция (редукция)","d":"Один результат по всему изображению: гистограмма, средняя яркость. На GPU требуется объединять частичные результаты (reduction)."},
+   {"t":"Sheyder (shader)","d":"Небольшая программа на GPU, выполняемая для каждой вершины (vertex) или пикселя (fragment). Фрагментный шейдер — основа фильтров изображений."},
+   {"t":"Бюджет кадра","d":"Время, отведённое на обработку одного кадра: 30 кадр/с → 33,3 мс, 60 кадр/с → 16,7 мс. При превышении кадры пропадают."},
+   {"t":"YUV и субдискретизация","d":"Видео обычно хранят в YUV: Y — яркость, U/V — цвет. В 4:2:0 цвет один на четыре пикселя — объём вдвое меньше."},
+   {"t":"Mercury Playback Engine","d":"Движок воспроизведения и рендера Adobe Premiere Pro. В режиме «GPU Acceleration (CUDA/OpenCL/Metal)» вычисляет эффекты на видеокарте."}
   ]
   </script></div>
 </section>
@@ -697,10 +697,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   [-2  0  +2]       [ 0   0   0]
   [-1  0  +1]       [+1  +2  +1]      chegara kuchi = |Gx| + |Gy|  (yoki √(Gx² + Gy²))</pre>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"В сером фильтре каждый пиксель не зависит от других пикселей.","a":true,"e":"Поэтому он идеально подходит для графического процессора: отдельный поток на каждый пиксель."},
-   {"s":"При 3х3 затуманивании для каждого выходного пикселя будет считываться 9 входных пикселей.","a":true,"e":"Markaz + 8 qo‘shni."},
-   {"s":"Бюджет кадров для видео 60 к/с составляет 60 мс.","a":false,"e":"1000 / 60 ≈ 16,7 ms."},
-   {"s":"Зеленый имеет наибольший вес в формуле серого.","a":true,"e":"Человеческий глаз наиболее чувствителен к зелёному: 0,587."}]
+  [{"s":"В фильтре оттенков серого пиксели не зависят друг от друга.","a":true,"e":"Поэтому он идеален для GPU: отдельный поток на каждый пиксель."},
+   {"s":"При размытии 3×3 на каждый выходной пиксель читается 9 входных.","a":true,"e":"Центр + 8 соседей."},
+   {"s":"Для видео 60 кадр/с бюджет кадра равен 60 мс.","a":false,"e":"1000 / 60 ≈ 16,7 ms."},
+   {"s":"У зелёного самый большой вес в формуле оттенков серого.","a":true,"e":"Человеческий глаз наиболее чувствителен к зелёному: 0,587."}]
   </script></div>
 </section>
 
@@ -777,7 +777,7 @@ print("O‘rtacha yorqinlik:", round(float(gray.mean()), 1))
       sx.fillStyle='#064e3b'; sx.beginPath(); sx.moveTo(0,H); sx.lineTo(220,250); sx.lineTo(440,H); sx.fill();
       sx.fillStyle='#14532d'; sx.beginPath(); sx.moveTo(260,H); sx.lineTo(540,210); sx.lineTo(820,H); sx.fill();
       for(var y=0;y<6;y++)for(var x=0;x<10;x++){ if((x+y)%2){ sx.fillStyle='#0b1020'; sx.fillRect(590+x*34,330+y*30,34,30);} else { sx.fillStyle='#e5e7eb'; sx.fillRect(590+x*34,330+y*30,34,30);} }
-      sx.fillStyle='#ffffff'; sx.font='bold 62px с сан-серифом'; sx.fillText('ANDIJON 2026',50,100);
+      sx.fillStyle='#ffffff'; sx.font='bold 62px sans-serif'; sx.fillText('ANDIJON 2026',50,100);
       var d=sx.getImageData(0,0,W,H), p=d.data; for(var i=0;i<p.length;i+=4){ var n=(Math.random()-.5)*36; p[i]+=n; p[i+1]+=n; p[i+2]+=n; } sx.putImageData(d,0,0);
     }
     gen();
@@ -856,23 +856,23 @@ print("O‘rtacha yorqinlik:", round(float(gray.mean()), 1))
     }
     function med(a){ a=a.slice().sort(function(x,y){return x-y;}); return a[1]; }
     function table(){
-      w.querySelector('.a17-tb').innerHTML=Object.keys(res).map(function(k){ var r=res[k]; return '<tr><td>'+NM[k]+'</td><td>'+r[0].toFixed(1)+'</td><td>'+(r[1]===null?'—':r[1].toFixed(1))+'</td><td>'+(r[1]?(r[0]/r[1]).toFixed(1)+'×':'—')+'</td><td>CPU: '+(r[0]<=16.7?'ha':'yo‘q')+' · GPU: '+(r[1]===null?'—':(r[1]<=16.7?'ha':'yo‘q'))+'</td></tr>'; }).join('');
+      w.querySelector('.a17-tb').innerHTML=Object.keys(res).map(function(k){ var r=res[k]; return '<tr><td>'+NM[k]+'</td><td>'+r[0].toFixed(1)+'</td><td>'+(r[1]===null?'—':r[1].toFixed(1))+'</td><td>'+(r[1]?(r[0]/r[1]).toFixed(1)+'×':'—')+'</td><td>CPU: '+(r[0]<=16.7?'ha':'нет')+' · GPU: '+(r[1]===null?'—':(r[1]<=16.7?'ha':'нет'))+'</td></tr>'; }).join('');
     }
-    w.querySelector('.a17-cpu').addEventListener('click',function(){ var t=cpu(prm()); msg.innerHTML='Процессор (JavaScript, 1 поток): <b>'+t.toFixed(1)+' ms</b> — '+(W*H).toLocaleString()+' piksel birma-bir.'; });
-    w.querySelector('.a17-gpu').addEventListener('click',function(){ var t=gpu(prm()); msg.innerHTML=t===null?':ik-ogoh: Bu brauzerda WebGL mavjud emas yoki o‘chirilgan — GPU qismi ishlamaydi. Brauzer sozlamalarida apparat tezlashtirishni tekshiring.':'ГПУ (WebGL шейдер): <b>'+t.toFixed(1)+' ms (всего)</b> с загрузкой, вычислением и возвращением результата.'; });
+    w.querySelector('.a17-cpu').addEventListener('click',function(){ var t=cpu(prm()); msg.innerHTML='CPU (JavaScript, 1 поток): <b>'+t.toFixed(1)+' ms</b> — '+(W*H).toLocaleString()+' пикс. по одному.'; });
+    w.querySelector('.a17-gpu').addEventListener('click',function(){ var t=gpu(prm()); msg.innerHTML=t===null?':ik-ogoh: В этом браузере WebGL недоступен или отключён — часть с GPU не работает. Проверьте аппаратное ускорение в настройках браузера.':'GPU (шейдер WebGL): <b>'+t.toFixed(1)+' мс</b> — вместе с загрузкой, вычислением и возвратом результата.'; });
     w.querySelector('.a17-cmp').addEventListener('click',function(){
-      var P=prm(); msg.textContent='O‘lchanmoqda…';
+      var P=prm(); msg.textContent='Измерение…';
       setTimeout(function(){
         gpu(P);
         var c=[],g=[]; for(var k=0;k<3;k++){ c.push(cpu(P)); var tg=gpu(P); if(tg!==null) g.push(tg); }
         var mc=med(c), mg=g.length?med(g):null; res[P.m]=[mc,mg]; table();
-        msg.innerHTML=mg===null?':ik-ogoh: WebGL yo‘q — faqat CPU o‘lchandi.':':ik-ok: '+NM[P.m]+': CPU '+mc.toFixed(1)+' ms, GPU '+mg.toFixed(1)+' ms → <b>'+(mc/mg).toFixed(1)+'×</b>. '+(P.m===3||P.m===4?'В соседнем фильтре CPU делает много считываний для каждого пикселя большая разница.':'Пиксельный фильтр также легче для процессора, поэтому нагрузка/возвращение в GPU значительна.');
-        if(Object.keys(res).length>=3 && window.KG && window.KG.setScore) window.KG.setScore('a17-lab',1,1,'Filtr laboratoriyasi');
+        msg.innerHTML=mg===null?':ik-ogoh: WebGL нет — измерен только CPU.':':ik-ok: '+NM[P.m]+': CPU '+mc.toFixed(1)+' ms, GPU '+mg.toFixed(1)+' ms → <b>'+(mc/mg).toFixed(1)+'×</b>. '+(P.m===3||P.m===4?'В фильтре по соседям CPU делает много чтений на каждый пиксель — разница велика.':'Точечный фильтр лёгок и для CPU, поэтому доля загрузки и возврата на GPU заметна.');
+        if(Object.keys(res).length>=3 && window.KG && window.KG.setScore) window.KG.setScore('a17-lab',1,1,'Лаборатория фильтрации');
       },30);
     });
     w.querySelector('.a17-file').addEventListener('change',function(){
       var f=this.files&&this.files[0]; if(!f) return; var im=new Image(), url=URL.createObjectURL(f);
-      im.onload=function(){ sx.fillStyle='#000'; sx.fillRect(0,0,W,H); var s=Math.min(W/im.width,H/im.height), dw=im.width*s, dh=im.height*s; sx.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh); URL.revokeObjectURL(url); res={}; table(); msg.textContent='Изображение загружено (только на этой странице, никуда не будет отправлено). Выберите фильтр.'; };
+      im.onload=function(){ sx.fillStyle='#000'; sx.fillRect(0,0,W,H); var s=Math.min(W/im.width,H/im.height), dw=im.width*s, dh=im.height*s; sx.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh); URL.revokeObjectURL(url); res={}; table(); msg.textContent='Изображение загружено (только на этой странице, никуда не отправляется). Выберите фильтр.'; };
       im.src=url;
     });
     ox.drawImage(src,0,0);
@@ -880,9 +880,9 @@ print("O‘rtacha yorqinlik:", round(float(gray.mean()), 1))
   </script>
 
   <div class="w-trials" data-title="Прогноз в лаборатории"><script type="application/json">
-  [{"t":"Pikselli filtr","task":"<p>Сравните фильтр инверсия.</p>","predict":{"q":"Какое ускорение GPU?","o":["Маленький (15×): легкая работа, большая доля времени погрузки/возвращения","100× dan ko‘p","Процессор всегда быстрее","Bir xil"],"a":0},"result":"Обычно несколько раз (в зависимости от компьютера)","why":"Уменьшение на один пиксель также делает процессор быстрее. Большая часть времени GPU уходит на отправку изображения в видеопамять и считывание результатов.","more":"Поэтому монтажные программы используют много эффектов последовательно, пока кадр находится на графическом процессоре."},
-   {"t":"Qo‘shnili filtr","task":"<p>Сравните Box blur 5×5.</p>","predict":{"q":"Что такое ускорение относительно обратного?","o":["Kattaroq","Kichikroq","Bir xil","Блюр не работает на графических процессорах"],"a":0},"result":"Обычно несколько десятков раз","why":"Для каждого пикселя выхода 25 считываний и сложений: счет увеличивается, а перенос остается неизменным. По мере повышения арифметической интенсивности преимущество GPU возрастает (кровельница в приложении 16).","more":"Попробуй с Собелем."},
-   {"t":"Kadr byudjeti","task":"<p>Смотрите столбец в таблице 60 кадров/с.</p>","predict":{"q":"На 0,5 Мп изображение, CPU blur может вместить 60 кадров в секунду? а на 4K (8,3 Мп)?","o":["На большинстве компьютеров это сложно на 0,5 МПа, а на 4K почти невозможно с CPU.","И то , и другое","Поддерживает только 4K","Кадровый бюджет не зависит от размера"],"a":0},"result":"Кадр 4K в 16 раз больше время также ≈ в 16 раз","why":"Объем работы пропорционален количеству пикселей, поэтому в 4K-монтаже эффекты не будут восприниматься GPU в реальном времени.","more":"В задаче 6 вы вставляете это в формулу."}]
+  [{"t":"Пиксельный фильтр","task":"<p>Сравните фильтр «Инверсия».</p>","predict":{"q":"Каким будет ускорение на GPU?","o":["Небольшое (1–5×): работа лёгкая, загрузка и возврат занимают большую долю","Больше 100×","CPU всегда быстрее","Такой же"],"a":0},"result":"Обычно в несколько раз (зависит от компьютера)","why":"Одно вычитание на пиксель — CPU тоже делает это быстро. Большая часть времени GPU уходит на отправку изображения в видеопамять и чтение результата.","more":"Поэтому программы монтажа применяют много эффектов подряд, пока кадр находится на GPU."},
+   {"t":"Фильтр по соседям","task":"<p>Сравните «Box blur 5×5».</p>","predict":{"q":"Каково ускорение по сравнению с инверсией?","o":["Больше","Kichikroq","Такой же","На GPU размытие не работает"],"a":0},"result":"Обычно в несколько десятков раз","why":"25 чтений и сложений на каждый выходной пиксель: вычислений больше, а копирование то же. С ростом арифметической интенсивности преимущество GPU растёт (roofline из практического занятия 16).","more":"Проверьте и с Sobel."},
+   {"t":"Бюджет кадра","task":"<p>Посмотрите в таблице столбец «Укладывается в 60 кадр/с?».</p>","predict":{"q":"Укладывается ли размытие на CPU в 60 кадр/с на изображении 0,5 МП? А на 4K (8,3 МП)?","o":["На многих компьютерах трудно при 0,5 МП, а в 4K на CPU почти невозможно","Свободно в обоих случаях","Укладывается только в 4K","Бюджет кадра не зависит от размера"],"a":0},"result":"Кадр 4K в 16 раз больше — и время ≈ в 16 раз больше","why":"Объём работы пропорционален числу пикселей. Поэтому при монтаже 4K эффекты без GPU в реальном времени не посмотреть.","more":"В задании 6 вы запишете это формулой."}]
   </script></div>
 
   <h3>Пример задания 3. GPU-ускорение в монтажной программе</h3>
@@ -928,12 +928,12 @@ print("O‘rtacha yorqinlik:", round(float(gray.mean()), 1))
       var mult=rn==='cuda'?1:(rn==='ocl'?1.15:15);
       var t=dec+fx*k*mult, fps=Math.min(30,1000/t), bar=w.querySelector('.a17-bar'), st=w.querySelector('.a17-st');
       var col, txt;
-      if(rendered){ col='#34D399'; txt='ЗЕЛЫЙ воспроизведение из предварительно рендерованного файла: 30 кадров в секунду.'; seenGreen=true; }
-      else if(t<=33.3){ col='#FBBF24'; txt='Ожидается исполнение SARIQ в реальном времени.'; }
-      else { col='#FB7185'; txt='RED требует рендера для плавного воспроизведения.'; seenRed=true; }
+      if(rendered){ col='#34D399'; txt='ЗЕЛЁНАЯ — воспроизведение из заранее отрендеренного файла: 30 кадр/с.'; seenGreen=true; }
+      else if(t<=33.3){ col='#FBBF24'; txt='ЖЁЛТАЯ — ожидается воспроизведение в реальном времени.'; }
+      else { col='#FB7185'; txt='КРАСНАЯ — для плавного воспроизведения нужен рендер.'; seenRed=true; }
       bar.style.background=col;
-      st.innerHTML='Время в кадре: <b>'+t.toFixed(1)+' ms (всего)</b> (бюджет 33,3 мс) · исполнение: <b>'+(rendered?30:fps.toFixed(0))+' kadr/s</b>'+(rendered||t<=33.3?'':' · выпавшие кадры: ≈ '+(100-fps/30*100).toFixed(0)+'%')+'<br>'+txt+(rn==='sw'&&!rendered?' В режиме "Только программное обеспечение" все эффекты и декодирование на CPU.':'');
-      if(seenRed&&seenGreen&&window.KG&&window.KG.setScore) window.KG.setScore('a17-pr',1,1,'Renderer sozlamalari');
+      st.innerHTML='Время на кадр: <b>'+t.toFixed(1)+' мс</b> (бюджет 33,3 мс) · воспроизведение: <b>'+(rendered?30:fps.toFixed(0))+' кадр/с</b>'+(rendered||t<=33.3?'':' · пропущено кадров: ≈ '+(100-fps/30*100).toFixed(0)+'%')+'<br>'+txt+(rn==='sw'&&!rendered?' В режиме «Software Only» все эффекты и декодирование выполняются на CPU.':'');
+      if(seenRed&&seenGreen&&window.KG&&window.KG.setScore) window.KG.setScore('a17-pr',1,1,'Настройки рендерера');
     }
     w.addEventListener('change',function(){ rendered=false; upd(); });
     w.querySelector('.a17-rd').addEventListener('click',function(){ rendered=true; upd(); });
@@ -1196,11 +1196,11 @@ print("Amallar:", k)
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какой фильтр получает наибольшую отдачу от графического процессора (при одинаковом размере изображения)?","o":["Большое ядро затухания (например, 15×15)","Inversiya","Читать изображение с диска","Переименовать файл"],"a":0,"e":"Большое количество счетов на пиксель высокая арифметическая интенсивность."},
-   {"q":"Сколько стоит бюджет кадров при 4K 30 кадров в секунду?","o":["33,3 ms","16,7 ms","30 ms","8,3 ms"],"a":0,"e":"1000 / 30."},
-   {"q":"Что означает красная линия на графике Premiere Pro?","o":["Необходимо предварительное рендеринг для плавного воспроизведения","Render qilingan","Klip o‘chirilgan","Ovoz yo‘q"],"a":0,"e":"Зеленый отображается, желтый позволяет в режиме реального времени, красный требует воспроизведения."},
-   {"q":"1080p, 4:2:0, 8 bit kadr hajmi?","o":["≈ 3,11 MB","≈ 6,22 MB","≈ 2,07 MB","≈ 1,04 MB"],"a":0,"e":"1920 × 1080 × 1,5."},
-   {"q":"Какой параметр используется для хранения в памяти GPU от декодирования кадра до кодирования в FFmpeg?","o":["-hwaccel_output_format ввод","-preset slow","-crf 23","-an"],"a":0,"e":"Фрейм не возвращается в процессор экономит трафик PCIe."}]
+  [{"q":"Какой фильтр получает от GPU наибольшую пользу (при одном размере изображения)?","o":["Размытие с большим ядром (например, 15×15)","Inversiya","Чтение изображения с диска","Переименование файла"],"a":0,"e":"Много вычислений на пиксель — высокая арифметическая интенсивность."},
+   {"q":"Каков бюджет кадра при 4K 30 кадр/с?","o":["33,3 ms","16,7 ms","30 ms","8,3 ms"],"a":0,"e":"1000 / 30."},
+   {"q":"Что означает красная линия на временной шкале в Premiere Pro?","o":["Для плавного воспроизведения нужен предварительный рендер","Отрендерено","Клип отключён","Нет звука"],"a":0,"e":"Зелёная — отрендерено, жёлтая — возможно в реальном времени, красная — нужен рендер."},
+   {"q":"Размер кадра 1080p, 4:2:0, 8 бит?","o":["≈ 3,11 MB","≈ 6,22 MB","≈ 2,07 MB","≈ 1,04 MB"],"a":0,"e":"1920 × 1080 × 1,5."},
+   {"q":"Каким параметром FFmpeg кадр держат в памяти GPU от декодирования до кодирования?","o":["-hwaccel_output_format cuda","-preset slow","-crf 23","-an"],"a":0,"e":"Кадр не возвращается в CPU — экономится трафик PCIe."}]
   </script></div>
 </section>
 
@@ -1222,18 +1222,18 @@ print("Amallar:", k)
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Механизмы ускорения CPU и GPU в мультимедийных программах»</b> (4 часа). Для программы или эффекта из вашего варианта составьте таблицу: как включается GPU-ускорение, какой API используется (CUDA, OpenCL, Metal, DirectX, Vulkan), какие эффекты выполняются на GPU, а какие на CPU; по возможности измерьте на своём компьютере время экспорта в обоих режимах.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Adobe Premiere Pro: Mercury Playback Engine и Lumetri Color (встроенные в сеть)",
-   "DaVinci Resolve: режим обработки графических процессоров и снижение шума",
-   "Adobe After Effects: ускоренные эффекты с помощью GPU",
-   "CapCut (компьютерная версия): аппаратное ускорение экспорта и эффектов",
-   "OBS Studio: композиция сцены, фильтры и загрузка графического процессора",
-   "Adobe Photoshop: функции, используемые GPU (Liquify, Blur Gallery)",
-   "Ускорение GIMP: GEGL и OpenCL",
-   "Blender Video Sequence Editor и Compositor: обработка графического процессора",
-   "FFmpeg: scale_cuda, overlay_cuda и другие фильтры GPU",
+  ["Adobe Premiere Pro: Mercury Playback Engine и Lumetri Color",
+   "DaVinci Resolve: GPU Processing Mode и Noise Reduction",
+   "Adobe After Effects: эффекты с ускорением на GPU",
+   "CapCut (версия для компьютера): аппаратное ускорение при экспорте и в эффектах",
+   "OBS Studio: композиция сцены, фильтры и загрузка GPU",
+   "Adobe Photoshop: функции, использующие GPU (Liquify, Blur Gallery)",
+   "GIMP: ускорение GEGL и OpenCL",
+   "Blender Video Sequence Editor и Compositor: обработка на GPU",
+   "FFmpeg: scale_cuda, overlay_cuda и другие GPU-фильтры",
    "Браузер: фильтры изображений через WebGL/WebGPU",
-   "Приложение для монтажа смартфона (VN, InShot): использование GPU-сайта телефона",
-   "HandBrake: фильтры (denoise, deinterlace) в CPU и кодирование в GPU"]
+   "Приложение для монтажа на смартфоне (VN, InShot): использование GPU телефона",
+   "HandBrake: фильтры (denoise, deinterlace) на CPU, кодирование на GPU"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1576,7 +1576,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

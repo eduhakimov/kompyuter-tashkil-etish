@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "amaliy", "num": 16, "prog": "kte", "title": "比较 CPU 与 GPU 的计算性能", "lead": "同一个Blender场景，在处理器上渲染要9分钟，在显卡上只要48秒。可是GPU对7-Zip压缩完全没有加速，处理小数组时反而更慢。今天我们用数字检验“GPU更快”这句话：计算理论FLOPS，在基准测试台上测量，再用加速比、阿姆达尔定律和roofline模型分析结果。", "duration": "2 个学时（80 分钟）", "goals": ["根据技术参数计算 CPU 和 GPU 的理论计算性能（GFLOPS/TFLOPS）", "根据基准测试结果计算加速比、效率和几何平均值", "运用阿姆达尔定律和数据传输开销解释实际加速比为什么低于理论值", "利用屋顶线（roofline）模型判断任务受计算限制还是受内存限制", "在自己的电脑上用 Blender Benchmark 和 Geekbench 正确比较 CPU 与 GPU 并撰写报告"], "plan": ["比较 CPU 与 GPU 的计算性能"], "file": "16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "amaliy", "num": 16, "prog": "kte", "title": "比较 CPU 与 GPU 的计算性能", "lead": "同一个Blender场景，在处理器上渲染要9分钟，在显卡上只要48秒。可是GPU对7-Zip压缩完全没有加速，处理小数组时反而更慢。今天我们用数字检验“GPU更快”这句话：计算理论FLOPS，在基准测试台上测量，再用加速比、阿姆达尔定律和roofline模型分析结果。", "duration": "2课时（80分钟）", "goals": ["根据技术参数计算 CPU 和 GPU 的理论计算性能（GFLOPS/TFLOPS）", "根据基准测试结果计算加速比、效率和几何平均值", "运用阿姆达尔定律和数据传输开销解释实际加速比为什么低于理论值", "利用屋顶线（roofline）模型判断任务受计算限制还是受内存限制", "在自己的电脑上用 Blender Benchmark 和 Geekbench 正确比较 CPU 与 GPU 并撰写报告"], "plan": ["比较 CPU 与 GPU 的计算性能"], "file": "16_CPU_va_GPU_hisoblash_unumdorligini_taqqoslash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Tezlanish (speedup)","d":"S = T(eski) / T(yangi). Masalan, CPU 560 s, GPU 48 s bo‘lsa, S = 11,7 marta."},
-   {"t":"Samaradorlik (efficiency)","d":"E = S / N — N ta yadro yoki qurilma qanchalik «halol» ishlatilgani. Ideal holda 100%."},
-   {"t":"Nazariy FLOPS","d":"核心 × 频率 × 一次性浮点动作.实际应用程序永远不会完全做到这一点."},
-   {"t":"FMA （fused multiplyadd） 没有","d":"在一个命令中执行a × b + c是2个操作，因此在GPU FLOPS公式中有× 2."},
-   {"t":"Amdal qonuni","d":"S = 1 / ((1 − p) + p / N): dasturning parallel bo‘lmagan qismi (1 − p) tezlanishning yuqori chegarasini belgilaydi."},
-   {"t":"Arifmetik intensivlik","d":"每个字节的数据处理次数 （FLOP/byte）. 如果低于，则任务将被压缩到内存速度."},
-   {"t":"Roofline modeli","d":"Erishiladigan unumdorlik = min(Peak FLOPS, AI × xotira o‘tkazuvchanligi). Vazifa «tom» ostidami yoki «qiyalik»dami — shuni ko‘rsatadi."},
-   {"t":"升温时间","d":"基准中的第一个不可计算的启动：驱动器，缓存和频率稳定."}
+   {"t":"加速比（speedup）","d":"S = T(旧) / T(新)。例如 CPU 用 560 s、GPU 用 48 s，则 S = 11.7 倍。"},
+   {"t":"效率（efficiency）","d":"E = S / N——N 个核心或设备被“实打实”利用的程度。理想值为 100%。"},
+   {"t":"Nazariy FLOPS","d":"核心数 × 频率 × 每周期浮点运算数。实际程序永远达不到这个值。"},
+   {"t":"FMA (fused multiply–add)","d":"用一条指令完成 a × b + c——计为 2 次运算。因此 GPU 的 FLOPS 公式里有“× 2”。"},
+   {"t":"Amdal qonuni","d":"S = 1 / ((1 − p) + p / N)：程序中不可并行的部分（1 − p）决定了加速比的上限。"},
+   {"t":"算术强度","d":"每字节数据对应的运算次数（FLOP/字节）。该值低时，任务受限于内存速度。"},
+   {"t":"Roofline 模型","d":"可达性能 = min(Peak FLOPS, AI × 内存带宽)。它表明任务处于“屋顶”下还是“斜坡”上。"},
+   {"t":"预热运行（warm-up）","d":"基准测试中不计入结果的第一次运行：让驱动、缓存和频率稳定下来。"}
   ]
   </script></div>
 </section>
@@ -694,10 +694,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td>每瓦性能</td><td>得分 / W 或 FLOPS / W</td><td>用更少能量完成同样工作的设备更“绿色”</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"如果说GPU的理论FLOPS是CPU的10倍，那么任何应用程序在GPU上都会运行速度快10倍.","a":false,"e":"只有在具有良好的并行性和数量限制的任务中，它才会接近."},
-   {"s":"FMA命令被认为是两个浮点的函数.","a":true,"e":"Ko‘paytirish + qo‘shish."},
-   {"s":"尔定律说，当一个程序的10%是连续性的时，加速度不会超过10.","a":true,"e":"Chegara 1 / (1 − p) = 1 / 0,1 = 10."},
-   {"s":"只有一次的基准.","a":false,"e":"至少3次 （经过加热） 并取出中位数."}]
+  [{"s":"如果 GPU 的理论 FLOPS 是 CPU 的 10 倍，任何程序在 GPU 上都会快 10 倍。","a":false,"e":"只有易于并行且受计算限制的任务才接近这一点。"},
+   {"s":"一条 FMA 指令计为两次浮点运算。","a":true,"e":"乘法 + 加法。"},
+   {"s":"根据阿姆达尔定律，若程序有 10% 是串行的，加速比不超过 10。","a":true,"e":"Chegara 1 / (1 − p) = 1 / 0,1 = 10."},
+   {"s":"基准测试做一次就够了。","a":false,"e":"至少 3 次（预热运行之后），并取中位数。"}]
   </script></div>
 </section>
 
@@ -752,18 +752,18 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   (function(){
     var w=document.getElementById('a16-bench'); if(!w) return;
     var K=[
-      {id:'SGEMM',n:'矩阵的乘法是4096×4096 （FP32）',A:[0.180,0.012,0.008],B:[0.450,0.090,0],e:'这是一个经典的GPU任务：1370亿次操作，所有这些都是独立的.'},
-      {id:'Blur4K',n:'4K 镜头的高斯模糊化',A:[0.045,0.0012,0.0010],B:[0.110,0.0060,0],e:'Har piksel alohida — ideal parallellik; diskret GPU da ko‘chirish yadrodan uzoqroq!'},
-      {id:'Blender',n:'在Blender Cycles中染场景',A:[560,47.5,0.5],B:[1380,420,0],e:'Nur kuzatish (ray tracing) — millionlab mustaqil nurlar; GPU RT yadrolari yordam beradi.'},
-      {id:'Sort100M',n:'整数排序 100 万',A:[1.10,0.060,0.032],B:[2.60,0.60,0],e:'在GPU上，Radix排序速度很快，但是要将400MB转移到两边需要32毫秒.'},
-      {id:'ZIP2GB',n:'将 2 GB 文件压缩到 ZIP',A:[38,null,0],B:[95,null,0],e:'没有完整的GPU版本的压缩算法.'},
-      {id:'Sum10K',n:'收集1万个数字',A:[0.000004,0.000012,0.000040],B:[0.000006,0.000015,0],e:'工作非常简单：运行和移动核的成本是计算本身的10倍.'}
+      {id:'SGEMM',n:'矩阵乘法 4096×4096（FP32）',A:[0.180,0.012,0.008],B:[0.450,0.090,0],e:'典型的“为 GPU 而生”的任务：1370 亿次运算，彼此独立。'},
+      {id:'Blur4K',n:'4K 帧高斯模糊',A:[0.045,0.0012,0.0010],B:[0.110,0.0060,0],e:'每个像素独立——理想的并行性；在独立 GPU 上数据传输比内核计算还久！'},
+      {id:'Blender',n:'Blender Cycles 渲染（场景）',A:[560,47.5,0.5],B:[1380,420,0],e:'光线追踪（ray tracing）——数以百万计的独立光线；GPU 的 RT 核心可提供帮助。'},
+      {id:'Sort100M',n:'对 1 亿个整数排序',A:[1.10,0.060,0.032],B:[2.60,0.60,0],e:'基数排序在 GPU 上很快，但 400 MB 往返传输要 32 ms。'},
+      {id:'ZIP2GB',n:'将 2 GB 文件压缩为 ZIP',A:[38,null,0],B:[95,null,0],e:'压缩算法充满串行依赖——实际上没有 GPU 版本。'},
+      {id:'Sum10K',n:'对 1 万个数求和',A:[0.000004,0.000012,0.000040],B:[0.000006,0.000015,0],e:'任务太小：启动内核和传输数据的开销是计算本身的 10 倍。'}
     ];
     var ts=w.querySelector('.a16-task'), sy=w.querySelector('.a16-sys'), rows=[], busy=false, seen={};
     K.forEach(function(k,i){ var o=document.createElement('option'); o.value=i; o.textContent=k.n; ts.appendChild(o); });
-    function f(s){ if(s===null) return 'yo‘q'; if(s<0.001) return (s*1e6).toFixed(0)+' µs'; if(s<1) return (s*1000).toFixed(1)+' ms'; return s.toFixed(1)+' s'; }
+    function f(s){ if(s===null) return '否'; if(s<0.001) return (s*1e6).toFixed(0)+' µs'; if(s<1) return (s*1000).toFixed(1)+' ms'; return s.toFixed(1)+' s'; }
     function tbl(){
-      w.querySelector('.a16-tb').innerHTML=rows.map(function(r){ return '<tr><td>'+r.s+'</td><td>'+r.n+'</td><td>'+r.c+'</td><td>'+(r.g===null?'—':r.g)+'</td><td>'+(r.g===null?'faqat CPU':(r.c/r.g).toFixed(2)+'×')+'</td></tr>'; }).join('');
+      w.querySelector('.a16-tb').innerHTML=rows.map(function(r){ return '<tr><td>'+r.s+'</td><td>'+r.n+'</td><td>'+r.c+'</td><td>'+(r.g===null?'—':r.g)+'</td><td>'+(r.g===null?'仅 CPU':(r.c/r.g).toFixed(2)+'×')+'</td></tr>'; }).join('');
       w.querySelector('.a16-txt').value=rows.map(function(r){ return r.s+'_'+r.id+' '+r.c+' '+(r.g===null?'-':r.g); }).join('\n');
     }
     w.querySelector('.a16-go').addEventListener('click',function(){
@@ -780,13 +780,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
           ib.style.transition='width '+(dg*fr/100)+'ms linear'; ib.style.width=fr+'%';
           ig.style.transition='width '+dg+'ms linear'; ig.style.left='0'; ig.style.width='100%'; ig.style.opacity='.85';
           setTimeout(function(){ w.querySelector('.a16-tg').textContent=f(tg); },dg); }
-        else { w.querySelector('.a16-tg').textContent='qo‘llanmaydi'; }
+        else { w.querySelector('.a16-tg').textContent='不适用'; }
         setTimeout(function(){ w.querySelector('.a16-tc').textContent=f(tc); },dc);
         setTimeout(function(){
           busy=false;
           var m=w.querySelector('.a16-msg');
           if(tg===null) m.innerHTML=':ik-info: '+k.e;
-          else { var S=tc/tg; m.innerHTML=(S>=1?':ik-ok: GPU <b>'+S.toFixed(1)+' marta</b> tez. ':':ik-ogoh: CPU <b>'+(1/S).toFixed(1)+' marta</b> tez! ')+k.e+(d[2]>0?' Ko‘chirish ulushi: '+(d[2]/tg*100).toFixed(0)+'%.':' 没有移动通用内存.'); }
+          else { var S=tc/tg; m.innerHTML=(S>=1?':ik-ok: GPU <b>'+S.toFixed(1)+' 倍</b>的速度。 ':':ik-ogoh: CPU <b>'+(1/S).toFixed(1)+' 倍</b>的速度！ ')+k.e+(d[2]>0?' 数据传输占比： '+(d[2]/tg*100).toFixed(0)+'%.':' 共享内存——无需传输。'); }
           var c=+tc.toPrecision(3), g=tg===null?null:+tg.toPrecision(3);
           rows=rows.filter(function(r){ return !(r.s===s&&r.id===k.id); }); rows.push({s:s,id:k.id,n:k.n,c:c,g:g}); tbl();
           seen[s+k.id]=1; if(Object.keys(seen).length>=5 && window.KG && window.KG.setScore) window.KG.setScore('a16-bench',1,1,'Benchmark stendi');
@@ -798,10 +798,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <div class="w-trials" data-title="先在测试台上预测，再测量"><script type="application/json">
-  [{"t":"Kichik vazifa","task":"<p>站点A，收集一万个数字.</p>","predict":{"q":"Kim yutadi?","o":["CPU","GPU","Teng","GPU 的速度是 100 倍"],"a":0},"result":"CPU ≈ 4 µs, GPU ≈ 52 µs","why":"这笔交易太小了，把数据传输到GPU并运行核心 （几十微秒） 超过了账户的成本.","more":"在B站做同样的事情：iGPU没有移动，但仍然有核心运行成本."},
-   {"t":"缩小： 中核和移动","task":"<p>展位A，4K图像的高斯模糊.</p>","predict":{"q":"总的GPU时间有多长？","o":["Taxminan yarmi","1% dan kam","Hammasi","Ko‘chirish yo‘q"],"a":0},"result":"1.0 秒移动 + 1.2 秒计算","why":"过器非常轻松，通过PCIe传输12MB的镜头等于计算.因此，编辑程序会在GPU上连续应用多个效果而不会返回镜头.","more":"在B站，没有移动 虽然iGPU速度较慢，但差异很小."},
-   {"t":"ZIP siqish","task":"<p>压缩任何台2GB文件到ZIP.</p>","predict":{"q":"那么GPU的结果是什么呢？","o":["不支持 任务将留在 CPU 中","10 marta tez","2 marta tez","Ozgina sekin"],"a":0},"result":"没有GPU版本","why":"压缩算法 （LZ77+Huffman） 在每个步骤中都会查看前面的数据. 这是一个序列关系，而不是核数量，而是单个核速率和切割值.","more":"这就是7-Zip内部基准测试的 CPU （和内存滞后）."},
-   {"t":"混合器：独立的和内置的GPU","task":"<p>在A和B台上运行混合器任务.</p>","predict":{"q":"在 iGPU 站 B 上，与 A 的 GPU 加速是多少？","o":["Ancha kichik (≈ 3×)","Kattaroq (≈ 20×)","Bir xil","不能在iGPU上染"],"a":0},"result":"A: ≈ 11,7×, B: ≈ 3,3×","why":"虽然iGPU的内核数量比GDDR6少4倍，而且总存储速度也低于GDDR6，但B的 GPU仍然比CPU快，并行染效果非常好.","more":"现在把结果从表格上转移出来，我们将在第6个任务中使用它们."}]
+  [{"t":"小任务","task":"<p>测试台 A，“对 1 万个数求和”。</p>","predict":{"q":"谁胜出？","o":["CPU","GPU","相等","GPU 快 100 倍"],"a":0},"result":"CPU ≈ 4 µs, GPU ≈ 52 µs","why":"计算量很小，把数据送到 GPU 并启动内核（几十微秒）比计算本身还贵。","more":"在测试台 B 上再试一次：iGPU 没有数据传输，但仍有启动内核的开销。"},
+   {"t":"模糊：内核与传输","task":"<p>测试台 A，“4K 帧高斯模糊”。</p>","predict":{"q":"GPU 总时间中有多少花在数据传输上？","o":["大约一半","不到 1%","全部","没有数据传输"],"a":0},"result":"1.0 ms 传输 + 1.2 ms 计算","why":"这个滤镜很轻——经 PCIe 搬运 12 MB 的帧与计算耗时相当。因此剪辑软件会在 GPU 上连续应用多个效果，而不把帧传回。","more":"测试台 B 没有数据传输——iGPU 虽然较慢，但差距缩小。"},
+   {"t":"ZIP 压缩","task":"<p>任一测试台，“将 2 GB 文件压缩为 ZIP”。</p>","predict":{"q":"GPU 会给出什么结果？","o":["不适用——任务留在 CPU 上","快 10 倍","快 2 倍","稍慢一些"],"a":0},"result":"没有 GPU 版本","why":"压缩算法（LZ77 + Huffman）每一步都要查看之前的数据——串行依赖。重要的不是核心数，而是单核速度和缓存。","more":"7-Zip 内置基准测试评的正是 CPU（和内存延迟）。"},
+   {"t":"Blender：独立与集成 GPU","task":"<p>在测试台 A 和 B 上运行 Blender 任务。</p>","predict":{"q":"测试台 B（iGPU）上的 GPU 加速比与 A 相比如何？","o":["小得多（≈ 3×）","更大（≈ 20×）","两者相同","iGPU 上无法渲染"],"a":0},"result":"A: ≈ 11,7×, B: ≈ 3,3×","why":"iGPU 的核心少到四分之一，共享内存也比 GDDR6 慢。但在 B 上 GPU 仍快于 CPU——渲染的并行性非常好。","more":"把表格中的结果抄下来——任务 6 会用到。"}]
   </script></div>
 
   <h3>示例任务 3：向量化——纯 Python 与 numpy</h3>
@@ -1046,11 +1046,11 @@ print(f"Jami energiya tejaldi: {tejaldi:.1f} J")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"这是一个12核CPU，4.0GHz，32FLOP/次. 理论上的性能？","o":["1536 GFLOPS","384 GFLOPS","48 GFLOPS","15,36 TFLOPS"],"a":0,"e":"12 × 4 × 32 = 1536."},
-   {"q":"80%的程序是并行的，那么16个核中的加速度大概是多少？","o":["4","16","12,8","5"],"a":0,"e":"1 / (0,2 + 0,8/16) = 1 / 0,25 = 4."},
-   {"q":"在GPU中，哪个任务的效益最低？","o":["将文件压缩到ZIP","Matritsa ko‘paytmasi","Gauss filtri","使用光度追踪进行染"],"a":0,"e":"压缩是连续关联的算法."},
-   {"q":"在 Roofline 模型中，如果任务是成本部分，这意味着什么？","o":["存储容量受限","帐户限制","Ko‘chirish yo‘q","Vazifa ketma-ket"],"a":0,"e":"P = AI × BW — xotira chegarasi."},
-   {"q":"为了将基准加速度结合起来，哪个平均值是正确的？","o":["Geometrik o‘rtacha","Arifmetik o‘rtacha","Maksimum","最早的结果"],"a":0,"e":"几何平均值是比率的方法."}]
+  [{"q":"12 核 CPU，4.0 GHz，每周期 32 FLOP。理论性能是多少？","o":["1536 GFLOPS","384 GFLOPS","48 GFLOPS","15,36 TFLOPS"],"a":0,"e":"12 × 4 × 32 = 1536."},
+   {"q":"程序 80% 可并行。16 个核心时加速比大约是多少？","o":["4","16","12,8","5"],"a":0,"e":"1 / (0,2 + 0,8/16) = 1 / 0,25 = 4."},
+   {"q":"哪个任务从 GPU 中获益最小？","o":["将文件压缩为 ZIP","矩阵乘法","Gauss filtri","光线追踪渲染"],"a":0,"e":"压缩是串行依赖的算法。"},
+   {"q":"在 roofline 模型中，任务位于“斜坡”部分说明什么？","o":["受内存带宽限制","受计算能力限制","没有数据传输","任务是串行的"],"a":0,"e":"P = AI × BW — xotira chegarasi."},
+   {"q":"汇总基准测试加速比时应使用哪种平均值？","o":["几何平均数","算术平均数","Maksimum","第一个结果"],"a":0,"e":"比值应使用几何平均。"}]
   </script></div>
 </section>
 
@@ -1072,18 +1072,18 @@ print(f"Jami energiya tejaldi: {tejaldi:.1f} J")
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>《GPU 与 CPU 架构的对比分析》</b>（2 学时）和<b>《CUDA、OpenCL 及 GPU 计算平台的功能》</b>（2 学时）。针对你所在组别的那一对设备计算理论性能，与现有公开基准测试结果（Blender Open Data、Geekbench Browser）对比，并用表格列出它们支持哪些计算平台（CUDA、OpenCL、HIP、oneAPI、Metal）。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["英特尔核心i5 （6核） + NVIDIA GeForce RTX 3050",
-   "AMD Ryzen 5 （6 核心） + AMD Radeon RX 6600 在使用中",
-   "英特尔酷睿i7 （8+ 核心） + NVIDIA GeForce RTX 4060",
-   "AMD Ryzen 7 （8 核心） + NVIDIA GeForce RTX 4070 在线播放",
-   "英特尔核心i9 （24 核） + NVIDIA GeForce RTX 4080",
-   "AMD Ryzen 9 （16 核心） + AMD Radeon RX 7900 XT 在线使用",
-   "英特尔酷睿Ultra笔记本电脑： CPU 和内置的 Arc 图形",
-   "AMD Ryzen APU 笔记本： CPU 和内置的 Radeon 图形",
-   "果 M 系列笔记本： CPU 和 GPU （金属）",
-   "英特尔酷睿i5+英特尔Arc A750",
-   "办公电脑：安装Intel Core i3 + UHD图形",
-   "您的计算机 （或同类PC）"]
+  ["Intel Core i5（6 核）+ NVIDIA GeForce RTX 3050",
+   "AMD Ryzen 5（6 核）+ AMD Radeon RX 6600",
+   "Intel Core i7（8 核以上）+ NVIDIA GeForce RTX 4060",
+   "AMD Ryzen 7（8 核）+ NVIDIA GeForce RTX 4070",
+   "Intel Core i9（24 核）+ NVIDIA GeForce RTX 4080",
+   "AMD Ryzen 9（16 核）+ AMD Radeon RX 7900 XT",
+   "Intel Core Ultra 笔记本：CPU 和集成 Arc 显卡",
+   "AMD Ryzen APU 笔记本：CPU 和集成 Radeon 显卡",
+   "Apple M 系列笔记本：CPU 和 GPU（Metal）",
+   "Intel Core i5 + Intel Arc A750",
+   "办公电脑：Intel Core i3 + 集成 UHD Graphics",
+   "你自己的电脑（或机房里的 PC）"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1280,7 +1280,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1294,7 +1294,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1426,7 +1426,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

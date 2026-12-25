@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/07_Operativ_xotira_unumdorligini_olchash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/07_Operativ_xotira_unumdorligini_olchash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/07_Operativ_xotira_unumdorligini_olchash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/07_Operativ_xotira_unumdorligini_olchash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/07_Operativ_xotira_unumdorligini_olchash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "amaliy", "num": 7, "prog": "kte", "title": "测量内存性能", "lead": "笔记本上写着“16 GB RAM”——但它是一条内存还是两条？它运行在3200 MT/s，还是因为BIOS里没开XMP只跑在2133？答案会改变游戏FPS、视频导出时间，甚至处理器核显的速度。今天我们来<b>测量</b>内存性能：用Task Manager和CPU-Z获取内存档案，用AIDA64“Cache & Memory Benchmark”复刻版测量读、写、复制速度和延迟，并与理论值比较。", "duration": "2 个学时（80 分钟）", "goals": ["根据 Task Manager 的 Memory 窗口和 CPU-Z 数据编制内存配置清单（类型、容量、MT/s、通道、插槽、时序）", "读懂并解释 AIDA64 Cache & Memory Benchmark 的结果（Read、Write、Copy、Latency）", "计算理论带宽，并结合实测值评估效率", "解释单通道与双通道模式、XMP/EXPO 配置文件、DDR4 与 DDR5 对性能的影响", "计算多媒体项目所需的 RAM 容量和速度", "依据测量结果，就改进内存配置提出有根据的建议"], "plan": ["测量内存性能"], "file": "07_Operativ_xotira_unumdorligini_olchash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "amaliy", "num": 7, "prog": "kte", "title": "测量内存性能", "lead": "笔记本上写着“16 GB RAM”——但它是一条内存还是两条？它运行在3200 MT/s，还是因为BIOS里没开XMP只跑在2133？答案会改变游戏FPS、视频导出时间，甚至处理器核显的速度。今天我们来<b>测量</b>内存性能：用Task Manager和CPU-Z获取内存档案，用AIDA64“Cache & Memory Benchmark”复刻版测量读、写、复制速度和延迟，并与理论值比较。", "duration": "2课时（80分钟）", "goals": ["根据 Task Manager 的 Memory 窗口和 CPU-Z 数据编制内存配置清单（类型、容量、MT/s、通道、插槽、时序）", "读懂并解释 AIDA64 Cache & Memory Benchmark 的结果（Read、Write、Copy、Latency）", "计算理论带宽，并结合实测值评估效率", "解释单通道与双通道模式、XMP/EXPO 配置文件、DDR4 与 DDR5 对性能的影响", "计算多媒体项目所需的 RAM 容量和速度", "依据测量结果，就改进内存配置提出有根据的建议"], "plan": ["测量内存性能"], "file": "07_Operativ_xotira_unumdorligini_olchash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"MT/s （每秒的巨转账）","d":"每秒传输数百万次. DDR4-3200  3200 MT/s. CPU-Z 表示实际的频率为1600 MHz （DDR 两倍）."},
-   {"t":"Kanal (channel)","d":"存储控制器独立的64位路径.双通道 （dual channel） 两个模块在不同的通道上，传输容量是两倍."},
-   {"t":"时间 （timings） CL-tRCD-tRP-tRAS","d":"内存的延迟是按节奏计算的，例如16-18-18-36.第一个就是CAS-delay （CL）."},
-   {"t":"XMP / EXPO","d":"模块中的\"快速配置文件\" （Intel XMP，AMD EXPO）.如果没有在BIOS中启用，则内存将运行在标准的 （JEDEC） 缓慢模式."},
-   {"t":"阅读 / 写入","d":"AIDA64测量的三个传输容量：读取存储器，写入存储器和复制到存储器 （MB/s）."},
-   {"t":"Latency (kechikish)","d":"随机位置的数据传输时间，即 ns. 在现代系统中，通常是 60100 ns 的 RAM."},
-   {"t":"Committed (ajratilgan)","d":"在任务管理器中：应用程序请求的总内存 （RAM + 页面文件） 和其限制."},
-   {"t":"Samaradorlik (efficiency)","d":"测量传导率与理论值的比，百分比.通常是8095%."}
+   {"t":"MT/s（megatransfers per second）","d":"每秒百万次传输。DDR4-3200 即 3200 MT/s。而 CPU-Z 显示的是实际时钟频率：1600 MHz（DDR——传输两次）。"},
+   {"t":"通道（channel）","d":"内存控制器的一条独立 64 位通路。双通道（dual channel）——两条内存分别位于不同通道，带宽翻倍。"},
+   {"t":"时序（timings）CL-tRCD-tRP-tRAS","d":"以时钟周期表示的内存内部操作延迟，例如 16-18-18-36。第一个是 CAS 延迟（CL）。"},
+   {"t":"XMP / EXPO","d":"内存条中的“高速配置文件”（Intel XMP、AMD EXPO）。如果不在 BIOS 中启用，内存将以较慢的标准（JEDEC）模式运行。"},
+   {"t":"Read / Write / Copy","d":"AIDA64 测量的三项带宽：读内存、写内存和内存内复制（MB/s）。"},
+   {"t":"延迟（latency）","d":"从随机地址取到数据所需的时间（ns）。现代系统中 RAM 通常为 60–100 ns。"},
+   {"t":"Committed（已提交）","d":"在 Task Manager 中：程序申请的内存总量（RAM + 页面文件）及其上限。"},
+   {"t":"效率（efficiency）","d":"实测带宽与理论值之比（%），通常为 80–95%。"}
   ]
   </script></div>
 </section>
@@ -694,10 +694,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td>CL 数值</td><td>较小（16–18）</td><td>较大（30–40），但以 ns 计的延迟相近</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身"><script type="application/json">
-  [{"s":"如果CPU-Z显示\"DRAM频率：1600 MHz\"，那就是DDR4-3200内存.","a":true,"e":"DDR har bir taktda ikki marta uzatadi: 1600 × 2 = 3200 MT/s."},
-   {"s":"将两个模块放入一个通道 （例如A1和A2插槽） 也会产生双通道模式.","a":false,"e":"两个通道的模块必须在不同的频道上 （通常是A2和B2 ，请参见母卡指南）."},
-   {"s":"AIDA64 的内存延迟值等于CAS 延迟.","a":false,"e":"Latency — to‘liq murojaat vaqti; CAS — uning faqat bir qismi."},
-   {"s":"如果不启动XMP，3600 MT/s的模块可以在标准速度下运行.","a":true,"e":"在标准 （JEDEC） 模式下，例如 2133 或 2400 MT/s."}]
+  [{"s":"如果 CPU-Z 显示“DRAM Frequency: 1600 MHz”，那么这是 DDR4-3200 内存。","a":true,"e":"DDR 每个时钟传输两次：1600 × 2 = 3200 MT/s。"},
+   {"s":"把两条内存插在同一通道上（例如 A1 和 A2 插槽）也能实现双通道模式。","a":false,"e":"要组双通道，内存条必须位于不同通道（通常为 A2 和 B2——参见主板说明书）。"},
+   {"s":"AIDA64 的 Memory Latency 数值等于 CAS 延迟。","a":false,"e":"Latency 是完整的访问时间；CAS 只是其中一部分。"},
+   {"s":"若未启用 XMP，3600 MT/s 的内存条可能以低得多的标准速度运行。","a":true,"e":"在标准（JEDEC）模式下，例如为 2133 或 2400 MT/s。"}]
   </script></div>
 </section>
 
@@ -761,9 +761,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       w.querySelector('.a07-ca').textContent=cached.toFixed(1)+' GB';
       w.querySelector('.a07-pp').textContent=(0.55+extra*0.02).toFixed(2)+' GB';
       var m=w.querySelector('.a07-msg');
-      if(com>18.3){ m.style.color='var(--bad)'; m.textContent='超出了Committed的限制. Windows会将页面文件放大，或者发出"内存不足"警告. 换 SSD 会导致系统速度大幅降低.'; }
-      else if(avail<1.5){ m.style.color='var(--warn)'; m.textContent='太少可用：Windows正在压缩页面 （已增长） 并释放缓存.'; }
-      else { m.style.color=''; m.textContent='缓存的文件：如果需要，它会立即释放到应用程序中，所以它属于"可用".'; }
+      if(com>18.3){ m.style.color='var(--bad)'; m.textContent='Committed 超过上限——Windows 会扩大页面文件，或发出“内存不足”警告。由于与 SSD 换页，系统明显变慢。'; }
+      else if(avail<1.5){ m.style.color='var(--warn)'; m.textContent='Available 很少：Windows 正在压缩页面（Compressed 增大）并释放缓存。'; }
+      else { m.style.color=''; m.textContent='Cached 是文件缓存：需要时会立即腾给程序使用，因此它计入“Available”。'; }
     }
     Array.prototype.forEach.call(w.querySelectorAll('.a07-o'),function(b){ b.addEventListener('click',function(){ extra+=parseFloat(b.dataset.g); upd(); }); });
     w.querySelector('.a07-r').addEventListener('click',function(){ extra=0; upd(); }); upd();
@@ -806,24 +806,24 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   (function(){
     var w=document.getElementById('a07-ai'); if(!w) return;
     var C=[
-      {m:[47480,46820,44910,72.4],c:[[1926,975,1895,0.9],[958,630,880,2.6],[521,498,505,10.6]],info:['AMD Ryzen 5 5600X','DDR4-3200 SDRAM （16-18-18-36 CR1） 没有任何问题','Dual DDR4-3200','1600.0 MHz']},
-      {m:[24610,24150,23180,76.8],c:[[1926,975,1895,0.9],[958,630,880,2.6],[521,498,505,10.6]],info:['AMD Ryzen 5 5600X','DDR4-3200 SDRAM （16-18-18-36 CR1） 没有任何问题','Single DDR4-3200','1600.0 MHz']},
-      {m:[32480,31950,30380,85.3],c:[[1926,975,1895,0.9],[958,630,880,2.6],[515,492,498,10.9]],info:['AMD Ryzen 5 5600X','DDR4-2133 SDRAM （15-15-15-36 CR1） 在线存储','Dual DDR4-2133','1066.7 MHz']},
-      {m:[88150,82470,84020,69.8],c:[[2650,1330,2610,0.8],[1310,860,1190,2.9],[760,690,720,13.8]],info:['Intel Core i5-13600K','DDR5-6000 SDRAM （30-38-38-96 CR2） 没有任何问题','Dual DDR5-6000','3000.0 MHz']}
+      {m:[47480,46820,44910,72.4],c:[[1926,975,1895,0.9],[958,630,880,2.6],[521,498,505,10.6]],info:['AMD Ryzen 5 5600X','DDR4-3200 SDRAM (16-18-18-36 CR1)','Dual DDR4-3200','1600.0 MHz']},
+      {m:[24610,24150,23180,76.8],c:[[1926,975,1895,0.9],[958,630,880,2.6],[521,498,505,10.6]],info:['AMD Ryzen 5 5600X','DDR4-3200 SDRAM (16-18-18-36 CR1)','Single DDR4-3200','1600.0 MHz']},
+      {m:[32480,31950,30380,85.3],c:[[1926,975,1895,0.9],[958,630,880,2.6],[515,492,498,10.9]],info:['AMD Ryzen 5 5600X','DDR4-2133 SDRAM (15-15-15-36 CR1)','Dual DDR4-2133','1066.7 MHz']},
+      {m:[88150,82470,84020,69.8],c:[[2650,1330,2610,0.8],[1310,860,1190,2.9],[760,690,720,13.8]],info:['Intel Core i5-13600K','DDR5-6000 SDRAM (30-38-38-96 CR2)','Dual DDR5-6000','3000.0 MHz']}
     ];
     var rows=['Memory','L1 Cache','L2 Cache','L3 Cache'], cols=['Read','Write','Copy','Latency'], sel=w.querySelector('.a07-cfg'), go=w.querySelector('.a07-go');
     function fmt(r,j,v){ if(j===3) return v.toFixed(1)+' ns'; return r===0? v.toLocaleString('en-US')+' MB/s' : v.toFixed(1)+' GB/s'; }
     function empty(){ var h='<tr><th></th>'+cols.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>'; rows.forEach(function(r,i){ h+='<tr><td class="l">'+r+'</td>'; for(var j=0;j<4;j++) h+='<td data-r="'+i+'" data-c="'+j+'"></td>'; h+='</tr>'; }); w.querySelector('.a07-tb').innerHTML=h;
-      var x=C[+sel.value].info; w.querySelector('.a07-inf').innerHTML='<span>CPU Type</span><span>'+x[0]+'</span><span>Memory Type</span><span>'+x[1]+'</span><span>Memory Bus</span><span>'+x[3]+'</span><span>Rejim</span><span>'+x[2]+'</span>'; w.querySelector('.a07-st').textContent=''; }
+      var x=C[+sel.value].info; w.querySelector('.a07-inf').innerHTML='<span>CPU Type</span><span>'+x[0]+'</span><span>Memory Type</span><span>'+x[1]+'</span><span>Memory Bus</span><span>'+x[3]+'</span><span>模式</span><span>'+x[2]+'</span>'; w.querySelector('.a07-st').textContent=''; }
     sel.addEventListener('change',empty);
     go.addEventListener('click',function(){
       empty(); go.disabled=true; sel.disabled=true; var cfg=C[+sel.value], seq=[];
       for(var j=0;j<4;j++) seq.push([0,j]); for(var r=1;r<4;r++) for(j=0;j<4;j++) seq.push([r,j]);
       var k=0;
       (function nx(){
-        if(k>=seq.length){ go.disabled=false; sel.disabled=false; w.querySelector('.a07-st').textContent='Tayyor.'; return; }
+        if(k>=seq.length){ go.disabled=false; sel.disabled=false; w.querySelector('.a07-st').textContent='完成。'; return; }
         var r=seq[k][0], j=seq[k][1], td=w.querySelector('td[data-r="'+r+'"][data-c="'+j+'"]'); td.className='run'; td.textContent='…';
-        w.querySelector('.a07-st').textContent=rows[r]+' '+cols[j]+' o‘lchanmoqda…';
+        w.querySelector('.a07-st').textContent=rows[r]+' '+cols[j]+' 测量中…';
         setTimeout(function(){ var v=r===0?cfg.m[j]:cfg.c[r-1][j]; td.className=''; td.textContent=fmt(r,j,v); k++; nx(); }, r===0?420:160);
       })();
     });
@@ -832,9 +832,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <div class="w-trials" data-title="在仿真界面上试一试：先预测"><script type="application/json">
-  [{"t":"Bir kanal","task":"<p>选择1 × 16 GB （一通道） ，点击启动基准并将Memory Read与双通道选项进行比较.</p>","predict":{"q":"如何改变Memory Read？","o":["几乎减少了一倍","O‘zgarmaydi","10% kamayadi","Oshadi"],"a":0},"result":"47 480 → 24 610 MB/s (−48%)","why":"从51.2GB/s降至25.6GB/s：只有一个64位通道.","more":"而L1/L2/L3的缓存结果是不变的，它们在处理器内."},
-   {"t":"XMP o‘chiq","task":"<p>选择XMP打开 （2133）</p>","predict":{"q":"哪些情况会变得更糟？","o":["阅读/写作/复制减少，延迟增加","仅增加延迟","只有 L1 的缓冲速度减慢","Hech narsa"],"a":0},"result":"阅读≈ 32 500 MB/s （-32%），延迟72 → 85 ns","why":"MT/s pasaydi: nazariy B = 2133 × 8 × 2 = 34,1 GB/s. Kontroller takti ham pasaygani uchun kechikish oshadi.","more":"情况很简单：在BIOS/UEFI中启用XMP （英特尔） 或EXPO （AMD） 的配置文件."},
-   {"t":"DDR5 kechikishi","task":"<p>通过对比DDR5-6000 CL30与DR4-3200 CL16的结果.</p>","predict":{"q":"对于DDR5的延迟值是多少？","o":["接近DDR4 （6080 ns）","2 marta kichik","2 marta katta","0 ns"],"a":0},"result":"≈70纳秒，大约是DDR4，传输能力大约1.9倍.","why":"CL 30 ning ns dagi qiymati 30 × 2000 / 6000 = 10 ns — DDR4-3200 CL16 bilan bir xil. DDR5 ning asosiy yutug‘i — o‘tkazish qobiliyati.","more":"延迟也取决于平台 （处理器，控制器） 不同处理器的结果有所不同."}]
+  [{"t":"单通道","task":"<p>选择“1 × 16 GB（单通道）”，点击 Start Benchmark，并将 Memory Read 与双通道方案比较。</p>","predict":{"q":"Memory Read 会如何变化？","o":["几乎减半","保持不变","下降 10%","反而增加"],"a":0},"result":"47 480 → 24 610 MB/s (−48%)","why":"理论值从 51.2 降到 25.6 GB/s：只有一条 64 位通道在工作。","more":"而 L1/L2/L3 缓存的成绩不变——它们位于处理器内部。"},
+   {"t":"XMP 关闭","task":"<p>请选择“XMP 关闭（2133）”方案。</p>","predict":{"q":"哪些指标会变差？","o":["Read/Write/Copy 下降，Latency 升高","只有 Latency 升高","只有 L1 缓存变慢","什么都没有"],"a":0},"result":"Read ≈ 32 500 MB/s（−32%），Latency 72 → 85 ns","why":"MT/s 降低了：理论 B = 2133 × 8 × 2 = 34.1 GB/s。控制器时钟也随之降低，所以延迟增大。","more":"解决办法很简单：在 BIOS/UEFI 中启用 XMP（Intel）或 EXPO（AMD）配置文件。"},
+   {"t":"DDR5 kechikishi","task":"<p>将“DDR5-6000 CL30”的结果与 DDR4-3200 CL16 比较。</p>","predict":{"q":"DDR5 的 Latency 大约如何？","o":["与 DDR4 接近（60–80 ns）","小一半","大一倍","0 ns"],"a":0},"result":"≈ 70 ns——接近 DDR4，而带宽约为其 1.9 倍","why":"CL 30 折合 30 × 2000 / 6000 = 10 ns——与 DDR4-3200 CL16 相同。DDR5 的主要优势在于带宽。","more":"延迟还取决于平台（处理器、控制器）——不同处理器上的结果不同。"}]
   </script></div>
 
   <h3>示例任务：在自己的电脑上</h3>
@@ -847,7 +847,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <li><div class="st-title">负载下的观察</div><p>在视频编辑器中打开一个 4K 项目（或在浏览器中打开 30 个标签页），记录 Task Manager 中 In use、Committed 和 Compressed 的变化。</p></li>
   </ol>
   <div class="w-match" data-title="工具与数据"><script type="application/json">
-  [["任务管理器 → 内存","速度，使用的插槽，在使用中"],["CPU-Z → Memory","在 DRAM 频率，通道#，CL-tRCD-tRP-tRAS"],["CPU-Z → SPD","每个模块的制造商和XMP配置文件"],["AIDA64 缓存和内存基准","阅读，写作，复制和延迟"],["BIOS/UEFI","启用 XMP / EXPO 的配置文件"]]
+  [["Task Manager → Memory","Speed、Slots used、In use、Committed"],["CPU-Z → Memory","DRAM Frequency、Channel #、CL-tRCD-tRP-tRAS"],["CPU-Z → SPD","每条内存的制造商和 XMP 配置文件"],["AIDA64 Cache & Memory Benchmark","Read、Write、Copy、Latency"],["BIOS/UEFI","启用 XMP / EXPO 配置文件"]]
   </script></div>
 </section>
 
@@ -1031,11 +1031,11 @@ else:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"CPU-Z：DRAM频率为1800MHz.内存的使用速度是多少？","o":["3600 MT/s","1800 MT/s","900 MT/s","7200 MT/s"],"a":0,"e":"DDR: 1800 × 2 = 3600 MT/s."},
-   {"q":"DDR4-2666，两个通道. 理论传输能力：","o":["42 656 MB/s","21 328 MB/s","2 666 MB/s","85 312 MB/s"],"a":0,"e":"2666 × 8 × 2 = 42 656 MB/s."},
-   {"q":"如果任务管理器显示\"Slots used： 1 of 2\"，我们可以猜测什么？","o":["存储器很可能在单通道模式下","存储器双通道","Slot buzilgan","XMP yoqilgan"],"a":0,"e":"一个模块一个通道 （尽管DDR5在模块内有两个小通道，总宽度为64位）."},
-   {"q":"在 AIDA64 中，哪些行几乎不会随着 RAM 配置 （通道， MT/s） 的变化而改变？","o":["L1, L2 Cache","Memory Read","Memory Copy","Memory Latency"],"a":0,"e":"在L1/L2处理器中，它们不受RAM的影响."},
-   {"q":"测量读取速度为40，000 MB/s，理论上是51，200 MB/s.效率：","o":["≈ 78%","≈ 128%","≈ 51%","100%"],"a":0,"e":"40 000 / 51 200 ≈ 0,78."}]
+  [{"q":"CPU-Z：DRAM Frequency 1800 MHz。内存以什么速率运行？","o":["3600 MT/s","1800 MT/s","900 MT/s","7200 MT/s"],"a":0,"e":"DDR: 1800 × 2 = 3600 MT/s."},
+   {"q":"DDR4-2666，双通道。理论带宽为：","o":["42 656 MB/s","21 328 MB/s","2 666 MB/s","85 312 MB/s"],"a":0,"e":"2666 × 8 × 2 = 42 656 MB/s."},
+   {"q":"如果 Task Manager 显示“Slots used: 1 of 2”，可以推测什么？","o":["内存很可能处于单通道模式","内存为双通道","插槽损坏","XMP 已启用"],"a":0,"e":"一条内存即一个通道（虽然 DDR5 在内存条内部有两个小子通道，但总位宽仍是 64 位）。"},
+   {"q":"当 RAM 配置（通道、MT/s）改变时，AIDA64 中哪些行几乎不变？","o":["L1, L2 Cache","Memory Read","Memory Copy","Memory Latency"],"a":0,"e":"L1/L2 位于处理器内部——RAM 对它们没有影响。"},
+   {"q":"实测 Read 40 000 MB/s，理论值 51 200 MB/s。效率为：","o":["≈ 78%","≈ 128%","≈ 51%","100%"],"a":0,"e":"40 000 / 51 200 ≈ 0,78."}]
   </script></div>
 </section>
 
@@ -1066,7 +1066,7 @@ else:
     <li data-pts="2">结论与建议：如何改进配置（通道、XMP、容量）</li>
   </ul>
   <div class="w-variant" data-title="个人任务（待比较的套装）"><script type="application/json">
-  ["DDR4-3200 CL16 2×8 GB 和 DDR5-4800 CL40 2×8 GB 两个版本","DDR4-3600 CL18 2×16 GB 和 DDR5-6000 CL30 2×16 GB 两个版本","DDR4-2666 CL19 1×16 GB 和 DDR5-5600 CL36 1×16 GB 两个版本","DDR4-3200 CL22 2×16 GB （JEDEC） 和DDR5-5200 CL40 2×16 GB 两种方式","DDR4-4000 CL19 2×8 GB 和 DDR5-6400 CL32 2×16 GB 两个版本","DDR4-3000 CL15 2×8 GB 和 DDR5-6000 CL36 2×16 GB 两个版本","SO-DIMM DDR4-3200 CL22 2×8 GB和SO-DIMM DDS5-4800 CL40 2×8 GB ， 这两种设备均为","DDR4-3600 CL16 2×16 GB 和 DDR5-7200 CL34 2×16 GB 两种方式","DDR4-2400 CL17 2×8 GB 和 DDR5-4800 CL40 2×16 GB 两个版本","DDR4-3200 CL16 4×16 GB 和 DDR5-5600 CL36 2×32 GB 两个版本","LPDDR4X-4266 （笔记本） 和LPDDR5-6400 （笔记本） 的使用","DDR4-3200 CL16 2×32 GB 和 DDR5-6000 CL30 2×32 GB 两种方式"]
+  ["DDR4-3200 CL16 2×8 GB 与 DDR5-4800 CL40 2×8 GB","DDR4-3600 CL18 2×16 GB 与 DDR5-6000 CL30 2×16 GB","DDR4-2666 CL19 1×16 GB 与 DDR5-5600 CL36 1×16 GB","DDR4-3200 CL22 2×16 GB（JEDEC）与 DDR5-5200 CL40 2×16 GB","DDR4-4000 CL19 2×8 GB 与 DDR5-6400 CL32 2×16 GB","DDR4-3000 CL15 2×8 GB 与 DDR5-6000 CL36 2×16 GB","SO-DIMM DDR4-3200 CL22 2×8 GB 与 SO-DIMM DDR5-4800 CL40 2×8 GB","DDR4-3600 CL16 2×16 GB 与 DDR5-7200 CL34 2×16 GB","DDR4-2400 CL17 2×8 GB 与 DDR5-4800 CL40 2×16 GB","DDR4-3200 CL16 4×16 GB 与 DDR5-5600 CL36 2×32 GB","LPDDR4X-4266（笔记本）与 LPDDR5-6400（笔记本）","DDR4-3200 CL16 2×32 GB 与 DDR5-6000 CL30 2×32 GB"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1263,7 +1263,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1277,7 +1277,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1409,7 +1409,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

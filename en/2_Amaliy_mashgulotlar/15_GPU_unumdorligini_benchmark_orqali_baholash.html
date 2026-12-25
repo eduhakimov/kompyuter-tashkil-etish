@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Benchmark","d":"Measuring the performance of a system or component under standard conditions, by repeated testing and expressing the result in numbers."},
-   {"t":"Sintetik benchmark","d":"A custom-built test scene: 3DMark Time Spy, Unigine Superposition, Blender Benchmark. is the score or FPS of a game."},
-   {"t":"Real (in-game) benchmark","d":"A trial mode in the game itself, or a replayed portion of the game."},
-   {"t":"FPS (frames per second)","d":"Sekundiga chiziladigan kadrlar soni. FPS = 1000 / kadr vaqti (ms)."},
-   {"t":"Frame time","d":"The time it takes to produce one frame, ms. 60 FPS ≈ 16.7 ms, 144 FPS ≈ 6.9 ms."},
-   {"t":"1% low","d":"The average FPS of the slowest 1% of frames. Indicates stutter and smoothness."},
-   {"t":"Throttling","d":"Automatically lowering the frequency when a temperature or power threshold is reached FPS decreases at the end of the benchmark."},
-   {"t":"Bottleneck (limiting factor)","d":"The slowest component that determines the speed of an entire system is the GPU, CPU, video memory capacity or cooling."}
+   {"t":"Benchmark","d":"Measuring the performance of a system or component with a repeatable test under standard conditions and expressing the result as a number."},
+   {"t":"Sintetik benchmark","d":"A specially created test scene: 3DMark Time Spy, Unigine Superposition, Blender Benchmark. The result is a score or FPS."},
+   {"t":"Real (in-game) benchmark","d":"The test mode in the game itself or a repeatable piece of gameplay. Closest to the user's experience."},
+   {"t":"FPS (frames per second)","d":"The number of frames drawn per second. FPS = 1000 / frame time (ms)."},
+   {"t":"Frame time","d":"The time spent preparing one frame, ms. 60 FPS ≈ 16.7 ms, 144 FPS ≈ 6.9 ms."},
+   {"t":"1% low","d":"The average FPS of the slowest 1% of frames. It shows stutter and smoothness."},
+   {"t":"Throttling","d":"Automatic lowering of the clock when the temperature or power limit is reached — FPS drops towards the end of a benchmark."},
+   {"t":"Bottleneck (limiting factor)","d":"The slowest component, which determines the speed of the whole system: GPU, CPU, amount of video memory or cooling."}
   ]
   </script></div>
 </section>
@@ -797,15 +797,15 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         if(t<6){ raf=setTimeout(function(){ loop(performance.now()); },33); return; }
         var hot=ki===1, maxT=M.c.t+(hot?17:Math.round(ri*2+qi*2)), clk=hot?Math.round(M.c.clk*0.82):M.c.clk;
         w.querySelector('.a15-score').textContent=Math.round(st.avg*62+st.low*15);
-        w.querySelector('.a15-cfg').textContent=M.c.n+' | '+RN[ri]+' | '+(qi?'Ultra':'Medium')+' | VRAM kerak ≈ '+M.need+' GB';
+        w.querySelector('.a15-cfg').textContent=M.c.n+' | '+RN[ri]+' | '+(qi?'Ultra':'Medium')+' | VRAM needed ≈ '+M.need+' GB';
         w.querySelector('.k0').textContent=st.avg.toFixed(1); w.querySelector('.k1').textContent=st.low.toFixed(1);
         w.querySelector('.k2').textContent=st.min.toFixed(0)+' / '+st.max.toFixed(0); w.querySelector('.k3').textContent=maxT+' °C / '+clk+' MHz';
         var v=[];
-        if(M.over) v.push(':ik-ogoh: Videoxotira yetmadi ('+M.c.vram+' GB < '+M.need+' GB: 1% low sharp down, vertical peaks on the graph additions.');
-        if(hot) v.push(':ik-olov: Throttling: harorat '+maxT+' °C, chastota '+clk+' FPS decreases in the second half of the test.');
-        if(st.low/st.avg>0.75 && !M.over) v.push(':ik-ok: 1% low o‘rtachaning '+Math.round(st.low/st.avg*100)+' % i — o‘yin silliq.');
-        if(st.avg<30) v.push(':ik-xato: O‘rtacha FPS 30 dan past: bu sozlamalar shu karta uchun og‘ir.');
-        else if(st.avg>=60 && !M.over && !hot) v.push(':ik-tabrik: 60+ FPS: qulay o‘yin. Energiya samaradorligi ≈ '+(st.avg/M.c.pw).toFixed(2)+' FPS/W.');
+        if(M.over) v.push(':ik-ogoh: Not enough video memory ('+M.c.vram+' GB < '+M.need+' GB): 1% low is sharply lower, with steep “spikes” on the graph — stutter.');
+        if(hot) v.push(':ik-olov: Throttling: temperature '+maxT+' °C, clock '+clk+' MHz is where the clock dropped to — FPS fell in the second half of the test.');
+        if(st.low/st.avg>0.75 && !M.over) v.push(':ik-ok: 1% low is '+Math.round(st.low/st.avg*100)+' % of the average — the game is smooth.');
+        if(st.avg<30) v.push(':ik-xato: Average FPS is below 30: these settings are too heavy for this card.');
+        else if(st.avg>=60 && !M.over && !hot) v.push(':ik-tabrik: 60+ FPS: comfortable gaming. Power efficiency ≈ '+(st.avg/M.c.pw).toFixed(2)+' FPS/W.');
         w.querySelector('.a15-ver').innerHTML=v.join('<br>');
         w.querySelector('.a15-csv').value=M.ft.slice(0,60).join(' ');
         w.querySelector('.a15-res').classList.add('on'); drawFt(M.ft);
@@ -818,9 +818,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Ruxsatni oshirish","task":"<p>On the RTX 4060, run 1080p first in Medium quality, then 1440p.</p>","predict":{"q":"How does the average FPS change?","o":["Reduces by about a third","Deyarli o‘zgarmaydi","Doubles","Nolga tushadi"],"a":0},"result":"The pixels are 1.78 times larger at 1440p FPS drops by about 30 35%","why":"In the GPU-bound state, FPS is almost inversely proportional to pixel count, but not completely (geometry and CPU partition are independent of permission).","more":"If the FPS doesn't change when you increase the bandwidth, the system is CPU-bound."},
-   {"t":"4 GB card with 4K Ultra","task":"<p>Try the GTX 1650 on a 3840×2160 Ultra.</p>","predict":{"q":"Which indicator will suffer the most?","o":["1% low Additions for lack of video memory","Maximum FPS only","Harorat 0 °C bo‘ladi","Ball oshadi"],"a":0},"result":"Vertical peaks in the frame time graph, 1% low several times below mean","why":"Textures don't support VRAM and are pulled from RAM via PCIe which is very slow.","more":"This is why the size of VRAM matters in terms of high resolution and quality."},
-   {"t":"Yomon sovitish","task":"<p>On any card, select Switch: bad.</p>","predict":{"q":"What does a frame-time graph look like?","o":["Increases frame time in the second half (FPS drops)","Butunlay tekis","Peak at the beginning only","Grafik chizilmaydi"],"a":0},"result":"After about the middle , the graph moves upwards zina","why":"When the GPU reaches its threshold , it throttles down .","more":"A short benchmark might not show this so 10×20-minute tests are also done."}]
+  [{"t":"Raising the resolution","task":"<p>On the RTX 4060 at Medium quality, run 1080p first and then 1440p.</p>","predict":{"q":"How will the average FPS change?","o":["It decreases by about one third","It hardly changes at all","Doubles","It drops to zero"],"a":0},"result":"At 1440p there are 1.78 times more pixels — FPS drops by about 30–35%","why":"In the GPU-bound case FPS is almost inversely proportional to the number of pixels, but not fully (geometry and the CPU part do not depend on resolution).","more":"If FPS does not change when resolution goes up, the system is CPU-bound."},
+   {"t":"A 4 GB card at 4K Ultra","task":"<p>Test the GTX 1650 at 3840×2160, Ultra.</p>","predict":{"q":"Which metric suffers the most?","o":["1% low — stutter because there is not enough video memory","Only the maximum FPS","The temperature will be 0 °C","The score goes up"],"a":0},"result":"Steep spikes on the frame time graph, 1% low several times below the average","why":"Textures do not fit into VRAM and are fetched from RAM over PCIe — this is very slow.","more":"That is why VRAM size matters at high resolution and quality."},
+   {"t":"Poor cooling","task":"<p>On any card, choose “Cooling: poor”.</p>","predict":{"q":"What will the frame time graph look like?","o":["In the second half the frame time increases (FPS drops)","Completely flat","A spike only at the beginning","The graph is not drawn"],"a":0},"result":"After roughly the middle the graph rises in a “step”","why":"On reaching the temperature limit the GPU lowers its clock (throttling).","more":"A short benchmark may not show this — that is why 10–20-minute tests are also run."}]
   </script></div>
 
   <h3>Independent tasks</h3>
@@ -919,14 +919,14 @@ else:
   </script></div>
 
   <div class="w-quiz" data-title="7. Read the results window"><script type="application/json">
-  [{"q":"Average 92 FPS, 1% low 31 FPS, 7.9 / 8 GB of VRAM.What is the main problem?","o":["Lack of video memory errors","CPU too fast","Monitor low frequency","Hammasi ideal"],"a":0,"e":"1% low is 3 times lower than average and full of VRAM."},
-   {"q":"The GPU load is 58%, and the CPU single core is 100%.Downgrading the resolution from 1080p to 720p did not increase FPS.Restrictive?","o":["CPU","GPU","Videoxotira","Quvvat bloki"],"a":0,"e":"GPU not fully loaded it is waiting for CPU."},
-   {"q":"120 FPS at the start of the test, 95 FPS after 10 minutes, and a temperature of 87 degrees Celsius.","o":["Throttling insufficient cooling","Drayver yangilandi","Ruxsat oshdi","Benchmark xatosi"],"a":0,"e":"It's often lowered in the temperature range."},
-   {"q":"On the same card, 10,000 FPS in test A and 60 FPS in test B. Which is correct?","o":["Results of various tests cannot be directly compared","A is better than B","B is better than A","Both are the same"],"a":0,"e":"The score is only meaningful on the scale of that test itself."}]
+  [{"q":"Average 92 FPS, 1% low 31 FPS, VRAM 7.9 / 8 GB. The main problem?","o":["Not enough video memory — stutter","The CPU is very fast","The monitor refresh rate is low","Everything is ideal"],"a":0,"e":"1% low is 3 times below the average and VRAM is full."},
+   {"q":"GPU load is 58%, one CPU core is at 100%. Lowering resolution from 1080p to 720p did not raise FPS. The limiting factor?","o":["CPU","GPU","Videoxotira","Power supply"],"a":0,"e":"The GPU is not fully loaded — it is waiting for the CPU."},
+   {"q":"120 FPS at the start of the test, 95 FPS after 10 minutes, temperature 87 °C. The reason?","o":["Throttling — cooling is insufficient","The driver was updated","Ruxsat oshdi","Benchmark error"],"a":0,"e":"The clock is lowered at the temperature limit."},
+   {"q":"The same card scores 10,000 points in test A and 60 FPS in test B. Which conclusion is correct?","o":["Results of different tests cannot be compared directly","Result A is better than B","Result B is better than A","Both are the same"],"a":0,"e":"A score is meaningful only on the scale of that particular test."}]
   </script></div>
 
   <div class="w-order" data-title="8. The correct benchmarking procedure"><script type="application/json">
-  ["Update the driver and close background applications","Configure the power mode and monitoring (GPU-Z / Afterburner)","Logging settings (allow, preset, V-Sync open)","One start for heating (not taken into account)","Measure three times, recording results and sensors","Mean, dispersion and limiting factor analysis"]
+  ["Update the driver and close background programs","Set up the power mode and monitoring (GPU-Z / Afterburner)","Record the settings (resolution, preset, V-Sync off)","Run once to warm up (not counted)","Measure three times and record the results and sensors","Analyse the average, the spread and the limiting factor"]
   </script></div>
 
   <h3>On your own computer: procedure and report</h3>
@@ -1006,11 +1006,11 @@ else:
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"The frame time is 8.3 ms.","o":["120","83","60","240"],"a":0,"e":"1000 / 8,3 ≈ 120."},
-   {"q":"What does low 1% mean?","o":["Smoothness based on the slowest frames","The fastest frame","Use only average FPS","GPU haroratini"],"a":0,"e":"Increases are hidden in the average FPS, and visible at 1%."},
-   {"q":"Why does it have to be a warm-up before the benchmark?","o":["Stabilize the cache of cards and shaders, repeat the result","For artificial honey","To remove the driver","Shart emas"],"a":0,"e":"The first pass is often different due to shader compilation and cold card."},
-   {"q":"What does that mean if we reduce the FPS when we lower the permission?","o":["Tizim CPU-bound","GPU too slow","VRAM yetmaydi","Monitor buzilgan"],"a":0,"e":"The pixels are down, but the frames are waiting for the CPU."},
-   {"q":"What is FurMark primarily used for?","o":["Stress test: check stability and temperature","Accurately predict game FPS","Diskni sinash","Measure memory frequency"],"a":0,"e":"U GPU’ni maksimal qizdiradi; unumdorlik reytingi uchun emas."}]
+  [{"q":"The frame time is 8.3 ms. About how many FPS?","o":["120","83","60","240"],"a":0,"e":"1000 / 8,3 ≈ 120."},
+   {"q":"What does 1% low show?","o":["Smoothness, based on the slowest frames","The fastest frame","Only the average FPS","GPU haroratini"],"a":0,"e":"Stutter hides in the average FPS but shows in 1% low."},
+   {"q":"Why is a “warm-up” run needed before a benchmark?","o":["So that the card and shader cache reach a stable state and the result is repeatable","To raise the score artificially","To disable the driver","It is not required"],"a":0,"e":"The first pass often differs because of shader compilation and a cold card."},
+   {"q":"FPS did not change when the resolution was lowered. What does this mean?","o":["The system is CPU-bound","The GPU is very slow","Not enough VRAM","The monitor is faulty"],"a":0,"e":"There are fewer pixels, but the frames are waiting for the CPU."},
+   {"q":"What is FurMark mainly used for?","o":["Stress test: checking stability and temperature","Accurately predicting game FPS","Test the drive","Measuring the memory clock"],"a":0,"e":"It heats the GPU to the maximum; it is not for performance ranking."}]
   </script></div>
 </section>
 
@@ -1032,7 +1032,7 @@ else:
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Evaluating the performance of computer systems and benchmarking technologies”</b> (4 hours). Draw up a benchmark plan for the scenario in your variant: which tests, which settings and which metrics will be recorded; if possible, run it on your own computer (otherwise use the simulator results) and analyse the results with Python.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Cyber-sport: 1080p, high FPS (144+) and 1% low critical","AAA play: comparing the 1440p Ultra, RTX 3060 and RTX 4060","4K video editing: GPU effects in DaVinci Resolve","3D rendered by Blender Benchmark (CUDA/OptiX)","Laptop GPU: difference in battery and charger","Comparing integrated GPUs and discrete GPUs","Stream: how much FPS does the game + OBS (NVENC) cost at a time","Efficiency of throttling: 20 minutes in the stress test","Allowed scale: 1080p → 1440p → FPS change at 4K","Compare old and new driver versions","AI image generation: performance with tensor cores","Energy efficiency: FPS/W at 70% power threshold"]
+  ["Esports: 1080p, high FPS (144+) and 1% low matter","AAA game: 1440p Ultra, comparing RTX 3060 and RTX 4060","4K video editing: GPU effects in DaVinci Resolve","3D render: Blender Benchmark (CUDA/OptiX)","Laptop GPU: the difference between battery and charger","Comparing an integrated GPU and a discrete GPU","Streaming: game + OBS (NVENC) at once — how much FPS drops","Cooling efficiency: throttling in a 20-minute stress test","Resolution scaling: how FPS changes across 1080p → 1440p → 4K","Comparing driver versions (old and new)","AI image generation: performance with tensor cores","Power efficiency: FPS/W when the power limit is lowered to 70%"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1376,7 +1376,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

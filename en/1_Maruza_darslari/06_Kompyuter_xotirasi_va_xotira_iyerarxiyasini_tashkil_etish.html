@@ -672,13 +672,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   [
    {"t":"Main memory (RAM, ОЗУ)","d":"Random-access, volatile memory: programs and data sit here while they run. When the power goes off, it is cleared."},
    {"t":"Read-only memory (ROM, ПЗУ)","d":"Non-volatile memory meant only for reading (or rarely written): the BIOS/UEFI firmware lives here."},
-   {"t":"SRAM (static RAM)","d":"Har bir bit triggerda (odatda 6 tranzistor) saqlanadi; juda tez, qimmat, kam zich. Keshlar SRAM dan quriladi."},
-   {"t":"DRAM (dynamic RAM)","d":"Bit kondensatordagi zaryad sifatida (1 tranzistor + 1 kondensator) saqlanadi; zich va arzon, lekin muntazam yangilab turishni (refresh) talab qiladi."},
-   {"t":"Flash xotira","d":"Non-volatile, electrically erasable and writable memory. NAND is used in SSDs and flash drives, NOR in firmware."},
-   {"t":"Kechikish (latency)","d":"The time from issuing a request until the first part of the data arrives (ns, µs, ms)."},
+   {"t":"SRAM (static RAM)","d":"Each bit is stored in a flip-flop (usually 6 transistors); very fast, expensive, low density. Caches are built from SRAM."},
+   {"t":"DRAM (dynamic RAM)","d":"A bit is stored as a charge on a capacitor (1 transistor + 1 capacitor); dense and cheap, but it requires regular refresh."},
+   {"t":"Flash memory","d":"Non-volatile, electrically erasable and writable memory. NAND is used in SSDs and flash drives, NOR in firmware."},
+   {"t":"Latency","d":"The time from issuing a request until the first part of the data arrives (ns, µs, ms)."},
    {"t":"Bandwidth","d":"The amount of data transferred per unit of time (GB/s). Do not confuse it with latency!"},
    {"t":"Memory hierarchy","d":"A tiered structure ranging from fast–small–expensive memory to slow–large–cheap memory."},
-   {"t":"Lokallik prinsipi","d":"A program tends to access again the data it accessed recently (in time) and the addresses next to it (in space)."},
+   {"t":"Principle of locality","d":"A program tends to access again the data it accessed recently (in time) and the addresses next to it (in space)."},
    {"t":"Volatility","d":"Whether the memory can keep data without power: RAM — no (volatile), SSD/HDD/ROM — yes (non-volatile)."}
   ]
   </script></div>
@@ -707,7 +707,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="callout info"><span class="ct">Primary and secondary memory</span><p>Memory that the processor accesses directly by address (registers, cache, RAM, ROM) is called <b>primary</b> (main) memory. SSDs and HDDs are <b>secondary</b> (external) memory: their data must first be loaded into RAM. “Opening” a program is exactly this — copying files from the disk into RAM.</p></div>
 
   <div class="w-match" data-title="Memory and its role"><script type="application/json">
-  [["SRAM","L1/L2/L3 kesh xotira"],["DRAM (DDR5)","Main memory for running programs"],["NOR flash","BIOS/UEFI firmware"],["NAND flash","SSDs and flash drives"],["GDDR6","Videokartaning xotirasi"],["Magnit disk","A large-capacity archive (HDD)"]]
+  [["SRAM","L1/L2/L3 cache memory"],["DRAM (DDR5)","Main memory for running programs"],["NOR flash","BIOS/UEFI firmware"],["NAND flash","SSDs and flash drives"],["GDDR6","The video card’s memory"],["Magnetic disk","A large-capacity archive (HDD)"]]
   </script></div>
 </section>
 
@@ -747,12 +747,12 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   (function(){
     var w=document.getElementById('m06-pyr'); if(!w) return;
     var L=[
-      ['Registers','#22D3EE',22,'a few hundred bytes – a few KB','&lt; 0,3 ns (1 takt)',0.3,'Inside the processor core','Operands of the current operation: ADD R1,R2,R3'],
-      ['L1 kesh','#5EEAD4',34,'32–64 KB (per core, instructions + data)','≈ 1 ns (4–5 takt)',1,'In each core, SRAM','Variables inside a loop'],
-      ['L2 kesh','#60A5FA',46,'0.5–3 MB (per core)','≈ 3–5 ns',4,'In each core, SRAM','Data of the current function'],
-      ['L3 kesh','#A78BFA',58,'8–100 MB (umumiy)','≈ 10–20 ns',15,'Shared by all cores, SRAM','Data the cores exchange'],
+      ['Registers','#22D3EE',22,'a few hundred bytes – a few KB','&lt; 0.3 ns (1 cycle)',0.3,'Inside the processor core','Operands of the current operation: ADD R1,R2,R3'],
+      ['L1 cache','#5EEAD4',34,'32–64 KB (per core, instructions + data)','≈ 1 ns (4–5 cycles)',1,'In each core, SRAM','Variables inside a loop'],
+      ['L2 cache','#60A5FA',46,'0.5–3 MB (per core)','≈ 3–5 ns',4,'In each core, SRAM','Data of the current function'],
+      ['L3 cache','#A78BFA',58,'8–100 MB (umumiy)','≈ 10–20 ns',15,'Shared by all cores, SRAM','Data the cores exchange'],
       ['Main memory (DRAM)','#34D399',72,'8–128 GB','≈ 60–100 ns',90,'DIMM/SO-DIMM modules on the motherboard','Open programs, video frames'],
-      ['NVMe SSD','#FBBF24',86,'0,5–4 TB','≈ 20–100 µs',60000,'M.2 slot, PCIe orqali','OS, programs, projects'],
+      ['NVMe SSD','#FBBF24',86,'0,5–4 TB','≈ 20–100 µs',60000,'M.2 slot, via PCIe','OS, programs, projects'],
       ['HDD','#FB923C',100,'1–20 TB','≈ 5–10 ms',10000000,'SATA, magnetic platters','Video archive, backups']
     ];
     var hs=w.querySelector('.m06p-h'), sel=-1;
@@ -766,10 +766,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       Array.prototype.forEach.call(w.querySelectorAll('.lv'),function(d){ d.addEventListener('click',function(){ sel=+d.dataset.i; draw(); }); });
       if(sel<0) return; var x=L[sel];
       w.querySelector('.m06p-t').textContent=x[0];
-      w.querySelector('.m06p-kv').innerHTML='<b>Sig‘im</b><span>'+x[3]+'</span><b>Kechikish</b><span>'+x[4]+'</span><b>Joylashuvi</b><span>'+x[6]+'</span><b>Misol</b><span>'+x[7]+'</span>';
+      w.querySelector('.m06p-kv').innerHTML='<b>Capacity</b><span>'+x[3]+'</span><b>Latency</b><span>'+x[4]+'</span><b>Location</b><span>'+x[6]+'</span><b>Example</b><span>'+x[7]+'</span>';
       var lg=Math.log10(x[5]/0.3)/Math.log10(10000000/0.3); w.querySelector('.m06p-bar').style.width=Math.max(4,lg*100)+'%';
       var hm=w.querySelector('.m06p-hm');
-      if(hs.checked){ hm.style.display='block'; hm.innerHTML='Inson masshtabida: <b>'+human(x[5])+'</b> — '+acts[sel]+'.'; } else hm.style.display='none';
+      if(hs.checked){ hm.style.display='block'; hm.innerHTML='On a human scale: <b>'+human(x[5])+'</b> — '+acts[sel]+'.'; } else hm.style.display='none';
     }
     hs.addEventListener('change',draw); sel=4; draw();
   })();
@@ -783,7 +783,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p>Thanks to locality, a very large share of a program's accesses (often more than 90%) are “found” (hit) in the upper levels. Only the small remainder falls down (miss). Exactly how a cache decides which data to keep, and virtual memory, are the topic of Lecture 7.</p>
 
   <div class="w-order" data-title="Arrange the levels from fastest to slowest"><script type="application/json">
-  ["Registers","L1 kesh","L2 kesh","L3 kesh","Main memory (DRAM)","NVMe SSD","HDD"]
+  ["Registers","L1 cache","L2 cache","L3 cache","Main memory (DRAM)","NVMe SSD","HDD"]
   </script></div>
 </section>
 
@@ -839,7 +839,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       var parts=[['L1',c1,'#5EEAD4'],['L2',c2,'#60A5FA'],['L3',c3,'#A78BFA'],['RAM',c4,'#34D399']];
       q('.stack').innerHTML=parts.map(function(p){return '<div style="width:'+(p[1]/amat*100)+'%;background:'+p[2]+'">'+(p[1]/amat>0.08?p[0]+' '+p[1].toFixed(2):'')+'</div>';}).join('');
       var ram=m1*m2*m3*100;
-      q('.out').innerHTML='<div>AMAT = '+amat.toFixed(2)+' ns</div><div>Accesses that reached RAM: '+ram.toFixed(2)+'%</div><div>Keshsiz bo‘lsa: '+tr+' ns → '+(tr/amat).toFixed(1)+'× sekinroq</div>';
+      q('.out').innerHTML='<div>AMAT = '+amat.toFixed(2)+' ns</div><div>Accesses that reached RAM: '+ram.toFixed(2)+'%</div><div>Without a cache: '+tr+' ns → '+(tr/amat).toFixed(1)+'× slower</div>';
     }
     Array.prototype.forEach.call(w.querySelectorAll('input'),function(i){i.addEventListener('input',upd);}); upd();
   })();
@@ -868,9 +868,9 @@ print(f"CAS: {cas:.2f} ns")
   </script></div>
 
   <div class="w-trials" data-title="Predict"><script type="application/json">
-  [{"t":"Two channels or a higher frequency?","task":"<p>A: DDR4-3200, 1 channel. B: DDR4-2666, 2 channels.</p>","predict":{"q":"Which is higher in theoretical bandwidth?","o":["A","B","Teng","Aniqlab bo‘lmaydi"],"a":1},"result":"A: 25,6 GB/s, B: 42,7 GB/s","why":"Kanal qo‘shish o‘tkazish qobiliyatini to‘g‘ridan-to‘g‘ri ko‘paytiradi; chastota farqi esa atigi 20%.","more":"That is why, when buying a laptop, pay attention to the difference between “1×16 GB” and “2×8 GB”."},
-   {"t":"A large CL — slow memory?","task":"<p>Compare DDR4-3600 CL18 and DDR4-3000 CL15.</p>","predict":{"q":"What is the CAS latency (ns)?","o":["Birinchisiniki katta","Ikkinchisiniki katta","Ikkalasi 10 ns","Ikkalasi 5 ns"],"a":2},"result":"18 × 2000 / 3600 = 10 ns; 15 × 2000 / 3000 = 10 ns","why":"CL takt hisobida beriladi; chastota yuqori bo‘lsa, takt qisqa — haqiqiy vaqt bir xil chiqishi mumkin.","more":"So do not judge memory by the CL number alone."},
-   {"t":"Kesh yo‘qolsa","task":"<p>In the AMAT calculator, bring all the hit rates close to 0% (L1 — 50%).</p>","predict":{"q":"Roughly what does AMAT approach?","o":["1 ns","Half of the RAM latency","10 ns","0 ns"],"a":1},"result":"≈ 55 ns (with RAM at 90 ns): 1 + 0.5·4 + 0.5·15 + 0.5·90","why":"Half of the accesses are served from L1, and the rest pass through L2/L3 down to RAM and pay the RAM penalty.","more":"The cache is one of the most important “hidden” factors in processor performance."}]
+  [{"t":"Two channels or a higher frequency?","task":"<p>A: DDR4-3200, 1 channel. B: DDR4-2666, 2 channels.</p>","predict":{"q":"Which is higher in theoretical bandwidth?","o":["A","B","Equal","It cannot be determined"],"a":1},"result":"A: 25,6 GB/s, B: 42,7 GB/s","why":"Adding a channel directly multiplies bandwidth, while the frequency difference is only 20%.","more":"That is why, when buying a laptop, pay attention to the difference between “1×16 GB” and “2×8 GB”."},
+   {"t":"A large CL — slow memory?","task":"<p>Compare DDR4-3600 CL18 and DDR4-3000 CL15.</p>","predict":{"q":"What is the CAS latency (ns)?","o":["The first one’s is higher","The second one’s is higher","Both 10 ns","Both 5 ns"],"a":2},"result":"18 × 2000 / 3600 = 10 ns; 15 × 2000 / 3000 = 10 ns","why":"CL is given in clock cycles; at a higher frequency the cycle is shorter, so the actual time may turn out the same.","more":"So do not judge memory by the CL number alone."},
+   {"t":"If the cache disappears","task":"<p>In the AMAT calculator, bring all the hit rates close to 0% (L1 — 50%).</p>","predict":{"q":"Roughly what does AMAT approach?","o":["1 ns","Half of the RAM latency","10 ns","0 ns"],"a":1},"result":"≈ 55 ns (with RAM at 90 ns): 1 + 0.5·4 + 0.5·15 + 0.5·90","why":"Half of the accesses are served from L1, and the rest pass through L2/L3 down to RAM and pay the RAM penalty.","more":"The cache is one of the most important “hidden” factors in processor performance."}]
   </script></div>
 </section>
 
@@ -950,7 +950,7 @@ print(f"1 daqiqa: {bps * 60 / 1e9:.1f} GB")
     <div><span class="e">:ik-video:</span><b>Editing</b>If a 4K timeline freezes in Premiere or DaVinci, it is often RAM or VRAM that is running short.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"DRAM requires regular refreshing, while SRAM does not.","a":true,"e":"Kondensator zaryadi oqib ketadi; trigger esa holatini ta’minot bor ekan saqlaydi."},
+  [{"s":"DRAM requires regular refreshing, while SRAM does not.","a":true,"e":"The capacitor’s charge leaks away, whereas a flip-flop keeps its state as long as power is supplied."},
    {"s":"The further down the hierarchy, the higher the price per 1 GB.","a":false,"e":"On the contrary — the lower levels are cheaper, which is why they are larger."},
    {"s":"One channel of DDR4-3200 theoretically gives 25.6 GB/s.","a":true,"e":"3200 MT/s × 8 bayt = 25 600 MB/s."},
    {"s":"Reading array elements sequentially is an example of spatial locality.","a":true,"e":"Neighboring addresses fall into one cache line."},
@@ -964,12 +964,12 @@ print(f"1 daqiqa: {bps * 60 / 1e9:.1f} GB")
   [{"q":"In what technology is cache memory built?","o":["SRAM","DRAM","NAND flash","EEPROM"],"a":0,"e":"SRAM — fast and without refreshing."},
    {"q":"Which memory is NOT volatile?","o":["NAND flash (SSD)","DRAM","SRAM","Registers"],"a":0,"e":"Flash keeps data even when the power goes off."},
    {"q":"The correct order from top to bottom in the memory hierarchy:","o":["Register → cache → RAM → SSD","Cache → register → RAM → SSD","RAM → cache → register → SSD","SSD → RAM → cache → register"],"a":0,"e":"From the fastest and smallest to the slowest and largest."},
-   {"q":"The principle on which the effectiveness of the hierarchy rests:","o":["Lokallik prinsipi","The von Neumann principle","Amdahl qonuni","Mur qonuni"],"a":0,"e":"Locality in time and space."},
+   {"q":"The principle on which the effectiveness of the hierarchy rests:","o":["Principle of locality","The von Neumann principle","Amdahl qonuni","Mur qonuni"],"a":0,"e":"Locality in time and space."},
    {"q":"DDR5-5600, 2 channels. Theoretical bandwidth:","o":["89,6 GB/s","44,8 GB/s","5,6 GB/s","179,2 GB/s"],"a":0,"e":"5600 × 8 × 2 = 89 600 MB/s."},
    {"q":"The CAS latency of DDR4-3200 CL22:","o":["13,75 ns","22 ns","7 ns","10 ns"],"a":0,"e":"22 × 2000 / 3200 = 13,75 ns."},
-   {"q":"L1: 1 ns, hit 90%; miss bo‘lsa RAM: 100 ns. AMAT = ?","o":["11 ns","10 ns","100 ns","1,9 ns"],"a":0,"e":"1 + 0,1 × 100 = 11 ns."},
-   {"q":"1080p, 30 fps, 4:2:0 (1,5 bayt/piksel) siqilmagan oqim taxminan:","o":["93 MB/s","9,3 MB/s","930 MB/s","3 MB/s"],"a":0,"e":"1920·1080·1,5·30 ≈ 93,3 MB/s."},
-   {"q":"Why is a whole block (a cache line) brought from memory rather than a single byte?","o":["Because of spatial locality, the neighboring bytes will also be needed soon","A single byte cannot be read","To save energy","Xavfsizlik uchun"],"a":0,"e":"Fetching a whole block turns the following accesses into hits."},
+   {"q":"L1: 1 ns, hit 90%; on a miss, RAM: 100 ns. AMAT = ?","o":["11 ns","10 ns","100 ns","1,9 ns"],"a":0,"e":"1 + 0,1 × 100 = 11 ns."},
+   {"q":"An uncompressed 1080p, 30 fps, 4:2:0 (1.5 bytes/pixel) stream is roughly:","o":["93 MB/s","9,3 MB/s","930 MB/s","3 MB/s"],"a":0,"e":"1920·1080·1,5·30 ≈ 93,3 MB/s."},
+   {"q":"Why is a whole block (a cache line) brought from memory rather than a single byte?","o":["Because of spatial locality, the neighboring bytes will also be needed soon","A single byte cannot be read","To save energy","For security"],"a":0,"e":"Fetching a whole block turns the following accesses into hits."},
    {"q":"What does dual-channel RAM give a multimedia workstation?","o":["The bandwidth doubles","The RAM size doubles","The latency is halved","SSD tezlashadi"],"a":0,"e":"Two 64-bit channels work in parallel."}]
   </script></div>
 </section>
@@ -999,7 +999,7 @@ print(f"1 daqiqa: {bps * 60 / 1e9:.1f} GB")
     <li>Make a table comparing RAM, ROM (EEPROM/NOR flash) and NAND flash technologies on 5 criteria.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Office laptop: 8 GB DDR4-2666, 1 channel · task: cutting 1080p30 video","Student laptop: 16 GB DDR4-3200, 2 channels · task: recording a 1080p60 stream","Gaming PC: 32 GB DDR5-6000, 2 channels · task: recording 4K60 gameplay video","Editing workstation: 64 GB DDR5-5600, 2 channels · task: 4K30 RGB editing","MacBook Air M2: 16 GB LPDDR5 · task: editing 4K30 phone video","Mini-PC: 16 GB DDR4-3200, 1 channel · task: recording a 720p25 online class","Ish stansiyasi: 128 GB DDR5-4800, 4 kanal · vazifa: 8K30 (7680×4320) 4:2:0 kadrlar","Budget PC: 8 GB DDR4-2400, 2 channels · task: 8-track audio at 48 kHz/24-bit","Laptop: 16 GB DDR5-4800, 2 channels · task: streaming a 1440p60 game","Studio PC: 32 GB DDR4-3600, 2 channels · task: 16-track audio at 96 kHz/24-bit","Graphic designer PC: 32 GB DDR5-5200, 2 channels · task: 50 MP RGB 16-bit images (100 of them)","Server: 256 GB DDR4-3200, 8 channels · task: recording 10 camera streams at 1080p30"]
+  ["Office laptop: 8 GB DDR4-2666, 1 channel · task: cutting 1080p30 video","Student laptop: 16 GB DDR4-3200, 2 channels · task: recording a 1080p60 stream","Gaming PC: 32 GB DDR5-6000, 2 channels · task: recording 4K60 gameplay video","Editing workstation: 64 GB DDR5-5600, 2 channels · task: 4K30 RGB editing","MacBook Air M2: 16 GB LPDDR5 · task: editing 4K30 phone video","Mini-PC: 16 GB DDR4-3200, 1 channel · task: recording a 720p25 online class","Workstation: 128 GB DDR5-4800, 4 channels · task: 8K30 (7680×4320) 4:2:0 frames","Budget PC: 8 GB DDR4-2400, 2 channels · task: 8-track audio at 48 kHz/24-bit","Laptop: 16 GB DDR5-4800, 2 channels · task: streaming a 1440p60 game","Studio PC: 32 GB DDR4-3600, 2 channels · task: 16-track audio at 96 kHz/24-bit","Graphic designer PC: 32 GB DDR5-5200, 2 channels · task: 50 MP RGB 16-bit images (100 of them)","Server: 256 GB DDR4-3200, 8 channels · task: recording 10 camera streams at 1080p30"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1343,7 +1343,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

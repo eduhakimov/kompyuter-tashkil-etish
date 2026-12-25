@@ -682,16 +682,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"SoC (System on Chip)","d":"Bitta kristalldagi butun tizim: CPU yadrolari, GPU, NPU, ISP, media bloklar, xotira kontrolleri. Smartfon va zamonaviy noutbuklarning asosi."},
-   {"t":"NPU (Neural Processing Unit)","d":"Neyron tarmoqlarni bajarish (inferens) uchun maxsus protsessor: ko‘p sonli MAC bloklari, past aniqlikdagi hisob, kam quvvat."},
-   {"t":"AI akselerator","d":"SI hisoblarini tezlashtiruvchi har qanday maxsus apparat: NPU, Google TPU, NVIDIA Tensor yadrolari, Intel XMX, edge-akseleratorlar."},
-   {"t":"MAC (multiply–accumulate)","d":"«Ko‘paytir va qo‘sh» amali: <code>acc = acc + a × b</code>. Neyron tarmoq hisoblarining asosiy g‘ishti; 1 MAC = 2 amal."},
-   {"t":"TOPS","d":"Tera Operations Per Second — sekundiga trillion amal. Odatda INT8 aniqlikda beriladi: TOPS = 2 × MAC bloklar soni × chastota."},
-   {"t":"Sistolik massiv (systolic array)","d":"MAC bloklari panjarasi: ma’lumot yurak urishidek ritmda qo‘shni bloklarga oqib o‘tadi, xotiraga qayta-qayta murojaat kamayadi. TPU va ko‘p NPU larning asosi."},
-   {"t":"Kvantlash (quantization)","d":"Model og‘irliklarini FP32 dan INT8 yoki INT4 ga o‘tkazish: hajm va energiya bir necha marta kamayadi, aniqlik ozgina pasayadi."},
-   {"t":"Inferens va o‘qitish","d":"O‘qitish (training) — modelni ma’lumotda o‘rgatish (asosan kuchli GPU larda); inferens — tayyor modeldan foydalanib natija chiqarish (NPU ning asosiy ishi)."},
-   {"t":"ISP (Image Signal Processor)","d":"Kamera sensoridan kelgan xom signalni rasmga aylantiruvchi maxsus protsessor: shovqin tozalash, rang, HDR, avtofokus."},
-   {"t":"Edge AI (chekka SI)","d":"SI ni bulutda emas, qurilmaning o‘zida bajarish: kamera, telefon, avtomobil. Kechikish kam, maxfiylik yuqori, internet shart emas."}
+   {"t":"SoC (System on Chip)","d":"An entire system on a single die: CPU cores, GPU, NPU, ISP, media units, memory controller. The foundation of smartphones and modern laptops."},
+   {"t":"NPU (Neural Processing Unit)","d":"A specialised processor for running neural networks (inference): many MAC units, low-precision arithmetic, low power."},
+   {"t":"AI akselerator","d":"Any specialised hardware that speeds up AI computation: NPU, Google TPU, NVIDIA Tensor cores, Intel XMX, edge accelerators."},
+   {"t":"MAC (multiply–accumulate)","d":"The “multiply and add” operation: <code>acc = acc + a × b</code>. The basic building brick of neural network computation; 1 MAC = 2 operations."},
+   {"t":"TOPS","d":"Tera Operations Per Second — a trillion operations per second. Usually quoted at INT8 precision: TOPS = 2 × number of MAC units × frequency."},
+   {"t":"Systolic array","d":"A grid of MAC units: data flows to neighbouring units in a heartbeat-like rhythm, so repeated memory accesses are reduced. The basis of the TPU and many NPUs."},
+   {"t":"Kvantlash (quantization)","d":"Converting model weights from FP32 to INT8 or INT4: size and energy drop several times over, accuracy falls slightly."},
+   {"t":"Inference and training","d":"Training is teaching a model on data (mainly on powerful GPUs); inference is using the finished model to produce results (the main job of an NPU)."},
+   {"t":"ISP (Image Signal Processor)","d":"A specialised processor that turns the raw signal from a camera sensor into a picture: noise removal, colour, HDR, autofocus."},
+   {"t":"Edge AI (chekka SI)","d":"Running AI on the device itself rather than in the cloud: camera, phone, car. Low latency, high privacy, no internet required."}
   ]
   </script></div>
 </section>
@@ -810,9 +810,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       var used=0;
       for(var i=0;i<n;i++)for(var j=0;j<n;j++){ var k=t-i-j; if(k>=0&&k<n){ acc[i][j]+=A[i][k]*B[k][j]; used++; } }
       draw(t); t++;
-      if(t>=3*n-2){ o.innerHTML=':ik-ok: <b>'+t+' taktda</b> tayyor: C = ['+acc.map(function(r){return r.join(' ');}).join(' | ')+']. Jami 27 ta MAC amali bajarildi, lekin har bir A va B elementi xotiradan faqat bir marta o‘qildi. Umumiy formula: n×n massiv uchun 3n − 2 takt.';
-        if(!done&&window.KG&&window.KG.setScore){done=true;window.KG.setScore('m15-sys',1,1,'Sistolik massiv');} }
-      else o.textContent='Takt '+t+': shu taktda '+used+' ta MAC blok bir vaqtda ishladi. Ma’lumot «to‘lqin»i diagonal bo‘ylab siljiyapti.';
+      if(t>=3*n-2){ o.innerHTML=':ik-ok: <b>'+t+' taktda</b> tayyor: C = ['+acc.map(function(r){return r.join(' ');}).join(' | ')+']. 27 MAC operations were performed in total, yet every element of A and B was read from memory only once. The general formula: 3n − 2 cycles for an n×n array.';
+        if(!done&&window.KG&&window.KG.setScore){done=true;window.KG.setScore('m15-sys',1,1,'Systolic array');} }
+      else o.textContent='Cycle '+t+': in this cycle '+used+' MAC units worked at the same time. The data “wave” is moving along the diagonal.';
     }
     w.querySelector('.m15-st').addEventListener('click',step);
     w.querySelector('.m15-all').addEventListener('click',function(){ while(t<3*n-2) step(); });
@@ -899,14 +899,14 @@ print(f"Maksimal: {math.floor(1000 / vaqt_ms)} kadr/s")
     var w=document.getElementById('m15-disp'); if(!w) return;
     var D=['CPU','GPU','NPU','Media'];
     var T=[
-      {n:'Videoqo‘ng‘iroqda fonni xiralashtirish',r:'uzluksiz, 30 kadr/s, 3 soat',v:[[28,15],[4,22],[6,1.5],null],best:2,why:'Uzluksiz SI effekti — NPU 1,5 W bilan bajaradi, GPU esa 15 barobar ko‘p yeydi.'},
-      {n:'Rasm generatsiyasi (diffuziya modeli)',r:'bir martalik, og‘ir, imkon qadar tez',v:[[240000,45],[4000,180],[30000,6],null],best:1,why:'Og‘ir burst ish: GPU 4 s da tugatadi; NPU 30 s, CPU 4 daqiqa. Energiya: GPU 720 J — NPU (180 J) dan ko‘p, lekin talab «imkon qadar tez».'},
-      {n:'ZIP arxivni ochish',r:'tartibsiz mantiq, fayllar',v:[[900,25],null,null,null],best:0,why:'Neyron tarmoq ham, piksel ham emas — faqat CPU.'},
-      {n:'Mikrofon shovqinini bostirish',r:'uzluksiz, 10 ms dan kam kechikish',v:[[3,6],[2,18],[2,0.8],null],best:2,why:'Kichik uzluksiz audio model — NPU eng tejamkor, kechikish ham yetarli.'},
-      {n:'O‘yin kadrini chizish (3D)',r:'60 kadr/s',v:[[400,60],[8,150],null,null],best:1,why:'Rasterizatsiya va sheyderlar — GPU ning asosiy ishi.'},
-      {n:'4K videoni HEVC ga eksport',r:'10 daqiqalik video',v:[[1500000,95],[900000,160],null,[150000,12]],best:3,why:'Kodlash — media blokning (NVENC/QSV/VCN) ishi: 2,5 daqiqa va 12 W.'},
-      {n:'Galereyada yuzlarni topish (fon rejimida)',r:'tunda, zaryadda, 5000 rasm',v:[[600000,20],[60000,70],[120000,3],null],best:2,why:'Shoshilinch emas, lekin uzoq: NPU 360 J, GPU 4200 J, CPU 12 000 J.'},
-      {n:'Videodagi nutqdan subtitr yaratish (jonli)',r:'uzluksiz, real vaqt',v:[[900,30],[120,60],[250,4],null],best:2,why:'Real vaqt uchun 250 ms kechikish yetarli, NPU 4 W — butun dars davomida batareyani saqlaydi.'}
+      {n:'Background blur in a video call',r:'continuous, 30 fps, 3 hours',v:[[28,15],[4,22],[6,1.5],null],best:2,why:'A continuous AI effect — an NPU does it at 1.5 W, while a GPU draws 15 times as much.'},
+      {n:'Image generation (diffusion model)',r:'one-off, heavy, as fast as possible',v:[[240000,45],[4000,180],[30000,6],null],best:1,why:'A heavy burst job: the GPU finishes in 4 s; the NPU in 30 s, the CPU in 4 minutes. Energy: the GPU’s 720 J is more than the NPU’s (180 J), but the requirement is “as fast as possible”.'},
+      {n:'Unpacking a ZIP archive',r:'irregular logic, files',v:[[900,25],null,null,null],best:0,why:'Neither a neural network nor pixels — CPU only.'},
+      {n:'Suppressing microphone noise',r:'continuous, latency under 10 ms',v:[[3,6],[2,18],[2,0.8],null],best:2,why:'A small continuous audio model — the NPU is the most economical, and its latency is sufficient.'},
+      {n:'Rendering a game frame (3D)',r:'60 fps',v:[[400,60],[8,150],null,null],best:1,why:'Rasterisation and shaders are the main job of a GPU.'},
+      {n:'Exporting a 4K video to HEVC',r:'10-minute video',v:[[1500000,95],[900000,160],null,[150000,12]],best:3,why:'Encoding is the job of the media unit (NVENC/QSV/VCN): 2.5 minutes at 12 W.'},
+      {n:'Finding faces in the gallery (in the background)',r:'at night, while charging, 5000 images',v:[[600000,20],[60000,70],[120000,3],null],best:2,why:'Not urgent but long: NPU 360 J, GPU 4200 J, CPU 12,000 J.'},
+      {n:'Creating subtitles from speech in a video (live)',r:'continuous, real time',v:[[900,30],[120,60],[250,4],null],best:2,why:'A 250 ms latency is enough for real time, and the NPU’s 4 W saves the battery for the whole lesson.'}
     ];
     var pick=T.map(function(){return -1;}), list=w.querySelector('.m15-list'), sum=w.querySelector('.m15-sum');
     function fmt(ms){ return ms>=60000?(ms/60000).toFixed(1)+' daq':ms>=1000?(ms/1000).toFixed(1)+' s':ms+' ms'; }
@@ -922,11 +922,11 @@ print(f"Maksimal: {math.floor(1000 / vaqt_ms)} kadr/s")
     }
     list.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b||b.disabled) return; pick[+b.dataset.i]=+b.dataset.k; render(false); sum.textContent='Tanlandi: '+pick.filter(function(p){return p>=0;}).length+' / 8'; });
     w.querySelector('.m15-chk').addEventListener('click',function(){
-      if(pick.indexOf(-1)>=0){ sum.innerHTML=':ik-ogoh: Avval barcha 8 ta vazifaga qurilma tanlang.'; return; }
+      if(pick.indexOf(-1)>=0){ sum.innerHTML=':ik-ogoh: First choose a device for all 8 tasks.'; return; }
       var g=0; T.forEach(function(t,i){ if(pick[i]===t.best) g++; });
       render(true);
-      sum.innerHTML=(g===8?':ik-kubok: ':':ik-info: ')+'Natija: <b>'+g+' / 8</b>. '+(g===8?'Zo‘r dispetcher! Qoidani sezdingiz: uzluksiz SI → NPU, og‘ir burst → GPU, kodek → media blok, tartibsiz mantiq → CPU.':'Yashil — tavsiya etilgan qurilma. Izohlarni o‘qing va qayta urinib ko‘ring.');
-      if(window.KG&&window.KG.setScore) window.KG.setScore('m15-disp',g,8,'Vazifa dispetcheri');
+      sum.innerHTML=(g===8?':ik-kubok: ':':ik-info: ')+'Result: <b>'+g+' / 8</b>. '+(g===8?'A great dispatcher! You have grasped the rule: continuous AI → NPU, heavy burst → GPU, codec → media unit, irregular logic → CPU.':'Green marks the recommended device. Read the explanations and try again.');
+      if(window.KG&&window.KG.setScore) window.KG.setScore('m15-disp',g,8,'Task Manager');
     });
     w.querySelector('.m15-clr').addEventListener('click',function(){ pick=T.map(function(){return -1;}); render(false); sum.textContent='Choose a device for each task.'; });
     render(false);
@@ -934,7 +934,7 @@ print(f"Maksimal: {math.floor(1000 / vaqt_ms)} kadr/s")
   </script>
 
   <div class="w-match" data-title="Task and the most suitable device"><script type="application/json">
-  [["Kun bo‘yi ishlaydigan kamera effekti","NPU"],["Katta modelni o‘qitish","Bir nechta kuchli GPU"],["Videoni H.265 ga kodlash","Media blok (NVENC / QSV / VCN)"],["Kamera sensoridan xom signalni rasmga aylantirish","ISP"],["Operatsion tizim va ilova mantiqi","CPU"],["3D sahna rasterizatsiyasi","GPU"]]
+  [["A camera effect that runs all day","NPU"],["Training a large model","Several powerful GPUs"],["Encoding a video to H.265","Media blok (NVENC / QSV / VCN)"],["Turning the raw signal from a camera sensor into a picture","ISP"],["Operating system and application logic","CPU"],["Rasterising a 3D scene","GPU"]]
   </script></div>
 </section>
 
@@ -1025,27 +1025,27 @@ print("Tanlov:", eng_nom)
     <li>The choice is made with weighted criteria: total = Σ weight × score.</li>
   </ol></div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"1 MAC amali 2 ta amal (ko‘paytirish va qo‘shish) sifatida hisoblanadi.","a":true,"e":"Shuning uchun TOPS formulasida 2 ko‘paytuvchi bor."},
-   {"s":"Sistolik massivda har bir ko‘paytirish uchun ikkala son operativ xotiradan qayta o‘qiladi.","a":false,"e":"Aksincha: sonlar qo‘shni bloklarga uzatilib, qayta ishlatiladi."},
-   {"s":"INT4 da e’lon qilingan TOPS odatda INT8 dagidan ikki barobar katta ko‘rinadi.","a":true,"e":"Shuning uchun TOPS ni taqqoslashda aniqlikka e’tibor bering."},
-   {"s":"Uzluksiz ishlaydigan kamera effekti uchun eng tejamkor qurilma — kuchli diskret GPU.","a":false,"e":"Uzluksiz va kam quvvatli SI uchun NPU mo‘ljallangan."},
-   {"s":"ISP kamera sensoridan kelgan xom signalni rasmga aylantiradi.","a":true,"e":"Demozaika, shovqin tozalash, rang va ekspozitsiya — ISP ning ishi."}]
+  [{"s":"1 MAC operation is counted as 2 operations (a multiplication and an addition).","a":true,"e":"That is why the TOPS formula has a factor of 2."},
+   {"s":"In a systolic array, both numbers are read from main memory again for every multiplication.","a":false,"e":"On the contrary: the numbers are passed to neighbouring units and reused."},
+   {"s":"The TOPS declared for INT4 usually looks twice as large as for INT8.","a":true,"e":"That is why you should check the precision when comparing TOPS."},
+   {"s":"The most economical device for a continuously running camera effect is a powerful discrete GPU.","a":false,"e":"The NPU is designed for continuous, low-power AI."},
+   {"s":"The ISP turns the raw signal from the camera sensor into a picture.","a":true,"e":"Demosaicing, noise removal, colour and exposure are the job of the ISP."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 15"><script type="application/json">
-  [{"q":"NPU ning asosiy vazifasi nima?","o":["Neyron tarmoqlar inferensini kam quvvat bilan bajarish","3D grafika chizish","Fayl tizimini boshqarish","Videoni H.264 ga kodlash"],"a":0,"e":"NPU — SI inferensi uchun ixtisoslashgan akselerator."},
-   {"q":"8192 ta MAC blokli NPU 1,0 GHz da necha TOPS beradi?","o":["≈ 16,4 TOPS","≈ 8,2 TOPS","≈ 32,8 TOPS","≈ 1,6 TOPS"],"a":0,"e":"2 × 8192 × 1,0 / 1000 = 16,4."},
-   {"q":"Sistolik massivning asosiy afzalligi?","o":["Ma’lumot qo‘shni bloklarga uzatilib qayta ishlatiladi, xotiraga murojaat kamayadi","Har bir blok alohida dastur bajaradi","Yuqori aniqlikdagi FP64 hisob","Kesh xotira kerak emas bo‘lib qoladi"],"a":0,"e":"Ma’lumotni qayta ishlatish — energiya tejashning kaliti."},
-   {"q":"4×4 sistolik massivda matritsa ko‘paytmasi necha taktda tugaydi?","o":["10","16","4","64"],"a":0,"e":"3n − 2 = 10."},
-   {"q":"Kvantlash (FP32 → INT8) nima beradi?","o":["Model hajmi va xotira trafigi ≈ 4 marta kamayadi","Aniqlik doim oshadi","Model o‘qitishni tezlashtiradi","GPU kerak bo‘lmaydi"],"a":0,"e":"4 bayt → 1 bayt."},
-   {"q":"Videoqo‘ng‘iroqda 3 soat ishlaydigan fon xiralashtirish uchun eng mos qurilma?","o":["NPU","Diskret GPU","CPU ning bitta yadrosi","Media enkoder bloki"],"a":0,"e":"Uzluksiz, kam quvvatli SI — NPU."},
-   {"q":"Rasm generatsiyasi (diffuziya modeli) eng tez qayerda bajariladi?","o":["Kuchli GPU da","NPU da","ISP da","Media blokda"],"a":0,"e":"Og‘ir burst ish — GPU."},
-   {"q":"Kamera sensoridan kelgan xom signalni rasmga aylantiruvchi blok?","o":["ISP","NPU","NVENC","PCIe kontroller"],"a":0,"e":"Image Signal Processor."},
-   {"q":"Windows’da ilovalar GPU va NPU dan foydalanishi uchun Microsoft taklif qilgan SI interfeysi?","o":["DirectML / Windows ML","Core ML","CUDA","VA-API"],"a":0,"e":"Core ML — Apple, CUDA — NVIDIA, VA-API — video tezlashtirish."},
-   {"q":"Vaznlar 0,5 / 0,5; A platforma ballari 8 va 6, B — 6 va 9. Qaysi tanlanadi?","o":["B (7,5)","A (7,0)","Teng","Aniqlab bo‘lmaydi"],"a":0,"e":"A: 0,5·8 + 0,5·6 = 7,0; B: 0,5·6 + 0,5·9 = 7,5."}]
+  [{"q":"What is the main task of an NPU?","o":["Running neural network inference at low power","Drawing 3D graphics","Managing the file system","Encoding a video to H.264"],"a":0,"e":"An NPU is an accelerator specialised for AI inference."},
+   {"q":"How many TOPS does an NPU with 8192 MAC units deliver at 1.0 GHz?","o":["≈ 16,4 TOPS","≈ 8,2 TOPS","≈ 32,8 TOPS","≈ 1,6 TOPS"],"a":0,"e":"2 × 8192 × 1,0 / 1000 = 16,4."},
+   {"q":"What is the main advantage of a systolic array?","o":["Data is passed to neighbouring units and reused, so memory is accessed less","Each unit runs its own separate program","Yuqori aniqlikdagi FP64 hisob","Cache memory becomes unnecessary"],"a":0,"e":"Reusing data is the key to saving energy."},
+   {"q":"In how many cycles does a matrix multiplication finish on a 4×4 systolic array?","o":["10","16","4","64"],"a":0,"e":"3n − 2 = 10."},
+   {"q":"What does quantisation (FP32 → INT8) give?","o":["Model size and memory traffic drop by about 4 times","Accuracy always increases","It speeds up model training","No GPU is needed any more"],"a":0,"e":"4 bytes → 1 byte."},
+   {"q":"Which device best suits background blur running for 3 hours in a video call?","o":["NPU","Discrete GPU","A single CPU core","Media encoder block"],"a":0,"e":"Continuous, low-power AI means the NPU."},
+   {"q":"Where does image generation (a diffusion model) run fastest?","o":["On a powerful GPU","NPU da","ISP da","In the media block"],"a":0,"e":"A heavy burst job means the GPU."},
+   {"q":"Which unit turns the raw signal from a camera sensor into a picture?","o":["ISP","NPU","NVENC","PCIe kontroller"],"a":0,"e":"Image Signal Processor."},
+   {"q":"Which AI interface did Microsoft offer so that applications in Windows can use the GPU and NPU?","o":["DirectML / Windows ML","Core ML","CUDA","VA-API"],"a":0,"e":"Core ML is Apple, CUDA is NVIDIA, VA-API is video acceleration."},
+   {"q":"Weights 0.5 / 0.5; platform A scores 8 and 6, B — 6 and 9. Which is chosen?","o":["B (7,5)","A (7,0)","Teng","It cannot be determined"],"a":0,"e":"A: 0,5·8 + 0,5·6 = 7,0; B: 0,5·6 + 0,5·9 = 7,5."}]
   </script></div>
 </section>
 
@@ -1074,18 +1074,18 @@ print("Tanlov:", eng_nom)
     <li>Compare at least 3 platforms with the weighted criteria method (with a Python program or a table) and draw a conclusion.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Onlayn ta’lim uchun noutbuk: videoqo‘ng‘iroq effektlari, ekran yozuvi va montaj — NPU li va NPU siz platformalar.",
-   "Mobil blogger smartfoni: 4K video yozish, stabilizatsiya va telefonda montaj.",
-   "Strimer kompyuteri: o‘yin, NVENC kodlash, shovqin bostirish va virtual fon.",
-   "Video studiya ish stansiyasi: 8K montaj, rang korreksiyasi va SI niqoblash.",
-   "Aqlli kuzatuv tizimi (32 kamera): edge SoC yoki markaziy GPU server.",
-   "Musiqa studiyasi: audio qayta ishlash, shovqin tozalash va SI asosida ovoz ajratish.",
-   "Fotostudiya: RAW fayllar, SI bilan retush va kattalashtirish.",
-   "Ma’lumot markazi: kuniga 10 000 soat video transkodlash — CPU, GPU yoki video ASIC.",
-   "Raqamli kino teatr va LED ekranlar: 4K HDR pleyback platformasi.",
-   "Avtomobil kamerasi tizimi: yo‘l belgilari va piyodalarni real vaqtda aniqlash.",
-   "Maktab uchun arzon kompyuter sinfi: video darslar va SI yordamchilari.",
-   "Subtitr va tarjima xizmati: nutqni matnga aylantirish lokal (NPU/GPU) yoki bulutda."]
+  ["A laptop for online education: video call effects, screen recording and editing — platforms with and without an NPU.",
+   "A mobile blogger’s smartphone: 4K video recording, stabilisation and editing on the phone.",
+   "A streamer’s computer: game, NVENC encoding, noise suppression and virtual background.",
+   "A video studio workstation: 8K editing, colour correction and AI masking.",
+   "A smart surveillance system (32 cameras): edge SoC or a central GPU server.",
+   "A music studio: audio processing, noise removal and AI-based voice separation.",
+   "A photo studio: RAW files, AI retouching and upscaling.",
+   "A data centre: transcoding 10,000 hours of video a day — CPU, GPU or video ASIC.",
+   "A digital cinema and LED screens: a 4K HDR playback platform.",
+   "A car camera system: real-time detection of road signs and pedestrians.",
+   "A low-cost school computer classroom: video lessons and AI assistants.",
+   "A subtitle and translation service: speech-to-text locally (NPU/GPU) or in the cloud."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1429,7 +1429,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

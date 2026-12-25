@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/04_CPU_unumdorligini_benchmark_orqali_baholash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "amaliy", "num": 4, "prog": "kte", "title": "通过 benchmark 评估 CPU 性能。（以 AIDA64、Task Manager 程序为例）", "lead": "你的朋友说“我的处理器比你的快”。你怎么证明？我们在第4讲中看到，只比较GHz是不够的。今天像真正的工程师那样做事：用<b>基准测试</b>检验处理器，用Task Manager的曲线图观察结果，再用Python分析数据。你先在浏览器中用AIDA64和Task Manager窗口的精确<b>复刻版</b>练习，然后在自己的电脑上按同样步骤操作并提交报告。", "duration": "2 个学时（80 分钟）", "goals": ["区分基准测试的类型（合成与真实应用、单线程与多线程）", "读懂并解释任务管理器 Performance → CPU 窗口中的每项指标", "说明 AIDA64 的 CPU 和 FPU 基准测试测量什么，并将结果与参照处理器比较", "正确组织测量：重复、求平均、离散度、控制外部因素", "用 Python 分析基准测试结果：相对性能、几何平均数、每瓦性能、降频", "根据测量结果撰写有理有据的报告"], "plan": ["通过 benchmark 评估 CPU 性能。（以 AIDA64、Task Manager 程序为例）"], "file": "04_CPU_unumdorligini_benchmark_orqali_baholash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "amaliy", "num": 4, "prog": "kte", "title": "通过 benchmark 评估 CPU 性能。（以 AIDA64、Task Manager 程序为例）", "lead": "你的朋友说“我的处理器比你的快”。你怎么证明？我们在第4讲中看到，只比较GHz是不够的。今天像真正的工程师那样做事：用<b>基准测试</b>检验处理器，用Task Manager的曲线图观察结果，再用Python分析数据。你先在浏览器中用AIDA64和Task Manager窗口的精确<b>复刻版</b>练习，然后在自己的电脑上按同样步骤操作并提交报告。", "duration": "2课时（80分钟）", "goals": ["区分基准测试的类型（合成与真实应用、单线程与多线程）", "读懂并解释任务管理器 Performance → CPU 窗口中的每项指标", "说明 AIDA64 的 CPU 和 FPU 基准测试测量什么，并将结果与参照处理器比较", "正确组织测量：重复、求平均、离散度、控制外部因素", "用 Python 分析基准测试结果：相对性能、几何平均数、每瓦性能、降频", "根据测量结果撰写有理有据的报告"], "plan": ["通过 benchmark 评估 CPU 性能。（以 AIDA64、Task Manager 程序为例）"], "file": "04_CPU_unumdorligini_benchmark_orqali_baholash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Benchmark (test-sinov)","d":"一个程序或方法可以通过标准任务来测量系统的性能，并与其他系统进行比较."},
-   {"t":"Sintetik benchmark","d":"负载了处理器的特定部分 （整数ALU，FPU，SIMD，缓存） 的人工问题： AIDA64 CPU Queen，FPU Julia."},
-   {"t":"实时应用基准","d":"测量实际应用程序的性能：视频编码时间，3D染，存档等."},
-   {"t":"单流 / 多流结果","d":"一个核心的速度 （对于游戏，界面来说很重要） 和所有核心的整体性能 （染，编码）."},
-   {"t":"处理器使用 （加载）","d":"在任务管理器中：处理时间的使用率，%"},
-   {"t":"Throttling","d":"由于兴趣或电源限制，它会自动降低处理器的频率."},
-   {"t":"Etalon (reference)","d":"这是一个系统的结果，用于调整. AIDA64 将显示您的结果在列出的参考处理器中."},
-   {"t":"Geometrik o‘rtacha","d":"如何将不同单位的分数结合为一个共同点：n个比率的n次根."}
+   {"t":"基准测试（Benchmark）","d":"用标准任务测量系统性能、并可与其他系统进行比较的程序或方法。"},
+   {"t":"Sintetik benchmark","d":"用人为构造的问题给处理器的特定部分（整数 ALU、FPU、SIMD、缓存）施加负载：AIDA64 CPU Queen、FPU Julia。"},
+   {"t":"真实应用基准测试","d":"测量真实程序的工作：视频编码时间、3D 渲染、压缩归档。例如 Cinebench、HandBrake、7-Zip。"},
+   {"t":"单线程 / 多线程成绩","d":"单个核心的速度（对游戏和界面很重要）与全部核心的综合性能（渲染、编码）。"},
+   {"t":"CPU Utilization（占用率）","d":"在 Task Manager 中：处理器时间中用于有用工作的比例（%）。"},
+   {"t":"Throttling","d":"因过热或功耗限制，处理器自动降低频率。"},
+   {"t":"Etalon (reference)","d":"用于对比的系统成绩。AIDA64 会把您的成绩显示在列表中的参照处理器之间。"},
+   {"t":"几何平均数","d":"把不同单位的结果合成一个总分的方法：n 个比值之积的 n 次方根。"}
   ]
   </script></div>
 </section>
@@ -696,10 +696,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">测量的素养</span><p>1）关闭所有不需要的程序。2）给笔记本接上电源，把电源模式设为“最佳性能”。3）让电脑“静一静”2–3 分钟。4）每项测试至少运行 3 次。5）在报告中记录室温、电源模式和驱动版本。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"在 AIDA64 CPU 中，AES 的效果取决于处理器是否有 AES-NI 命令.","a":true,"e":"机器命令可以加快密码的速度."},
-   {"s":"一次测量的基准结果就足够了，计算机总是给出相同的结果.","a":false,"e":"Fon jarayonlari, harorat, Turbo chastota sababli natija o‘zgaradi; takrorlash va o‘rtacha zarur."},
-   {"s":"在任务管理器中，速度可能会在下载时高于基础速度.","a":true,"e":"轮增速/精密提升将频率提高到基准."},
-   {"s":"在12个处理器中，多流产生的效果是单流的12倍.","a":false,"e":"而不是完全核化的，也会影响到总资源和频率的下降."}]
+  [{"s":"AIDA64 CPU AES 的成绩很大程度上取决于处理器是否支持 AES-NI 指令。","a":true,"e":"硬件指令能让加密速度提升许多倍。"},
+   {"s":"基准测试测一次就够了——计算机总是给出相同的结果。","a":false,"e":"由于后台进程、温度和睿频的影响，结果会变化；需要重复测量并取平均。"},
+   {"s":"在负载下，Task Manager 中的“Speed”数值可能高于“Base speed”。","a":true,"e":"Turbo Boost / Precision Boost 会把频率提升到基础频率之上。"},
+   {"s":"在 12 线程处理器上，多线程成绩恰好是单线程的 12 倍。","a":false,"e":"SMT 线程并不是完整的核心；共享资源和频率下降也有影响。"}]
   </script></div>
 </section>
 
@@ -788,8 +788,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     for(var c=0;c<N;c++){ lp.push([]); for(i=0;i<H;i++) lp[c].push(1+Math.random()*6); }
     var gw=w.querySelector('.a04-gw');
     function build(){
-      if(mode===0){ gw.innerHTML='<canvas width="600" height="190"></canvas>'; w.querySelector('.a04-cap').textContent='在 60 秒内使用 %'; }
-      else { var h='<div class="tm-grid">'; for(var c=0;c<N;c++) h+='<canvas width="150" height="70"></canvas>'; gw.innerHTML=h+'</div>'; w.querySelector('.a04-cap').textContent='在 60 秒内使用 % （12 个逻辑处理器）'; }
+      if(mode===0){ gw.innerHTML='<canvas width="600" height="190"></canvas>'; w.querySelector('.a04-cap').textContent='% Utilization over 60 seconds'; }
+      else { var h='<div class="tm-grid">'; for(var c=0;c<N;c++) h+='<canvas width="150" height="70"></canvas>'; gw.innerHTML=h+'</div>'; w.querySelector('.a04-cap').textContent='% Utilization over 60 seconds (12 logical processors)'; }
     }
     function plot(cv,arr){
       var x=cv.getContext('2d'), W=cv.width, Hh=cv.height; x.clearRect(0,0,W,Hh);
@@ -837,10 +837,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <div class="w-quiz" data-title="读懂仿真界面"><script type="application/json">
-  [{"q":"这一个复制品有多少物理核心和逻辑处理器？","o":["6个核心，12个逻辑处理器","12 yadro, 6 oqim","6 yadro, 6 oqim","1 yadro, 12 oqim"],"a":0,"e":"核心：6，逻辑处理器：12，启用SMT."},
-   {"q":"为什么总利用率大约在10%到12%左右？","o":["在12个逻辑处理器中 ，只有一个是完全忙碌的： 100/12 ≈ 8% + 背景","处理器运行缓慢","任务管理器显示错误","Chastota pasaygan"],"a":0,"e":"整体图形是所有逻辑处理器的平均值."},
-   {"q":"为什么单流加载的速度比多流加载要高一些？","o":["当一个核心忙的时候 ，Boost算法会给它更高的频率","Bu tasodif","Kesh kattalashadi","基本速度变化"],"a":0,"e":"电力和热量预算都花在一个核心上."},
-   {"q":"为什么在逻辑处理器模式下，一个数据流会从一个图表转移到另一个？","o":["OT 调度器会定期将流传给另一个逻辑处理器","Dastur buzilgan","关闭每个核心","这只适用于副本"],"a":0,"e":"任何逻辑处理器都可以执行没有关联的流."}]
+  [{"q":"仿真界面中的处理器有多少个物理核心和逻辑处理器？","o":["6 个核心，12 个逻辑处理器","12 核 6 线程","6 核 6 线程","1 核 12 线程"],"a":0,"e":"Cores: 6，Logical processors: 12——SMT 已启用。"},
+   {"q":"施加“单线程负载”时，为什么总 Utilization 只有大约 10–12%？","o":["12 个逻辑处理器中只有一个满载：100/12 ≈ 8% + 后台","处理器运行缓慢","Task Manager 显示有误","频率下降"],"a":0,"e":"总图表是所有逻辑处理器的平均值。"},
+   {"q":"为什么“单线程负载”下的 Speed 比多线程时略高？","o":["只有一个核心忙时，Boost 算法给它更高的频率","这只是偶然","缓存变大","Base speed 改变"],"a":0,"e":"功耗和发热预算全部用于一个核心。"},
+   {"q":"在 Logical processors 模式下，为什么单线程负载会从一个图表“游走”到另一个？","o":["操作系统调度器不时把线程迁移到另一个逻辑处理器","程序损坏了","各核心轮流关闭","这只在仿真界面中出现"],"a":0,"e":"未设置 affinity 的线程可以在任意逻辑处理器上运行。"}]
   </script></div>
 
   <h3>仿真界面 2：AIDA64 → Benchmark</h3>
@@ -889,7 +889,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       ['Ryzen 5 3600','6C/12T, 3600 MHz','DDR4-3200'],
       ['Core i7-8700K','6C/12T, 3700 MHz','DDR4-2666']
     ];
-    var ME=['这里是 Ryzen 5 5600X （本系统）','6C/12T, 3700 MHz','DDR4-3200 2×8 GB'];
+    var ME=['Ryzen 5 5600X（本系统）','6C/12T, 3700 MHz','DDR4-3200 2×8 GB'];
     var B={
       'CPU Queen':['ball',[190000,175000,108000,118000,72000,62000,58000],80000],
       'CPU PhotoWorxx':['MPixel/s',[78000,70000,62000,58000,38000,24000,22000],33000],
@@ -908,24 +908,24 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       var rows=CPU.map(function(c,i){return [c,B[cur][1][i],false];});
       if(done[cur]) rows.push([ME,done[cur],true]);
       rows.sort(function(a,b){return b[1]-a[1];});
-      var mx=rows[0][1], h='<tr><th>CPU</th><th>配置方式</th><th>存储器</th><th>结果</th></tr>';
+      var mx=rows[0][1], h='<tr><th>CPU</th><th>配置</th><th>内存</th><th>结果</th></tr>';
       rows.forEach(function(r){ h+='<tr'+(r[2]?' class="me"':'')+'><td>'+r[0][0]+'</td><td>'+r[0][1]+'</td><td>'+r[0][2]+'</td><td><span class="barc" style="width:'+Math.round(r[1]/mx*120)+'px"></span>'+r[1].toLocaleString('en-US')+' '+B[cur][0]+'</td></tr>'; });
       w.querySelector('.a04-tbl').innerHTML=h;
     }
-    Array.prototype.forEach.call(tree.children,function(d){ d.addEventListener('click',function(){ cur=d.dataset.n; show(); w.querySelector('.a04-stat').textContent=done[cur]?'Natija tayyor.':'点击刷新按'; }); });
+    Array.prototype.forEach.call(tree.children,function(d){ d.addEventListener('click',function(){ cur=d.dataset.n; show(); w.querySelector('.a04-stat').textContent=done[cur]?'结果已生成。':'请点击 Refresh 按钮。'; }); });
     var btn=w.querySelector('.a04-ref');
     btn.addEventListener('click',function(){
       btn.disabled=true; var p=0, st=w.querySelector('.a04-stat');
-      var iv=setInterval(function(){ p+=10; st.textContent=cur+' bajarilmoqda… '+p+'% （所有逻辑处理器都已启动）'; if(p>=100){ clearInterval(iv); var base=B[cur][2]; done[cur]=Math.round(base*(0.97+Math.random()*0.05)); btn.disabled=false; st.textContent='Tayyor: '+done[cur].toLocaleString('en-US')+' '+B[cur][0]+'. Yana bosib, natija qanchalik o‘zgarishini ko‘ring.'; show(); } },180);
+      var iv=setInterval(function(){ p+=10; st.textContent=cur+' 正在运行… '+p+'%  （所有逻辑处理器均忙）'; if(p>=100){ clearInterval(iv); var base=B[cur][2]; done[cur]=Math.round(base*(0.97+Math.random()*0.05)); btn.disabled=false; st.textContent='完成： '+done[cur].toLocaleString('en-US')+' '+B[cur][0]+'。再点击一次，看看结果会变化多少。'; show(); } },180);
     });
     show();
   })();
   </script>
 
   <div class="w-trials" data-title="在仿真界面上试一试：先预测"><script type="application/json">
-  [{"t":"三次点击刷新","task":"<p>选择CPU女王，点击三次刷新并记录结果.</p>","predict":{"q":"结果会是什么？","o":["完全相同","接近，但有点不同 （几个%）","每次的两倍差","只有第一个是正确的"],"a":1},"result":"这三种结果的差异为15%","why":"在现实系统中，结果会因背景变化，增压频率和温度而波动.","more":"在表格中写出平均值和差异 （（max − min） / average）.  第一个任务就是这样."},
-   {"t":"这个系统的位置","task":"<p>在CPU AES和FPU Mandel测试中，请比较这个系统的位置.</p>","predict":{"q":"瑞5 5600X是否会超过两个旧的6核处理器 （瑞5 3600，i7-8700K）？","o":["是的，在这两项测试中","Yo‘q, ortda","仅在核电站","仅限曼德勒"],"a":0},"result":"在这两次测试中，它领先于它们，但却落后于最新的8x16核心处理器.","why":"在相同的核心数量下，新的微架构 （高IPC） 和高频率优势.","more":"多核处理器在多流测试中会得到很大的提升."},
-   {"t":"多核总是好的吗？","task":"<p>在 CPU Queen 和 FPU Julia 中比较Ryzen 7 7700X （8 核） 与Core i5-13600K （14 核）.</p>","predict":{"q":"十四个核心的i5一直在前面吗？","o":["Ha, doim","不，在某些测试中，8核的7700X已经超过了","它们始终相等","结果不取决于核数"],"a":1},"result":"在模拟器的数据中，女王在i5前面，朱莉亚在7700X.","why":"Natija test turiga bog‘liq: i5-13600K ning 8 ta yadrosi tejamkor E-yadro, 7700X esa AVX-512 ni qo‘llaydi; keng SIMD testlarida yadro kengligi yadro sonidan muhimroq bo‘lishi mumkin. Real natijalar BIOS, xotira va dastur versiyasiga qarab farq qiladi.","more":"因此 ，不要仅根据一个测试做出结论 取多个测试的几何平均值 （boss level）."}]
+  [{"t":"点击三次 Refresh","task":"<p>选择 CPU Queen，点击 3 次 Refresh，并记下结果。</p>","predict":{"q":"结果会是怎样的？","o":["完全相同","彼此接近但略有差异（几个百分点）","每次相差一倍","只有第一次正确"],"a":1},"result":"三次结果彼此相差 1–5%","why":"在真实系统中，结果也会因后台进程、Boost 频率和温度而波动。","more":"请在报告中写明平均值和离散度（(max − min) / 平均值）——这正是任务 1。"},
+   {"t":"本系统的排名","task":"<p>比较“本系统”在 CPU AES 和 FPU Mandel 测试中的排名。</p>","predict":{"q":"Ryzen 5 5600X 是否领先于两款较旧的 6 核处理器（Ryzen 5 3600、i7-8700K）？","o":["是，两项测试都领先","不，落后","只在 AES 中","只在 Mandel 中"],"a":0},"result":"两项测试都领先于它们，但落后于 8–16 核的新处理器","why":"核心数相同时，更新的微架构（更高的 IPC）和更高的频率带来优势。","more":"核心多的处理器在多线程测试中遥遥领先。"},
+   {"t":"核心越多就一定越好吗？","task":"<p>在 CPU Queen 和 FPU Julia 中比较 Ryzen 7 7700X（8 核）与 Core i5-13600K（14 核）。</p>","predict":{"q":"14 核的 i5 总是领先吗？","o":["是的，总是","不，某些测试中 8 核的 7700X 领先","两者总是持平","结果与核心数无关"],"a":1},"result":"按模拟器的近似数据：Queen 中 i5 领先，Julia 中则是 7700X","why":"结果取决于测试类型：i5-13600K 中有 8 个是节能的 E 核，而 7700X 支持 AVX-512；在宽 SIMD 测试中，核心的宽度可能比核心数更重要。实际结果会因 BIOS、内存和软件版本而异。","more":"因此不要只凭一项测试下结论——应取多项测试的几何平均数（Boss level）。"}]
   </script></div>
 
   <h3>示例任务：在自己的电脑上</h3>
@@ -939,10 +939,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <li><div class="st-title">分析</div><p>把自己的数字代入下面 Python 任务的代码中，计算相对性能和综合几何得分。写出结论：你的处理器擅长哪类任务，哪里较弱？</p></li>
   </ol>
   <div class="w-order" data-title="基准测试步骤" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
-  ["关闭不需要的程序并调整电源模式","在任务管理器下载处理器设置","在 AIDA64 中选择基准页面","运行3次的测试","计算平均值并与标准进行比较","总结和报告"]
+  ["关闭不需要的程序并设置电源模式","记录 Task Manager 中的处理器参数","在 AIDA64 中选择基准测试页面","用 Refresh 运行测试 3 次","计算平均值并与参照值比较","撰写结论和报告"]
   </script></div>
   <div class="w-match" data-title="基准测试及其主要考察内容"><script type="application/json">
-  [["CPU Queen","预测整数动作和转换"],["CPU AES","设备加密命令 （AES-NI）"],["CPU PhotoWorxx","能够传输 SIMD 的操作和内存"],["FPU Julia","计算 FP32 浮点 SIMD"],["FPU Mandel","FP64 浮点计算"]]
+  [["CPU Queen","整数运算与分支预测"],["CPU AES","硬件加密指令（AES-NI）"],["CPU PhotoWorxx","SIMD 运算与内存带宽"],["FPU Julia","FP32 浮点 SIMD 计算"],["FPU Mandel","FP64 浮点计算"]]
   </script></div>
 </section>
 
@@ -1126,11 +1126,11 @@ for k, (_, _, nom, b) in enumerate(ballar, 1):
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"如何在任务管理器中查看每个逻辑处理器的进程图？","o":["按右键查看图表Changing graph to → Logical processors","打开详细标签","Ctrl + Alt + Del 在线","进入BIOS"],"a":0,"e":"在上下文菜单中，选择\"更改图表\"."},
-   {"q":"在 AIDA64 中，重启测试需要使用哪个按？","o":["Refresh (F5)","Start","Report","Compare"],"a":0,"e":"在基准页面上，Refresh 将重新执行测试."},
-   {"q":"哪个AIDA64测试最依赖于硬件加密命令？","o":["CPU AES","FPU Mandel","CPU Queen","CPU PhotoWorxx"],"a":0,"e":"有了 AES-NI 命令，结果会大大提高."},
-   {"q":"结果是100，104，96. 分数 （最大-最小） /平均值是多少？","o":["8%","4%","0%","16%"],"a":0,"e":"(104 − 96) / 100 = 8%."},
-   {"q":"将不同测试结果合并到一个总分的正确方法是：","o":["几何中位数与基准的比例","Natijalarning yig‘indisi","最大的结果","Arifmetik o‘rtacha"],"a":0,"e":"几何平均不依赖于单位，并且以公平的比例来计算."}]
+  [{"q":"要在 Task Manager 中按每个逻辑处理器查看处理器图表，应该怎么做？","o":["右键单击图表，选择 Change graph to → Logical processors","打开 Details 选项卡","Ctrl + Alt + Del","进入 BIOS"],"a":0,"e":"上下文菜单中的“Change graph to”项。"},
+   {"q":"在 AIDA64 中用哪个按钮重新运行测试？","o":["Refresh (F5)","Start","Report","Compare"],"a":0,"e":"在基准测试页面上，Refresh 会重新执行测试。"},
+   {"q":"哪项 AIDA64 测试最依赖硬件加密指令？","o":["CPU AES","FPU Mandel","CPU Queen","CPU PhotoWorxx"],"a":0,"e":"是否支持 AES-NI 指令对成绩影响极大。"},
+   {"q":"结果：100、104、96。离散度（(max − min) / 平均值）是多少？","o":["8%","4%","0%","16%"],"a":0,"e":"(104 − 96) / 100 = 8%."},
+   {"q":"把不同测试的结果合成一个总分的正确方法是：","o":["与参照值之比的几何平均数","各项结果之和","最大的结果","算术平均数"],"a":0,"e":"几何平均数与单位无关，能公平地合并各个比值。"}]
   </script></div>
 </section>
 
@@ -1162,7 +1162,7 @@ for k, (_, _, nom, b) in enumerate(ballar, 1):
     <li data-pts="2">结论：处理器的强项与弱项，适合哪些多媒体任务</li>
   </ul>
   <div class="w-variant" data-title="个人任务（附加实验）"><script type="application/json">
-  ["试着用插座和电池测试笔记本电脑：比较CPU女王与FPU朱莉亚.","在Balanced和Best performance功率模式下，比较CPU ZLib的结果.","在浏览器中播放 4K 视频时，测量 CPU Queen 的成本.","通过对比CPU AES和CPU SHA3的结果与基准来判断加密.","在5分钟的连续加载 （AIDA64 → Tools → System Stability Test） 中，每30秒记录出速度并测量压力.","在计算机课堂上，对比3台相同的测试机器，然后计算几何平均值.","计算和解释FPU Julia （FP32） 与FPU Mandel （FP64） 的比值.","在任务管理器中，观察并描述哪些逻辑处理器在一个流的加载时被占用了1分钟.","比较CPU PhotoWorxx的效果与双通道和 （如果可能的话） 单通道RAM.","让我们比较一下CPU Queen的性能，即便电脑已经启动和关机，10分钟后.","绘制出一个图表，显示您的处理器和列表中最近的一个标杆之间的差异，以每项测试的百分比.","找出列表中的3个处理器的官方TDP值，并以球/W计算它们的节约性排名."]
+  ["分别在接电源和用电池时测试笔记本：比较 CPU Queen 和 FPU Julia 的成绩。","比较“Balanced”和“Best performance”两种电源模式下的 CPU ZLib 成绩。","测量后台浏览器播放 4K 视频时，CPU Queen 成绩下降多少。","将 CPU AES 和 CPU SHA3 成绩与参照值比较，写出关于加密性能的结论。","在持续 5 分钟的负载下（AIDA64 → Tools → System Stability Test），每 30 秒记录一次 Speed，判断是否降频（throttling）。","用相同的测试比较机房中的 3 台计算机，并按几何平均数排名。","计算 FPU Julia（FP32）与 FPU Mandel（FP64）成绩之比并加以解释。","在单线程负载期间，用 Task Manager 观察 1 分钟哪些逻辑处理器在忙，并加以描述。","比较双通道和（如有条件）单通道 RAM 下的 CPU PhotoWorxx 成绩。","比较计算机重启后立即测得和 10 分钟后测得的 CPU Queen 成绩。","绘制图表，按每项测试以百分比显示您的处理器与列表中最接近的参照处理器之间的差距。","查出列表中 3 款处理器的官方 TDP 值，按“分数/W”给出能效排名。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1358,7 +1358,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1372,7 +1372,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1504,7 +1504,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

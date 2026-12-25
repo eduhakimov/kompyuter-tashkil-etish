@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Bitreyt (bitrate)","d":"Sekundiga video uchun ajratilgan bitlar: kbit/s yoki Mbit/s. Fayl hajmi = bitreyt × davomiylik / 8."},
-   {"t":"RF / CRF or CQ","d":"Continuous quality mode: The encoder selects the bitrate itself. CRF 051 at x264 (small quality), CQ at NVENC. +6 units approximately twice as small in size."},
-   {"t":"The CBR / VBR / CQP","d":"CBR constant bitrate (streaming), VBR variable (file), CQP constant quantization parameter (which is common in hardware encoders)."},
-   {"t":"Preset","d":"The speed/efficiency balance of the encoder is: ultrafast at x264 ... veryslow, P1 (fastest) at NVENC ... P7 (highest quality)."},
-   {"t":"The key personnel interval (GOP)","d":"I-frames, which is what a streaming platform typically requires -- 2 seconds."},
-   {"t":"VMAF","d":"The objective quality score developed by Netflix (0100) is close to a human estimate. ≈ 93+ are difficult to detect, below 80 artifacts are noticeable."},
-   {"t":"Kodlash tezligi","d":"Frames per second encoded (fps). Encoding 30 frames/s of video at 300 fps 10× real time."},
-   {"t":"Encoding lag (OBS)","d":"If the encoder fails to compress a frame in time, OBS discards it: Skipped frames due to encoding lag."}
+   {"t":"Bitreyt (bitrate)","d":"Bits allotted per second of video: kbit/s or Mbit/s. File size = bitrate × duration / 8."},
+   {"t":"RF / CRF / CQ","d":"“Constant quality” mode: the encoder chooses the bitrate itself. In x264 CRF is 0–51 (lower — better quality), in NVENC it is CQ. +6 units — the size is roughly halved."},
+   {"t":"CBR / VBR / CQP","d":"CBR — constant bitrate (streaming), VBR — variable (files), CQP — constant quantisation parameter (common in hardware encoders)."},
+   {"t":"Preset","d":"The encoder's speed/efficiency balance: ultrafast … veryslow in x264, P1 (fastest) … P7 (best quality) in NVENC."},
+   {"t":"Keyframe interval (GOP)","d":"The distance between I-frames. In streaming it is usually 2 seconds — platforms require this."},
+   {"t":"VMAF","d":"An objective quality metric developed by Netflix (0–100), close to human rating. ≈ 93+ — the difference is hard to notice; below 80 — artefacts are noticeable."},
+   {"t":"Encoding speed","d":"Frames encoded per second (fps). Encoding 30 fps video at 300 fps is 10× real time."},
+   {"t":"Encoding lag (OBS)","d":"If the encoder cannot compress a frame in time, OBS drops it: “Skipped frames due to encoding lag”."}
   ]
   </script></div>
 </section>
@@ -699,10 +699,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <tr><td>AV1</td><td><code>libsvtav1</code>, <code>libaom-av1</code></td><td><code>av1_nvenc</code> (RTX 40+)</td><td><code>av1_qsv</code> (Arc, Core Ultra)</td><td><code>av1_amf</code> (RX 7000+)</td><td>—</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"Switching from CRF 22 to CRF 28 reduces file size by about half.","a":true,"e":"approximate rule: + 6 CRF ≈ half the volume (the quality also decreases)."},
-   {"s":"At a bitrate of 8,000 kbit/s, one minute of video is about 60 MB.","a":true,"e":"8000 × 60 / 8000 = 60 MB."},
-   {"s":"The optimal mode for the stream is CRF.","a":false,"e":"The stream uses CBR to keep the network stable."},
-   {"s":"The veryslow preset of x264 typically produces a smaller file size at the same CRF than ultrafast.","a":true,"e":"A slow preset searches more and has higher compression efficiency."}]
+  [{"s":"Moving from CRF 22 to CRF 28 roughly halves the file size.","a":true,"e":"A rough rule: +6 CRF ≈ half the size (quality also drops)."},
+   {"s":"At a bitrate of 8000 kbit/s, 1 minute of video is about 60 MB.","a":true,"e":"8000 × 60 / 8000 = 60 MB."},
+   {"s":"The most suitable mode for streaming is CRF.","a":false,"e":"CBR is used in streaming to keep the network load stable."},
+   {"s":"At the same CRF, the x264 veryslow preset usually gives a smaller file than ultrafast.","a":true,"e":"A slow preset searches more, and compression efficiency is higher."}]
   </script></div>
 </section>
 
@@ -804,7 +804,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       var e=E(), p=e.p[+sp.value], q=mode()==='rf', v=+rf.value, b=+br.value, c='ffmpeg -i toy_videosi.mp4 ';
       if(e.ff==='libx264'||e.ff==='libx265') c+='-c:v '+e.ff+' -preset '+p+(q?' -crf '+v:' -b:v '+b+'k');
       else if(e.ff==='libsvtav1') c+='-c:v libsvtav1 -preset '+p+(q?' -crf '+v:' -b:v '+b+'k');
-      else if(e.ff.indexOf('nvenc')>0) c+='-c:v '+e.ff+' -preset '+p.toLowerCase()+(q?' -rc and so on '+v+' -b:v 0':' -rc vbr -b:v '+b+'k');
+      else if(e.ff.indexOf('nvenc')>0) c+='-c:v '+e.ff+' -preset '+p.toLowerCase()+(q?' -rc vbr -cq '+v+' -b:v 0':' -rc vbr -b:v '+b+'k');
       else if(e.ff.indexOf('qsv')>0) c+='-c:v '+e.ff+' -preset '+({speed:'veryfast',balanced:'medium',quality:'veryslow'})[p]+(q?' -global_quality '+v:' -b:v '+b+'k');
       else c+='-c:v '+e.ff+' -quality '+p+(q?' -rc cqp -qp_i '+v+' -qp_p '+v:' -rc vbr_peak -b:v '+b+'k');
       return c+' -c:a aac -b:a 160k natija.mp4';
@@ -835,10 +835,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
 
   <div class="w-trials" data-title="Predictions on the HandBrake rig"><script type="application/json">
-  [{"t":"x264 and NVEnc, same RF","task":"<p>RF 22 da avval «H.264 (x264)» medium, so‘ng «H.264 (NVEnc)» P4 ni kodlang.</p>","predict":{"q":"What is the result of NVEnc?","o":["It's a lot faster, the file is slightly larger.","Slow, but smaller","Same speed and volume","Quality is 2 times worse"],"a":0},"result":"x264: ≈ 2 daq 13 s, ≈ 462 MB; NVEnc: ≈ 29 s, ≈ 500+ MB","why":"The device simplifies block search: it requires a little more bits for the same level of quality, but a big gain in speed and power.","more":"Compare the energy column: How much did W·hour decrease?"},
-   {"t":"Kodekni almashtirish","task":"<p>«H.265 (NVEnc)» va «AV1 (NVEnc)» ni RF 22 da sinang.</p>","predict":{"q":"Fayl hajmi H.264 (NVEnc) ga nisbatan qanday o‘zgaradi?","o":["Sezilarli kamayadi (≈ 30–45%)","Oshadi","O‘zgarmaydi","10 barobar kamayadi"],"a":0},"result":"HEVC ≈ 32%, AV1 ≈ 43% smaller (in the model)","why":"New codecs provide the same quality with fewer bits. Speed is nearly preserved due to device blocking only codec support is required (AV1 encoding on RTX 40+).","more":"But an older phone or TV may not be able to play AV1 Consider compatibility as well."},
-   {"t":"x265 veryslow","task":"<p>«H.265 (x265)», preset «veryslow».</p>","predict":{"q":"How long will it take?","o":["Several hours (≈ 1 hour 40 minutes)","1 daqiqa","10 daqiqa","Darhol"],"a":0},"result":"≈ 3 fps → 18 000 kadr ≈ 6000 s","why":"Eng sekin presetlar arxiv sifati uchun; kundalik ishda samaradorlikning oxirgi bir necha foizi soatlab vaqtga arzimaydi.","more":"That's why hardware encoding is selected for YouTube when you need to upload quickly."},
-   {"t":"High Bitrate","task":"<p>«Avg Bitrate» ni tanlab, 3000 kbps bilan x264 va NVEnc H.264 ni kodlang.</p>","predict":{"q":"What is the volume and VMAF?","o":["The volume is the same, but VMAF has a slightly higher x264","Different volume, the same VMAF","Both are the same","2 times the size of NVEnc"],"a":0},"result":"Ikkalasi ≈ 237 MB; VMAF farqi bir necha ball","why":"If the bitrate is set, the volume will be the same now the difference is in quality.","more":"This is the second way to make a fair comparison of encoders."}]
+  [{"t":"x264 and NVEnc, the same RF","task":"<p>At RF 22, first encode with “H.264 (x264)” medium, then “H.264 (NVEnc)” P4.</p>","predict":{"q":"What will the NVEnc result be like?","o":["Several times faster, the file slightly larger","Slower, but smaller","The same speed and size","Quality 2 times worse"],"a":0},"result":"x264: ≈ 2 daq 13 s, ≈ 462 MB; NVEnc: ≈ 29 s, ≈ 500+ MB","why":"The hardware block simplifies the block search: it needs slightly more bits for the same quality level, but wins greatly in speed and energy.","more":"Compare the energy column: by how much did W·h decrease?"},
+   {"t":"Changing the codec","task":"<p>Try “H.265 (NVEnc)” and “AV1 (NVEnc)” at RF 22.</p>","predict":{"q":"How does the file size change compared with H.264 (NVEnc)?","o":["It drops noticeably (≈ 30–45%)","It goes up","Does not change","It drops 10 times"],"a":0},"result":"HEVC is ≈ 32% and AV1 ≈ 43% smaller (in the model)","why":"New codecs give the same quality with fewer bits. Thanks to the hardware block speed is almost preserved — the codec only has to be supported (AV1 encoding on RTX 40+).","more":"But an old phone or TV may not be able to play AV1 — take compatibility into account too."},
+   {"t":"x265 veryslow","task":"<p>«H.265 (x265)», preset «veryslow».</p>","predict":{"q":"How long will it take?","o":["Several hours (≈ 1 h 40 min)","1 minute","10 minutes","Immediately"],"a":0},"result":"≈ 3 fps → 18 000 frames ≈ 6000 s","why":"The slowest presets are for archive quality; in everyday work the last few percent of efficiency are not worth hours of time.","more":"That is exactly why hardware encoding is chosen when a fast upload to YouTube is needed."},
+   {"t":"Avg Bitrate mode","task":"<p>Choose “Avg Bitrate” and encode x264 and NVEnc H.264 at 3000 kbps.</p>","predict":{"q":"What will the size and VMAF be like?","o":["The same size, x264 slightly higher in VMAF","Different sizes, the same VMAF","Both are the same","The NVEnc size is 2 times larger"],"a":0},"result":"Both ≈ 237 MB; the VMAF difference is a few points","why":"When the bitrate is fixed, the size is the same — now the difference shows in quality. A more efficient encoder gives higher VMAF for the same bits.","more":"This is the second way of comparing encoders fairly."}]
   </script></div>
 
   <h3>Sample task 2. OBS Studio: an encoder for streaming</h3>
@@ -886,17 +886,17 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       else { req=4+pi*0.5; var hwl=[0.035,0.02,0.05][['nv','qsv','amd'].indexOf(e)]; gfps=144*(1-hwl); skip=(e!=='x264'&&pi>=6&&sc===1&&e!=='nv')?0.03:0; }
       var total=kb+160, drop=0, note='';
       if(total>up*1000){ drop=(total-up*1000)/total; }
-      else if(total>up*800){ drop=0.01; note=' (bitreyt yuklash tezligining 80% idan oshdi — chegarada)'; }
+      else if(total>up*800){ drop=0.01; note=' (bitrate exceeded 80% of the upload speed — at the limit)'; }
       var sk=Math.round(tot*skip), dr=Math.round(tot*drop);
       var h='CPU Usage: '+Math.min(100,game+req).toFixed(0)+'%<br>';
       h+='Frames missed due to rendering lag: <span class="ok">0 / '+tot+' (0.0%)</span><br>';
       h+='Skipped frames due to encoding lag: <span class="'+(sk?'bad':'ok')+'">'+sk+' / '+tot+' ('+(skip*100).toFixed(1)+'%)</span><br>';
       h+='Dropped frames (Network): <span class="'+(dr?(drop>0.02?'bad':'wr'):'ok')+'">'+dr+' / '+tot+' ('+(drop*100).toFixed(1)+'%)</span>'+note+'<br>';
-      h+='Game FPS (estimated): '+gfps.toFixed(0)+'<br>';
+      h+='Game FPS (approximate): '+gfps.toFixed(0)+'<br>';
       var good=!sk&&!dr&&kb>=4500&&sc===1;
-      h+=good?'<span class="ok">:ik-ok: Barqaror 1080p60 strim, sifatli bitreyt.</span>':(sk?'<span class="bad">:ik-ogoh: Kodlovchi ulgurmayapti: presetni tezlating yoki apparat kodlovchiga o‘ting.</span>':(dr?'<span class="bad">:ik-ogoh: Internet yetmayapti: bitreytni kamaytiring.</span>':'<span class="wr">It\'s stable, but you can increase the quality/bitrate for 1080p60.</span>'));
+      h+=good?'<span class="ok">:ik-ok: Stable 1080p60 stream with a quality bitrate.</span>':(sk?'<span class="bad">:ik-ogoh: The encoder cannot keep up: use a faster preset or switch to a hardware encoder.</span>':(dr?'<span class="bad">:ik-ogoh: Internet yetmayapti: bitreytni kamaytiring.</span>':'<span class="wr">Stable, but quality/bitrate can be raised for 1080p60.</span>'));
       w.querySelector('.a18-stats').innerHTML=h;
-      if(good&&!done&&window.KG&&window.KG.setScore){ done=true; window.KG.setScore('a18-obs',1,1,'Setting up OBS stream'); }
+      if(good&&!done&&window.KG&&window.KG.setScore){ done=true; window.KG.setScore('a18-obs',1,1,'OBS streaming setup'); }
     });
   })();
   </script>
@@ -1134,11 +1134,11 @@ print("Tanlov:", tanlov if tanlov else "mos kodlovchi yo‘q")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"8 Mbit/s of video plus 192 kbit/s of audio, five minutes.","o":["≈ 307 MB","≈ 40 MB","≈ 3 GB","≈ 150 MB"],"a":0,"e":"8192 × 300 / 8000 ≈ 307 MB."},
-   {"q":"OBS Stats has increased the Skipped frames due to encoding lag.","o":["Accelerate x264 preset or switch to hardware encoder","Bitreytni oshirish","Change the Internet policy","Lower the monitor brightness"],"a":0,"e":"This means that the encoder is down, not the network."},
-   {"q":"Bir xil RF da NVENC H.264 va x264 medium ni taqqoslaganda odatda nima kuzatiladi?","o":["NVENC is much faster, the file is slightly larger","NVENC slower and smaller","Results are the same","x264 tezroq"],"a":0,"e":"The device consumes in block speed and energy, losing a little bit in compression efficiency."},
-   {"q":"Intel protsessoridagi apparat kodlovchi FFmpeg da qanday nomlanadi (H.264)?","o":["h264_qsv","h264_nvenc","h264_amf","libx264"],"a":0,"e":"QSV Quick Sync Video is also available."},
-   {"q":"Correct setting for the stream?","o":["CBR, key frame interval 2 s, bitrate is ≈ 75% of the load","CRF 18 , keyframe 10 seconds","VBR, bitreyt = yuklash tezligi","CQP 0"],"a":0,"e":"Sustainable flow and platform requirements."}]
+  [{"q":"8 Mbit/s video + 192 kbit/s audio, 5 minutes. The approximate size?","o":["≈ 307 MB","≈ 40 MB","≈ 3 GB","≈ 150 MB"],"a":0,"e":"8192 × 300 / 8000 ≈ 307 MB."},
+   {"q":"In OBS Stats “Skipped frames due to encoding lag” has grown. The most correct action?","o":["Use a faster x264 preset or switch to a hardware encoder","Increase the bitrate","Change the internet plan","Lower the monitor brightness"],"a":0,"e":"It means the encoder cannot keep up, not the network."},
+   {"q":"What is usually observed when comparing NVENC H.264 and x264 medium at the same RF?","o":["NVENC is much faster, the file slightly larger","NVENC is slower and smaller","The results are the same","x264 faster preset"],"a":0,"e":"The hardware block wins in speed and energy and loses slightly in compression efficiency."},
+   {"q":"What is the hardware encoder in an Intel processor called in FFmpeg (H.264)?","o":["h264_qsv","h264_nvenc","h264_amf","libx264"],"a":0,"e":"QSV — Quick Sync Video."},
+   {"q":"The correct settings for streaming?","o":["CBR, keyframe interval 2 s, bitrate ≈ 75% of upload speed","CRF 18, keyframe every 10 s","VBR, bitreyt = yuklash tezligi","CQP 0"],"a":0,"e":"A stable stream and platform requirements."}]
   </script></div>
 </section>
 
@@ -1160,18 +1160,18 @@ print("Tanlov:", tanlov if tanlov else "mos kodlovchi yo‘q")
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“NVENC, Intel Quick Sync and other hardware video acceleration technologies”</b> (2 hours). For the task in your variant, choose the encoder, codec, preset and quality/bitrate setting; carry out the calculations (size, bpp, time, energy) and justify your choice by comparing it with a software alternative. If possible, check it on a 1-minute sample in HandBrake or FFmpeg.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Instagram Reels: 60 seconds, 1080×1920, 30 frames per second Export to your phone and computer",
-   "YouTube: 20 minute 4K video of the lesson download speed and quality",
-   "Twitch stream: 1080p60, home internet at 10 Mbit/s",
-   "Telegram channel: 2 hours of content up to a limit of 2 GB",
-   "Wedding video archive: 3 hours, maximum quality and time unlimited",
-   "Security camera recording: 24 hours, 1080p, minimum size",
-   "The online exam recording is 90 minutes, 720p, 500 MB limit",
-   "Live broadcast of a football game: fast-moving scene, 1080p50",
-   "Export of batteries in laptops: energy saving is a priority",
+  ["Instagram Reels: 60 seconds, 1080×1920, 30 fps — export on a phone and on a computer",
+   "YouTube: a 20-minute 4K lesson video — upload speed and quality",
+   "Twitch stream: 1080p60, home internet 10 Mbit/s",
+   "Telegram channel: fitting a 2-hour lecture into the 2 GB limit",
+   "Wedding video archive: 3 hours, maximum quality, unlimited time",
+   "Surveillance camera recording: 24 hours, 1080p, minimum size",
+   "Online exam recording: 90 minutes, 720p, 500 MB limit",
+   "Live broadcast of a football match: fast-moving scenes, 1080p50",
+   "Exporting on a laptop on battery: energy saving first",
    "Podcast video: static frame, 1 hour, small size",
-   "Theatrical trailer: 4K HDR, 10 bit, quality is paramount",
-   "University video archive: 100 hours of lectures re-coded to HEVC (time and energy accounting)"]
+   "Cinema trailer: 4K HDR, 10-bit, quality first",
+   "University video archive: re-encoding 100 hours of lectures to HEVC (time and energy calculation)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1514,7 +1514,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -670,16 +670,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Interface","d":"A set of physical connectors, electrical signals and exchange rules (protocols) to connect devices."},
-   {"t":"This is a PCI Express (PCIe)","d":"A sequential, point-to-point packetized high-speed internal interface for a video card, NVMe, or network cards."},
-   {"t":"Liniya (lane)","d":"The smallest PCIe channel: two differential pairs one for transmit (TX), one for receive (RX)."},
-   {"t":"GT/s","d":"Gigatransfers per second — sekundiga milliard uzatish (simvol). PCIe 4.0 — 16 GT/s har bir liniyada."},
-   {"t":"Root Complex","d":"The root of the PCIe hierarchy is the block inside the processor (or chipset) that connects PCIe to memory and cores."},
-   {"t":"TLP","d":"Transaction Layer Packet A packet that carries read/write requests and responses in PCIe."},
-   {"t":"NVMe","d":"NVM Express A protocol designed to work with flash memory (SSD) on PCIe: more queues, less latency."},
-   {"t":"AHCI","d":"Advanced Host Controller Interface — SATA disklari uchun protokol; bitta navbat, 32 ta buyruq. HDD davri uchun yaratilgan."},
-   {"t":"M.2","d":"A form-factor connector for small expansion boards that can be connected to SATA or NVMe SSD, Wi-Fi module."},
-   {"t":"IOPS","d":"Input/Output Operations Per Second The number of I / O operations performed per second (mostly random 4 KB queries)."}
+   {"t":"Interface","d":"The set of a physical connector, electrical signals and exchange rules (protocol) for connecting devices."},
+   {"t":"PCI Express (PCIe)","d":"A serial, point-to-point, packet-based high-speed internal interface for video cards, NVMe and network cards."},
+   {"t":"Liniya (lane)","d":"The smallest PCIe link unit: two differential pairs — one for transmitting (TX) and one for receiving (RX). Full duplex."},
+   {"t":"GT/s","d":"Gigatransfers per second — a billion transfers (symbols) each second. PCIe 4.0 does 16 GT/s on every lane."},
+   {"t":"Root Complex","d":"The root of the PCIe hierarchy — a block inside the processor (or chipset) that connects PCIe with the memory and cores."},
+   {"t":"TLP","d":"Transaction Layer Packet — a packet that carries read/write requests and responses in PCIe."},
+   {"t":"NVMe","d":"NVM Express — a protocol created for working with flash memory (SSD) over PCIe: many queues, low latency."},
+   {"t":"AHCI","d":"Advanced Host Controller Interface — the protocol for SATA drives; one queue, 32 commands. Created for the HDD era."},
+   {"t":"M.2","d":"A connector (form factor) for small expansion boards. It accepts a SATA or NVMe SSD or a Wi-Fi module."},
+   {"t":"IOPS","d":"Input/Output Operations Per Second — the number of I/O operations performed per second (mainly random 4 KB requests)."}
   ]
   </script></div>
 </section>
@@ -704,7 +704,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Connector ≠ protocol</span><p>USB-C is only a <b>connector shape</b>. It can carry USB 2.0 (480 Mbit/s), USB4 (40 Gbit/s), DisplayPort video or 240 W of power: whatever the device and cable support. Likewise, an M.2 socket can be SATA or NVMe. Always check the <b>protocol and generation</b>.</p></div>
   <div class="w-match" data-title="Device and the matching interface"><script type="application/json">
-  [["RTX videokarta","PCIe x16"],["2,5 dyuymli SSD","SATA III"],["Tez M.2 SSD (7000 MB/s)","PCIe 4.0 x4, NVMe"],["4K monitor 144 Gs","DisplayPort 1.4 / 2.1"],["Sichqoncha, klaviatura","USB 2.0"],["External eGPU box","Thunderbolt 4 / USB4"]]
+  [["RTX graphics card","PCIe x16"],["2.5-inch SSD","SATA III"],["Tez M.2 SSD (7000 MB/s)","PCIe 4.0 x4, NVMe"],["4K monitor 144 Gs","DisplayPort 1.4 / 2.1"],["Mouse, keyboard","USB 2.0"],["External eGPU enclosure","Thunderbolt 4 / USB4"]]
   </script></div>
 </section>
 
@@ -796,10 +796,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         h+='<div class="p-lane'+(on?'':' off')+'">'+(on?'<i style="animation-duration:'+d+'s"></i><i class="b" style="animation-duration:'+d+'s;animation-delay:-'+(d/2)+'s"></i>':'')+'</div>';}
       q('.p-lanes').innerHTML=h;
       var t=10000/mb,lost=Math.round(100*(1-mb/best));
-      q('.p-res').innerHTML='<span class="p-big">Agreed connection: Gene '+g+' x'+x+'</span>\n'+
-        'Bir liniya: '+lane(g).toFixed(0)+' MB/s × '+x+' = '+(mb>=1000?(mb/1000).toFixed(2)+' GB/s':mb.toFixed(0)+' MB/s')+' (har yo‘nalishda; to‘q sariq — teskari oqim)\n'+
-        '10 GB fayl: ≈ '+(t<60?t.toFixed(1)+' s':(t/60).toFixed(1)+' daqiqa')+' (faqat interfeys cheklasa)\n'+
-        (lost>0?':ik-ogoh: Qurilma imkoniyatidan '+lost+'% yo‘qotildi: '+(dg>sg?'The slot generation is low. ':'')+(dw>sw?'slot width is narrow. ':''):':ik-ok: Qurilma to‘liq imkoniyatida ishlayapti.')+(sw>dw||sg>dg?'\nSlot qurilmadan kuchliroq — ortiqcha imkoniyat ishlatilmaydi.':'');
+      q('.p-res').innerHTML='<span class="p-big">Negotiated link: Gen '+g+' x'+x+'</span>\n'+
+        'One lane: '+lane(g).toFixed(0)+' MB/s × '+x+' = '+(mb>=1000?(mb/1000).toFixed(2)+' GB/s':mb.toFixed(0)+' MB/s')+' (in each direction; orange is the reverse flow)\n'+
+        '10 GB fayl: ≈ '+(t<60?t.toFixed(1)+' s':(t/60).toFixed(1)+' daqiqa')+' (if only the interface is the limit)\n'+
+        (lost>0?':ik-ogoh: Of the device’s capability '+lost+'% was lost: '+(dg>sg?'the slot’s generation is lower. ':'')+(dw>sw?'the slot’s width is narrower. ':''):':ik-ok: The device is working at full capability.')+(sw>dw||sg>dg?'\nThe slot is more capable than the device — the extra capacity goes unused.':'');
     }
     ['.p-dg','.p-dw','.p-sg','.p-sw'].forEach(function(c){q(c).addEventListener('change',upd);});
     upd();
@@ -807,10 +807,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </script>
   <div class="callout tip"><span class="ct">Try it</span><p>1) Put a Gen 4 x4 SSD into a Gen 3 x4 slot: about 50% is lost. 2) Put a Gen 4 x16 graphics card into a Gen 4 x8 slot: bandwidth is halved, but FPS hardly changes in many games, because the graphics card keeps most of its data in its own video memory. 3) A Gen 3 x16 card in a Gen 5 slot runs at Gen 3.</p></div>
   <div class="w-tf" data-title="Quick check: Topic 9.2"><script type="application/json">
-  [{"s":"The PCIe line is fully duplex: it transmits in two directions at once.","a":true,"e":"TX and RX are distinct differential pairs."},
-   {"s":"PCIe 3.0 da 8b/10b kodlash ishlatiladi.","a":false,"e":"Gen 3 dan boshlab 128b/130b; 8b/10b — Gen 1 va Gen 2 da."},
-   {"s":"The Gen 4 x4 SSD does not work in the Gen 3 x4 slot.","a":false,"e":"There's backward compatibility, but at the Gen 3 rate."},
-   {"s":"A packet that arrives in error on PCIe is re-requested by the NAC at the Data Link layer.","a":true,"e":"The LCRC is checked, and the NAK packet is resent if it's wrong."}]
+  [{"s":"A PCIe lane is full duplex: it transmits in both directions at once.","a":true,"e":"TX and RX are separate differential pairs."},
+   {"s":"PCIe 3.0 uses 8b/10b encoding.","a":false,"e":"From Gen 3 onwards it is 128b/130b; 8b/10b is used in Gen 1 and Gen 2."},
+   {"s":"A Gen 4 x4 SSD does not work in a Gen 3 x4 slot.","a":false,"e":"It works — there is backward compatibility, but at Gen 3 speed."},
+   {"s":"In PCIe a packet that arrives with an error is requested again through a NAK at the Data Link layer.","a":true,"e":"The LCRC is checked; if it is wrong, a NAK is sent and the packet is retransmitted."}]
   </script></div>
 </section>
 
@@ -830,7 +830,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h3>How is an NVMe command executed?</h3>
   <p>Pairs of queues are created in the host (computer) RAM: a <b>Submission Queue</b> (SQ, the queue of tasks) and a <b>Completion Queue</b> (CQ, the queue of results). They work as ring buffers.</p>
   <div class="w-order" data-title="The life cycle of an NVMe command" data-desc="Put the steps in the correct order."><script type="application/json">
-  ["The driver writes a 64-bit command (such as Read) to the Submission Queue in RAM","The driver writes a new last index to the SQ doorbell register on the SSD controller","The SSD controller reads commands from RAM via DMA","The controller reads data from NAND chips and writes to the host memory via DMA","The controller adds a result entry to the Completion Queue","The controller notifies the processor when MSI-X breaks","The driver reads the result and releases the recording through the CQ doorbell"]
+  ["The driver writes a 64-byte command (for example, Read) into the Submission Queue in RAM","The driver writes the new tail index to the SQ “doorbell” register in the SSD controller","The SSD controller reads the command from RAM via DMA","The controller reads the data from the NAND chips and writes it into host memory via DMA","The controller adds a result entry to the Completion Queue","The controller notifies the processor with an MSI-X interrupt","The driver processes the result and “frees” the entry via the CQ doorbell"]
   </script></div>
 
   <h3>Simulator: AHCI and NVMe queues</h3>
@@ -867,7 +867,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     var w=document.getElementById('m09-q'); if(!w) return;
     var tm=null;
     function q(c){return w.querySelector(c);}
-    var rows='';for(var i=0;i<4;i++)rows+='<div class="q-row"><b>Yadro '+i+'</b><div class="q-bar"><i style="width:0"></i></div><span>0</span></div>';
+    var rows='';for(var i=0;i<4;i++)rows+='<div class="q-row"><b>Core '+i+'</b><div class="q-bar"><i style="width:0"></i></div><span>0</span></div>';
     q('.qn-rows').innerHTML=rows;
     q('.q-go').addEventListener('click',function(){
       if(tm)return;var t=0,aq=0,wait=0,ad=0,nq=[0,0,0,0],nd=0,btn=this;btn.disabled=true;
@@ -883,14 +883,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         for(var i=0;i<4;i++){nq[i]=Math.min(nq[i]+arr[i],1024);}
         for(var k=0;k<4;k++){var s=Math.min(nq[k],3);nq[k]-=s;nd+=s;}
         q('.qa-bar').style.width=(aq/32*100)+'%';q('.qa-n').textContent=aq+'/32';
-        q('.qa-w').textContent='yadrolar: '+wait+' the query is waiting at the lock';
+        q('.qa-w').textContent='cores: '+wait+' requests waiting at the lock';
         q('.q-lock').className='q-lock'+(t%2?' on':'');
         q('.qa-done').textContent=ad;
         var rr=q('.qn-rows').querySelectorAll('.q-row');
         for(var j=0;j<4;j++){rr[j].querySelector('i').style.width=Math.min(100,nq[j]/32*100)+'%';rr[j].querySelector('span').textContent=nq[j];}
         q('.qn-done').textContent=nd;
         if(t>=25){clearInterval(tm);tm=null;btn.disabled=false;
-          q('.q-res').innerHTML=':ik-grafik: Natija: NVMe '+nd+' ta, AHCI '+ad+' ta amal — '+(nd/Math.max(ad,1)).toFixed(1)+' barobar ko‘p. AHCI’da so‘rovlar qulf oldida to‘planib qoldi: bu kechikishning oshishi demak.<br>Model soddalashtirilgan; real farq disk, yuklama va navbat chuqurligiga bog‘liq.';}
+          q('.q-res').innerHTML=':ik-grafik: Result: NVMe '+nd+' ops, AHCI '+ad+' ops — '+(nd/Math.max(ad,1)).toFixed(1)+' × as many. In AHCI requests piled up at the lock: this means higher latency.<br>The model is simplified; the real difference depends on the drive, the workload and the queue depth.';}
       },200);
     });
   })();
@@ -990,29 +990,29 @@ else:
     <li>Performance: MB/s, IOPS, latency, QD; IOPS ≈ QD / latency.</li>
   </ol></div>
   <div class="w-match" data-title="Number and its meaning"><script type="application/json">
-  [["8b/10b","PCIe 1.0–2.0 va SATA kodlashi (80%)"],["128b/130b","PCIe 3.0–5.0 kodlashi (≈ 98,5%)"],["32","AHCI depth of queue"],["16 GT/s","PCIe 4.0 bir liniya tezligi"],["2280","M.2 plata o‘lchami 22 × 80 mm"],["≈ 550 MB/s","SATA SSD practical shift"]]
+  [["8b/10b","PCIe 1.0–2.0 and SATA encoding (80%)"],["128b/130b","PCIe 3.0–5.0 kodlashi (≈ 98,5%)"],["32","AHCI queue depth"],["16 GT/s","Speed of one PCIe 4.0 lane"],["2280","M.2 board size 22 × 80 mm"],["≈ 550 MB/s","Practical ceiling of a SATA SSD"]]
   </script></div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"NVMe faqat M.2 form-faktorida bo‘ladi.","a":false,"e":"PCIe kengaytirish platasi (AIC), U.2, EDSFF ham NVMe bo‘lishi mumkin."},
-   {"s":"PCIe 5.0 x4 ning nazariy tezligi PCIe 4.0 x8 ga taxminan teng.","a":true,"e":"Both are ≈ 15.75 GB/s."},
-   {"s":"The QD1 is 10 times faster than an NVMe SATA SSD in random reading.","a":false,"e":"Odatda 1,5–2 barobar; asosiy cheklov — NAND kechikishi."},
-   {"s":"The TRIM command tells the SSD which blocks are no longer needed.","a":true,"e":"This improves the speed of garbage collection and writing."}]
+  [{"s":"NVMe exists only in the M.2 form factor.","a":false,"e":"PCIe add-in cards (AIC), U.2 and EDSFF can also be NVMe."},
+   {"s":"The theoretical speed of PCIe 5.0 x4 is about equal to that of PCIe 4.0 x8.","a":true,"e":"Both are ≈ 15.75 GB/s."},
+   {"s":"In QD1 random reads NVMe is 10 times faster than a SATA SSD.","a":false,"e":"Odatda 1,5–2 barobar; asosiy cheklov — NAND kechikishi."},
+   {"s":"The TRIM command tells the SSD which blocks are no longer needed.","a":true,"e":"This improves garbage collection and write speed."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 9"><script type="application/json">
-  [{"q":"How many differential pairs does the PCIe line have?","o":["2 (TX and RX)","1 ta","4 ta","16 ta"],"a":0,"e":"One transmit and one receive pair total 4 wires."},
-   {"q":"PCIe 4.0 x4 ning bir yo‘nalishdagi taxminiy tezligi?","o":["≈ 7.9 GB/s","≈ 3,9 GB/s","≈ 16 GB/s","≈ 600 MB/s"],"a":0,"e":"≈ 1,97 GB/s × 4."},
-   {"q":"The Gen 4 x16 video card is installed in the Gen 3 x8 slot.","o":["Gen 3 x8","Gen 4 x16","Gen 4 x8","Ishlamaydi"],"a":0,"e":"The total minimum for both parameters."},
-   {"q":"What layer does ACK/NAK and LCRC belong to in PCIe?","o":["The channel (Data Link)","Tranzaksiya","Jismoniy","Ilova"],"a":0,"e":"The Data Link Layer ensures that packets are delivered."},
-   {"q":"How many rows and how deep are there in the AHCI?","o":["1 navbat × 32 buyruq","64K × 64K","4 × 256","8 × 32"],"a":0,"e":"AHCI was created for the HDD era."},
-   {"q":"In NVMe, how does the driver notify the SSD of a new command?","o":["Write to Doorbell Registry","Uzilish yuborib","with the SATA FIS package","BIOS orqali"],"a":0,"e":"SQ tail doorbell is a single register entry."},
-   {"q":"Faqat M kalitli M.2 SSD odatda qanday disk?","o":["NVMe (PCIe x4)","SATA","USB","Optik"],"a":0,"e":"B+M kalit ko‘pincha SATA M.2 da uchraydi."},
-   {"q":"The TLC SSD's speed dropped dramatically in the middle of writing a large file.","o":["SLC cache is full","TRIM yoqilgan","The PCIe line is down","The file is too small"],"a":0,"e":"When the cache is exhausted, the actual TLC write rate appears."},
-   {"q":"QD = 1, kechikish 100 µs. Taxminiy IOPS?","o":["10 000","1 000","100 000","100"],"a":0,"e":"1 / 0,0001 s = 10 000."},
-   {"q":"60 MB/s random 4K (4096 B) reading What is IOPS?","o":["≈ 14 650","≈ 1 465","≈ 60 000","≈ 240"],"a":0,"e":"60 000 000 / 4096 ≈ 14 648."}]
+  [{"q":"How many differential pairs does a PCIe lane consist of?","o":["2 (TX and RX)","1 ta","4 ta","16 ta"],"a":0,"e":"One transmit pair and one receive pair — 4 wires in total."},
+   {"q":"What is the approximate one-way speed of PCIe 4.0 x4?","o":["≈ 7.9 GB/s","≈ 3,9 GB/s","≈ 16 GB/s","≈ 600 MB/s"],"a":0,"e":"≈ 1,97 GB/s × 4."},
+   {"q":"A Gen 4 x16 video card is installed in a Gen 3 x8 slot. What will the link be?","o":["Gen 3 x8","Gen 4 x16","Gen 4 x8","Does not work"],"a":0,"e":"The common minimum on both parameters."},
+   {"q":"Which PCIe layer do ACK/NAK and LCRC belong to?","o":["Data Link","Tranzaksiya","Physical","App"],"a":0,"e":"The Data Link Layer guarantees that packets are delivered."},
+   {"q":"How many queues does AHCI have, and how deep?","o":["1 queue × 32 commands","64K × 64K","4 × 256","8 × 32"],"a":0,"e":"AHCI was created for the HDD era."},
+   {"q":"How does the driver tell the SSD about a new command in NVMe?","o":["By writing to the doorbell register","By sending an interrupt","With a SATA FIS packet","Through the BIOS"],"a":0,"e":"The SQ tail doorbell is a single register write."},
+   {"q":"What kind of drive is an M.2 SSD with only an M key usually?","o":["NVMe (PCIe x4)","SATA","USB","Optical"],"a":0,"e":"The B+M key is mostly found on SATA M.2 drives."},
+   {"q":"While a large file was being written, a TLC SSD’s speed dropped sharply. What is the most likely reason?","o":["The SLC cache filled up","TRIM is enabled","The PCIe link was broken","The file is too small"],"a":0,"e":"Once the cache runs out, the true TLC write speed becomes visible."},
+   {"q":"QD = 1, latency 100 µs. Approximate IOPS?","o":["10 000","1 000","100 000","100"],"a":0,"e":"1 / 0,0001 s = 10 000."},
+   {"q":"How many IOPS is 60 MB/s of random 4K (4096 B) reads?","o":["≈ 14 650","≈ 1 465","≈ 60 000","≈ 240"],"a":0,"e":"60 000 000 / 4096 ≈ 14 648."}]
   </script></div>
 </section>
 
@@ -1042,17 +1042,17 @@ else:
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Gen 4 x4 NVMe → Gen 3 x4 M.2 uyasi; vazifa: 4K video montaj.",
-   "Gen 5 x4 NVMe → Gen 4 x4 uyasi; vazifa: o‘yin kompyuteri.",
+   "Gen 5 x4 NVMe → Gen 4 x4 slot; task: a gaming computer.",
    "Gen 3 x2 NVMe (arzon) → Gen 4 x4 uyasi; vazifa: ofis kompyuteri.",
    "Gen 4 x16 videokarta → Gen 4 x8 slot (ikkinchi slot); vazifa: 3D render.",
    "Gen 3 x4 NVMe chipset orqali (DMI 3.0) + 10 GbE tarmoq kartasi; vazifa: uy serveri.",
-   "M.2 SATA SSD (B+M) → faqat NVMe’ni qo‘llaydigan M.2 uyasi; nima bo‘ladi?",
+   "M.2 SATA SSD (B+M) → an M.2 slot that supports only NVMe; what happens?",
    "Gen 4 x4 capture-karta → Gen 3 x1 slot; vazifa: 4K60 striming.",
    "Ikki Gen 4 x4 NVMe RAID 0, ikkalasi CPU liniyalarida; vazifa: 8K montaj.",
    "Gen 2 x1 Wi-Fi 6 karta → Gen 4 x1 slot; vazifa: 2,4 Gbit/s Wi-Fi.",
    "Noutbuk: Gen 4 x4 M.2 2280 uyasi, eski 2,5″ SATA SSD; yangilash rejasini tuzing.",
-   "Gen 5 x16 videokarta → Gen 5 x16 slot, lekin M.2_2 ishlatilsa slot x8 ga o‘tadi; muvozanatni toping.",
-   "Server: 8 ta Gen 4 x4 U.2 NVMe, PCIe switch orqali Gen 4 x16 havola; umumiy tor bo‘g‘iz."]
+   "Gen 5 x16 video card → Gen 5 x16 slot, but if M.2_2 is used, the slot switches to x8; find the balance.",
+   "Server: 8 Gen 4 x4 U.2 NVMe drives behind a Gen 4 x16 link via a PCIe switch; the overall bottleneck."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1396,7 +1396,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/09_Xotira_tizimining_unumdorligini_tahlil_qilish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "amaliy", "num": 9, "prog": "kte", "title": "分析存储系统的性能", "lead": "此前的课上我们分别测量了RAM和缓存。现在我们把整个<b>存储系统</b>——缓存、内存、TLB和磁盘上的页面文件——当作一条链来分析。你将学会阅读Resource Monitor和Performance Monitor的指标，用数字证明“内存不足”，并用Python为虚拟内存性能建模。", "duration": "2 个学时（80 分钟）", "goals": ["解读 Task Manager、Resource Monitor 和 Performance Monitor 中的内存指标（In use、Committed、Standby、Hard faults/sec）", "根据测量结果识别内存不足和抖动（thrashing）的迹象", "编写程序，按页表将虚拟地址转换为物理地址并模拟 TLB", "按缺页次数比较 FIFO、LRU 和 OPT 页面置换算法", "在考虑 TLB 和缺页的情况下计算有效访问时间（EAT）", "依据测量结果，就改进内存系统提出有根据的建议"], "plan": ["分析存储系统的性能"], "file": "09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "amaliy", "num": 9, "prog": "kte", "title": "分析存储系统的性能", "lead": "此前的课上我们分别测量了RAM和缓存。现在我们把整个<b>存储系统</b>——缓存、内存、TLB和磁盘上的页面文件——当作一条链来分析。你将学会阅读Resource Monitor和Performance Monitor的指标，用数字证明“内存不足”，并用Python为虚拟内存性能建模。", "duration": "2课时（80分钟）", "goals": ["解读 Task Manager、Resource Monitor 和 Performance Monitor 中的内存指标（In use、Committed、Standby、Hard faults/sec）", "根据测量结果识别内存不足和抖动（thrashing）的迹象", "编写程序，按页表将虚拟地址转换为物理地址并模拟 TLB", "按缺页次数比较 FIFO、LRU 和 OPT 页面置换算法", "在考虑 TLB 和缺页的情况下计算有效访问时间（EAT）", "依据测量结果，就改进内存系统提出有根据的建议"], "plan": ["分析存储系统的性能"], "file": "09_Xotira_tizimining_unumdorligini_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"在使用中","d":"进程，驱动程序和OT内核当前使用的物理存储.任务管理器也会显示括号中压缩部分."},
-   {"t":"Committed (ajratilgan)","d":"Jarayonlarga va’da qilingan virtual xotira miqdori. Chegarasi (commit limit) = fizik RAM + sahifalash fayli."},
-   {"t":"Standby / Cached","d":"最近使用过的，但目前不属于任何人的页面文件缓存. 如果需要的话会立即被清除."},
-   {"t":"工作集","d":"一个进程当前在物理RAM中存储的页面集合."},
-   {"t":"Hard fault","d":"需要的页面没有在RAM中，它是从磁盘 （pagefile或文件） 中读取的. 最耗费内存事件."},
-   {"t":"Sahifalash fayli (pagefile.sys)","d":"磁盘上的特殊文件：将从RAM中提取的页面存储在此."},
-   {"t":"压缩内存","d":"Windows 10/11 将少使用的页面压缩到内存中，而不是将其输出到磁盘上.  比磁盘更快."},
-   {"t":"EAT","d":"有效访问时间 （Effective Access Time） 是包括TLB任务，缓存任务和页面错误的平均访问时间."}
+   {"t":"In use（使用中）","d":"进程、驱动程序和操作系统内核当前占用的物理内存。任务管理器在括号中还显示其中已压缩（Compressed）的部分。"},
+   {"t":"Committed（已提交）","d":"承诺给进程的虚拟内存量。其上限（commit limit）= 物理 RAM + 页面文件。"},
+   {"t":"Standby / Cached","d":"最近用过但现在不属于任何进程的页面——文件缓存。需要时可立即释放。"},
+   {"t":"Working set（工作集）","d":"进程当前驻留在物理 RAM 中的页面集合。"},
+   {"t":"Hard fault","d":"所需页面不在 RAM 中，要从磁盘（页面文件或文件）读取。开销最大的内存事件。"},
+   {"t":"页面文件 (pagefile.sys)","d":"磁盘上的特殊文件：从 RAM 换出的页面存放在这里。"},
+   {"t":"内存压缩（memory compression）","d":"Windows 10/11 不把很少使用的页面换到磁盘，而是在 RAM 中压缩保存——比磁盘快。"},
+   {"t":"EAT","d":"Effective Access Time——考虑 TLB 缺失、缓存缺失和缺页后的平均访问时间。"}
   ]
   </script></div>
 </section>
@@ -772,13 +772,13 @@ PA        = PFN * sahifa + offset;  VPN = VA // sahifa;  offset = VA % sahifa</p
   <script>
   (function(){
     var w=document.getElementById('a09-resmon'); if(!w) return;
-    var APPS=[['System + xizmatlar',2600,true,1],['chrome.exe (30 tab)',3400,false,0],['Telegram.exe',450,false,0],['Adobe Premiere Pro （一个 4K 项目）',6200,false,0],['游戏 （现代，开放的世界）',7400,false,0],['虚拟机 （4 GB）',4300,false,0],['python.exe (pandas tahlil)',2800,false,0]];
+    var APPS=[['系统 + 服务',2600,true,1],['chrome.exe (30 tab)',3400,false,0],['Telegram.exe',450,false,0],['Adobe Premiere Pro（4K 项目）',6200,false,0],['游戏（现代开放世界）',7400,false,0],['VirtualBox 虚拟机（4 GB）',4300,false,0],['python.exe（pandas 分析）',2800,false,0]];
     var ap=w.querySelector('.rm-apps'),h='';
     APPS.forEach(function(a,i){h+='<label><input type="checkbox" data-i="'+i+'"'+(a[2]?' checked disabled':'')+'> '+a[0]+'</label>';});
     ap.innerHTML=h;
     function upd(){
       var ram=+w.querySelector('.rm-ram').value*1024,hr=200,phys=ram-hr,pf=Math.min(ram,16384);
-      w.querySelector('.rm-pf').textContent=(pf/1024)+' GB （系统控制）';
+      w.querySelector('.rm-pf').textContent=(pf/1024)+' GB（系统管理）';
       var on=[],D=0;ap.querySelectorAll('input').forEach(function(c){if(c.checked){var a=APPS[+c.dataset.i];on.push(a);D+=a[1];}});
       var avail=phys*0.96,ratio=Math.min(1,avail/D),over=Math.max(0,D-avail)/avail;
       var comp=over>0?Math.min(D-avail,D*0.12):0;
@@ -791,22 +791,22 @@ PA        = PFN * sahifa + offset;  VPN = VA // sahifa;  offset = VA % sahifa</p
       seg.forEach(function(s){b+='<div style="width:'+(s[0]/ram*100)+'%;background:'+s[1]+'"></div>';});
       w.querySelector('.rm-bar').innerHTML=b;
       function g(x){return (x/1024).toFixed(1)+' GB';}
-      w.querySelector('.rm-sum').innerHTML='In Use '+g(inuse)+(comp?' (siqilgan ≈ '+g(comp)+')':'')+' · Modified '+g(mod)+' · Standby '+g(stb)+' · Free '+g(free)+'<br>Available = Standby + Free = '+g(stb+free)+'<br>Committed '+g(commit)+' / '+g(limit)+' ('+Math.round(commit/limit*100)+'%） · 总的Hard Faults/sec： '+hfTot;
+      w.querySelector('.rm-sum').innerHTML='In Use '+g(inuse)+(comp?' （已压缩 ≈ '+g(comp)+')':'')+' · Modified '+g(mod)+' · Standby '+g(stb)+' · Free '+g(free)+'<br>Available = Standby + Free = '+g(stb+free)+'<br>Committed '+g(commit)+' / '+g(limit)+' ('+Math.round(commit/limit*100)+'%）· Hard Faults/sec 合计： '+hfTot;
       var v;
-      if(commit>limit)v=':ik-taqiq: <b>Commit chegarasi oshdi!</b> Windows «Kompyuterda xotira yetarli emas» ogohlantirishini beradi va dasturlar yopilishi mumkin. Yechim: dasturlarni yoping yoki RAM qo‘shing.';
-      else if(over>0.15)v=':ik-xato: <b>Thrashing.</b> Ishchi to‘plamlar RAM’ga sig‘maydi ('+Math.round(over*100)+'硬故障率每秒 '+hfTot+' 磁盘会持续运行，系统速度会显著降低. 在这种情况下，添加RAM是最有效的解决方案.';
-      else if(over>0)v=':ik-ogoh: <b>Chegarada.</b> Standby kesh tugadi, Windows sahifalarni siqmoqda va diskka chiqarmoqda. Hard fault’lar paydo bo‘ldi — sekinlashish seziladi.';
-      else if(stb+free<ram*0.15)v=':ik-info: <b>Yuklama yuqori, lekin normal.</b> Available kam, ammo hard fault’lar deyarli yo‘q — RAM hali yetarli.';
-      else v=':ik-ok: <b>Hammasi joyida.</b> Bo‘sh RAM’ning katta qismi Standby — Windows uni fayl keshi sifatida foydali ishlatmoqda.';
+      if(commit>limit)v=':ik-taqiq: <b>超出 Commit 上限！</b>Windows 会提示“计算机内存不足”，程序可能被关闭。解决办法：关闭程序或增加 RAM。';
+      else if(over>0.15)v=':ik-xato: <b>Thrashing。</b>工作集放不进 RAM（'+Math.round(over*100)+'% 超出）。每秒 hard fault： '+hfTot+' ——磁盘不停工作，系统明显变慢。此时增加 RAM 是最有效的办法。';
+      else if(over>0)v=':ik-ogoh: <b>已到临界。</b>Standby 缓存已用尽，Windows 正在压缩页面并换出到磁盘。出现了 hard fault——能感到变慢。';
+      else if(stb+free<ram*0.15)v=':ik-info: <b>负载较高，但属正常。</b>Available 较少，但几乎没有 hard fault——RAM 仍然够用。';
+      else v=':ik-ok: <b>一切正常。</b>大部分空闲 RAM 是 Standby——Windows 正有效地把它用作文件缓存。';
       w.querySelector('.rm-ver').innerHTML=v;
     }
     ap.addEventListener('change',upd);w.querySelector('.rm-ram').addEventListener('change',upd);upd();
   })();
   </script>
   <div class="w-quiz" data-title="关于仿真界面的问题"><script type="application/json">
-  [{"q":"在16GB的系统中，Chrome，Telegram和Premiere Pro是可用的. Available很少，但硬失误/秒几乎为0.","o":["目前没有足够的RAM","需要立即添加内存","需要删除Pagefile","Disk buzilgan"],"a":0,"e":"没有硬件故障 工作包容 RAM."},
-   {"q":"如果在 8 GB 系统上同时打开游戏和 Chrome，会发生什么？","o":["硬断层急剧增加，工作量减少","Standby oshadi","Committed kamayadi","什么都不会改变"],"a":0,"e":"超出了所需的RAM 正在将页面提取到磁盘并重新读取."},
-   {"q":"承诺的限制等于什么？","o":["物理RAM + 页面文件","只有物理RAM","Disk hajmi","L3 kesh × yadrolar"],"a":0,"e":"这就是 Windows 承诺给进程的虚拟内存限制."}]
+  [{"q":"16 GB 系统中打开了 Chrome、Telegram 和 Premiere Pro。“Available”很少，但 Hard Faults/sec 几乎为 0。结论是什么？","o":["RAM 目前够用","必须立即增加 RAM","需要关闭页面文件","磁盘损坏"],"a":0,"e":"没有 hard fault——工作集放得进 RAM。"},
+   {"q":"在 8 GB 系统上同时打开游戏和 Chrome 会观察到什么？","o":["Hard fault 急剧增加，工作集缩小","Standby 增加","Committed 减少","什么都不会改变"],"a":0,"e":"需求超过了 RAM——页面被换出到磁盘又读回来。"},
+   {"q":"Committed 上限（commit limit）等于什么？","o":["物理 RAM + 页面文件","仅物理 RAM","磁盘容量","L3 缓存 × 核心数"],"a":0,"e":"Windows 可在此上限内向进程承诺虚拟内存。"}]
   </script></div>
 
   <h3>示范任务 2：完整链路的有效访问时间</h3>
@@ -876,9 +876,9 @@ for n in (freym, freym + 1):
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Belady anomaliyasi","task":"<p>Yuqoridagi namunada <code>freym = 3</code>.</p>","predict":{"q":"在FIFO中，错误在第4和第三...","o":["ko‘p bo‘ladi (10 > 9)","kam bo‘ladi","teng bo‘ladi","0 bo‘ladi"],"a":0},"result":"<code>3 freym: FIFO=9 …</code>, <code>4 freym: FIFO=10 …</code>","why":"FIFO 没有\"缺陷特性\"：当添加时，某些行可能会出现错误. LRU 和 OPT 不会这样做."},
-   {"t":"Task Manager 90%","task":"<p>任务管理器内存90% ，资源监控器待机5GB，硬故障/秒≈0.</p>","predict":{"q":"Tashxis?","o":["正常：缓存很忙，没有RAM","Thrashing","RAM nosoz","Virus"],"a":0},"result":"Normal holat","why":"待机可释放的缓存. 没有硬件故障，只支持工作库"},
-   {"t":"一个模块或两个","task":"<p>任务管理器： 16 GB，使用的插槽：1 of 2，速度3200 MT/s.</p>","predict":{"q":"你建议我们做什么？","o":["添加相同模块到第二个插槽，转换为双通道模式","Hech narsa","Pagefile’ni kattalashtirish","磁盘碎片整理"],"a":0},"result":"两个通道传导率≈2","why":"Bitta modul — bitta kanal (25,6 GB/s); ikki modul — 51,2 GB/s. Ayniqsa integratsiyalashgan grafika va video ishlov berishda sezilarli."}]
+  [{"t":"Belady anomaliyasi","task":"<p>Yuqoridagi namunada <code>freym = 3</code>.</p>","predict":{"q":"FIFO 中，4 个页框时的缺页与 3 个页框相比……","o":["更多（10 > 9）","更少","相等","为 0"],"a":0},"result":"<code>3 freym: FIFO=9 …</code>, <code>4 freym: FIFO=10 …</code>","why":"FIFO 不具备“栈性质”：增加页框时，某些访问序列的缺页可能增多。LRU 和 OPT 不会这样。"},
+   {"t":"Task Manager 90%","task":"<p>任务管理器显示 Memory 90%，Resource Monitor 中 Standby 为 5 GB，Hard Faults/sec ≈ 0。</p>","predict":{"q":"诊断结果？","o":["正常：缓存占用，RAM 够用","Thrashing","RAM nosoz","Virus"],"a":0},"result":"正常情况","why":"Standby 是可释放的缓存。没有 hard fault——工作集放得下。"},
+   {"t":"一条内存还是两条","task":"<p>Task Manager: 16 GB, Slots used: 1 of 2, Speed 3200 MT/s.</p>","predict":{"q":"你会建议什么？","o":["在第二个插槽加一条相同内存，进入双通道模式","什么都没有","增大页面文件","磁盘碎片整理"],"a":0},"result":"双通道——带宽约为 2 倍","why":"一条内存为单通道（25.6 GB/s）；两条为 51.2 GB/s。在集成显卡和视频处理中尤其明显。"}]
   </script></div>
 </section>
 
@@ -1128,11 +1128,11 @@ print(f"Jami vaqt: {vaqt / 1000:.1f} us")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"记忆力缺陷的最明显迹象是什么？","o":["始终高 硬 缺陷/秒和低 可用","在任务管理器内存80%","Standby katta","Committed 30%"],"a":0,"e":"读取磁盘页面是一个直接的RAM不足迹象."},
-   {"q":"Sahifa 4096 B, VA = 0x5ABC, VPN 5 → PFN 0x12. PA = ?","o":["0x12abc","0x5abc","0x12005","0xabc"],"a":0,"e":"0x12 × 0x1000 + 0xABC = 0x12ABC."},
+  [{"q":"内存不足最可靠的标志是什么？","o":["Hard Faults/sec 持续偏高且 Available 很少","任务管理器中 Memory 80%","Standby 很大","Committed 30%"],"a":0,"e":"从磁盘读页面是 RAM 不足的直接表现。"},
+   {"q":"页大小 4096 B，VA = 0x5ABC，VPN 5 → PFN 0x12。PA = ?","o":["0x12abc","0x5abc","0x12005","0xabc"],"a":0,"e":"0x12 × 0x1000 + 0xABC = 0x12ABC."},
    {"q":"TLB hit 99%, t_tlb 1 ns, t_mem 100 ns, 1 darajali jadval. EAT = ?","o":["102 ns","101 ns","200 ns","99 ns"],"a":0,"e":"0,99 × 101 + 0,01 × 201 = 102."},
-   {"q":"哪个算法可能会遇到贝拉迪异常？","o":["FIFO","LRU","OPT","Hech biri"],"a":0,"e":"添加具有 LRU 和 OPT 堆特性的 框架不会增加错误."},
-   {"q":"在 Windows 中，从 RAM 提取的页面将存储在磁盘上的位置？","o":["pagefile.sys","hiberfil.sys","bootmgr","System32\\config"],"a":0,"e":"hiberfil.sys — uyqu (hibernation) uchun, boshqa vazifa."}]
+   {"q":"哪种算法可能出现 Belady 异常？","o":["FIFO","LRU","OPT","Hech biri"],"a":0,"e":"LRU 和 OPT 具有栈性质——增加页框不会使缺页增多。"},
+   {"q":"Windows 把从 RAM 换出的页面存在磁盘的什么位置？","o":["pagefile.sys","hiberfil.sys","bootmgr","System32\\config"],"a":0,"e":"hiberfil.sys 用于休眠（hibernation），是另一种用途。"}]
   </script></div>
 </section>
 
@@ -1374,7 +1374,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1388,7 +1388,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1520,7 +1520,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

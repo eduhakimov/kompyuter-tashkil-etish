@@ -670,16 +670,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Кэш- память","d":"Это небольшая, очень быстрая SRAM-память между процессором и оперативной памятью. Хранит копии часто используемых данных и команд."},
-   {"t":"Строка кэша","d":"Самый маленький блок, который может быть обменен между кэшем и оперативной памятью. в современных процессорах x86 и ARM обычно 64 байта."},
-   {"t":"Hit / Miss","d":"Hit запрошенные данные найдены в кэше. Miss не найдена, ее нужно получить с нижнего этажа (L2, L3, RAM)."},
-   {"t":"Lokallik (locality)","d":"Характеристика приложений: недавно использованные данные будут использоваться снова (в хронологическом порядке), а соседние адреса скоро понадобятся (в пространственном)."},
-   {"t":"Tag | Index | Offset","d":"Адрес состоит из трех частей: офсет байт в строке, индекс номер набора (сета) в кэше, тег символ, который указывает, какой блок."},
-   {"t":"Assotsiativlik (ways)","d":"Количество строк в одном наборе. 8-way Каждый блок может упасть в любое из 8 мест набора."},
-   {"t":"LRU","d":"Политика исключения строки, которая не использовалась в последнее время."},
-   {"t":"Virtual manzil","d":"Dastur ko‘radigan manzil. Har bir jarayonning o‘z virtual manzil maydoni bor; apparat uni fizik manzilga aylantiradi."},
-   {"t":"Страница и фрейм","d":"Виртуальная память делится на страниц (обычно 4 КБ) в равных долях, а физическая - на рамки такого же размера."},
-   {"t":"TLB","d":"Translation Lookaside Buffer Небольшой кэш внутри MMU, который сохраняет недавние переводы страница → фрейм."}
+   {"t":"Кэш-память (cache)","d":"Небольшая, очень быстрая память SRAM между процессором и оперативной памятью. Хранит копии часто используемых данных и команд."},
+   {"t":"Строка кэша (cache line)","d":"Наименьший блок, которым обмениваются кэш и RAM. В современных процессорах x86 и ARM это обычно 64 байта."},
+   {"t":"Hit / Miss","d":"Hit — запрошенные данные найдены в кэше. Miss — не найдены, их нужно получить с нижнего уровня (L2, L3, RAM)."},
+   {"t":"Локальность (locality)","d":"Свойство программ: недавно использованные данные используются снова (по времени), а соседние адреса вскоре тоже понадобятся (по пространству)."},
+   {"t":"Tag | Index | Offset","d":"Три части адреса: offset — байт внутри строки, index — номер набора (set) в кэше, tag — «подпись», подтверждающая, какой это блок."},
+   {"t":"Ассоциативность (ways)","d":"Количество строк в одном наборе. 8-way — каждый блок может попасть в любое из 8 мест набора."},
+   {"t":"LRU","d":"Least Recently Used — политика вытеснения строки, которая дольше всех не использовалась."},
+   {"t":"Virtual manzil","d":"Адрес, который видит программа. У каждого процесса своё виртуальное адресное пространство; аппаратура преобразует его в физический адрес."},
+   {"t":"Страница (page) и фрейм (frame)","d":"Виртуальная память делится на равные части — страницы (обычно 4 КБ), а физическая — на фреймы такого же размера."},
+   {"t":"TLB","d":"Translation Lookaside Buffer — небольшой кэш внутри MMU, который хранит недавние преобразования «страница → фрейм»."}
   ]
   </script></div>
 </section>
@@ -747,10 +747,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="callout info"><span class="ct">Основные показатели</span><p><b>Hit rate</b> (доля попаданий) = hit / (hit + miss). <b>Miss rate</b> = 1 − hit rate. <b>Miss penalty</b> (штраф) — дополнительное время ожидания при промахе. Эти три величины — «кирпичики» формулы AMAT из темы 7.4.</p></div>
 
   <div class="w-tf" data-title="Быстрая проверка: тема 7.1"><script type="application/json">
-  [{"s":"Кэш-память обычно построена на базе DRAM.","a":false,"e":"Кэш SRAM (статическая оперативная память): каждый бит хранится в триггере с 6 транзисторами, не требует обновления и очень быстрый."},
-   {"s":"При пропускании из RAM будет считан только один запрошенный байт.","a":false,"e":"Ввозится целая строка кеша (обычно 64 байта) для использования локальности по пространству."},
-   {"s":"Последовательное обхождение массива является примером локальности в пространстве.","a":true,"e":"Соседствующие элементы попадают в одну строку: первый мисс, следующие хит."},
-   {"s":"Уровень успеваемости составляет 95%, уровень промаха - 5%.","a":true,"e":"Miss rate = 1 − hit rate."}]
+  [{"s":"Кэш-память обычно строится на основе DRAM.","a":false,"e":"Кэш — это SRAM (статическая RAM): каждый бит хранится в триггере из 6 транзисторов, не требует регенерации (refresh) и работает очень быстро."},
+   {"s":"При промахе из RAM читается только один запрошенный байт.","a":false,"e":"Загружается вся строка кэша (обычно 64 байта) — чтобы использовать пространственную локальность."},
+   {"s":"Последовательный обход массива — пример пространственной локальности.","a":true,"e":"Соседние элементы попадают в одну строку кэша: первый даёт промах, следующие — попадания."},
+   {"s":"Если hit rate равен 95%, то miss rate равен 5%.","a":true,"e":"Miss rate = 1 − hit rate."}]
   </script></div>
 </section>
 
@@ -915,35 +915,35 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
       cache=[];for(var s=0;s<sets;s++){cache.push([]);for(var j=0;j<ways;j++)cache[s].push({v:false,tag:0,t:0});}
       list=str.value.split(/[\s,;]+/).filter(function(x){return x;}).map(function(x){return parseInt(x,16)&255;});
       pos=0;hits=0;miss=0;clock=0;stop();
-      w.querySelector('.k-hist').innerHTML='';w.querySelector('.k-log').textContent='«Qadam» tugmasini bosing. Manzil: 8 bit = tag '+(4-ib)+' bit | index '+ib+' bit | offset 4 bit.';
+      w.querySelector('.k-hist').innerHTML='';w.querySelector('.k-log').textContent='Нажмите кнопку «Шаг». Адрес: 8 бит = tag '+(4-ib)+' bit | index '+ib+' bit | offset 4 bit.';
       w.querySelector('.k-addr').innerHTML='';draw(-1,-1,'');
     }
     function draw(cs,cw,cls){
       var g=w.querySelector('.k-grid'),h='';
       for(var s=0;s<sets;s++){h+='<div class="k-set"><div class="k-sl">set '+s+'</div>';
         for(var j=0;j<ways;j++){var L=cache[s][j],c='k-ln'+(s===cs&&j===cw?' '+cls:'')+(s===cs&&cls===''?' cur':'');
-          h+='<div class="'+c+'">'+(L.v?'V=1 tag='+bin(L.tag,4-ib||0)+(4-ib?'':'—')+'<br><span style="color:var(--muted)">blok '+hx((L.tag<<(ib+4))|(s<<4))+'–'+hx(((L.tag<<(ib+4))|(s<<4))+15)+'</span>':'<span style="color:var(--muted)">bo‘sh (V=0)</span>')+'</div>';}
+          h+='<div class="'+c+'">'+(L.v?'V=1 tag='+bin(L.tag,4-ib||0)+(4-ib?'':'—')+'<br><span style="color:var(--muted)">blok '+hx((L.tag<<(ib+4))|(s<<4))+'–'+hx(((L.tag<<(ib+4))|(s<<4))+15)+'</span>':'<span style="color:var(--muted)">пусто (V=0)</span>')+'</div>';}
         h+='</div>';}
       g.innerHTML=h;
       w.querySelector('.k-h').textContent=hits;w.querySelector('.k-m').textContent=miss;w.querySelector('.k-n').textContent=pos+'/'+list.length;
       w.querySelector('.k-r').textContent=(hits+miss)?Math.round(100*hits/(hits+miss))+'%':'—';
     }
     function step(){
-      if(pos>=list.length){stop();w.querySelector('.k-log').innerHTML=':ik-bayroq: Oqim tugadi. Hit rate = '+hits+'/'+(hits+miss)+'. Boshqa usulni tanlab, «Qayta» bosing va solishtiring.';return;}
+      if(pos>=list.length){stop();w.querySelector('.k-log').innerHTML=':ik-bayroq: Поток завершён. Hit rate = '+hits+'/'+(hits+miss)+'. Выберите другой способ, нажмите «Заново» и сравните.';return;}
       var a=list[pos++],off=a&15,idx=(a>>4)&(sets-1),tag=a>>(4+ib),S=cache[idx],wj=-1,k;clock++;
       var tb=4-ib;
       w.querySelector('.k-addr').innerHTML='<b>0x'+hx(a)+'</b> = '+(tb?'<span class="k-t">tag '+bin(tag,tb)+'</span>':'')+(ib?'<span class="k-i">index '+bin(idx,ib)+'</span>':'')+'<span class="k-o">offset '+bin(off,4)+'</span>';
       for(k=0;k<ways;k++){if(S[k].v&&S[k].tag===tag){wj=k;break;}}
       var hist=w.querySelector('.k-hist'),sp=document.createElement('span');
       if(wj>=0){hits++;S[wj].t=clock;draw(idx,wj,'hit');
-        w.querySelector('.k-log').innerHTML='<b style="color:var(--ok)">HIT</b> — set '+idx+' da tag '+(tb?bin(tag,tb):'(yo‘q)')+' В результате получается, что данные возвращаются через 1 на 4 такта.';
+        w.querySelector('.k-log').innerHTML='<b style="color:var(--ok)">HIT</b> — набор '+idx+' da tag '+(tb?bin(tag,tb):'(нет)')+' найден. Данные возвращаются за 1–4 такта.';
         sp.style.background='rgba(52,211,153,.3)';}
       else{miss++;var v=-1;for(k=0;k<ways;k++){if(!S[k].v){v=k;break;}}
         var msg;
-        if(v<0){v=0;for(k=1;k<ways;k++){if(S[k].t<S[v].t)v=k;}msg='совокупность полная Самая старая строка по LRU (блок '+hx((S[v].tag<<(ib+4))|(idx<<4))+') chiqarildi';}
-        else msg='записана в пустую строку';
+        if(v<0){v=0;for(k=1;k<ways;k++){if(S[k].t<S[v].t)v=k;}msg='набор заполнен — по LRU самая старая строка (блок '+hx((S[v].tag<<(ib+4))|(idx<<4))+') chiqarildi';}
+        else msg='записано в пустую строку';
         S[v]={v:true,tag:tag,t:clock};draw(idx,v,'miss');
-        w.querySelector('.k-log').innerHTML='<b style="color:var(--bad)">MISS</b> — set '+idx+' 16 байтов блока оперативной памяти . '+hx(a&0xF0)+'–'+hx((a&0xF0)+15)+' olib kelindi, '+msg+'.';
+        w.querySelector('.k-log').innerHTML='<b style="color:var(--bad)">MISS</b> — набор '+idx+' не содержит такого tag. Из RAM 16-байтный блок '+hx(a&0xF0)+'–'+hx((a&0xF0)+15)+' загружено, '+msg+'.';
         sp.style.background='rgba(251,113,133,.3)';}
       sp.textContent=hx(a);hist.appendChild(sp);
       if(pos>=list.length)stop();
@@ -951,7 +951,7 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
     function stop(){if(timer){clearInterval(timer);timer=null;w.querySelector('.k-auto').innerHTML=':ik-ijro: Avto';}}
     w.querySelector('.k-step').addEventListener('click',step);
     w.querySelector('.k-reset').addEventListener('click',reset);
-    w.querySelector('.k-auto').addEventListener('click',function(){if(timer){stop();return;}if(pos>=list.length)reset();this.innerHTML=':ik-pauza: To‘xtat';timer=setInterval(step,700);});
+    w.querySelector('.k-auto').addEventListener('click',function(){if(timer){stop();return;}if(pos>=list.length)reset();this.innerHTML=':ik-pauza: Остановить';timer=setInterval(step,700);});
     sel.addEventListener('change',reset);
     pre.addEventListener('change',function(){str.value=PRE[+pre.value];reset();});
     str.addEventListener('change',reset);
@@ -970,10 +970,10 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
   <p><b>Три вида промахов (модель 3C):</b> <b>Compulsory</b> (обязательный, «холодный») — первое обращение к блоку; <b>Capacity</b> (по объёму) — рабочий набор не помещается в кэш; <b>Conflict</b> (конфликтный) — место есть, но блоки попадают в одно множество и вытесняют друг друга. В многоядерных системах есть и четвёртый — промах <b>coherence</b> (когерентности): копия объявляется недействительной, потому что другое ядро изменило строку.</p>
 
   <div class="w-quiz" data-title="Вопросы по отображению"><script type="application/json">
-  [{"q":"Сколько пакетов в кэше 64 KB, 4-way, строка 64 B?","o":["256","1024","64","16"],"a":0,"e":"65536 / (64 × 4) = 256 to‘plam → index 8 bit."},
-   {"q":"Сколько битов офсета в 32-байтовом кэше?","o":["5","6","4","32"],"a":0,"e":"log₂32 = 5."},
-   {"q":"Что является одним из наиболее эффективных способов уменьшить количество жертв конфликта?","o":["Assotsiativlikni oshirish","Уменьшить размер строки на 1 байт","Переключение на write-through","Keshni o‘chirish"],"a":0,"e":"Больше путей больше места для блоков, попадающих в кучу."},
-   {"q":"В какой политике нужен Dirty Bit?","o":["Write-back","Write-through","FIFO","Direct-mapped"],"a":0,"e":"Write-back’da RAM keyinroq yangilanadi; qator o‘zgarganini dirty bit eslab qoladi."}]
+  [{"q":"Сколько наборов в кэше объёмом 64 КБ, 4-way, со строкой 64 Б?","o":["256","1024","64","16"],"a":0,"e":"65536 / (64 × 4) = 256 наборов → index 8 бит."},
+   {"q":"Сколько бит занимает offset в кэше со строкой 32 байта?","o":["5","6","4","32"],"a":0,"e":"log₂32 = 5."},
+   {"q":"Какая из мер лучше всего подходит для уменьшения конфликтных промахов?","o":["Увеличить ассоциативность","Уменьшить строку до 1 байта","Перейти на write-through","Отключить кэш"],"a":0,"e":"Больше путей (way) — больше места для блоков, попадающих в один набор."},
+   {"q":"При какой политике нужен dirty bit?","o":["Write-back","Write-through","FIFO","Direct-mapped"],"a":0,"e":"При write-back RAM обновляется позже; dirty bit запоминает, что строка изменилась."}]
   </script></div>
 </section>
 
@@ -1033,7 +1033,7 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
 
   <h3>Как обрабатывается ошибка страницы (page fault)?</h3>
   <div class="w-order" data-title="Порядок обработки ошибки страницы" data-desc="Расставьте шаги в правильной последовательности."><script type="application/json">
-  ["Процессор обращается к виртуальному адресу, запись в TLB не найдена","MMU sahifa jadvalini o‘qiydi va P (present) = 0 ekanini ko‘radi","Устройство создает исключение page fault, управление переходит в ядро OT","ОТ найдет свободный фрейм или выберет жертвенную страницу с помощью алгоритма замены (если она грязная , записывает на диск)","Читать нужную страницу с диска (pagefile/swap или файл) в фрейм","Sahifa jadvali yangilanadi: PFN yoziladi, P = 1","Повторить выполнение отключенной команды теперь перевод завершен"]
+  ["Процессор обращается по виртуальному адресу, записи в TLB нет","MMU читает таблицу страниц и видит, что P (present) = 0","Аппаратура генерирует исключение «page fault», управление переходит к ядру ОС","ОС находит свободный фрейм или выбирает страницу-жертву алгоритмом замещения (если dirty, записывает на диск)","Нужная страница считывается с диска (pagefile/swap или файл) во фрейм","Таблица страниц обновляется: записывается PFN, P = 1","Прерванная команда выполняется заново — теперь преобразование проходит успешно"]
   </script></div>
   <div class="callout info"><span class="ct">Minor и major fault</span><p>Если страница уже есть в RAM (например, страница библиотеки, общей с другим процессом) и нужно лишь внести запись в таблицу, это <b>soft (minor) fault</b> — решается за микросекунды. Если приходится читать с диска, это <b>hard (major) fault</b>: на SSD десятки и сотни микросекунд, на HDD — миллисекунды. Столбец «Hard Faults/sec» в Resource Monitor в Windows считает именно вторые.</p></div>
 
@@ -1081,29 +1081,29 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
       h='<tr><th>VPN</th><th>V</th><th>PFN</th></tr>';
       pt.forEach(function(e,i){h+='<tr class="'+(i===vp?(e.v?(cls==='pf'?'pf':'on'):'pf'):'')+'"><td>'+H(i,1)+'</td><td>'+(e.v?1:0)+'</td><td>'+(e.v?e.f:'disk')+'</td></tr>';});
       w.querySelector('.v-pt').innerHTML=h;
-      h='<tr><th>Фрейм</th><th>Чья</th><th>Диапазон ПА</th></tr>';
+      h='<tr><th>Фрейм</th><th>Владелец</th><th>Диапазон PA</th></tr>';
       ram.forEach(function(p,f){h+='<tr class="'+(p===vp?'ok':'')+'"><td>'+f+'</td><td>sahifa '+H(p,1)+'</td><td>'+H(f*4096,4)+'–'+H(f*4096+4095,4)+'</td></tr>';});
       w.querySelector('.v-ram').innerHTML=h;
       w.querySelector('.v-th').textContent=th;w.querySelector('.v-tm').textContent=tm;w.querySelector('.v-pf').textContent=pf;
     }
     function go(){
       var s=w.querySelector('.v-in').value.trim().replace(/^0x/i,'');
-      if(!/^[0-9a-fA-F]{1,4}$/.test(s)){w.querySelector('.v-steps').innerHTML=':ik-xato: 1–4 ta hex raqam kiriting (0000–FFFF).';return;}
+      if(!/^[0-9a-fA-F]{1,4}$/.test(s)){w.querySelector('.v-steps').innerHTML=':ik-xato: Введите от 1 до 4 hex-цифр (0000–FFFF).';return;}
       var va=parseInt(s,16),vp=va>>12,off=va&4095,out=[],i,e=null,cls='';clk++;
       out.push('1) VA 0x'+H(va,4)+' → VPN = '+H(vp,1)+', offset = 0x'+H(off,3));
       for(i=0;i<tlb.length;i++){if(tlb[i].v&&tlb[i].p===vp){e=tlb[i];break;}}
-      if(e){th++;e.t=clk;cls='ok';out.push('2) TLB HIT: VPN '+H(vp,1)+' → freym '+e.f+'. Sahifa jadvaliga murojaat shart emas.');}
-      else{tm++;out.push('2) TLB MISS → MMU считывает таблицу страниц (page walk).');
-        if(pt[vp].v){cls='on';out.push('3) Jadvalda V = 1: sahifa RAM’da, freym '+pt[vp].f+'.');}
-        else{pf++;cls='pf';out.push('3) Jadvalda V = 0 → PAGE FAULT! Boshqaruv OT ga o‘tadi.');
+      if(e){th++;e.t=clk;cls='ok';out.push('2) TLB HIT: VPN '+H(vp,1)+' → freym '+e.f+'. Обращаться к таблице страниц не нужно.');}
+      else{tm++;out.push('2) TLB MISS → MMU читает таблицу страниц (page walk).');
+        if(pt[vp].v){cls='on';out.push('3) В таблице V = 1: страница в RAM, фрейм '+pt[vp].f+'.');}
+        else{pf++;cls='pf';out.push('3) В таблице V = 0 → PAGE FAULT! Управление переходит к ОС.');
           var victim=fifo.shift(),fr=pt[victim].f;pt[victim]={v:false,f:0};
           for(i=0;i<tlb.length;i++){if(tlb[i].v&&tlb[i].p===victim)tlb[i].v=false;}
-          out.push('4) Нет свободных фреймов . Страница по FIFO '+H(victim,1)+' freym '+fr+' выведены на диск (и удалены из TLB).');
-          out.push('5) Sahifa '+H(vp,1)+' diskdan freym '+fr+' ga o‘qildi, jadvalda V = 1, PFN = '+fr+'.');
+          out.push('4) Свободного фрейма нет. По FIFO страница '+H(victim,1)+' freym '+fr+' выгружена на диск из (и удалена также из TLB).');
+          out.push('5) Sahifa '+H(vp,1)+' с диска во фрейм '+fr+' считана, в таблице V = 1, PFN = '+fr+'.');
           pt[vp]={v:true,f:fr};ram[fr]=vp;fifo.push(vp);}
         var t=0;for(i=1;i<tlb.length;i++){if(!tlb[i].v||(tlb[t].v&&tlb[i].t<tlb[t].t))t=i;}
         if(!tlb[0].v)t=0;
-        tlb[t]={v:true,p:vp,f:pt[vp].f,t:clk};out.push('   Обновлен TLB (замена записи LRU).');}
+        tlb[t]={v:true,p:vp,f:pt[vp].f,t:clk};out.push('   TLB обновлён (заменена запись по LRU).');}
       var f=pt[vp].f,pa=f*4096+off;
       out.push('→ PA = freym '+f+' × 4096 + offset = 0x'+H(pa,4));
       draw(vp,cls);w.querySelector('.v-steps').textContent=out.join('\n');
@@ -1117,10 +1117,10 @@ print(f"Manzil {hex(manzil)} -> tag={hex(tag)}, index={index}, offset={offset}")
   })();
   </script>
   <div class="w-tf" data-title="Быстрая проверка: тема 7.3"><script type="application/json">
-  [{"s":"Офсет на странице 4 КБ составляет 12 бит.","a":true,"e":"4096 = 2¹²."},
-   {"s":"Оффсет также меняется во время перевода.","a":false,"e":"Только номер страницы будет заменен номером фрейма, офсет будет перенесён."},
-   {"s":"TLB специальный кэш для записей таблицы страниц.","a":true,"e":"Он сохраняет пары VPN → PFN, которые были недавно использованы."},
-   {"s":"Каждая page fault - это ошибка в программе, которая приводит к её закрытию.","a":false,"e":"Большинство page fault нормальная ситуация: ОТ загружает страницу и выполняет команду снова. Только Segmentation Fault (нарушение доступа) останавливает программу."}]
+  [{"s":"В странице размером 4 КБ offset состоит из 12 бит.","a":true,"e":"4096 = 2¹²."},
+   {"s":"При преобразовании offset тоже меняется.","a":false,"e":"Только номер страницы заменяется номером фрейма, offset копируется без изменений."},
+   {"s":"TLB — специальный кэш для записей таблицы страниц.","a":true,"e":"Он хранит недавно использованные пары VPN → PFN."},
+   {"s":"Каждый page fault — это ошибка в программе, и она приводит к её закрытию.","a":false,"e":"Большинство page fault — нормальная ситуация: ОС загружает страницу и повторяет команду. Программу останавливает только обращение по запрещённому адресу (segmentation fault / access violation)."}]
   </script></div>
 </section>
 
@@ -1203,29 +1203,29 @@ print(f"AMAT = {amat:.2f} ns")
     <li>AMAT = hit time + miss rate × miss penalty; page fault — самый дорогой промах.</li>
   </ol></div>
   <div class="w-match" data-title="Понятие и его описание"><script type="application/json">
-  [["Compulsory miss","Первое обращение к блоку"],["Capacity miss","Рабочий набор не содержит кэша"],["Conflict miss","Блоки попадают в один набор, выдавливая друг друга."],["Write-back","Обновление при выходе из строки RAM"],["TLB","Кэширование переводов адресов"],["Hard page fault","Страница считывается с диска"]]
+  [["Compulsory miss","Первое обращение к блоку"],["Capacity miss","Рабочий набор не помещается в кэш"],["Conflict miss","Блоки попадают в один набор и вытесняют друг друга"],["Write-back","RAM обновляется при вытеснении строки"],["TLB","Кэш преобразований адресов"],["Hard page fault","Страница считывается с диска"]]
   </script></div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"Кэш L1 обычно отделен для команд и данных.","a":true,"e":"L1-I и L1-D - это малая архитектура Гарварда внутри процессора."},
-   {"s":"В полном ассоциативном кеше нет индексного поля.","a":true,"e":"В совокупности одно -адрес состоит только из подкода и офсета."},
-   {"s":"Huge pages повышает эффективность TLB.","a":true,"e":"Одна запись TLB занимает 2 МБ вместо 4 КБ."},
-   {"s":"Увеличение размера страницы всегда полезно.","a":false,"e":"На больших страницах увеличивается внутренняя фрагментация (утрата неиспользованного пространства) и дорого стоит замена диска."}]
+  [{"s":"Кэш L1 обычно разделён на кэш команд и кэш данных.","a":true,"e":"L1-I и L1-D — это «маленькая гарвардская архитектура» внутри процессора."},
+   {"s":"В полностью ассоциативном кэше нет поля index.","a":true,"e":"Набор всего один — адрес состоит только из tag и offset."},
+   {"s":"Huge pages повышают эффективность TLB.","a":true,"e":"Одна запись TLB охватывает 2 МБ вместо 4 КБ."},
+   {"s":"Увеличение размера страницы всегда полезно.","a":false,"e":"При больших страницах растёт внутренняя фрагментация (неиспользуемое место пропадает), а обмен с диском становится дороже."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 7"><script type="application/json">
-  [{"q":"Какова основная функция кэша?","o":["Уменьшить среднее время обращения к памяти","Увеличить емкость RAM","Сохранить файлы на диске","Увеличить частоту процессора"],"a":0,"e":"Кэш хранит копию часто используемых данных рядом с процессором."},
-   {"q":"Пример локальности в том, что мы используем переменную i снова и снова внутри цикла.","o":["По времени (temporal)","По пространству (пространственно)","Ketma-ket (sequential)","Lokallik emas"],"a":0,"e":"Тот же адрес будет использован снова в ближайшее время."},
-   {"q":"Какой коэффициент кеша обычно имеет значение для всех ядер?","o":["L3","L1-D","L1-I","L2"],"a":0,"e":"L3 LLC (last level cache), общий между ядрами."},
-   {"q":"128 КБ, 8-way, строка 64 Сколько бит индекса в B-кеше?","o":["8","7","9","6"],"a":0,"e":"131072 / (64 × 8) = 256 set → log₂256 = 8."},
-   {"q":"Основной недостаток Direct-mapped cache?","o":["Много мисс конфликта","Слишком медленный поиск","Не требуется тег","Подходит только для чтения"],"a":0,"e":"Два блока, находящихся в одном ряду, всегда сжимают друг друга."},
-   {"q":"4 KB sahifali tizimda VA = 0x00ABC123. Offset qaysi?","o":["0x123","0xC123","0xABC","0x23"],"a":0,"e":"Оффсет последних 12 бит, то есть последние 3 гексацифр."},
-   {"q":"Sahifa jadvalidagi P (present) = 0 bo‘lgan sahifaga murojaat nimaga olib keladi?","o":["Page fault (ошибка страницы)","TLB hit","Cache hit","Компьютер перезагрузится"],"a":0,"e":"Он загружает страницу с диска и выполняет команду снова."},
-   {"q":"Что хранит ЛПБ?","o":["Перевод виртуальной страницы → физического фрейма","Последние открытые файлы","Показать строки данных кэша","Uzilishlar vektorlarini"],"a":0,"e":"Перевод TLB помещается в кеши, MMU."},
+  [{"q":"В чём главная задача кэш-памяти?","o":["Уменьшить среднее время обращения к памяти","Увеличить объём оперативной памяти","Хранить файлы, находящиеся на диске","Повысить тактовую частоту процессора"],"a":0,"e":"Кэш хранит копию часто нужных данных рядом с процессором."},
+   {"q":"Многократное обращение к переменной i внутри цикла — пример какой локальности?","o":["Временная (temporal)","Пространственная (spatial)","Последовательный (sequential)","Это не локальность"],"a":0,"e":"Один и тот же адрес используется повторно через короткое время."},
+   {"q":"Какой уровень кэша обычно является общим для всех ядер?","o":["L3","L1-D","L1-I","L2"],"a":0,"e":"L3 — это LLC (last level cache), общий для ядер."},
+   {"q":"Сколько бит занимает index в кэше 128 КБ, 8-way, со строкой 64 Б?","o":["8","7","9","6"],"a":0,"e":"131072 / (64 × 8) = 256 set → log₂256 = 8."},
+   {"q":"Главный недостаток кэша direct-mapped?","o":["Много конфликтных промахов","Очень медленный поиск","Не нужен tag","Работает только на чтение"],"a":0,"e":"Два блока, попадающие в одну строку, постоянно вытесняют друг друга."},
+   {"q":"В системе со страницами 4 КБ VA = 0x00ABC123. Чему равен offset?","o":["0x123","0xC123","0xABC","0x23"],"a":0,"e":"Offset — это последние 12 бит, то есть последние 3 hex-цифры."},
+   {"q":"К чему приводит обращение к странице, у которой в таблице страниц P (present) = 0?","o":["Page fault (страничное прерывание)","TLB hit","Cache hit","Компьютер перезагрузится"],"a":0,"e":"ОС загружает страницу с диска и повторяет команду."},
+   {"q":"Что хранит TLB?","o":["Преобразования «виртуальная страница → физический фрейм»","Последние открытые файлы","Данные, хранящиеся в строках кэша","Векторы прерываний"],"a":0,"e":"TLB — кэш преобразований, расположенный внутри MMU."},
    {"q":"L1: 1 ns, miss 10%, miss penalty 50 ns. AMAT = ?","o":["6 ns","5 ns","51 ns","1,5 ns"],"a":0,"e":"1 + 0,1 × 50 = 6 ns."},
-   {"q":"Что характеризует состояние трешинг?","o":["Диск постоянно загружен, система слишком медленная, высокий уровень хард-фолта/сек","Снижение температуры процессора","Кэш hit rate будет равен 100%","Увеличение скорости интернета"],"a":0,"e":"Рабочий набор не вмещает в себя RAM страницы постоянно меняются."}]
+   {"q":"Какой признак характерен для состояния thrashing?","o":["Диск постоянно занят, система очень медленная, hard fault/sec высокий","Температура процессора снижается","Hit rate кэша становится равным 100%","Скорость интернета растёт"],"a":0,"e":"Рабочий набор не помещается в RAM — страницы непрерывно замещаются."}]
   </script></div>
 </section>
 
@@ -1254,18 +1254,18 @@ print(f"AMAT = {amat:.2f} ns")
     <li>Для системы виртуальной памяти из своего варианта преобразуйте заданный VA в PA и покажите результат на битовой схеме.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Кэш: 32 KB, 8-way, строка 64 B, адрес 32 бит. VA 0x0040A3F4, страница 4 KB, VPN 0x0040A → PFN 0x1C3.",
-   "Кэш: 64 KB, 4-way, строка 64 B, адрес 32 бит. VA 0x7FFE1B20, страница 4 KB, VPN 0x7FFE 1 → PFN 0x0A9.",
-   "Кэш: 16 KB, direct-mapped, строка 32 B, адрес 32 бит. VA 0x00012ABC, страница 4 KB, VPN 0x00012 → PFN 0x3F0.",
-   "Кэш: 256 KB, 8-way, строка 64 B, адрес 40 бит. VA 0x0000C0DE, страница 4 KB, VPN 0x0000C → PFN 0x015.",
-   "Кэш: 512 KB, 16-way, строка 64 B, адрес 36 бит. VA 0x00BEEF00, страница 4 KB, VPN 0x00BEE → PFN 0x2D1.",
-   "Кэш: 8 KB, 2-way, строка 16 B, адрес 16 бит. VA 0x3A7C, страница 1 KB, VPN 0xE → PFN 0x5.",
-   "Кэш: 1 МБ, 16-дорога, строка 64 B, адрес 48 бит. VA 0x00401000, страница 4 KB, VPN 0x00401 → PFN 0x8A2.",
-   "Кэш: 48 KB, 12-way, строка 64 B, адрес 48 бит. VA 0x00ABCDEF, страница 4 KB, VPN 0x00ABC → PFN 0x777.",
-   "Kesh: 4 KB, to‘liq assotsiativ (64 qator), qator 64 B, manzil 32 bit. VA 0x1234F00D, sahifa 8 KB, VPN = VA >> 13 → PFN 0x40.",
-   "Кэш: 2 МБ, 16-way, строка 64 B, адрес 40 бит. VA 0x00FACE12, страница 4 KB, VPN 0x00FAC → PFN 0x123.",
-   "Кэш: 32 KB, 4-way, строка 32 B, адрес 32 бит. VA 0x0001F004, страница 4 KB, VPN 0x0001F → PFN 0x0B0.",
-   "Кэш: 128 KB, 8-way, строка 128 B, адрес 32 бит. VA 0x80001FFF, страница 4 KB, VPN 0x80001 → PFN 0x9C4."]
+  ["Кэш: 32 КБ, 8-way, строка 64 Б, адрес 32 бита. VA 0x0040A3F4, страница 4 КБ, VPN 0x0040A → PFN 0x1C3.",
+   "Кэш: 64 КБ, 4-way, строка 64 Б, адрес 32 бита. VA 0x7FFE1B20, страница 4 КБ, VPN 0x7FFE1 → PFN 0x0A9.",
+   "Кэш: 16 КБ, direct-mapped, строка 32 Б, адрес 32 бита. VA 0x00012ABC, страница 4 КБ, VPN 0x00012 → PFN 0x3F0.",
+   "Кэш: 256 КБ, 8-way, строка 64 Б, адрес 40 бит. VA 0x0000C0DE, страница 4 КБ, VPN 0x0000C → PFN 0x015.",
+   "Кэш: 512 КБ, 16-way, строка 64 Б, адрес 36 бит. VA 0x00BEEF00, страница 4 КБ, VPN 0x00BEE → PFN 0x2D1.",
+   "Кэш: 8 КБ, 2-way, строка 16 Б, адрес 16 бит. VA 0x3A7C, страница 1 КБ, VPN 0xE → PFN 0x5.",
+   "Кэш: 1 МБ, 16-way, строка 64 Б, адрес 48 бит. VA 0x00401000, страница 4 КБ, VPN 0x00401 → PFN 0x8A2.",
+   "Кэш: 48 КБ, 12-way, строка 64 Б, адрес 48 бит. VA 0x00ABCDEF, страница 4 КБ, VPN 0x00ABC → PFN 0x777.",
+   "Кэш: 4 КБ, полностью ассоциативный (64 строки), строка 64 Б, адрес 32 бита. VA 0x1234F00D, страница 8 КБ, VPN = VA >> 13 → PFN 0x40.",
+   "Кэш: 2 МБ, 16-way, строка 64 Б, адрес 40 бит. VA 0x00FACE12, страница 4 КБ, VPN 0x00FAC → PFN 0x123.",
+   "Кэш: 32 КБ, 4-way, строка 32 Б, адрес 32 бита. VA 0x0001F004, страница 4 КБ, VPN 0x0001F → PFN 0x0B0.",
+   "Кэш: 128 КБ, 8-way, строка 128 Б, адрес 32 бита. VA 0x80001FFF, страница 4 КБ, VPN 0x80001 → PFN 0x9C4."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1610,7 +1610,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

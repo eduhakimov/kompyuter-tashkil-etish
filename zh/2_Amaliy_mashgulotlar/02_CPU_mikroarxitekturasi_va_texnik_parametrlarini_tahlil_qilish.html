@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/02_CPU_mikroarxitekturasi_va_texnik_parametrlarini_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/02_CPU_mikroarxitekturasi_va_texnik_parametrlarini_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/02_CPU_mikroarxitekturasi_va_texnik_parametrlarini_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/02_CPU_mikroarxitekturasi_va_texnik_parametrlarini_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/02_CPU_mikroarxitekturasi_va_texnik_parametrlarini_tahlil_qilish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A02", "kind": "amaliy", "num": 2, "prog": "kte", "title": "分析 CPU 微架构与技术参数。（以 CPU-Z、HWiNFO 程序为例）", "lead": "CPU-Z是世界上最有名的“处理器X光机”：一个小小的窗口，却写着代号、制程工艺、CPUID、指令集、缓存级别、内存时序，甚至内存条厂商。HWiNFO则实时监控数百个传感器。今天你将用这两个程序的精确复刻版，学会每个字段的含义以及从中得出什么结论——然后在自己的电脑上重复。", "duration": "2 个学时（80 分钟）", "goals": ["解释 CPU-Z 中 CPU、Caches、Mainboard、Memory、SPD 和 Graphics 选项卡的各个字段", "根据倍频和总线频率计算处理器频率", "用二进制运算从 CPUID 签名中提取 Family、Model 和 Stepping 值", "根据内存频率、通道数和时序计算带宽与延迟（ns）", "分析 HWiNFO 传感器的温度、功耗和频率，判断是否发生降频（throttling）"], "plan": ["分析 CPU 微架构与技术参数。（以 CPU-Z、HWiNFO 程序为例）"], "file": "02_CPU_mikroarxitekturasi_va_texnik_parametrlarini_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A02", "kind": "amaliy", "num": 2, "prog": "kte", "title": "分析 CPU 微架构与技术参数。（以 CPU-Z、HWiNFO 程序为例）", "lead": "CPU-Z是世界上最有名的“处理器X光机”：一个小小的窗口，却写着代号、制程工艺、CPUID、指令集、缓存级别、内存时序，甚至内存条厂商。HWiNFO则实时监控数百个传感器。今天你将用这两个程序的精确复刻版，学会每个字段的含义以及从中得出什么结论——然后在自己的电脑上重复。", "duration": "2课时（80分钟）", "goals": ["解释 CPU-Z 中 CPU、Caches、Mainboard、Memory、SPD 和 Graphics 选项卡的各个字段", "根据倍频和总线频率计算处理器频率", "用二进制运算从 CPUID 签名中提取 Family、Model 和 Stepping 值", "根据内存频率、通道数和时序计算带宽与延迟（ns）", "分析 HWiNFO 传感器的温度、功耗和频率，判断是否发生降频（throttling）"], "plan": ["分析 CPU 微架构与技术参数。（以 CPU-Z、HWiNFO 程序为例）"], "file": "02_CPU_mikroarxitekturasi_va_texnik_parametrlarini_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"代码名称","d":"处理器家族或晶体内部名称：阿尔德湖，猛龙湖，拉斐尔 （瑞7000）."},
-   {"t":"CPUID","d":"它是一个指令，它提供了处理器的信息.它的签名编码为Family，Model，Stepping."},
-   {"t":"Stepping / Revision","d":"一个模型的晶体编辑 （B0，C0，H0...）.当错误被纠正时，一个新的步骤出现."},
-   {"t":"Multiplier (ko‘paytuvchi)","d":"Yadro chastotasi = ko‘paytuvchi × shina (bazaviy) chastotasi. Masalan, 40 × 100 MHz = 4000 MHz."},
-   {"t":"TDP","d":"热设计功率 （TDP） 是冷却系统的设计热量 （W）.实际消耗可能会超过TDP."},
-   {"t":"SPD / XMP / EXPO 进行安装","d":"存储模块中的SPD参数微图. XMP （英特尔） 和EXPO （AMD） 的加速模式配置文件."},
-   {"t":"Tayminglar (CL-tRCD-tRP-tRAS)","d":"记忆延迟是指节程. CL 是从查询到数据输出的节程数."},
-   {"t":"Throttling","d":"当处理器过热或达到功率极限时，它会自动降低频率."}
+   {"t":"Code Name（代号）","d":"处理器系列或芯片的内部名称：Alder Lake、Raptor Lake、Raphael（Ryzen 7000）。它指向所用的微架构。"},
+   {"t":"CPUID","d":"处理器用来报告自身信息的专用指令。其签名（signature）中编码了 Family、Model、Stepping。"},
+   {"t":"Stepping / Revision","d":"同一型号芯片的修订版本（B0、C0、H0……）。随着错误得到修正，会推出新的 stepping。"},
+   {"t":"Multiplier（倍频）","d":"核心频率 = 倍频 × 总线（基准）频率。例如 40 × 100 MHz = 4000 MHz。"},
+   {"t":"TDP","d":"Thermal Design Power——散热系统设计所针对的发热功率（W）。实际功耗可在短时间内超过 TDP。"},
+   {"t":"SPD / XMP / EXPO","d":"SPD 是内存条上存储参数的芯片。XMP（Intel）和 EXPO（AMD）是加速模式的配置文件。"},
+   {"t":"时序（CL-tRCD-tRP-tRAS）","d":"以时钟周期表示的内存延迟。CL 是从发出请求到输出数据的周期数。"},
+   {"t":"Throttling","d":"处理器过热或达到功耗上限时自动降低频率。"}
   ]
   </script></div>
 </section>
@@ -756,19 +756,19 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   (function(){
     var w=document.getElementById('a02-cpuz'); if(!w) return;
     var H={
-      "Name":"处理器的简称.","Code Name":"Kristall/oila kod nomi. Alder Lake — Intel 12-avlod; P-yadrolar Golden Cove mikroarxitekturasida.","Max TDP":"处理器基础功率. 在轮模式下，它可以在短时间内消耗更多的电量 （在此模型中可达到117W）.",
-      "Package":"机身和插座类型：LGA1700接口在板上，处理器是平面接口.","Technology":"这是一个技术过程.英特尔称之为\"英特尔7\".","Core VID":"处理器所要求的电压 （V）.根据负载和频率而有所不同.",
-      "Specification":"通过CPUID获得的正式名称 （品牌字符串）.","Family":"CPUID： 家庭 （6  Intel Core 家族）.","Model":"CPUID：模型号码的底部.","Stepping":"CPUID：晶体编辑号.","Ext. Family":"扩展家族 （显示值）","Ext. Model":"Kengaytirilgan model: 0x97 = 151 — Alder Lake-S.","Revision":"步骤的生产标志：H0 6个P核晶体.",
-      "Instructions":"支持的ISA扩展：SSE...AVX2  SIMD，EM64T  64位 （x86-64），VT-x 虚拟化，AES和SHA 加密，FMA3 乘法.",
-      "Core Speed":"0-yadroning joriy chastotasi. = Multiplier × Bus Speed.","Multiplier":"Joriy ko‘paytuvchi; qavsda — minimal va maksimal (4 – 44): 44 × 100 = 4,4 GHz turbo.","Bus Speed":"基本频率 （BCLK） ~100 MHz","Rated FSB":"现在的处理器都没有.",
-      "L1 Data":"L1数据缓存：每个核心48KB.","L1 Inst.":"L1命令存储器： 每个核心 32 KB （哈佛单独修改）.","Level 2":"L2缓存：每个核心的1.25MB.","Level 3":"L3缓存：所有核心总共18MB.",
-      "Cores":"这就是物理原子核的数量.","Threads":"逻辑流：由于超级线程，每个核心中有2个.","Selection":"在多处理器服务器上选择插座.",
-      "Manufacturer":"Ishlab chiqaruvchi.","Model ":"这是一个基板模型.","Bus Specs":"处理器支持的最高PCIe代.","Chipset":"处理器内部的系统代理.","Southbridge":"板上的芯片 （PCH）： B660.","BIOS Brand":"这是一个 UEFI 固件开发商.","Version":"BIOS versiyasi.","Date":"BIOS sanasi.",
-      "Link Width":"PCIe 线路： 当前/最大","Link Speed":"目前的PCIe速度. 为了在空白状态下节省电力，它会降低到2.5Gt/s - - 这很正常.",
-      "Type":"Xotira turi.","Size":"Jami hajm.","Channel #":"频道数量和宽度： 2 x 64-bit 双通道模式.","DRAM Frequency":"Haqiqiy takt chastotasi. DDR — ikki marta: 1600 × 2 = 3200 MT/s.","FSB:DRAM":"记忆频率与BCLK的比例.","CAS# Latency (CL)":"CL 从阅读请求到数据的标签","RAS# to CAS# Delay (tRCD)":"他们把我从开门到门都打了一遍.","RAS# Precharge (tRP)":"关闭队列的时间.","Cycle Time (tRAS)":"这里是最少的时间，可以让队列打开.","Command Rate (CR)":"命令速度：1T或2T.",
-      "Slot":"读取SPD数据的位置","Module Size":"Modul hajmi.","Max Bandwidth":"模块的标准最大模式.","Module Manuf.":"模块的制造商","Part Number":"车型号码：KF4 32 C16 BB/8  金斯顿飞利，DDR4-3200，CL16，野兽，8GB.","Ranks":"模块的边/颜色","XMP-3200":"在 BIOS 中启用时，XMP 配置为 3200 MT/s，16-18-18-36，1.35 V.","JEDEC #":"标准模式 （如果不启动XMP）.",
-      "GPU":"视频卡的名称","GPU Code":"图形晶体：GA106 （安培）.","GPU Tech":"这就是生产过程.","Memory":"视频内存的大小和类型.","Bus Width":"视频内存带的宽度.",
-      "这个处理器 （单个）":"一个流中的结果 （球） 是一个核的速度.","这个处理器 （多）":"所有流的结果.","Threads ":"测试所使用的流数.","Multi Thread Ratio":"多流/单流的比率是平行加速 （Amdal！）."
+      "Name":"处理器的简称。","Code Name":"芯片/系列的代号。Alder Lake 是 Intel 第 12 代；其 P 核采用 Golden Cove 微架构。","Max TDP":"基础功耗（Processor Base Power）。睿频模式下可短时消耗更多（该型号最高 117 W）。",
+      "Package":"封装与插槽类型：LGA1700——触针在主板上，处理器上是平面触点。","Technology":"制程工艺。Intel 称之为“Intel 7”（10 nm 级）。","Core VID":"处理器请求的电压（V）。随负载和频率而变化。",
+      "Specification":"通过 CPUID 获得的完整官方名称（brand string）。","Family":"CPUID：系列（6 表示 Intel Core 系列）。","Model":"CPUID：型号编号的低位部分。","Stepping":"CPUID：芯片修订号。","Ext. Family":"扩展系列（显示值）。","Ext. Model":"扩展型号：0x97 = 151——Alder Lake-S。","Revision":"厂商对 stepping 的标记：H0 是带 6 个 P 核的芯片。",
+      "Instructions":"支持的 ISA 扩展：SSE…AVX2——SIMD，EM64T——64 位（x86-64），VT-x——虚拟化，AES 和 SHA——加密，FMA3——乘加。",
+      "Core Speed":"0 号核心的当前频率。= Multiplier × Bus Speed。","Multiplier":"当前倍频；括号内为最小值和最大值（4 – 44）：44 × 100 = 4.4 GHz 睿频。","Bus Speed":"基准时钟（BCLK），约 100 MHz。","Rated FSB":"现代处理器中不再使用。",
+      "L1 Data":"L1 数据缓存：每个核心 48 KB。","L1 Inst.":"L1 指令缓存：每个核心 32 KB（独立设置——改进型哈佛结构）。","Level 2":"L2 缓存：每个核心 1.25 MB。","Level 3":"L3 缓存：18 MB，所有核心共享。",
+      "Cores":"物理核心数。","Threads":"逻辑线程：借助 Hyper-Threading，每个核心 2 个。","Selection":"在多处理器服务器中选择插槽。",
+      "Manufacturer":"制造商。","Model ":"主板型号。","Bus Specs":"处理器支持的最高 PCIe 代次。","Chipset":"处理器内部的系统代理（System Agent）。","Southbridge":"主板上的芯片组（PCH）：B660。","BIOS Brand":"UEFI 固件厂商。","Version":"BIOS 版本。","Date":"BIOS 日期。",
+      "Link Width":"PCIe 通道数：当前 / 最大。","Link Speed":"当前 PCIe 速率。空闲时为节能降到 2.5 GT/s——这是正常的。",
+      "Type":"内存类型。","Size":"Jami hajm.","Channel #":"通道数量与位宽：2 x 64-bit 即双通道模式。","DRAM Frequency":"Haqiqiy takt chastotasi. DDR — ikki marta: 1600 × 2 = 3200 MT/s.","FSB:DRAM":"BCLK 与内存频率的比值。","CAS# Latency (CL)":"CL 是从发出读请求到得到数据的周期数。","RAS# to CAS# Delay (tRCD)":"从打开行到发出列请求的周期数。","RAS# Precharge (tRP)":"关闭行所需的周期数。","Cycle Time (tRAS)":"行必须保持打开的最少周期数。","Command Rate (CR)":"命令速率：1T 或 2T。",
+      "Slot":"正在读取其 SPD 数据的插槽。","Module Size":"单条容量。","Max Bandwidth":"内存条的标准最高模式。","Module Manuf.":"内存条制造商。","Part Number":"型号：KF4 32 C16 BB/8——Kingston FURY，DDR4-3200，CL16，Beast，8 GB。","Ranks":"内存条的面数/Rank。","XMP-3200":"XMP 配置文件：在 BIOS 中启用后为 3200 MT/s、16-18-18-36、1.35 V。","JEDEC #":"标准模式（未启用 XMP 时）。",
+      "GPU":"显卡名称。","GPU Code":"图形芯片：GA106（Ampere）。","GPU Tech":"制造工艺。","Memory":"显存容量与类型。","Bus Width":"显存位宽。",
+      "This Processor (Single)":"单线程成绩（分数），反映单个核心的速度。","This Processor (Multi)":"全部线程的成绩。","Threads ":"测试所使用的线程数。","Multi Thread Ratio":"多线程与单线程之比——即并行加速比（阿姆达尔！）。"
     };
     var T={
       "CPU":'<div class="z-logo">intel<small>CORE i5</small></div>'+
@@ -778,13 +778,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         '<div class="z-r2"><fieldset><legend>Clocks (Core #0)</legend>'+R("Core Speed","3990.15 MHz")+R("Multiplier","x 40.0 (4 - 44)")+R("Bus Speed","99.75 MHz")+R("Rated FSB","")+'</fieldset>'+
         '<fieldset><legend>Cache</legend>'+R("L1 Data","6 x 48 KBytes 12-way")+R("L1 Inst.","6 x 32 KBytes 8-way")+R("Level 2","6 x 1.25 MBytes 10-way")+R("Level 3","18 MBytes 12-way")+'</fieldset></div>'+
         '<div class="z-r2">'+R("Selection","Socket #1")+R("Cores","6")+R("Threads","12")+'</div>',
-      "Caches":'<fieldset><legend>L1 D-Cache</legend>'+R("Size","48 KBytes x 6")+R("Descriptor","12 路组合式， 64 字节线大小")+'</fieldset><fieldset><legend>L1 I-Cache</legend>'+R("Size","32 KBytes x 6")+R("Descriptor","8 路组合式， 64 字节的行大小")+'</fieldset><fieldset><legend>L2 Cache</legend>'+R("Size","1.25 MBytes x 6")+R("Descriptor","10 路组合式， 64 字节的行大小")+'</fieldset><fieldset><legend>L3 Cache</legend>'+R("Size","18 MBytes")+R("Descriptor","12 路组合式， 64 字节线大小")+'</fieldset>',
-      "Mainboard":'<fieldset><legend>Motherboard</legend>'+R("Manufacturer","ASUSTeK COMPUTER INC.")+R("Model ","PRIME B660M-A D4    Rev 1.xx")+R("Bus Specs","PCI-Express 5.0 (32.0 GT/s)")+R("Chipset","英特尔奥德湖版本02")+R("Southbridge","Intel   B660   Rev. 11")+'</fieldset><fieldset><legend>BIOS</legend>'+R("BIOS Brand","American Megatrends Inc.")+R("Version","2212")+R("Date","03/14/2024")+'</fieldset><fieldset><legend>Graphic Interface</legend>'+R("Bus","PCI-Express 4.0")+'<div class="z-r2">'+R("Link Width","x16 / max. x16")+R("Link Speed","2.5 GT/s / max. 16.0 GT/s")+'</div></fieldset>',
+      "Caches":'<fieldset><legend>L1 D-Cache</legend>'+R("Size","48 KBytes x 6")+R("Descriptor","12-way set associative, 64-byte line size")+'</fieldset><fieldset><legend>L1 I-Cache</legend>'+R("Size","32 KBytes x 6")+R("Descriptor","8-way set associative, 64-byte line size")+'</fieldset><fieldset><legend>L2 Cache</legend>'+R("Size","1.25 MBytes x 6")+R("Descriptor","10-way set associative, 64-byte line size")+'</fieldset><fieldset><legend>L3 Cache</legend>'+R("Size","18 MBytes")+R("Descriptor","12-way set associative, 64-byte line size")+'</fieldset>',
+      "Mainboard":'<fieldset><legend>Motherboard</legend>'+R("Manufacturer","ASUSTeK COMPUTER INC.")+R("Model ","PRIME B660M-A D4    Rev 1.xx")+R("Bus Specs","PCI-Express 5.0 (32.0 GT/s)")+R("Chipset","Intel   Alder Lake   Rev. 02")+R("Southbridge","Intel   B660   Rev. 11")+'</fieldset><fieldset><legend>BIOS</legend>'+R("BIOS Brand","American Megatrends Inc.")+R("Version","2212")+R("Date","03/14/2024")+'</fieldset><fieldset><legend>Graphic Interface</legend>'+R("Bus","PCI-Express 4.0")+'<div class="z-r2">'+R("Link Width","x16 / max. x16")+R("Link Speed","2.5 GT/s / max. 16.0 GT/s")+'</div></fieldset>',
       "Memory":'<fieldset><legend>General</legend><div class="z-r2">'+R("Type","DDR4")+R("Channel #","2 x 64-bit")+'</div><div class="z-r2">'+R("Size","16 GBytes")+R("Uncore Frequency","3591.1 MHz")+'</div></fieldset><fieldset><legend>Timings</legend>'+R("DRAM Frequency","1596.0 MHz")+R("FSB:DRAM","1:16")+R("CAS# Latency (CL)","16.0 clocks")+R("RAS# to CAS# Delay (tRCD)","18 clocks")+R("RAS# Precharge (tRP)","18 clocks")+R("Cycle Time (tRAS)","36 clocks")+R("Command Rate (CR)","2T")+'</fieldset>',
-      "SPD":'<fieldset><legend>记忆槽选择</legend><div class="z-r2">'+R("Slot","Slot #2 (A2)")+R("Type","DDR4")+'</div>'+R("Module Size","8 GBytes")+R("Max Bandwidth","DDR4-2666 (1333 MHz)")+R("Module Manuf.","Kingston")+R("Part Number","KF432C16BB/8")+R("Ranks","Single")+'</fieldset><fieldset><legend>Timings Table</legend>'+R("JEDEC #","1333 MHz · 19-19-19-43 · 1.20 V")+R("XMP-3200","1600 MHz · 16-18-18-36 · 1.35 V")+'</fieldset>',
-      "Graphics":'<fieldset><legend>显示设备选择</legend>'+R("GPU","NVIDIA GeForce RTX 3060")+'<div class="z-r2">'+R("GPU Code","GA106")+R("GPU Tech","8 nm")+'</div></fieldset><fieldset><legend>Memory</legend><div class="z-r2">'+R("Memory","12 GBytes GDDR6")+R("Bus Width","192 bits")+'</div></fieldset>',
-      "Bench":'<fieldset><legend>CPU 单线程</legend>'+B("这个处理器 （单个）",701.4,1000,'')+B("Reference (i7-8700K)",530,1000,'ref')+'</fieldset><fieldset><legend>CPU 多线程</legend>'+B("这个处理器 （多）",4875.3,7000,'')+B("Reference (i7-8700K)",3600,7000,'ref')+'<div class="z-r2">'+R("Threads ","12")+R("多线程比例","6.95")+'</div></fieldset><p style="margin:4px 0 0;color:#555">Natijalar taxminiy (namunaviy); CPU-Z versiyasi va sovutishga qarab farq qiladi.</p>',
-      "About":'<fieldset><legend>About</legend><p style="margin:4px 0">CPU-Z — CPUID kompaniyasining bepul dasturi. Tools menyusi: Save Report (.TXT), Save Report (.HTML), Clocks, Timers.</p><p style="margin:4px 0">Bu oyna — o‘quv nusxasi. Haqiqiy dastur: cpuid.com</p></fieldset>'
+      "SPD":'<fieldset><legend>Memory Slot Selection</legend><div class="z-r2">'+R("Slot","Slot #2 (A2)")+R("Type","DDR4")+'</div>'+R("Module Size","8 GBytes")+R("Max Bandwidth","DDR4-2666 (1333 MHz)")+R("Module Manuf.","Kingston")+R("Part Number","KF432C16BB/8")+R("Ranks","Single")+'</fieldset><fieldset><legend>Timings Table</legend>'+R("JEDEC #","1333 MHz · 19-19-19-43 · 1.20 V")+R("XMP-3200","1600 MHz · 16-18-18-36 · 1.35 V")+'</fieldset>',
+      "Graphics":'<fieldset><legend>Display Device Selection</legend>'+R("GPU","NVIDIA GeForce RTX 3060")+'<div class="z-r2">'+R("GPU Code","GA106")+R("GPU Tech","8 nm")+'</div></fieldset><fieldset><legend>Memory</legend><div class="z-r2">'+R("Memory","12 GBytes GDDR6")+R("Bus Width","192 bits")+'</div></fieldset>',
+      "Bench":'<fieldset><legend>CPU Single Thread</legend>'+B("This Processor (Single)",701.4,1000,'')+B("Reference (i7-8700K)",530,1000,'ref')+'</fieldset><fieldset><legend>CPU Multi Thread</legend>'+B("This Processor (Multi)",4875.3,7000,'')+B("Reference (i7-8700K)",3600,7000,'ref')+'<div class="z-r2">'+R("Threads ","12")+R("Multi Thread Ratio","6.95")+'</div></fieldset><p style="margin:4px 0 0;color:#555">结果为近似值（示例数据），因 CPU-Z 版本和散热条件而异。</p>',
+      "About":'<fieldset><legend>About</legend><p style="margin:4px 0">CPU-Z 是 CPUID 公司的免费软件。Tools 菜单：Save Report (.TXT)、Save Report (.HTML)、Clocks、Timers。</p><p style="margin:4px 0">本窗口是教学用仿制版。正版软件：cpuid.com</p></fieldset>'
     };
     function R(l,v){return '<div class="z-r"><span class="z-l">'+l+'</span><span class="z-v" data-k="'+l+'" tabindex="0">'+v+'</span></div>';}
     function B(l,v,mx,c){return '<div class="z-r"><span class="z-l">'+l+'</span><span class="z-bar"><i class="'+c+'" style="width:'+Math.round(v/mx*100)+'%"></i><span class="z-v" data-k="'+l+'" style="border:0;background:transparent;padding:0">'+v.toFixed(1)+'</span></span></div>';}
@@ -835,22 +835,22 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     var w=document.getElementById('a02-hw'); if(!w) return;
     // [nom, birlik, guruh, {idle:[o'rtacha, tebranish], load:[..], hot:[..]}, kasr]
     var S=[
-      ["CPU [#0]： 英特尔核心 i5-12400F","", "g"],
+      ["CPU [#0]: Intel Core i5-12400F","", "g"],
       ["Core Clocks (avg)","MHz","",{idle:[820,350],load:[3990,8],hot:[2590,450]},0],
       ["Bus Clock","MHz","",{idle:[99.8,0.05],load:[99.8,0.05],hot:[99.8,0.05]},1],
-      ["核心有效时钟 （前）","MHz","",{idle:[95,60],load:[3985,10],hot:[2580,450]},0],
+      ["Core Effective Clocks (avg)","MHz","",{idle:[95,60],load:[3985,10],hot:[2580,450]},0],
       ["Total CPU Usage","%","",{idle:[3,2.5],load:[100,0],hot:[100,0]},1],
-      ["核心Vids （之前）","V","",{idle:[0.74,0.03],load:[1.088,0.004],hot:[0.93,0.05]},3],
+      ["Core VIDs (avg)","V","",{idle:[0.74,0.03],load:[1.088,0.004],hot:[0.93,0.05]},3],
       ["Core Max","°C","",{idle:[36,3],load:[74,2],hot:[100,0.4]},0],
       ["CPU Package","°C","",{idle:[38,2],load:[72,1.5],hot:[99,0.8]},0],
       ["CPU Package Power","W","",{idle:[9,3],load:[78,2],hot:[52,8]},1],
-      ["在Cores Power中","W","",{idle:[3.2,2],load:[70,2],hot:[45,8]},1],
+      ["IA Cores Power","W","",{idle:[3.2,2],load:[70,2],hot:[45,8]},1],
       ["Core Thermal Throttling","","",{idle:"No",load:"No",hot:"Yes"}],
-      ["包/环电源限制超过","","",{idle:"No",load:"No",hot:"No"}],
+      ["Package/Ring Power Limit Exceeded","","",{idle:"No",load:"No",hot:"No"}],
       ["Memory Timings","", "g"],
       ["Memory Clock","MHz","",{idle:[1596,0],load:[1596,0],hot:[1596,0]},1],
-      ["在Tcas / Trcd / Trp","T","",{idle:"16-18-18-36",load:"16-18-18-36",hot:"16-18-18-36"}],
-      ["GPU [#0]：NVIDIA GeForce RTX 3060 提供一个","","g"],
+      ["Tcas / Trcd / Trp / Tras","T","",{idle:"16-18-18-36",load:"16-18-18-36",hot:"16-18-18-36"}],
+      ["GPU [#0]: NVIDIA GeForce RTX 3060","","g"],
       ["GPU Temperature","°C","",{idle:[34,1],load:[38,1],hot:[37,1]},0],
       ["GPU Power","W","",{idle:[14,2],load:[22,3],hot:[20,3]},1],
       ["S.M.A.R.T.: Samsung SSD 980 1TB","","g"],
@@ -877,7 +877,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         tr.innerHTML='<td>'+s[0]+'</td><td class="'+cls+'">'+f(v)+'</td><td>'+f(st[i].mn)+'</td><td>'+f(st[i].mx)+'</td><td>'+f(st[i].sum/st[i].c)+'</td>';
         tb.appendChild(tr);
       });
-      out.textContent='Rejim: '+({idle:'bo‘sh turish',load:'Cinebench, 12 oqim',hot:'sovutgich nosoz'}[mode])+' · o‘lchovlar: '+n+' · 核心最大 （max）： '+Math.round(maxT)+' °C'+(thr?' · 警告：热阻力降低频率！':'');
+      out.textContent='Rejim: '+({idle:'空闲',load:'Cinebench, 12 oqim',hot:'sovutgich nosoz'}[mode])+' · 测量次数： '+n+' · Core Max（最大值）： '+Math.round(maxT)+' °C'+(thr?' · 注意：thermal throttling——频率已下降！':'');
     }
     w.querySelectorAll('.h-ctl button[data-m]').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.m;w.querySelectorAll('.h-ctl button[data-m]').forEach(function(x){x.className=(x===b?'on':'');});tick();});});
     w.querySelector('.h-rst').addEventListener('click',function(){rst();tick();});
@@ -889,9 +889,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="读懂 CPU-Z"><script type="application/json">
-  [{"t":"乘数和频率","task":"<p>CPU-Z da Multiplier «x 40.0», Bus Speed «99.75 MHz».</p>","predict":{"q":"核心速度是多少？","o":["3990 MHz","4000 MHz","4400 MHz","2500 MHz"],"a":0},"result":"40 × 99,75 = 3990 MHz","why":"这条线的频率不是100 MHz，而是99.75 MHz  所以是3990.15."},
-   {"t":"Xotira chastotasi","task":"<p>Memory yorlig‘ida DRAM Frequency «1596.0 MHz».</p>","predict":{"q":"这是一个什么样的记忆模式？","o":["DDR4-3200 （已启用XMP）","DDR4-1600","DDR4-2666 (JEDEC)","DDR5-6400"],"a":0},"result":"≈ 3200 MT/s","why":"每节奏的DDR传输量为1596×2 ≈3200 MT/s. 这与XMP-3200的配置相匹配."},
-   {"t":"在空的PCIe中","task":"<p>Mainboard → Graphic Interface: Link Speed «2.5 GT/s / max. 16.0 GT/s».</p>","predict":{"q":"视频卡是否安装在错误的插槽中？","o":["没有，因为它在空白状态下节省了能量.","Ha, PCIe 1.0 uyasida","Ha, x1 uyada","Kabel nosoz"],"a":0},"result":"Normal holat","why":"在GPU负载下，它可以提升到16Gt/s. 为了测试，请在CPU-Z开启时运行游戏或GPU测试."}]
+  [{"t":"倍频与频率","task":"<p>CPU-Z da Multiplier «x 40.0», Bus Speed «99.75 MHz».</p>","predict":{"q":"Core Speed 等于多少？","o":["3990 MHz","4000 MHz","4400 MHz","2500 MHz"],"a":0},"result":"40 × 99,75 = 3990 MHz","why":"总线频率并非正好 100 MHz，而是 99.75 MHz——所以是 3990.15。"},
+   {"t":"内存频率","task":"<p>Memory 选项卡中 DRAM Frequency 显示“1596.0 MHz”。</p>","predict":{"q":"这是哪种内存模式？","o":["DDR4-3200（已启用 XMP）","DDR4-1600","DDR4-2666 (JEDEC)","DDR5-6400"],"a":0},"result":"≈ 3200 MT/s","why":"DDR 每个时钟传输两次：1596 × 2 ≈ 3200 MT/s。这与 XMP-3200 配置文件相符。"},
+   {"t":"空闲状态下的 PCIe","task":"<p>Mainboard → Graphic Interface: Link Speed «2.5 GT/s / max. 16.0 GT/s».</p>","predict":{"q":"显卡是不是插错插槽了？","o":["不是，空闲时为节能降低了速率","Ha, PCIe 1.0 uyasida","Ha, x1 uyada","线缆故障"],"a":0},"result":"正常情况","why":"在负载下 GPU 会提升到 16 GT/s。要验证这一点，请在打开 CPU-Z 的同时运行游戏或 GPU 测试。"}]
   </script></div>
 
   <h3>报告格式</h3>
@@ -910,14 +910,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">8 个任务：先读 CPU-Z 窗口，再用 Python 处理数据。<code>input()</code> 不带提示文字。</p>
 
   <div class="w-match" data-title="1. CPU-Z 字段及其含义"><script type="application/json">
-  [["代码名称： 阿尔德湖","处理器代码 / 晶体代号"],["指令： AVX2， FMA3","支持的 SIMD 扩展"],["Multiplier: x 40.0","Chastota = ko‘paytuvchi × shina chastotasi"],["Level 3: 18 MBytes","所有核心的共存缓冲"],["Channel #: 2 x 64-bit","双通道内存模式"],["CAS# Latency: 16","节拍内存延迟"]]
+  [["Code Name: Alder Lake","处理器代次 / 芯片代号"],["Instructions: AVX2, FMA3","支持的 SIMD 扩展"],["Multiplier: x 40.0","频率 = 倍频 × 总线频率"],["Level 3: 18 MBytes","所有核心共享的缓存"],["Channel #: 2 x 64-bit","双通道内存模式"],["CAS# Latency: 16","以周期表示的内存延迟"]]
   </script></div>
 
   <div class="w-quiz" data-title="2. 在 CPU-Z 模拟器中找答案"><script type="application/json">
-  [{"q":"处理器的最大轮频率是多少 （从Multiplier括号）？","o":["≈ 4,4 GHz","4,0 GHz","2,5 GHz","3,99 GHz"],"a":0,"e":"(4 - 44) → maksimal 44 × 100 MHz."},
-   {"q":"一个核心的 L1 缓存 （数据+命令） 是多少？","o":["80 KB","48 KB","32 KB","1,25 MB"],"a":0,"e":"48 + 32 = 80 KB."},
-   {"q":"在SPD中，模块在哪个模式 （没有XMP） 工作？","o":["DDR4-2666, 19-19-19-43","DDR4-3200, 16-18-18-36","DDR4-1600","DDR5-4800"],"a":0,"e":"JEDEC profili; XMP yoqilsa 3200."},
-   {"q":"视频内存带的宽度是多少？","o":["192 bit","128 bit","64 bit","256 bit"],"a":0,"e":"图形标签：总线宽度为192位"}]
+  [{"q":"处理器的最高睿频是多少（根据 Multiplier 括号内的值）？","o":["≈ 4.4 GHz","4,0 GHz","2,5 GHz","3,99 GHz"],"a":0,"e":"(4 - 44) → maksimal 44 × 100 MHz."},
+   {"q":"单个核心的 L1 缓存总量（数据 + 指令）是多少？","o":["80 KB","48 KB","32 KB","1,25 MB"],"a":0,"e":"48 + 32 = 80 KB."},
+   {"q":"根据 SPD，内存条的标准（不启用 XMP）工作模式是什么？","o":["DDR4-2666, 19-19-19-43","DDR4-3200, 16-18-18-36","DDR4-1600","DDR5-4800"],"a":0,"e":"JEDEC profili; XMP yoqilsa 3200."},
+   {"q":"显存位宽是多少？","o":["192 bit","128位","64 位","256 bit"],"a":0,"e":"Graphics 选项卡：Bus Width 192 bits。"}]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="3. 核心频率" data-desc="一行内输入倍频和总线频率（MHz）。输出“Chastota: 3990.00 MHz”和“Chastota: 3.99 GHz”两行（2 位小数）。" data-stdin="40 99.75">
@@ -1066,11 +1066,11 @@ print(f"Parallel samaradorlik: {a['nom']} {pa}%, {b['nom']} {pb}%")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在CPU-Z中，CodeName是什么？","o":["Mikroarxitektura avlodi","Buyruqlar tizimi","Soket turi","BIOS versiyasi"],"a":0,"e":"艾尔德湖，猛龙湖和拉斐尔是基于微观架构的产品/晶体家族."},
-   {"q":"乘法器是45的，总线速度是100兆赫.","o":["4500 MHz","145 MHz","450 MHz","4,5 MHz"],"a":0,"e":"45 × 100 = 4500 MHz."},
+  [{"q":"CPU-Z 中的“Code Name”字段最接近哪个概念？","o":["Mikroarxitektura avlodi","指令系统","插槽类型","BIOS 版本"],"a":0,"e":"Alder Lake、Raptor Lake、Raphael 是产品/芯片系列，各自基于特定的微架构。"},
+   {"q":"Multiplier 45，Bus Speed 100 MHz。Core Speed 是多少？","o":["4500 MHz","145 MHz","450 MHz","4,5 MHz"],"a":0,"e":"45 × 100 = 4500 MHz."},
    {"q":"DDR4-3200 CL16 的实际延迟是多少？","o":["10 ns","16 ns","5 ns","20 ns"],"a":0,"e":"16 × 2000 / 3200 = 10 ns."},
-   {"q":"在HWiNFO， Core Thermal Throttling： Yes是什么意思？","o":["由于核已经升温，它降低了频率","处理器已过时","Datchik nosoz","风扇正在快速旋转"],"a":0,"e":"我需要检查冷却."},
-   {"q":"在 CPUID 签名 0x90675 中，步进的位数是多少？","o":["3–0 bitlar (5)","7–4 bitlar (7)","11–8 bitlar (6)","19–16 bitlar (9)"],"a":0,"e":"最小的4位是步."}]
+   {"q":"HWiNFO 中“Core Thermal Throttling: Yes”表示什么？","o":["核心因过热而降低了频率","处理器被超频了","Datchik nosoz","风扇转得很快"],"a":0,"e":"需要检查散热。"},
+   {"q":"在 CPUID 签名 0x90675 中，stepping 位于哪些位？","o":["第 3–0 位（5）","第 7–4 位（7）","第 11–8 位（6）","第 19–16 位（9）"],"a":0,"e":"最低 4 位是 stepping。"}]
   </script></div>
 </section>
 
@@ -1097,7 +1097,7 @@ print(f"Parallel samaradorlik: {a['nom']} {pa}%, {b['nom']} {pb}%")
     <li>用 CPU-Z Bench 结果把自己电脑的处理器与这两款型号做比较。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["英特尔酷睿i5-12400F和AMD莱森5 5600X","采用英特尔核心 i5-13600K 和AMD Ryzen 5 7600X","在 Intel Core i7-12700K 和 AMD Ryzen 7 5800X3D 中","英特尔核心 i3-12100F 和 AMD Ryzen 3 4100","基于英特尔的 i7-14700K 和 AMD Ryzen 7 7800X3D","英特尔核心 i9-13900K 和 AMD Ryzen 9 7950X","英特尔酷睿Ultra 7 155H和AMD瑞生7 8845HS （笔记本电脑）","英特尔核心 i5-1235U 和 AMD Ryzen 5 7530U （笔记本电脑）","英特尔酷睿i5-10400和英特尔酷睿i5-12400 （代数差异）","AMD Ryzen 5 3600和AMD Ryzen 5 7600 （Zen 2 和 Zen 4） 提供了更多功能","英特尔 Xeon （选择型号） 和 AMD EPYC （选择型号） 服务器","英特尔酷睿i7-8700K和英特尔酷睿i7-13700K （五代不同）"]
+  ["Intel Core i5-12400F 与 AMD Ryzen 5 5600X","Intel Core i5-13600K 与 AMD Ryzen 5 7600X","Intel Core i7-12700K 与 AMD Ryzen 7 5800X3D","Intel Core i3-12100F 与 AMD Ryzen 3 4100","Intel Core i7-14700K 与 AMD Ryzen 7 7800X3D","Intel Core i9-13900K 与 AMD Ryzen 9 7950X","Intel Core Ultra 7 155H 与 AMD Ryzen 7 8845HS（笔记本）","Intel Core i5-1235U 与 AMD Ryzen 5 7530U（笔记本）","Intel Core i5-10400 与 Intel Core i5-12400（代际差异）","AMD Ryzen 5 3600 与 AMD Ryzen 5 7600（Zen 2 与 Zen 4）","Intel Xeon（任选型号）与 AMD EPYC（任选型号）——服务器","Intel Core i7-8700K 与 Intel Core i7-13700K（相差 5 代）"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1294,7 +1294,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1308,7 +1308,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1440,7 +1440,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

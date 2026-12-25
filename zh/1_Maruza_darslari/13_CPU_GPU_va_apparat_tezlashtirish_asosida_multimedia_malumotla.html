@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/13_CPU_GPU_va_apparat_tezlashtirish_asosida_multimedia_malumotla.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/13_CPU_GPU_va_apparat_tezlashtirish_asosida_multimedia_malumotla.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/13_CPU_GPU_va_apparat_tezlashtirish_asosida_multimedia_malumotla.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/13_CPU_GPU_va_apparat_tezlashtirish_asosida_multimedia_malumotla.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/13_CPU_GPU_va_apparat_tezlashtirish_asosida_multimedia_malumotla.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "kte", "title": "基于 CPU、GPU 与硬件加速的多媒体数据处理", "lead": "你的手机连续数小时录制4K视频也不过热，而老笔记本导出一段10分钟的短片时风扇响得像“飞机”。差别不在处理器强弱，而在于<b>活由谁来干</b>：通用CPU核心、数千个GPU线程，还是只为一项工作打造的<b>硬件单元</b>。本课你将学会把多媒体处理流水线拆成各个环节，并把每个环节交给最合适的“工人”。", "duration": "2 个学时（80 分钟）", "goals": ["计算多媒体数据量（原始视频流和音频流），并说出处理流水线的各个阶段", "比较 CPU 和 GPU 在多媒体任务中的优势与不足，并在两者之间分配各个阶段", "解释异构计算的概念、主机–设备模型以及数据搬运的代价", "说明 NVENC/NVDEC、Intel Quick Sync Video、AMD VCN 等硬件加速单元的作用与局限", "区分视频编解码器中的并行层级（帧、条带、图块、WPP、块）", "通过任务管理器和软件设置判断硬件解码与编码是否在工作"], "plan": ["基于 CPU 和 GPU 的多媒体数据处理", "异构计算的概念及其组织方式", "硬件加速在多媒体数据处理中的作用", "在视频编码与解码中利用并行计算能力"], "file": "13_CPU_GPU_va_apparat_tezlashtirish_asosida_multimedia_malumotla.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "kte", "title": "基于 CPU、GPU 与硬件加速的多媒体数据处理", "lead": "你的手机连续数小时录制4K视频也不过热，而老笔记本导出一段10分钟的短片时风扇响得像“飞机”。差别不在处理器强弱，而在于<b>活由谁来干</b>：通用CPU核心、数千个GPU线程，还是只为一项工作打造的<b>硬件单元</b>。本课你将学会把多媒体处理流水线拆成各个环节，并把每个环节交给最合适的“工人”。", "duration": "2课时（80分钟）", "goals": ["计算多媒体数据量（原始视频流和音频流），并说出处理流水线的各个阶段", "比较 CPU 和 GPU 在多媒体任务中的优势与不足，并在两者之间分配各个阶段", "解释异构计算的概念、主机–设备模型以及数据搬运的代价", "说明 NVENC/NVDEC、Intel Quick Sync Video、AMD VCN 等硬件加速单元的作用与局限", "区分视频编解码器中的并行层级（帧、条带、图块、WPP、块）", "通过任务管理器和软件设置判断硬件解码与编码是否在工作"], "plan": ["基于 CPU 和 GPU 的多媒体数据处理", "异构计算的概念及其组织方式", "硬件加速在多媒体数据处理中的作用", "在视频编码与解码中利用并行计算能力"], "file": "13_CPU_GPU_va_apparat_tezlashtirish_asosida_multimedia_malumotla.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -683,16 +683,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">首先，请记住这个词的意思，然后点击查看.</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"多媒体管道","d":"视频或音频数据经过的阶段链：接收 → 解码 → 处理 （过器） → 编码 → 将其放入容器 （mux）."},
-   {"t":"Kodek (codec)","d":"<b>Ko</b>dlovchi + <b>dek</b>odlovchi. Videoni siqib (encode) va qayta ochib (decode) beruvchi algoritm: H.264/AVC, H.265/HEVC, AV1, VP9."},
-   {"t":"异构计算 （heterogeneous computing）","d":"在一个系统中使用不同架构的计算设备 （CPU，GPU，NPU，DSP，FPGA，专用块）."},
-   {"t":"主机和设备","d":"在异构的程序中，控制器是 CPU 主机，GPU或加速器是设备.在设备中执行的功能是内核 （kernel）."},
-   {"t":"硬件加速","d":"用更快，更低能耗的设备来完成任务."},
-   {"t":"Fiksirlangan funksiyali blok (fixed-function)","d":"Faqat bitta ishni (masalan, H.264 kodlash) bajaradigan, dasturlab bo‘lmaydigan sxema. Juda tejamkor, lekin moslashuvchan emas."},
-   {"t":"NVENC / NVDEC","d":"在NVIDIA GPU中，单独的硬件是视频编码器和解码器块.它不占用CUDA核心."},
-   {"t":"英特尔快速同步视频 （QSV）","d":"嵌入式图形处理器 （iGPU） 和硬件媒体引擎在英特尔的Arc卡上. 在2011年出现了Sandy Bridge."},
-   {"t":"AMD VCN 和 AMF","d":"VCN (Video Core Next) — AMD GPU va APU laridagi apparat video bloki; AMF (Advanced Media Framework) — unga dasturlar murojaat qiladigan SDK."},
-   {"t":"WPP （波形平行处理）","d":"在HEVC中，平行模式是：的图像排列为\"波浪\"，每一个接下来的排列都比前一排后2个街区."}
+   {"t":"多媒体流水线（media pipeline）","d":"视频或音频数据经过的一系列阶段：接收 → 解码 → 处理（滤镜）→ 编码 → 封装到容器（mux）。"},
+   {"t":"编解码器（codec）","d":"<b>编</b>码器 + <b>解</b>码器。用于压缩（encode）和还原（decode）视频的算法：H.264/AVC、H.265/HEVC、AV1、VP9。"},
+   {"t":"异构计算（heterogeneous computing）","d":"在一个系统中协同使用不同架构的计算设备（CPU、GPU、NPU、DSP、FPGA、专用单元）。"},
+   {"t":"主机与设备（host / device）","d":"在异构程序中，负责控制的 CPU 是主机，接受任务的 GPU 或加速器是设备。在设备上执行的函数称为内核（kernel）。"},
+   {"t":"硬件加速（hardware acceleration）","d":"不用通用核心，而用专门为某项任务打造的硬件来完成它，速度更快、能耗更低。"},
+   {"t":"固定功能单元（fixed-function）","d":"只能做一件事（例如 H.264 编码）且不可编程的电路。非常省电，但缺乏灵活性。"},
+   {"t":"NVENC / NVDEC","d":"NVIDIA GPU 中独立的硬件视频编码器（encoder）和解码器（decoder）单元，不占用 CUDA 核心。"},
+   {"t":"Intel Quick Sync Video（QSV）","d":"Intel 处理器核显（iGPU）和 Arc 显卡中的硬件媒体引擎。2011 年随 Sandy Bridge 问世。"},
+   {"t":"AMD VCN 与 AMF","d":"VCN（Video Core Next）是 AMD GPU 和 APU 中的硬件视频单元；AMF（Advanced Media Framework）是程序调用它的 SDK。"},
+   {"t":"WPP（Wavefront Parallel Processing）","d":"HEVC 中的一种并行方法：帧的各行像“波浪”一样推进，每一行比上一行滞后 2 个块进行处理。"}
   ]
   </script></div>
 </section>
@@ -806,10 +806,10 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
     var w=document.getElementById('m13-pipe'); if(!w) return;
     var S=[
       {n:'Dekodlash (4K H.264)',o:[5.0,12.0,1.0],an:'NVDEC',out:1.5},
-      {n:'Masshtab 4K → 1080p',o:[4.0,0.3,null],out:0.6},
-      {n:'颜色校正 （LUT）',o:[7.0,0.5,null],out:0.6},
-      {n:'Shovqin tozalash',o:[38.0,3.5,null],out:0.6},
-      {n:'Kodlash (H.264)',o:[22.0,15.0,2.0],an:'NVENC',out:0}
+      {n:'缩放 4K → 1080p',o:[4.0,0.3,null],out:0.6},
+      {n:'色彩校正（LUT）',o:[7.0,0.5,null],out:0.6},
+      {n:'降噪',o:[38.0,3.5,null],out:0.6},
+      {n:'编码 (H.264)',o:[22.0,15.0,2.0],an:'NVENC',out:0}
     ];
     var pick=[0,0,0,0,0], done=false;
     var rows=w.querySelector('.m13-rows');
@@ -817,7 +817,7 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
       var d=document.createElement('div'); d.className='m13-st';
       var h='<b>'+(i+1)+'. '+s.n+'</b>';
       ['CPU','GPU','Blok'].forEach(function(lb,k){
-        var v=s.o[k]; h+='<button type="button" data-i="'+i+'" data-k="'+k+'"'+(v===null?' disabled':'')+'>'+(k===2&&s.an?s.an:lb)+'<small>'+(v===null?'yo‘q':v.toFixed(1)+' ms')+'</small></button>';
+        var v=s.o[k]; h+='<button type="button" data-i="'+i+'" data-k="'+k+'"'+(v===null?' disabled':'')+'>'+(k===2&&s.an?s.an:lb)+'<small>'+(v===null?'否':v.toFixed(1)+' ms')+'</small></button>';
       });
       d.innerHTML=h; rows.appendChild(d);
     });
@@ -840,7 +840,7 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
       w.querySelectorAll('.m13-st button[data-i]').forEach(function(b){ b.classList.toggle('on',+b.dataset.k===pick[+b.dataset.i]); });
       var r=calc(), bars=w.querySelector('.m13-bars'), h='';
       var mx=Math.max(r.per,1);
-      [['CPU','CPU'],['GPU','GPU yadrolari'],['DEC','Dekoder bloki'],['ENC','Enkoder bloki'],['PCIe','PCIe uzatish']].forEach(function(p){
+      [['CPU','CPU'],['GPU','GPU yadrolari'],['DEC','解码器单元'],['ENC','编码器单元'],['PCIe','PCIe 传输']].forEach(function(p){
         var v=r.dev[p[0]]; h+='<div class="m13-bar'+(v===r.per&&v>0?' bn':'')+'"><span>'+p[1]+'</span><div class="tr"><i style="width:'+(v/mx*100)+'%"></i></div><span>'+v.toFixed(1)+' ms</span></div>';
       });
       bars.innerHTML=h;
@@ -849,12 +849,12 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
       w.querySelector('.m13-w').textContent=r.watt.toFixed(0);
       w.querySelector('.m13-j').textContent=r.J.toFixed(2);
       var m=w.querySelector('.m13-msg'), bn=Object.keys(r.dev).filter(function(k){return r.dev[k]===r.per;})[0];
-      var nm={CPU:'CPU',GPU:'GPU yadrolari',DEC:'dekoder bloki',ENC:'enkoder bloki',PCIe:'PCIe uzatish'}[bn];
+      var nm={CPU:'CPU',GPU:'GPU yadrolari',DEC:'解码器单元',ENC:'编码器单元',PCIe:'PCIe 传输'}[bn];
       if(r.fps>=60){
-        m.innerHTML=':ik-ok: <b>'+r.fps.toFixed(0)+' 时间</b> 实时完成了. TOR链 '+nm+'. Uzatishlar soni: '+r.nt+'. '+(r.J<1.0?'并且非常节能 （所有重点都在GPU和专用块上，没有传输） 专业的应用程序选择了这种模式.':'再减小能量/方位：哪个阶段会导致不必要的移动？');
+        m.innerHTML=':ik-ok: <b>'+r.fps.toFixed(0)+' 帧/秒</b>——达到了实时处理。“瓶颈”是 '+nm+'。传输次数： '+r.nt+'. '+(r.J<1.0?'能耗也非常低（所有繁重阶段都在 GPU 和专用单元上，没有传输）——专业软件采用的正是这种方案。':'试着进一步降低每帧能耗：是哪个阶段造成了不必要的数据搬运？');
         if(!done && window.KG && window.KG.setScore){ done=true; window.KG.setScore('m13-pipe',1,1,'Konveyer dispetcheri'); }
       } else {
-        m.innerHTML=':ik-ogoh: '+r.fps.toFixed(0)+' 没有到达实时. 最忙的设备： <b>'+nm+'</b> ('+r.per.toFixed(1)+' ms/kadr). '+(r.nt>1?'Kadr '+r.nt+' CPU  GPU 之间移动的时间也一样.':'让另一个工人在这个装置上做重的阶段.');
+        m.innerHTML=':ik-ogoh: '+r.fps.toFixed(0)+' 帧/秒——未达到实时要求。最繁忙的设备：<b>'+nm+'</b> ('+r.per.toFixed(1)+' 毫秒/帧）。 '+(r.nt>1?'Kadr '+r.nt+' 次在 CPU ↔ GPU 之间搬运——这也要花时间。':'请把该设备上的繁重阶段交给另一个执行者。');
       }
     }
     w.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b||b.disabled) return; pick[+b.dataset.i]=+b.dataset.k; draw(); });
@@ -864,9 +864,9 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
   })();
   </script>
   <div class="w-trials" data-title="用调度员做实验"><script type="application/json">
-  [{"t":"全部交给 CPU","task":"<p>按一下所有CPU上的键.</p>","predict":{"q":"这大约是多少？","o":["13 ga yaqin","60 dan ko‘p","30 ga yaqin","200 dan ko‘p"],"a":0},"result":"≈ 13 /秒，每约 76 分钟","why":"Barcha bosqichlar bitta qurilmada ketma-ket: 5 + 4 + 7 + 38 + 22 = 76 ms. Shovqin tozalash va kodlash CPU uchun eng og‘ir ishlar.","more":"让 GPU 处理噪声，那么我们会产生多少传输？"},
-   {"t":"将解码传递给GPU核心","task":"<p>在第一步中 ，选择 GPU （12 ms）.</p>","predict":{"q":"为什么GPU核心的解码速度比CPU慢？","o":["解码入量 连续  数以千计的核没有工作","由于GPU频率低","GPU H.264 ni bilmaydi","这是一个模拟器错误"],"a":0},"result":"12 ms  比 CPU 更慢 （5 ms）","why":"压缩流的第一个部分 （CABAC/CAVLC） 是位数序列：每个位数都与前者相关. 这种工作不能被分成数千个流，因此 GPU 内置了一个单独的 NVDEC 块.","more":"现在选择NVDEC： 1 ms."},
-   {"t":"“混乱”的分配","task":"<p>点击\"传输分发\"按，然后查看PCIe线条.</p>","predict":{"q":"在这个图表中，一个能跨越CPU的GPU边界多少次？","o":["4 marta","1 marta","0 marta","2 marta"],"a":0},"result":"4 ta uzatish, PCIe ≈ 3,3 ms; CPU baribir 42 ms band","why":"通过PCIe复制未压缩的镜头. 在异构系统中，这不是分工. <b>保持数据在一个位置</b> 这也很重要.","more":"排列这些阶段，使得传输次数为0."}]
+  [{"t":"全部交给 CPU","task":"<p>请点击“全部用 CPU”按钮。</p>","predict":{"q":"大约能达到多少帧/秒？","o":["接近 13","超过 60","接近 30","超过 200"],"a":0},"result":"≈ 13 帧/秒，每帧 ≈ 76 ms","why":"所有阶段在同一设备上依次执行：5 + 4 + 7 + 38 + 22 = 76 ms。降噪和编码是对 CPU 最繁重的工作。","more":"只把降噪交给 GPU——会出现几次传输？"},
+   {"t":"把解码交给 GPU 核心","task":"<p>在第 1 阶段选择“GPU”（12 ms）。</p>","predict":{"q":"为什么在 GPU 核心上解码反而比 CPU 更慢？","o":["熵解码是串行的——数千个核心只能闲着","因为 GPU 频率低","GPU H.264 ni bilmaydi","这是模拟器的错误"],"a":0},"result":"12 ms——比在 CPU 上（5 ms）还慢","why":"解开压缩流的第一步（CABAC/CAVLC）是逐位串行执行的：每一位都依赖前一位。这种工作无法分给数千个线程。正因如此，GPU 中设置了独立的 NVDEC 单元。","more":"现在选择 NVDEC：1 ms。"},
+   {"t":"“混乱”的分配","task":"<p>请点击“混乱分配”按钮，并观察 PCIe 线。</p>","predict":{"q":"在这个方案中，一帧要跨越 CPU ↔ GPU 边界几次？","o":["4 倍","1 marta","0 倍","2 marta"],"a":0},"result":"4 次传输，PCIe ≈ 3.3 ms；CPU 仍要忙 42 ms","why":"每跨越一次边界，就要经 PCIe 复制一帧未压缩图像。在异构系统中，重要的不只是分配工作，还要<b>让数据待在一个地方</b>。","more":"请合理安排各阶段，使传输次数为 0。"}]
   </script></div>
 </section>
 
@@ -902,7 +902,7 @@ print(f"YouTube 8 Mbit/s bilan solishtirganda siqish: ~{oqim*8/8e6:.0f} marta")
   <p>请看图：GPU 从自己的显存中每秒可读取数百 GB，但经 PCIe 从 CPU 内存取数据要慢得多。因此异构程序的黄金法则是：<b>数据只搬一次，在上面做大量工作，结果只返回一次</b>。</p>
 
   <div class="w-order" data-title="向 GPU 交付任务的步骤" data-desc="主机程序想在 GPU 上运行一个滤镜。请将步骤按正确顺序排列。"><script type="application/json">
-  ["在设备 （GPU） 中配置内存","将从主机内存复制到设备内存 （H→D）","运行千个进程中的内核","等待核能耗尽 （同步）","将结果从设备复制到主机内存 （D→H）","释放设备内存"]
+  ["在设备（GPU）上分配内存","把帧从主机内存复制到设备内存（H→D）","用数千个线程启动内核（kernel）","等待内核执行完毕（同步）","把结果从设备复制到主机内存（D→H）","释放设备上的内存"]
   </script></div>
 
   <h3>软件平台</h3>
@@ -938,9 +938,9 @@ else:
   <div class="callout tip"><span class="ct">工程师提示</span><p>在统一内存系统（Apple M、现代 APU）中，GPU 和 CPU 看到的是同一块内存，几乎不需要“复制”（<b>zero-copy</b>、<b>unified memory</b>）。因此，即使是 GPU 相对较弱的笔记本，在剪辑时也可能有出乎意料的好表现。</p></div>
 
   <div class="w-quiz" data-title="快速检测：主题 13.2"><script type="application/json">
-  [{"q":"异质计算的基本概念是什么？","o":["在最合适的架构中执行每个任务","让所有的核心都相同","仅使用GPU","增加CPU频率"],"a":0,"e":"不同的设备有不同的优势."},
-   {"q":"在离散的GPU中，小工作比CPU慢的主要原因是什么？","o":["通过PCIe传输和运行成本","没有GPU核心","无法理解图像","操作系统禁止"],"a":0,"e":"计算速度很快，但移动时间会损失利."},
-   {"q":"哪个平台只能在一个厂商的 GPU 上运行？","o":["CUDA","OpenCL","Vulkan","SYCL"],"a":0,"e":"CUDA — NVIDIA ning xususiy platformasi; OpenCL va Vulkan ochiq standartlar."}]
+  [{"q":"异构计算的核心思想是什么？","o":["让每项任务在架构最适合它的设备上执行","让所有核心完全相同","只使用 GPU","提高 CPU 频率"],"a":0,"e":"“异构”即不同种类。不同设备各自发挥自己的长处。"},
+   {"q":"小任务在独立 GPU 上反而比 CPU 慢的主要原因是什么？","o":["经 PCIe 搬运数据和启动任务的开销","GPU 的核心少","GPU 看不懂图像","操作系统禁止这样做"],"a":0,"e":"计算本身很快，但传输时间把收益吃掉了。"},
+   {"q":"哪个平台只能在一家厂商的 GPU 上运行？","o":["CUDA","OpenCL","Vulkan","SYCL"],"a":0,"e":"CUDA 是 NVIDIA 的专有平台；OpenCL 和 Vulkan 是开放标准。"}]
   </script></div>
 </section>
 
@@ -983,7 +983,7 @@ else:
     <li><div class="st-title">硬件单元</div><p>帧位于 GPU 内存中，硬件单元读取它并返回压缩后的 bitstream。</p></li>
   </ol>
   <div class="w-match" data-title="API 及其所有者"><script type="application/json">
-  [["在 NVENC / NVDEC SDK","NVIDIA"],["oneVPL （快速同步）","Intel"],["AMF","AMD"],["VideoToolbox","Apple"],["VA-API","在 Linux 上使用的通用视频加速度接口"],["D3D11VA / DXVA2","在 Windows 中的硬件解码接口"]]
+  [["NVENC / NVDEC SDK","NVIDIA"],["oneVPL（Quick Sync）","Intel"],["AMF","AMD"],["VideoToolbox","Apple"],["VA-API","Linux 中通用的视频加速接口"],["D3D11VA / DXVA2","Windows 中的硬件解码接口"]]
   </script></div>
 
   <h3>优势与局限</h3>
@@ -1003,10 +1003,10 @@ else:
   </div>
 
   <div class="w-tf" data-title="快速检测：主题 13.3"><script type="application/json">
-  [{"s":"当NVENC运行时，游戏中使用的GPU核心会被完全占用.","a":false,"e":"NVENC — alohida apparat blok; u asosan o‘zining sxemasidan foydalanadi."},
-   {"s":"相关的是安装的英特尔快速同步视频处理器 （iGPU）.","a":true,"e":"QSV — Intel grafik yadrosidagi media dvigatel; iGPU o‘chirilgan bo‘lsa, odatda ishlamaydi."},
-   {"s":"在旧的视频卡上，硬件编码新的AV1代码总是伴随着驱动程序更新.","a":false,"e":"固定块只能识别设计时安装的编解码器. AV1需要新一代芯片进行编码."},
-   {"s":"在兼容性方面，ASIC比CPU更强大.","a":false,"e":"相反，ASIC是最不灵活但也是最经济的."}]
+  [{"s":"NVENC 工作时，游戏使用的 GPU 核心会被完全占满。","a":false,"e":"NVENC 是独立的硬件单元，主要使用自己的电路。"},
+   {"s":"Intel Quick Sync Video 与处理器的核显（iGPU）相关。","a":true,"e":"QSV 是 Intel 图形核心中的媒体引擎；若 iGPU 被禁用，通常无法工作。"},
+   {"s":"旧显卡只要更新驱动，总能增加对新 AV1 编码的硬件支持。","a":false,"e":"固定功能单元只认识设计时内置的编解码器。AV1 编码需要新一代芯片。"},
+   {"s":"ASIC 的灵活性高于 CPU。","a":false,"e":"恰恰相反：ASIC 灵活性最低，但最省电。"}]
   </script></div>
 </section>
 
@@ -1081,13 +1081,13 @@ else:
     function run(){
       clearInterval(timer); var s=0, N=total();
       timer=setInterval(function(){ paint(s); var act=0; for(var r=0;r<H;r++)for(var c=0;c<W;c++) if(T(r,c)===s) act++;
-        out.textContent='步骤 '+Math.min(s+1,N)+' / '+N+' · 在此步骤中运行的流量： '+act;
+        out.textContent='步骤 '+Math.min(s+1,N)+' / '+N+' · 本步中正在工作的线程数： '+act;
         if(s>=N){ clearInterval(timer); var sp=60/N;
-          out.innerHTML='Tayyor: <b>'+N+' qadam</b>, tezlanish 60 / '+N+' = <b>'+sp.toFixed(1)+'×</b>. '+(mode==='seq'?'一个流没有任何平行.':mode==='wpp'?'有6个流，但不是加速度的6倍：在波浪开始和结束时都有等待着的流. 压力效率是保持不变的.':'是独立的，所以4个流量就是4×.但是红色线无法预测出大小会有所增加.');
-          seen[mode]=1; if(Object.keys(seen).length===3 && window.KG && window.KG.setScore) window.KG.setScore('m13-wpp',1,1,'WPP simulyatori'); }
+          out.innerHTML='完成：<b>'+N+' 步</b>，加速比 60 / '+N+' = <b>'+sp.toFixed(1)+'×</b>. '+(mode==='seq'?'单线程——没有任何并行性。':mode==='wpp'?'有 6 个线程，但加速比并不是 6×：波前开始和结束时线程要等待。不过压缩效率得以保持。':'Tile 之间相互独立，因此 4 个线程可获得 4×。但无法跨红线进行预测——数据量略有增加。');
+          seen[mode]=1; if(Object.keys(seen).length===3 && window.KG && window.KG.setScore) window.KG.setScore('m13-wpp',1,1,'WPP 模拟器'); }
         s++; },mode==='seq'?110:260);
     }
-    w.querySelectorAll('[data-m]').forEach(function(b){ b.addEventListener('click',function(){ clearInterval(timer); mode=b.dataset.m; w.querySelectorAll('[data-m]').forEach(function(x){x.classList.toggle('on',x===b);}); paint(-1); out.textContent='选择了模式，猜测它需要多少步，然后运行.'; }); });
+    w.querySelectorAll('[data-m]').forEach(function(b){ b.addEventListener('click',function(){ clearInterval(timer); mode=b.dataset.m; w.querySelectorAll('[data-m]').forEach(function(x){x.classList.toggle('on',x===b);}); paint(-1); out.textContent='模式已选好。先猜一猜需要多少步，然后运行。'; }); });
     w.querySelector('.m13-go').addEventListener('click',run);
     paint(-1);
   })();
@@ -1147,27 +1147,27 @@ print(f"Nazariy tezlanish: {ketma / wpp:.1f}x")
     <div><span class="e">:ik-bulut:</span><b>云端转码</b>上传的视频被切成片段，在数百台服务器上并行编码。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"代码 （CABAC） 在几千个 GPU 内核中非常好地并行.","a":false,"e":"在CABAC中，每个位都与前一个位相关."},
-   {"s":"在WPP中，每个行被编码在前一行后面2个区块.","a":true,"e":"因为一个区块使用的是顶部和右上方的数据."},
-   {"s":"由于是独立的，所以压缩效率会有所下降.","a":true,"e":"没有预测通过尾部边界."},
-   {"s":"在共存 SoC 中，从 CPU 到 GPU 的数据传输是通过 PCIe 实现的.","a":false,"e":"在SoC中，CPU和GPU连接相同的内存 没有PCIe传输."},
-   {"s":"Windows任务管理器可以单独显示 GPU 的视频编码和视频解码.","a":true,"e":"在GPU部分，可以将图形类型更改为视频编码，视频解码."}]
+  [{"s":"熵编码（CABAC）能在 GPU 的数千个核心上很好地并行化。","a":false,"e":"CABAC 中每一位都依赖前面的状态——这是串行过程。"},
+   {"s":"在 WPP 中，每一行比上一行滞后 2 个块进行编码。","a":true,"e":"因为一个块要用到上方和右上方块的数据。"},
+   {"s":"由于各 tile 相互独立，压缩效率会略有下降。","a":true,"e":"不会跨 tile 边界进行预测。"},
+   {"s":"在共享内存的 SoC 中，数据经 PCIe 从 CPU 传到 GPU。","a":false,"e":"SoC 中 CPU 和 GPU 共享同一块内存——不存在经 PCIe 的传输。"},
+   {"s":"Windows 任务管理器可以分别显示 GPU 的 Video Encode 和 Video Decode 负载。","a":true,"e":"在 GPU 部分，可以把图表类型切换为“Video Encode”“Video Decode”。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 13 结业测试"><script type="application/json">
-  [{"q":"1080p (1920×1080), YUV 4:2:0, 8 bit formatdagi bitta kadr taxminan qancha joy egallaydi?","o":["3,1 MB","6,2 MB","1,0 MB","12,4 MB"],"a":0,"e":"1920 × 1080 × 1,5 = 3 110 400 bayt."},
-   {"q":"在GPU内核中，视频传送器的哪个阶段最有效？","o":["校正和调整颜色","Entropiya dekodlash","Fayldan o‘qish","装入容器 （mux）"],"a":0,"e":"每个像素的相同动作是大量并行工作."},
-   {"q":"什么是异构计算？","o":["在同一系统中使用不同架构的设备","复制相同的核心","仅在云计算中使用","仅使用GPU计算"],"a":0,"e":"CPU + GPU + NPU + DSP + ASIC 每个人都在自己的工作中."},
-   {"q":"在主机模型中，核心是什么？","o":["在数以千计的流程中执行的函数","操作系统核心","CPU 的物理核心","视频内存类型"],"a":0,"e":"在CUDA/OpenCL中，GPU中的函数称为内核."},
-   {"q":"离散GPU需要多长时间才能通过PCIe （25GB/s） 向一侧传输12MB？","o":["≈ 0,5 ms","≈ 50 ms","≈ 5 ms","≈ 0,005 ms"],"a":0,"e":"12 MB / 25 000 MB/s = 0,00048 s ≈ 0,5 ms."},
-   {"q":"在英特尔处理器的硬件视频引擎叫什么？","o":["快速同步视频","NVENC","VCN","Media Engine"],"a":0,"e":"它们是NVENC，NVIDIA，VCN，AMD和Apple的媒体引擎."},
-   {"q":"什么是固定功能视频区块的主要缺点？","o":["只知道设计时的编码器和模式","耗费大量电力","比 CPU 慢一些","非常容易编程"],"a":0,"e":"灵活性是节约成本."},
-   {"q":"编码器的哪个阶段需要最多计算，并且可以很好地进行并行？","o":["运动估计（motion estimation）","Entropiya kodlash","Mux","写入文件标题"],"a":0,"e":"每个区块的许多候选位置都会被独立检查."},
-   {"q":"10x6 CTU 需要多少步骤才能用 WPP （流量足够） 来编码？","o":["20","60","16","10"],"a":0,"e":"W + 2(H − 1) = 10 + 10 = 20."},
-   {"q":"什么编码器可以选择，以防止游戏的FPS在流媒体时下降？","o":["视频卡上的硬件编码器 （NVENC/AMF/QSV）","x264 «veryslow» preseti","没有编码的原始视频","CPU dagi x265"],"a":0,"e":"机器几乎没有用到足够的核心来进行区块链游戏."}]
+  [{"q":"一帧 1080p（1920×1080）、YUV 4:2:0、8 位格式的图像大约占多少空间？","o":["3,1 MB","6,2 MB","1,0 MB","12,4 MB"],"a":0,"e":"1920 × 1080 × 1,5 = 3 110 400 bayt."},
+   {"q":"视频流水线的哪个阶段在 GPU 核心上执行效率最高？","o":["色彩校正与缩放","熵解码","从文件读取","封装到容器（mux）"],"a":0,"e":"每个像素做同样的运算——这是大规模并行工作。"},
+   {"q":"什么是异构计算？","o":["在一个系统中协同使用不同架构的设备","增加相同核心的数量","只在云端计算","只在 GPU 上计算"],"a":0,"e":"CPU + GPU + NPU + DSP + ASIC——各司其职。"},
+   {"q":"在主机–设备模型中，“内核”（kernel）是什么？","o":["在设备上以数千个线程执行的函数","操作系统内核","CPU 的物理核心","一种显存类型"],"a":0,"e":"在 CUDA/OpenCL 中，运行在 GPU 上的函数称为 kernel。"},
+   {"q":"经 PCIe（25 GB/s）把一帧 12 MB 图像单向传到独立 GPU 需要多长时间？","o":["≈ 0,5 ms","≈ 50 ms","≈ 5 ms","≈ 0,005 ms"],"a":0,"e":"12 MB / 25 000 MB/s = 0,00048 s ≈ 0,5 ms."},
+   {"q":"Intel 处理器中的硬件视频引擎叫什么？","o":["Quick Sync Video","NVENC","VCN","Media Engine"],"a":0,"e":"NVENC 属于 NVIDIA，VCN 属于 AMD，Media Engine 属于 Apple。"},
+   {"q":"固定功能视频单元的主要缺点是什么？","o":["只支持设计时内置的编解码器和模式","耗电量非常大","比 CPU 慢","编程非常容易"],"a":0,"e":"灵活性是换取高能效所付出的代价。"},
+   {"q":"编码器中哪个阶段计算量最大且易于并行化？","o":["运动估计（motion estimation）","熵编码","Mux","写入文件头"],"a":0,"e":"每个块都要独立检查大量候选位置。"},
+   {"q":"10×6 个 CTU 的帧用 WPP 编码（线程充足）需要多少步？","o":["20","60","16","10"],"a":0,"e":"W + 2(H − 1) = 10 + 10 = 20."},
+   {"q":"直播时为了不让游戏帧率下降，应选哪种编码器？","o":["显卡上的硬件编码器（NVENC/AMF/QSV）","x264 «veryslow» preseti","不编码的原始视频","CPU 上的 x265"],"a":0,"e":"硬件单元几乎不占用游戏所需的核心。"}]
   </script></div>
 </section>
 
@@ -1196,18 +1196,18 @@ print(f"Nazariy tezlanish: {ketma / wpp:.1f}x")
     <li>按你的题号撰写一篇 1–2 页的分析报告：流水线示意图、每个阶段在哪个设备上执行及其原因。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["在YouTube上观看4K视频：从解码到屏幕，每一个阶段都有一个演员.",
-   "在Twitch/YouTube Live上播放游戏：在OBS和NVENC之间分配游戏，场景组合.",
-   "Smartfonda 4K60 video yozish: kamera sensori → ISP → kodek → xotira; qaysi bloklar ishtirok etadi.",
-   "Zoom/Google Meet 视频通话：编码摄像头的图像，解码传输内容和调整背景.",
-   "在CapCut/Premiere Pro中导出卷轴：比较软件和硬件编码模式.",
-   "在Telegram中压缩视频：手机上的重编码过程及其设置.",
-   "监控摄像头系统 （16个摄像头）：视频记录器上的解码和录制.",
-   "云转码服务：将一个视频转换成5种不同的质量 （1080p，720p，480p...） 和段落并行.",
-   "AV1代码：硬件支持的历史以及为什么它需要新一代芯片.",
-   "果M系列媒体引擎和通用内存：编辑优势.",
-   "智能快速同步视频：当iGPU被关闭时，组装程序会发生什么变化？",
-   "音频处理：DSP，噪声抑制和音频编解码器 （AAC，Opus） 硬件与软件的方法."]
+  ["在 YouTube 上观看 4K 视频：从解码到屏幕的流水线以及各阶段的执行者。",
+   "向 Twitch/YouTube Live 直播游戏：游戏、场景合成（OBS）与 NVENC 之间的任务分配。",
+   "用智能手机录制 4K60 视频：相机传感器 → ISP → 编解码器 → 存储；哪些单元参与。",
+   "Zoom/Google Meet 视频通话：摄像头画面编码、接收流解码、背景虚化。",
+   "在 CapCut/Premiere Pro 中导出 reels：比较软件编码与硬件编码模式。",
+   "在 Telegram 中压缩发送视频：手机上的重新编码过程及其参数。",
+   "监控摄像系统（16 路摄像头）：录像机上的解码与写入负载。",
+   "云端转码服务：把一个视频转成 5 种清晰度（1080p、720p、480p…）以及分段并行。",
+   "AV1 编解码器：硬件支持的历史，以及为什么需要新一代芯片。",
+   "Apple M 系列中的 Media Engine 与统一内存：在视频剪辑中的优势。",
+   "Intel Quick Sync Video：禁用 iGPU 后剪辑软件中有什么变化。",
+   "音频处理：DSP、噪声抑制与音频编解码器（AAC、Opus）——硬件与软件两种方式。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1405,7 +1405,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1419,7 +1419,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1551,7 +1551,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

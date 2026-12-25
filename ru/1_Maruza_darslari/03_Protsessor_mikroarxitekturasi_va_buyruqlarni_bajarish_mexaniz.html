@@ -670,13 +670,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">Запомните краткие названия регистров — они будут использоваться на протяжении всего урока.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"ALU (арифметико-логическое устройство)","d":"Блок, выполняющий сложение, вычитание, AND, OR, XOR, сдвиги, сравнения. Вместе с результатом формирует флаги состояния."},
+   {"t":"АЛУ (арифметико-логическое устройство)","d":"Блок, выполняющий сложение, вычитание, AND, OR, XOR, сдвиги, сравнения. Вместе с результатом формирует флаги состояния."},
    {"t":"Устройство управления (CU)","d":"Декодирует команду и вырабатывает управляющие сигналы для других блоков: какой регистр читать, какую операцию выполнять ALU."},
    {"t":"PC (счётчик команд)","d":"Program Counter — адрес в памяти следующей выполняемой команды. В x86 называется RIP."},
    {"t":"IR (регистр команды)","d":"Instruction Register — хранит код команды, которая декодируется в данный момент."},
    {"t":"MAR (регистр адреса памяти)","d":"Memory Address Register — адрес, передаваемый в память."},
    {"t":"MDR (регистр данных памяти)","d":"Memory Data Register — данные, считанные из памяти или записываемые в память."},
-   {"t":"Akkumulyator (ACC)","d":"В простых процессорах — основной регистр, в который записывается результат ALU. В современных процессорах его место заняли многочисленные регистры общего назначения."},
+   {"t":"Аккумулятор (ACC)","d":"В простых процессорах — основной регистр, в который записывается результат ALU. В современных процессорах его место заняли многочисленные регистры общего назначения."},
    {"t":"Флаги состояния (flags)","d":"Биты о результате последней операции: Z — ноль, C — перенос, S — знак, O — переполнение. Условные переходы смотрят на них."},
    {"t":"Цикл команды (instruction cycle)","d":"Этапы, повторяющиеся для каждой команды: выборка, декодирование, получение операндов, выполнение, запись результата."},
    {"t":"SIMD","d":"Single Instruction, Multiple Data — одна команда выполняет одну и ту же операцию над несколькими данными. SSE, AVX, NEON — расширения SIMD."}
@@ -873,21 +873,21 @@ CU: opcode → набор управляющих сигналов</pre>
       if(S.ph===0){
         S.mar=S.pc; S.mdr=S.m[S.mar]; S.ir=S.mdr; S.rd=S.mar; S.pc=(S.pc+1)&15;
         S.ch={mar:1,mdr:1,ir:1,pc:1};
-        t='OLISH:\nMAR ← PC ('+S.mar+')\nMDR ← M['+S.mar+'] = '+hx(S.mdr)+'\nIR ← MDR;  PC ← PC + 1 = '+S.pc;
+        t='ВЫБОРКА:\nMAR ← PC ('+S.mar+')\nMDR ← M['+S.mar+'] = '+hx(S.mdr)+'\nIR ← MDR;  PC ← PC + 1 = '+S.pc;
         S.ph=1;
       } else if(S.ph===1){
         var o=S.ir>>4,a=S.ir&15;
-        t='DEKODLASH:\nIR = '+hx(S.ir)+' = '+('0000000'+S.ir.toString(2)).slice(-8).replace(/(\d{4})/,'$1 ')+'\nopcode = '+o+' ('+(o<8?MN[o]:'noma’lum')+'), adres = '+a+'\nCU kerakli signallarni tayyorladi.';
+        t='DEKODLASH:\nIR = '+hx(S.ir)+' = '+('0000000'+S.ir.toString(2)).slice(-8).replace(/(\d{4})/,'$1 ')+'\nopcode = '+o+' ('+(o<8?MN[o]:'неизвестно')+'), adres = '+a+'\nУУ подготовило нужные сигналы.';
         S.ph=2;
       } else {
         var o=S.ir>>4,a=S.ir&15,v;
         if(o===0){S.halt=true;t='ВЫПОЛНЕНИЕ: HALT — процессор остановился.';}
-        else if(o===1){S.mar=a;S.mdr=S.m[a];S.acc=S.mdr;S.rd=a;S.ch={mar:1,mdr:1,acc:1};t='BAJARISH: LOAD '+a+'\nMAR ← '+a+';  MDR ← M['+a+'] = '+S.mdr+'\nACC ← MDR = '+S.acc;}
-        else if(o===2||o===3){S.mar=a;S.mdr=S.m[a];S.rd=a;v=o===2?S.acc+S.mdr:S.acc-S.mdr;S.c=(v>255||v<0)?1:0;var old=S.acc;S.acc=(v+256)&255;S.z=S.acc===0?1:0;S.ch={mar:1,mdr:1,acc:1,f:1};t='BAJARISH: '+MN[o]+' '+a+'\nMDR ← M['+a+'] = '+S.mdr+'\nALU: '+old+(o===2?' + ':' − ')+S.mdr+' = '+S.acc+'\nZ = '+S.z+', C = '+S.c;}
-        else if(o===4){S.mar=a;S.mdr=S.acc;S.m[a]=S.acc;S.wr=a;S.ch={mar:1,mdr:1};t='BAJARISH: STORE '+a+'\nMAR ← '+a+';  MDR ← ACC = '+S.acc+'\nM['+a+'] ← MDR (записано в память)';}
-        else if(o===5){S.pc=a;S.ch={pc:1};t='BAJARISH: JMP '+a+'\nPC ← '+a+' (shartsiz o‘tish)';}
-        else if(o===6){if(S.z){S.pc=a;S.ch={pc:1};t='BAJARISH: JZ '+a+'\nZ = 1 → PC ← '+a+' (o‘tish bajarildi)';}else t='BAJARISH: JZ '+a+'\nZ = 0 → o‘tish yo‘q, PC o‘zgarmaydi ('+S.pc+')';}
-        else if(o===7){S.out.push(S.acc);t='BAJARISH: OUT\nChiqish qurilmasiga ACC = '+S.acc+' yuborildi';}
+        else if(o===1){S.mar=a;S.mdr=S.m[a];S.acc=S.mdr;S.rd=a;S.ch={mar:1,mdr:1,acc:1};t='ВЫПОЛНЕНИЕ: LOAD '+a+'\nMAR ← '+a+';  MDR ← M['+a+'] = '+S.mdr+'\nACC ← MDR = '+S.acc;}
+        else if(o===2||o===3){S.mar=a;S.mdr=S.m[a];S.rd=a;v=o===2?S.acc+S.mdr:S.acc-S.mdr;S.c=(v>255||v<0)?1:0;var old=S.acc;S.acc=(v+256)&255;S.z=S.acc===0?1:0;S.ch={mar:1,mdr:1,acc:1,f:1};t='ВЫПОЛНЕНИЕ: '+MN[o]+' '+a+'\nMDR ← M['+a+'] = '+S.mdr+'\nALU: '+old+(o===2?' + ':' − ')+S.mdr+' = '+S.acc+'\nZ = '+S.z+', C = '+S.c;}
+        else if(o===4){S.mar=a;S.mdr=S.acc;S.m[a]=S.acc;S.wr=a;S.ch={mar:1,mdr:1};t='ВЫПОЛНЕНИЕ: STORE '+a+'\nMAR ← '+a+';  MDR ← ACC = '+S.acc+'\nM['+a+'] ← MDR (записано в память)';}
+        else if(o===5){S.pc=a;S.ch={pc:1};t='ВЫПОЛНЕНИЕ: JMP '+a+'\nPC ← '+a+' (безусловный переход)';}
+        else if(o===6){if(S.z){S.pc=a;S.ch={pc:1};t='ВЫПОЛНЕНИЕ: JZ '+a+'\nZ = 1 → PC ← '+a+' (переход выполнен)';}else t='ВЫПОЛНЕНИЕ: JZ '+a+'\nZ = 0 → перехода нет, PC не меняется ('+S.pc+')';}
+        else if(o===7){S.out.push(S.acc);t='ВЫПОЛНЕНИЕ: OUT\nНа устройство вывода: ACC = '+S.acc+' yuborildi';}
         else {S.halt=true;t='ОШИБКА: неизвестный opcode'+o+' — процессор перешёл в состояние исключения.';}
         S.ph=0;
       }
@@ -895,7 +895,7 @@ CU: opcode → набор управляющих сигналов</pre>
     }
     w.querySelector('.m03-ph1').addEventListener('click',phase);
     w.querySelector('.m03-in1').addEventListener('click',function(){ if(S.halt) return; do{ phase(); }while(S.ph!==0 && !S.halt); });
-    w.querySelector('.m03-run').addEventListener('click',function(){ var n=0; while(!S.halt && n<600){ phase(); n++; } if(n>=600) log.textContent+='\n(600 fazadan keyin to‘xtatildi — cheksiz sikl bo‘lishi mumkin)'; draw(); });
+    w.querySelector('.m03-run').addEventListener('click',function(){ var n=0; while(!S.halt && n<600){ phase(); n++; } if(n>=600) log.textContent+='\n(остановлено после 600 фаз — возможно, это бесконечный цикл)'; draw(); });
     w.querySelector('.m03-rst').addEventListener('click',reset);
     w.querySelector('.m03-prog').addEventListener('change',reset);
     buildMem(); reset();
@@ -950,9 +950,9 @@ print(f"Z={Z} C={C} S={S} O={O}")
   </script></div>
 
   <div class="w-trials" data-title="Предскажите: симулятор и флаги"><script type="application/json">
-  [{"t":"Когда JZ совершает переход?","task":"<p>Simulyatorda 2-dastur: ACC = 1, keyin <code>SUB 15</code> (M[15] = 1) bajarildi.</p>","predict":{"q":"Что сделает следующая JZ 5?","o":["PC ← 5 (sakraydi)","Sakramaydi","Protsessor to‘xtaydi","Выводит ACC"],"a":0},"result":"PC ← 5","why":"1 − 1 = 0 → Z = 1, shuning uchun JZ o‘tishni bajaradi."},
-   {"t":"Какой регистр не меняется на фазе выборки?","task":"<p>В симуляторе нажимайте кнопку «Фаза» и наблюдайте этап ВЫБОРКА.</p>","predict":{"q":"Какой регистр не меняется?","o":["ACC","PC","IR","MAR"],"a":0},"result":"ACC o‘zgarmaydi","why":"Этап выборки работает только с MAR, MDR, IR и PC. ACC меняется только на этапе выполнения."},
-   {"t":"Ayirishda ko‘chirish","task":"<p>8-битное беззнаковое вычитание: 5 − 7.</p>","predict":{"q":"Чему равны ACC и C?","o":["ACC = 254, C = 1","ACC = −2, C = 0","ACC = 2, C = 1","ACC = 0, Z = 1"],"a":0},"result":"ACC = 254, C = 1 (qarz)","why":"−2 + 256 = 254. Ishorasiz ayirishda «qarz olish» C = 1 bilan belgilanadi. Ishorali talqinda 254 = −2 (qo‘shimcha kod)."}]
+  [{"t":"Когда JZ совершает переход?","task":"<p>Simulyatorda 2-dastur: ACC = 1, keyin <code>SUB 15</code> (M[15] = 1) bajarildi.</p>","predict":{"q":"Что сделает следующая JZ 5?","o":["PC ← 5 (переход)","Sakramaydi","Процессор останавливается","Выводит ACC"],"a":0},"result":"PC ← 5","why":"1 − 1 = 0 → Z = 1, поэтому JZ выполняет переход."},
+   {"t":"Какой регистр не меняется на фазе выборки?","task":"<p>В симуляторе нажимайте кнопку «Фаза» и наблюдайте этап ВЫБОРКА.</p>","predict":{"q":"Какой регистр не меняется?","o":["ACC","PC","IR","MAR"],"a":0},"result":"ACC не меняется","why":"Этап выборки работает только с MAR, MDR, IR и PC. ACC меняется только на этапе выполнения."},
+   {"t":"Перенос при вычитании","task":"<p>8-битное беззнаковое вычитание: 5 − 7.</p>","predict":{"q":"Чему равны ACC и C?","o":["ACC = 254, C = 1","ACC = −2, C = 0","ACC = 2, C = 1","ACC = 0, Z = 1"],"a":0},"result":"ACC = 254, C = 1 (qarz)","why":"−2 + 256 = 254. При беззнаковом вычитании «заём» отмечается как C = 1. В знаковой трактовке 254 = −2 (дополнительный код)."}]
   </script></div>
 </section>
 
@@ -1055,7 +1055,7 @@ print(f"Farq: {n / m:.2f} marta")
     <div><span class="e">:ik-pul:</span><b>Банковские приложения</b>При шифровании запросов Click и Payme специальные команды вроде AES-NI ускоряют шифрование в несколько раз.</div>
   </div>
   <div class="w-match" data-title="Регистр и назначение"><script type="application/json">
-  [["PC","Адрес следующей команды"],["IR","Dekodlanayotgan buyruq"],["MAR","Адрес, передаваемый в память"],["MDR","Данные, считанные из памяти / записываемые в память"],["ACC","Результат ALU (аккумулятор)"],["FLAGS","Z, C, S, O holat bitlari"]]
+  [["PC","Адрес следующей команды"],["IR","Декодируемая команда"],["MAR","Адрес, передаваемый в память"],["MDR","Данные, считанные из памяти / записываемые в память"],["ACC","Результат ALU (аккумулятор)"],["FLAGS","Z, C, S, O holat bitlari"]]
   </script></div>
 </section>
 
@@ -1065,12 +1065,12 @@ print(f"Farq: {n / m:.2f} marta")
   [{"q":"Какая пересылка выполняется первой на этапе выборки?","o":["MAR ← PC","IR ← MDR","PC ← PC + 1","ACC ← MDR"],"a":0,"e":"Сначала адрес должен быть отправлен в память."},
    {"q":"Что означает декодирование команды?","o":["Выделение из битов IR кода операции и операндов и формирование управляющих сигналов","Чтение команды из памяти","Запись результата в регистр","Очистка кэш-памяти"],"a":0,"e":"Декодирование выполняется внутри процессора."},
    {"q":"Что делает команда 0x4F в учебном процессоре?","o":["STORE 15: M[15] ← ACC","LOAD 15","JMP 15","ADD 4"],"a":0,"e":"Yuqori 4 bit = 4 (STORE), quyi 4 bit = 15."},
-   {"q":"В 8 битах выполнено 200 + 100. Какие флаги станут равны 1?","o":["Faqat C","C va O","Z va C","Faqat S"],"a":0,"e":"300 → 44: ishorasiz to‘lish (C = 1); ishorali talqinda −56 + 100 = 44 to‘g‘ri, O = 0."},
+   {"q":"В 8 битах выполнено 200 + 100. Какие флаги станут равны 1?","o":["Только C","C и O","Z и C","Только S"],"a":0,"e":"300 → 44: беззнаковое переполнение (C = 1); в знаковой трактовке −56 + 100 = 44 верно, O = 0."},
    {"q":"В чём преимущество микропрограммного устройства управления?","o":["Гибкая реализация сложных команд, возможность обновления микрокода","Всегда работает быстрее всех","Увеличивает число регистров","Заменяет кэш"],"a":0,"e":"Жёсткая логика быстрее, микропрограммное управление — гибче."},
-   {"q":"Почему декодер x86 сложнее декодера ARM?","o":["Длина команд переменная (1–15 байт)","В x86 нет регистров","Команды ARM не декодируются","x86 faqat 8 bitli"],"a":0,"e":"Определение границ команд требует дополнительной работы."},
-   {"q":"<code>cmp eax, ebx</code> — что делает эта команда?","o":["Выполняет вычитание и обновляет только флаги","Копирует eax в ebx","Складывает оба и записывает в eax","Dasturni to‘xtatadi"],"a":0,"e":"Natija saqlanmaydi; keyingi shartli o‘tish bayroqlarga qaraydi."},
+   {"q":"Почему декодер x86 сложнее декодера ARM?","o":["Длина команд переменная (1–15 байт)","В x86 нет регистров","Команды ARM не декодируются","x86 только 8-битный"],"a":0,"e":"Определение границ команд требует дополнительной работы."},
+   {"q":"<code>cmp eax, ebx</code> — что делает эта команда?","o":["Выполняет вычитание и обновляет только флаги","Копирует eax в ebx","Складывает оба и записывает в eax","Останавливает программу"],"a":0,"e":"Результат не сохраняется; следующий условный переход проверяет флаги."},
    {"q":"Сколько 8-битных пикселей может обработать векторный регистр AVX2 одной командой?","o":["32","8","16","64"],"a":0,"e":"256 bit / 8 = 32 bayt."},
-   {"q":"To‘yinish bilan 8 bitli qo‘shish: 250 + 40 = ?","o":["255","290","34","0"],"a":0,"e":"Результат не превышает 255."},
+   {"q":"8-битное сложение с насыщением: 250 + 40 = ?","o":["255","290","34","0"],"a":0,"e":"Результат не превышает 255."},
    {"q":"Что проверяет процессор в конце цикла команды?","o":["Нет ли ожидающих прерываний","Свободное место на диске","Monitor ulanganini","Internet aloqasini"],"a":0,"e":"Если есть прерывание, состояние сохраняется и управление переходит к обработчику."}]
   </script></div>
 </section>
@@ -1332,7 +1332,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1443,7 +1443,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Физическое ядро (physical core)","d":"Истинный блок-схема в кристалле: собственная конвейерная цепь, ALU, L1/L2 кеши."},
-   {"t":"Логический процессор","d":"Процессор, который видит ИТ - это то, что делает один физический ядро двух логических процессоров."},
-   {"t":"Поток программ (software thread)","d":"Это последовательность действий внутри процесса, когда в системе тысячи потоков, которые ИТ по очереди помещает в логические процессоры."},
-   {"t":"Affinity (bog‘lanish)","d":"Набор логических процессоров, с помощью которых может быть выполнен процесс или поток."},
-   {"t":"Маска Affinity","d":"Har bir bit bitta mantiqiy protsessorni bildiradi: 0, 2, 4 → 2⁰ + 2² + 2⁴ = 21 = 0x15."},
-   {"t":"Prioritet (priority)","d":"Насколько планирующий управляет потоком: Низкий, Ниже нормального, Нормальный, Выше нормального, Высокий, Реальный."},
-   {"t":"Переключение контекста","d":"Переход от одного потока к другому в ядре: состояние регистров сохраняется, а другой загружается."},
-   {"t":"Resource Monitor","d":"Расширенный инструмент мониторинга в Windows (рисунок): процессы, количество потоков, график каждого процессора."}
+   {"t":"Физическое ядро (physical core)","d":"Настоящий вычислительный блок на кристалле: со своими конвейером, ALU и кэшами L1/L2."},
+   {"t":"Логический процессор (logical processor)","d":"«Процессор», который видит ОС: при SMT одно физическое ядро даёт 2 логических процессора."},
+   {"t":"Программный поток (software thread)","d":"Последовательность выполнения внутри процесса. В системе тысячи потоков, и ОС по очереди размещает их на логических процессорах."},
+   {"t":"Affinity (привязка)","d":"Набор логических процессоров, на которых может выполняться процесс или поток. Задаётся битовой маской (mask)."},
+   {"t":"Маска affinity (mask)","d":"Каждый бит соответствует одному логическому процессору: 0, 2, 4 → 2⁰ + 2² + 2⁴ = 21 = 0x15."},
+   {"t":"Prioritet (priority)","d":"Насколько планировщик отдаёт предпочтение потоку: Low, Below normal, Normal, Above normal, High, Realtime."},
+   {"t":"Переключение контекста (context switch)","d":"Переход ядра от одного потока к другому: состояние регистров сохраняется и загружается состояние другого."},
+   {"t":"Resource Monitor","d":"Расширенный инструмент мониторинга в Windows (resmon): процессы, число потоков, график каждого процессора."}
   ]
   </script></div>
 </section>
@@ -692,10 +692,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p>Windows обычно обозначает два SMT-потока одного физического ядра <b>соседними номерами</b>: логические процессоры 0 и 1 — ядро 0, 2 и 3 — ядро 1 и т. д. (точный порядок показывают такие средства, как Sysinternals Coreinfo). В сегодняшних опытах используем именно этот обычный порядок.</p>
   <div class="callout info"><span class="ct">Гибридные процессоры</span><p>Например, Intel Core i7-12700: 8 P-ядер (16 потоков с SMT) + 4 E-ядра (без SMT) = 12 ядер, 20 логических процессоров. На таком процессоре Диспетчер задач показывает «Cores: 12, Logical processors: 20» — а не 12 × 2!</p></div>
   <div class="w-tf" data-title="Разминка"><script type="application/json">
-  [{"s":"Значение Threads в Task Manager равно количеству логических процессоров.","a":false,"e":"Threads — tizimdagi barcha dastur oqimlari (minglab); mantiqiy protsessorlar esa «Logical processors» qatorida."},
-   {"s":"В восьмиядерном ПКМ у вас будет восемь логических процессоров в процессоре.","a":true,"e":"Без СМТ, каждое ядро - это один логический процессор."},
-   {"s":"Если маска аффинитета 0x3, то процесс работает только в логическом процессоре 0 и 1.","a":true,"e":"0x3 = 0b11: 0- va 1-bitlar yoqilgan."},
-   {"s":"Приоритетное использование Realtime всегда безопасно и выгодно.","a":false,"e":"Системы реального времени также могут вытеснять системные потоки (мышь, клавиатура), что может привести к потере компьютера."}]
+  [{"s":"Значение «Threads» в Task Manager равно числу логических процессоров.","a":false,"e":"Threads — это все программные потоки в системе (тысячи); логические процессоры — в строке «Logical processors»."},
+   {"s":"У 8-ядерного процессора без SMT будет 8 логических процессоров.","a":true,"e":"Без SMT каждое ядро — один логический процессор."},
+   {"s":"При маске affinity 0x3 процесс работает только на логических процессорах 0 и 1.","a":true,"e":"0x3 = 0b11: включены биты 0 и 1."},
+   {"s":"Ставить приоритет «Realtime» всегда безопасно и полезно.","a":false,"e":"Realtime может вытеснить даже системные потоки (мышь, клавиатура) и «подвесить» компьютер."}]
   </script></div>
 </section>
 
@@ -800,10 +800,10 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
       w.querySelector('.a05-pl').innerHTML=pl;
       Array.prototype.forEach.call(w.querySelectorAll('.a05-pl tr'),function(r){ r.addEventListener('click',function(){ sel=+r.dataset.i; if(P[sel][3]!==null && sel!==0 && sel!==5) sel=0; w.querySelector('.a05-pn').textContent=P[sel][0]; draw(); }); });
       Array.prototype.forEach.call(g.querySelectorAll('.lp'),function(d){ var i=+d.dataset.i, on=m.act.indexOf(i)>=0, allowed=!!(mask>>i&1); d.classList.toggle('off',!allowed); var load=on?96:(3+((i*7)%5)); d.querySelector('i').style.height=load+'%'; });
-      w.querySelector('.a05-mask').textContent='Niqob: 0x'+mask.toString(16).toUpperCase()+' ('+bits(mask).length+' логический процессор)';
+      w.querySelector('.a05-mask').textContent='Niqob: 0x'+mask.toString(16).toUpperCase()+' ('+bits(mask).length+' лог. процессоров)';
       w.querySelector('.a05-cores').textContent='Занятые физические ядра: '+m.cores;
-      var fps=m.work*6; w.querySelector('.a05-fps').textContent='Ish: '+m.work.toFixed(2)+' birlik · '+fps.toFixed(1)+' kadr/s';
-      w.querySelector('.a05-time').textContent=fps?('1800 kadr: '+(1800/fps).toFixed(0)+' s'):'—';
+      var fps=m.work*6; w.querySelector('.a05-fps').textContent='Ish: '+m.work.toFixed(2)+' ед. · '+fps.toFixed(1)+' кадр/с';
+      w.querySelector('.a05-time').textContent=fps?('1800 кадров: '+(1800/fps).toFixed(0)+' s'):'—';
     }
     cb.addEventListener('change',function(e){ var i=+e.target.dataset.i; var nm=e.target.checked?(mask|(1<<i)):(mask&~(1<<i)); if(!nm){ e.target.checked=true; return; } mask=nm; draw(); });
     Array.prototype.forEach.call(w.querySelectorAll('.pre button'),function(b){ b.addEventListener('click',function(){ mask=+b.dataset.m; draw(); }); });
@@ -812,9 +812,9 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
   </script>
 
   <div class="w-trials" data-title="Попробуйте на реплике: сначала предположите"><script type="application/json">
-  [{"t":"Одинаковое число разные силы","task":"<p>Сначала нажмите 0,2,4,6 (четыре ядра) , затем 0,1,2,3 (два ядра).</p>","predict":{"q":"Какой из вариантов будет быстрее?","o":["0,2,4,6","0,1,2,3","4 логических процессора в обоих одинаковых","Не в 2 раза, а в 10 раз."],"a":0},"result":"0,2,4,6: 4,0 birlik (24 kadr/s); 0,1,2,3: 2,5 birlik (15 kadr/s)","why":"В первом случае работают четыре отдельных физических ядра, во втором - два ядра с двумя потоками СМТ каждый - это всего 25% бонуса.","more":"Именно поэтому планировщик ОТ сначала пытается распределить потоки между различными физическими ядрами."},
-   {"t":"Сколько составит SMT?","task":"<p>Сравните пары 0,2,...,10 (6 ядер) и Все (12) .</p>","predict":{"q":"Сколько раз 12 логических процессоров быстрее, чем 6?","o":["2 marta","1,25 marta","1 marta","6 marta"],"a":1},"result":"6,0 единиц → 7,5 единиц: 1,25 раза","why":"Шесть дополнительных логических процессоров - это не новое ядро, а второй поток существующих.","more":"В реальном масштабе, этот бонус составляет около 030% в зависимости от задания Вы рассчитываете его по результатам 7-го задания."},
-   {"t":"Программа с одним потоком","task":"<p>Jadvalda <code>python.exe</code> qatorini bosing (Threads = 1) va «Hammasi (12)» ni tanlang.</p>","predict":{"q":"Сколько логических процессоров будет занято?","o":["12","6","1","0"],"a":2},"result":"Только один логический процессор занят на 96%, общий CPU ≈ 8%","why":"Если программа является однопоточной, то сколько бы процессоров не было в аффинитете, только один будет работать.","more":"Поэтому обычный цикл в Python показывает только 8% (100/12) загрузки в Task Manager."}]
+  [{"t":"Число одно, мощность разная","task":"<p>Сначала нажмите кнопку «0,2,4,6 (4 ядра)», затем «0,1,2,3 (2 ядра)».</p>","predict":{"q":"В каком варианте рендер быстрее?","o":["0,2,4,6","0,1,2,3","Одинаково — в обоих 4 логических процессора","Разница не в 2, а в 10 раз"],"a":0},"result":"0,2,4,6: 4,0 ед. (24 кадр/с); 0,1,2,3: 2,5 ед. (15 кадр/с)","why":"В первом случае работают 4 отдельных физических ядра. Во втором — 2 ядра по 2 потока SMT: лишь 25% бонуса.","more":"По той же причине планировщик ОС старается сначала разнести потоки по разным физическим ядрам."},
+   {"t":"Сколько добавляет SMT?","task":"<p>Сравните «Чётные 0,2,…,10 (6 ядер)» и «Все (12)».</p>","predict":{"q":"Во сколько раз 12 логических процессоров быстрее 6?","o":["2 marta","В 1,25 раза","1 marta","6 marta"],"a":1},"result":"6,0 ед. → 7,5 ед.: в 1,25 раза","why":"Добавленные 6 логических процессоров — не новые ядра, а вторые потоки уже имеющихся.","more":"В реальных измерениях этот бонус составляет примерно 0–30% в зависимости от задачи — в задании 7 вы рассчитаете его по своему результату."},
+   {"t":"Однопоточная программа","task":"<p>Щёлкните в таблице строку <code>python.exe</code> (Threads = 1) и выберите «Все (12)».</p>","predict":{"q":"Сколько логических процессоров будет занято?","o":["12","6","1","0"],"a":2},"result":"Занят на 96% только один логический процессор, общая CPU ≈ 8%","why":"Если программа однопоточная, то сколько бы процессоров ни разрешала affinity, работает только один.","more":"Поэтому простой цикл на Python показывает в Task Manager загрузку всего 8% (100/12)."}]
   </script></div>
 
   <h3>Шаг 3: опыт на своём компьютере</h3>
@@ -827,7 +827,7 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
     <li><div class="st-title">Восстановление</div><p>В конце эксперимента верните affinity в положение «All processors» (при повторном запуске программы оно восстановится и само).</p></li>
   </ol>
   <div class="w-match" data-title="Инструмент и какие данные он показывает"><script type="application/json">
-  [["Task Manager → Performance → CPU","Cores, логические процессоры, кэширование, общая загрузка"],["Менеджер задач → Details → Threads","Количество потоков для каждого процесса"],["Set affinity","В каких логических процессорах будет работать процесс"],["Монитор ресурсов (рисунок)","Графики и потоки процессов для каждого логического процессора"],["Get-CimInstance Win32_Processor","Процессоры NumberOfCores и NumberOfLogicalProcessors"],["os.cpu_count()","Количество логических процессоров из Python"]]
+  [["Task Manager → Performance → CPU","Cores, Logical processors, кэши, общая загрузка"],["Task Manager → Details → Threads","Число потоков каждого процесса"],["Set affinity","На каких логических процессорах работает процесс"],["Resource Monitor (resmon)","График каждого логического процессора и потоки процессов"],["Get-CimInstance Win32_Processor","NumberOfCores и NumberOfLogicalProcessors"],["os.cpu_count()","Число логических процессоров из Python"]]
   </script></div>
 </section>
 
@@ -1002,11 +1002,11 @@ print(f"Ish: {ish:.2f} birlik")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Task Manager: Cores 8, Logical processors 16.Что это значит?","o":["8 физических ядер, SMT включен","16 физических ядер","8 ядер, 2 процессора","Gibrid protsessor"],"a":0,"e":"В каждом ядре два логических процессора."},
-   {"q":"Маска аффинности для логических процессоров 1, 3, 5:","o":["0x2A","0x15","0x7","0x35"],"a":0,"e":"2 + 8 + 32 = 42 = 0x2A."},
-   {"q":"При полной загрузке одного потокового приложения на компьютере с 16 логическими процессорами общая утилизация ЦП составляет около:","o":["6%","100%","50%","16%"],"a":0,"e":"100 / 16 ≈ 6%."},
-   {"q":"Выбор наиболее быстрого аффинитета для 4 логических процессоров (6 ядра, SMT):","o":["0, 2, 4, 6","0, 1, 2, 3","8, 9, 10, 11","0, 1, 10, 11"],"a":0,"e":"Четыре физических ядра."},
-   {"q":"Где вы можете увидеть количество потоков процесса в диспетчере задач?","o":["Details → Select columns → Threads","Performance → Memory","Startup apps","Services"],"a":0,"e":"Включить столбец Threads в теге Details"}]
+  [{"q":"Task Manager: Cores 8, Logical processors 16. Что это значит?","o":["8 физических ядер, SMT включён","16 физических ядер","8 ядер, 2 процессора","Гибридный процессор"],"a":0,"e":"По 2 логических процессора на каждом ядре."},
+   {"q":"Маска affinity для логических процессоров 1, 3, 5:","o":["0x2A","0x15","0x7","0x35"],"a":0,"e":"2 + 8 + 32 = 42 = 0x2A."},
+   {"q":"Когда однопоточная программа работает в полную силу на компьютере с 16 логическими процессорами, общая CPU Utilization примерно:","o":["6%","100%","50%","16%"],"a":0,"e":"100 / 16 ≈ 6%."},
+   {"q":"Самый быстрый выбор affinity для 4 логических процессоров (6 ядер, SMT):","o":["0, 2, 4, 6","0, 1, 2, 3","8, 9, 10, 11","0, 1, 10, 11"],"a":0,"e":"Четыре отдельных физических ядра."},
+   {"q":"Где в Task Manager посмотреть число потоков процесса?","o":["Details → Select columns → Threads","Performance → Memory","Startup apps","Services"],"a":0,"e":"Столбец Threads нужно включить на вкладке Details."}]
   </script></div>
 </section>
 
@@ -1037,7 +1037,7 @@ print(f"Ish: {ish:.2f} birlik")
     <li data-pts="2">Вывод: какой процессор лучше подходит для какой мультимедийной задачи и почему</li>
   </ul>
   <div class="w-variant" data-title="Индивидуальное задание (сравниваемые процессоры)"><script type="application/json">
-  ["Intel Core i5-12400 и AMD Ryzen 5 5600 , как правило","Intel Core i5-13600K и AMD Ryzen 5 7600X","Intel Core i7-12700K и AMD Ryzen 7 5800X","Intel Core i7-13700K и AMD Ryzen 7 7700X","Intel Core i9-13900K и AMD Ryzen 9 7950X","Intel Core i3-12100 и AMD Ryzen 3 4100","Intel Core i5-1235U (ноутбук) и AMD Ryzen 5 5625","Intel Core i7-1360P и AMD Ryzen 7 7840U","Intel Core Ultra 7 155H и AMD Ryzen 7 8845HS (включает в себя","Intel Core i5-14400 и AMD Ryzen 5 7500F","Intel Core i7-14700K и AMD Ryzen 7 7800X3D","Intel Core i9-12900H и AMD Ryzen 9 6900HX"]
+  ["Intel Core i5-12400 и AMD Ryzen 5 5600","Intel Core i5-13600K и AMD Ryzen 5 7600X","Intel Core i7-12700K и AMD Ryzen 7 5800X","Intel Core i7-13700K и AMD Ryzen 7 7700X","Intel Core i9-13900K и AMD Ryzen 9 7950X","Intel Core i3-12100 и AMD Ryzen 3 4100","Intel Core i5-1235U (ноутбук) и AMD Ryzen 5 5625U","Intel Core i7-1360P и AMD Ryzen 7 7840U","Intel Core Ultra 7 155H и AMD Ryzen 7 8845HS","Intel Core i5-14400 и AMD Ryzen 5 7500F","Intel Core i7-14700K и AMD Ryzen 7 7800X3D","Intel Core i9-12900H и AMD Ryzen 9 6900HX"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценки</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1379,7 +1379,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

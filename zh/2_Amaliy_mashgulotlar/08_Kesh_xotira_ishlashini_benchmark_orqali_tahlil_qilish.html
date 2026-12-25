@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A08", "kind": "amaliy", "num": 8, "prog": "kte", "title": "通过 benchmark 分析缓存的运行", "lead": "在讲座中我们从理论上了解了缓存的工作方式。今天我们来<b>测量</b>它：学习阅读和分析AIDA64“Cache &amp; Memory Benchmark”的结果，直接在浏览器中运行真实的<b>延迟测试</b>，从曲线图上找出你电脑的L1、L2、L3边界，然后用Python编写自己的缓存模拟器。", "duration": "2 个学时（80 分钟）", "goals": ["读懂并解释 AIDA64 Cache & Memory Benchmark 窗口中的 Read、Write、Copy 和 Latency 指标", "查明自己电脑的缓存参数（Task Manager、CPU-Z、PowerShell）", "根据“延迟 – 工作集”曲线找出各级缓存的容量", "编写 Python 程序，将地址拆分为 tag/index/offset 并统计命中与未命中", "在同一访问序列上比较直接映射缓存与组相联缓存", "根据基准测试结果撰写报告"], "plan": ["通过 benchmark 分析缓存的运行"], "file": "08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A08", "kind": "amaliy", "num": 8, "prog": "kte", "title": "通过 benchmark 分析缓存的运行", "lead": "在讲座中我们从理论上了解了缓存的工作方式。今天我们来<b>测量</b>它：学习阅读和分析AIDA64“Cache &amp; Memory Benchmark”的结果，直接在浏览器中运行真实的<b>延迟测试</b>，从曲线图上找出你电脑的L1、L2、L3边界，然后用Python编写自己的缓存模拟器。", "duration": "2课时（80分钟）", "goals": ["读懂并解释 AIDA64 Cache & Memory Benchmark 窗口中的 Read、Write、Copy 和 Latency 指标", "查明自己电脑的缓存参数（Task Manager、CPU-Z、PowerShell）", "根据“延迟 – 工作集”曲线找出各级缓存的容量", "编写 Python 程序，将地址拆分为 tag/index/offset 并统计命中与未命中", "在同一访问序列上比较直接映射缓存与组相联缓存", "根据基准测试结果撰写报告"], "plan": ["通过 benchmark 分析缓存的运行"], "file": "08_Kesh_xotira_ishlashini_benchmark_orqali_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Benchmark","d":"一个测试软件，可以在标准条件下测量系统或设备的性能，并与其它进行比较."},
-   {"t":"阅读 / 写入","d":"从内存读取，写入和从一个位置到另一个位置复制的速度 （GB/s 或 MB/s）."},
-   {"t":"Latency (kechikish)","d":"一个请求的响应时间，即 L1 的缓存值越小."},
-   {"t":"工作集","d":"一个程序在一段时间内会使用的数据量. 它可以容纳的值是它能处理的速率."},
-   {"t":"Pointer chasing","d":"沿着链路行走，记录每个元素的下一个位置.处理器无法预读纯延迟被测量."},
-   {"t":"Stride (qadam)","d":"连续引用之间的距离. 如果步骤大于kesh行 （64 B），则每个请求都会进入新的行."},
-   {"t":"Prefetcher","d":"一个处理器预存下一个行. 这可以加快阅读的速度."},
-   {"t":"Kesh simulyatori","d":"接收地址流，并模拟缓冲结构的软件和hit/miss计数."}
+   {"t":"Benchmark","d":"在标准条件下测量系统或设备性能、并可与其他产品比较的测试程序。"},
+   {"t":"Read / Write / Copy","d":"从内存读、向内存写以及从一处复制到另一处的速度（GB/s 或 MB/s）。"},
+   {"t":"延迟（latency）","d":"一次访问得到响应所需的时间（ns）。缓存级别越靠近 L1，延迟越小。"},
+   {"t":"工作集（working set）","d":"程序在某段时间内频繁使用的数据量。它能装进哪一级缓存，就以哪一级的速度运行。"},
+   {"t":"Pointer chasing","d":"沿着一条链访问，每个元素保存下一个元素的地址。处理器无法预读，因此测得的是纯延迟。"},
+   {"t":"步长（Stride）","d":"相邻两次访问之间的距离。如果步长大于缓存行（64 B），每次访问都落在新的一行。"},
+   {"t":"Prefetcher","d":"处理器中提前把接下来需要的行取入缓存的部件，可加快顺序读取。"},
+   {"t":"缓存模拟器","d":"接收地址流、用程序模拟缓存结构并统计 hit/miss 的程序。"}
   ]
   </script></div>
 </section>
@@ -699,10 +699,10 @@ set_no     = blok % setlar
 tag        = blok // setlar
 AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"在AIDA64中，L1缓存速度以GB/s，RAM速度以MB/s.","a":true,"e":"由于数字差异很大，所以通常以GB/s表示缓存. 注意单位！"},
-   {"s":"在一个多核处理器中，L1读数是所有核心的总和.","a":true,"e":"测试同时运行所有核，每个核的L1是独立的."},
-   {"s":"在延迟测试中，一个prefetcher应该提供帮助.","a":false,"e":"相反，为了纯粹地测量延迟，指针追踪是随机链接的方法，所以 prefetcher 无法\"估计\"."},
-   {"s":"如果工作量容纳L2，则延迟是L2.","a":true,"e":"图中可以看到\"西拿坡\"在这些尺寸之间."}]
+  [{"s":"在 AIDA64 中，L1 缓存速度以 GB/s 显示，RAM 速度以 MB/s 显示。","a":true,"e":"由于数值相差悬殊，缓存速度通常以 GB/s 给出——请注意单位！"},
+   {"s":"在多核处理器上，L1 Read 的结果是所有核心的总和。","a":true,"e":"测试在所有核心上并行运行，每个核心都有自己的 L1。"},
+   {"s":"在延迟测试中预取器应当起到帮助作用。","a":false,"e":"恰恰相反：为了测出纯延迟，访问按随机链（pointer chasing）进行，使预取器无法“猜测”。"},
+   {"s":"如果工作集能放进 L2，延迟就处于 L2 水平。","a":true,"e":"在图上，这些容量之间会出现一个“台阶”。"}]
   </script></div>
 </section>
 
@@ -761,9 +761,9 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
     var w=document.getElementById('a08-aida'); if(!w) return;
     var R=['Memory','L1 Cache','L2 Cache','L3 Cache'];
     var D=[
-      {m:[47850,44920,43610,74.3],c:[[1868.5,940.2,1859.7,0.9],[621.4,409.8,560.3,2.9],[412.6,259.4,331.8,11.6]],info:'CPU: 6 yadro / 12 oqim @ 4.4 GHz · L1D 48 KB ×6 · L2 1.25 MB ×6 · L3 18 MB · DDR4-3200, 2 kanal (namuna)'},
-      {m:[68200,61500,63100,108.5],c:[[1050.4,530.7,1021.9,1.1],[340.2,211.6,301.4,3.5],[190.8,131.5,170.2,14.2]],info:'CPU: 4 yadro / 8 oqim @ 3.8 GHz · L1D 48 KB ×4 · L2 1.25 MB ×4 · L3 12 MB · LPDDR5, 128 bit (namuna)'},
-      {m:[9800,9200,9500,78.0],c:[[230.4,115.2,229.8,1.3],[88.1,58.0,76.4,3.9],[52.3,38.1,47.2,13.5]],info:'CPU: 2 yadro @ 3.1 GHz · L1D 32 KB ×2 · L2 256 KB ×2 · L3 3 MB · DDR3-1333, 1 kanal (namuna)'}];
+      {m:[47850,44920,43610,74.3],c:[[1868.5,940.2,1859.7,0.9],[621.4,409.8,560.3,2.9],[412.6,259.4,331.8,11.6]],info:'CPU：6 核 / 12 线程 @ 4.4 GHz · L1D 48 KB ×6 · L2 1.25 MB ×6 · L3 18 MB · DDR4-3200，2 通道（示例）'},
+      {m:[68200,61500,63100,108.5],c:[[1050.4,530.7,1021.9,1.1],[340.2,211.6,301.4,3.5],[190.8,131.5,170.2,14.2]],info:'CPU：4 核 / 8 线程 @ 3.8 GHz · L1D 48 KB ×4 · L2 1.25 MB ×4 · L3 12 MB · LPDDR5，128 位（示例）'},
+      {m:[9800,9200,9500,78.0],c:[[230.4,115.2,229.8,1.3],[88.1,58.0,76.4,3.9],[52.3,38.1,47.2,13.5]],info:'CPU：2 核 @ 3.1 GHz · L1D 32 KB ×2 · L2 256 KB ×2 · L3 3 MB · DDR3-1333，1 通道（示例）'}];
     var tb=w.querySelector('.ai-t'),timer=null;
     function blank(){var h='';R.forEach(function(r){h+='<tr><td class="lb">'+r+'</td><td></td><td></td><td></td><td></td></tr>';});tb.innerHTML=h;w.querySelector('.ai-info').textContent=D[+w.querySelector('.ai-sys').value].info;}
     function fmt(v,row,col){if(col===3)return v.toFixed(1)+' ns';return row===0?Math.round(v).toLocaleString('en-US')+' MB/s':v.toFixed(1)+' GB/s';}
@@ -774,7 +774,7 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
         if(k>0){var p=order[k-1];tb.rows[p[0]].cells[p[1]+1].className='';}
         if(k>=order.length){clearInterval(timer);timer=null;
           var m=s.m,c=s.c;
-          w.querySelector('.ai-note').innerHTML=':ik-grafik: <b>Tahlil:</b> L1 o‘qish RAM’dan <b>'+(c[0][0]*1000/m[0]).toFixed(0)+'×</b> tez; kechikish RAM’da L1 dagidan <b>'+(m[3]/c[0][3]).toFixed(0)+'×</b> katta. L1→L2 kechikish '+(c[1][3]/c[0][3]).toFixed(1)+'×, L2→L3 '+(c[2][3]/c[1][3]).toFixed(1)+'×, L3→RAM '+(m[3]/c[2][3]).toFixed(1)+'× 增加. 注意： Write 通常低于Read，因为写入需要先读取行 （write-allocate）.';
+          w.querySelector('.ai-note').innerHTML=':ik-grafik: <b>分析：</b>L1 读取速度是 RAM 的 <b>'+(c[0][0]*1000/m[0]).toFixed(0)+'×</b>；RAM 延迟是 L1 的 <b>'+(m[3]/c[0][3]).toFixed(0)+'×</b>。L1→L2 延迟增大为 '+(c[1][3]/c[0][3]).toFixed(1)+'×, L2→L3 '+(c[2][3]/c[1][3]).toFixed(1)+'×, L3→RAM '+(m[3]/c[2][3]).toFixed(1)+'×。请注意：Write 通常低于 Read，因为写入时需要先把缓存行读入（write-allocate）。';
           return;}
         var q=order[k],v=q[0]===0?s.m[q[1]]:s.c[q[0]-1][q[1]],cell=tb.rows[q[0]].cells[q[1]+1];
         cell.className='run';cell.textContent=fmt(v,q[0],q[1]);k++;
@@ -786,10 +786,10 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
   })();
   </script>
   <div class="w-quiz" data-title="读懂基准测试窗口（以台式机样例为准）"><script type="application/json">
-  [{"q":"在桌面样本中，RAM延迟大约是L1延迟的多少倍？","o":["≈ 80 marta","≈ 8 marta","≈ 800 marta","Teng"],"a":0,"e":"74,3 / 0,9 ≈ 83."},
-   {"q":"为什么旧的办公电脑内存读数 （9，800 MB/s） 比桌面 （47，850） 低5倍？","o":["一个通道和旧的DDR3-1333： 8 B × 1333 MT/s ≈ 10.7 GB/s 理论","为了缓存小","由于处理器是双核的 ， RAM 会变慢","AIDA64 的测量错误"],"a":0,"e":"Xotira o‘tkazuvchanligi kanal soni va MT/s ga bog‘liq; 2 kanal DDR4-3200 — 51,2 GB/s nazariy."},
-   {"q":"笔记本电脑的RAM速度很高 （68GB/s），但延迟很大 （108nS）.这意味着什么？","o":["O‘tkazuvchanlik va kechikish — alohida ko‘rsatkichlar; LPDDR5 keng, lekin kechikishi katta","Test xato","笔记本电脑比桌面更快","Kesh o‘chirilgan"],"a":0,"e":"对于大文件来说，带宽很重要，而对于随机访问来说，延迟非常重要."},
-   {"q":"什么是所有原子的共享度，所以当原子增加时，Read不会增大？","o":["L3","L1","L2","Registrlar"],"a":0,"e":"如果在每个核中加上一个单独的核，L1和L2的总和会增加."}]
+  [{"q":"在台式机示例中，RAM 延迟大约是 L1 延迟的多少倍？","o":["≈ 80 倍","≈ 8 倍","≈ 800 倍","相等"],"a":0,"e":"74,3 / 0,9 ≈ 83."},
+   {"q":"为什么旧办公 PC 的 Memory Read（9 800 MB/s）比台式机（47 850）低约 5 倍？","o":["单通道加旧的 DDR3-1333：8 B × 1333 MT/s ≈ 10.7 GB/s 理论值","因为缓存容量小","因为处理器只有 2 核，RAM 变慢了","AIDA64 测量有误"],"a":0,"e":"内存带宽取决于通道数和 MT/s；DDR4-3200 双通道的理论值为 51.2 GB/s。"},
+   {"q":"笔记本的 RAM 速度很高（68 GB/s），但延迟很大（108 ns）。这说明什么？","o":["带宽和延迟是两个独立指标；LPDDR5 带宽大，但延迟高","测试失败","笔记本在各方面都比台式机快","缓存被禁用了"],"a":0,"e":"处理大文件时带宽重要，随机访问时延迟重要。"},
+   {"q":"哪一级由所有核心共享，因此即使核心增多，Read 也增长不大？","o":["L3","L1","L2","寄存器"],"a":0,"e":"L1 和 L2 是每个核心独有的——增加核心，总和就随之增长。"}]
   </script></div>
 
   <h3>示范任务 2：亲手测量缓存阶梯</h3>
@@ -833,23 +833,23 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
     w.querySelector('.z-go').addEventListener('click',function(){
       if(busy)return;busy=true;var seq=w.querySelector('.z-seq').checked,res=[],k=0,btn=this;btn.disabled=true;
       cols.forEach(function(c){c.querySelector('.z-bar').style.height='0';c.querySelector('.z-v').textContent='';});
-      w.querySelector('.z-res').textContent='O‘lchanmoqda…';
+      w.querySelector('.z-res').textContent='正在测量……';
       (function next(){
         if(k>=KB.length){busy=false;btn.disabled=false;finish(res,seq);return;}
         var a=build(KB[k],seq);measure(a);var r=measure(a),r2=measure(a),ns=Math.min(r.ns,r2.ns);res.push(ns);
         var mx=Math.max.apply(null,res.concat([seq?5:60]));
         res.forEach(function(v,i){cols[i].querySelector('.z-bar').style.height=(Math.log(1+v)/Math.log(1+mx)*180)+'px';cols[i].querySelector('.z-v').textContent=v<10?v.toFixed(1):v.toFixed(0);});
-        w.querySelector('.z-res').textContent='O‘lchanmoqda: '+lbl(KB[k])+' → '+ns.toFixed(2)+' ns/murojaat';
+        w.querySelector('.z-res').textContent='正在测量： '+lbl(KB[k])+' → '+ns.toFixed(2)+' ns/murojaat';
         k++;setTimeout(next,30);
       })();
     });
     function finish(res,seq){
-      var out=['结果 （ns/访问）：'],jumps=[];
+      var out=['结果（ns/次访问）：'],jumps=[];
       KB.forEach(function(k,i){out.push('  '+lbl(k)+'B'+'      '.slice(lbl(k).length)+res[i].toFixed(2));});
       for(var i=1;i<res.length;i++){if(res[i]>=res[i-1]*1.35&&res[i]-res[i-1]>0.4)jumps.push(lbl(KB[i-1])+'B → '+lbl(KB[i])+'B');}
       out.push('');
-      if(seq)out.push('在连续模式下，prefetcher将后一行带到前面. 楼梯几乎消失了. 这就是空间局部性的力量！');
-      else out.push('Keskin sakrashlar: '+(jumps.length?jumps.join(', '):'aniq ko‘rinmadi')+'.\nHar bir sakrash — ishchi to‘plam navbatdagi kesh darajasidan oshib ketgan joy. CPU-Z dagi L1, L2, L3 hajmlari bilan solishtiring.\nEslatma: JavaScript ham qo‘shimcha vaqt sarflaydi, shuning uchun L1 qiymati AIDA64 dagidan kattaroq chiqadi.');
+      if(seq)out.push('在顺序模式下，预取器会提前取来后面的缓存行——台阶几乎消失。这就是空间局部性的威力！');
+      else out.push('急剧跃升处： '+(jumps.length?jumps.join(', '):'未明显出现')+'.\nHar bir sakrash — ishchi to‘plam navbatdagi kesh darajasidan oshib ketgan joy. CPU-Z dagi L1, L2, L3 hajmlari bilan solishtiring.\nEslatma: JavaScript ham qo‘shimcha vaqt sarflaydi, shuning uchun L1 qiymati AIDA64 dagidan kattaroq chiqadi.');
       w.querySelector('.z-res').textContent=out.join('\n');
     }
   })();
@@ -890,10 +890,10 @@ print(f"Hit: {hit}, Miss: {miss}, Hit rate: {100 * hit / len(oqim):.1f}%")
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"直接映射和冲突","task":"<p>Yuqoridagi simulyatorda <code>setlar, ways = 4, 1</code> qo‘ying va oqimni <code>[0x00, 0x40, 0x00, 0x40, 0x00, 0x40]</code> qiling.</p>","predict":{"q":"这有多少次成功？","o":["0","3","4","6"],"a":0},"result":"<code>Hit: 0, Miss: 6</code>","why":"0x00 → blok 0, set 0; 0x40 → blok 4, set 0. Ikkalasi bitta qatorga da’vo qiladi va bir-birini doim siqib chiqaradi — konflikt missi.","more":"<code>setlar, ways = 2, 2</code> qilsangiz, 4 ta hit bo‘ladi."},
-   {"t":"Fazo lokalligi","task":"<p><code>setlar, ways, qator = 4, 1, 16</code> va oqim <code>list(range(0, 32, 4))</code> (0, 4, 8, … 28).</p>","predict":{"q":"他们的命中率是多少？","o":["75%","0%","50%","100%"],"a":0},"result":"<code>Hit: 6, Miss: 2, Hit rate: 75.0%</code>","why":"每16字节行有4个引用：第一个是错过的，剩下的3个是成功的. 8个请求 → 2个列 → 2个错过的.","more":"如果把这个字符串增加到32个字节，那么它的命中率就会是87.5%."},
-   {"t":"Sig‘im yetmasa","task":"<p><code>setlar, ways, qator = 1, 4, 16</code> (to‘liq assotsiativ, 4 qator), oqim: 0x00, 0x10, 0x20, 0x30, 0x40 va yana shu 5 tasi.</p>","predict":{"q":"在第二回合中，有多少次命中？","o":["0","4","5","1"],"a":0},"result":"<code>Hit: 0, Miss: 10</code>","why":"5 ta blok 4 ta joyga sig‘maydi; LRU har safar aynan keyingi kerak bo‘ladigan blokni chiqarib yuboradi. Bu — sig‘im (capacity) missi va LRU ning «patologik» holati.","more":"因此，真正的处理器使用的是混合策略而不是直接的 LRU."},
-   {"t":"Benchmark birliklari","task":"<p>AIDA64 da L1 Read = 1868,5 GB/s, Memory Read = 47 850 MB/s.</p>","predict":{"q":"这就是我们的速度.","o":["≈ 39 marta","≈ 0,04 marta","≈ 39 000 marta","Teng"],"a":0},"result":"1868,5 / 47,85 ≈ 39","why":"Avval birliklarni tenglashtiring: 47 850 MB/s = 47,85 GB/s."}]
+  [{"t":"直接映射与冲突","task":"<p>在上面的模拟器中设置 <code>组数, ways = 4, 1</code>，并将地址流设为 <code>[0x00, 0x40, 0x00, 0x40, 0x00, 0x40]</code>。</p>","predict":{"q":"会有多少次 hit？","o":["0","3","4","6"],"a":0},"result":"<code>Hit: 0, Miss: 6</code>","why":"0x00 → 块 0，组 0；0x40 → 块 4，组 0。两者争用同一缓存行，不断互相驱逐——这是冲突缺失。","more":"<code>如果设置组数, ways = 2, 2</code>，就会有 4 次 hit。"},
+   {"t":"Fazo lokalligi","task":"<p><code>组数, ways, 行大小 = 4, 1, 16</code>，地址流为 <code>list(range(0, 32, 4))</code>（0, 4, 8, … 28）。</p>","predict":{"q":"命中率是多少？","o":["75%","0%","50%","100%"],"a":0},"result":"<code>Hit: 6, Miss: 2, Hit rate: 75.0%</code>","why":"每个 16 字节的缓存行有 4 次访问：第一次 miss，其余 3 次 hit。8 次访问 → 2 行 → 2 次 miss。","more":"如果把缓存行增大到 32 字节，命中率将达到 87.5%。"},
+   {"t":"当容量不足时","task":"<p><code>组数, ways, 行大小 = 1, 4, 16</code>（全相联，4 行），地址流：0x00、0x10、0x20、0x30、0x40，然后这 5 个再来一遍。</p>","predict":{"q":"第二轮有多少次 hit？","o":["0","4","5","1"],"a":0},"result":"<code>Hit: 0, Miss: 10</code>","why":"5 个块放不进 4 个位置；LRU 每次淘汰的恰好是接下来要用的那个块。这是容量（capacity）缺失，也是 LRU 的“病态”情形。","more":"因此实际处理器并不使用精确的 LRU，而是采用混合策略。"},
+   {"t":"Benchmark birliklari","task":"<p>AIDA64 da L1 Read = 1868,5 GB/s, Memory Read = 47 850 MB/s.</p>","predict":{"q":"L1 快多少倍？","o":["≈ 39 倍","≈ 0.04 倍","≈ 39 000 倍","相等"],"a":0},"result":"1868,5 / 47,85 ≈ 39","why":"Avval birliklarni tenglashtiring: 47 850 MB/s = 47,85 GB/s."}]
   </script></div>
 </section>
 
@@ -1124,11 +1124,11 @@ print(f"Eng yaxshi: {eng_w}-way")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"为什么在延迟测试中使用指针追逐？","o":["阻止Prefetcher预测下一个位置","为了更快地完成测试","为了节省RAM","由于缓存已被删除"],"a":0,"e":"每个下一个位置都取决于前一个值， 是纯延迟的测量."},
-   {"q":"在Zinapoya图中，1M→2M之间的延迟从3.5nS跳跃到11nS. 这意味着什么？","o":["L2大小≈12MB，然后使用L3.","L1 hajmi 2 MB","RAM 2 MB","Xato o‘lchov"],"a":0,"e":"工作量超过了L2."},
-   {"q":"在 AIDA64 中，L1 Write 的频率几乎是 L1 Read 的两倍. 原因？","o":["核心可以在一个节拍中读更多，写少.","L1 yozishni qo‘llamaydi","写入内存","Test xatosi"],"a":0,"e":"许多微架构每次有23的读取端口和12的写入端口."},
-   {"q":"问题二，在四行切数中， 0x00和0x40 （列16B） 是否属于同一组？","o":["是的，它们都在0中.","Yo‘q","Faqat yozishda","只有 0x40 的缓存"],"a":0,"e":"Bloklar 0 va 4; 0 % 4 = 4 % 4 = 0."},
-   {"q":"如何在报告中表达基准结果？","o":["3个尺寸的平均值，说明条件 （功率模式，背景应用程序）","最佳结果","Birinchi natija","只有RAM的结果"],"a":0,"e":"复制性和条件是科学测量的基础."}]
+  [{"q":"为什么延迟测试要使用随机链（pointer chasing）？","o":["为了让预取器无法预测下一个地址","为了让测试更快结束","为了节省 RAM","因为缓存被禁用了"],"a":0,"e":"每个下一地址都要从前一个值中得知——测到的是纯延迟。"},
+   {"q":"在阶梯图上，1M → 2M 之间延迟从 3.5 ns 跃升到 11 ns。这说明什么？","o":["L2 容量 ≈ 1–2 MB，超过后由 L3 工作","L1 容量为 2 MB","RAM 2 MB","测量错误"],"a":0,"e":"工作集超出了 L2。"},
+   {"q":"在 AIDA64 中，L1 Write 常常比 L1 Read 低将近 2 倍。主要原因是什么？","o":["核心每个周期能执行的读操作多于写操作","L1 不支持写入","Write 会写到 RAM","测试错误"],"a":0,"e":"许多微架构每个周期有 2–3 个读端口和 1–2 个写端口。"},
+   {"q":"在 2 路、4 组的缓存中，0x00 和 0x40（行大小 16 B）会落入同一组吗？","o":["会，两者都在组 0","否","仅在写入时","只有 0x40 进入缓存"],"a":0,"e":"块 0 和块 4；0 % 4 = 4 % 4 = 0。"},
+   {"q":"在报告中应如何正确给出基准测试结果？","o":["3 次测量的平均值，并注明条件（电源模式、后台程序）","最佳结果","第一个结果","仅给出 RAM 的结果"],"a":0,"e":"可重复性和测试条件是科学测量的基础。"}]
   </script></div>
 </section>
 
@@ -1372,7 +1372,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1386,7 +1386,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1518,7 +1518,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Assembler tili","d":"Человекочитаемая версия машинных команд: <code>add r3, r3, r4</code>Каждая строка обычно соответствует одной машинной команде."},
-   {"t":"Следы выполнения","d":"Последовательность команд, фактически выполненных при работе программы и состояние после каждой из них (ПК, регистры)."},
-   {"t":"Количество статических команд","d":"Количество команд в тексте программы (без учета циклов)."},
-   {"t":"Количество динамических команд (IC)","d":"Количество команд, которые были фактически выполнены при запуске программы."},
-   {"t":"Buyruq sinfi","d":"Группировка команд по характеру выполнения: ALU, умножение, LOAD, STORE, переход (branch)."},
-   {"t":"O‘rtacha CPI","d":"Jami taktlar / dinamik buyruqlar soni. Sinflar bo‘yicha: CPI = Σ (ulush × sinf CPI)."},
-   {"t":"RAW bog‘liqlik","d":"Команда Read After Write считывает регистр , в который была записана предыдущая команда: <code>lw r4, …</code> → <code>add r3, r3, r4</code>. Вызывает ожидание на конвейере."},
-   {"t":"Disassembler","d":"Программное обеспечение для восстановления машинного кода в виде ассемблера (x64dbg, objdump, окно Disassembly в Visual Studio)."}
+   {"t":"Язык ассемблера","d":"Читаемая человеком форма машинных команд: <code>add r3, r3, r4</code>. Каждая строка обычно соответствует одной машинной команде."},
+   {"t":"Трасса выполнения (trace)","d":"Последовательность команд, реально выполненных при работе программы, и состояние (PC, регистры) после каждой из них."},
+   {"t":"Статическое число команд","d":"Число команд в тексте программы (циклы не учитываются)."},
+   {"t":"Динамическое число команд (IC)","d":"Число команд, реально выполненных при работе программы. В цикле тело считается заново на каждой итерации."},
+   {"t":"Класс команды","d":"Группа команд по характеру выполнения: ALU, умножение, LOAD, STORE, переход (branch)."},
+   {"t":"Средний CPI","d":"Всего тактов / динамическое число команд. По классам: CPI = Σ (доля × CPI класса)."},
+   {"t":"Зависимость RAW","d":"Read After Write — команда читает регистр, записанный предыдущей: <code>lw r4, …</code> → <code>add r3, r3, r4</code>. Вызывает ожидание в конвейере."},
+   {"t":"Disassembler","d":"Программа, переводящая машинный код обратно в ассемблерный вид (x64dbg, objdump, окно Disassembly в Visual Studio)."}
   ]
   </script></div>
 </section>
@@ -695,10 +695,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 CPI     = Taktlar / IC                IPC = 1 / CPI
 Vaqt    = Taktlar / f</pre>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"<code>sw</code> записывает команду в регистр на этапе WB.","a":false,"e":"sw записывает в память (этап MEM), ничего не записывается в регистр."},
-   {"s":"Количество динамических команд в циклической программе больше, чем количество статических.","a":true,"e":"Тело цикла повторяется при каждой итерации."},
-   {"s":"<code>lw r4, 0(r1)</code> dan keyin <code>add r3, r3, r4</code> — RAW bog‘liqlik.","a":true,"e":"add lw читает записанный r4."},
-   {"s":"Agar barcha buyruqlar 1 taktda bajarilsa, CPI = 1.","a":true,"e":"Taktlar = IC × 1."}]
+  [{"s":"Команда <code>sw</code> записывает в регистр на ступени WB.","a":false,"e":"sw записывает в память (ступень MEM), в регистр ничего не записывается."},
+   {"s":"В программе с циклами динамическое число команд больше статического.","a":true,"e":"Тело цикла выполняется заново на каждой итерации."},
+   {"s":"<code>lw r4, 0(r1)</code> и следом <code>add r3, r3, r4</code> — зависимость RAW.","a":true,"e":"add читает r4, записанный командой lw."},
+   {"s":"Если все команды выполняются за 1 такт, то CPI = 1.","a":true,"e":"Такты = IC × 1."}]
   </script></div>
 </section>
 
@@ -770,19 +770,19 @@ Vaqt    = Taktlar / f</pre>
   (function(){
     var w=document.getElementById('a03-rv'); if(!w) return;
     var PR=[
-      {n:"1. Massiv yig‘indisi",c:".data 5 12 7 3 9\n      li   r1, 0        ; i = 0 (indeks)\n      li   r2, 5        ; n = 5\n      li   r3, 0        ; s = 0\nloop: lw   r4, 0(r1)    ; r4 = a[i]\n      add  r3, r3, r4   ; s = s + a[i]\n      addi r1, r1, 1    ; i = i + 1\n      bne  r1, r2, loop ; i != n bo‘lsa — takror\n      out  r3\n      halt"},
+      {n:"1. Сумма массива",c:".data 5 12 7 3 9\n      li   r1, 0        ; i = 0 (indeks)\n      li   r2, 5        ; n = 5\n      li   r3, 0        ; s = 0\nloop: lw   r4, 0(r1)    ; r4 = a[i]\n      add  r3, r3, r4   ; s = s + a[i]\n      addi r1, r1, 1    ; i = i + 1\n      bne  r1, r2, loop ; i != n bo‘lsa — takror\n      out  r3\n      halt"},
       {n:"2. Massiv maksimumi",c:".data 5 12 7 3 9\n      li   r1, 0\n      li   r2, 5\n      lw   r3, 0(r1)    ; max = a[0]\nloop: addi r1, r1, 1\n      beq  r1, r2, done\n      lw   r4, 0(r1)\n      blt  r4, r3, loop ; a[i] < max — o‘tkazib yuborish\n      mov  r3, r4       ; yangi maksimum\n      j    loop\ndone: out  r3\n      halt"},
       {n:"3. Faktorial 5!",c:"      li   r1, 5\n      li   r2, 1\nloop: mul  r2, r2, r1\n      addi r1, r1, -1\n      bne  r1, r0, loop ; r0 doim 0\n      out  r2\n      halt"},
-      {n:"4 . Запись квадратов в память",c:"      li   r1, 0\n      li   r2, 4\nloop: mul  r3, r1, r1\n      sw   r3, 8(r1)    ; M[8 + i] = i*i\n      addi r1, r1, 1\n      bne  r1, r2, loop\n      halt"}
+      {n:"4. Запись квадратов в память",c:"      li   r1, 0\n      li   r2, 4\nloop: mul  r3, r1, r1\n      sw   r3, 8(r1)    ; M[8 + i] = i*i\n      addi r1, r1, 1\n      bne  r1, r2, loop\n      halt"}
     ];
     var CL={li:'ALU',mov:'ALU',add:'ALU',sub:'ALU',addi:'ALU',mul:'MUL',lw:'LOAD',sw:'STORE',beq:'BRANCH',bne:'BRANCH',blt:'BRANCH',j:'BRANCH',out:'IO',halt:'IO'};
     var CY={ALU:1,MUL:3,LOAD:4,STORE:3,IO:1};
     var sel=w.querySelector('.r-pr'), src=w.querySelector('.r-src'), msg=w.querySelector('.r-msg'), tb=w.querySelector('tbody');
     PR.forEach(function(p,i){var o=document.createElement('option');o.value=i;o.textContent=p.n;sel.appendChild(o);});
     var S;
-    function reg(t){var m=/^r([0-7])$/i.exec((t||'').trim()); if(!m) throw 'registr kutilgan: «'+(t||'')+'»'; return +m[1];}
-    function num(t){var v=parseInt(t,10); if(isNaN(v)) throw 'son kutilgan: «'+(t||'')+'»'; return v;}
-    function mop(t){var m=/^(-?\d+)\((r[0-7])\)$/i.exec((t||'').replace(/\s+/g,'')); if(!m) throw 'ожидаемая операция памяти:'+(t||'')+'» (masalan, 0(r1))'; return [+m[1],reg(m[2])];}
+    function reg(t){var m=/^r([0-7])$/i.exec((t||'').trim()); if(!m) throw 'ожидался регистр: «'+(t||'')+'»'; return +m[1];}
+    function num(t){var v=parseInt(t,10); if(isNaN(v)) throw 'ожидалось число: «'+(t||'')+'»'; return v;}
+    function mop(t){var m=/^(-?\d+)\((r[0-7])\)$/i.exec((t||'').replace(/\s+/g,'')); if(!m) throw 'ожидался операнд в памяти: «'+(t||'')+'» (masalan, 0(r1))'; return [+m[1],reg(m[2])];}
     function asm(){
       var prog=[],lab={},mem=[],e=null,i;
       for(i=0;i<16;i++) mem.push(0);
@@ -791,43 +791,43 @@ Vaqt    = Taktlar / f</pre>
         if(/^\.data\b/i.test(s)){ s.slice(5).trim().split(/[\s,]+/).forEach(function(v,k){ if(v!==''&&k<16) mem[k]=parseInt(v,10)||0; }); return; }
         var m=s.match(/^([A-Za-z_]\w*):\s*(.*)$/); if(m){ lab[m[1].toLowerCase()]=prog.length; s=m[2].trim(); if(!s) return; }
         var op=s.split(/\s+/)[0].toLowerCase(), rest=s.slice(op.length).trim();
-        if(!(op in CL) && !e) e=(ln+1)+'-строка: неизвестная команда'+op+'»';
+        if(!(op in CL) && !e) e=(ln+1)+'-я строка: неизвестная команда «'+op+'»';
         prog.push({op:op,a:rest?rest.split(/\s*,\s*/):[],ln:ln+1,t:s.replace(/\s+/g,' ')});
       });
       S={prog:prog,lab:lab,mem:mem,r:[0,0,0,0,0,0,0,0],pc:0,n:0,cyc:0,cls:{},raw:0,out:[],halt:!!e,lastW:null,chR:-1,chM:-1,rdM:-1,rows:[]};
       tb.innerHTML=''; ['if','id','ex','mem','wb'].forEach(function(k){w.querySelector('.s-'+k).textContent='—';});
-      msg.textContent=e?('Xato: '+e):'Dastur yig‘ildi: '+prog.length+' Щелкните кнопку Step.';
+      msg.textContent=e?('Xato: '+e):'Программа собрана: '+prog.length+' ком. (статически). Нажмите кнопку «Шаг».';
       draw();
     }
-    function target(t){var k=(t||'').trim().toLowerCase(); if(!(k in S.lab)) throw 'belgi topilmadi: «'+t+'»'; return S.lab[k];}
+    function target(t){var k=(t||'').trim().toLowerCase(); if(!(k in S.lab)) throw 'метка не найдена: «'+t+'»'; return S.lab[k];}
     function step(){
       if(S.halt) return false;
-      var p=S.prog[S.pc]; if(!p){S.halt=true;msg.textContent='Компьютер вышел из программы нет остановки.';draw();return false;}
+      var p=S.prog[S.pc]; if(!p){S.halt=true;msg.textContent='PC вышел за пределы программы — нет halt. Остановлено.';draw();return false;}
       var R=S.r,a=p.a,cls=CL[p.op],cyc=CY[cls]||1,npc=S.pc+1,reads=[],wr=null,st={IF:'PC='+S.pc+' → IR ← '+p.t,ID:'',EX:'—',MEM:'—',WB:'—'},res='';
       S.chR=-1;S.chM=-1;S.rdM=-1;
       try{
         var d,s1,s2,v,x,y,ad,mo,c;
         switch(p.op){
           case 'li': d=reg(a[0]); v=num(a[1]); st.ID='rd=r'+d+', imm='+v; st.EX='qiymat '+v; wr=[d,v]; break;
-          case 'mov': d=reg(a[0]); s1=reg(a[1]); reads=[s1]; st.ID='o‘qish: r'+s1+'='+R[s1]; st.EX='o‘tkazish'; wr=[d,R[s1]]; break;
+          case 'mov': d=reg(a[0]); s1=reg(a[1]); reads=[s1]; st.ID='чтение: r'+s1+'='+R[s1]; st.EX='пересылка'; wr=[d,R[s1]]; break;
           case 'add': case 'sub': case 'mul': d=reg(a[0]); s1=reg(a[1]); s2=reg(a[2]); reads=[s1,s2]; x=R[s1]; y=R[s2];
-            v=p.op==='add'?x+y:p.op==='sub'?x-y:x*y; st.ID='o‘qish: r'+s1+'='+x+', r'+s2+'='+y; st.EX='ALU: '+x+(p.op==='add'?' + ':p.op==='sub'?' − ':' × ')+y+' = '+v; wr=[d,v]; break;
-          case 'addi': d=reg(a[0]); s1=reg(a[1]); v=num(a[2]); reads=[s1]; st.ID='o‘qish: r'+s1+'='+R[s1]+', imm='+v; st.EX='ALU: '+R[s1]+' + ('+v+') = '+(R[s1]+v); wr=[d,R[s1]+v]; break;
-          case 'lw': d=reg(a[0]); mo=mop(a[1]); reads=[mo[1]]; ad=mo[0]+R[mo[1]]; if(ad<0||ad>15) throw 'adres '+ad+' вне пределов памяти';
-            st.ID='o‘qish: r'+mo[1]+'='+R[mo[1]]; st.EX='adres = '+mo[0]+' + '+R[mo[1]]+' = '+ad; st.MEM='M['+ad+'] = '+S.mem[ad]+' o‘qildi'; S.rdM=ad; wr=[d,S.mem[ad]]; break;
-          case 'sw': s1=reg(a[0]); mo=mop(a[1]); reads=[s1,mo[1]]; ad=mo[0]+R[mo[1]]; if(ad<0||ad>15) throw 'adres '+ad+' вне пределов памяти';
-            st.ID='o‘qish: r'+s1+'='+R[s1]+', r'+mo[1]+'='+R[mo[1]]; st.EX='adres = '+mo[0]+' + '+R[mo[1]]+' = '+ad; st.MEM='M['+ad+'] ← '+R[s1]; S.mem[ad]=R[s1]; S.chM=ad; res='M['+ad+']='+R[s1]; break;
+            v=p.op==='add'?x+y:p.op==='sub'?x-y:x*y; st.ID='чтение: r'+s1+'='+x+', r'+s2+'='+y; st.EX='ALU: '+x+(p.op==='add'?' + ':p.op==='sub'?' − ':' × ')+y+' = '+v; wr=[d,v]; break;
+          case 'addi': d=reg(a[0]); s1=reg(a[1]); v=num(a[2]); reads=[s1]; st.ID='чтение: r'+s1+'='+R[s1]+', imm='+v; st.EX='ALU: '+R[s1]+' + ('+v+') = '+(R[s1]+v); wr=[d,R[s1]+v]; break;
+          case 'lw': d=reg(a[0]); mo=mop(a[1]); reads=[mo[1]]; ad=mo[0]+R[mo[1]]; if(ad<0||ad>15) throw 'adres '+ad+' за пределами памяти';
+            st.ID='чтение: r'+mo[1]+'='+R[mo[1]]; st.EX='adres = '+mo[0]+' + '+R[mo[1]]+' = '+ad; st.MEM='M['+ad+'] = '+S.mem[ad]+' прочитано'; S.rdM=ad; wr=[d,S.mem[ad]]; break;
+          case 'sw': s1=reg(a[0]); mo=mop(a[1]); reads=[s1,mo[1]]; ad=mo[0]+R[mo[1]]; if(ad<0||ad>15) throw 'adres '+ad+' за пределами памяти';
+            st.ID='чтение: r'+s1+'='+R[s1]+', r'+mo[1]+'='+R[mo[1]]; st.EX='adres = '+mo[0]+' + '+R[mo[1]]+' = '+ad; st.MEM='M['+ad+'] ← '+R[s1]; S.mem[ad]=R[s1]; S.chM=ad; res='M['+ad+']='+R[s1]; break;
           case 'beq': case 'bne': case 'blt': s1=reg(a[0]); s2=reg(a[1]); reads=[s1,s2]; x=R[s1]; y=R[s2]; var tg=target(a[2]);
-            c=p.op==='beq'?x===y:p.op==='bne'?x!==y:x<y; st.ID='o‘qish: r'+s1+'='+x+', r'+s2+'='+y;
-            if(c){npc=tg;cyc=3;st.EX='условие true → PC ← '+tg;res='o‘tish bajarildi';} else {cyc=1;st.EX='условие ложно → непрерывно';res='o‘tish yo‘q';} break;
-          case 'j': npc=target(a[0]); cyc=2; st.ID='belgi: '+a[0]; st.EX='PC ← '+npc; res='o‘tish'; break;
-          case 'out': s1=reg(a[0]); reads=[s1]; st.ID='o‘qish: r'+s1+'='+R[s1]; st.EX='chiqish ← '+R[s1]; S.out.push(R[s1]); res='chiqish: '+R[s1]; break;
-          case 'halt': S.halt=true; st.ID='halt'; st.EX='protsessor to‘xtadi'; res='halt'; break;
-          default: throw 'noma’lum buyruq';
+            c=p.op==='beq'?x===y:p.op==='bne'?x!==y:x<y; st.ID='чтение: r'+s1+'='+x+', r'+s2+'='+y;
+            if(c){npc=tg;cyc=3;st.EX='условие истинно → PC ← '+tg;res='переход выполнен';} else {cyc=1;st.EX='условие ложно → дальше';res='перехода нет';} break;
+          case 'j': npc=target(a[0]); cyc=2; st.ID='belgi: '+a[0]; st.EX='PC ← '+npc; res='переход'; break;
+          case 'out': s1=reg(a[0]); reads=[s1]; st.ID='чтение: r'+s1+'='+R[s1]; st.EX='вывод ← '+R[s1]; S.out.push(R[s1]); res='вывод: '+R[s1]; break;
+          case 'halt': S.halt=true; st.ID='halt'; st.EX='процессор остановился'; res='halt'; break;
+          default: throw 'неизвестная команда';
         }
-      }catch(err){S.halt=true;msg.textContent='Xato ('+p.ln+'-qator): '+err;draw();return false;}
+      }catch(err){S.halt=true;msg.textContent='Ошибка ('+p.ln+'-qator): '+err;draw();return false;}
       if(!st.ID) st.ID='—';
-      if(wr){ if(wr[0]!==0){R[wr[0]]=wr[1];S.chR=wr[0];st.WB='r'+wr[0]+' ← '+wr[1];res='r'+wr[0]+'='+wr[1];} else {st.WB='r0 не записывается (всегда 0)';res='r0=0';} }
+      if(wr){ if(wr[0]!==0){R[wr[0]]=wr[1];S.chR=wr[0];st.WB='r'+wr[0]+' ← '+wr[1];res='r'+wr[0]+'='+wr[1];} else {st.WB='в r0 запись не выполняется (всегда 0)';res='r0=0';} }
       var raw=(S.lastW!==null&&S.lastW!==0&&reads.indexOf(S.lastW)>=0)?('RAW r'+S.lastW):'';
       if(raw) S.raw++;
       S.lastW=wr?wr[0]:null;
@@ -835,8 +835,8 @@ Vaqt    = Taktlar / f</pre>
       if(S.rows.length<400) S.rows.push([S.n,S.pc,p.t,res,cyc,raw]);
       ['IF','ID','EX','MEM','WB'].forEach(function(k){w.querySelector('.s-'+k.toLowerCase()).textContent=st[k];});
       S.pc=npc;
-      if(S.n>=3000&&!S.halt){S.halt=true;msg.textContent='Более 3000 команд может быть бесконечным циклом.';}
-      else if(S.halt) msg.textContent='Выход: '+(S.out.join(', ')||'—');
+      if(S.n>=3000&&!S.halt){S.halt=true;msg.textContent='превышено 3000 команд — возможно, это бесконечный цикл.';}
+      else if(S.halt) msg.textContent='Программа завершена. Вывод: '+(S.out.join(', ')||'—');
       else msg.textContent='Bajarildi: '+p.t;
       return !S.halt;
     }
@@ -846,7 +846,7 @@ Vaqt    = Taktlar / f</pre>
       tb.innerHTML=S.rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td class="raw">'+r[5]+'</td></tr>';}).join('');
       var tr=w.querySelector('.r-tr'); tr.scrollTop=tr.scrollHeight;
       var k=Object.keys(S.cls).map(function(c){return c+': '+S.cls[c];}).join(', ');
-      w.querySelector('.r-stat').innerHTML='Statik: '+S.prog.length+' · Dinamik (IC): <b>'+S.n+'</b> · Taktlar: <b>'+S.cyc+'</b> · CPI: <b>'+(S.n?(S.cyc/S.n).toFixed(2):'—')+'</b> · RAW: '+S.raw+'<br>'+(k||'sinflar: —')+'<br>Chiqish: '+(S.out.join(', ')||'—');
+      w.querySelector('.r-stat').innerHTML='Statik: '+S.prog.length+' · Dinamik (IC): <b>'+S.n+'</b> · Такты: <b>'+S.cyc+'</b> · CPI: <b>'+(S.n?(S.cyc/S.n).toFixed(2):'—')+'</b> · RAW: '+S.raw+'<br>'+(k||'классы: —')+'<br>Вывод: '+(S.out.join(', ')||'—');
     }
     function load(){src.value=PR[+sel.value].c;asm();}
     sel.addEventListener('change',load);
@@ -859,10 +859,10 @@ Vaqt    = Taktlar / f</pre>
 
   <h3>Эксперименты: сначала прогноз, затем проверьте в симуляторе</h3>
   <div class="w-trials" data-title="Последовательность выполнения"><script type="application/json">
-  [{"t":"Массивная сумма: IC","task":"<p>Программа No 1: 3 ед . <code>li</code>, цикл тела 4 команды, 5 итераций, затем <code>out</code> и <code>halt</code>.</p>","predict":{"q":"Сколько динамических команд (IC)?","o":["25","9","20","30"],"a":0},"result":"IC = 25","why":"3 + 5 × 4 + 2 = 25. Statik buyruqlar esa atigi 9 ta.","more":"Нажмите на кнопку \"До конца\" и проверьте статистику."},
-   {"t":"Массивная сумма: такты","task":"<p>Такты: li 1, lw 4, add и addi 1, bne если исполнено 3, if не исполнено 1, out и halt 1.</p>","predict":{"q":"Всего тактов и CPI?","o":["48 takt, CPI = 1,92","25 takt, CPI = 1","60 takt, CPI = 2,4","43 takt, CPI = 1,72"],"a":0},"result":"48 takt, CPI = 1,92","why":"3 + 5 × (4 + 1 + 1) + 4 × 3 + 1 + 2 = 48. Eng katta ulush — lw (20 takt): xotiraga murojaat eng qimmat amal.","more":"Таким образом, кеши (6×7 выступлений) важны для производительности."},
-   {"t":"RAW bog‘liqliklar","task":"<p>Тело цикла программы No 1: <code>lw r4</code> → <code>add r3, r3, r4</code> → <code>addi r1, r1, 1</code> → <code>bne r1, r2</code>.</p>","predict":{"q":"Сколько соседних пар RAW в одной итерации?","o":["2","1","3","0"],"a":0},"result":"2 (lw→add r4, addi→bne r1)","why":"Всего 10 за 5 итераций. В простом конвейере каждая может вызвать ожидание (stall) — лекция 4.","more":"Компиляторы перенастраивают команды, удаляя связанные пары друг от друга."},
-   {"t":"Faktorial","task":"<p>3-dastur: r1 = 5 dan 1 gacha kamayadi, har safar <code>mul</code>.</p>","predict":{"q":"Chiqish qiymati?","o":["120","24","720","5"],"a":0},"result":"120","why":"5 × 4 × 3 × 2 × 1 = 120. mul 5 marta bajariladi (har biri 3 takt)."}]
+  [{"t":"Сумма массива: IC","task":"<p>Программа 1: 3 команды <code>li</code>, тело цикла из 4 команд, 5 итераций, затем <code>out</code> и <code>halt</code>.</p>","predict":{"q":"Чему равно динамическое число команд (IC)?","o":["25","9","20","30"],"a":0},"result":"IC = 25","why":"3 + 5 × 4 + 2 = 25. А статических команд всего 9.","more":"Нажмите кнопку «До конца» и проверьте по статистике."},
+   {"t":"Сумма массива: такты","task":"<p>Такты: li — 1, lw — 4, add и addi — 1, bne — 3 при переходе и 1 без перехода, out и halt — 1.</p>","predict":{"q":"Всего тактов и CPI?","o":["48 takt, CPI = 1,92","25 takt, CPI = 1","60 takt, CPI = 2,4","43 takt, CPI = 1,72"],"a":0},"result":"48 takt, CPI = 1,92","why":"3 + 5 × (4 + 1 + 1) + 4 × 3 + 1 + 2 = 48. Наибольшая доля — lw (20 тактов): обращение к памяти — самая дорогая операция.","more":"Поэтому кэши (лекции 6–7) важны для производительности."},
+   {"t":"Зависимости RAW","task":"<p>Тело цикла программы 1: <code>lw r4</code> → <code>add r3, r3, r4</code> → <code>addi r1, r1, 1</code> → <code>bne r1, r2</code>.</p>","predict":{"q":"Сколько соседних пар RAW в одной итерации?","o":["2","1","3","0"],"a":0},"result":"2 (lw→add по r4, addi→bne по r1)","why":"Всего 10 за 5 итераций. В простом конвейере каждая может вызвать ожидание (stall) — лекция 4.","more":"Компиляторы переставляют команды, отодвигая зависимые пары друг от друга."},
+   {"t":"Faktorial","task":"<p>Программа 3: r1 уменьшается от 5 до 1, каждый раз выполняется <code>mul</code>.</p>","predict":{"q":"Значение на выходе?","o":["120","24","720","5"],"a":0},"result":"120","why":"5 × 4 × 3 × 2 × 1 = 120. mul выполняется 5 раз (по 3 такта)."}]
   </script></div>
 
   <h3>Форма отчёта</h3>
@@ -880,14 +880,14 @@ Vaqt    = Taktlar / f</pre>
   <p class="lead-p">8 заданий: от расстановки по порядку и чтения до написания собственных анализаторов на Python. <code>input()</code> — без текста-приглашения.</p>
 
   <div class="w-order" data-title="1. Последовательность выполнения команды lw" data-desc="Расставьте в правильном порядке действия для команды lw r4, 8(r1)."><script type="application/json">
-  ["IR ← M[PC], PC ← ПК + 1 (IF)","Opcode = lw aniqlanadi, r1 o‘qiladi (ID)","Adres = 8 + r1 hisoblanadi (EX)","M[адрес] считывается из памяти (MEM)","r4 ← Читанное значение (WB)"]
+  ["IR ← M[PC], PC ← ПК + 1 (IF)","Определяется Opcode = lw, читается r1 (ID)","Вычисляется адрес = 8 + r1 (EX)","M[адрес] читается из памяти (MEM)","r4 ← прочитанное значение (WB)"]
   </script></div>
 
   <div class="w-quiz" data-title="2. Результаты симулятора" data-desc="Выполните программы в KTE-R и ответьте на вопросы."><script type="application/json">
-  [{"q":"Какой максимальный выход программы 2?","o":["12","9","36","5"],"a":0,"e":".data 5 12 7 3 9 → maksimum 12."},
+  [{"q":"Чему равен вывод программы 2 (максимум)?","o":["12","9","36","5"],"a":0,"e":".data 5 12 7 3 9 → maksimum 12."},
    {"q":"Какое значение в M[11] после программы 4?","o":["9","3","16","0"],"a":0,"e":"i = 3: M[8 + 3] = 3 × 3 = 9."},
-   {"q":"Сколько раз в программе 2 выполняется mov r3, r4?","o":["1 marta","4 marta","0 marta","5 marta"],"a":0,"e":"Faqat a[1] = 12 da yangi maksimum topiladi; 7, 3, 9 — 12 dan kichik."},
-   {"q":"В программе 3 сколько команд bne будет выполняться в общей сложности, и сколько переходов произойдет?","o":["5 раз, 4 прохода","5 раз, 5 проходов","4 раза, 4 прохода","1 marta"],"a":0,"e":"r1 = 5, 4, 3, 2, 1 → 5 marta; oxirgisida r1 = 0, o‘tish yo‘q."}]
+   {"q":"Сколько раз в программе 2 выполняется «mov r3, r4»?","o":["1 marta","В 4 раза","В 0 раз","В 5 раз"],"a":0,"e":"Новый максимум находится только при a[1] = 12; 7, 3, 9 — меньше 12."},
+   {"q":"Сколько всего раз выполняется bne в программе 3 и сколько раз происходит переход?","o":["5 раз, 4 перехода","5 раз, 5 переходов","4 раза, 4 перехода","1 marta"],"a":0,"e":"r1 = 5, 4, 3, 2, 1 → 5 раз; в последний раз r1 = 0, перехода нет."}]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="3. Статическое и динамическое число команд" data-desc="В одной строке 4 числа: p (команды до цикла), b (тело цикла), k (число итераций), e (команды после цикла). Выведите: «Statik: S», «Dinamik: D», «Nisbat: D/S» (2 знака)." data-stdin="3 4 5 2">
@@ -992,7 +992,7 @@ else:
   </script></div>
 
   <div class="w-match" data-title="8. Команда и работающий этап"><script type="application/json">
-  [["lw r4, 0(r1)","Читает из памяти на этапе MEM, записывает в регистр на WB"],["sw r4, 0(r1)","Записывает в память на этапе MEM, не использует WB"],["add r3, r3, r4","EX записывает в ALU, WB - в регистр, MEM не используется"],["bne r1, r2, loop","Сопоставляет и преобразует ПК в EX"],["halt","Остановить процессор на этапе выполнения"]]
+  [["lw r4, 0(r1)","На ступени MEM читает из памяти, на WB пишет в регистр"],["sw r4, 0(r1)","На ступени MEM пишет в память, WB не используется"],["add r3, r3, r4","ALU на EX, запись в регистр на WB, MEM не используется"],["bne r1, r2, loop","На ступени EX сравнивает и изменяет PC"],["halt","Останавливает процессор на ступени выполнения"]]
   </script></div>
 </section>
 
@@ -1059,10 +1059,10 @@ print(f"Buyruqlar: {n}")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Перед циклом 2, тело 5, 100 итераций, затем 1 команда.","o":["503","8","500","108"],"a":0,"e":"2 + 100 × 5 + 1 = 503."},
-   {"q":"IC = 200 mln, taktlar = 300 mln. CPI va IPC?","o":["CPI 1,5; IPC ≈ 0,67","CPI 0,67; IPC 1,5","CPI 1,5; IPC 1,5","CPI 300; IPC 200"],"a":0,"e":"CPI = 300/200; IPC = 1/CPI."},
-   {"q":"В каких парах есть зависимость RAW?","o":["addi r1, r1, 1 → bne r1, r2, loop (включает в себя)","add r3, r1, r2 → add r4, r5, r6","sw r4, 0(r1) → li r2, 5","li r1, 0 → li r2, 5"],"a":0,"e":"bne читает r1, записанное в названии."},
-   {"q":"Какой этап команды sw не использует?","o":["WB","EX","MEM","IF"],"a":0,"e":"Результат не будет записан в регистр."},
+  [{"q":"До цикла 2 команды, в теле 5, итераций 100, затем 1 команда. Динамический IC?","o":["503","8","500","108"],"a":0,"e":"2 + 100 × 5 + 1 = 503."},
+   {"q":"IC = 200 млн, тактов = 300 млн. CPI и IPC?","o":["CPI 1,5; IPC ≈ 0,67","CPI 0,67; IPC 1,5","CPI 1,5; IPC 1,5","CPI 300; IPC 200"],"a":0,"e":"CPI = 300/200; IPC = 1/CPI."},
+   {"q":"В какой паре есть зависимость RAW?","o":["addi r1, r1, 1 → bne r1, r2, loop","add r3, r1, r2 → add r4, r5, r6","sw r4, 0(r1) → li r2, 5","li r1, 0 → li r2, 5"],"a":0,"e":"bne читает r1, записанный командой addi."},
+   {"q":"Какую ступень не использует команда sw?","o":["WB","EX","MEM","IF"],"a":0,"e":"Результат в регистр не записывается."},
    {"q":"6 bitli ishorali imm = 0x3C. Uning qiymati?","o":["−4","60","4","−60"],"a":0,"e":"60 ≥ 32 → 60 − 64 = −4."}]
   </script></div>
 </section>
@@ -1091,7 +1091,7 @@ print(f"Buyruqlar: {n}")
     <li>Напишите ту же задачу на C и сравните с кодом x86-64 (-O2) в Compiler Explorer.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Вычислить количество парных чисел в массиве (8 цифр) (совет: придумайте способ вычитания на 2 или проверки пары).","Найти минимум массива.","1 dan n gacha sonlar yig‘indisi (n = 10).","Вычислить произведение двух чисел путем сложения (без использования множителя).","Копирование массива в другую область памяти (M[0..4] → M[8..12]).","Подсчитать количество элементов в массиве, равных данному числу.","Запишите первые 8 чисел Фибоначчи в память.","Умножить элементы массива на 2 и записать их в свое место.","Скалярное произведение двух массивов (M[0..3] и M[4..7]).","Расчет степени числа: 34 (цикл с множеством).","Описание массива в обратном порядке на другую сферу.","Подсчитать количество положительных и отрицательных чисел в массиве отдельно."]
+  ["Подсчитать количество чётных чисел в массиве (8 чисел). Подсказка: придумайте цикл с вычитанием 2 или способ проверки чётности.","Найти минимум массива.","Сумма чисел от 1 до n (n = 10).","Вычислить произведение двух чисел через сложение (без mul).","Скопировать массив в другую область памяти (M[0..4] → M[8..12]).","Подсчитать элементы массива, равные заданному числу.","Записать в память первые 8 чисел Фибоначчи.","Умножить элементы массива на 2 и записать на то же место.","Скалярное произведение двух массивов (M[0..3] и M[4..7]).","Вычислить степень числа: 3⁴ (цикл с mul).","Записать массив в обратном порядке в другую область.","Подсчитать отдельно количество положительных и отрицательных чисел в массиве."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1434,7 +1434,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

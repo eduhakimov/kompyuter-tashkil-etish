@@ -670,16 +670,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Shina (bus)","d":"A set of common communication lines connecting computer devices that transmit signals according to certain rules (protocols)."},
-   {"t":"The data bus","d":"Ma’lumotlarni uzatadigan liniyalar; ikki tomonlama. Kengligi (8, 16, 32, 64 bit) bir uzatishdagi bitlar sonini belgilaydi."},
-   {"t":"Address bus","d":"Murojaat qilinayotgan xotira katagi yoki port manzilini uzatadi; odatda protsessordan bir tomonga. n bit → 2ⁿ manzil."},
-   {"t":"Control bus","d":"Amal turini va vaqtini bildiruvchi signallar: o‘qish/yozish, takt, tayyorlik, uzilish so‘rovi, shina so‘rovi va h.k."},
-   {"t":"Bus cycle","d":"The sequence of beats that goes into a single complete transfer operation (such as reading one word from memory)."},
-   {"t":"Bandwidth","d":"The amount of data that can be transmitted per unit time: MB/s, GB/s or Gbit/s."},
-   {"t":"MT/s","d":"Megatransfers per second — sekundiga million uzatish. DDR xotirada takt boshiga 2 ta uzatish bo‘lgani uchun MT/s = 2 × MHz."},
-   {"t":"Arbitraj","d":"The process of deciding which of several devices to allow access to when they request a channel."},
-   {"t":"Bus master","d":"A device (processor, DMA controller) that takes control of the train and can start transmitting itself."},
-   {"t":"Point-to-point connection","d":"A separate channel (PCIe, UPI, Infinity Fabric) that directly connects two devices is an alternative to a common bus."}
+   {"t":"Shina (bus)","d":"A set of shared communication lines that connect computer devices and carry signals according to defined rules (a protocol)."},
+   {"t":"Data bus","d":"Lines that carry data; bidirectional. The width (8, 16, 32, 64 bits) determines the number of bits per transfer."},
+   {"t":"Address bus","d":"Carries the address of the memory cell or port being accessed; usually one-way, from the processor. n bits → 2ⁿ addresses."},
+   {"t":"Control bus","d":"Signals indicating the type and timing of an operation: read/write, clock, ready, interrupt request, bus request, etc."},
+   {"t":"Bus cycle","d":"The sequence of clock cycles needed for one complete transfer operation (for example, reading one word from memory)."},
+   {"t":"Bandwidth","d":"The amount of data transferred per unit of time: MB/s, GB/s or Gbit/s."},
+   {"t":"MT/s","d":"Megatransfers per second — a million transfers each second. Since DDR memory makes 2 transfers per clock cycle, MT/s = 2 × MHz."},
+   {"t":"Arbitraj","d":"The process of deciding which of several devices requesting the bus at the same time is granted access."},
+   {"t":"Bus master","d":"A device that has obtained control of the bus and can initiate transfers itself (the processor, a DMA controller)."},
+   {"t":"Point-to-point connection","d":"A dedicated channel that connects two devices directly (PCIe, UPI, Infinity Fabric) — an alternative to a shared bus."}
   ]
   </script></div>
 </section>
@@ -731,10 +731,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </tbody></table></div>
   <div class="callout info"><span class="ct">Did you know?</span><p>In a modern computer there is almost no physical “single system bus” left: the memory controller is inside the processor, RAM is connected to it by separate channels, the graphics card and NVMe by PCIe, and the chipset by DMI. But the concepts of data / address / control survive: they have now become fields inside <b>packets</b> (for example, a PCIe packet header carries the address and the command type).</p></div>
   <div class="w-tf" data-title="Quick check: Topic 8.1"><script type="application/json">
-  [{"s":"The system bus consists of three functional groups: data, address and control.","a":true,"e":"The classic model has just these three tires."},
-   {"s":"On a common chip, two devices can transmit data simultaneously.","a":false,"e":"A common chain has only one transmitter at a time and therefore requires arbitrage."},
-   {"s":"PCI Express is a parallel common bus.","a":false,"e":"PCIe is a serial, point-to-point connection."},
-   {"s":"In modern CPUs, the memory controller is located inside the CPU itself.","a":true,"e":"Therefore, there was no need for the FSB and the northern bridge."}]
+  [{"s":"The system bus consists of three functional groups: data, address and control.","a":true,"e":"The classic model has exactly these three buses."},
+   {"s":"On a shared bus two devices can transmit data at the same time.","a":false,"e":"On a shared bus there is only one transmitter at a time — that is why arbitration is needed."},
+   {"s":"PCI Express is a parallel shared bus.","a":false,"e":"PCIe is a serial, point-to-point connection."},
+   {"s":"In modern processors the memory controller is located in the processor itself.","a":true,"e":"That is why the FSB and the northbridge are no longer needed."}]
   </script></div>
 </section>
 
@@ -822,23 +822,23 @@ for n in [16, 20, 24, 32, 36, 48]:
   (function(){
     var w=document.getElementById('m08-sikl'); if(!w) return;
     var OPS=[
-      [["T1","2000h","","ALE","The processor puts the address in the address bar. ALE signals commands devices to lock the address. All devices decode the address RAM recognizes itself."],
-       ["T2","2000h","","MEMR#","On the command line, MEMR# (read from memory) is activated. RAM will start reading the requested cell."],
-       ["T3","2000h","5A3Ch","MEMR#, READY","RAM puts the data into a datasheet and says \"ready\" with READY."],
-       ["T4","","5A3Ch","—","Protsessor ma’lumot shinasidagi qiymatni AX registriga yozib oladi, signallar o‘chadi. Sikl tugadi: AX = 5A3Ch.","cpu"]],
-      [["T1","2000h","","ALE","The processor puts the address in the address bar, and RAM decodes it."],
-       ["T2","2000h","1234h","MEMW#","The processor will output 1234h from the AX into a data stream and activate MEMW# (write to memory)."],
-       ["T3","2000h","1234h","MEMW#, READY","RAM writes data to the cell and gives READY."],
-       ["T4","","","—","Signallar o‘chadi. Sikl tugadi: [2000h] = 1234h.","mem"]],
-      [["T1","0060h","","ALE, M/IO#=0","The address is put in the address bar, but M/IO# indicates that it's a PORT address and not a memory. RAM doesn't respond, keyboard controller recognizes itself."],
-       ["T2","0060h","","IOR#","IOR# (read from port) is enabled."],
-       ["T3","0060h","1Eh","IOR#, READY","The keyboard controller will output the scan code (button 1Eh A) to the data stream."],
-       ["T4","","1Eh","—","The processor writes the value to AL. Read over port finished.","io"]],
-      [["T1","2000h","","ALE","Address is inserted in the address bar."],
-       ["T2","2000h","","MEMR#","MEMR# is activated, but this slow memory READY has not yet been allocated."],
-       ["Tw","2000h","","MEMR#, READY=0","KUTISH TAKTI (wait state): READY = 0 bo‘lgani uchun protsessor hech narsa qilmay bir takt kutadi. Sekin qurilmalar shinani shunday «sekinlashtiradi»."],
-       ["T3","2000h","5A3Ch","MEMR#, READY","Finally, the data is ready: RAM discharges it to the tire and gives READY."],
-       ["T4","","5A3Ch","—","The processor writes to the AX, and it's five beats in a cycle instead of four.","cpu"]]];
+      [["T1","2000h","","ALE","The processor puts the address on the address bus. The ALE signal tells the devices to “latch” the address. All devices decode the address — the RAM recognises itself."],
+       ["T2","2000h","","MEMR#","MEMR# (memory read) is asserted on the control bus. RAM starts reading the requested cell."],
+       ["T3","2000h","5A3Ch","MEMR#, READY","RAM puts the data on the data bus and says “ready” with READY."],
+       ["T4","","5A3Ch","—","The processor latches the value on the data bus into register AX, and the signals are removed. The cycle is over: AX = 5A3Ch.","cpu"]],
+      [["T1","2000h","","ALE","The processor puts the address on the address bus, and RAM decodes it."],
+       ["T2","2000h","1234h","MEMW#","The processor puts 1234h from AX on the data bus and asserts MEMW# (memory write). Note that in a write the data comes from the processor."],
+       ["T3","2000h","1234h","MEMW#, READY","RAM writes the data into the cell and asserts READY."],
+       ["T4","","","—","The signals are removed. The cycle is over: [2000h] = 1234h.","mem"]],
+      [["T1","0060h","","ALE, M/IO#=0","The address is placed on the address bus, but the M/IO# signal indicates that this is a PORT address, not a memory address. RAM does not respond; the keyboard controller recognises itself."],
+       ["T2","0060h","","IOR#","IOR# (port read) is asserted."],
+       ["T3","0060h","1Eh","IOR#, READY","The keyboard controller puts the scan code (1Eh — the “A” key) on the data bus."],
+       ["T4","","1Eh","—","The processor writes the value into AL. The port read is complete.","io"]],
+      [["T1","2000h","","ALE","The address is placed on the address bus."],
+       ["T2","2000h","","MEMR#","MEMR# has been asserted, but this is slow memory — READY has not been given yet."],
+       ["Tw","2000h","","MEMR#, READY=0","WAIT STATE: because READY = 0, the processor waits one cycle doing nothing. This is how slow devices “slow down” the bus."],
+       ["T3","2000h","5A3Ch","MEMR#, READY","Finally the data is ready: RAM puts it on the bus and asserts READY."],
+       ["T4","","5A3Ch","—","The processor latches it into AX. The cycle took 5 cycles instead of 4 — 25% slower.","cpu"]]];
     var op=0,k=-1,sel=w.querySelector('.s-op');
     function show(){
       var st=OPS[op],ts=w.querySelector('.s-t'),h='';
@@ -847,11 +847,11 @@ for n in [16, 20, 24, 32, 36, 48]:
       function set(c,v,col){var l=w.querySelector(c);l.setAttribute('stroke',v?col:'#555');l.setAttribute('stroke-width',v?8:5);}
       set('.s-ab',s[1],'#A78BFA');set('.s-db',s[2],'#22D3EE');set('.s-cb',s[3]&&s[3]!=='—','#FBBF24');
       w.querySelector('.s-av').textContent=s[1]?'manzil: '+s[1]:'';
-      w.querySelector('.s-dv').textContent=s[2]?'ma’lumot: '+s[2]:'';
+      w.querySelector('.s-dv').textContent=s[2]?'data: '+s[2]:'';
       w.querySelector('.s-cv').textContent=s[3]&&s[3]!=='—'?s[3]:'';
       w.querySelector('.s-cpu').textContent=(op===2)?(k>=3?'AL = 1Eh':'AL = ?'):(op===1?'AX = 1234h':(k===st.length-1?'AX = 5A3Ch':'AX = ?'));
       w.querySelector('.s-mem').textContent=(op===1&&k>=2)?'[2000h] = 1234h':'[2000h] = 5A3Ch';
-      w.querySelector('.s-desc').innerHTML=k<0?'Choose an operation and press “Next clock”.':'<b>'+s[0]+':</b> '+s[4]+(k===st.length-1?' <br>:ik-bayroq: Yana bir amalni tanlab ko‘ring.':'');
+      w.querySelector('.s-desc').innerHTML=k<0?'Choose an operation and press “Next clock”.':'<b>'+s[0]+':</b> '+s[4]+(k===st.length-1?' <br>:ik-bayroq: Try choosing another operation.':'');
     }
     w.querySelector('.s-next').addEventListener('click',function(){if(k<OPS[op].length-1)k++;show();});
     w.querySelector('.s-reset').addEventListener('click',function(){k=-1;show();});
@@ -868,7 +868,7 @@ for n in [16, 20, 24, 32, 36, 48]:
   <p><b>Arbitration methods.</b> <b>Centralized</b>: a single arbiter (for example, in the chipset) accepts requests and grants access by priority; a variant is the <b>daisy chain</b>: the grant signal is passed from device to device, and the nearer device has priority. <b>Distributed</b>: each device puts its own priority on the bus, and the highest one identifies itself. On the PCI bus a central arbiter worked with REQ#/GNT# pairs.</p>
   <p><b>Multiplexed bus.</b> To save lines, the address and data are sent in turn over the same wires (AD0–AD15 in the 8086, AD[31:0] in PCI): first the address, then the data. It is cheap, but every cycle needs an extra clock.</p>
   <div class="w-match" data-title="Signal and its function"><script type="application/json">
-  [["MEMR#","Xotiradan o‘qish"],["IOW#","Portga yozish"],["READY","The unit is ready (end burning cycles)"],["HOLD / HLDA","Ask and Give (DMA)"],["ALE","Lock an address on a multiplexed line"],["CLK","Takt signal of synchronous rail"]]
+  [["MEMR#","Reading from memory"],["IOW#","Writing to a port"],["READY","The device is ready (ends the wait states)"],["HOLD / HLDA","Requesting and granting the bus (DMA)"],["ALE","Latching the address from a multiplexed line"],["CLK","The clock signal of a synchronous bus"]]
   </script></div>
 </section>
 
@@ -931,7 +931,7 @@ for n in [16, 20, 24, 32, 36, 48]:
       q('.b-res').textContent=(GB>=1?GB.toFixed(2)+' GB/s':(Bps/1e6).toFixed(1)+' MB/s')+'  ('+Gbit.toFixed(2)+' Gbit/s)';
       q('.b-bar').style.width=Math.min(100,Math.log10(Bps/1e6+1)/Math.log10(200001)*100)+'%';
       var t20=20e9/Bps;
-      q('.b-note').textContent='Hisob: '+b+'/8 B × '+mts.toLocaleString('uz')+' MT/s × '+c+' × '+e+'\n20 GB li fayl nazariy jihatdan '+(t20<60?t20.toFixed(1)+' soniyada':(t20/60).toFixed(1)+' daqiqada')+' passes (if only this tire is restricted).';
+      q('.b-note').textContent='Hisob: '+b+'/8 B × '+mts.toLocaleString('uz')+' MT/s × '+c+' × '+e+'\nA 20 GB file would theoretically transfer in '+(t20<60?t20.toFixed(1)+' seconds':(t20/60).toFixed(1)+' minutes')+' (if only this bus is the limit).';
     }
     ['.b-w','.b-f','.b-x','.b-c','.b-e'].forEach(function(c){q(c).addEventListener('input',calc);q(c).addEventListener('change',calc);});
     q('.b-pre').addEventListener('change',function(){var v=this.value;if(!v)return;v=v.split(',');q('.b-w').value=v[0];q('.b-f').value=v[1];q('.b-x').value=v[2];q('.b-c').value=v[3];q('.b-e').value=v[4];calc();});
@@ -1057,30 +1057,30 @@ else:
     <li>Modern buses are serial and point-to-point; uncompressed 4K60 ≈ 12 Gbit/s.</li>
   </ol></div>
   <div class="w-order" data-title="Put the memory read bus cycle in order"><script type="application/json">
-  ["The processor inserts the address into the address bar","Devices decode the address, RAM recognizes itself","Activate MEMR# on the command line","RAM extracts data into a data bus and returns READY","The processor writes data to the register and switches off signals"]
+  ["The processor puts the address on the address bus","The devices decode the address, and RAM recognises itself","MEMR# is asserted on the control bus","RAM puts the data on the data bus and asserts READY","The processor latches the data into a register and the signals are removed"]
   </script></div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"The address bar is typically two-sided.","a":false,"e":"The address is given by the master (usually a processor or DMA) one-way."},
+  [{"s":"The address bus is usually bidirectional.","a":false,"e":"The address is supplied by the master (usually the processor or DMA) — one direction only."},
    {"s":"A 36-bit address bus can address 64 GB of memory.","a":true,"e":"2³⁶ = 64 GiB."},
-   {"s":"A delay is added when a slow device delays the READY signal.","a":true,"e":"The processor cycles the tire until it reaches READY."},
-   {"s":"PCI (32 bits, 33 MGs) has a throughput of about 133 MB/s.","a":true,"e":"4 bayt × 33,33 mln = 133 MB/s."},
-   {"s":"Siqilmagan 4K60 video USB 3.2 Gen 2 (10 Gbit/s) orqali bemalol o‘tadi.","a":false,"e":"≈ 12 Gbit/s needed 10 Gbit/s is not enough, compression or subdiscretion required."}]
+   {"s":"A wait state is added when a slow device delays the READY signal.","a":true,"e":"The processor stretches the bus cycle until READY arrives."},
+   {"s":"The bandwidth of PCI (32-bit, 33 MHz) is about 133 MB/s.","a":true,"e":"4 bayt × 33,33 mln = 133 MB/s."},
+   {"s":"Uncompressed 4K60 video easily fits through USB 3.2 Gen 2 (10 Gbit/s).","a":false,"e":"About 12 Gbit/s is required — 10 Gbit/s is not enough, so compression or subsampling is needed."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 8"><script type="application/json">
-  [{"q":"Which tire works both ways?","o":["Data bus","Adres shinasi","Takt line only","Hech biri"],"a":0,"e":"The data is sent from the device to the processor when it's read, and from the processor to the device when it's written."},
-   {"q":"How much memory does the 20-bit address bus of an Intel 8086 address?","o":["1 MB","64 KB","16 MB","4 GB"],"a":0,"e":"2²⁰ = 1 048 576 bayt."},
-   {"q":"Read from port control signals?","o":["IOR#","MEMR#","MEMW#","IOW#"],"a":0,"e":"IOR# — I/O Read."},
-   {"q":"What is added to a synchronous circuit for slow construction?","o":["Wait states","Additional address line","Ikkinchi protsessor","Kesh qatori"],"a":0,"e":"READY = 0 bo‘lsa, protsessor kutadi."},
-   {"q":"DDR4-2666, what is the approximate bandwidth of 1 channel (64 bits)?","o":["21,3 GB/s","2,66 GB/s","42,6 GB/s","10,6 GB/s"],"a":0,"e":"8 B × 2666 MT/s ≈ 21,3 GB/s."},
-   {"q":"What prevents parallel tires from achieving higher speeds?","o":["Signals skew and crosstalk","Whether too many bits fill the memory","Kodlashning yo‘qligi","Uzilishlar"],"a":0,"e":"That's why high-speed interfaces are sequential."},
-   {"q":"What's the percentage of useful data in 8b/10b encoding?","o":["80%","98,5%","50%","100%"],"a":0,"e":"Eight out of 10 bits are information."},
-   {"q":"What is the approximate uncompressed 1080p60 (24 bit) stream?","o":["≈ 3 Gbit/s","≈ 30 Mbit/s","≈ 12 Gbit/s","≈ 48 Gbit/s"],"a":0,"e":"1920 × 1080 × 24 × 60 ≈ 2,99 Gbit/s."},
-   {"q":"The signal pair used to pass the beam to a DMA controller?","o":["HOLD / HLDA","ALE / READY","MEMR# / MEMW#","CLK / RESET"],"a":0,"e":"The device asks with HOLD, the processor returns with HLDA."},
-   {"q":"What is the Intel link between a processor and a chipset in a modern PC?","o":["DMI","AGP","ISA","FSB"],"a":0,"e":"DMI is a PCIe-based chipset reference."}]
+  [{"q":"Which bus works in both directions?","o":["Data bus","Adres shinasi","Only the clock line","Hech biri"],"a":0,"e":"Data goes from the device to the processor on a read, and from the processor to the device on a write."},
+   {"q":"How much memory can the 20-bit address bus of the Intel 8086 address?","o":["1 MB","64 KB","16 MB","4 GB"],"a":0,"e":"2²⁰ = 1 048 576 bayt."},
+   {"q":"Which control signal indicates a port read?","o":["IOR#","MEMR#","MEMW#","IOW#"],"a":0,"e":"IOR# — I/O Read."},
+   {"q":"What is added for a slow device on a synchronous bus?","o":["Wait states","An extra address line","A second processor","Cache line"],"a":0,"e":"If READY = 0, the processor waits."},
+   {"q":"Roughly what is the bandwidth of DDR4-2666 with 1 channel (64-bit)?","o":["21.3 GB/s","2,66 GB/s","42,6 GB/s","10,6 GB/s"],"a":0,"e":"8 B × 2666 MT/s ≈ 21,3 GB/s."},
+   {"q":"What prevents parallel buses from reaching high frequencies?","o":["Signal skew and crosstalk","The large number of bits filling up memory","The absence of encoding","Uzilishlar"],"a":0,"e":"That is why high-speed interfaces are serial."},
+   {"q":"What share of useful data does 8b/10b encoding carry?","o":["80%","98,5%","50%","100%"],"a":0,"e":"8 out of every 10 bits are data."},
+   {"q":"Roughly how much is an uncompressed 1080p60 (24-bit) stream?","o":["≈ 3 Gbit/s","≈ 30 Mbit/s","≈ 12 Gbit/s","≈ 48 Gbit/s"],"a":0,"e":"1920 × 1080 × 24 × 60 ≈ 2,99 Gbit/s."},
+   {"q":"Which pair of signals is used to hand the bus over to the DMA controller?","o":["HOLD / HLDA","ALE / READY","MEMR# / MEMW#","CLK / RESET"],"a":0,"e":"The device requests with HOLD, and the processor grants with HLDA."},
+   {"q":"What is the link (Intel) connecting the processor to the chipset in a modern PC called?","o":["DMI","AGP","ISA","FSB"],"a":0,"e":"DMI is a chipset link based on PCIe."}]
   </script></div>
 </section>
 
@@ -1109,18 +1109,18 @@ else:
     <li>Present the result as a table with a short conclusion (5–7 sentences).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["DDR4-2400 (1 kanal) + SATA III SSD + USB 3.2 Gen 1. 1080p60 videoni diskka siqilmagan holda yozish mumkinmi?",
-   "DDR4-3200 (2 kanal) + NVMe PCIe 3.0 x4 + USB 3.2 Gen 2. 4K30 siqilmagan video uchun tor bo‘g‘izni toping.",
-   "DDR5-4800 (2 kanal) + NVMe PCIe 4.0 x4 + Thunderbolt 4. 4K60 10 bitli oqimni tashqi diskka yozish.",
-   "Intel 8086 system: 16 bits of data, 20 bits of address, 5 MGs, 4 cycles.",
-   "A network card (100 Mbit/s) and a SCSI controller (80 MB/s) in the PCI 32 bit/33 MGs bus.",
-   "DDR5-6400 (2 kanal) + PCIe 5.0 x4 NVMe + HDMI 2.1. 8K60 montaj stansiyasini tahlil qiling.",
-   "Noutbuk: LPDDR5-6400 (128 bitli umumiy shina) + PCIe 4.0 x4 NVMe + USB4. Tashqi monitor 4K144 ga ulanadimi?",
-   "FSB 64 bit, 266 MGs ×4 + DDR2-800 (2 channels). is the FSB a narrow band?",
-   "DDR4-3600 (2 kanal) + 2 ta NVMe chipset orqali (DMI 3.0 = PCIe 3.0 x4). Ikkalasidan bir vaqtda nusxa olish tezligi.",
-   "DDR5-5600 (1 channel, one module) and DDR5-5600 (2 channels, two modules).",
-   "Capture-karta PCIe 2.0 x1 (≈ 500 MB/s) — 4K60 siqilmagan oqimni qabul qila oladimi? Qaysi slot kerak?",
-   "Audio interfeys: 32 kanal × 24 bit × 96 kGs. Kerakli tezlik va USB 2.0 yetishini asoslang."]
+  ["DDR4-2400 (1 channel) + SATA III SSD + USB 3.2 Gen 1. Can 1080p60 video be written to the disk uncompressed?",
+   "DDR4-3200 (2 channels) + NVMe PCIe 3.0 x4 + USB 3.2 Gen 2. Find the bottleneck for uncompressed 4K30 video.",
+   "DDR5-4800 (2 channels) + NVMe PCIe 4.0 x4 + Thunderbolt 4. Writing a 4K60 10-bit stream to an external disk.",
+   "Intel 8086 system: 16-bit data, 20-bit address, 5 MHz, 4-cycle bus cycle. Maximum bandwidth and memory size.",
+   "A network card (100 Mbit/s) and a SCSI controller (80 MB/s) on a PCI 32-bit/33 MHz bus. Is the bus sufficient?",
+   "DDR5-6400 (2 channels) + PCIe 5.0 x4 NVMe + HDMI 2.1. Analyse an 8K60 editing workstation.",
+   "Laptop: LPDDR5-6400 (128-bit shared bus) + PCIe 4.0 x4 NVMe + USB4. Can an external 4K144 monitor be connected?",
+   "64-bit FSB, 266 MHz ×4 + DDR2-800 (2 channels). Is the FSB the bottleneck?",
+   "DDR4-3600 (2 channels) + 2 NVMe drives through the chipset (DMI 3.0 = PCIe 3.0 x4). The speed of copying from both at once.",
+   "DDR5-5600 (1 channel, a single module) and DDR5-5600 (2 channels, two modules). Calculate the difference for gaming and video encoding.",
+   "Capture card on PCIe 2.0 x1 (≈ 500 MB/s) — can it receive an uncompressed 4K60 stream? Which slot is needed?",
+   "Audio interface: 32 channels × 24 bits × 96 kHz. Justify the required rate and whether USB 2.0 is enough."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1464,7 +1464,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

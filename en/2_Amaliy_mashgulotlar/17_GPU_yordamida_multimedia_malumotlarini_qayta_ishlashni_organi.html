@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Pixel and channel","d":"Pixel The smallest point in the image. In an RGB image, each pixel has 3 channels (red, green, blue), each 0255 (8 bits)."},
-   {"t":"Filter by pixels","d":"Each pixel varies only by its own value: gray, inversion, brightness, contrast."},
-   {"t":"Neighboring filter (convoluted)","d":"The pixel is calculated together with its neighbors: blur, sharpen, Sobel. A matrix of weights, such as 3×3."},
-   {"t":"Global action (reduction)","d":"One result for the entire image: histogram, average brightness."},
-   {"t":"Sheyder (shader)","d":"The Fragment Sheader is the basis of image filters, and it's a small program that runs on the GPU for each vertex or each pixel."},
-   {"t":"Kadr byudjeti","d":"The time taken to process a frame is 30 frames per second → 33.3 ms, 60 frames per second → 16.7 ms."},
-   {"t":"UV and subdiscretion","d":"Video odatda YUV da saqlanadi: Y — yorqinlik, U/V — rang. 4:2:0 da rang to‘rt pikselga bitta — hajm ikki barobar kichik."},
-   {"t":"Mercury playback engine","d":"The rendering engine for Adobe Premiere Pro. GPU Acceleration (CUDA/OpenCL/Metal) mode is used to compute effects on the graphics card."}
+   {"t":"Pixel and channel","d":"A pixel is the smallest point of an image. In an RGB image each pixel has 3 channels (red, green, blue), each 0–255 (8 bits)."},
+   {"t":"Point filter","d":"Each pixel changes depending only on its own value: grayscale, inversion, brightness, contrast. Ideally parallel work."},
+   {"t":"Neighbourhood filter (convolution)","d":"A pixel is calculated together with its neighbours: blur, sharpen, Sobel. The kernel is a matrix of weights, e.g. 3×3."},
+   {"t":"Global operation (reduction)","d":"One result for the whole image: histogram, average brightness. On a GPU it requires combining partial results (reduction)."},
+   {"t":"Sheyder (shader)","d":"A small program run on the GPU for every vertex or every pixel (fragment). The fragment shader is the basis of image filters."},
+   {"t":"Frame budget","d":"The time allotted to process one frame: 30 fps → 33.3 ms, 60 fps → 16.7 ms. If exceeded, frames are dropped."},
+   {"t":"YUV and subsampling","d":"Video is usually stored in YUV: Y is brightness, U/V are colour. In 4:2:0 there is one colour value per four pixels — half the size."},
+   {"t":"Mercury Playback Engine","d":"The playback and render engine of Adobe Premiere Pro. In “GPU Acceleration (CUDA/OpenCL/Metal)” mode it computes effects on the graphics card."}
   ]
   </script></div>
 </section>
@@ -697,10 +697,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   [-2  0  +2]       [ 0   0   0]
   [-1  0  +1]       [+1  +2  +1]      chegara kuchi = |Gx| + |Gy|  (yoki √(Gx² + Gy²))</pre>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"In a gray filter, each pixel is independent of the other pixels.","a":true,"e":"That's why it's ideal for GPUs: a separate stream per pixel."},
-   {"s":"In a 3×3 blur, 9 input pixels are read for each output pixel.","a":true,"e":"Markaz + 8 qo‘shni."},
-   {"s":"The frame budget for a 60 fps video is 60 ms.","a":false,"e":"1000 / 60 ≈ 16,7 ms."},
-   {"s":"Green has the most weight in the grey formula.","a":true,"e":"The human eye is most sensitive to green: 0.587."}]
+  [{"s":"In a grayscale filter no pixel depends on other pixels.","a":true,"e":"So it is ideal for a GPU: a separate thread for each pixel."},
+   {"s":"In a 3×3 blur 9 input pixels are read for each output pixel.","a":true,"e":"The centre + 8 neighbours."},
+   {"s":"For 60 fps video the frame budget is 60 ms.","a":false,"e":"1000 / 60 ≈ 16,7 ms."},
+   {"s":"Green has the largest weight in the grayscale formula.","a":true,"e":"The human eye is most sensitive to green: 0.587."}]
   </script></div>
 </section>
 
@@ -777,7 +777,7 @@ print("O‘rtacha yorqinlik:", round(float(gray.mean()), 1))
       sx.fillStyle='#064e3b'; sx.beginPath(); sx.moveTo(0,H); sx.lineTo(220,250); sx.lineTo(440,H); sx.fill();
       sx.fillStyle='#14532d'; sx.beginPath(); sx.moveTo(260,H); sx.lineTo(540,210); sx.lineTo(820,H); sx.fill();
       for(var y=0;y<6;y++)for(var x=0;x<10;x++){ if((x+y)%2){ sx.fillStyle='#0b1020'; sx.fillRect(590+x*34,330+y*30,34,30);} else { sx.fillStyle='#e5e7eb'; sx.fillRect(590+x*34,330+y*30,34,30);} }
-      sx.fillStyle='#ffffff'; sx.font='bold 62px with sans-serif'; sx.fillText('ANDIJON 2026',50,100);
+      sx.fillStyle='#ffffff'; sx.font='bold 62px sans-serif'; sx.fillText('ANDIJON 2026',50,100);
       var d=sx.getImageData(0,0,W,H), p=d.data; for(var i=0;i<p.length;i+=4){ var n=(Math.random()-.5)*36; p[i]+=n; p[i+1]+=n; p[i+2]+=n; } sx.putImageData(d,0,0);
     }
     gen();
@@ -856,23 +856,23 @@ print("O‘rtacha yorqinlik:", round(float(gray.mean()), 1))
     }
     function med(a){ a=a.slice().sort(function(x,y){return x-y;}); return a[1]; }
     function table(){
-      w.querySelector('.a17-tb').innerHTML=Object.keys(res).map(function(k){ var r=res[k]; return '<tr><td>'+NM[k]+'</td><td>'+r[0].toFixed(1)+'</td><td>'+(r[1]===null?'—':r[1].toFixed(1))+'</td><td>'+(r[1]?(r[0]/r[1]).toFixed(1)+'×':'—')+'</td><td>CPU: '+(r[0]<=16.7?'ha':'yo‘q')+' · GPU: '+(r[1]===null?'—':(r[1]<=16.7?'ha':'yo‘q'))+'</td></tr>'; }).join('');
+      w.querySelector('.a17-tb').innerHTML=Object.keys(res).map(function(k){ var r=res[k]; return '<tr><td>'+NM[k]+'</td><td>'+r[0].toFixed(1)+'</td><td>'+(r[1]===null?'—':r[1].toFixed(1))+'</td><td>'+(r[1]?(r[0]/r[1]).toFixed(1)+'×':'—')+'</td><td>CPU: '+(r[0]<=16.7?'ha':'no')+' · GPU: '+(r[1]===null?'—':(r[1]<=16.7?'ha':'no'))+'</td></tr>'; }).join('');
     }
-    w.querySelector('.a17-cpu').addEventListener('click',function(){ var t=cpu(prm()); msg.innerHTML='CPU (JavaScript, 1 stream) is as follows: <b>'+t.toFixed(1)+' ms</b> — '+(W*H).toLocaleString()+' piksel birma-bir.'; });
-    w.querySelector('.a17-gpu').addEventListener('click',function(){ var t=gpu(prm()); msg.innerHTML=t===null?':ik-ogoh: Bu brauzerda WebGL mavjud emas yoki o‘chirilgan — GPU qismi ishlamaydi. Brauzer sozlamalarida apparat tezlashtirishni tekshiring.':'The GPU (WebGL shader) is: <b>'+t.toFixed(1)+' ms from</b> with upload, calculation and return of result.'; });
+    w.querySelector('.a17-cpu').addEventListener('click',function(){ var t=cpu(prm()); msg.innerHTML='CPU (JavaScript, 1 thread): <b>'+t.toFixed(1)+' ms</b> — '+(W*H).toLocaleString()+' pixels one by one.'; });
+    w.querySelector('.a17-gpu').addEventListener('click',function(){ var t=gpu(prm()); msg.innerHTML=t===null?':ik-ogoh: WebGL is not available or is disabled in this browser — the GPU part does not work. Check hardware acceleration in the browser settings.':'GPU (WebGL shader): <b>'+t.toFixed(1)+' ms</b> — including upload, computation and returning the result.'; });
     w.querySelector('.a17-cmp').addEventListener('click',function(){
-      var P=prm(); msg.textContent='O‘lchanmoqda…';
+      var P=prm(); msg.textContent='Measuring…';
       setTimeout(function(){
         gpu(P);
         var c=[],g=[]; for(var k=0;k<3;k++){ c.push(cpu(P)); var tg=gpu(P); if(tg!==null) g.push(tg); }
         var mc=med(c), mg=g.length?med(g):null; res[P.m]=[mc,mg]; table();
-        msg.innerHTML=mg===null?':ik-ogoh: WebGL yo‘q — faqat CPU o‘lchandi.':':ik-ok: '+NM[P.m]+': CPU '+mc.toFixed(1)+' ms, GPU '+mg.toFixed(1)+' ms → <b>'+(mc/mg).toFixed(1)+'×</b>. '+(P.m===3||P.m===4?'In a neighboring filter, the CPU reads more for each pixel The difference is large.':'The pixel filter is also lighter for the CPU, so there\'s a significant load/feed ratio on the GPU.');
-        if(Object.keys(res).length>=3 && window.KG && window.KG.setScore) window.KG.setScore('a17-lab',1,1,'Filtr laboratoriyasi');
+        msg.innerHTML=mg===null?':ik-ogoh: No WebGL — only the CPU was measured.':':ik-ok: '+NM[P.m]+': CPU '+mc.toFixed(1)+' ms, GPU '+mg.toFixed(1)+' ms → <b>'+(mc/mg).toFixed(1)+'×</b>. '+(P.m===3||P.m===4?'In a neighbourhood filter the CPU does many reads for every pixel — the difference is large.':'A point filter is light even for the CPU, so the share of upload/readback on the GPU is noticeable.');
+        if(Object.keys(res).length>=3 && window.KG && window.KG.setScore) window.KG.setScore('a17-lab',1,1,'Filtering lab');
       },30);
     });
     w.querySelector('.a17-file').addEventListener('change',function(){
       var f=this.files&&this.files[0]; if(!f) return; var im=new Image(), url=URL.createObjectURL(f);
-      im.onload=function(){ sx.fillStyle='#000'; sx.fillRect(0,0,W,H); var s=Math.min(W/im.width,H/im.height), dw=im.width*s, dh=im.height*s; sx.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh); URL.revokeObjectURL(url); res={}; table(); msg.textContent='Image uploaded (only on this page, nowhere sent). Select a filter.'; };
+      im.onload=function(){ sx.fillStyle='#000'; sx.fillRect(0,0,W,H); var s=Math.min(W/im.width,H/im.height), dw=im.width*s, dh=im.height*s; sx.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh); URL.revokeObjectURL(url); res={}; table(); msg.textContent='The image is loaded (only on this page, it is not sent anywhere). Choose a filter.'; };
       im.src=url;
     });
     ox.drawImage(src,0,0);
@@ -880,9 +880,9 @@ print("O‘rtacha yorqinlik:", round(float(gray.mean()), 1))
   </script>
 
   <div class="w-trials" data-title="Predictions in the lab"><script type="application/json">
-  [{"t":"Pikselli filtr","task":"<p>Compare the inversion filter.</p>","predict":{"q":"What is the GPU acceleration?","o":["Small (15×): light work, large share of load/return time","100× dan ko‘p","CPU is always faster","Bir xil"],"a":0},"result":"Usually several times (depends on the computer)","why":"One subtraction per pixel CPU also performs faster. Most of the GPU time is spent sending the image to video memory and reading out the result.","more":"Editing programs therefore sequentially apply multiple effects while the frame is on the GPU."},
-   {"t":"Qo‘shnili filtr","task":"<p>Compare the Box blur 5×5 with the following.</p>","predict":{"q":"What's the acceleration with respect to inversion?","o":["Kattaroq","Kichikroq","Bir xil","No blur on the GPU"],"a":0},"result":"Usually a few dozen times","why":"25 reads and adds for each output pixel: the count increases, but the shift remains unchanged. As arithmetic intensity increases, GPU dominance grows (roofline in Application 16).","more":"Try it with Sabel."},
-   {"t":"Kadr byudjeti","task":"<p>See the column 60 frames per second? in the table.</p>","predict":{"q":"In a 0.5 megapixel image, does the CPU have 60 frames per second of blur?","o":["On most computers, it's about 0.5 megapixels hard, and on 4K, it's almost impossible with a CPU.","Feel free to do both","Supports only 4K","Staff budget does not depend on size"],"a":0},"result":"4K frame 16 times larger time is also ≈ 16 times","why":"The amount of work is proportional to the number of pixels, so in a 4K montage, you can't see the effects on your GPU in real time.","more":"In Task 6, you'll put that into a formula."}]
+  [{"t":"Pixel filter","task":"<p>Compare the “Inversion” filter.</p>","predict":{"q":"What will the GPU speedup be?","o":["Small (1–5×): the work is light, upload/readback time is a large share","More than 100×","The CPU is always faster","The same"],"a":0},"result":"Usually a few times (depends on the computer)","why":"One subtraction per pixel — the CPU does it quickly too. Much of the GPU time goes on sending the image to video memory and reading the result back.","more":"That is why video editors apply many effects in a row while the frame stays on the GPU."},
+   {"t":"Neighbourhood filter","task":"<p>Compare “Box blur 5×5”.</p>","predict":{"q":"How does the speedup compare with inversion?","o":["Larger","Kichikroq","The same","Blur does not work on the GPU"],"a":0},"result":"Usually tens of times","why":"25 reads and additions for every output pixel: more computation, but the transfer is unchanged. As arithmetic intensity grows, the GPU's advantage grows (roofline in practical class 16).","more":"Try Sobel as well."},
+   {"t":"Frame budget","task":"<p>Look at the column “Fits into 60 fps?” in the table.</p>","predict":{"q":"For a 0.5 MP image, does CPU blur fit into 60 fps? And at 4K (8.3 MP)?","o":["On many computers it is hard at 0.5 MP, and almost impossible on the CPU at 4K","Easily in both cases","It fits only at 4K","The frame budget does not depend on size"],"a":0},"result":"A 4K frame is 16 times larger — the time is ≈ 16 times longer too","why":"The amount of work is proportional to the number of pixels. That is why in 4K editing effects cannot be viewed in real time without a GPU.","more":"In task 6 you will put this into a formula."}]
   </script></div>
 
   <h3>Sample task 3. GPU acceleration in editing software</h3>
@@ -928,12 +928,12 @@ print("O‘rtacha yorqinlik:", round(float(gray.mean()), 1))
       var mult=rn==='cuda'?1:(rn==='ocl'?1.15:15);
       var t=dec+fx*k*mult, fps=Math.min(30,1000/t), bar=w.querySelector('.a17-bar'), st=w.querySelector('.a17-st');
       var col, txt;
-      if(rendered){ col='#34D399'; txt='GREEN Playback from a pre-rendered file: 30 fps.'; seenGreen=true; }
-      else if(t<=33.3){ col='#FBBF24'; txt='SARIQ is expected to play in real time.'; }
-      else { col='#FB7185'; txt='RED requires rendering for smooth playback.'; seenRed=true; }
+      if(rendered){ col='#34D399'; txt='GREEN — playback from a pre-rendered file: 30 fps.'; seenGreen=true; }
+      else if(t<=33.3){ col='#FBBF24'; txt='YELLOW — real-time playback is expected.'; }
+      else { col='#FB7185'; txt='RED — rendering is needed for smooth playback.'; seenRed=true; }
       bar.style.background=col;
-      st.innerHTML='Time to frame: <b>'+t.toFixed(1)+' ms from</b> (budget of 33.3 ms) · performance: <b>'+(rendered?30:fps.toFixed(0))+' kadr/s</b>'+(rendered||t<=33.3?'':' · number of dropped frames: ≈ '+(100-fps/30*100).toFixed(0)+'%')+'<br>'+txt+(rn==='sw'&&!rendered?' In Software Only mode, all effects and decoding are on the CPU.':'');
-      if(seenRed&&seenGreen&&window.KG&&window.KG.setScore) window.KG.setScore('a17-pr',1,1,'Renderer sozlamalari');
+      st.innerHTML='Time per frame: <b>'+t.toFixed(1)+' ms</b> (budget 33.3 ms) · playback: <b>'+(rendered?30:fps.toFixed(0))+' frames/s</b>'+(rendered||t<=33.3?'':' · dropped frames: ≈ '+(100-fps/30*100).toFixed(0)+'%')+'<br>'+txt+(rn==='sw'&&!rendered?' In “Software Only” mode all effects and decoding are on the CPU.':'');
+      if(seenRed&&seenGreen&&window.KG&&window.KG.setScore) window.KG.setScore('a17-pr',1,1,'Renderer settings');
     }
     w.addEventListener('change',function(){ rendered=false; upd(); });
     w.querySelector('.a17-rd').addEventListener('click',function(){ rendered=true; upd(); });
@@ -1196,11 +1196,11 @@ print("Amallar:", k)
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Which filter gets the most out of the GPU (with the same image size)?","o":["Large core blurring (such as 15×15)","Inversiya","Read image from disk","Rename the file"],"a":0,"e":"Many counts per pixel high arithmetic intensity."},
-   {"q":"How much is the HR budget at 4K 30 frames per second?","o":["33,3 ms","16,7 ms","30 ms","8,3 ms"],"a":0,"e":"1000 / 30."},
-   {"q":"What does the red line on Premiere Pro's timeline mean?","o":["Pre-rendering is required for smooth playback","Render qilingan","Klip o‘chirilgan","Ovoz yo‘q"],"a":0,"e":"Green is rendered, yellow allows real time, red requires rendering."},
-   {"q":"1080p, 4:2:0, 8 bit kadr hajmi?","o":["≈ 3,11 MB","≈ 6,22 MB","≈ 2,07 MB","≈ 1,04 MB"],"a":0,"e":"1920 × 1080 × 1,5."},
-   {"q":"In FFmpeg, which parameter is used to store the frame from decoding to encoding in GPU memory?","o":["-waccel_output_format is closed","-preset slow","-crf 23","-an"],"a":0,"e":"The frame is not returned to the CPU Saves PCIe traffic."}]
+  [{"q":"Which filter benefits most from a GPU (at the same image size)?","o":["Blur with a large kernel (e.g. 15×15)","Inversiya","Reading an image from disk","Renaming a file"],"a":0,"e":"A lot of computation per pixel — high arithmetic intensity."},
+   {"q":"What is the frame budget at 4K 30 fps?","o":["33,3 ms","16,7 ms","30 ms","8,3 ms"],"a":0,"e":"1000 / 30."},
+   {"q":"What does the red line on the timeline in Premiere Pro mean?","o":["Pre-rendering is needed for smooth playback","Rendered","The clip is disabled","There is no sound"],"a":0,"e":"Green — rendered, yellow — real time possible, red — rendering needed."},
+   {"q":"Size of a 1080p, 4:2:0, 8-bit frame?","o":["≈ 3,11 MB","≈ 6,22 MB","≈ 2,07 MB","≈ 1,04 MB"],"a":0,"e":"1920 × 1080 × 1,5."},
+   {"q":"Which FFmpeg parameter is used to keep the frame in GPU memory from decoding to encoding?","o":["-hwaccel_output_format cuda","-preset slow","-crf 23","-an"],"a":0,"e":"The frame is not returned to the CPU — PCIe traffic is saved."}]
   </script></div>
 </section>
 
@@ -1222,18 +1222,18 @@ print("Amallar:", k)
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“CPU and GPU acceleration mechanisms in multimedia software”</b> (4 hours). For the program or effect in your variant, draw up a table: how GPU acceleration is enabled, which API is used (CUDA, OpenCL, Metal, DirectX, Vulkan), which effects run on the GPU and which on the CPU; if possible, measure the export time on your own computer in both modes.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Adobe Premiere Pro: Mercury Playback Engine and Lumetry Color",
-   "DaVinci Resolve: GPU processing mode and noise reduction",
+  ["Adobe Premiere Pro: Mercury Playback Engine and Lumetri Color",
+   "DaVinci Resolve: GPU Processing Mode and Noise Reduction",
    "Adobe After Effects: GPU-accelerated effects",
-   "CapCut (PC version): hardware acceleration in export and effects",
+   "CapCut (desktop version): hardware acceleration in export and effects",
    "OBS Studio: scene composition, filters and GPU load",
    "Adobe Photoshop: features that use the GPU (Liquify, Blur Gallery)",
-   "GIMP: Acceleration of GEGL and OpenCL",
-   "Blender Video Sequence Editor and Compositor: GPU-powered",
+   "GIMP: GEGL and OpenCL acceleration",
+   "Blender Video Sequence Editor and Compositor: GPU processing",
    "FFmpeg: scale_cuda, overlay_cuda and other GPU filters",
-   "Browser: image filters by means of WebGL/WebGPU",
-   "Smartphone mounting app (VN, InShot): using the phone's GPU side",
-   "HandBrake: filters (denoise, deinterlace) in the CPU and encoding in the GPU"]
+   "Browser: image filters through WebGL/WebGPU",
+   "Smartphone editing app (VN, InShot): using the phone's GPU",
+   "HandBrake: filters (denoise, deinterlace) on the CPU and encoding on the GPU"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1576,7 +1576,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -674,8 +674,8 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
    {"t":"Thread (поток)","d":"An independently executing sequence of instructions inside a process. The threads of one process share memory."},
    {"t":"Process","d":"A running program: it has its own address space, resources and at least one thread."},
    {"t":"SMT / Hyper-Threading","d":"One physical core executing two (or more) hardware threads at the same time. The OS sees them as separate logical processors."},
-   {"t":"Hybrid architecture (P-core / E-core)","d":"Bir kristallda unumdor (Performance) va tejamkor (Efficient) yadrolarning birga ishlashi. ARM’da big.LITTLE deb ataladi."},
-   {"t":"Amdahl qonuni","d":"Dasturning ketma-ket qismi tezlanishni cheklaydi: S = 1 / ((1 − p) + p / N)."},
+   {"t":"Hybrid architecture (P-core / E-core)","d":"Performance cores and Efficient cores working together on a single die. In ARM this is called big.LITTLE."},
+   {"t":"Amdahl qonuni","d":"The sequential part of a program limits the speedup: S = 1 / ((1 − p) + p / N)."},
    {"t":"Race condition","d":"A bug in which the result depends on the order (by chance) in which the threads run. It usually occurs when a shared variable is modified without protection."},
    {"t":"Mutex (mutual exclusion)","d":"A lock that enforces the rule “only one thread at a time”: it is acquired before entering a critical section and released on exit."},
    {"t":"Deadlock","d":"Two or more threads waiting for each other's locks and stopping forever."},
@@ -741,7 +741,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <div class="w-tf" data-title="Quick check: topic 5.1"><script type="application/json">
   [{"s":"The main reason for the move to multi-core is the power and heat limits of raising the frequency.","a":true,"e":"The “power wall” stopped frequency growth, while transistors kept increasing in number."},
    {"s":"Windows shows a 4-core SMT processor as 8 logical processors.","a":true,"e":"Each physical core provides 2 hardware threads."},
-   {"s":"SMT doubles the number of ALUs in a core.","a":false,"e":"Bajaruvchi bloklar o‘sha-o‘sha; faqat ularni ikki oqim bo‘lishib ishlatadi."},
+   {"s":"SMT doubles the number of ALUs in a core.","a":false,"e":"The execution units stay the same; two threads simply share them."},
    {"s":"The L3 cache is usually separate for each core, while L1 is shared.","a":false,"e":"The opposite: L1 (and often L2) is private, L3 is shared."}]
   </script></div>
 </section>
@@ -793,7 +793,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       h+='<line x1="'+X0+'" y1="'+Y0+'" x2="'+(X0+Wd)+'" y2="'+Y0+'" stroke="#5F8196"/><line x1="'+X0+'" y1="'+Y0+'" x2="'+X0+'" y2="'+(Y0-Hd)+'" stroke="#5F8196"/>';
       [1,16,32,48,64].forEach(function(n){ h+='<text x="'+x(n)+'" y="'+(Y0+16)+'" text-anchor="middle">'+n+'</text>'; });
       for(var k=0;k<=4;k++){ var s=maxY*k/4; h+='<text x="'+(X0-6)+'" y="'+(y(s)+4)+'" text-anchor="end">'+s.toFixed(0)+'</text><line x1="'+X0+'" x2="'+(X0+Wd)+'" y1="'+y(s)+'" y2="'+y(s)+'" stroke="#5F8196" stroke-opacity=".25"/>'; }
-      h+='<text x="'+(X0+Wd)+'" y="'+(Y0-6)+'" text-anchor="end">yadrolar N</text><text x="'+(X0+4)+'" y="'+(Y0-Hd-6)+'">tezlanish S</text>';
+      h+='<text x="'+(X0+Wd)+'" y="'+(Y0-6)+'" text-anchor="end">cores N</text><text x="'+(X0+4)+'" y="'+(Y0-Hd-6)+'">speedup S</text>';
       var pa='',pg='',pi=''; for(var n=1;n<=64;n++){ pa+=(n>1?'L':'M')+x(n).toFixed(1)+' '+y(A(p,n)).toFixed(1); pg+=(n>1?'L':'M')+x(n).toFixed(1)+' '+y(G(p,n)).toFixed(1); pi+=(n>1?'L':'M')+x(n).toFixed(1)+' '+y(n).toFixed(1); }
       h+='<path d="'+pi+'" fill="none" stroke="#5F8196" stroke-dasharray="4 4"/><path d="'+pg+'" fill="none" stroke="#FB923C" stroke-width="2"/><path d="'+pa+'" fill="none" stroke="#22D3EE" stroke-width="2.5"/>';
       h+='<circle cx="'+x(N)+'" cy="'+y(sa)+'" r="5" fill="#22D3EE"/><circle cx="'+x(N)+'" cy="'+y(sg)+'" r="4" fill="#FB923C"/>';
@@ -833,7 +833,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <script>
   (function(){
     var w=document.getElementById('m05-sch'); if(!w) return;
-    var T=[['Dekod',6],['Rang',3],['Titr',2],['Audio',5],['Effekt',4],['Ko‘rinish',4],['Masshtab',7],['Shovqin',9]];
+    var T=[['Dekod',6],['Color',3],['Titr',2],['Audio',5],['Effect',4],['View',4],['Scale',7],['Noise',9]];
     var C=['#22D3EE','#FB923C','#34D399','#A78BFA','#FBBF24','#60A5FA','#FB7185','#5EEAD4'];
     var ns=w.querySelector('.m05s-n'), ps=w.querySelector('.m05s-p'), ss=w.querySelector('.m05s-s');
     w.querySelector('.tasks').innerHTML=T.map(function(t,i){return '<span style="background:'+C[i]+'">'+t[0]+' '+t[1]+'</span>';}).join('');
@@ -846,21 +846,21 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       var mk=Math.max.apply(null,fin), work=0; T.forEach(function(t){work+=t[1];});
       var scale=Math.max(44,mk), h='';
       for(c=0;c<N;c++){
-        h+='<div class="lane"><b>Yadro '+c+'</b><div class="track">';
+        h+='<div class="lane"><b>Core '+c+'</b><div class="track">';
         if(ser && c===0) h+='<div class="blk" style="left:0;width:'+(ser/scale*100)+'%;background:#5F8196;color:#E6F6FF">ketma-ket</div>';
         lanes[c].forEach(function(x){ h+='<div class="blk" style="left:'+(x[1]/scale*100)+'%;width:'+(T[x[0]][1]/scale*100)+'%;background:'+C[x[0]]+'" title="'+T[x[0]][0]+'">'+T[x[0]][0]+'</div>'; });
         h+='</div></div>';
       }
       w.querySelector('.m05s-gantt').innerHTML=h;
       var t1=work+ser, S=t1/mk, util=(work+ser)/(mk*N)*100;
-      w.querySelector('.m05s-res').innerHTML='<div>Makespan: '+mk+'</div><div>1 yadroda: '+t1+'</div><div>Tezlanish: '+S.toFixed(2)+'×</div><div>Yadrolar bandligi: '+util.toFixed(0)+'%</div>';
+      w.querySelector('.m05s-res').innerHTML='<div>Makespan: '+mk+'</div><div>1 yadroda: '+t1+'</div><div>Speedup: '+S.toFixed(2)+'×</div><div>Core utilization: '+util.toFixed(0)+'%</div>';
     }
     [ns,ps,ss].forEach(function(e){e.addEventListener('change',run);}); run();
   })();
   </script>
   <div class="w-quiz" data-title="Questions about the dispatcher"><script type="application/json">
   [{"q":"With 4 cores and no sequential part, what are the makespans of the “In queue order” and “LPT” strategies?","o":["LPT is shorter (11 versus 15)","In queue order is shorter","Both are the same","LPT is 2 times shorter"],"a":0,"e":"In queue order, the longest task “Noise” (9) is left to the end and creates a big “tail” on one core. Distributing the long tasks first prevents this."},
-   {"q":"Why does the speedup not reach 8 when 8 cores are chosen?","o":["The longest task (Noise, 9) cannot be split, and there is a sequential part","Yadrolar sekinlashadi","Kesh yetmaydi","The OS turns the cores off"],"a":0,"e":"The makespan cannot be smaller than the longest indivisible task plus the sequential part — this is the practical form of Amdahl's law."}]
+   {"q":"Why does the speedup not reach 8 when 8 cores are chosen?","o":["The longest task (Noise, 9) cannot be split, and there is a sequential part","The cores slow down","The cache is not enough","The OS turns the cores off"],"a":0,"e":"The makespan cannot be smaller than the longest indivisible task plus the sequential part — this is the practical form of Amdahl's law."}]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="Amdahl calculator (with a test)" data-stdin="0.9\n8">
@@ -938,7 +938,7 @@ print(f"Samaradorlik: {sa / n * 100:.1f}%")
     function exec(t){
       var p=prog(), i=st.pc[t]; if(i>=p.length) return;
       var op=p[i];
-      if(op.indexOf('LOCK')===0 && op.indexOf('UN')!==0){ if(st.lock && st.lock!==t){ st.log.push(t+': LOCK kutmoqda — qulf '+st.lock+' oqimida'); draw(); return; } st.lock=t; }
+      if(op.indexOf('LOCK')===0 && op.indexOf('UN')!==0){ if(st.lock && st.lock!==t){ st.log.push(t+': waiting for LOCK — the lock '+st.lock+' oqimida'); draw(); return; } st.lock=t; }
       else if(op.indexOf('UNLOCK')===0){ st.lock=null; }
       else if(op.indexOf('LOAD')===0){ st.r[t]=st.c; }
       else if(op.indexOf('ADD')===0){ st.r[t]=st.r[t]+1; }
@@ -953,13 +953,13 @@ print(f"Samaradorlik: {sa / n * 100:.1f}%")
       w.querySelector('.m05r-ra').textContent='registr r = '+(st.r.A===null?'—':st.r.A);
       w.querySelector('.m05r-rb').textContent='registr r = '+(st.r.B===null?'—':st.r.B);
       w.querySelector('.m05r-c').textContent=st.c;
-      w.querySelector('.m05r-lk').textContent=mx.checked?('qulf: '+(st.lock||'bo‘sh')):'qulf yo‘q';
+      w.querySelector('.m05r-lk').textContent=mx.checked?('lock: '+(st.lock||'empty')):'no lock';
       w.querySelector('.log').textContent=st.log.join('\n')||'The log is empty. Run the threads in turn.';
       var m=w.querySelector('.m05r-msg');
       if(st.pc.A>=p.length && st.pc.B>=p.length){
-        if(st.c===2){ m.style.color='var(--ok)'; m.textContent='✓ counter = 2 — ikkala «like» ham hisoblandi.'; }
+        if(st.c===2){ m.style.color='var(--ok)'; m.textContent='✓ counter = 2 — both “likes” were counted.'; }
         else { m.style.color='var(--bad)'; m.textContent='✗ counter = '+st.c+' — one update was lost! This is a race condition (lost update).'; }
-      } else { m.style.color=''; m.textContent='Kutilgan natija: counter = 2.'; }
+      } else { m.style.color=''; m.textContent='Expected result: counter = 2.'; }
     }
     w.querySelector('.m05r-ba').addEventListener('click',function(){exec('A');});
     w.querySelector('.m05r-bb').addEventListener('click',function(){exec('B');});
@@ -1087,10 +1087,10 @@ print(f"Nomutanosiblik: eng band oqim o'rtachadan {makespan / (jami / oqimlar):.
     <li>Shared data → mutex / atomic operation; take locks in the same order.</li>
   </ol></div>
   <div class="w-match" data-title="Concept and example"><script type="application/json">
-  [["Ma’lumotlar parallelligi","8 cores process 1000 pictures, 125 each"],["Vazifalar parallelligi","One thread decodes audio, another decodes video"],["Poyga holati","Two likes were pressed, the counter rose by 1"],["Deadlock","Two threads wait for each other's lock forever"],["To‘siq (barrier)","All the frame pieces are merged once they are ready"],["Affinity","The thread was bound to run only on cores 2 and 3"]]
+  [["Data parallelism","8 cores process 1000 pictures, 125 each"],["Task parallelism","One thread decodes audio, another decodes video"],["Race condition","Two likes were pressed, the counter rose by 1"],["Deadlock","Two threads wait for each other's lock forever"],["Barrier","All the frame pieces are merged once they are ready"],["Affinity","The thread was bound to run only on cores 2 and 3"]]
   </script></div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"p = 0,95 bo‘lsa, Amdahl bo‘yicha tezlanish hech qachon 20 dan oshmaydi.","a":true,"e":"Chegara 1 / (1 − 0,95) = 20."},
+  [{"s":"If p = 0.95, the speedup under Amdahl’s law never exceeds 20.","a":true,"e":"Chegara 1 / (1 − 0,95) = 20."},
    {"s":"The threads of one process have a shared address space.","a":true,"e":"That is why they exchange data quickly and synchronization is required."},
    {"s":"A semaphore can let several threads into a resource at a time.","a":true,"e":"A counting semaphore manages N slots."},
    {"s":"If all threads take locks in the same order, circular wait does not occur.","a":true,"e":"This is the classic way to prevent deadlock."}]
@@ -1103,13 +1103,13 @@ print(f"Nomutanosiblik: eng band oqim o'rtachadan {makespan / (jami / oqimlar):.
   [{"q":"The main reason processor makers moved to multi-core:","o":["The power consumption and heat limit when raising the frequency","Transistors ran out","The OS demanded it","Cache memory became cheaper"],"a":0,"e":"The power wall: high frequency → sharply more power and heat."},
    {"q":"How many logical processors does a 6-core processor with SMT have?","o":["12","6","3","24"],"a":0,"e":"2 hardware threads per core."},
    {"q":"With 8 P-cores (with SMT) and 4 E-cores (without SMT), the number of threads is:","o":["20","24","12","16"],"a":0,"e":"8×2 + 4×1 = 20."},
-   {"q":"p = 0,8, N = 4. Amdahl bo‘yicha tezlanish:","o":["2,5","3,2","4","1,25"],"a":0,"e":"1 / (0,2 + 0,8/4) = 1 / 0,4 = 2,5."},
+   {"q":"p = 0.8, N = 4. The speedup according to Amdahl’s law:","o":["2,5","3,2","4","1,25"],"a":0,"e":"1 / (0,2 + 0,8/4) = 1 / 0,4 = 2,5."},
    {"q":"Which situation does Gustafson's law describe?","o":["As the cores increase, the problem size grows too","The problem size is fixed","Only for GPUs","Only sequential programs"],"a":0,"e":"Doing a bigger job in the same time — scaled speedup."},
-   {"q":"What does the cache coherence protocol ensure?","o":["Consistency of the copies of the same address in the caches of different cores","Increasing the cache size","Chastotani boshqarishni","Oqimlarni rejalashtirishni"],"a":0,"e":"For example, MESI: when one core writes, the copies in the others become Invalid."},
-   {"q":"<code>counter += 1</code> ni ikki oqim himoyasiz bajarsa, nima bo‘lishi mumkin?","o":["One update may be lost (the result is 1)","The program will not compile","Natija doim 2","Natija doim 0"],"a":0,"e":"If LOAD-ADD-STORE get interleaved, both threads read the same old value."},
-   {"q":"Which tool is suitable for letting at most 3 threads into a resource at a time?","o":["Hisoblagichli semafor","Mutex","Barrier","Atomar o‘qish"],"a":0,"e":"The semaphore value starts at 3."},
-   {"q":"Which of the following is NOT one of the Coffman conditions for deadlock?","o":["A high clock frequency","O‘zaro istisno","Hold and wait","Aylanma kutish"],"a":0,"e":"The four conditions: mutual exclusion, hold and wait, no preemption, circular wait."},
-   {"q":"In video encoding, why can splitting frames statically and equally among threads be bad?","o":["Frames differ in complexity — the load becomes unbalanced","The number of frames may be odd","The codec does not support threads","The cache overflows"],"a":0,"e":"Harakatli sahna kadrlari uzoqroq kodlanadi; dinamik taqsimlash (work stealing) yaxshiroq."}]
+   {"q":"What does the cache coherence protocol ensure?","o":["Consistency of the copies of the same address in the caches of different cores","Increasing the cache size","Frequency control","Oqimlarni rejalashtirishni"],"a":0,"e":"For example, MESI: when one core writes, the copies in the others become Invalid."},
+   {"q":"What can happen if two threads execute <code>counter += 1</code> without protection?","o":["One update may be lost (the result is 1)","The program will not compile","The result is always 2","The result is always 0"],"a":0,"e":"If LOAD-ADD-STORE get interleaved, both threads read the same old value."},
+   {"q":"Which tool is suitable for letting at most 3 threads into a resource at a time?","o":["Hisoblagichli semafor","Mutex","Barrier","Atomic read"],"a":0,"e":"The semaphore value starts at 3."},
+   {"q":"Which of the following is NOT one of the Coffman conditions for deadlock?","o":["A high clock frequency","Mutual exclusion","Hold and wait","Circular wait"],"a":0,"e":"The four conditions: mutual exclusion, hold and wait, no preemption, circular wait."},
+   {"q":"In video encoding, why can splitting frames statically and equally among threads be bad?","o":["Frames differ in complexity — the load becomes unbalanced","The number of frames may be odd","The codec does not support threads","The cache overflows"],"a":0,"e":"Frames with moving scenes take longer to encode; dynamic distribution (work stealing) is better."}]
   </script></div>
 </section>
 
@@ -1138,7 +1138,7 @@ print(f"Nomutanosiblik: eng band oqim o'rtachadan {makespan / (jami / oqimlar):.
     <li>Explain in 1 page how the multimedia task in your variant can be parallelized (data or task parallelism, where synchronization is needed).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Intel Core i5-12400 · p = 0,90 · 4K video eksport","AMD Ryzen 5 5600X · p = 0,85 · fotosuratlarni paketli qayta ishlash","Intel Core i7-12700K · p = 0,95 · Blender’da 3D render","AMD Ryzen 7 7700X · p = 0,80 · ko‘p trekli audio miksing","Apple M1 · p = 0,92 · smartfon videosini montaj qilish","Intel Core i9-13900K · p = 0,97 · H.265 kodlash","AMD Ryzen 9 7950X · p = 0,98 · fotogrammetriya (3D skan)","Intel Core i3-12100 · p = 0,70 · onlayn dars translyatsiyasi (OBS)","Qualcomm Snapdragon 8 Gen 2 · p = 0,75 · telefon kamerasida HDR suratga olish","AMD Ryzen 5 7600 · p = 0,88 · GIF va qisqa videolar yaratish","Intel Core Ultra 7 155H · p = 0,90 · podkast shovqinini tozalash","AMD Ryzen 7 5800X3D · p = 0,60 · zamonaviy kompyuter o‘yini"]
+  ["Intel Core i5-12400 · p = 0,90 · 4K video eksport","AMD Ryzen 5 5600X · p = 0,85 · fotosuratlarni paketli qayta ishlash","Intel Core i7-12700K · p = 0.95 · 3D rendering in Blender","AMD Ryzen 7 7700X · p = 0.80 · multitrack audio mixing","Apple M1 · p = 0.92 · editing a smartphone video","Intel Core i9-13900K · p = 0,97 · H.265 kodlash","AMD Ryzen 9 7950X · p = 0,98 · fotogrammetriya (3D skan)","Intel Core i3-12100 · p = 0.70 · live streaming an online lesson (OBS)","Qualcomm Snapdragon 8 Gen 2 · p = 0.75 · HDR photography with a phone camera","AMD Ryzen 5 7600 · p = 0.88 · creating GIFs and short videos","Intel Core Ultra 7 155H · p = 0,90 · podkast shovqinini tozalash","AMD Ryzen 7 5800X3D · p = 0.60 · a modern computer game"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1482,7 +1482,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

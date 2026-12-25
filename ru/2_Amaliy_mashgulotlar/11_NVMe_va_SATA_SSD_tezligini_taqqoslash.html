@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"SEQ1M","d":"Последовательное чтение/запись, размер блока 1 Мб. Моделирует работу с большими файлами."},
-   {"t":"RND4K","d":"Случайный чтение/запись, блок 4 КиБ. Моделирует загрузку ПО, приложений, базы данных."},
-   {"t":"Q (Queue depth)","d":"Navbat chuqurligi — bir vaqtda diskka yuborilgan so‘rovlar soni. Q1 — navbatsiz, bitta-bitta; Q32 — 32 ta parallel."},
-   {"t":"T (Threads)","d":"Количество потоков, выполняющих тест. Q8T1 Один поток может содержать 8 запросов в очереди."},
-   {"t":"IOPS","d":"Sekundiga bajarilgan kiritish-chiqarish amallari: IOPS = MB/s × 10⁶ / blok_bayt."},
-   {"t":"Access time","d":"Время обращения в HD Tune среднее время ожидания до одного случайного чтения."},
-   {"t":"SLC kesh","d":"Часть TLC/QLC SSD записывается в режиме SLC быстро. Скорость записи резко снижается, когда кэш заполнен."},
-   {"t":"Thermal throttling","d":"Контроллер снижает скорость, чтобы защитить себя от перегрева."}
+   {"t":"SEQ1M","d":"Последовательное (sequential) чтение/запись, размер блока 1 MiB. Моделирует работу с большими файлами."},
+   {"t":"RND4K","d":"Случайное (random) чтение/запись, блок 4 KiB. Моделирует нагрузку ОС, программ и баз данных."},
+   {"t":"Q (Queue depth)","d":"Глубина очереди — число запросов, отправленных диску одновременно. Q1 — без очереди, по одному; Q32 — 32 параллельно."},
+   {"t":"T (Threads)","d":"Число потоков, выполняющих тест. Q8T1 — один поток держит в очереди 8 запросов."},
+   {"t":"IOPS","d":"Операции ввода-вывода в секунду: IOPS = MB/s × 10⁶ / размер_блока_в_байтах."},
+   {"t":"Access time","d":"Время доступа в HD Tune — среднее ожидание одного случайного чтения. HDD: 10–15 мс, SSD: 0,05–0,1 мс."},
+   {"t":"SLC kesh","d":"Часть SSD TLC/QLC записывается в быстром режиме SLC. Когда кэш заполняется, скорость записи резко падает."},
+   {"t":"Thermal throttling","d":"Снижение скорости контроллером для самозащиты при перегреве."}
   ]
   </script></div>
 </section>
@@ -694,10 +694,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 задержка = Q * T / IOPS * 1_000_000      <span class="tc"># микросекунда (закон Литтла)</span>
 интерфейс = SATA III ≈ 600 MB/s · PCIe 3.0 x4 ≈ 3940 · PCIe 4.0 x4 ≈ 7880 · PCIe 5.0 x4 ≈ 15750</pre>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"SATA SSD SEQ1M Q8T1 не превышает 600 МБ/с.","a":true,"e":"SATA III interfeysi shifti ≈ 600 MB/s; amalda ≈ 550–560."},
-   {"s":"RND4K Q1T1 в 10 раз быстрее SSD NVMe SATA.","a":false,"e":"Основным ограничением является задержка NAND, которая обычно равна 1,5×2."},
-   {"s":"Нормальная частота случайного чтения 4K на жестком диске составляет около 1 МБ/с.","a":true,"e":"При каждом обращении необходимо перемещать головку и ждать вращения диска ≈ 10 мс."},
-   {"s":"Тест чтения CrystalDiskMark удаляет данные с диска.","a":false,"e":"CDM создает временный тест-файл, а затем удаляет его не касается данных. А для тестирования записи HD Tune Pro требуется диск без разделов!"}]
+  [{"s":"SATA SSD в SEQ1M Q8T1 не превышает 600 МБ/с.","a":true,"e":"SATA III interfeysi shifti ≈ 600 MB/s; amalda ≈ 550–560."},
+   {"s":"В RND4K Q1T1 NVMe в 10 раз быстрее SATA SSD.","a":false,"e":"Обычно в 1,5–2 раза — главное ограничение это задержка NAND."},
+   {"s":"Для HDD случайное чтение 4K около 1 МБ/с — это нормально.","a":true,"e":"При каждом обращении нужно переместить головку и дождаться поворота диска — ≈ 10 мс."},
+   {"s":"Тест чтения CrystalDiskMark стирает данные на диске.","a":false,"e":"CDM создаёт временный тестовый файл и потом удаляет его — ваши данные не затрагиваются. А тест записи HD Tune Pro требует диск без разделов!"}]
   </script></div>
 </section>
 
@@ -772,11 +772,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       [[7052.8,6611.4],[4108.5,5233.9],[882.7,761.2],[86.3,261.9]],
       [[3548.6,3305.2],[2913.7,3120.4],[829.5,722.6],[82.1,250.3]]];
     var NOTE=[
-      ':ik-info: <b>HDD:</b> ketma-ket ≈ 200 MB/s yaxshi, lekin RND4K Q1T1 < 1 MB/s — har murojaatda kallak harakati va aylanishni kutish (≈ 10 ms). Windows shu sababli HDD’da sekin yuklanadi.',
-      ':ik-info: <b>SATA SSD:</b> SEQ ≈ 560 MB/s — SATA III interfeysi shifti. RND4K Q1T1 ≈ 45 MB/s — HDD’dan ~60 barobar tez: SSD’ga o‘tishning asosiy foydasi aynan shu.',
-      ':ik-info: <b>NVMe Gen 3:</b> SEQ ≈ 3,5 GB/s — PCIe 3.0 x4 shiftiga (≈ 3,94) yaqin. RND4K Q1T1 SATA dan ~1,6 barobar tez — farq ketma-ketdagidek katta emas.',
-      ':ik-info: <b>NVMe Gen 4:</b> SEQ ≈ 7 GB/s — SATA dan ~12,6 barobar. RND4K Q32T1 dagi IOPS ham yuqori. Lekin RND4K Q1T1 SATA dan ~2 barobar tez xolos.',
-      ':ik-ogoh: <b>Gen 4 disk Gen 3 slotda:</b> SEQ1M Q8T1 ≈ 3,5 GB/s ga «kesilgan» — interfeys cheklovi! Tasodifiy testlar deyarli o‘zgarmagan — ular interfeys tezligiga emas, kechikishga bog‘liq.'];
+      ':ik-info: <b>HDD:</b> последовательно ≈ 200 МБ/с — хорошо, но RND4K Q1T1 < 1 МБ/с: при каждом обращении ждут перемещения головки и поворота (≈ 10 мс). Поэтому Windows медленно загружается с HDD.',
+      ':ik-info: <b>SATA SSD:</b> SEQ ≈ 560 МБ/с — потолок интерфейса SATA III. RND4K Q1T1 ≈ 45 МБ/с — в ~60 раз быстрее HDD: именно в этом главная польза перехода на SSD.',
+      ':ik-info: <b>NVMe Gen 3:</b> SEQ ≈ 3,5 ГБ/с — близко к потолку PCIe 3.0 x4 (≈ 3,94). RND4K Q1T1 в ~1,6 раза быстрее SATA — разница не такая большая, как в последовательном.',
+      ':ik-info: <b>NVMe Gen 4:</b> SEQ ≈ 7 ГБ/с — в ~12,6 раза быстрее SATA. IOPS в RND4K Q32T1 тоже высокий. Но RND4K Q1T1 всего в ~2 раза быстрее SATA.',
+      ':ik-ogoh: <b>Диск Gen 4 в слоте Gen 3:</b> SEQ1M Q8T1 «обрезан» до ≈ 3,5 ГБ/с — это ограничение интерфейса! Случайные тесты почти не изменились — они зависят не от скорости интерфейса, а от задержки.'];
     var rows=w.querySelector('.cd-rows'),h='',busy=false,res=null;
     T.forEach(function(t,i){h+='<div class="cd-row"><button class="cd-btn cd-one" data-i="'+i+'" type="button">'+t[0]+'<br>'+t[1]+'</button><div class="cd-v"></div><div class="cd-v"></div></div>';});
     rows.innerHTML=h;
@@ -799,10 +799,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   })();
   </script>
   <div class="w-quiz" data-title="Прочитайте результаты CrystalDiskMark"><script type="application/json">
-  [{"q":"Примерно в сколько раз быстрее, чем SATA SSD, читает Gen 4 NVMe SEQ1M Q8T1?","o":["≈ 12,6","≈ 2","≈ 50","≈ 1,2"],"a":0,"e":"7052,8 / 561,2 ≈ 12,6."},
-   {"q":"Соотношение Gen 4 NVMe и SATA SSD при чтении RND4K Q1T1?","o":["≈ 1,9","≈ 12,6","≈ 100","≈ 0,5"],"a":0,"e":"Разница 86,3 / 44,8 ≈ 1,9 намного меньше."},
-   {"q":"Какой тест больше всего теряет, когда Gen 4 ставит диск в слот для Gen 3?","o":["SEQ1M Q8T1","RND4K Q1T1","RND4K Q32T1 yozish","Hech biri"],"a":0,"e":"Ограничивается только последовательным тестированием на интерфейсе."},
-   {"q":"Какой будет показатель SATA SSD RND4K Q1T1, когда единица преобразована в IOPS?","o":["≈ 10 900 IOPS","≈ 44,8 IOPS","≈ 560 IOPS","≈ 1 000 000 IOPS"],"a":0,"e":"44,8 × 10⁶ / 4096 ≈ 10 938."}]
+  [{"q":"Примерно во сколько раз чтение SEQ1M Q8T1 у Gen 4 NVMe быстрее, чем у SATA SSD?","o":["≈ 12,6","≈ 2","≈ 50","≈ 1,2"],"a":0,"e":"7052,8 / 561,2 ≈ 12,6."},
+   {"q":"Соотношение Gen 4 NVMe и SATA SSD при чтении RND4K Q1T1?","o":["≈ 1,9","≈ 12,6","≈ 100","≈ 0,5"],"a":0,"e":"86,3 / 44,8 ≈ 1,9 — разница намного меньше."},
+   {"q":"Какой тест теряет больше всего, если поставить диск Gen 4 в слот Gen 3?","o":["SEQ1M Q8T1","RND4K Q1T1","RND4K Q32T1 yozish","Hech biri"],"a":0,"e":"Ограничивается только последовательный тест, «упирающийся» в интерфейс."},
+   {"q":"Сколько будет чтение RND4K Q1T1 у SATA SSD, если переключить единицу на IOPS?","o":["≈ 10 900 IOPS","≈ 44,8 IOPS","≈ 560 IOPS","≈ 1 000 000 IOPS"],"a":0,"e":"44,8 × 10⁶ / 4096 ≈ 10 938."}]
   </script></div>
 
   <h3>Пример задания 2. Чтение графика HD Tune</h3>
@@ -859,10 +859,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
           w.querySelector('.s-min').textContent=f(mn);w.querySelector('.s-max').textContent=f(mx);w.querySelector('.s-avg').textContent=f(av);
           w.querySelector('.s-acc').textContent=m==='r'?M.at.toFixed(m==='r'&&d===0?1:3)+' ms':'—';w.querySelector('.s-bur').textContent=m==='r'?M.burst+' MB/s':'—';w.querySelector('.s-cpu').textContent=M.cpu;
           var t;
-          if(d===0)t=':ik-info: <b>HDD:</b> tezlik diskning tashqi chetida (boshida) yuqori, markazga yaqinlashgan sari pasayadi — tashqi yo‘lakchalar uzunroq, bir aylanishda ko‘proq sektor o‘tadi. Access time ≈ 12 ms — kallak harakati va aylanish kutilishi.';
-          else if(d===1)t=':ik-info: <b>SATA SSD:</b> deyarli tekis chiziq — SSD’da «joylashuv» tezlikka ta’sir qilmaydi. Shift ≈ 530–560 MB/s — SATA III interfeysi. Kichik pastga tushishlar — kontrollerning fon ishlari. Access time ≈ 0,07 ms — HDD dan ~170 barobar kam.';
-          else if(m==='r')t=':ik-info: <b>NVMe (o‘qish):</b> HD Tune’ning standart blok o‘lchami (64 KB) va bitta navbat bilan NVMe CrystalDiskMark’dagi 7 GB/s ni ko‘rsatmaydi — test usuli natijaga ta’sir qiladi! Disklarni solishtirishda bir xil dastur va sozlamadan foydalaning.';
-          else t=':ik-ogoh: <b>NVMe (yozish):</b> taxminan 28% gacha (≈ 280 GB) ≈ 5 GB/s — bu SLC kesh. Kesh to‘lgach tezlik ≈ 1,5 GB/s ga tushadi — bu TLC xotiraga to‘g‘ridan-to‘g‘ri yozish tezligi. Katta video loyihalarni ko‘chirishda aynan shu ko‘rinadi.';
+          if(d===0)t=':ik-info: <b>HDD:</b> скорость высока на внешнем краю диска (в начале) и падает к центру — внешние дорожки длиннее, за один оборот проходит больше секторов. Access time ≈ 12 мс — перемещение головки и ожидание поворота.';
+          else if(d===1)t=':ik-info: <b>SATA SSD:</b> почти ровная линия — на SSD «расположение» не влияет на скорость. Потолок ≈ 530–560 МБ/с — это интерфейс SATA III. Небольшие провалы — фоновая работа контроллера. Access time ≈ 0,07 мс — примерно в 170 раз меньше, чем у HDD.';
+          else if(m==='r')t=':ik-info: <b>NVMe (чтение):</b> со стандартным размером блока HD Tune (64 КБ) и одной очередью NVMe не показывает те 7 ГБ/с, что в CrystalDiskMark, — метод теста влияет на результат! При сравнении дисков используйте одну и ту же программу и настройки.';
+          else t=':ik-ogoh: <b>NVMe (запись):</b> примерно до 28% (≈ 280 ГБ) ≈ 5 ГБ/с — это SLC-кэш. Когда кэш заполняется, скорость падает до ≈ 1,5 ГБ/с — это скорость прямой записи в TLC-память. Именно это видно при переносе больших видеопроектов.';
           w.querySelector('.ht-an').innerHTML=t;}
       },60);
     });
@@ -870,7 +870,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   })();
   </script>
   <div class="w-match" data-title="Показатель HD Tune и его смысл"><script type="application/json">
-  [["Minimum","Низкая скорость в графике Внутренний диск на HDD"],["Average","Средняя скорость чтения по всему диску"],["Access Time","Средняя продолжительность ожидания до одного случайного обращения"],["Burst Rate","Краткосрочная максимальная скорость из кэша диска/интерфейса"],["CPU Usage","Нагрузка процессора во время тестирования"]]
+  [["Minimum","Самая низкая скорость на графике — у HDD это внутренняя часть диска"],["Average","Средняя скорость чтения по всему диску"],["Access Time","Среднее ожидание одного случайного обращения"],["Burst Rate","Кратковременная максимальная скорость из кэша диска/интерфейса"],["CPU Usage","Загрузка процессора во время теста"]]
   </script></div>
 
   <h3>Пример задания 3. Анализ результатов с расчётами</h3>
@@ -894,10 +894,10 @@ print(f"RND4K Q1T1 kechikish: SATA {1e6/q1[0]:.0f} us, NVMe {1e6/q1[1]:.0f} us")
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"M.2 lekin sekin","task":"<p>Talabaning M.2 diski CrystalDiskMark’da SEQ1M Q8T1 = 558 MB/s ko‘rsatdi.</p>","predict":{"q":"Наиболее вероятная причина?","o":["Bu M.2 SATA SSD","Диск NVMe Gen 5","Disk buzilgan","CrystalDiskMark eski"],"a":0},"result":"M.2 SATA SSD","why":"≈ 560 Мбит/с именно сдвиг SATA III. CrystalDiskInfo говорит, что интерфейс: Serial ATA, Transfer Mode: SATA/600."},
-   {"t":"To‘la disk","task":"<p>Тот же SSD: запись RND4K Q32T1 в пустом состоянии 350 МБ/с, при 95% заполнении 120 МБ/с.</p>","predict":{"q":"Sabab?","o":["Не хватает свободных блоков контроллер должен сначала провести сбор мусора","Interfeys o‘zgargan","Kabel","Antivirus"],"a":0},"result":"Недостаток пространства","why":"SSD flesh xotirani faqat blok-blok o‘chira oladi; bo‘sh blok kam bo‘lsa, yozishdan oldin ko‘chirish-o‘chirish kerak (write amplification). 10–20% bo‘sh joy qoldirish tavsiya etiladi."},
-   {"t":"Uzoq yozish","task":"<p>В NVMe копируется 200 ГБ файла. 4 ГБ/с в первую минуту, затем 1,2 ГБ/с.</p>","predict":{"q":"Nima bo‘ldi?","o":["Кэш SLC заполнен","Интерфейс снижен до Gen 1","Fayllar kichraydi","RAM to‘ldi"],"a":0},"result":"Срок кеширования SLC","why":"Размер кэша может составлять несколько десятков или сотен ГБ (в зависимости от пространства). Затем показывается фактическая скорость записи TLC/QLC."},
-   {"t":"Issiq disk","task":"<p>В длительном тесте на NVMe без радиатора температура поднялась до 82 °C, скорость снизилась с 7 ГБ/с до 2 ГБ/с и восстановилась после охлаждения.</p>","predict":{"q":"Bu nima?","o":["Thermal throttling","SLC kesh","Interfeys xatosi","Fragmentatsiya"],"a":0},"result":"Thermal throttling","why":"Контроллер снизил частоту ради защиты."}]
+  [{"t":"M.2, но медленный","task":"<p>M.2-диск студента показал в CrystalDiskMark SEQ1M Q8T1 = 558 МБ/с.</p>","predict":{"q":"Наиболее вероятная причина?","o":["Bu M.2 SATA SSD","Диск NVMe Gen 5","Диск неисправен","CrystalDiskMark eski"],"a":0},"result":"M.2 SATA SSD","why":"≈ 560 МБ/с — это ровно потолок SATA III. В CrystalDiskInfo будет Interface: Serial ATA, Transfer Mode: SATA/600."},
+   {"t":"Заполненный диск","task":"<p>Один и тот же SSD: запись RND4K Q32T1 — 350 МБ/с на пустом и 120 МБ/с при заполнении на 95%.</p>","predict":{"q":"Sabab?","o":["Мало свободных блоков — контроллеру сначала нужна сборка мусора (garbage collection)","Интерфейс изменился","Кабель","Antivirus"],"a":0},"result":"Нехватка свободного места","why":"SSD может стирать флеш-память только блоками; когда свободных блоков мало, перед записью нужно перемещать и стирать данные (write amplification). Рекомендуется оставлять 10–20% свободного места."},
+   {"t":"Долгая запись","task":"<p>На NVMe копируется папка 200 ГБ. В первую минуту 4 ГБ/с, затем 1,2 ГБ/с.</p>","predict":{"q":"Что произошло?","o":["Заполнился SLC-кэш","Интерфейс упал до Gen 1","Файлы стали меньше","Заполнилась RAM"],"a":0},"result":"Закончился SLC-кэш","why":"Объём кэша может составлять от нескольких десятков до сотен ГБ (зависит от свободного места). После этого видна настоящая скорость записи TLC/QLC."},
+   {"t":"Issiq disk","task":"<p>В долгом тесте NVMe без радиатора нагрелся до 82 °C, скорость упала с 7 ГБ/с до 2 ГБ/с и восстановилась после остывания.</p>","predict":{"q":"Что это?","o":["Thermal throttling","SLC kesh","Ошибка интерфейса","Fragmentatsiya"],"a":0},"result":"Thermal throttling","why":"Контроллер снизил частоту, чтобы защитить себя. Решение — радиатор (heatsink) и вентиляция корпуса."}]
   </script></div>
 </section>
 
@@ -1086,11 +1086,11 @@ else:
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Тест CrystalDiskMark на максимальную скорость загрузки Windows?","o":["RND4K Q1T1","SEQ1M Q8T1","SEQ1M Q1T1","RND4K Q32T1 yozish"],"a":0,"e":"Маленькие случайные запросы, низкая глубина очереди."},
-   {"q":"Почему SATA SSD не может превышать 560 МБ/с при чтении?","o":["Интерфейс SATA III ограничен ≈ 600 МБ / с","NAND sekin","CrystalDiskMark cheklaydi","Windows cheklaydi"],"a":0,"e":"6 Gbit/s × 0,8 / 8 = 600 MB/s nazariy."},
-   {"q":"Почему график HD Tune на жестком диске становится хуже?","o":["На внутренних дорожках диска проходит меньше секторов за один оборот","Disk qiziydi","Kesh tugaydi","Interfeys pasayadi"],"a":0,"e":"Угловая скорость постоянна, линейная скорость уменьшается по мере приближения к центру."},
-   {"q":"RND4K Q1T1 = 82 MB/s. Taxminiy kechikish?","o":["≈ 50 µs","≈ 5 ms","≈ 0,5 µs","≈ 500 µs"],"a":0,"e":"IOPS ≈ 20 020 → 1/IOPS ≈ 50 µs."},
-   {"q":"Скорость NVMe резко снизилась во время длительных записей и оставалась низкой до конца.","o":["Срок кеширования SLC","Interfeys almashdi","Диск переведен на чтение","RAM yetmadi"],"a":0,"e":"Затем записывается непосредственно в TLC/QLC."}]
+  [{"q":"Какой тест CrystalDiskMark ближе всего к скорости загрузки Windows?","o":["RND4K Q1T1","SEQ1M Q8T1","SEQ1M Q1T1","RND4K Q32T1 yozish"],"a":0,"e":"Мелкие случайные запросы, малая глубина очереди."},
+   {"q":"Почему чтение SEQ у SATA SSD не превышает 560 МБ/с?","o":["Интерфейс SATA III ограничен ≈ 600 МБ/с","NAND медленная","CrystalDiskMark cheklaydi","Windows cheklaydi"],"a":0,"e":"6 Gbit/s × 0,8 / 8 = 600 MB/s nazariy."},
+   {"q":"Почему график HD Tune у HDD постепенно идёт вниз?","o":["На внутренних дорожках диска за один оборот проходит меньше секторов","Диск греется","Кеш заканчивается","Интерфейс замедляется"],"a":0,"e":"Угловая скорость постоянна, линейная уменьшается по мере приближения к центру."},
+   {"q":"RND4K Q1T1 = 82 МБ/с. Примерная задержка?","o":["≈ 50 µs","≈ 5 ms","≈ 0,5 µs","≈ 500 µs"],"a":0,"e":"IOPS ≈ 20 020 → 1/IOPS ≈ 50 µs."},
+   {"q":"При долгой записи скорость NVMe резко упала и осталась низкой до конца. Самая вероятная причина?","o":["Закончился SLC-кэш","Интерфейс сменился","Диск перешёл на чтение","RAM yetmadi"],"a":0,"e":"Дальше запись идёт напрямую в TLC/QLC."}]
   </script></div>
 </section>
 
@@ -1126,17 +1126,17 @@ else:
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Развитие технологий HDD, SATA SSD и NVMe SSD»</b> (4 часа). Для задачи вашего варианта соберите результаты CrystalDiskMark по трём типам дисков (HDD, SATA SSD, NVMe) — измеренные вами или взятые из надёжных обзоров с указанием источника, — сравните их, вычислите IOPS и задержку и обоснуйте самый подходящий выбор. Добавьте краткую хронологию развития технологий (5–7 этапов).</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["Talaba noutbuki: ofis, brauzer, Telegram; byudjet cheklangan",
-   "Станция монтажа видео 4K: 2 диска (система + проект)",
-   "Игровой ПК: быстрая загрузка, 1 ТБ игр",
-   "Домашний сервер / NAS: архив 8 ТБ, низкая мощность",
-   "Запись видеонаблюдения: 24/7 непрерывная запись",
-   "Сервер баз данных: многократные случайные запросы (IOPS)",
-   "Фотограф: RAW-файлы, быстрый импорт и экспорт",
+   "Станция монтажа 4K-видео: 2 диска (система + проект)",
+   "Игровой компьютер: быстрая загрузка, 1 ТБ игр",
+   "Домашний сервер / NAS: архив 8 ТБ, низкое энергопотребление",
+   "Видеорегистратор наблюдения: непрерывная запись 24/7",
+   "Сервер баз данных: много случайных запросов (IOPS)",
+   "Фотограф: файлы RAW, быстрый импорт и экспорт",
    "Разработчик: компиляция больших проектов, Docker",
-   "Музыкальная студия: многотрековая запись, низкая задержка",
-   "Обновление старого компьютера: только порты SATA",
-   "Стрейм-станция: запись и одновременное воспроизведение",
-   "Лаборатория кафедры: 15 компьютеров, быстрое восстановление (image)"]
+   "Музыкальная студия: многодорожечная запись, низкая задержка",
+   "Апгрейд старого компьютера: есть только порты SATA",
+   "Станция для стриминга: запись в OBS и одновременно игра",
+   "Кафедральная лаборатория: 15 компьютеров, быстрое восстановление (образ)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1480,7 +1480,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

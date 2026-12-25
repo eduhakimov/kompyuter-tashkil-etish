@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Device Manager","d":"Windows vositasi (<code>devmgmt.msc</code>): barcha qurilmalar, ularning drayverlari va resurslarini ko‘rsatadi."},
-   {"t":"Resurs (resource)","d":"The system source allocated to the device is: disconnect (IRQ), I/O port range, memory (MMIO) range, DMA channel."},
-   {"t":"msinfo32","d":"The System Information app. Device Resources section has a list of IRC, I/O, memory, DMA and conflicts/sharing."},
-   {"t":"MSI IRQ","d":"The message from the PCIe device is cancelled. It will be displayed as a negative number in the dispatcher: <code>(PCI) 0xFFFFFFDA (-38)</code>."},
-   {"t":"xHCI","d":"eXtensible Host Controller Interface — USB 3.x xost-kontrolleri; barcha USB tezlik rejimlarini boshqaradi."},
-   {"t":"USB speed modes","d":"This is the low-speed 1.5 Mbit/s, full-speed 12, high-speed 480, super-speed 5 Gbit/s, and super-speed+ 10/20 Gbit/s."},
-   {"t":"USB transmission types","d":"Control (setting), Interrupt (keyboard, mouse hosts periodically requests), Bulk (flash), Isochronous (audio, video) and so on."},
-   {"t":"Kodlash xarajati","d":"Liniyada uzatiladigan qo‘shimcha bitlar: 8b/10b’da 20 % (USB 3.0, SATA), 128b/132b’da ~3 % (USB 3.1 Gen 2 va undan yuqori)."}
+   {"t":"Device Manager","d":"A Windows tool (<code>devmgmt.msc</code>): shows all devices, their drivers and resources."},
+   {"t":"Resurs (resource)","d":"A system resource assigned to a device: interrupt (IRQ), I/O port range, memory (MMIO) range, DMA channel."},
+   {"t":"msinfo32","d":"The “System Information” program. The “Hardware Resources” section lists IRQ, I/O, memory, DMA and conflicts/sharing."},
+   {"t":"MSI IRQ","d":"A message-signalled interrupt of a PCIe device. In Device Manager it appears as a negative number: <code>(PCI) 0xFFFFFFDA (-38)</code>."},
+   {"t":"xHCI","d":"eXtensible Host Controller Interface — the USB 3.x host controller; it manages all USB speed modes."},
+   {"t":"USB speed modes","d":"Low-Speed 1.5 Mbit/s, Full-Speed 12, High-Speed 480, SuperSpeed 5 Gbit/s, SuperSpeed+ 10/20 Gbit/s."},
+   {"t":"USB transfer types","d":"Control (configuration), Interrupt (keyboard, mouse — the host polls periodically), Bulk (flash drive), Isochronous (audio, video)."},
+   {"t":"Coding overhead","d":"Extra bits sent on the line: 20% with 8b/10b (USB 3.0, SATA), about 3% with 128b/132b (USB 3.1 Gen 2 and higher)."}
   ]
   </script></div>
 </section>
@@ -746,44 +746,44 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   (function(){
     var w=document.getElementById('a12-dm'); if(!w) return;
     var D={
-      tim:{n:"System timer",c:"System devices",r:{IRQ:["(ISA) 0x00000000 (00)"],IO:["[00000040 - 00000043]","[00000050 - 00000053]"]},note:"IRQ0 is the classical break of highest priority."},
-      rtc:{n:"System CMOS / real time clock",c:"System devices",r:{IRQ:["(ISA) 0x00000008 (08)"],IO:["[00000070 - 00000071]"]}},
-      pic:{n:"Programmable interrupt controller by default",c:"System devices",r:{IO:["[00000020 - 00000021]","[000000A0 - 000000A1]"]},note:"The ports of two 8259 PICs are master (0x20) and slave (0xA0)."},
-      hpet:{n:"High precision event timer",c:"System devices",r:{Memory:["[00000000FED00000 - 00000000FED003FF]"]},note:"HPET registers are memory-only (MMIO)."},
+      tim:{n:"System timer",c:"System devices",r:{IRQ:["(ISA) 0x00000000 (00)"],IO:["[00000040 - 00000043]","[00000050 - 00000053]"]},note:"IRQ0 — the classic interrupt with the highest priority."},
+      rtc:{n:"System CMOS/real time clock",c:"System devices",r:{IRQ:["(ISA) 0x00000008 (08)"],IO:["[00000070 - 00000071]"]}},
+      pic:{n:"Programmable interrupt controller",c:"System devices",r:{IO:["[00000020 - 00000021]","[000000A0 - 000000A1]"]},note:"The ports of the two 8259 PICs: master (0x20) and slave (0xA0)."},
+      hpet:{n:"High precision event timer",c:"System devices",r:{Memory:["[00000000FED00000 - 00000000FED003FF]"]},note:"HPET registers are accessed only through memory (MMIO)."},
       dmac:{n:"Direct memory access controller",c:"System devices",r:{DMA:["4"],IO:["[00000000 - 0000000F]","[00000081 - 0000008F]","[000000C0 - 000000DF]"]},note:"Meros 8237 DMA kontrolleri; 4-kanal — ikkinchi kontrollerni ulash (kaskad)."},
       smb:{n:"Intel(R) SMBus - 7AA3",c:"System devices",r:{IRQ:["(PCI) 0x00000010 (16)"],IO:["[0000EFA0 - 0000EFBF]"],Memory:["[00000000A1238000 - 00000000A12380FF]"]}},
-      rp:{n:"PCI Express Root Port",c:"System devices",r:{IRQ:["(PCI) 0x00000010 (16)"],Memory:["[00000000A1100000 - 00000000A11FFFFF]"]},note:"Shared IRQ 16 with SMBus This is common in PCI line breaks."},
-      hda:{n:"High Definition Audio Controller is",c:"System devices",r:{IRQ:["(PCI) 0xFFFFFFDD (-35)"],Memory:["[00000000A1230000 - 00000000A1233FFF]","[00000000A1000000 - 00000000A10FFFFF]"]}},
-      kb:{n:"Standard PS/2 Keyboard",c:"Keyboards",r:{IRQ:["(ISA) 0x00000001 (01)"],IO:["[00000060 - 00000060]","[00000064 - 00000064]"]},note:"The 8042 controller ports are 0x60 data, 0x64 state/command."},
-      hkb:{n:"HID Keyboard Device",c:"Keyboards",r:{},note:"A USB keyboard doesn't have its own resources: it runs on the resources of a USB controller."},
+      rp:{n:"PCI Express Root Port",c:"System devices",r:{IRQ:["(PCI) 0x00000010 (16)"],Memory:["[00000000A1100000 - 00000000A11FFFFF]"]},note:"Shares IRQ 16 with SMBus (shared IRQ) — this is usual for PCI line interrupts."},
+      hda:{n:"High Definition Audio Controller",c:"System devices",r:{IRQ:["(PCI) 0xFFFFFFDD (-35)"],Memory:["[00000000A1230000 - 00000000A1233FFF]","[00000000A1000000 - 00000000A10FFFFF]"]}},
+      kb:{n:"Standard PS/2 Keyboard",c:"Keyboards",r:{IRQ:["(ISA) 0x00000001 (01)"],IO:["[00000060 - 00000060]","[00000064 - 00000064]"]},note:"8042 controller ports: 0x60 — data, 0x64 — status/command."},
+      hkb:{n:"HID Keyboard Device",c:"Keyboards",r:{},note:"A USB keyboard has no resources of its own: it works through the resources of the USB controller."},
       mouse:{n:"HID-compliant mouse",c:"Mice and other pointing devices",r:{}},
-      com:{n:"Port of communications (COM1)",c:"Ports (COM & LPT)",r:{IRQ:["(ISA) 0x00000004 (04)"],IO:["[000003F8 - 000003FF]"]}},
-      gpu:{n:"NVIDIA GeForce RTX 3060",c:"Display adapters",r:{IRQ:["(PCI) 0xFFFFFFDA (-38)"],IO:["[00005000 - 0000507F]","[000003B0 - 000003BB]","[000003C0 - 000003DF]"],Memory:["[00000000A0000000 - 00000000A0FFFFFF]","[0000006000000000 - 00000062FFFFFFFF]","[00000000000A0000 - 00000000000BFFFF]"]},note:"Maximum MMIO window is 12 GB: Processor with Resizable BAR enabled sees the entire video memory. 0x3B00x3DF and 0xA0000 are addresses left over from the VGA era."},
-      gpua:{n:"NVIDIA high definition audio",c:"Sound, video and game controllers",r:{IRQ:["(PCI) 0xFFFFFFD9 (-39)"],Memory:["[00000000A1080000 - 00000000A1083FFF]"]},note:"Audio from the video card: output via HDMI/DP."},
+      com:{n:"Communications Port (COM1)",c:"Ports (COM & LPT)",r:{IRQ:["(ISA) 0x00000004 (04)"],IO:["[000003F8 - 000003FF]"]}},
+      gpu:{n:"NVIDIA GeForce RTX 3060",c:"Display adapters",r:{IRQ:["(PCI) 0xFFFFFFDA (-38)"],IO:["[00005000 - 0000507F]","[000003B0 - 000003BB]","[000003C0 - 000003DF]"],Memory:["[00000000A0000000 - 00000000A0FFFFFF]","[0000006000000000 - 00000062FFFFFFFF]","[00000000000A0000 - 00000000000BFFFF]"]},note:"The largest MMIO window is 12 GB: Resizable BAR is enabled — the processor sees all of the video memory. 0x3B0–0x3DF and 0xA0000 are addresses left over from the VGA era."},
+      gpua:{n:"NVIDIA High Definition Audio",c:"Sound, video and game controllers",r:{IRQ:["(PCI) 0xFFFFFFD9 (-39)"],Memory:["[00000000A1080000 - 00000000A1083FFF]"]},note:"Audio inside the graphics card: outputs sound over HDMI/DP."},
       rea:{n:"Realtek(R) Audio",c:"Sound, video and game controllers",r:{}},
-      ahci:{n:"The standard SATA AHCI controller is",c:"IDE ATA/ATAPI controllers are not supported",r:{IRQ:["(PCI) 0xFFFFFFE4 (-28)"],IO:["[00004090 - 00004097]","[00004080 - 00004083]","[00004060 - 0000407F]"],Memory:["[00000000A1236000 - 00000000A12367FF]"]},note:"AHCI ning asosiy registrlari MMIO’da; I/O diapazonlar eski IDE moslik rejimi uchun."},
-      nvme:{n:"Standard NVM Express Controller is also available .",c:"Storage controllers",r:{IRQ:["(PCI) 0xFFFFFFE1 (-31)"],Memory:["[00000000A1100000 - 00000000A1103FFF]"]},note:"NVMe does not have an I/O port only MMIO and MSI-X."},
-      ssd:{n:"Samsung SSD 980 with 500GB",c:"Disk drives",r:{}},
+      ahci:{n:"Standard SATA AHCI Controller",c:"IDE ATA/ATAPI controllers",r:{IRQ:["(PCI) 0xFFFFFFE4 (-28)"],IO:["[00004090 - 00004097]","[00004080 - 00004083]","[00004060 - 0000407F]"],Memory:["[00000000A1236000 - 00000000A12367FF]"]},note:"The main AHCI registers are in MMIO; the I/O ranges are for the legacy IDE compatibility mode."},
+      nvme:{n:"Standard NVM Express Controller",c:"Storage controllers",r:{IRQ:["(PCI) 0xFFFFFFE1 (-31)"],Memory:["[00000000A1100000 - 00000000A1103FFF]"]},note:"NVMe has no I/O ports — only MMIO and MSI-X."},
+      ssd:{n:"Samsung SSD 980 500GB",c:"Disk drives",r:{}},
       hdd:{n:"ST1000DM010-2EP102",c:"Disk drives",r:{}},
       nic:{n:"Realtek PCIe GbE Family Controller",c:"Network adapters",r:{IRQ:["(PCI) 0xFFFFFFDE (-34)"],IO:["[00003000 - 000030FF]"],Memory:["[00000000A1004000 - 00000000A1004FFF]","[00000000A1000000 - 00000000A1003FFF]"]}},
-      xhci:{n:"Intel(R) USB 3.20 eXtensible Host Controller - 1.20 (Microsoft)",c:"Universal Serial Bus controllers",r:{IRQ:["(PCI) 0xFFFFFFE6 (-26)"],Memory:["[00000000A1220000 - 00000000A122FFFF]"]},note:"All of the USB ports (keyboard, mouse, camera, flash drive) work through this one controller."},
+      xhci:{n:"Intel(R) USB 3.20 eXtensible Host Controller - 1.20 (Microsoft)",c:"Universal Serial Bus controllers",r:{IRQ:["(PCI) 0xFFFFFFE6 (-26)"],Memory:["[00000000A1220000 - 00000000A122FFFF]"]},note:"All USB ports (keyboard, mouse, camera, flash drive) work through this single controller."},
       hub:{n:"USB Root Hub (USB 3.0)",c:"Universal Serial Bus controllers",r:{}},
-      cam:{n:"HD USB Camera is installed",c:"Cameras",r:{}}
+      cam:{n:"HD USB Camera",c:"Cameras",r:{}}
     };
     var USB=[
-      {n:"Port 1: HID Keyboard Device is",d:{"Tezlik":"Full-Speed (12 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x1A2C / 0x2124","Max quvvat":"100 mA","Endpoint":"EP1 IN Interrupt, 8 bytes with an interval of 10 ms"},note:"The USB interrupt transmission is actually a periodic polling of the host: the controller asks for the keyboard every 10 ms."},
-      {n:"Port 2: Gaming mouse",d:{"Tezlik":"Full-Speed (12 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x046D / 0xC08B","Max quvvat":"300 mA","Endpoint":"EP1 IN Interrupt, 8 bytes, the interval is 1 ms (1000 Hz)"}},
-      {n:"Port 3: HD USB Camera , also known as",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x0C45 / 0x636B","Max quvvat":"500 mA","Endpoint":"EP1 IN — Isochronous, 3 × 1024 bayt / mikrokadr (video); EP3 IN — Isochronous (mikrofon)"},note:"Izoxron uzatish: har 125 µs da kafolatlangan oyna. 3 × 1024 bayt × 8000 = 24,6 MB/s — kameraga ajratilgan maksimum."},
-      {n:"Port 4: USB flash drive (SuperSpeed) is used",d:{"Tezlik":"SuperSpeed (5 Gbit/s)","bcdUSB":"3.20","VID / PID":"0x0781 / 0x5581","Max quvvat":"896 mA","Endpoint":"EP1 IN, EP2 OUT Bulk, 1024 bytes"},note:"Bulk unwarranted uptime, but error-free (there is retransmission)."},
-      {n:"Port 5: Generic USB Hub (USB 2.0)",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"2.00","Portlar":"4","Ulangan":"Bluetooth Adapter (Full-Speed 12 Mbit/s) is also available"},note:"All the devices on Hub share its 480 Mbit/s channel."},
-      {n:"Port 6: USB 3.0 flash, USB 2.0 portga ulangan",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"3.20","Max quvvat":"500 mA","Endpoint":"Bulk"},note:"Qurilma USB 3.2 ni qo‘llaydi (bcdUSB 3.20), lekin port USB 2.0 — tezlik 480 Mbit/s ga tushdi."}
+      {n:"Port 1: HID Keyboard Device",d:{"Tezlik":"Full-Speed (12 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x1A2C / 0x2124","Max power":"100 mA","Endpoint":"EP1 IN — Interrupt, 8 bytes, interval 10 ms"},note:"A USB “interrupt” transfer is really periodic polling by the host: the controller polls the keyboard every 10 ms."},
+      {n:"Port 2: Gaming Mouse",d:{"Tezlik":"Full-Speed (12 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x046D / 0xC08B","Max power":"300 mA","Endpoint":"EP1 IN — Interrupt, 8 bytes, interval 1 ms (1000 Hz)"}},
+      {n:"Port 3: HD USB Camera",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x0C45 / 0x636B","Max power":"500 mA","Endpoint":"EP1 IN — Isochronous, 3 × 1024 bayt / mikrokadr (video); EP3 IN — Isochronous (mikrofon)"},note:"Isochronous transfer: a guaranteed window every 125 µs. 3 × 1024 bytes × 8000 = 24.6 MB/s — the maximum allocated to the camera."},
+      {n:"Port 4: USB Flash Drive (SuperSpeed)",d:{"Tezlik":"SuperSpeed (5 Gbit/s)","bcdUSB":"3.20","VID / PID":"0x0781 / 0x5581","Max power":"896 mA","Endpoint":"EP1 IN, EP2 OUT — Bulk, 1024 bytes"},note:"Bulk — no guaranteed timing, but error-free (with retransmission). Ideal for files."},
+      {n:"Port 5: Generic USB Hub (USB 2.0)",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"2.00","Portlar":"4","Ulangan":"Bluetooth Adapter (Full-Speed 12 Mbit/s)"},note:"All devices on a hub share its 480 Mbit/s channel."},
+      {n:"Port 6: USB 3.0 flash drive plugged into a USB 2.0 port",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"3.20","Max power":"500 mA","Endpoint":"Bulk"},note:"The device supports USB 3.2 (bcdUSB 3.20), but the port is USB 2.0 — the speed dropped to 480 Mbit/s."}
     ];
     var tree=w.querySelector('.a12-tree'), pr=w.querySelector('.a12-pr'), view='type';
     function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
     function showDev(k){
-      var d=D[k], h='<h5>'+esc(d.n)+'</h5><table><tr><td>Turi</td><td>'+esc(d.c)+'</td></tr>';
+      var d=D[k], h='<h5>'+esc(d.n)+'</h5><table><tr><td>Type</td><td>'+esc(d.c)+'</td></tr>';
       var any=false; ['IRQ','IO','Memory','DMA'].forEach(function(t){ (d.r[t]||[]).forEach(function(v){ any=true; h+='<tr><td>'+(t==='IO'?'I/O Range':t==='IRQ'?'IRQ':t==='DMA'?'DMA':'Memory Range')+'</td><td>'+esc(v)+'</td></tr>'; }); });
-      if(!any) h+='<tr><td>Other Resources</td><td>This device isn\'t using any resources.</td></tr>';
+      if(!any) h+='<tr><td>Resources</td><td>This device isn’t using any resources.</td></tr>';
       h+='</table>'; if(d.note) h+='<div class="a12-note">:ik-info: '+esc(d.note)+'</div>'; pr.innerHTML=h;
     }
     function showUsb(i){ var u=USB[i], h='<h5>'+esc(u.n)+'</h5><table>'; for(var k in u.d) h+='<tr><td>'+esc(k)+'</td><td>'+esc(u.d[k])+'</td></tr>'; h+='</table>'; if(u.note) h+='<div class="a12-note">:ik-info: '+esc(u.note)+'</div>'; pr.innerHTML=h; }
@@ -806,7 +806,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       }
       tree.innerHTML=h; bind();
     }
-    w.querySelectorAll('[data-v]').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('[data-v]').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); view=b.dataset.v; render(); pr.innerHTML='<h5>Features of</h5><p style="color:var(--muted)">Select a device on the left.</p>'; }); });
+    w.querySelectorAll('[data-v]').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('[data-v]').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); view=b.dataset.v; render(); pr.innerHTML='<h5>Properties</h5><p style="color:var(--muted)">Select a device on the left.</p>'; }); });
     render();
   })();
   </script>
@@ -821,22 +821,22 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"USB 3 on the USB 2 port","task":"<p>Open Port 6 in the simulator.</p>","predict":{"q":"What is the approximate file copying speed?","o":["35–40 MB/s","400 MB/s","5 GB/s","12 MB/s"],"a":0},"result":"High-Speed (480 Mbit/s) → actually ~3540 MB/s","why":"Ulanish tezligini eng sekin tomon belgilaydi. Qurilma USB 3.2 ni qo‘llasa ham, port faqat USB 2.0.","more":"USB 3 ports can usually be distinguished by blue plastic or the symbol SS."},
-   {"t":"The keyboard interrupt endpoint","task":"<p>Read the specifications for Port 1: HID Keyboard Device.</p>","predict":{"q":"How does the USB keyboard send a disconnect to the CPU?","o":["The host-controller periodically requests it, and when there is new data, the controller sends a discontinuation to the processor","The keyboard itself signals the IRQ1 cable","The processor requests a keyboard every 1 ns","Writes directly to the screen with keyboard DMA"],"a":0},"result":"The device cannot talk on the USB: host requests (interval 10 ms)","why":"USB — xost boshqaradigan shina. «Interrupt transfer» — bu kafolatlangan davriy so‘rov; protsessorga esa xHCI kontrollerining MSI uzilishi keladi.","more":"Therefore , there is no IRQ resource on the USB keyboard itself (click HID Keyboard Device in the simulator)."},
-   {"t":"Address window of a 12 GB video card","task":"<p>Find the largest range in Resources by type → Memory.</p>","predict":{"q":"What does this window represent?","o":["The processor views the full video memory through MMIO (Resizable BAR)","The video card has lost 12 GB of RAM",", the device must be deleted","This is the disk cache"],"a":0},"result":"[6000000000 – 62FFFFFFFF] = 0x300000000 bayt = 12 GiB","why":"A MMIO window occupies no RAM it is a hole in the address space. When Resizable BAR is enabled, it equals all of VRAM.","more":"When Resizable BAR is open, this window will typically be 256 MB."},
-   {"t":"Umumiy IRQ","task":"<p>See Resources by type → IRQ.</p>","predict":{"q":"If the two devices are at the same IRQ (16), is this an error?","o":["No, PCI line breaks can be shared drivers check in turn","Yeah, neither of those works.","Yes, the computer won't load","This only works on USB"],"a":0},"result":"The legitimate mechanism for IRC sharing in PCI and PCIe","why":"Each ISR checks its own device to see if \"this disconnection is mine\".","more":"This is not a problem at all in MSI devices each has its own vector."}]
+  [{"t":"A USB 3 flash drive in a USB 2 port","task":"<p>In the simulator, open “Port 6”.</p>","predict":{"q":"Approximately what will the file copy speed be?","o":["35–40 MB/s","400 MB/s","5 GB/s","12 MB/s"],"a":0},"result":"High-Speed (480 Mbit/s) → ~35–40 MB/s in practice","why":"The slowest side determines the connection speed. Although the device supports USB 3.2, the port is only USB 2.0.","more":"USB 3 ports can usually be recognised by blue plastic or the “SS” mark."},
+   {"t":"The keyboard's “interrupt” endpoint","task":"<p>Read the properties of “Port 1: HID Keyboard Device”.</p>","predict":{"q":"How does a USB keyboard send an interrupt to the processor?","o":["The host controller polls it periodically, and if there is new data, the controller sends an interrupt to the processor","The keyboard itself signals on the IRQ1 wire","The processor polls the keyboard every 1 ns","The keyboard writes directly to the screen via DMA"],"a":0},"result":"On USB a device cannot “speak” on its own: the host asks (interval 10 ms)","why":"USB is a host-controlled bus. An “interrupt transfer” is a guaranteed periodic poll; the processor receives the MSI interrupt of the xHCI controller.","more":"That is why the USB keyboard itself has no IRQ resource (click “HID Keyboard Device” in the simulator)."},
+   {"t":"The graphics card's 12 GB address window","task":"<p>Find the largest range under “Resources by type → Memory”.</p>","predict":{"q":"What does this window mean?","o":["The processor sees all video memory through MMIO (Resizable BAR)","The graphics card took 12 GB from system memory","It is an error, the device must be disabled","It is the disk cache"],"a":0},"result":"[6000000000 – 62FFFFFFFF] = 0x300000000 bayt = 12 GiB","why":"An MMIO window does not occupy RAM — it is a “hole” in the address space. With Resizable BAR enabled, it equals the whole VRAM size.","more":"With Resizable BAR disabled, this window is usually 256 MB."},
+   {"t":"Umumiy IRQ","task":"<p>Look at “Resources by type → IRQ”.</p>","predict":{"q":"If two devices are on the same IRQ (16), is that an error?","o":["No, PCI line interrupts can be shared — the drivers check in turn","Yes, both of them will not work","Yes, the computer will not boot","This happens only with USB"],"a":0},"result":"IRQ sharing is a legitimate mechanism in PCI and PCIe","why":"Each ISR checks its own device, asking “is this interrupt mine?”. Only on old ISA devices did sharing lead to conflicts.","more":"MSI devices do not have this problem at all — each has its own vector."}]
   </script></div>
 
   <h3>Independent tasks</h3>
   <p class="lead-p">7 tasks ordered from easy → hard. Take the answers to the first from the simulator; in the Python tasks, write <code>input()</code> without a prompt text and click the <b>Check</b> button.</p>
 
   <div class="w-quiz" data-title="1. Find the answer in the simulator"><script type="application/json">
-  [{"q":"What IRQ does the system timer run on?","o":["IRQ 0 (ISA)","IRQ 8 (ISA)","IRQ 16 (PCI)","MSI -26"],"a":0,"e":"Resources by type → IRQ: (ISA) 0x00000000 (00) System timer is used to calculate the time of day."},
-   {"q":"Which device does port 0x0060 and 0x0064 belong to?","o":["Standard PS/2 Keyboard","Port of communications (COM1)","System CMOS / real time clock","NVIDIA GeForce RTX 3060"],"a":0,"e":"8042 Ports for keyboard controllers."},
-   {"q":"What device has no I/O port at all, just Memory and MSI?","o":["Standard NVM Express Controller is also available .","The standard SATA AHCI controller is","Realtek PCIe GbE Family Controller","Programmable interrupt controller by default"],"a":0,"e":"NVMe is a pure MMIO and MSI-X device."},
-   {"q":"What devices are IRQ 16?","o":["Intel SMBus and PCI Express Root Port","Video card and NVMe","Keyboard and COM1","Timer and RTC"],"a":0,"e":"Both have a PCI of 0x00000010 (16)."},
-   {"q":"What type of USB drive does the webcam use?","o":["Isochronous","Bulk","Control","Interrupt"],"a":0,"e":"Guaranteed real-time transmission for video and audio."},
-   {"q":"Which channel is the DMA resource showing?","o":["4","0","1","16"],"a":0,"e":"8237 The cascade channel of the DMA controller."}]
+  [{"q":"On which IRQ does the system timer work?","o":["IRQ 0 (ISA)","IRQ 8 (ISA)","IRQ 16 (PCI)","MSI -26"],"a":0,"e":"Resources by type → IRQ: (ISA) 0x00000000 (00) System timer."},
+   {"q":"Which device do ports 0x0060 and 0x0064 belong to?","o":["Standard PS/2 Keyboard","Communications Port (COM1)","System CMOS/real time clock","NVIDIA GeForce RTX 3060"],"a":0,"e":"The ports of the 8042 keyboard controller."},
+   {"q":"Which device has no I/O ports at all, only Memory and MSI?","o":["Standard NVM Express Controller","Standard SATA AHCI Controller","Realtek PCIe GbE Family Controller","Programmable interrupt controller"],"a":0,"e":"NVMe is a pure MMIO and MSI-X device."},
+   {"q":"Which devices share IRQ 16?","o":["Intel SMBus and PCI Express Root Port","The graphics card and NVMe","The keyboard and COM1","The timer and the RTC"],"a":0,"e":"Both show (PCI) 0x00000010 (16)."},
+   {"q":"Which USB transfer type does a webcam use?","o":["Isochronous","Bulk","Control","Interrupt"],"a":0,"e":"Transfer with guaranteed timing for video and audio."},
+   {"q":"Which channel is shown in the DMA resource?","o":["4","0","1","16"],"a":0,"e":"The cascade channel of the 8237 DMA controller."}]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="2. Reading an MSI IRQ number" data-desc="The PCI IRQ value from Device Manager is entered as a 32-bit hexadecimal number (for example, 0xFFFFFFDA). Convert it into a 32-bit signed integer and print it (−38). If the result is negative, print “MSI” on the next line, otherwise “Liniya IRQ”." data-stdin="0xFFFFFFDA">
@@ -923,7 +923,7 @@ else:
 
   <h3>On your own computer: procedure and report</h3>
   <div class="w-order" data-title="Restore the order of work" data-desc="Put the steps for collecting information for the report in the correct order."><script type="application/json">
-  ["devmgmt.msc orqali Qurilmalar dispetcherini ochish","View → Devices by type: Download list of controllers","View → Resources by type: Move at least 10 records from IRQ, IO, Memory, DMA","msinfo32 → Hardware Resources → Conflicts / Checking for sharing","Record the speed and transfer type of each USB device in a USB Device Tree Viewer","Copy a 14 GB file to the flash drive, measure actual speed and compare it with theoretical value"]
+  ["Open Device Manager via devmgmt.msc","View → Devices by type: write down the list of controllers","View → Resources by type: copy at least 10 entries from the IRQ, IO, Memory and DMA sections","Check msinfo32 → Hardware Resources → Conflicts/Sharing","In USB Device Tree Viewer, record the speed and transfer type of each USB device","Copy a 1–4 GB file to a flash drive, measure the real speed and compare it with the theoretical value"]
   </script></div>
   <ul class="checklist">
     <li data-pts="2">Brief information about the computer (processor, motherboard/chipset, OS version) and a list of controllers (USB, SATA/NVMe, audio, network)</li>
@@ -989,11 +989,11 @@ else:
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What does (PCI) 0xFFFFFFE4 (-28) mean in the dispatcher?","o":["The device uses the MSI message interrupt","There is an IRC collision","Qurilma ishlamayapti","DMA channel of the device 28"],"a":0,"e":"Negative IRQ is MSI."},
-   {"q":"Which resource does not occupy RAM but represents a window in the address space?","o":["The memory range (MMIO)","DMA channel only","IRQ","No such resource"],"a":0,"e":"MMIO window opened to device registries."},
-   {"q":"USB 3.2 Gen 1 (5 Gbit/s, 8b/10b) ning kodlashdan keyingi tezligi?","o":["500 MB/s","625 MB/s","5000 MB/s","480 MB/s"],"a":0,"e":"5 × 0,8 / 8 = 0,5 GB/s."},
-   {"q":"bcdUSB = 3.20, tezlik = High-Speed. Bu nimani anglatadi?","o":["USB 3 device connected to a USB 2 port (or cable)","Qurilma buzilgan","This is the USB4 mode","Drayver eskirgan"],"a":0,"e":"The connection will match the slowest of both sides."},
-   {"q":"What type of USB drive does the flash drive use?","o":["Bulk","Isochronous","Interrupt","Faqat Control"],"a":0,"e":"Bulk time is not guaranteed, but it's error-free."}]
+  [{"q":"What does “(PCI) 0xFFFFFFE4 (-28)” in Device Manager mean?","o":["The device uses an MSI message-signalled interrupt","There is an IRQ conflict","The device is not working","The device's DMA channel is 28"],"a":0,"e":"A negative IRQ means MSI."},
+   {"q":"Which resource does not occupy RAM but denotes a window in the address space?","o":["Memory Range (MMIO)","Only the DMA channel","IRQ","There is no such resource"],"a":0,"e":"MMIO is a window opened onto the device registers."},
+   {"q":"What is the speed of USB 3.2 Gen 1 (5 Gbit/s, 8b/10b) after encoding?","o":["500 MB/s","625 MB/s","5000 MB/s","480 MB/s"],"a":0,"e":"5 × 0,8 / 8 = 0,5 GB/s."},
+   {"q":"bcdUSB = 3.20, speed = High-Speed. What does this mean?","o":["A USB 3 device is connected to a USB 2 port (or cable)","The device is faulty","This is USB4 mode","The driver is outdated"],"a":0,"e":"The connection adapts to the slower of the two sides."},
+   {"q":"Which USB transfer type does a flash drive use?","o":["Bulk","Isochronous","Interrupt","Only Control"],"a":0,"e":"Bulk — no timing guarantee, but error-free."}]
   </script></div>
 </section>
 
@@ -1015,7 +1015,7 @@ else:
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Capabilities of the USB, HDMI, DisplayPort and Thunderbolt interfaces”</b> (2 hours). Choose the interfaces needed for the working scenario of your variant, calculate the nominal and effective speed of each, and state the cable/port requirements and power (Power Delivery) capability.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Streamer: 1080p60 web camera, USB microphone, and a 1440p 165 Hz monitor is included","Video editor: 4K 60 Hz monitor (10 bit), with an external 2 TB NVMe SSD included","Docking station for the laptop: 2 monitors, Ethernet, charging at 100 W","Music recording studio: USB audio interface (8 channels, 96 kHz, 24 bits)","Cyber sports player: 360 Hz 1080p monitor, and an 8000 Hz mouse","Photographer: SD card reader (UHS-II), a 5K monitor , and was photographed by","Ofis: 3 ta USB 2.0 qurilma bitta hub’da, 1080p monitor","Image card: 4K30 HDMI recording from console","External video card (eGPU) through Thunderbolt","Educational auditorium: projector (HDMI, 15 m range) and a documentary camera","VR shell: connect through DisplayPort / USB-C","Zaxira nusxa: 4 TB tashqi HDD va USB 3.2 Gen 2 SSD ni solishtirish"]
+  ["Streamer: 1080p60 webcam, USB microphone, 1440p 165 Hz monitor","Video editor: 4K 60 Hz monitor (10-bit), external 2 TB NVMe SSD","Laptop docking station: 2 monitors, Ethernet, 100 W charging","Music recording studio: USB audio interface (8 channels, 96 kHz, 24-bit)","Esports player: 360 Hz 1080p monitor, 8000 Hz mouse","Photographer: SD card reader (UHS-II), 5K monitor","Office: 3 USB 2.0 devices on one hub, 1080p monitor","Video capture card: recording 4K30 HDMI from a console","External graphics card (eGPU) via Thunderbolt","Lecture hall: projector (HDMI, 15 m distance) and document camera","VR headset: connection via DisplayPort / USB-C","Backup: comparing a 4 TB external HDD and a USB 3.2 Gen 2 SSD"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1359,7 +1359,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

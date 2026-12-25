@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Benchmark","d":"A test program that allows you to measure the performance of a system or device under standard conditions and compare it with others."},
-   {"t":"Read / Write / Copy","d":"The speed of reading from memory, writing to memory and copying from one location to another (GB/s or MB/s)."},
-   {"t":"Latency (kechikish)","d":"The time it takes for a response to arrive at one request, the lower the cache level (L1), the less."},
-   {"t":"Working set","d":"The amount of data that an application actively consumes over a given period of time."},
-   {"t":"Pointer chasing","d":"Walking along a chain that stores the location of each element next to it. Pure delay is measured when the processor cannot read in advance."},
-   {"t":"Stride (qadam)","d":"The distance between consecutive references. If the step is greater than the kesh row (64 B), each reference falls into a new row."},
-   {"t":"Prefetcher","d":"A processor block that caches the next required row in advance."},
-   {"t":"Kesh simulyatori","d":"A program that takes a stream of addresses, software-models the cache structure and counts hits/misses."}
+   {"t":"Benchmark","d":"A test program that measures the performance of a system or device under standard conditions and lets you compare it with others."},
+   {"t":"Read / Write / Copy","d":"The speed of reading from memory, writing to memory and copying from one place to another (GB/s or MB/s)."},
+   {"t":"Latency","d":"The time until the response to a single access arrives, in ns. The closer the cache level is to L1, the smaller it is."},
+   {"t":"Working set","d":"The amount of data a program actively uses over a given period. It runs at the speed of whichever cache level it fits into."},
+   {"t":"Pointer chasing","d":"Walking a chain in which each element stores the address of the next. The processor cannot read ahead, so pure latency is measured."},
+   {"t":"Stride","d":"The distance between consecutive accesses. If the stride is larger than a cache line (64 B), every access falls on a new line."},
+   {"t":"Prefetcher","d":"The processor unit that fetches the next lines that will be needed into the cache ahead of time. It speeds up sequential reading."},
+   {"t":"Cache simulator","d":"A program that takes a stream of addresses, models the cache structure in software and counts hits and misses."}
   ]
   </script></div>
 </section>
@@ -699,10 +699,10 @@ set_no     = blok % setlar
 tag        = blok // setlar
 AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"In AIDA64, the L1 cache rate is given in GB/s, and the RAM rate is given in MB/s.","a":true,"e":"Because the numbers vary so much, caches are usually given in GB/s Pay attention to units!"},
-   {"s":"In a multi-core processor, the L1 Read output is the sum of all cores.","a":true,"e":"The test runs in parallel across all the nuclei, each with a separate L1."},
-   {"s":"The prefetcher should help with the latency test.","a":false,"e":"On the contrary: to purely measure latency, referrals are pointer-chased so that the prefetcher cannot estimate."},
-   {"s":"If the work set contains L2, then the delay is at the level of L2.","a":true,"e":"The graph shows the zinapoya step between these volumes."}]
+  [{"s":"In AIDA64, L1 cache speed is shown in GB/s and RAM speed in MB/s.","a":true,"e":"Because the numbers differ enormously, caches are usually given in GB/s — watch the units!"},
+   {"s":"On a multi-core processor, the L1 Read result is the total for all cores.","a":true,"e":"The test runs in parallel on all cores, and each has its own L1."},
+   {"s":"The prefetcher should help in a latency test.","a":false,"e":"The opposite: to measure pure latency, accesses are made as a random chain (pointer chasing) so that the prefetcher cannot “guess”."},
+   {"s":"If the working set fits into L2, the latency is at the L2 level.","a":true,"e":"On the graph, a “staircase step” is visible between these sizes."}]
   </script></div>
 </section>
 
@@ -761,9 +761,9 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
     var w=document.getElementById('a08-aida'); if(!w) return;
     var R=['Memory','L1 Cache','L2 Cache','L3 Cache'];
     var D=[
-      {m:[47850,44920,43610,74.3],c:[[1868.5,940.2,1859.7,0.9],[621.4,409.8,560.3,2.9],[412.6,259.4,331.8,11.6]],info:'CPU: 6 yadro / 12 oqim @ 4.4 GHz · L1D 48 KB ×6 · L2 1.25 MB ×6 · L3 18 MB · DDR4-3200, 2 kanal (namuna)'},
-      {m:[68200,61500,63100,108.5],c:[[1050.4,530.7,1021.9,1.1],[340.2,211.6,301.4,3.5],[190.8,131.5,170.2,14.2]],info:'CPU: 4 yadro / 8 oqim @ 3.8 GHz · L1D 48 KB ×4 · L2 1.25 MB ×4 · L3 12 MB · LPDDR5, 128 bit (namuna)'},
-      {m:[9800,9200,9500,78.0],c:[[230.4,115.2,229.8,1.3],[88.1,58.0,76.4,3.9],[52.3,38.1,47.2,13.5]],info:'CPU: 2 yadro @ 3.1 GHz · L1D 32 KB ×2 · L2 256 KB ×2 · L3 3 MB · DDR3-1333, 1 kanal (namuna)'}];
+      {m:[47850,44920,43610,74.3],c:[[1868.5,940.2,1859.7,0.9],[621.4,409.8,560.3,2.9],[412.6,259.4,331.8,11.6]],info:'CPU: 6 cores / 12 threads @ 4.4 GHz · L1D 48 KB ×6 · L2 1.25 MB ×6 · L3 18 MB · DDR4-3200, 2 channels (sample)'},
+      {m:[68200,61500,63100,108.5],c:[[1050.4,530.7,1021.9,1.1],[340.2,211.6,301.4,3.5],[190.8,131.5,170.2,14.2]],info:'CPU: 4 cores / 8 threads @ 3.8 GHz · L1D 48 KB ×4 · L2 1.25 MB ×4 · L3 12 MB · LPDDR5, 128 bit (sample)'},
+      {m:[9800,9200,9500,78.0],c:[[230.4,115.2,229.8,1.3],[88.1,58.0,76.4,3.9],[52.3,38.1,47.2,13.5]],info:'CPU: 2 cores @ 3.1 GHz · L1D 32 KB ×2 · L2 256 KB ×2 · L3 3 MB · DDR3-1333, 1 channel (sample)'}];
     var tb=w.querySelector('.ai-t'),timer=null;
     function blank(){var h='';R.forEach(function(r){h+='<tr><td class="lb">'+r+'</td><td></td><td></td><td></td><td></td></tr>';});tb.innerHTML=h;w.querySelector('.ai-info').textContent=D[+w.querySelector('.ai-sys').value].info;}
     function fmt(v,row,col){if(col===3)return v.toFixed(1)+' ns';return row===0?Math.round(v).toLocaleString('en-US')+' MB/s':v.toFixed(1)+' GB/s';}
@@ -774,7 +774,7 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
         if(k>0){var p=order[k-1];tb.rows[p[0]].cells[p[1]+1].className='';}
         if(k>=order.length){clearInterval(timer);timer=null;
           var m=s.m,c=s.c;
-          w.querySelector('.ai-note').innerHTML=':ik-grafik: <b>Tahlil:</b> L1 o‘qish RAM’dan <b>'+(c[0][0]*1000/m[0]).toFixed(0)+'×</b> tez; kechikish RAM’da L1 dagidan <b>'+(m[3]/c[0][3]).toFixed(0)+'×</b> katta. L1→L2 kechikish '+(c[1][3]/c[0][3]).toFixed(1)+'×, L2→L3 '+(c[2][3]/c[1][3]).toFixed(1)+'×, L3→RAM '+(m[3]/c[2][3]).toFixed(1)+'× increases. Note: Write is usually lower than Read, because write-allocate requires reading the line first.';
+          w.querySelector('.ai-note').innerHTML=':ik-grafik: <b>Analysis:</b> L1 reads compared with RAM are <b>'+(c[0][0]*1000/m[0]).toFixed(0)+'×</b> faster; latency in RAM compared with L1 is <b>'+(m[3]/c[0][3]).toFixed(0)+'×</b> higher. L1→L2 latency growth: '+(c[1][3]/c[0][3]).toFixed(1)+'×, L2→L3 '+(c[2][3]/c[1][3]).toFixed(1)+'×, L3→RAM '+(m[3]/c[2][3]).toFixed(1)+'×. Note: Write is usually lower than Read, because writing requires reading the line in first (write-allocate).';
           return;}
         var q=order[k],v=q[0]===0?s.m[q[1]]:s.c[q[0]-1][q[1]],cell=tb.rows[q[0]].cells[q[1]+1];
         cell.className='run';cell.textContent=fmt(v,q[0],q[1]);k++;
@@ -786,10 +786,10 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
   })();
   </script>
   <div class="w-quiz" data-title="Read the benchmark window (using the desktop sample)"><script type="application/json">
-  [{"q":"In a desktop sample, how many times is the RAM delay approximately greater than the L1 delay?","o":["≈ 80 marta","≈ 8 marta","≈ 800 marta","Teng"],"a":0,"e":"74,3 / 0,9 ≈ 83."},
-   {"q":"Why is the Memory Read of an old office PC (9,800 MB/s) ~5 times lower than that of a desktop (47,850)?","o":["One channel and old DDR3-1333: 8 B × 1333 MT/s ≈ 10.7 GB/s theoretically","For small cache","RAM slows down because the processor is 2-core","AIDA64 is measured incorrectly"],"a":0,"e":"Xotira o‘tkazuvchanligi kanal soni va MT/s ga bog‘liq; 2 kanal DDR4-3200 — 51,2 GB/s nazariy."},
-   {"q":"The laptop has a high RAM rate (68 GB/s), but a large latency (108 ns).","o":["O‘tkazuvchanlik va kechikish — alohida ko‘rsatkichlar; LPDDR5 keng, lekin kechikishi katta","Test xato","The laptop is faster than the desktop","Kesh o‘chirilgan"],"a":0,"e":"Bandwidth is important for large files, latency is important for random accesses."},
-   {"q":"What is the degree that is common to all nuclei so that even if there are more nuclei, Read doesn't grow as much?","o":["L3","L1","L2","Registrlar"],"a":0,"e":"The sum of L1 and L2 grows by adding separate nuclei in each nucleus."}]
+  [{"q":"In the desktop sample, roughly how many times higher is RAM latency than L1 latency?","o":["≈ 80 times","≈ 8 times","≈ 800 times","Equal"],"a":0,"e":"74,3 / 0,9 ≈ 83."},
+   {"q":"Why is Memory Read on the old office PC (9 800 MB/s) about 5 times lower than on the desktop (47 850)?","o":["A single channel and old DDR3-1333: 8 B × 1333 MT/s ≈ 10.7 GB/s theoretical","Because the cache is small","RAM slows down because the processor has 2 cores","AIDA64 measured it wrongly"],"a":0,"e":"Memory bandwidth depends on the number of channels and MT/s; 2 channels of DDR4-3200 give 51.2 GB/s theoretical."},
+   {"q":"On the laptop RAM speed is high (68 GB/s), but latency is large (108 ns). What does this mean?","o":["Bandwidth and latency are separate metrics; LPDDR5 is wide, but its latency is high","Test failed","The laptop is faster than the desktop in every respect","The cache is disabled"],"a":0,"e":"Bandwidth matters for large files, latency for random accesses."},
+   {"q":"Which level is shared by all cores, so that Read does not grow much even when cores are added?","o":["L3","L1","L2","Registers"],"a":0,"e":"L1 and L2 are separate in each core — adding a core increases the total."}]
   </script></div>
 
   <h3>Worked task 2. Measure the cache staircase yourself</h3>
@@ -833,23 +833,23 @@ AMAT       = t1 + m1 * (t2 + m2 * (t3 + m3 * t_ram))</pre>
     w.querySelector('.z-go').addEventListener('click',function(){
       if(busy)return;busy=true;var seq=w.querySelector('.z-seq').checked,res=[],k=0,btn=this;btn.disabled=true;
       cols.forEach(function(c){c.querySelector('.z-bar').style.height='0';c.querySelector('.z-v').textContent='';});
-      w.querySelector('.z-res').textContent='O‘lchanmoqda…';
+      w.querySelector('.z-res').textContent='Measuring…';
       (function next(){
         if(k>=KB.length){busy=false;btn.disabled=false;finish(res,seq);return;}
         var a=build(KB[k],seq);measure(a);var r=measure(a),r2=measure(a),ns=Math.min(r.ns,r2.ns);res.push(ns);
         var mx=Math.max.apply(null,res.concat([seq?5:60]));
         res.forEach(function(v,i){cols[i].querySelector('.z-bar').style.height=(Math.log(1+v)/Math.log(1+mx)*180)+'px';cols[i].querySelector('.z-v').textContent=v<10?v.toFixed(1):v.toFixed(0);});
-        w.querySelector('.z-res').textContent='O‘lchanmoqda: '+lbl(KB[k])+' → '+ns.toFixed(2)+' ns/murojaat';
+        w.querySelector('.z-res').textContent='Measuring: '+lbl(KB[k])+' → '+ns.toFixed(2)+' ns/murojaat';
         k++;setTimeout(next,30);
       })();
     });
     function finish(res,seq){
-      var out=['The result (ns / address):'],jumps=[];
+      var out=['Result (ns per access):'],jumps=[];
       KB.forEach(function(k,i){out.push('  '+lbl(k)+'B'+'      '.slice(lbl(k).length)+res[i].toFixed(2));});
       for(var i=1;i<res.length;i++){if(res[i]>=res[i-1]*1.35&&res[i]-res[i-1]>0.4)jumps.push(lbl(KB[i-1])+'B → '+lbl(KB[i])+'B');}
       out.push('');
-      if(seq)out.push('In sequential mode, the prefetcher brings the next rows forward The staircase is almost gone.');
-      else out.push('Keskin sakrashlar: '+(jumps.length?jumps.join(', '):'aniq ko‘rinmadi')+'.\nHar bir sakrash — ishchi to‘plam navbatdagi kesh darajasidan oshib ketgan joy. CPU-Z dagi L1, L2, L3 hajmlari bilan solishtiring.\nEslatma: JavaScript ham qo‘shimcha vaqt sarflaydi, shuning uchun L1 qiymati AIDA64 dagidan kattaroq chiqadi.');
+      if(seq)out.push('In sequential mode the prefetcher fetches the next lines in advance — the staircase almost disappears. That is the power of spatial locality!');
+      else out.push('Sharp jumps: '+(jumps.length?jumps.join(', '):'not clearly visible')+'.\nHar bir sakrash — ishchi to‘plam navbatdagi kesh darajasidan oshib ketgan joy. CPU-Z dagi L1, L2, L3 hajmlari bilan solishtiring.\nEslatma: JavaScript ham qo‘shimcha vaqt sarflaydi, shuning uchun L1 qiymati AIDA64 dagidan kattaroq chiqadi.');
       w.querySelector('.z-res').textContent=out.join('\n');
     }
   })();
@@ -890,10 +890,10 @@ print(f"Hit: {hit}, Miss: {miss}, Hit rate: {100 * hit / len(oqim):.1f}%")
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Direct-mapped and conflict","task":"<p>Yuqoridagi simulyatorda <code>setlar, ways = 4, 1</code> qo‘ying va oqimni <code>[0x00, 0x40, 0x00, 0x40, 0x00, 0x40]</code> qiling.</p>","predict":{"q":"How many hits?","o":["0","3","4","6"],"a":0},"result":"<code>Hit: 0, Miss: 6</code>","why":"0x00 → blok 0, set 0; 0x40 → blok 4, set 0. Ikkalasi bitta qatorga da’vo qiladi va bir-birini doim siqib chiqaradi — konflikt missi.","more":"<code>setlar, ways = 2, 2</code> qilsangiz, 4 ta hit bo‘ladi."},
-   {"t":"Fazo lokalligi","task":"<p><code>setlar, ways, qator = 4, 1, 16</code> va oqim <code>list(range(0, 32, 4))</code> (0, 4, 8, … 28).</p>","predict":{"q":"What's the hit rate?","o":["75%","0%","50%","100%"],"a":0},"result":"<code>Hit: 6, Miss: 2, Hit rate: 75.0%</code>","why":"4 references per 16-byte row: the first is a miss, and the other 3 are hits. 8 references → 2 rows → 2 misses.","more":"If you increase the row to 32 bytes, the hit rate is 87.5%."},
-   {"t":"Sig‘im yetmasa","task":"<p><code>setlar, ways, qator = 1, 4, 16</code> (to‘liq assotsiativ, 4 qator), oqim: 0x00, 0x10, 0x20, 0x30, 0x40 va yana shu 5 tasi.</p>","predict":{"q":"How many hits in the second round?","o":["0","4","5","1"],"a":0},"result":"<code>Hit: 0, Miss: 10</code>","why":"5 ta blok 4 ta joyga sig‘maydi; LRU har safar aynan keyingi kerak bo‘ladigan blokni chiqarib yuboradi. Bu — sig‘im (capacity) missi va LRU ning «patologik» holati.","more":"Real processors therefore use mixing policies, not explicit LRUs."},
-   {"t":"Benchmark birliklari","task":"<p>AIDA64 da L1 Read = 1868,5 GB/s, Memory Read = 47 850 MB/s.</p>","predict":{"q":"How many times faster is L1?","o":["≈ 39 marta","≈ 0,04 marta","≈ 39 000 marta","Teng"],"a":0},"result":"1868,5 / 47,85 ≈ 39","why":"Avval birliklarni tenglashtiring: 47 850 MB/s = 47,85 GB/s."}]
+  [{"t":"Direct-mapped and conflict","task":"<p>In the simulator above, set <code>sets, ways = 4, 1</code> and make the stream <code>[0x00, 0x40, 0x00, 0x40, 0x00, 0x40]</code>.</p>","predict":{"q":"How many hits will there be?","o":["0","3","4","6"],"a":0},"result":"<code>Hit: 0, Miss: 6</code>","why":"0x00 → block 0, set 0; 0x40 → block 4, set 0. Both claim the same line and keep evicting each other — a conflict miss.","more":"<code>If you set sets, ways = 2, 2</code>, there will be 4 hits."},
+   {"t":"Fazo lokalligi","task":"<p><code>sets, ways, line = 4, 1, 16</code> and the stream <code>list(range(0, 32, 4))</code> (0, 4, 8, … 28).</p>","predict":{"q":"What is the hit rate?","o":["75%","0%","50%","100%"],"a":0},"result":"<code>Hit: 6, Miss: 2, Hit rate: 75.0%</code>","why":"There are 4 accesses to each 16-byte line: the first is a miss, the other 3 are hits. 8 accesses → 2 lines → 2 misses.","more":"If the line is increased to 32 bytes, the hit rate becomes 87.5%."},
+   {"t":"When capacity is not enough","task":"<p><code>sets, ways, line = 1, 4, 16</code> (fully associative, 4 lines), stream: 0x00, 0x10, 0x20, 0x30, 0x40 and the same 5 again.</p>","predict":{"q":"How many hits in the second pass?","o":["0","4","5","1"],"a":0},"result":"<code>Hit: 0, Miss: 10</code>","why":"5 blocks do not fit into 4 places; LRU each time evicts exactly the block that will be needed next. This is a capacity miss and a “pathological” case for LRU.","more":"That is why real processors use mixed policies rather than exact LRU."},
+   {"t":"Benchmark birliklari","task":"<p>AIDA64 da L1 Read = 1868,5 GB/s, Memory Read = 47 850 MB/s.</p>","predict":{"q":"How many times faster is L1?","o":["≈ 39 times","≈ 0.04 times","≈ 39,000 times","Equal"],"a":0},"result":"1868,5 / 47,85 ≈ 39","why":"Avval birliklarni tenglashtiring: 47 850 MB/s = 47,85 GB/s."}]
   </script></div>
 </section>
 
@@ -1124,11 +1124,11 @@ print(f"Eng yaxshi: {eng_w}-way")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Why is pointer chasing used in a delay test?","o":["To prevent Prefetcher from predicting the next destination","To finish the test faster","To save the RAM","Cache has been deleted"],"a":0,"e":"Each subsequent destination is defined by the previous value measured as a net delay."},
-   {"q":"In the Zinapoya graph, the delay between 1M → 2M jumped from 3.5 ns to 11 ns.","o":["L2 is ≈ 12 MB, then L3 runs","L1 hajmi 2 MB","RAM 2 MB","Xato o‘lchov"],"a":0,"e":"The working set exceeds L2."},
-   {"q":"L1 Write in AIDA64 is often about 2 times lower than L1 Read.","o":["The kernel can do more reading and less writing in a beat.","L1 yozishni qo‘llamaydi","Write goes to RAM","Test xatosi"],"a":0,"e":"Most microarchitectures have 23 read and 12 write ports per keystroke."},
-   {"q":"Way 2, in a 4-set partition, do 0x00 and 0x40 (row 16 B) fall into the same set?","o":["Yes, they're both on set 0.","Yo‘q","Faqat yozishda","Only goes into 0x40 cache"],"a":0,"e":"Bloklar 0 va 4; 0 % 4 = 4 % 4 = 0."},
-   {"q":"How should we report the benchmark results?","o":["Average of 3 measurements with conditions (power mode, background applications) indicated","Best result","Birinchi natija","RAM only output"],"a":0,"e":"Replicability and context are the basis of scientific measurement."}]
+  [{"q":"Why is a random chain (pointer chasing) used in a latency test?","o":["So that the prefetcher cannot predict the next address","So that the test finishes faster","To save RAM","Because the cache is disabled"],"a":0,"e":"Each next address is known only from the previous value — pure latency is measured."},
+   {"q":"On the staircase graph, between 1M → 2M the latency jumped from 3.5 ns to 11 ns. What does this mean?","o":["The L2 size is ≈ 1–2 MB, after which L3 is used","L1 size is 2 MB","RAM 2 MB","A measurement error"],"a":0,"e":"The working set has exceeded L2."},
+   {"q":"In AIDA64, L1 Write is often almost 2 times lower than L1 Read. What is the main reason?","o":["In one cycle a core can perform more reads and fewer writes","L1 does not support writing","Write goes to RAM","Test error"],"a":0,"e":"Many microarchitectures have 2–3 read ports and 1–2 write ports per cycle."},
+   {"q":"In a 2-way cache with 4 sets, do 0x00 and 0x40 (16 B line) fall into the same set?","o":["Yes, both are in set 0","No","Only when writing","Only 0x40 goes into the cache"],"a":0,"e":"Blocks 0 and 4; 0 % 4 = 4 % 4 = 0."},
+   {"q":"What is the correct way to present benchmark results in a report?","o":["The average of 3 measurements, stating the conditions (power mode, background programs)","Best result","The first result","Only the RAM result"],"a":0,"e":"Repeatability and conditions are the basis of scientific measurement."}]
   </script></div>
 </section>
 
@@ -1518,7 +1518,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

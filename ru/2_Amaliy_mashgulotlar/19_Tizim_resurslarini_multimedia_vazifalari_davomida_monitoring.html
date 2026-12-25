@@ -669,16 +669,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="10 терминов"><script type="application/json">
   [
-   {"t":"Monitoring","d":"Регулярное измерение и мониторинг состояния системных ресурсов (CPU, RAM, диска, GPU, сети) во времени. <b>временная строка</b>."},
-   {"t":"Yuklama (utilization)","d":"Часть времени ресурса, занятого в процентах. CPU 70% Процессор выполняет команды на 70% от диапазона измерений."},
-   {"t":"Диспетчер задач","d":"Основные инструменты мониторинга Windows: <code>Ctrl+Shift+Esc</code>. Графики процессора, памяти, диска, сети и графического процессора (ГПУ) в табличках Процессы и Выполнение."},
-   {"t":"Монитор ресурсов (рисунок)","d":"Более глубоко, чем в Task Manager: какой процесс читает какие файлы, очередь диска, время отклика (мс), сетевые соединения. <code>Win+R → resmon</code>."},
-   {"t":"Монитор эффективности (perfmon)","d":"Составляет графики и ведет журналы на основе счетчиков производительности Windows (Data Collector Set). указы командной строки <code>typeperf</code>."},
-   {"t":"Узкий узел","d":"Это самый медленный ресурс в системе, который ограничивает скорость движения."},
-   {"t":"Двигатели GPU (engines)","d":"Независимые блоки внутри GPU: <b>3D</b> (графика), <b>Вычислить</b> (CUDA/OpenCL), <b>Копировать</b> (копирование), <b>Кодирование видео</b> (NVENC/Quick Sync/AMF), <b>Декодирование видео</b> Каждая загружается отдельно."},
-   {"t":"Файл страницы (pagefile, подкачка файла)","d":"RAM yetmaganda Windows xotira sahifalarini diskka (pagefile.sys) chiqaradi. Belgisi: RAM ~95–100%, disk faolligi keskin oshadi, dastur «qotadi»."},
-   {"t":"Время отклика (response time)","d":"Время выполнения дискового запроса, мс. На SSD NVMe обычно меньше нескольких мс., на загруженном HDD - десятки тысяч мс. Показано в Resource Monitor."},
-   {"t":"p95 (95-protsentil)","d":"95% измерений не превышают этого значения. В отличие от среднего, он не скрывает коротких \"ускорений\", в отличие от максимума - не обманывается одним случайным пиком."}
+   {"t":"Monitoring","d":"Регулярное измерение и отслеживание состояния ресурсов системы (CPU, RAM, диск, GPU, сеть) во времени. Не разовый «скриншот», а <b>временной ряд</b>."},
+   {"t":"Загрузка (utilization)","d":"Доля времени, в течение которой ресурс был занят, в процентах. CPU 70% — процессор выполнял инструкции 70% интервала измерения."},
+   {"t":"Task Manager (Диспетчер задач)","d":"Главное средство мониторинга Windows: <code>Ctrl+Shift+Esc</code>. На вкладках «Процессы» (Processes) и «Производительность» (Performance) — графики CPU, памяти, диска, сети и GPU."},
+   {"t":"Resource Monitor (resmon)","d":"Глубже Task Manager: какой процесс читает какой файл, очередь диска, время отклика (мс), сетевые подключения. <code>Win+R → resmon</code>."},
+   {"t":"Performance Monitor (perfmon)","d":"Строит графики и ведёт журналы (Data Collector Set) по счётчикам производительности Windows (performance counters). Его «младший брат» в командной строке — <code>typeperf</code>."},
+   {"t":"Узкое место (bottleneck)","d":"Самый медленный/загруженный ресурс, ограничивающий скорость всей системы. Как горлышко бутылки: сколько бы ни было воды, поток зависит от узкого места."},
+   {"t":"Движки GPU (engines)","d":"Независимые блоки внутри GPU: <b>3D</b> (графика), <b>Compute</b> (CUDA/OpenCL), <b>Copy</b> (копирование), <b>Video Encode</b> (NVENC/Quick Sync/AMF), <b>Video Decode</b> (NVDEC). Каждый загружается отдельно."},
+   {"t":"Файл подкачки (pagefile)","d":"Когда RAM не хватает, Windows выгружает страницы памяти на диск (pagefile.sys). Признаки: RAM ~95–100%, активность диска резко растёт, программа «зависает»."},
+   {"t":"Время отклика (response time)","d":"Время выполнения дискового запроса, мс. На NVMe SSD обычно меньше нескольких мс, на загруженном HDD — десятки и сотни мс. Видно в Resource Monitor."},
+   {"t":"p95 (95-protsentil)","d":"95% измерений не превышают этого значения. В отличие от среднего не скрывает короткие «всплески», а в отличие от максимума не обманывается одним случайным пиком."}
   ]
   </script></div>
 </section>
@@ -700,11 +700,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <div class="card"><h4>p95</h4><p>«Обычная высокая» нагрузка. Показывает длительный тяжёлый режим, не вводя в заблуждение короткими пиками.</p></div>
   </div>
   <div class="w-tf" data-title="Разминка: 5 утверждений"><script type="application/json">
-  [{"s":"Если в Task Manager 25% от общего объема процессора, то это не означает, что процессор является узким.","a":false,"e":"Одна программа на одном потоке занимает 100% одного логического процессора, а в 20-строчном CPU это составляет ~5% от общего объема."},
-   {"s":"График 3D в Task Manager может быть низким при экспорте с NVENC.","a":true,"e":"Apparat kodlash alohida <b>Video Encode</b> dvigatelida bajariladi; 3D grafik deyarli bo‘sh qolishi tabiiy."},
-   {"s":"Если оперативная память занята на 98% и активность диска увеличивается от одного до 100%, это часто означает использование файлов страницы.","a":true,"e":"Xotira yetmaganda Windows sahifalarni pagefile.sys ga chiqaradi — disk band bo‘ladi, ish sekinlashadi."},
-   {"s":"Чем больше диапазон измерений в журнале мониторинга, тем более четко видны короткие вершины.","a":false,"e":"Наоборот, с интервалом в 10 секунд два пика заканчиваются и исчезают."},
-   {"s":"Для того, чтобы Active time на диске было 100%, скорость чтения должна быть не менее сотен МБ/с.","a":false,"e":"Многочисленные мелкие случайные запросы на жесткий диск занимают 100% диска, а скорость может достигать нескольких МБ/с. Смотрите также время отклика."}]
+  [{"s":"Если общая загрузка CPU в Task Manager 25%, процессор точно не узкое место.","a":false,"e":"Однопоточная программа занимает один логический процессор на 100%, что на 20-поточном CPU выглядит как ~5% общей загрузки. Обязательно смотрите графики ядер."},
+   {"s":"При экспорте через NVENC график «3D» в Task Manager может быть низким.","a":true,"e":"Аппаратное кодирование выполняется на отдельном движке <b>Video Encode</b>; то, что график 3D почти пуст, естественно."},
+   {"s":"Если RAM занята на 98% и активность диска вдруг подскакивает до 100%, это часто признак использования файла подкачки.","a":true,"e":"Когда памяти не хватает, Windows выгружает страницы в pagefile.sys — диск занят, работа замедляется."},
+   {"s":"Чем больше интервал измерения в журнале мониторинга, тем отчётливее видны короткие пики.","a":false,"e":"Наоборот: при интервале 10 с двухсекундный пик усредняется и «исчезает». Для мультимедиа обычно достаточно интервала 1 с."},
+   {"s":"Чтобы «Active time» диска был 100%, скорость чтения обязательно должна быть сотни МБ/с.","a":false,"e":"На HDD множество мелких случайных запросов загружают диск на 100%, а скорость может быть всего несколько МБ/с. Смотрите и на время отклика."}]
   </script></div>
 </section>
 
@@ -812,39 +812,39 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function R(a){ return a[0]+(Math.random()*2-1)*a[1]; }
     function C(v){ return Math.max(0,Math.min(100,v)); }
     var S=[
-      {n:"Свободное место: Telegram + браузер (5 вкладок)",d:"Фонный режим: система почти пустая, запишите это как нулевую точку и сравните с ней все следующие измерения.",
+      {n:"Простой: Telegram + браузер (5 вкладок)",d:"Фоновый режим: система почти свободна. Запишите это состояние как «нулевую точку» — с ним вы будете сравнивать дальнейшие измерения.",
        core:"all",cpu:[4,3],e:{d3:[3,2],copy:[0,0],enc:[0,0],dec:[0,0],comp:[0,0]},vram:[0.9,0.05],ram:[9.6,0.2],disk:[2,2],rd:[0.3,0.3],wr:[0.4,0.3],resp:[0.4,0.2],
        pr:[["Google Chrome",2,1850,0.1,2,"3D"],["Telegram Desktop",0.4,310,0,0,"—"],["Desktop Window Manager",0.6,120,0,1,"3D"],["Windows Explorer",0.2,140,0,0,"—"],["Antimalware Service Executable",0.3,240,0.1,0,"—"]],
        fl:[["chrome.exe","C:\\Users\\Sardor\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Cache",0.2,0.3,0.4]]},
-      {n:"Premiere Pro: 4K H.264 eksport — dasturiy kodlash (CPU)",d:"В экспортной настройке Software Encoding. Кодирование выполняет процессор: все 20 логических процессоров заняты, GPU практически пуст.",
+      {n:"Premiere Pro: экспорт 4K H.264 — программное кодирование (CPU)",d:"В настройке экспорта «Software Encoding». Кодирование выполняет процессор: заняты все 20 логических процессоров, GPU почти пуст.",
        core:"all",cpu:[97,3],e:{d3:[9,4],copy:[1,1],enc:[0,0],dec:[22,6],comp:[0,0]},vram:[2.6,0.1],ram:[18.4,0.4],disk:[14,5],rd:[38,8],wr:[6,2],resp:[1.1,0.4],
-       pr:[["Adobe Premiere Pro",92,9800,42,24,"Video Decode"],["Кодировщик Adobe Media",3,1300,4,2,"3D"],["Google Chrome",1,1700,0,1,"3D"],["Telegram Desktop",0.2,300,0,0,"—"]],
+       pr:[["Adobe Premiere Pro",92,9800,42,24,"Video Decode"],["Adobe Media Encoder",3,1300,4,2,"3D"],["Google Chrome",1,1700,0,1,"3D"],["Telegram Desktop",0.2,300,0,0,"—"]],
        fl:[["Adobe Premiere Pro.exe","D:\\Toy_2026\\A001_C003_4K.mp4",31,0,1.0],["Adobe Premiere Pro.exe","D:\\Toy_2026\\Eksport\\toy_final.mp4",0,6,0.9]]},
-      {n:"Premiere Pro: 4K H.264 eksport — apparat kodlash (NVENC)",d:"Включен Hardware Encoding: кодирование выполняет блок Video Encode внутри GPU. CPU занят только подготовкой эффектов и данных.",
+      {n:"Premiere Pro: экспорт 4K H.264 — аппаратное кодирование (NVENC)",d:"Включён «Hardware Encoding»: кодирует блок Video Encode внутри GPU. CPU занят только эффектами и подготовкой данных.",
        core:"all",cpu:[36,9],e:{d3:[18,6],copy:[6,3],enc:[84,6],dec:[47,8],comp:[0,0]},vram:[4.1,0.2],ram:[17.2,0.4],disk:[22,6],rd:[115,20],wr:[24,6],resp:[1.0,0.3],
-       pr:[["Adobe Premiere Pro",33,9500,135,84,"Video Encode"],["Кодировщик Adobe Media",2,1250,3,3,"3D"],["Google Chrome",1,1650,0,1,"3D"],["Desktop Window Manager",0.5,120,0,2,"3D"]],
+       pr:[["Adobe Premiere Pro",33,9500,135,84,"Video Encode"],["Adobe Media Encoder",2,1250,3,3,"3D"],["Google Chrome",1,1650,0,1,"3D"],["Desktop Window Manager",0.5,120,0,2,"3D"]],
        fl:[["Adobe Premiere Pro.exe","D:\\Toy_2026\\A001_C003_4K.mp4",96,0,0.9],["Adobe Premiere Pro.exe","D:\\Toy_2026\\Eksport\\toy_final.mp4",0,24,0.8]]},
-      {n:"Blender Cycles: Рендер CPU",d:"Каждый логический процессор рассчитывает свою плитку всех ядер на 100%.",
+      {n:"Blender Cycles: рендер на CPU",d:"Каждый логический процессор считает свою «плитку» — все ядра на 100%. Это пример многопоточной нагрузки.",
        core:"all",cpu:[99.5,0.5],e:{d3:[4,2],copy:[0,0],enc:[0,0],dec:[0,0],comp:[0,0]},vram:[1.2,0.05],ram:[12.4,0.3],disk:[1,1],rd:[0.2,0.2],wr:[0.1,0.1],resp:[0.4,0.2],
        pr:[["Blender",98,5600,0.1,3,"3D"],["Google Chrome",0.8,1600,0,1,"3D"],["Telegram Desktop",0.2,300,0,0,"—"]],
        fl:[["blender.exe","C:\\Users\\Sardor\\AppData\\Local\\Temp\\blender_render.tmp",0,0.1,0.4]]},
-      {n:"Blender Cycles: Рендер GPU (OptiX)",d:"Рендер в вычислительных ядрах видеокарты (CUDA/OptiX). 3D будет выглядеть низко, если не заменить график GPU на Cuda или Compute в Task Manager!",
+      {n:"Blender Cycles: рендер на GPU (OptiX)",d:"Рендер идёт на вычислительных ядрах видеокарты (CUDA/OptiX). Если не переключить график GPU в Task Manager на «Cuda» или «Compute», 3D будет выглядеть низким!",
        core:"one",cpu:[7,3],e:{d3:[6,3],copy:[3,2],enc:[0,0],dec:[0,0],comp:[99,1]},vram:[10.9,0.3],ram:[10.1,0.3],disk:[1,1],rd:[0.2,0.2],wr:[0.1,0.1],resp:[0.4,0.2],
        pr:[["Blender",6,4800,0.1,99,"Cuda"],["Google Chrome",0.8,1600,0,1,"3D"],["Desktop Window Manager",0.5,120,0,2,"3D"]],
        fl:[["blender.exe","C:\\Users\\Sardor\\Documents\\sahna.blend",0,0,0.4]]},
-      {n:"DaVinci Resolve: 8 слоев 4K, недостаточно оперативной памяти",d:"Murakkab loyiha: ko‘p qatlam, Fusion effektlari. 32 GB xotira to‘lgan, Windows sahifalarni pagefile.sys ga chiqaryapti — SSD birdan band bo‘ldi.",
+      {n:"DaVinci Resolve: 8 слоёв 4K, не хватает RAM",d:"Сложный проект: много слоёв, эффекты Fusion. 32 ГБ памяти заполнены, Windows выгружает страницы в pagefile.sys — SSD вдруг занят.",
        core:"all",cpu:[52,12],e:{d3:[30,10],copy:[12,4],enc:[0,0],dec:[64,10],comp:[48,12]},vram:[11.6,0.2],ram:[31.4,0.3],disk:[88,8],rd:[180,40],wr:[95,30],resp:[14,6],
        pr:[["DaVinci Resolve",49,26800,240,64,"Video Decode"],["System (pagefile)",2,0,95,0,"—"],["Google Chrome",1,1500,0,1,"3D"]],
        fl:[["System","C:\\pagefile.sys",120,95,16],["Resolve.exe","D:\\Loyiha\\Kamera_B\\B007.mov",62,0,9]]},
-      {n:"Создать прокси из 4K- материала на жестком диске",d:"Manba fayllar 5400 rpm HDD’da. Disk 100% band, javob vaqti katta; CPU va GPU kutib turibdi — ular «och qolgan».",
+      {n:"Создание прокси из 4K-материала на HDD",d:"Исходные файлы на HDD 5400 rpm. Диск занят на 100%, время отклика большое; CPU и GPU ждут — они «голодают».",
        core:"all",cpu:[24,8],e:{d3:[5,3],copy:[2,1],enc:[22,10],dec:[18,8],comp:[0,0]},vram:[2.2,0.1],ram:[13.8,0.3],disk:[100,0],rd:[92,25],wr:[11,4],resp:[160,60],
-       pr:[["DaVinci Resolve",22,8800,103,22,"Video Encode"],["Google Chrome",1,1500,0,1,"3D"],["Индекс поиска Windows",1,90,2,0,"—"]],
+       pr:[["DaVinci Resolve",22,8800,103,22,"Video Encode"],["Google Chrome",1,1500,0,1,"3D"],["Windows Search Indexer",1,90,2,0,"—"]],
        fl:[["Resolve.exe","E:\\Arxiv_HDD\\2025_Navruz\\C0041.MP4",88,0,170],["Resolve.exe","E:\\Arxiv_HDD\\Proxy\\C0041_proxy.mov",0,11,140],["SearchIndexer.exe","E:\\Arxiv_HDD\\$MFT",2,0,210]]},
-      {n:"Audacity: Экспорт в MP3 (LAME, один поток)",d:"Общий объем процессора составляет всего ~68%, но один логический процессор занят на 100% (Windows периодически перемещает его в другое ядро).",
+      {n:"Audacity: экспорт MP3 (LAME, один поток)",d:"Общая загрузка CPU всего ~6–8%, но один логический процессор занят на 100% (Windows время от времени переносит поток на другое ядро). Это однопоточное ограничение.",
        core:"one",cpu:[2,1.5],e:{d3:[2,1],copy:[0,0],enc:[0,0],dec:[0,0],comp:[0,0]},vram:[0.8,0.05],ram:[8.9,0.2],disk:[3,2],rd:[2,1],wr:[1,0.5],resp:[0.5,0.2],
        pr:[["Audacity",5.2,640,1.8,0,"—"],["Google Chrome",0.8,1600,0,1,"3D"],["Telegram Desktop",0.2,300,0,0,"—"]],
        fl:[["Audacity.exe","D:\\Podkast\\epizod_12.aup3",1.5,0,0.6],["Audacity.exe","D:\\Podkast\\epizod_12.mp3",0,1,0.5]]},
-      {n:"OBS Studio потоковое (x264) + игра",d:"Игра загружает графический процессор (3D), а OBS кодирует видео в процессоре (x264).",
+      {n:"OBS Studio: стрим (x264) + игра",d:"Игра нагружает GPU (3D), а OBS кодирует видео на процессоре (x264). Оба на пределе — возможны пропуски кадров (dropped frames).",
        core:"all",cpu:[86,7],e:{d3:[96,3],copy:[8,3],enc:[0,0],dec:[0,0],comp:[0,0]},vram:[9.4,0.3],ram:[21.5,0.5],disk:[6,3],rd:[4,2],wr:[2,1],resp:[0.7,0.3],
        pr:[["eFootball",41,7400,3,95,"3D"],["OBS Studio",43,900,1,8,"3D"],["Discord",1,450,0,1,"3D"],["Google Chrome",1,1500,0,1,"3D"]],
        fl:[["eFootball.exe","C:\\Games\\eFootball\\data\\stadium_03.cpk",3,0,0.6]]}
@@ -872,28 +872,28 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function f1(v){ return (Math.round(v*10)/10).toFixed(1); }
     function verdict(){ var n=Math.min(5,H.cpu.length); if(!n) return '';
       var c=avg(H.cpu.slice(-n)), g=avg(H.gpu.slice(-n)), r=avg(H.ram.slice(-n)), d=avg(H.disk.slice(-n)), mx=Math.max.apply(null,last.cores);
-      if(g>=95) return ':ik-ogoh: Tashxis: <b>GPU tor bo‘g‘iz</b> — eng band dvigatel ~'+Math.round(g)+'%. Скорость определяется видеокартой.';
-      if(c>=90) return ':ik-ogoh: Tashxis: <b>CPU tor bo‘g‘iz</b> — barcha yadrolar band (~'+Math.round(c)+'%). Кодирование устройства или больше ядра помогут.';
-      if(r>=90) return ':ik-ogoh: Tashxis: <b>RAM tor bo‘g‘iz</b> — xotira ~'+Math.round(r)+'%, диск занят файлом страницы. Нужно увеличить объем памяти.';
-      if(d>=90) return ':ik-ogoh: Tashxis: <b>Disk tor bo‘g‘iz</b> — faol vaqt ~'+Math.round(d)+'%, время отклика слишком большое. Переместите файлы на SSD NVMe.';
-      if(mx>=90 && c<50) return ':ik-ogoh: Tashxis: <b>bir oqimli cheklov</b> — umumiy CPU ~'+Math.round(c)+'% , но только один логический процессор ~'+Math.round(mx)+'%.';
-      return ':ik-ok: Tashxis: aniq tor bo‘g‘iz yo‘q — hech bir resurs to‘yinmagan.'; }
+      if(g>=95) return ':ik-ogoh: Диагноз: <b>узкое место — GPU</b>: самый загруженный движок ~'+Math.round(g)+'%. Скорость определяет видеокарта.';
+      if(c>=90) return ':ik-ogoh: Диагноз: <b>узкое место — CPU</b>: все ядра заняты (~'+Math.round(c)+'%). Поможет аппаратное кодирование или больше ядер.';
+      if(r>=90) return ':ik-ogoh: Диагноз: <b>узкое место — RAM</b>: память ~'+Math.round(r)+'%, диск занят файлом подкачки. Нужно увеличить объём памяти.';
+      if(d>=90) return ':ik-ogoh: Диагноз: <b>узкое место — диск</b>: активное время ~'+Math.round(d)+'%, время отклика большое. Перенесите файлы на NVMe SSD.';
+      if(mx>=90 && c<50) return ':ik-ogoh: Диагноз: <b>однопоточное ограничение</b>: общая загрузка CPU ~'+Math.round(c)+'%, но один логический процессор ~'+Math.round(mx)+'%.';
+      return ':ik-ok: Диагноз: явного узкого места нет — ни один ресурс не насыщен.'; }
     var lastV='';
     function draw(){ if(!last) return;
       K.forEach(function(k){ var cv=mini[k].querySelector('canvas'); plot(cv,H[k],COL[k],false);
         var t= k==='cpu'? Math.round(last.cpu)+'% · '+(last.cpu>60?'4.6':'4.1')+' GHz' : k==='ram'? f1(last.ramGB)+'/32 GB ('+Math.round(last.ram)+'%)' : k==='disk'? 'HDD/SSD '+Math.round(last.disk)+'%' : 'RTX 3060 '+Math.round(last.gpu)+'%';
         mini[k].querySelector('small').textContent=t; });
-      var a=H[cur]; w.querySelector('.a19-bt').textContent= cur==='cpu'?'Процессор Intel Core i7-12700': cur==='ram'?'Память 32 ГБ DDR4-3200': cur==='disk'?'Диск Время действия (Active time)':'ГПУ 0 NVIDIA GeForce RTX 3060';
-      w.querySelector('.a19-bs').textContent= cur==='gpu'? '% наиболее загруженный двигатель · 60 с' : '% · 60 s';
+      var a=H[cur]; w.querySelector('.a19-bt').textContent= cur==='cpu'?'CPU — Intel Core i7-12700': cur==='ram'?'Память — 32 ГБ DDR4-3200': cur==='disk'?'Диск — активное время (Active time)':'GPU 0 — NVIDIA GeForce RTX 3060';
+      w.querySelector('.a19-bs').textContent= cur==='gpu'? '% самый загруженный движок · 60 с' : '% · 60 s';
       plot(w.querySelector('.a19-bc'),a,COL[cur],true);
       var mx=Math.max.apply(null,a), st=w.querySelector('.a19-stats'), ex=w.querySelector('.a19-extra'), h='';
-      h+='<div>Joriy<b>'+Math.round(a[a.length-1])+'%</b></div><div>O‘rtacha (60 s)<b>'+f1(avg(a))+'%</b></div><div>Cho‘qqi<b>'+Math.round(mx)+'%</b></div>';
-      if(cur==='cpu') h+='<div>Jarayonlar<b>'+(212+Math.round(Math.random()*6))+'</b></div><div>Mantiqiy protsessor<b>20</b></div>';
-      if(cur==='ram') h+='<div>Ishlatilmoqda<b>'+f1(last.ramGB)+' GB</b></div><div>Mavjud<b>'+f1(32-last.ramGB)+' GB</b></div><div>Committed<b>'+f1(last.ramGB*1.18)+'/37.5 GB</b></div>';
-      if(cur==='disk') h+='<div>O‘qish<b>'+f1(last.rd)+' MB/s</b></div><div>Yozish<b>'+f1(last.wr)+' Мб / с</b></div><div>Среднее время отклика<b>'+f1(last.resp)+' ms</b></div>';
+      h+='<div>Joriy<b>'+Math.round(a[a.length-1])+'%</b></div><div>Среднее (60 с)<b>'+f1(avg(a))+'%</b></div><div>Пик<b>'+Math.round(mx)+'%</b></div>';
+      if(cur==='cpu') h+='<div>Процессы<b>'+(212+Math.round(Math.random()*6))+'</b></div><div>Логические процессоры<b>20</b></div>';
+      if(cur==='ram') h+='<div>Используется<b>'+f1(last.ramGB)+' ГБ</b></div><div>Доступно<b>'+f1(32-last.ramGB)+' GB</b></div><div>Committed<b>'+f1(last.ramGB*1.18)+'/37.5 GB</b></div>';
+      if(cur==='disk') h+='<div>Чтение<b>'+f1(last.rd)+' МБ/с</b></div><div>Запись<b>'+f1(last.wr)+' МБ/с</b></div><div>Ср. время отклика<b>'+f1(last.resp)+' ms</b></div>';
       if(cur==='gpu') h+='<div>Выделенная память GPU<b>'+f1(last.vram)+'/12.0 GB</b></div><div>Harorat<b>'+Math.round(38+last.gpu*0.36)+' °C</b></div>';
       st.innerHTML=h;
-      if(cur==='cpu'){ var g='<div class="a19-cores">'; last.cores.forEach(function(v,i){ g+='<div class="a19-core" title="CPU '+i+'"><i class="'+(v>=90?'hot':'')+'" style="height:'+v.toFixed(0)+'%"></i><span>'+i+'</span></div>'; }); ex.innerHTML=g+'</div><div style="font-size:.82rem;color:var(--text-2);margin-top:4px">Логические процессоры (Task Manager: правая кнопка → Change graph to → Logical processors). Красный выше 90%.</div>'; }
+      if(cur==='cpu'){ var g='<div class="a19-cores">'; last.cores.forEach(function(v,i){ g+='<div class="a19-core" title="CPU '+i+'"><i class="'+(v>=90?'hot':'')+'" style="height:'+v.toFixed(0)+'%"></i><span>'+i+'</span></div>'; }); ex.innerHTML=g+'</div><div style="font-size:.82rem;color:var(--text-2);margin-top:4px">Логические процессоры (Task Manager: правая кнопка → Change graph to → Logical processors). Красный — выше 90%.</div>'; }
       else if(cur==='gpu'){ var nm={d3:'3D',copy:'Copy',enc:'Video Encode',dec:'Video Decode',comp:'Cuda (Compute)'}, q='<div class="a19-eng">'; for(var k in nm){ q+='<div>'+nm[k]+' <b style="float:right;font-family:var(--f-mono)">'+Math.round(last.e[k])+'%</b><div class="a19-bar"><i style="width:'+last.e[k].toFixed(0)+'%"></i></div></div>'; } ex.innerHTML=q+'</div>'; }
       else ex.innerHTML='';
       var pt=w.querySelector('.a19-pt'), rows=sc.pr.map(function(p){ var j=function(v){ return v*(1+(Math.random()-0.5)*0.12); }; return [p[0],j(p[1]),j(p[2]),j(p[3]),p[4]?Math.min(100,j(p[4])):0,p[5]]; });
@@ -901,21 +901,21 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       pt.innerHTML=rows.map(function(r){ var cc=r[1]>=50?'a19-hh':r[1]>=10?'a19-h':'', mc=r[2]>=8000?'a19-hh':r[2]>=2000?'a19-h':'', dc=r[3]>=50?'a19-hh':r[3]>=10?'a19-h':'', gc=r[4]>=50?'a19-hh':r[4]>=10?'a19-h':'';
         return '<tr><td>'+r[0]+'</td><td class="'+cc+'">'+f1(r[1])+'%</td><td class="'+mc+'">'+Math.round(r[2]).toLocaleString('ru-RU')+' MB</td><td class="'+dc+'">'+f1(r[3])+' MB/s</td><td class="'+gc+'">'+Math.round(r[4])+'%</td><td>'+r[5]+'</td></tr>'; }).join('');
       w.querySelector('.a19-dt').innerHTML=sc.fl.map(function(f){ var j=function(v){ return Math.max(0,v*(1+(Math.random()-0.5)*0.25)); }; return '<tr><td>'+f[0]+'</td><td style="text-align:left;white-space:normal;word-break:break-all">'+f[1]+'</td><td>'+f1(j(f[2]))+'</td><td>'+f1(j(f[3]))+'</td><td>'+Math.round(j(f[4])*10)/10+'</td></tr>'; }).join('');
-      w.querySelector('.a19-dq').innerHTML='Длина очереди диска: <b>'+f1(last.disk>=99?2+Math.random()*3:last.disk/100)+'</b> · faol vaqt: <b>'+Math.round(last.disk)+'%</b>';
+      w.querySelector('.a19-dq').innerHTML='Очередь диска (Disk Queue Length): <b>'+f1(last.disk>=99?2+Math.random()*3:last.disk/100)+'</b> · активное время: <b>'+Math.round(last.disk)+'%</b>';
       var v=verdict(); if(v!==lastV){ w.querySelector('.a19-verd').innerHTML=v; lastV=v; } }
     function step(){ if(paused||!vis) return; tick++; last=gen();
       H.cpu.push(last.cpu); H.ram.push(last.ram); H.disk.push(last.disk); H.gpu.push(last.gpu);
       K.forEach(function(k){ if(H[k].length>60) H[k].shift(); });
       if(rec){ t0++; log.push(t0+','+Math.round(last.cpu)+','+Math.round(last.gpu)+','+Math.round(last.ram)+','+Math.round(last.disk)); showLog(); }
       draw(); }
-    function showLog(){ w.querySelector('.a19-ta').value='t,cpu,gpu,ram,disk\n'+log.join('\n'); w.querySelector('.a19-cnt').textContent=log.length+' ta o‘lchov'; }
+    function showLog(){ w.querySelector('.a19-ta').value='t,cpu,gpu,ram,disk\n'+log.join('\n'); w.querySelector('.a19-cnt').textContent=log.length+' изм.'; }
     function reset(){ sc=S[+sel.value]; H={cpu:[],ram:[],disk:[],gpu:[]}; w.querySelector('.a19-desc').textContent=sc.d; for(var i=0;i<8;i++){ tick++; last=gen(); H.cpu.push(last.cpu); H.ram.push(last.ram); H.disk.push(last.disk); H.gpu.push(last.gpu); } lastV=''; draw(); }
     sel.addEventListener('change',reset);
     w.querySelectorAll('.a19-tab').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.a19-tab').forEach(function(x){x.classList.toggle('on',x===b);}); w.querySelectorAll('.a19-pane').forEach(function(p){ p.classList.toggle('on',p.dataset.p===b.dataset.p); }); draw(); }); });
-    w.querySelector('.a19-pause').addEventListener('click',function(){ paused=!paused; this.innerHTML=paused?':ik-ijro: Davom ettirish':':ik-pauza: Пауза'; });
-    w.querySelector('.a19-rec').addEventListener('click',function(){ rec=!rec; this.innerHTML=rec?':ik-toxta: Yozishni to‘xtatish':':ik-ijro: Записать журнал'; });
+    w.querySelector('.a19-pause').addEventListener('click',function(){ paused=!paused; this.innerHTML=paused?':ik-ijro: Продолжить':':ik-pauza: Пауза'; });
+    w.querySelector('.a19-rec').addEventListener('click',function(){ rec=!rec; this.innerHTML=rec?':ik-toxta: Остановить запись':':ik-ijro: Записать журнал'; });
     w.querySelector('.a19-clr').addEventListener('click',function(){ log=[]; t0=0; showLog(); w.querySelector('.a19-ta').value=''; });
-    w.querySelector('.a19-boss').addEventListener('click',function(){ if(!log.length){ w.querySelector('.a19-ta').value='Сначала соберите хотя бы несколько секунд измерения, записывая журнал.'; return; } var t=log.length+'\nt,cpu,gpu,ram,disk\n'+log.join('\n'); w.querySelector('.a19-ta').value=t; try{ navigator.clipboard.writeText(t); }catch(e){} });
+    w.querySelector('.a19-boss').addEventListener('click',function(){ if(!log.length){ w.querySelector('.a19-ta').value='Сначала соберите измерения хотя бы за несколько секунд с помощью «Записать журнал».'; return; } var t=log.length+'\nt,cpu,gpu,ram,disk\n'+log.join('\n'); w.querySelector('.a19-ta').value=t; try{ navigator.clipboard.writeText(t); }catch(e){} });
     if('IntersectionObserver' in window){ new IntersectionObserver(function(en){ vis=en[0].isIntersecting; }).observe(w); }
     reset(); setInterval(step,1000);
   })();
@@ -1007,15 +1007,15 @@ print("\nDiqqat: 'Available MBytes' — BO‘SH xotira. Uning eng kichik qiymati
   <script>
   (function(){
     var w=document.getElementById('a19-det'); if(!w) return;
-    var O=[['cpu','Процессор (многоядерный)'],['one','Bitta oqim'],['gpu','GPU'],['ram','RAM'],['disk','Диск'],['none','Нет узлов сети']];
+    var O=[['cpu','CPU (много ядер)'],['one','Один поток'],['gpu','GPU'],['ram','RAM'],['disk','Диск'],['none','Узкого места нет']];
     var D=[
-      {t:'HandBrake: 1080p → H.265, x265 (dasturiy)',m:[96,7,41,12],x:'Логические процессоры: 20 из 20, 92100%.',a:'cpu',e:'Barcha yadrolar to‘yingan, GPU kodlash bloki ishlatilmayapti. Yechim: NVENC H.265 kodekni tanlash yoki ko‘proq yadroli CPU.'},
-      {t:'нормализовать аудио с помощью устаревшего плагина',m:[7,3,28,2],x:'Логические процессоры: CPU 6 100%, остальные 1 4%.',a:'one',e:'Общее 7% обманчиво: один поток занял одно ядро на 100%. Такую программу ускоряет не много ядер, а высокая производительность одного ядра (IPC × частота).'},
-      {t:'Blender Cycles: рендер GPU, сцена 4K',m:[9,99,35,1],x:'GPU dvigatellari: Cuda 99%, 3D 5%. VRAM 11.2/12 GB. Harorat 76 °C.',a:'gpu',e:'Вычислительный двигатель полностью загружен. Быстрее рендер с помощью более мощного GPU (больше CUDA/RT ядра) или упрощения сцены. VRAM также на границе!'},
-      {t:'DaVinci Resolve, ноутбук с 16 ГБ оперативной памяти',m:[41,35,98,94],x:'Committed: 23.8/24.0 GB. Disk: C:\\pagefile.sys — o‘qish 140 MB/s, yozish 80 MB/s. Hard faults/sec: 2 100.',a:'ram',e:'Причиной занятости диска является недостаток памяти (файл страницы). Основное лечение - увеличение оперативной памяти, а диск - всего лишь симптом.'},
-      {t:'Импортировать клипы 4K с внешнего USB- жесткого диска',m:[16,8,37,100],x:'Resource Monitor: E:\\Kamera\\*.MP4 — o‘qish 35 MB/s, javob vaqti 190 ms, disk navbati 4.2.',a:'disk',e:'Время работы 100%, время отклика очень большое HDD - узкий диапазон. Сначала необходимо скопировать файл на внутренний SSD NVMe, чтобы ускорить работу.'},
-      {t:'Экспорт в 1080p с помощью Shotcut:',m:[34,63,44,18],x:'ГПУ: 63% Video Encode, 30% Video Decode, 9% 3D. Скорость экспорта 260 кадров в секунду.',a:'none',e:'Ни один ресурс не насыщен (ниже 90%). В этом случае скорость определяется очередностью между собственными ограничениями программы и ресурсами это равновесное состояние.'},
-      {t:'Premiere Pro: одновременное воспроизведение 6 4K HEVC 10-битных клипов',m:[58,100,62,21],x:'Двигатели GPU: 100% Video Decode, 3D 22%, 0% Video Encode.',a:'gpu',e:'GPU в Task Manager на 100% - это декодирующий движок. Решение: создание прокси-файлов (легкий кодек) или снижение качества воспроизведения до 1/2.'}
+      {t:'HandBrake: 1080p → H.265, x265 (программно)',m:[96,7,41,12],x:'Логические процессоры: все 20 из 20 на 92–100%. GPU: 3D 3%, Video Encode 0%.',a:'cpu',e:'Все ядра насыщены, блок кодирования GPU не используется. Решение: выбрать кодек NVENC H.265 или CPU с большим числом ядер.'},
+      {t:'«Normalize» звука старым плагином',m:[7,3,28,2],x:'Логические процессоры: CPU 6 — 100%, остальные 1–4%. Работа идёт уже 6 минут.',a:'one',e:'Общие 7% обманчивы: один поток занял одно ядро на 100%. Такую программу ускорит не число ядер, а высокая производительность одного ядра (IPC × частота).'},
+      {t:'Blender Cycles: рендер на GPU, сцена 4K',m:[9,99,35,1],x:'Движки GPU: Cuda 99%, 3D 5%. VRAM 11.2/12 ГБ. Температура 76 °C.',a:'gpu',e:'Вычислительный движок занят полностью. Быстрее рендер — мощнее GPU (больше ядер CUDA/RT) или упрощение сцены. VRAM тоже на пределе!'},
+      {t:'DaVinci Resolve, ноутбук с 16 ГБ RAM',m:[41,35,98,94],x:'Committed: 23.8/24.0 GB. Диск: C:\\pagefile.sys — чтение 140 МБ/с, запись 80 МБ/с. Hard faults/sec: 2 100.',a:'ram',e:'Причина занятости диска — нехватка памяти (файл подкачки). Главное лечение — увеличить RAM, а диск лишь «симптом».'},
+      {t:'Импорт 4K-клипов с внешнего USB HDD',m:[16,8,37,100],x:'Resource Monitor: E:\\Kamera\\*.MP4 — чтение 35 МБ/с, время отклика 190 мс, очередь диска 4,2.',a:'disk',e:'Активное время 100%, время отклика очень большое — узкое место HDD. Предварительное копирование файла на внутренний NVMe SSD ускорит работу.'},
+      {t:'Shotcut: экспорт 1080p через NVENC',m:[34,63,44,18],x:'Движки GPU: Video Encode 63%, Video Decode 30%, 3D 9%. Скорость экспорта 260 fps.',a:'none',e:'Ни один ресурс не насыщен (ниже 90%). В таком случае скорость определяется ограничениями самой программы и очередью между ресурсами — это сбалансированное состояние.'},
+      {t:'Premiere Pro: одновременное воспроизведение 6 клипов 4K HEVC 10 бит',m:[58,100,62,21],x:'Движки GPU: Video Decode 100%, 3D 22%, Video Encode 0%. В окне просмотра пропускаются кадры.',a:'gpu',e:'100% GPU в Task Manager — это движок декодирования. Решение: создать прокси-файлы (лёгкий кодек) или снизить качество воспроизведения до 1/2.'}
     ];
     var i=0, ball=0, javob=false;
     function show(){ var d=D[i]; javob=false; w.querySelector('.a19d-t').textContent=(i+1)+'/'+D.length+'. '+d.t; w.querySelector('.a19d-s').textContent='Ball: '+ball;
@@ -1024,27 +1024,27 @@ print("\nDiqqat: 'Available MBytes' — BO‘SH xotira. Uning eng kichik qiymati
       w.querySelector('.a19d-x').textContent='Tafsilot: '+d.x;
       var fb=w.querySelector('.a19d-fb'); fb.className='a19d-fb'; fb.innerHTML='';
       var bx=w.querySelector('.a19d-btns'); bx.innerHTML='';
-      O.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=o[1]; b.addEventListener('click',function(){ if(javob) return; javob=true; var ok=o[0]===d.a; if(ok) ball++; fb.className='a19d-fb '+(ok?'ok':'bad'); var t=''; O.forEach(function(p){ if(p[0]===d.a) t=p[1]; }); fb.innerHTML=(ok?':ik-ok: To‘g‘ri! ':':ik-xato: Javob: <b>'+t+'</b>. ')+d.e; w.querySelector('.a19d-s').textContent='Ball: '+ball; }); bx.appendChild(b); }); }
-    w.querySelector('.a19d-next').addEventListener('click',function(){ if(i===D.length-1){ w.querySelector('.a19d-fb').className='a19d-fb ok'; w.querySelector('.a19d-fb').innerHTML=':ik-kubok: Yakun: '+ball+'/'+D.length+'. '+(ball>=6?'Вы настоящий системный врач!':'Попробуйте еще раз Обратите внимание на детали.'); i=0; ball=0; javob=true; return; } i++; show(); });
+      O.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=o[1]; b.addEventListener('click',function(){ if(javob) return; javob=true; var ok=o[0]===d.a; if(ok) ball++; fb.className='a19d-fb '+(ok?'ok':'bad'); var t=''; O.forEach(function(p){ if(p[0]===d.a) t=p[1]; }); fb.innerHTML=(ok?':ik-ok: Верно! ':':ik-xato: Ответ: <b>'+t+'</b>. ')+d.e; w.querySelector('.a19d-s').textContent='Ball: '+ball; }); bx.appendChild(b); }); }
+    w.querySelector('.a19d-next').addEventListener('click',function(){ if(i===D.length-1){ w.querySelector('.a19d-fb').className='a19d-fb ok'; w.querySelector('.a19d-fb').innerHTML=':ik-kubok: Итог: '+ball+'/'+D.length+'. '+(ball>=6?'Вы настоящий «системный доктор»!':'Попробуйте ещё раз — обращайте внимание на детали.'); i=0; ball=0; javob=true; return; } i++; show(); });
     show();
   })();
   </script>
 
   <div class="w-match" data-title="Признак → диагноз"><script type="application/json">
-  [["Процессор на 100%, все ядра заняты, GPU Video Encode 0%","Программное кодирование: включить аппаратное кодирование"],
-   ["Общий CPU 6%, один логический процессор 100%","Ограничение одного потока"],
-   ["RAM 97%, disk birdan 90% band, pagefile.sys faol","Xotira yetishmovchiligi"],
-   ["Время работы диска 100%, время отклика 150+ мс","Перемещение файлов с твердотельного диска (HDD) на SSD"],
-   ["GPU Cuda 99% , VRAM почти полный","Недостаточно мощности GPU"],
-   ["GPU Video Decode 100%, отбрасывает кадры во время воспроизведения","Необходимо работать с файлами прокси"]]
+  [["CPU 100%, все ядра заняты, GPU Video Encode 0%","Программное кодирование: включите аппаратное"],
+   ["Общая загрузка CPU 6%, один логический процессор 100%","Однопоточное ограничение"],
+   ["RAM 97%, диск вдруг занят на 90%, активен pagefile.sys","Нехватка памяти"],
+   ["Активное время диска 100%, время отклика 150+ мс","Медленный диск (HDD) — перенести файлы на SSD"],
+   ["GPU Cuda 99%, VRAM почти заполнена","Не хватает вычислительной мощности GPU"],
+   ["GPU Video Decode 100%, при воспроизведении пропускаются кадры","Нужно работать с прокси-файлами"]]
   </script></div>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Сколько будет один поток в общем графике?","task":"<p>Процессор содержит 20 логических процессоров. Программа работает в одном потоке, один логический процессор занят на 100%, остальные пусты.</p>","predict":{"q":"Какой общий объем процессора в Менеджере задач?","o":["~5%","~50%","100%","~20%"],"a":0},"result":"<b>~5%</b> (100% / 20)","why":"Umumiy CPU — barcha mantiqiy protsessorlarning o‘rtachasi: 100 / 20 = 5%. Shu sababli umumiy grafik bir oqimli muammoni «yashiradi».","more":"Правило диагностики: если CPU низкий, но программа медленная сразу перейдите в поле Logical processors."},
-   {"t":"10 soniyalik oraliq","task":"<p>typeperf <code>-si 10</code> В каждые 10 секунд, в течение трёх из этих промежутков времени, процессор был на 100%, а через семь - на 10%.</p>","predict":{"q":"Какая величина записывается в журнал?","o":["~37%","100%","10%","55%"],"a":0},"result":"<b>~37%</b>","why":"<code>% Processor Time</code> — oraliq bo‘yicha o‘rtacha: (3·100 + 7·10) / 10 = 37. Qisqa cho‘qqi jurnalda ko‘rinmay qoldi.","more":"Для мультимедийных задач интервал в 1 секунду - хороший баланс: достаточно четкости, а файл небольшой."},
-   {"t":"NVENC включен 3D график GPU","task":"<p>Экспортный аппаратный кодировщик (NVENC) переведен. Ученик смотрит на стандартную графику 3D в окне GPU в Task Manager.</p>","predict":{"q":"Что показывает 3D-график?","o":["Past yuklama (5–20%)","100%","График исчезает","То же , что и CPU"],"a":0},"result":"<b>Нижняя загрузка</b> кодировка не 3D","why":"NVENC является отдельным специальным блоком внутри GPU. Его загрузка показана на графике Video Encode.","more":"Выберите Video Encode из выпадающего списка в заголовке графика или <code>nvidia-smi dmon -s u</code> dagi <code>enc</code> (См. также графу \" Обучение \")."},
-   {"t":"Очень много оперативной памяти кто виноват?","task":"<p>На ноутбуке с 16 ГБ оперативной памяти Resolve замедлился. Task Manager: RAM 96%, Диск (C:) 98%, ЦП 35%.</p>","predict":{"q":"Что нужно улучшить в первую очередь?","o":["Увеличить объем оперативной памяти","Получить SSD быстрее","Kuchliroq CPU","Videokartani almashtirish"],"a":0},"result":"<b>Увеличить объем оперативной памяти</b>","why":"Disk band bo‘lishining sababi — pagefile.sys. Xotira yetarli bo‘lsa, disk faolligi o‘z-o‘zidan tushadi.","more":"Различайте симптом и причину: Hard Faults/sec в теге Resource Monitor → Memory также подтверждает это."}]
+  [{"t":"Один поток — сколько на общем графике?","task":"<p>В процессоре 20 логических процессоров. Программа работает в одном потоке и загрузила один логический процессор на 100%, остальные свободны.</p>","predict":{"q":"Сколько покажет общая загрузка CPU в Task Manager?","o":["~5%","~50%","100%","~20%"],"a":0},"result":"<b>~5%</b> (100% / 20)","why":"Общая загрузка CPU — среднее по всем логическим процессорам: 100 / 20 = 5%. Поэтому общий график «скрывает» однопоточную проблему.","more":"Правило диагностики: если CPU низкий, а программа тормозит, сразу переключайтесь на вид «Logical processors»."},
+   {"t":"Интервал 10 секунд","task":"<p>typeperf <code>-si 10</code> (каждые 10 с) запущен. 3 секунды из 10-секундного интервала CPU был 100%, остальные 7 секунд — 10%.</p>","predict":{"q":"Какое значение будет записано в журнал?","o":["~37%","100%","10%","55%"],"a":0},"result":"<b>~37%</b>","why":"<code>% Processor Time</code> — среднее за интервал: (3·100 + 7·10) / 10 = 37. Короткий пик в журнале не виден.","more":"Для мультимедийных задач интервал 1 с — хороший баланс: достаточно точно, а файл небольшой."},
+   {"t":"NVENC включён — график GPU 3D","task":"<p>Экспорт переключён на аппаратное кодирование (NVENC). Студент посмотрел в Task Manager на стандартный график «3D» окна GPU.</p>","predict":{"q":"Что покажет график 3D?","o":["Низкая загрузка (5–20%)","100%","График вовсе исчезнет","То же, что и CPU"],"a":0},"result":"<b>Низкую загрузку</b> — кодирование идёт не в 3D","why":"NVENC — отдельный специальный блок внутри GPU. Его загрузка видна на графике «Video Encode».","more":"Выберите «Video Encode» в выпадающем списке в заголовке графика или посмотрите столбец <code>enc</code> в <code>nvidia-smi dmon -s u</code>."},
+   {"t":"RAM заполнена — кто виноват?","task":"<p>На ноутбуке с 16 ГБ RAM Resolve стал тормозить. Task Manager: RAM 96%, Disk (C:) 98%, CPU 35%.</p>","predict":{"q":"Что нужно улучшить в первую очередь?","o":["Увеличить объём RAM","Купить более быстрый SSD","Kuchliroq CPU","Заменить видеокарту"],"a":0},"result":"<b>Увеличить объём RAM</b>","why":"Причина занятости диска — pagefile.sys. Если памяти достаточно, активность диска падает сама.","more":"Различайте симптом и причину: «Hard Faults/sec» на вкладке Resource Monitor → Memory это тоже подтверждает."}]
   </script></div>
 
   <div class="hayot">
@@ -1338,11 +1338,11 @@ else:
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Процессор занят на 99% во время экспорта видео, все ядра заняты, а графический процессор - 0%.","o":["Включить аппаратное кодирование (NVENC/Quick Sync/AMF) при экспорте","RAM qo‘shish","Дефрагментация диска","Monitorni almashtirish"],"a":0,"e":"Кодирование идет в процессоре, специальный блок кодирования GPU пуст."},
-   {"q":"Что означает столбец графического процессора в вкладке \"Процессы\" в диспетчере задач?","o":["Процент наиболее загруженного двигателя GPU , используемого процессом","Итого всех двигателей","Faqat 3D dvigatelni","VRAM hajmini"],"a":0,"e":"GPU ustuni — jarayonning eng ko‘p yuklangan dvigateli (3D, Video Encode, Cuda…) foizi; qaysi dvigatel ekani yonidagi ustunda ko‘rinadi."},
-   {"q":"Какая команда покажет загрузку NVENC (enc) и NVDEC (dec) в отдельных колонках на GPU NVIDIA?","o":["<code>nvidia-smi dmon -s u</code>","<code>typeperf -q</code>","<code>resmon</code>","<code>ipconfig /all</code>"],"a":0,"e":"<code>dmon -s u</code> группа использования: столбцы sm, mem, enc, dec."},
-   {"q":"20 ta o‘lchovdan iborat jurnalda p95 qaysi elementga teng (k = (95·n + 99) // 100)?","o":["Элемент 19 выбранного списка","20-elementi (maksimum)","10-elementi","O‘rtacha qiymatga"],"a":0,"e":"k = (1900 + 99) // 100 = 19. Eng katta bitta qiymat «tashlab yuboriladi»."},
-   {"q":"На ноутбуке с 16 ГБ оперативной памяти: 97% оперативной памяти, 95% занятости диска, 30% процессора.","o":["Файл страницы активности диска RAM","Диск SSD медленный","CPU","GPU"],"a":0,"e":"Disk — simptom: xotira yetmagani uchun Windows sahifalarni pagefile.sys ga chiqaryapti."}]
+  [{"q":"При экспорте видео CPU 99%, все ядра заняты, GPU Video Encode 0%. Самый правильный первый шаг?","o":["Включить при экспорте аппаратное кодирование (NVENC/Quick Sync/AMF)","Добавить RAM","Дефрагментация диска","Заменить монитор"],"a":0,"e":"Кодирование идёт на процессоре, а специальный блок кодирования GPU простаивает. Аппаратное кодирование переносит нагрузку на этот блок."},
+   {"q":"Что показывает столбец GPU на вкладке «Процессы» в Task Manager?","o":["Процент самого загруженного движка GPU, используемого процессом","Сумму по всем движкам","Только движок 3D","Объём VRAM"],"a":0,"e":"Столбец GPU — это процент самого загруженного движка процесса (3D, Video Encode, Cuda…); какой это движок, видно в соседнем столбце."},
+   {"q":"Какая команда показывает загрузку NVENC (enc) и NVDEC (dec) на NVIDIA GPU в отдельных столбцах?","o":["<code>nvidia-smi dmon -s u</code>","<code>typeperf -q</code>","<code>resmon</code>","<code>ipconfig /all</code>"],"a":0,"e":"<code>dmon -s u</code> — группа utilization: столбцы sm, mem, enc, dec."},
+   {"q":"В журнале из 20 измерений какому элементу равен p95 (k = (95·n + 99) // 100)?","o":["19-му элементу отсортированного списка","20-elementi (maksimum)","10-elementi","Среднему значению"],"a":0,"e":"k = (1900 + 99) // 100 = 19. Одно самое большое значение «отбрасывается»."},
+   {"q":"На ноутбуке с 16 ГБ RAM: RAM 97%, диск занят на 95%, CPU 30%. Узкое место?","o":["RAM — активность диска от файла подкачки","Диск — SSD медленный","CPU","GPU"],"a":0,"e":"Диск — симптом: из-за нехватки памяти Windows выгружает страницы в pagefile.sys."}]
   </script></div>
 </section>
 
@@ -1364,18 +1364,18 @@ else:
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Оценка производительности компьютерных систем и технологии бенчмаркинга»</b> (4 часа). Проведите мониторинг мультимедийной задачи из вашего варианта на своём компьютере (или в компьютерном классе) не менее <b>3 минут</b>, проанализируйте журнал на Python и сравните две разные настройки.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["HandBrake: 1080p videoni H.264 ga kodlash — x264 (CPU) va NVENC/Quick Sync/AMF (GPU) rejimlarini solishtiring. CPU va Video Encode yuklamasi, eksport vaqti.",
-   "DaVinci Resolve: воспроизведение 4K временной линии с оригинальными файлами и прокси-файлами.",
-   "Blender Cycles: рендеринг одной сцены с помощью CPU и GPU (CUDA/OptiX или HIP).",
-   "OBS Studio: запись 1080p60 с x264 и аппаратным кодировщиком. CPU, GPU двигатели и предупреждения о перегрузке кодирования.",
-   "Audacity или Reaper: использование цепочки эффектов для одного часа аудио.",
-   "Premiere Pro или Shotcut: экспорт одного и того же проекта с исходными файлами на SSD и HDD (или USB флешке). Время работы диска и время отклика.",
-   "Исполнение видео YouTube в 4K в браузере: с включенным и отключенным аппаратным декодированием (настройки браузера). CPU и Video Decode.",
-   "GIMP или Krita: применение фильтров к большим (8000×8000) изображениям. Использование пика оперативной памяти, ядра процессора и файлов страниц.",
-   "FFmpeg: <code>-c:v libx265</code> va <code>-c:v hevc_nvenc</code> (yoki <code>hevc_qsv</code>/<code>hevc_amf</code>) bilan bir xil faylni kodlash. Tezlik (fps) va yuklama.",
-   "Две задачи одновременно: экспорт видео + видеозвонок в браузере (Zoom/Telegram). Конкуренция ресурсов и качество звонка.",
-   "Различие в частоте процессора, загрузке и времени выполнения экспорта на ноутбуке с подключенным зарядным устройством.",
-   "DaVinci Resolve: 30-секундный видеорендер с эффектом Fusion или снижения шума."]
+  ["HandBrake: кодирование видео 1080p в H.264 — сравните режимы x264 (CPU) и NVENC/Quick Sync/AMF (GPU). Загрузка CPU и Video Encode, время экспорта.",
+   "DaVinci Resolve: воспроизведение 4K-таймлайна — с исходными файлами и с прокси. Video Decode, CPU и пропущенные кадры.",
+   "Blender Cycles: рендер одной сцены на CPU и GPU (CUDA/OptiX или HIP). Загрузка, VRAM, температура и время рендера.",
+   "OBS Studio: запись 1080p60 — с x264 и аппаратным кодером. CPU, движки GPU и предупреждения «Encoding overloaded».",
+   "Audacity или Reaper: применение цепочки эффектов к часовой аудиозаписи. Загрузка по логическим процессорам — есть ли однопоточное ограничение?",
+   "Premiere Pro или Shotcut: экспорт одного проекта с исходниками на SSD и на HDD (или USB-флешке). Активное время диска и время отклика.",
+   "Воспроизведение 4K-видео YouTube в браузере: с включённым и выключенным аппаратным декодированием (настройки браузера). CPU и Video Decode.",
+   "GIMP или Krita: применение фильтров к большому (8000×8000) изображению. Пик RAM, ядра CPU и использование файла подкачки.",
+   "FFmpeg: кодирование одного файла с <code>-c:v libx265</code> и <code>-c:v hevc_nvenc</code> (или <code>hevc_qsv</code>/<code>hevc_amf</code>). Скорость (fps) и загрузка.",
+   "Две задачи одновременно: экспорт видео + видеозвонок в браузере (Zoom/Telegram). Конкуренция за ресурсы и качество звонка.",
+   "Выполнить один и тот же экспорт на ноутбуке с подключённой зарядкой и от батареи. Частота CPU, загрузка и разница во времени.",
+   "DaVinci Resolve: рендер 30-секундного клипа с эффектом Fusion или шумоподавления (noise reduction). GPU Compute, VRAM и CPU."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1719,7 +1719,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

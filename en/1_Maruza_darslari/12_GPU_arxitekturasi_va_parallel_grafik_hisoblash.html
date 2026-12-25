@@ -670,16 +670,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"The graphics processing unit (GPU)","d":"Graphics processor: a processor with thousands of simplified computing cores that is specialized for performing the same operations in parallel over large amounts of data."},
-   {"t":"SM / CU","d":"A Streaming Multiprocessor (NVIDIA) or Compute Unit (AMD) is the basic building block of a GPU: it has its own cores, scheduler, registers and cache."},
-   {"t":"The CUDA core (shader processor)","d":"A simple arithmetic block within SM: one FP32 action (or FMA multiplication + addition) is performed at each beat."},
-   {"t":"Warp / wavefront","d":"A group of threads that execute the same command together: 32 threads (warp) in NVIDIA , 32 or 64 (wavefront) in AMD ."},
-   {"t":"SIMT","d":"Single Instruction, Multiple Threads A single instruction is executed in multiple threads, each with its own data."},
-   {"t":"The kernel (core function)","d":"It's a function that runs on the GPU in parallel over thousands of streams, such as \"increase brightness by one pixel\"."},
-   {"t":"Videoxotira (VRAM)","d":"GPU's own RAM: GDDR6/GDDR6X or HBM. Capacity to process hundreds of GB/s on a large chip (128384 bits)."},
-   {"t":"Tensor yadrolari","d":"There are specialized blocks for matrix replication: neural networks, DLSS, AI filters."},
-   {"t":"RT yadrolari","d":"Hardware blocks for ray tracing: quickly calculate the intersection of a ray and a triangle."},
-   {"t":"TMU and ROP","d":"TMU (Texture Mapping Unit) — teksturalardan namuna oladi va filtrlaydi; ROP (Render Output Unit) — tayyor pikselni kadr buferiga yozadi, aralashtiradi."}
+   {"t":"GPU (Graphics Processing Unit)","d":"A graphics processor: it consists of thousands of simplified compute cores and specialises in applying the same operation to large amounts of data in parallel."},
+   {"t":"SM / CU","d":"Streaming Multiprocessor (NVIDIA) or Compute Unit (AMD) — the main “building block” of a GPU, with its own cores, scheduler, registers and cache."},
+   {"t":"CUDA core (shader processor)","d":"A simple arithmetic unit inside an SM: it performs one FP32 operation per cycle (or an FMA — multiply + add). AMD calls it a stream processor."},
+   {"t":"Warp / wavefront","d":"A group of threads that execute the same instruction together: 32 threads in NVIDIA (warp), 32 or 64 in AMD (wavefront)."},
+   {"t":"SIMT","d":"Single Instruction, Multiple Threads — one instruction is executed in many threads, each with its own data."},
+   {"t":"Kernel (kernel function)","d":"A function launched in parallel on a GPU in thousands of threads. For example, “increase the brightness of every pixel”."},
+   {"t":"Videoxotira (VRAM)","d":"The GPU’s own fast memory: GDDR6/GDDR6X or HBM. Thanks to a wide bus (128–384 bits), it delivers hundreds of GB/s of bandwidth."},
+   {"t":"Tensor yadrolari","d":"Units specialised in matrix multiplication: for neural networks, DLSS and AI filters."},
+   {"t":"RT yadrolari","d":"Hardware units for ray tracing: they quickly compute ray–triangle intersections."},
+   {"t":"TMU and ROP","d":"TMU (Texture Mapping Unit) samples and filters textures; ROP (Render Output Unit) writes the finished pixel to the frame buffer and blends it."}
   ]
   </script></div>
 </section>
@@ -772,7 +772,7 @@ for nom, yadro, mhz, bit, gbps in kartalar:
   <div class="callout info"><span class="ct">Did you know?</span><p>The last column is “compute power relative to memory bandwidth”: how many operations per byte the GPU is “capable” of. If a program performs fewer operations per byte than this, it is <b>memory-bound</b> and the full TFLOPS power goes unused. This is the idea behind the Roofline model.</p></div>
 
   <div class="w-match" data-title="Component and its function"><script type="application/json">
-  [["SM / CU","Core block, which consists of cores, scheduler and cache"],["Tensor yadrolari","Matrix operations, AI acceleration and the like"],["RT yadrolari","Ray tracing"],["TMU","Sampling and filtering texture"],["ROP","Write a pixel to the frame buffer"],["NVENC / NVDEC","Hardware encoding and decoding of video"]]
+  [["SM / CU","The main block made up of cores, a scheduler and a cache"],["Tensor yadrolari","Matrix operations, AI acceleration"],["RT yadrolari","Ray tracing"],["TMU","Texture sampling and filtering"],["ROP","Writing the finished pixel to the frame buffer"],["NVENC / NVDEC","Hardware video encoding and decoding"]]
   </script></div>
 </section>
 
@@ -889,7 +889,7 @@ print("Warp/blok:", (b + 31) // 32)
     w.querySelector('.m12-go').addEventListener('click',function(){
       clearInterval(timer); clear(c1); clear(c2);
       var d1=sched(8,1,0), d2=sched(192,3,12), T1=d1[N-1], T2=d2[N-1], t=0, i1=0, i2=0, sp=mode==='par'?1:4;
-      w.querySelector('.m12-res').textContent='Hisoblanmoqda…';
+      w.querySelector('.m12-res').textContent='Calculating…';
       timer=setInterval(function(){
         t+=sp;
         while(i1<N && d1[i1]<=t){ px(c1,i1); i1++; }
@@ -897,8 +897,8 @@ print("Warp/blok:", (b + 31) // 32)
         w.querySelector('.m12-tc').textContent=Math.min(t,T1); w.querySelector('.m12-tg').textContent=Math.min(t,T2);
         if(i1>=N && i2>=N){ clearInterval(timer);
           var r=w.querySelector('.m12-res');
-          if(mode==='par') r.innerHTML=':ik-tez: Mustaqil piksellar: CPU '+T1+' birlik, GPU '+T2+' units (of which 12 PCIe transmission).'+(T1/T2).toFixed(1)+' Even if each nucleus is slow, there are many of them!';
-          else r.innerHTML=':ik-ogoh: Zanjir hisob: har piksel oldingisini kutadi, parallellik yo‘q. CPU '+T1+' birlik, GPU '+T2+' birlik — GPU ~'+(T2/T1).toFixed(1)+' Leave that to the CPU.';
+          if(mode==='par') r.innerHTML=':ik-tez: Independent pixels: CPU '+T1+' units, GPU '+T2+' units (12 of them are the PCIe transfer). The GPU is ~'+(T1/T2).toFixed(1)+' × faster. Even if each core is slow, there are lots of them!';
+          else r.innerHTML=':ik-ogoh: Chain computation: each pixel waits for the previous one, so there is no parallelism. CPU '+T1+' units, GPU '+T2+' units — GPU is ~'+(T2/T1).toFixed(1)+' × SLOWER. Leave this kind of work to the CPU.';
         }
       },25);
     });
@@ -958,7 +958,7 @@ else:
     <figcaption><b>Figure 12.2.</b> Main stages of the graphics pipeline</figcaption>
   </figure>
   <div class="w-order" data-title="Put the pipeline stages in order"><script type="application/json">
-  ["Three (vertex) shaders: converting 3D coordinates to screen coordinates","Sorting threads into triangles","Raster: Determine which pixels the triangle covers","Pixel (fragment) shader: calculate the color of each pixel, textures","ROP: depth test, mixing and writing to the frame buffer","The display controller displays the frame to the monitor"]
+  ["Vertex shader: transforming 3D coordinates into screen coordinates","Assembling the vertices into triangles (primitives)","Rasterisation: determining which pixels a triangle covers","Pixel (fragment) shader: computing the colour of each pixel, textures (TMU)","ROP: depth test, blending and writing to the frame buffer","The display controller outputs the frame to the monitor"]
   </script></div>
 
   <h3>Processing video data: why a GPU?</h3>
@@ -1019,27 +1019,27 @@ print(f"Byudjet: {int(tflops * 1e12 / ps)} FLOP/piksel")
     <div><span class="e">:ik-miya:</span><b>Artificial intelligence</b>Models such as ChatGPT are trained on the tensor cores of thousands of GPUs.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"On an NVIDIA GPU, warp has 32 streams.","a":true,"e":"Warp is the basic unit of SIMT execution."},
-   {"s":"Blocks can communicate directly with each other via shared memory.","a":false,"e":"Shared memory is only for flows within a single block."},
-   {"s":"RTX 4090 ning xotira o‘tkazish qobiliyati 384 / 8 × 21 = 1008 GB/s.","a":true,"e":"Bandwidth in bytes × effective rate."},
-   {"s":"The GPU hides the memory latency mostly because of a very large L1 cache.","a":false,"e":"The basic method is latency hiding between multiple warps ."},
-   {"s":"An integrated GPU shares memory with the CPU.","a":true,"e":"So it doesn't need to copy through PCIe, but the memory transfer capability is limited."}]
+  [{"s":"In an NVIDIA GPU a warp consists of 32 threads.","a":true,"e":"The warp is the basic unit of SIMT execution."},
+   {"s":"Blocks can exchange data with each other directly through shared memory.","a":false,"e":"Shared memory is only for the threads within one block. Blocks work with each other through global memory."},
+   {"s":"The memory bandwidth of the RTX 4090 is 384 / 8 × 21 = 1008 GB/s.","a":true,"e":"Bus width in bytes × effective rate."},
+   {"s":"A GPU hides memory latency mainly with a very large L1 cache.","a":false,"e":"The main method is fast switching among many warps (latency hiding)."},
+   {"s":"An integrated GPU uses main memory shared with the CPU.","a":true,"e":"So there is no need to copy over PCIe, but memory bandwidth is limited."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 12"><script type="application/json">
-  [{"q":"What's the name of the main compute unit in an NVIDIA GPU?","o":["SM (Streaming Multiprocessor) is","ALU","ROP","PCH"],"a":0,"e":"In AMD , its analogue is CU (Compute Unit)."},
-   {"q":"What is the formula for GPU's theoretical FP32 performance?","o":["yadrolar × chastota × 2","yadrolar + chastota","bandwidth × frequency","VRAM × chastota"],"a":0,"e":"× 2 FMA (multiply + add) at each bar ."},
-   {"q":"The theoretical FP32 performance of a GPU with 3072 cores and 2.46 GHz?","o":["≈ 15,1 TFLOPS","≈ 7,6 TFLOPS","≈ 30,2 TFLOPS","≈ 1,5 TFLOPS"],"a":0,"e":"3072 × 2,46 × 2 ≈ 15 114 GFLOPS."},
-   {"q":"What is the capacity of a 192-bit bus and 15 Gbit/s GDDR6?","o":["360 GB/s","2880 GB/s","180 GB/s","15 GB/s"],"a":0,"e":"192 / 8 = 24 bayt × 15 = 360 GB/s."},
-   {"q":"What happens if the expression condition in a warp is true for half of the currents?","o":["Both branches are done sequentially, yield drops","The warp is divided into two, running in parallel","GPU gives error","Ignore the condition"],"a":0,"e":"This is the divergence of ."},
-   {"q":"What is the Global Flow Index?","o":["blockIdx by blockDim + threadIdx","threadIdx × gridDim","blockIdx + threadIdx","blockDim × gridDim"],"a":0,"e":"The flows in front of the blocks + the number inside the block."},
-   {"q":"How does the GPU essentially hide a read-from-memory delay?","o":["By switching between multiple warps","Through network prediction","By increasing the frequency","Writing to disk"],"a":0,"e":"There are dozens of warps in the SM."},
-   {"q":"Which task is least GPU-friendly?","o":["Sequential counting depending on the outcome of each step","Color filter for 4K video","Neural network training","Resize the image"],"a":0,"e":"No parallelism The advantage of the GPU is lost."},
-   {"q":"If 90% of the application is accelerated 100 times on the GPU, what's the total Amdahl acceleration?","o":["≈ 9,2 marta","100 marta","90 marta","≈ 50 marta"],"a":0,"e":"1 / (0,1 + 0,9/100) ≈ 9,17."},
-   {"q":"The block that records the final color of a pixel on a graphics conveyor to the frame buffer?","o":["ROP","TMU","NVDEC","Vertex shader"],"a":0,"e":"ROP Render Output Unit: depth testing, mixing and writing."}]
+  [{"q":"What is the main compute block of an NVIDIA GPU called?","o":["SM (Streaming Multiprocessor)","ALU","ROP","PCH"],"a":0,"e":"Its AMD counterpart is the CU (Compute Unit)."},
+   {"q":"What is the formula for a GPU’s theoretical FP32 performance?","o":["cores × frequency × 2","cores + frequency","bus width × frequency","VRAM × frequency"],"a":0,"e":"× 2 is the FMA (multiply + add) in each cycle."},
+   {"q":"What is the theoretical FP32 performance of a GPU with 3072 cores at 2.46 GHz?","o":["≈ 15,1 TFLOPS","≈ 7,6 TFLOPS","≈ 30,2 TFLOPS","≈ 1,5 TFLOPS"],"a":0,"e":"3072 × 2,46 × 2 ≈ 15 114 GFLOPS."},
+   {"q":"What bandwidth do a 192-bit bus and 15 Gbit/s GDDR6 give?","o":["360 GB/s","2880 GB/s","180 GB/s","15 GB/s"],"a":0,"e":"192 / 8 = 24 bayt × 15 = 360 GB/s."},
+   {"q":"What happens if an if condition inside a warp is true for half of the threads?","o":["Both branches run one after the other, and performance drops","The warp splits in two and runs in parallel","The GPU raises an error","The condition is ignored"],"a":0,"e":"This is branch divergence."},
+   {"q":"How is the global thread index computed?","o":["blockIdx × blockDim + threadIdx","threadIdx × gridDim","blockIdx + threadIdx","blockDim × gridDim"],"a":0,"e":"The threads in preceding blocks + the number within the block."},
+   {"q":"How does a GPU mainly hide memory read latency?","o":["By switching quickly among many warps","By branch prediction","By raising the frequency","By writing to disk"],"a":0,"e":"Dozens of warps are kept ready in an SM."},
+   {"q":"Which task is the least suited to a GPU?","o":["A sequential computation where every step depends on the previous result","A colour filter for 4K video","Training a neural network","Resizing an image"],"a":0,"e":"There is no parallelism, so the GPU loses its advantage."},
+   {"q":"If 90 % of a program speeds up 100 times on a GPU, what is the approximate overall speedup under Amdahl’s law?","o":["≈ 9.2 times","100 times","90 times","≈ 50 times"],"a":0,"e":"1 / (0,1 + 0,9/100) ≈ 9,17."},
+   {"q":"Which block in the graphics pipeline writes the final pixel colour to the frame buffer?","o":["ROP","TMU","NVDEC","Vertex shader"],"a":0,"e":"ROP — Render Output Unit: depth test, blending, writing."}]
   </script></div>
 </section>
 
@@ -1068,7 +1068,7 @@ print(f"Byudjet: {int(tflops * 1e12 / ps)} FLOP/piksel")
     <li>Describe in 5–7 sentences what architectural innovations appeared in this generation compared with the previous one (for example, tensor/RT cores, a large L2 cache, AV1 encoding).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["NVIDIA GeForce GTX 1060 (Pascal) is not supported","NVIDIA GeForce GTX 1650 (Turing) is not supported","NVIDIA GeForce RTX 2060 (Turing) is not supported","NVIDIA GeForce RTX 3060 (Ampere) is also available .","NVIDIA GeForce RTX 3080 (Ampere) is also available .","NVIDIA GeForce RTX 4060 (Ada Lovelace) is also available .","NVIDIA GeForce RTX 4070 (Ada Lovelace) is also available","AMD Radeon RX 580 (including Polaris, GCN)","AMD Radeon RX 6600 (RDNA 2) is also available .","AMD Radeon RX 7600 (RDNA 3) is also available .","Intel Arc A750 (alchemist) is not supported","Integrated GPU: AMD Radeon 780M or Intel Iris Xe"]
+  ["NVIDIA GeForce GTX 1060 (Pascal)","NVIDIA GeForce GTX 1650 (Turing)","NVIDIA GeForce RTX 2060 (Turing)","NVIDIA GeForce RTX 3060 (Ampere)","NVIDIA GeForce RTX 3080 (Ampere)","NVIDIA GeForce RTX 4060 (Ada Lovelace)","NVIDIA GeForce RTX 4070 (Ada Lovelace)","AMD Radeon RX 580 (Polaris, GCN)","AMD Radeon RX 6600 (RDNA 2)","AMD Radeon RX 7600 (RDNA 3)","Intel Arc A750 (Alchemist)","Integrated GPU: AMD Radeon 780M or Intel Iris Xe"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1413,7 +1413,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

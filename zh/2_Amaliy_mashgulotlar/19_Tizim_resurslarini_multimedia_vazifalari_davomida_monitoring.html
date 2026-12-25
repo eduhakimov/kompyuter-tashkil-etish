@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/19_Tizim_resurslarini_multimedia_vazifalari_davomida_monitoring.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/19_Tizim_resurslarini_multimedia_vazifalari_davomida_monitoring.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/19_Tizim_resurslarini_multimedia_vazifalari_davomida_monitoring.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/19_Tizim_resurslarini_multimedia_vazifalari_davomida_monitoring.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/19_Tizim_resurslarini_multimedia_vazifalari_davomida_monitoring.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "amaliy", "num": 19, "prog": "kte", "title": "在多媒体任务运行期间监控系统资源", "lead": "视频导出花了40分钟——该怪谁：处理器、显卡、内存还是磁盘？今天我们使用电脑的“工程面板”——<b>Task Manager</b>、<b>Resource Monitor</b>、<b>Performance Monitor</b>和<b>nvidia-smi</b>：在多媒体任务运行期间监控资源、记录日志，并用Python自动求出平均值、峰值、p95和<b>瓶颈</b>（bottleneck）。", "duration": "2 个学时（80 分钟）", "goals": ["读懂并解释 Task Manager、Resource Monitor 和 Performance Monitor 中的 CPU、内存、磁盘和 GPU 指标", "区分 GPU 引擎（3D、Copy、Video Encode、Video Decode、Compute），并判断视频导出由哪个单元执行", "用 typeperf、Get-Counter 和 nvidia-smi 把监控日志（log）写入文件", "用 Python 根据日志计算平均值、峰值、p95 和高负载区间", "根据现象找出瓶颈（CPU、单线程、GPU、内存、磁盘）并给出有依据的建议", "根据监控结果撰写实践报告"], "plan": ["在多媒体任务运行期间监控系统资源"], "file": "19_Tizim_resurslarini_multimedia_vazifalari_davomida_monitoring.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "amaliy", "num": 19, "prog": "kte", "title": "在多媒体任务运行期间监控系统资源", "lead": "视频导出花了40分钟——该怪谁：处理器、显卡、内存还是磁盘？今天我们使用电脑的“工程面板”——<b>Task Manager</b>、<b>Resource Monitor</b>、<b>Performance Monitor</b>和<b>nvidia-smi</b>：在多媒体任务运行期间监控资源、记录日志，并用Python自动求出平均值、峰值、p95和<b>瓶颈</b>（bottleneck）。", "duration": "2课时（80分钟）", "goals": ["读懂并解释 Task Manager、Resource Monitor 和 Performance Monitor 中的 CPU、内存、磁盘和 GPU 指标", "区分 GPU 引擎（3D、Copy、Video Encode、Video Decode、Compute），并判断视频导出由哪个单元执行", "用 typeperf、Get-Counter 和 nvidia-smi 把监控日志（log）写入文件", "用 Python 根据日志计算平均值、峰值、p95 和高负载区间", "根据现象找出瓶颈（CPU、单线程、GPU、内存、磁盘）并给出有依据的建议", "根据监控结果撰写实践报告"], "plan": ["在多媒体任务运行期间监控系统资源"], "file": "19_Tizim_resurslarini_multimedia_vazifalari_davomida_monitoring.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -669,16 +669,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="10 个术语"><script type="application/json">
   [
-   {"t":"Monitoring","d":"系统资源 （CPU，RAM，磁盘，GPU，网络） 的状态随着时间的推移而持续测量和监控. 不是一次性的\"截图\". <b>时间行</b>."},
-   {"t":"Yuklama (utilization)","d":"资源占用时间的比例，以百分比表示. CPU 70%  在70% 的测量空间中，处理器执行了命令."},
-   {"t":"任务管理器","d":"主要的 Windows 监控工具： <code>Ctrl+Shift+Esc</code>在\"进程\"和\"性能\"标签中，显示CPU，内存，磁盘，网络和GPU的图形."},
-   {"t":"资源监视器 （图）","d":"比任务管理器更深入：哪个进程正在阅读哪个文件，磁盘队列，响应时间 （ms），网络连接. <code>Win+R → resmon</code>."},
-   {"t":"性能监视器 （perfmon）","d":"基于 Windows 的性能计数器绘制图形并记录数据 （Data Collector Set）. 命令行中的数字是 <code>typeperf</code>."},
-   {"t":"瓶 （bottleneck） 是一个","d":"整个系统中最慢/最繁忙的资源，限制了速度.就像玻璃瓶中的一个狭窄的子：无论水量如何，流动都取决于狭窄的地方."},
-   {"t":"GPU 引擎 （发动机）","d":"在 GPU 中的独立块： <b>3D</b> （图表） 和 <b>计算时间</b> （CUDA/OpenCL） 提供 <b>复制</b> （复制）， <b>视频编码</b> （NVENC/快速同步/AMF）， <b>视频解码</b> 每个都会被单独加载."},
-   {"t":"页面文件 （pagefile，文件）","d":"RAM yetmaganda Windows xotira sahifalarini diskka (pagefile.sys) chiqaradi. Belgisi: RAM ~95–100%, disk faolligi keskin oshadi, dastur «qotadi»."},
-   {"t":"响应时间（response time）","d":"磁盘请求的执行时间，ms. 在NVMe SSD上通常小于几毫秒;在加载的HDD上则是数以万计的ms. Resource Monitor显示."},
-   {"t":"p95 (95-protsentil)","d":"95%的测量都不大于这个值.与平均数不同，它不会掩盖短暂的\"跳跃\"，也不会被一个随机的峰值所欺骗，而不是最大值."}
+   {"t":"Monitoring","d":"定期测量并跟踪系统资源（CPU、RAM、磁盘、GPU、网络）随时间的状态。不是一次性“截图”，而是<b>时间序列</b>。"},
+   {"t":"利用率（utilization）","d":"资源处于忙碌状态的时间占比（百分数）。CPU 70%——测量区间内 70% 的时间处理器在执行指令。"},
+   {"t":"Task Manager（任务管理器）","d":"Windows 的主要监控工具：<code>Ctrl+Shift+Esc</code>。“进程”（Processes）和“性能”（Performance）选项卡中有 CPU、内存、磁盘、网络和 GPU 曲线。"},
+   {"t":"Resource Monitor（resmon）","d":"比任务管理器更深入：哪个进程在读哪个文件、磁盘队列、响应时间（ms）、网络连接。<code>Win+R → resmon</code>。"},
+   {"t":"Performance Monitor (perfmon)","d":"基于 Windows 性能计数器绘制图表并记录日志（Data Collector Set）。它在命令行中的“小兄弟”是 <code>typeperf</code>。"},
+   {"t":"瓶颈（bottleneck）","d":"限制整个系统速度的最慢/最忙的资源。就像瓶颈：水再多，流量也取决于最窄处。"},
+   {"t":"GPU 引擎（engines）","d":"GPU 内部的独立单元：<b>3D</b>（图形）、<b>Compute</b>（CUDA/OpenCL）、<b>Copy</b>（复制）、<b>Video Encode</b>（NVENC/Quick Sync/AMF）、<b>Video Decode</b>（NVDEC）。各自单独承担负载。"},
+   {"t":"页面文件（pagefile）","d":"当 RAM 不足时，Windows 把内存页换出到磁盘（pagefile.sys）。表现：RAM ~95–100%，磁盘活动剧增，程序“卡住”。"},
+   {"t":"响应时间（response time）","d":"磁盘请求的完成时间，单位 ms。NVMe SSD 上通常不到几 ms，负载高的 HDD 上为几十到几百 ms。可在 Resource Monitor 中查看。"},
+   {"t":"p95 (95-protsentil)","d":"95% 的测量值不超过该值。与平均值不同，它不会掩盖短暂的“尖峰”；与最大值不同，它不会被某个偶然的峰值误导。"}
   ]
   </script></div>
 </section>
@@ -700,11 +700,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     <div class="card"><h4>p95</h4><p>“常见的高位”负载。它反映持续的重负载状态，不会被短暂的尖峰误导。</p></div>
   </div>
   <div class="w-tf" data-title="热身：5 个想法"><script type="application/json">
-  [{"s":"如果任务管理器的CPU占总 CPU 的25%，那么它肯定不是一个狭窄的处理器.","a":false,"e":"一个程序在一个逻辑处理器上占用了100%的时间，而20个CPU中占用的时间约为5%.请看核心图."},
-   {"s":"在NVENC导出时，任务管理器中的图表可能是3D.","a":true,"e":"Apparat kodlash alohida <b>Video Encode</b> dvigatelida bajariladi; 3D grafik deyarli bo‘sh qolishi tabiiy."},
-   {"s":"如果RAM占用率达到98%而磁盘活跃度从1到100%，这通常是页面文件使用的标志.","a":true,"e":"Xotira yetmaganda Windows sahifalarni pagefile.sys ga chiqaradi — disk band bo‘ladi, ish sekinlashadi."},
-   {"s":"在监测日志上，越大的尺寸范围，越明显的短峰.","a":false,"e":"相反，每隔10秒的时间里，2秒的高峰会消失.对于多媒体来说，通常只需要1秒的间隔."},
-   {"s":"读取速度必须是几百MB/s，才能达到100%的磁盘\"活跃时间\".","a":false,"e":"在硬盘上，许多小的随机请求会占用磁盘100%的空间，并且速度可能是几MB/s. 还要考虑响应时间."}]
+  [{"s":"如果任务管理器中 CPU 总占用为 25%，处理器就肯定不是瓶颈。","a":false,"e":"单线程程序让一个逻辑处理器占用 100%，在 20 线程的 CPU 上总体只显示约 5%。必须查看各核心的曲线。"},
+   {"s":"用 NVENC 导出时，任务管理器中的“3D”曲线可能很低。","a":true,"e":"硬件编码在独立的 <b>Video Encode</b> 引擎上进行；3D 曲线几乎空闲是正常的。"},
+   {"s":"如果 RAM 占用 98% 且磁盘活动突然升到 100%，这往往说明正在使用页面文件。","a":true,"e":"内存不足时，Windows 把页面换出到 pagefile.sys——磁盘忙碌，工作变慢。"},
+   {"s":"监控日志的采样间隔越长，短暂的峰值看得越清楚。","a":false,"e":"恰恰相反：10 秒间隔下，2 秒的峰值会被平均而“消失”。对多媒体来说通常 1 s 间隔就够了。"},
+   {"s":"磁盘“Active time”达到 100% 时，读取速度一定有几百 MB/s。","a":false,"e":"在 HDD 上，大量小块随机请求可让磁盘忙碌 100%，而速度可能只有几 MB/s。还要看响应时间。"}]
   </script></div>
 </section>
 
@@ -812,39 +812,39 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function R(a){ return a[0]+(Math.random()*2-1)*a[1]; }
     function C(v){ return Math.max(0,Math.min(100,v)); }
     var S=[
-      {n:"空白： 电报 + 浏览器 （5个选项卡）",d:"背景模式：系统几乎空白.把它写成一个\"零点\"，然后你会对比下一次测量.",
+      {n:"空闲：Telegram + 浏览器（5 个标签页）",d:"后台状态：系统几乎空闲。把此状态记为“零点”——之后的测量都与它比较。",
        core:"all",cpu:[4,3],e:{d3:[3,2],copy:[0,0],enc:[0,0],dec:[0,0],comp:[0,0]},vram:[0.9,0.05],ram:[9.6,0.2],disk:[2,2],rd:[0.3,0.3],wr:[0.4,0.3],resp:[0.4,0.2],
        pr:[["Google Chrome",2,1850,0.1,2,"3D"],["Telegram Desktop",0.4,310,0,0,"—"],["Desktop Window Manager",0.6,120,0,1,"3D"],["Windows Explorer",0.2,140,0,0,"—"],["Antimalware Service Executable",0.3,240,0.1,0,"—"]],
        fl:[["chrome.exe","C:\\Users\\Sardor\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Cache",0.2,0.3,0.4]]},
-      {n:"Premiere Pro: 4K H.264 eksport — dasturiy kodlash (CPU)",d:"在出口设置中，编码由处理器完成：所有 20 个逻辑处理器都很忙，GPU 几乎空了.",
+      {n:"Premiere Pro：4K H.264 导出 — 软件编码（CPU）",d:"导出设置为“Software Encoding”。编码由处理器完成：20 个逻辑处理器全部忙碌，GPU 几乎空闲。",
        core:"all",cpu:[97,3],e:{d3:[9,4],copy:[1,1],enc:[0,0],dec:[22,6],comp:[0,0]},vram:[2.6,0.1],ram:[18.4,0.4],disk:[14,5],rd:[38,8],wr:[6,2],resp:[1.1,0.4],
-       pr:[["Adobe Premiere Pro",92,9800,42,24,"Video Decode"],["媒体编码器",3,1300,4,2,"3D"],["Google Chrome",1,1700,0,1,"3D"],["Telegram Desktop",0.2,300,0,0,"—"]],
+       pr:[["Adobe Premiere Pro",92,9800,42,24,"Video Decode"],["Adobe Media Encoder",3,1300,4,2,"3D"],["Google Chrome",1,1700,0,1,"3D"],["Telegram Desktop",0.2,300,0,0,"—"]],
        fl:[["Adobe Premiere Pro.exe","D:\\Toy_2026\\A001_C003_4K.mp4",31,0,1.0],["Adobe Premiere Pro.exe","D:\\Toy_2026\\Eksport\\toy_final.mp4",0,6,0.9]]},
-      {n:"Premiere Pro: 4K H.264 eksport — apparat kodlash (NVENC)",d:"启用\"硬件编码\"： GPU 内的视频编码块进行编码. CPU 只能处理效果和数据.",
+      {n:"Premiere Pro：4K H.264 导出 — 硬件编码（NVENC）",d:"已启用“Hardware Encoding”：由 GPU 内的 Video Encode 单元编码。CPU 只忙于效果和准备数据。",
        core:"all",cpu:[36,9],e:{d3:[18,6],copy:[6,3],enc:[84,6],dec:[47,8],comp:[0,0]},vram:[4.1,0.2],ram:[17.2,0.4],disk:[22,6],rd:[115,20],wr:[24,6],resp:[1.0,0.3],
-       pr:[["Adobe Premiere Pro",33,9500,135,84,"Video Encode"],["媒体编码器",2,1250,3,3,"3D"],["Google Chrome",1,1650,0,1,"3D"],["Desktop Window Manager",0.5,120,0,2,"3D"]],
+       pr:[["Adobe Premiere Pro",33,9500,135,84,"Video Encode"],["Adobe Media Encoder",2,1250,3,3,"3D"],["Google Chrome",1,1650,0,1,"3D"],["Desktop Window Manager",0.5,120,0,2,"3D"]],
        fl:[["Adobe Premiere Pro.exe","D:\\Toy_2026\\A001_C003_4K.mp4",96,0,0.9],["Adobe Premiere Pro.exe","D:\\Toy_2026\\Eksport\\toy_final.mp4",0,24,0.8]]},
-      {n:"混合器循环： CPU 染",d:"每个逻辑处理器都会计算出它所使用的片，即所有核心的百分比. 这是一个多流加载的例子.",
+      {n:"Blender Cycles：CPU 渲染",d:"每个逻辑处理器计算自己的“图块”——所有核心 100%。这是多线程负载的典型例子。",
        core:"all",cpu:[99.5,0.5],e:{d3:[4,2],copy:[0,0],enc:[0,0],dec:[0,0],comp:[0,0]},vram:[1.2,0.05],ram:[12.4,0.3],disk:[1,1],rd:[0.2,0.2],wr:[0.1,0.1],resp:[0.4,0.2],
        pr:[["Blender",98,5600,0.1,3,"3D"],["Google Chrome",0.8,1600,0,1,"3D"],["Telegram Desktop",0.2,300,0,0,"—"]],
        fl:[["blender.exe","C:\\Users\\Sardor\\AppData\\Local\\Temp\\blender_render.tmp",0,0.1,0.4]]},
-      {n:"混合器循环： GPU染 （OptiX）",d:"染器在视频卡的计算内核 （CUDA/OptiX）. 在任务管理器中，除非将GPU图形更改为\"Cuda\"或\"Compute\"，否则3D会变得低调！",
+      {n:"Blender Cycles：GPU 渲染（OptiX）",d:"渲染在显卡的计算核心（CUDA/OptiX）上进行。如果不把任务管理器中的 GPU 曲线切换到“Cuda”或“Compute”，3D 看上去很低！",
        core:"one",cpu:[7,3],e:{d3:[6,3],copy:[3,2],enc:[0,0],dec:[0,0],comp:[99,1]},vram:[10.9,0.3],ram:[10.1,0.3],disk:[1,1],rd:[0.2,0.2],wr:[0.1,0.1],resp:[0.4,0.2],
        pr:[["Blender",6,4800,0.1,99,"Cuda"],["Google Chrome",0.8,1600,0,1,"3D"],["Desktop Window Manager",0.5,120,0,2,"3D"]],
        fl:[["blender.exe","C:\\Users\\Sardor\\Documents\\sahna.blend",0,0,0.4]]},
-      {n:"达芬奇解析：8个4K层，没有足够的RAM",d:"Murakkab loyiha: ko‘p qatlam, Fusion effektlari. 32 GB xotira to‘lgan, Windows sahifalarni pagefile.sys ga chiqaryapti — SSD birdan band bo‘ldi.",
+      {n:"DaVinci Resolve：8 层 4K，RAM 不足",d:"复杂项目：多层画面、Fusion 特效。32 GB 内存已满，Windows 正把页面换出到 pagefile.sys——SSD 突然忙碌。",
        core:"all",cpu:[52,12],e:{d3:[30,10],copy:[12,4],enc:[0,0],dec:[64,10],comp:[48,12]},vram:[11.6,0.2],ram:[31.4,0.3],disk:[88,8],rd:[180,40],wr:[95,30],resp:[14,6],
        pr:[["DaVinci Resolve",49,26800,240,64,"Video Decode"],["System (pagefile)",2,0,95,0,"—"],["Google Chrome",1,1500,0,1,"3D"]],
        fl:[["System","C:\\pagefile.sys",120,95,16],["Resolve.exe","D:\\Loyiha\\Kamera_B\\B007.mov",62,0,9]]},
-      {n:"从硬盘上的 4K 文件中创建代理",d:"Manba fayllar 5400 rpm HDD’da. Disk 100% band, javob vaqti katta; CPU va GPU kutib turibdi — ular «och qolgan».",
+      {n:"用 HDD 上的 4K 素材生成代理文件",d:"源文件在 5400 rpm HDD 上。磁盘忙碌 100%，响应时间长；CPU 和 GPU 在等待——它们“吃不饱”。",
        core:"all",cpu:[24,8],e:{d3:[5,3],copy:[2,1],enc:[22,10],dec:[18,8],comp:[0,0]},vram:[2.2,0.1],ram:[13.8,0.3],disk:[100,0],rd:[92,25],wr:[11,4],resp:[160,60],
-       pr:[["DaVinci Resolve",22,8800,103,22,"Video Encode"],["Google Chrome",1,1500,0,1,"3D"],["在Windows搜索索引",1,90,2,0,"—"]],
+       pr:[["DaVinci Resolve",22,8800,103,22,"Video Encode"],["Google Chrome",1,1500,0,1,"3D"],["Windows Search Indexer",1,90,2,0,"—"]],
        fl:[["Resolve.exe","E:\\Arxiv_HDD\\2025_Navruz\\C0041.MP4",88,0,170],["Resolve.exe","E:\\Arxiv_HDD\\Proxy\\C0041_proxy.mov",0,11,140],["SearchIndexer.exe","E:\\Arxiv_HDD\\$MFT",2,0,210]]},
-      {n:"导出 Audacity：MP3 （LAME，单个流）",d:"虽然CPU总量仅为68%，但一个逻辑处理器是100%使用的 （Windows会定期将其移动到另一个核心）.这是一种单流限制.",
+      {n:"Audacity：导出 MP3（LAME，单线程）",d:"CPU 总占用仅约 6–8%，但有一个逻辑处理器 100% 忙碌（Windows 不时把它迁到另一个核心）。这是单线程限制。",
        core:"one",cpu:[2,1.5],e:{d3:[2,1],copy:[0,0],enc:[0,0],dec:[0,0],comp:[0,0]},vram:[0.8,0.05],ram:[8.9,0.2],disk:[3,2],rd:[2,1],wr:[1,0.5],resp:[0.5,0.2],
        pr:[["Audacity",5.2,640,1.8,0,"—"],["Google Chrome",0.8,1600,0,1,"3D"],["Telegram Desktop",0.2,300,0,0,"—"]],
        fl:[["Audacity.exe","D:\\Podkast\\epizod_12.aup3",1.5,0,0.6],["Audacity.exe","D:\\Podkast\\epizod_12.mp3",0,1,0.5]]},
-      {n:"在 OBS 工作室播放 （x264） + 游戏",d:"游戏会加载GPU （3D），而OBS则将视频编码到处理器 （x264）.这两者都允许在边框上放弃.",
+      {n:"OBS Studio 直播（x264）+ 游戏",d:"游戏占用 GPU（3D），OBS 在处理器上编码视频（x264）。两者都到极限——可能丢帧（dropped frames）。",
        core:"all",cpu:[86,7],e:{d3:[96,3],copy:[8,3],enc:[0,0],dec:[0,0],comp:[0,0]},vram:[9.4,0.3],ram:[21.5,0.5],disk:[6,3],rd:[4,2],wr:[2,1],resp:[0.7,0.3],
        pr:[["eFootball",41,7400,3,95,"3D"],["OBS Studio",43,900,1,8,"3D"],["Discord",1,450,0,1,"3D"],["Google Chrome",1,1500,0,1,"3D"]],
        fl:[["eFootball.exe","C:\\Games\\eFootball\\data\\stadium_03.cpk",3,0,0.6]]}
@@ -872,28 +872,28 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function f1(v){ return (Math.round(v*10)/10).toFixed(1); }
     function verdict(){ var n=Math.min(5,H.cpu.length); if(!n) return '';
       var c=avg(H.cpu.slice(-n)), g=avg(H.gpu.slice(-n)), r=avg(H.ram.slice(-n)), d=avg(H.disk.slice(-n)), mx=Math.max.apply(null,last.cores);
-      if(g>=95) return ':ik-ogoh: Tashxis: <b>GPU tor bo‘g‘iz</b> — eng band dvigatel ~'+Math.round(g)+'%. 速度由视频卡来决定';
-      if(c>=90) return ':ik-ogoh: Tashxis: <b>CPU tor bo‘g‘iz</b> — barcha yadrolar band (~'+Math.round(c)+'%）. 设备编码或更多的内核可以帮助.';
-      if(r>=90) return ':ik-ogoh: Tashxis: <b>RAM tor bo‘g‘iz</b> — xotira ~'+Math.round(r)+'%，磁盘上有页面文件. 需要增加内存空间.';
-      if(d>=90) return ':ik-ogoh: Tashxis: <b>Disk tor bo‘g‘iz</b> — faol vaqt ~'+Math.round(d)+'%，响应时间太长. 将文件迁移到NVMe SSD上';
-      if(mx>=90 && c<50) return ':ik-ogoh: Tashxis: <b>bir oqimli cheklov</b> — umumiy CPU ~'+Math.round(c)+'%，但只有一个逻辑处理器'+Math.round(mx)+'%.';
-      return ':ik-ok: Tashxis: aniq tor bo‘g‘iz yo‘q — hech bir resurs to‘yinmagan.'; }
+      if(g>=95) return ':ik-ogoh: 诊断：<b>GPU 瓶颈</b>——最忙的引擎约'+Math.round(g)+'%。速度由显卡决定。';
+      if(c>=90) return ':ik-ogoh: 诊断：<b>CPU 瓶颈</b>——所有核心忙碌（约'+Math.round(c)+'%）。硬件编码或更多核心会有帮助。';
+      if(r>=90) return ':ik-ogoh: 诊断：<b>RAM 瓶颈</b>——内存占用约'+Math.round(r)+'%，磁盘忙于页面文件。需要增加内存容量。';
+      if(d>=90) return ':ik-ogoh: 诊断：<b>磁盘瓶颈</b>——活动时间约'+Math.round(d)+'%，响应时间长。请把文件移到 NVMe SSD。';
+      if(mx>=90 && c<50) return ':ik-ogoh: 诊断：<b>单线程限制</b>——CPU 总占用约'+Math.round(c)+'%，但有一个逻辑处理器约'+Math.round(mx)+'%.';
+      return ':ik-ok: 诊断：没有明显瓶颈——没有任何资源饱和。'; }
     var lastV='';
     function draw(){ if(!last) return;
       K.forEach(function(k){ var cv=mini[k].querySelector('canvas'); plot(cv,H[k],COL[k],false);
         var t= k==='cpu'? Math.round(last.cpu)+'% · '+(last.cpu>60?'4.6':'4.1')+' GHz' : k==='ram'? f1(last.ramGB)+'/32 GB ('+Math.round(last.ram)+'%)' : k==='disk'? 'HDD/SSD '+Math.round(last.disk)+'%' : 'RTX 3060 '+Math.round(last.gpu)+'%';
         mini[k].querySelector('small').textContent=t; });
-      var a=H[cur]; w.querySelector('.a19-bt').textContent= cur==='cpu'?'CPU  英特尔核心 i7-12700': cur==='ram'?'内存  32 GB 的 DDR4-3200': cur==='disk'?'磁盘活动时间 （Active time）':'GPU 0  NVIDIA GeForce RTX 3060 在使用';
-      w.querySelector('.a19-bs').textContent= cur==='gpu'? '% 最多的发动机 · 60 秒' : '% · 60 s';
+      var a=H[cur]; w.querySelector('.a19-bt').textContent= cur==='cpu'?'CPU——Intel Core i7-12700': cur==='ram'?'内存——32 GB DDR4-3200': cur==='disk'?'磁盘——活动时间（Active time）':'GPU 0——NVIDIA GeForce RTX 3060';
+      w.querySelector('.a19-bs').textContent= cur==='gpu'? '% 最忙引擎 · 60 s' : '% · 60 s';
       plot(w.querySelector('.a19-bc'),a,COL[cur],true);
       var mx=Math.max.apply(null,a), st=w.querySelector('.a19-stats'), ex=w.querySelector('.a19-extra'), h='';
-      h+='<div>Joriy<b>'+Math.round(a[a.length-1])+'%</b></div><div>O‘rtacha (60 s)<b>'+f1(avg(a))+'%</b></div><div>Cho‘qqi<b>'+Math.round(mx)+'%</b></div>';
-      if(cur==='cpu') h+='<div>Jarayonlar<b>'+(212+Math.round(Math.random()*6))+'</b></div><div>Mantiqiy protsessor<b>20</b></div>';
-      if(cur==='ram') h+='<div>Ishlatilmoqda<b>'+f1(last.ramGB)+' GB</b></div><div>Mavjud<b>'+f1(32-last.ramGB)+' GB</b></div><div>Committed<b>'+f1(last.ramGB*1.18)+'/37.5 GB</b></div>';
-      if(cur==='disk') h+='<div>O‘qish<b>'+f1(last.rd)+' MB/s</b></div><div>Yozish<b>'+f1(last.wr)+' 在MB/s中</b></div><div>平均响应时间<b>'+f1(last.resp)+' ms</b></div>';
-      if(cur==='gpu') h+='<div>配置的 GPU 内存<b>'+f1(last.vram)+'/12.0 GB</b></div><div>Harorat<b>'+Math.round(38+last.gpu*0.36)+' °C</b></div>';
+      h+='<div>Joriy<b>'+Math.round(a[a.length-1])+'%</b></div><div>平均值（60 s）<b>'+f1(avg(a))+'%</b></div><div>峰值<b>'+Math.round(mx)+'%</b></div>';
+      if(cur==='cpu') h+='<div>进程<b>'+(212+Math.round(Math.random()*6))+'</b></div><div>逻辑处理器<b>20</b></div>';
+      if(cur==='ram') h+='<div>使用中<b>'+f1(last.ramGB)+' GB</b></div><div>可用<b>'+f1(32-last.ramGB)+' GB</b></div><div>Committed<b>'+f1(last.ramGB*1.18)+'/37.5 GB</b></div>';
+      if(cur==='disk') h+='<div>读取<b>'+f1(last.rd)+' MB/s</b></div><div>写入<b>'+f1(last.wr)+' MB/s</b></div><div>平均响应时间<b>'+f1(last.resp)+' ms</b></div>';
+      if(cur==='gpu') h+='<div>专用 GPU 内存<b>'+f1(last.vram)+'/12.0 GB</b></div><div>Harorat<b>'+Math.round(38+last.gpu*0.36)+' °C</b></div>';
       st.innerHTML=h;
-      if(cur==='cpu'){ var g='<div class="a19-cores">'; last.cores.forEach(function(v,i){ g+='<div class="a19-core" title="CPU '+i+'"><i class="'+(v>=90?'hot':'')+'" style="height:'+v.toFixed(0)+'%"></i><span>'+i+'</span></div>'; }); ex.innerHTML=g+'</div><div style="font-size:.82rem;color:var(--text-2);margin-top:4px">逻辑处理器 （任务管理器：右键 → Change graph to → Logical processors）. 红色超过90%.</div>'; }
+      if(cur==='cpu'){ var g='<div class="a19-cores">'; last.cores.forEach(function(v,i){ g+='<div class="a19-core" title="CPU '+i+'"><i class="'+(v>=90?'hot':'')+'" style="height:'+v.toFixed(0)+'%"></i><span>'+i+'</span></div>'; }); ex.innerHTML=g+'</div><div style="font-size:.82rem;color:var(--text-2);margin-top:4px">逻辑处理器（任务管理器：右键 → Change graph to → Logical processors）。红色——高于 90%。</div>'; }
       else if(cur==='gpu'){ var nm={d3:'3D',copy:'Copy',enc:'Video Encode',dec:'Video Decode',comp:'Cuda (Compute)'}, q='<div class="a19-eng">'; for(var k in nm){ q+='<div>'+nm[k]+' <b style="float:right;font-family:var(--f-mono)">'+Math.round(last.e[k])+'%</b><div class="a19-bar"><i style="width:'+last.e[k].toFixed(0)+'%"></i></div></div>'; } ex.innerHTML=q+'</div>'; }
       else ex.innerHTML='';
       var pt=w.querySelector('.a19-pt'), rows=sc.pr.map(function(p){ var j=function(v){ return v*(1+(Math.random()-0.5)*0.12); }; return [p[0],j(p[1]),j(p[2]),j(p[3]),p[4]?Math.min(100,j(p[4])):0,p[5]]; });
@@ -901,21 +901,21 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       pt.innerHTML=rows.map(function(r){ var cc=r[1]>=50?'a19-hh':r[1]>=10?'a19-h':'', mc=r[2]>=8000?'a19-hh':r[2]>=2000?'a19-h':'', dc=r[3]>=50?'a19-hh':r[3]>=10?'a19-h':'', gc=r[4]>=50?'a19-hh':r[4]>=10?'a19-h':'';
         return '<tr><td>'+r[0]+'</td><td class="'+cc+'">'+f1(r[1])+'%</td><td class="'+mc+'">'+Math.round(r[2]).toLocaleString('ru-RU')+' MB</td><td class="'+dc+'">'+f1(r[3])+' MB/s</td><td class="'+gc+'">'+Math.round(r[4])+'%</td><td>'+r[5]+'</td></tr>'; }).join('');
       w.querySelector('.a19-dt').innerHTML=sc.fl.map(function(f){ var j=function(v){ return Math.max(0,v*(1+(Math.random()-0.5)*0.25)); }; return '<tr><td>'+f[0]+'</td><td style="text-align:left;white-space:normal;word-break:break-all">'+f[1]+'</td><td>'+f1(j(f[2]))+'</td><td>'+f1(j(f[3]))+'</td><td>'+Math.round(j(f[4])*10)/10+'</td></tr>'; }).join('');
-      w.querySelector('.a19-dq').innerHTML='磁盘队列长度： <b>'+f1(last.disk>=99?2+Math.random()*3:last.disk/100)+'</b> · faol vaqt: <b>'+Math.round(last.disk)+'%</b>';
+      w.querySelector('.a19-dq').innerHTML='磁盘队列（Disk Queue Length）：<b>'+f1(last.disk>=99?2+Math.random()*3:last.disk/100)+'</b> · 活动时间：<b>'+Math.round(last.disk)+'%</b>';
       var v=verdict(); if(v!==lastV){ w.querySelector('.a19-verd').innerHTML=v; lastV=v; } }
     function step(){ if(paused||!vis) return; tick++; last=gen();
       H.cpu.push(last.cpu); H.ram.push(last.ram); H.disk.push(last.disk); H.gpu.push(last.gpu);
       K.forEach(function(k){ if(H[k].length>60) H[k].shift(); });
       if(rec){ t0++; log.push(t0+','+Math.round(last.cpu)+','+Math.round(last.gpu)+','+Math.round(last.ram)+','+Math.round(last.disk)); showLog(); }
       draw(); }
-    function showLog(){ w.querySelector('.a19-ta').value='t,cpu,gpu,ram,disk\n'+log.join('\n'); w.querySelector('.a19-cnt').textContent=log.length+' ta o‘lchov'; }
+    function showLog(){ w.querySelector('.a19-ta').value='t,cpu,gpu,ram,disk\n'+log.join('\n'); w.querySelector('.a19-cnt').textContent=log.length+' 次测量'; }
     function reset(){ sc=S[+sel.value]; H={cpu:[],ram:[],disk:[],gpu:[]}; w.querySelector('.a19-desc').textContent=sc.d; for(var i=0;i<8;i++){ tick++; last=gen(); H.cpu.push(last.cpu); H.ram.push(last.ram); H.disk.push(last.disk); H.gpu.push(last.gpu); } lastV=''; draw(); }
     sel.addEventListener('change',reset);
     w.querySelectorAll('.a19-tab').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.a19-tab').forEach(function(x){x.classList.toggle('on',x===b);}); w.querySelectorAll('.a19-pane').forEach(function(p){ p.classList.toggle('on',p.dataset.p===b.dataset.p); }); draw(); }); });
-    w.querySelector('.a19-pause').addEventListener('click',function(){ paused=!paused; this.innerHTML=paused?':ik-ijro: Davom ettirish':':ik-pauza: 暂停'; });
-    w.querySelector('.a19-rec').addEventListener('click',function(){ rec=!rec; this.innerHTML=rec?':ik-toxta: Yozishni to‘xtatish':':ik-ijro: 记录日志'; });
+    w.querySelector('.a19-pause').addEventListener('click',function(){ paused=!paused; this.innerHTML=paused?':ik-ijro: 继续':':ik-pauza: 暂停'; });
+    w.querySelector('.a19-rec').addEventListener('click',function(){ rec=!rec; this.innerHTML=rec?':ik-toxta: 停止记录':':ik-ijro: 记录日志'; });
     w.querySelector('.a19-clr').addEventListener('click',function(){ log=[]; t0=0; showLog(); w.querySelector('.a19-ta').value=''; });
-    w.querySelector('.a19-boss').addEventListener('click',function(){ if(!log.length){ w.querySelector('.a19-ta').value='首先，通过记录时间来收集至少几秒钟的数据.'; return; } var t=log.length+'\nt,cpu,gpu,ram,disk\n'+log.join('\n'); w.querySelector('.a19-ta').value=t; try{ navigator.clipboard.writeText(t); }catch(e){} });
+    w.querySelector('.a19-boss').addEventListener('click',function(){ if(!log.length){ w.querySelector('.a19-ta').value='请先用“记录日志”采集至少几秒钟的数据。'; return; } var t=log.length+'\nt,cpu,gpu,ram,disk\n'+log.join('\n'); w.querySelector('.a19-ta').value=t; try{ navigator.clipboard.writeText(t); }catch(e){} });
     if('IntersectionObserver' in window){ new IntersectionObserver(function(en){ vis=en[0].isIntersecting; }).observe(w); }
     reset(); setInterval(step,1000);
   })();
@@ -1007,15 +1007,15 @@ print("\nDiqqat: 'Available MBytes' — BO‘SH xotira. Uning eng kichik qiymati
   <script>
   (function(){
     var w=document.getElementById('a19-det'); if(!w) return;
-    var O=[['cpu','CPU （多核心）'],['one','Bitta oqim'],['gpu','GPU'],['ram','RAM'],['disk','磁盘'],['none','没有网链']];
+    var O=[['cpu','CPU（多核）'],['one','单线程'],['gpu','GPU'],['ram','RAM'],['disk','磁盘'],['none','没有瓶颈']];
     var D=[
-      {t:'HandBrake: 1080p → H.265, x265 (dasturiy)',m:[96,7,41,12],x:'逻辑处理器：20个中的20个是92100%. GPU： 3D 3%;视频编码 0%',a:'cpu',e:'Barcha yadrolar to‘yingan, GPU kodlash bloki ishlatilmayapti. Yechim: NVENC H.265 kodekni tanlash yoki ko‘proq yadroli CPU.'},
-      {t:'使用旧插件进行音频规范化',m:[7,3,28,2],x:'逻辑处理器：CPU6100%，其余的14%.',a:'one',e:'总的来说，7%是错误的：一个流使一个核心占用了100%，而不是多个核心，高单核效率 （IPC ×频率） 会加速这样的程序.'},
-      {t:'混合器循环：GPU染，4K场景',m:[9,99,35,1],x:'GPU dvigatellari: Cuda 99%, 3D 5%. VRAM 11.2/12 GB. Harorat 76 °C.',a:'gpu',e:'计算引擎充满了. 通过更强大的 GPU （更多的 CUDA/RT 内核） 或场景简化，可以实现更快的染. VRAM 也在边缘！'},
-      {t:'达芬奇 Resolve 16 GB RAM 的笔记本电脑',m:[41,35,98,94],x:'Committed: 23.8/24.0 GB. Disk: C:\\pagefile.sys — o‘qish 140 MB/s, yozish 80 MB/s. Hard faults/sec: 2 100.',a:'ram',e:'磁盘空缺的原因是内存不足 （页面文件）. 主要治疗方法是增加RAM，而磁盘只是症状.'},
-      {t:'从外部USB硬盘驱动器导入4K视频',m:[16,8,37,100],x:'Resource Monitor: E:\\Kamera\\*.MP4 — o‘qish 35 MB/s, javob vaqti 190 ms, disk navbati 4.2.',a:'disk',e:'运行时间为 100%，响应时间很长. HDD 的空间狭窄. 将文件首先复制到内置的 NVMe SSD 中可以加快工作速度.'},
-      {t:'使用Shotcut：NVENC导出1080p',m:[34,63,44,18],x:'GPU引擎：视频编码 63%，视频解码 30%，3D 9%. 输出速度为 260 fps.',a:'none',e:'没有资源被 （低于90%）. 在这种情况下，速度取决于应用程序自身的限制和资源之间的顺序. 这是一个平衡状态'},
-      {t:'Premiere Pro：同时播放 6 个 4K HEVC 10位的视频',m:[58,100,62,21],x:'GPU引擎：视频解码100%，3D22%，视频编码0%. 在显示窗口中放映.',a:'gpu',e:'任务管理器中的 GPU 是 100% 的解码引擎.解决方案：创建代理文件 （简单的编程程序） 或将播放质量降低到1/2.'}
+      {t:'HandBrake：1080p → H.265，x265（软件）',m:[96,7,41,12],x:'逻辑处理器：20 个中 20 个处于 92–100%。GPU：3D 3%，Video Encode 0%。',a:'cpu',e:'所有核心已饱和，GPU 编码单元未被使用。解决办法：选择 NVENC H.265 编解码器或核心更多的 CPU。'},
+      {t:'用旧插件做音频“normalize”',m:[7,3,28,2],x:'逻辑处理器：CPU 6——100%，其余 1–4%。任务已运行 6 分钟。',a:'one',e:'总占用 7% 具有欺骗性：一个线程把一个核心占满了。这类程序靠的不是多核，而是高单核性能（IPC × 频率）。'},
+      {t:'Blender Cycles：GPU 渲染，4K 场景',m:[9,99,35,1],x:'GPU 引擎：Cuda 99%，3D 5%。显存 11.2/12 GB。温度 76 °C。',a:'gpu',e:'计算引擎已满载。要更快渲染——换更强的 GPU（更多 CUDA/RT 核心）或简化场景。VRAM 也到极限了！'},
+      {t:'DaVinci Resolve，16 GB RAM 笔记本',m:[41,35,98,94],x:'Committed: 23.8/24.0 GB。磁盘：C:\\pagefile.sys——读取 140 MB/s，写入 80 MB/s。Hard faults/sec: 2 100。',a:'ram',e:'磁盘忙碌的原因是内存不足（页面文件）。根本解决办法是加 RAM，磁盘只是“症状”。'},
+      {t:'从外置 USB HDD 导入 4K 片段',m:[16,8,37,100],x:'Resource Monitor：E:\\Kamera\\*.MP4——读取 35 MB/s，响应时间 190 ms，磁盘队列 4.2。',a:'disk',e:'活动时间 100%，响应时间很长——HDD 是瓶颈。先把文件复制到内置 NVMe SSD 可加快工作。'},
+      {t:'Shotcut：用 NVENC 导出 1080p',m:[34,63,44,18],x:'GPU 引擎：Video Encode 63%、Video Decode 30%、3D 9%。导出速度 260 fps。',a:'none',e:'没有任何资源饱和（低于 90%）。此时速度由程序自身的限制和资源间的排队决定——属于均衡状态。'},
+      {t:'Premiere Pro：同时播放 6 个 4K HEVC 10-bit 片段',m:[58,100,62,21],x:'GPU 引擎：Video Decode 100%、3D 22%、Video Encode 0%。预览窗口中在丢帧。',a:'gpu',e:'任务管理器中的 GPU 100% 指的是解码引擎。解决办法：生成代理文件（轻量编解码器）或把播放质量降到 1/2。'}
     ];
     var i=0, ball=0, javob=false;
     function show(){ var d=D[i]; javob=false; w.querySelector('.a19d-t').textContent=(i+1)+'/'+D.length+'. '+d.t; w.querySelector('.a19d-s').textContent='Ball: '+ball;
@@ -1024,27 +1024,27 @@ print("\nDiqqat: 'Available MBytes' — BO‘SH xotira. Uning eng kichik qiymati
       w.querySelector('.a19d-x').textContent='Tafsilot: '+d.x;
       var fb=w.querySelector('.a19d-fb'); fb.className='a19d-fb'; fb.innerHTML='';
       var bx=w.querySelector('.a19d-btns'); bx.innerHTML='';
-      O.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=o[1]; b.addEventListener('click',function(){ if(javob) return; javob=true; var ok=o[0]===d.a; if(ok) ball++; fb.className='a19d-fb '+(ok?'ok':'bad'); var t=''; O.forEach(function(p){ if(p[0]===d.a) t=p[1]; }); fb.innerHTML=(ok?':ik-ok: To‘g‘ri! ':':ik-xato: Javob: <b>'+t+'</b>. ')+d.e; w.querySelector('.a19d-s').textContent='Ball: '+ball; }); bx.appendChild(b); }); }
-    w.querySelector('.a19d-next').addEventListener('click',function(){ if(i===D.length-1){ w.querySelector('.a19d-fb').className='a19d-fb ok'; w.querySelector('.a19d-fb').innerHTML=':ik-kubok: Yakun: '+ball+'/'+D.length+'. '+(ball>=6?'你是一个真正的系统医生！':'再试一次 注意细节.'); i=0; ball=0; javob=true; return; } i++; show(); });
+      O.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=o[1]; b.addEventListener('click',function(){ if(javob) return; javob=true; var ok=o[0]===d.a; if(ok) ball++; fb.className='a19d-fb '+(ok?'ok':'bad'); var t=''; O.forEach(function(p){ if(p[0]===d.a) t=p[1]; }); fb.innerHTML=(ok?':ik-ok: 正确！ ':':ik-xato: 答案：<b>'+t+'</b>. ')+d.e; w.querySelector('.a19d-s').textContent='Ball: '+ball; }); bx.appendChild(b); }); }
+    w.querySelector('.a19d-next').addEventListener('click',function(){ if(i===D.length-1){ w.querySelector('.a19d-fb').className='a19d-fb ok'; w.querySelector('.a19d-fb').innerHTML=':ik-kubok: 结果： '+ball+'/'+D.length+'. '+(ball>=6?'你是真正的“系统医生”！':'再试一次——注意细节。'); i=0; ball=0; javob=true; return; } i++; show(); });
     show();
   })();
   </script>
 
   <div class="w-match" data-title="现象 → 诊断"><script type="application/json">
-  [["CPU 100%，所有核心都在使用，GPU 视频编码 0%","软件编码：启用硬件编码"],
-   ["总 CPU 6% ，一个逻辑处理器 100%","一流限制"],
-   ["RAM 97%, disk birdan 90% band, pagefile.sys faol","Xotira yetishmovchiligi"],
-   ["磁盘上线时间为 100% ，响应时间为 150+ ms","将硬盘 （HDD） 文件转移到SSD"],
-   ["GPU 超出99%，VRAM 几乎没有","没有足够的GPU计算能力"],
-   ["GPU 视频解码 100%，在播放中丢弃镜头","需要处理代理文件"]]
+  [["CPU 100%，所有核心忙碌，GPU Video Encode 0%","软件编码：请启用硬件编码"],
+   ["CPU 总占用 6%，一个逻辑处理器 100%","单线程限制"],
+   ["RAM 97%，磁盘突然忙碌 90%，pagefile.sys 活跃","内存不足"],
+   ["磁盘活动时间 100%，响应时间 150+ ms","磁盘慢（HDD）——把文件移到 SSD"],
+   ["GPU Cuda 99%，VRAM 几乎占满","GPU 计算能力不足"],
+   ["GPU Video Decode 100%，播放时丢帧","需要使用代理文件工作"]]
   </script></div>
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"一个流量在整体图表中是多少？","task":"<p>这个处理器有20个逻辑处理器.这个程序在一个流中运行，其中一个逻辑处理器占用了100%，其余的都是空白的.</p>","predict":{"q":"任务管理器的CPU总量是多少？","o":["~5%","~50%","100%","~20%"],"a":0},"result":"<b>~5%</b> (100% / 20)","why":"Umumiy CPU — barcha mantiqiy protsessorlarning o‘rtachasi: 100 / 20 = 5%. Shu sababli umumiy grafik bir oqimli muammoni «yashiradi».","more":"诊断规则：如果CPU很低，但应用程序慢，请立即切换到Logical processors."},
-   {"t":"10 soniyalik oraliq","task":"<p>这是一个 typeperf <code>-si 10</code> 在每10秒的间隔中，CPU在3秒内达到100%，而在7秒之后则是10%</p>","predict":{"q":"什么是记录的值？","o":["~37%","100%","10%","55%"],"a":0},"result":"<b>~37%</b>","why":"<code>% Processor Time</code> — oraliq bo‘yicha o‘rtacha: (3·100 + 7·10) / 10 = 37. Qisqa cho‘qqi jurnalda ko‘rinmay qoldi.","more":"对于多媒体任务来说，1秒的间隔是一个很好的平衡：足够清晰，文件也很小."},
-   {"t":"启用NVENC  GPU 3D图形","task":"<p>已转换为NVENC. 在任务管理器中，学生查看了GPU屏幕的标准3D图形.</p>","predict":{"q":"什么是3D图表？","o":["Past yuklama (5–20%)","100%","完全删除图表","与CPU相同"],"a":0},"result":"<b>下载时间</b> 编码不是3D","why":"在NVENC  GPU中，它是一个独立的专用块.它的负载可以在图表中的视频编码中看到.","more":"在图形标题的下拉列表中选择 Video Encode 或 <code>nvidia-smi dmon -s u</code> 在第 <code>enc</code> 您可以在下面的页面上查看"},
-   {"t":"没有任何RAM，是谁的错？","task":"<p>在16GB RAM的笔记本电脑上，Resolve 速度减慢了.任务管理器：RAM 96%，磁盘 （C：） 98%，CPU 35%.</p>","predict":{"q":"首先要做的是什么呢？","o":["增加RAM","获取更快的SSD","Kuchliroq CPU","Videokartani almashtirish"],"a":0},"result":"<b>增加RAM</b>","why":"Disk band bo‘lishining sababi — pagefile.sys. Xotira yetarli bo‘lsa, disk faolligi o‘z-o‘zidan tushadi.","more":"区分症状和原因：Resource Monitor → Memory标签中的Hard Faults/sec也可以证明这一点."}]
+  [{"t":"单线程——总曲线上是多少？","task":"<p>处理器有 20 个逻辑处理器。某程序单线程运行，让一个逻辑处理器占用 100%，其余空闲。</p>","predict":{"q":"任务管理器中的 CPU 总占用会显示多少？","o":["~5%","~50%","100%","~20%"],"a":0},"result":"<b>~5%</b> (100% / 20)","why":"CPU 总占用是所有逻辑处理器的平均值：100 / 20 = 5%。因此总曲线会“掩盖”单线程问题。","more":"诊断规则：CPU 占用低而程序却慢时，立即切换到“Logical processors”视图。"},
+   {"t":"10 秒采样间隔","task":"<p>typeperf <code>-si 10</code>（每 10 s 一次）正在运行。10 秒区间中有 3 秒 CPU 为 100%，其余 7 秒为 10%。</p>","predict":{"q":"日志中会记录什么值？","o":["~37%","100%","10%","55%"],"a":0},"result":"<b>~37%</b>","why":"<code>% Processor Time</code> 是区间平均值：(3·100 + 7·10) / 10 = 37。短暂的峰值在日志中看不到。","more":"对多媒体任务，1 s 间隔是很好的平衡：足够精确，文件又小。"},
+   {"t":"已启用 NVENC——GPU 的 3D 曲线","task":"<p>导出已切换为硬件编码（NVENC）。学生在任务管理器中查看了 GPU 窗口默认的“3D”曲线。</p>","predict":{"q":"3D 曲线会显示什么？","o":["低负载（5–20%）","100%","曲线完全消失","与 CPU 相同"],"a":0},"result":"<b>负载很低</b>——编码不在 3D 中","why":"NVENC 是 GPU 内部独立的专用单元。其负载显示在“Video Encode”曲线上。","more":"在曲线标题的下拉列表中选择“Video Encode”，或查看 <code>nvidia-smi dmon -s u</code> 输出中的 <code>enc</code> 列。"},
+   {"t":"RAM 满了——该怪谁？","task":"<p>16 GB RAM 笔记本上 Resolve 变慢了。任务管理器：RAM 96%，Disk (C:) 98%，CPU 35%。</p>","predict":{"q":"首先应改善什么？","o":["增加 RAM 容量","换更快的 SSD","Kuchliroq CPU","更换显卡"],"a":0},"result":"<b>增加 RAM 容量</b>","why":"磁盘忙碌是因为 pagefile.sys。内存充足时，磁盘活动会自行下降。","more":"要区分症状与原因：Resource Monitor → Memory 选项卡中的“Hard Faults/sec”也能证实这一点。"}]
   </script></div>
 
   <div class="hayot">
@@ -1338,11 +1338,11 @@ else:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"导出视频时，CPU 99% ，所有核心都在使用，GPU Video Encode 0% .","o":["在导出时启用NVENC/快速同步/AMF","RAM qo‘shish","磁盘碎片整理","Monitorni almashtirish"],"a":0,"e":"编码正在处理器中，GPU的特定编码块是空的.设备将编码负载传递给该区块."},
-   {"q":"在任务管理器的\"进程\"标签中，GPU 列表示什么？","o":["进程使用的最多GPU引擎的百分比","所有发动机的总和","Faqat 3D dvigatelni","VRAM hajmini"],"a":0,"e":"GPU ustuni — jarayonning eng ko‘p yuklangan dvigateli (3D, Video Encode, Cuda…) foizi; qaysi dvigatel ekani yonidagi ustunda ko‘rinadi."},
-   {"q":"在NVIDIA GPU上，哪个命令将 NVENC （enc） 和 NVDEC （dec） 的加载显示为单独的列？","o":["<code>nvidia-smi dmon -s u</code>","<code>typeperf -q</code>","<code>resmon</code>","<code>ipconfig /all</code>"],"a":0,"e":"<code>dmon -s u</code> 使用组：sm，mem，enc，dec列."},
-   {"q":"20 ta o‘lchovdan iborat jurnalda p95 qaysi elementga teng (k = (95·n + 99) // 100)?","o":["选择列表的第 19 元素","20-elementi (maksimum)","10-elementi","O‘rtacha qiymatga"],"a":0,"e":"k = (1900 + 99) // 100 = 19. Eng katta bitta qiymat «tashlab yuboriladi»."},
-   {"q":"16GB RAM 的笔记本电脑：RAM 97%，磁盘 95%，CPU 30%. 网络连接？","o":["从RAM 磁盘活动页面文件","磁盘  SSD 的速度","CPU","GPU"],"a":0,"e":"Disk — simptom: xotira yetmagani uchun Windows sahifalarni pagefile.sys ga chiqaryapti."}]
+  [{"q":"视频导出时 CPU 99%，所有核心忙碌，GPU Video Encode 0%。最正确的第一步是什么？","o":["在导出中启用硬件编码（NVENC/Quick Sync/AMF）","增加 RAM","磁盘碎片整理","更换显示器"],"a":0,"e":"编码在处理器上进行，而 GPU 的专用编码单元空闲。硬件编码把负载转移到该单元。"},
+   {"q":"任务管理器“进程”选项卡中的 GPU 列显示什么？","o":["该进程所用最忙 GPU 引擎的占用百分比","所有引擎占用之和","仅 3D 引擎","显存容量"],"a":0,"e":"GPU 列是该进程负载最高的引擎（3D、Video Encode、Cuda…）的百分比；旁边一列显示是哪个引擎。"},
+   {"q":"哪条命令能在 NVIDIA GPU 上分列显示 NVENC（enc）和 NVDEC（dec）的负载？","o":["<code>nvidia-smi dmon -s u</code>","<code>typeperf -q</code>","<code>resmon</code>","<code>ipconfig /all</code>"],"a":0,"e":"<code>dmon -s u</code>——utilization 组：sm、mem、enc、dec 列。"},
+   {"q":"在 20 次测量的日志中，p95 等于哪个元素（k = (95·n + 99) // 100）？","o":["排序后列表的第 19 个元素","20-elementi (maksimum)","10-elementi","平均值"],"a":0,"e":"k = (1900 + 99) // 100 = 19。最大的那一个值被“舍去”。"},
+   {"q":"16 GB RAM 笔记本：RAM 97%，磁盘忙碌 95%，CPU 30%。瓶颈是什么？","o":["RAM——磁盘活动来自页面文件","磁盘——SSD 太慢","CPU","GPU"],"a":0,"e":"磁盘只是症状：由于内存不足，Windows 正把页面换出到 pagefile.sys。"}]
   </script></div>
 </section>
 
@@ -1364,18 +1364,18 @@ else:
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>《计算机系统性能评估与基准测试技术》</b>（4 学时）。在自己的电脑（或机房电脑）上对你所在组别的多媒体任务进行至少 <b>3 分钟</b>的监控，用 Python 分析日志，并比较两种不同的设置。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["HandBrake: 1080p videoni H.264 ga kodlash — x264 (CPU) va NVENC/Quick Sync/AMF (GPU) rejimlarini solishtiring. CPU va Video Encode yuklamasi, eksport vaqti.",
-   "在DaVinci Resolve上播放4K时间表，包括原始文件和代理文件. 视频解码，CPU和丢弃的片.",
-   "混合器循环：使用 CPU 和 GPU （CUDA/OptiX 或 HIP） 来染一个场景. 上载，VRAM，温度和染时间.",
-   "在 OBS Studio： 1080p60 录制中使用了x264 和硬件编码器. CPU，GPU引擎和Encoding overloaded警告.",
-   "对于Audacity或Reaper：将效果链应用于1小时的音频. 有没有逻辑处理器负载限制？",
-   "Premiere Pro 或 Shotcut：将相同的项目与 SSD 和 HDD （或 USB 存储器） 的源文件导出.磁盘活跃时间和响应时间.",
-   "在浏览器中播放 4K YouTube 视频：关闭或启动硬件解码 （浏览器设置）. CPU 和 Video Decode.",
-   "GIMP 或 Krita：将过器应用到较大的 （8000×8000） 图像. 使用RAM峰值，CPU核心和页面文件.",
-   "FFmpeg: <code>-c:v libx265</code> va <code>-c:v hevc_nvenc</code> (yoki <code>hevc_qsv</code>/<code>hevc_amf</code>) bilan bir xil faylni kodlash. Tezlik (fps) va yuklama.",
-   "两个任务：视频导出 + 在浏览器中的视频通话 （Zoom/Telegram）.资源竞争和电话质量.",
-   "在笔记本电脑上执行相同的导出，同时连接充电器和电池. CPU 频率，负载和时间差异.",
-   "达芬奇解决方案：使用融合或降噪的30秒视频染器. GPU计算，VRAM和CPU."]
+  ["HandBrake：把 1080p 视频编码为 H.264——比较 x264（CPU）与 NVENC/Quick Sync/AMF（GPU）模式。CPU 和 Video Encode 负载、导出时间。",
+   "DaVinci Resolve：播放 4K 时间线——分别用原始文件和代理文件。Video Decode、CPU 和丢帧。",
+   "Blender Cycles：分别用 CPU 和 GPU（CUDA/OptiX 或 HIP）渲染同一场景。负载、VRAM、温度和渲染时间。",
+   "OBS Studio：1080p60 录制——分别用 x264 和硬件编码器。CPU、GPU 引擎和“Encoding overloaded”警告。",
+   "Audacity 或 Reaper：对 1 小时音频应用效果链。各逻辑处理器负载——是否存在单线程限制？",
+   "Premiere Pro 或 Shotcut：源文件分别在 SSD 和 HDD（或 U 盘）上时导出同一项目。磁盘活动时间和响应时间。",
+   "浏览器播放 YouTube 4K 视频：开启与关闭硬件解码（浏览器设置）。CPU 和 Video Decode。",
+   "GIMP 或 Krita：对大图（8000×8000）应用滤镜。RAM 峰值、CPU 核心和页面文件使用情况。",
+   "FFmpeg：分别用 <code>-c:v libx265</code> 和 <code>-c:v hevc_nvenc</code>（或 <code>hevc_qsv</code>/<code>hevc_amf</code>）编码同一文件。速度（fps）和负载。",
+   "两项任务同时进行：视频导出 + 浏览器中视频通话（Zoom/Telegram）。资源争用与通话质量。",
+   "在笔记本上分别接电源和用电池执行同一导出。CPU 频率、负载和时间差。",
+   "DaVinci Resolve：渲染带 Fusion 或降噪（noise reduction）效果的 30 秒片段。GPU Compute、VRAM 和 CPU。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1573,7 +1573,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1587,7 +1587,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1719,7 +1719,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

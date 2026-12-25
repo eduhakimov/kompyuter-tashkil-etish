@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "kte", "title": "GPU 架构与并行图形计算", "lead": "处理器好比几位“教授”：个个聪明又快，但总共只有8–16位。显卡（GPU）则好比成千上万名“学生”：每个简单一些，但大家同时干活。要每秒60–144次绘制4K屏幕上800多万个像素，需要的正是这样一支“大军”。今天我们打开GPU内部：SM单元、数千个核心、warp和显存——并在模拟器中检验哪些工作该交给CPU、哪些交给GPU。", "duration": "2 个学时（80 分钟）", "goals": ["解释 GPU 的主要组成部分（GPC、SM/CU、CUDA 核心、张量核心与 RT 核心、TMU、ROP、缓存、显存、NVENC/NVDEC）及其功能", "举例说明 SIMT 模型、线程–块–网格层次结构以及 32 线程 warp 的概念", "计算 GPU 的理论 FP32 性能（核心数 × 频率 × 2）和显存带宽", "比较 CPU 与 GPU 架构，并结合传输开销和阿姆达尔定律论证任务交给谁更划算", "解释图形流水线的各个阶段以及视频数据并行处理的原理"], "plan": ["GPU 架构及其主要组成部分", "GPU 上并行计算的组织方式", "CPU 与 GPU 之间的计算任务分配", "图形与视频数据的并行处理"], "file": "12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "kte", "title": "GPU 架构与并行图形计算", "lead": "处理器好比几位“教授”：个个聪明又快，但总共只有8–16位。显卡（GPU）则好比成千上万名“学生”：每个简单一些，但大家同时干活。要每秒60–144次绘制4K屏幕上800多万个像素，需要的正是这样一支“大军”。今天我们打开GPU内部：SM单元、数千个核心、warp和显存——并在模拟器中检验哪些工作该交给CPU、哪些交给GPU。", "duration": "2课时（80分钟）", "goals": ["解释 GPU 的主要组成部分（GPC、SM/CU、CUDA 核心、张量核心与 RT 核心、TMU、ROP、缓存、显存、NVENC/NVDEC）及其功能", "举例说明 SIMT 模型、线程–块–网格层次结构以及 32 线程 warp 的概念", "计算 GPU 的理论 FP32 性能（核心数 × 频率 × 2）和显存带宽", "比较 CPU 与 GPU 架构，并结合传输开销和阿姆达尔定律论证任务交给谁更划算", "解释图形流水线的各个阶段以及视频数据并行处理的原理"], "plan": ["GPU 架构及其主要组成部分", "GPU 上并行计算的组织方式", "CPU 与 GPU 之间的计算任务分配", "图形与视频数据的并行处理"], "file": "12_GPU_arxitekturasi_va_parallel_grafik_hisoblash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -670,16 +670,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"图形处理单元 （GPU）","d":"图形处理器 （GPU）：一个由成千上万个简化的计算核心组成的处理器，专门用于并行执行相同操作对大量数据."},
-   {"t":"SM / CU","d":"流式多处理器 （NVIDIA） 或计算单元 （AMD） 是 GPU 的基本构件：它有自己的核心，调度器，注册表和区块."},
-   {"t":"CUDA 核心 （散列处理器）","d":"在SM中，一个简单的算法块：每节奏执行一次FP32操作 （或FMA乘法+加法）.在AMD上，它是流处理器."},
-   {"t":"Warp / wavefront","d":"执行同一命令的流组：NVIDIA 32 个 （warp），AMD 32 或 64 个 （wavefront）."},
-   {"t":"SIMT","d":"单一指令，多个线程 一个指令在多个线程中执行，每个线程都有自己的数据."},
-   {"t":"内核 （核心功能）","d":"在GPU上，我们可以同时运行成千上万个串流的函数.比如\"增加一个像素的亮度\"."},
-   {"t":"Videoxotira (VRAM)","d":"GPU 的自带快速存储： GDDR6/GDDR6X 或 HBM. 数以百计的 GB/s 可通过宽容 （128384位） 处理."},
-   {"t":"Tensor yadrolari","d":"专为复制矩阵的区块：用于神经网络，DLSS和AI过器."},
-   {"t":"RT yadrolari","d":"射线跟踪的装置块：快速计算光与三角形之间的交点."},
-   {"t":"TMU 和 ROP","d":"TMU (Texture Mapping Unit) — teksturalardan namuna oladi va filtrlaydi; ROP (Render Output Unit) — tayyor pikselni kadr buferiga yozadi, aralashtiradi."}
+   {"t":"GPU（Graphics Processing Unit）","d":"图形处理器：由数千个简化的计算核心组成，专门对海量数据并行执行同一种运算。"},
+   {"t":"SM / CU","d":"Streaming Multiprocessor（NVIDIA）或 Compute Unit（AMD）——GPU 的基本“构建模块”：拥有自己的核心、调度器、寄存器和缓存。"},
+   {"t":"CUDA 核心（着色器处理器）","d":"SM 内部的简单算术单元：每个周期执行一次 FP32 运算（或 FMA——乘加）。AMD 称之为 stream processor。"},
+   {"t":"Warp / wavefront","d":"一起执行同一条指令的线程组：NVIDIA 为 32 个线程（warp），AMD 为 32 或 64 个（wavefront）。"},
+   {"t":"SIMT","d":"Single Instruction, Multiple Threads——一条指令在多个线程中执行，每个线程处理自己的数据。"},
+   {"t":"Kernel（内核函数）","d":"在 GPU 上以数千个线程并行启动的函数。例如“提高每个像素的亮度”。"},
+   {"t":"Videoxotira (VRAM)","d":"GPU 自带的高速存储器：GDDR6/GDDR6X 或 HBM。凭借宽总线（128–384 位）可达数百 GB/s 的带宽。"},
+   {"t":"Tensor yadrolari","d":"专门用于矩阵乘法的单元：用于神经网络、DLSS、AI 滤镜。"},
+   {"t":"RT yadrolari","d":"用于光线追踪（ray tracing）的硬件单元：快速计算光线与三角形的交点。"},
+   {"t":"TMU 与 ROP","d":"TMU（Texture Mapping Unit）对纹理进行采样和过滤；ROP（Render Output Unit）把最终像素写入帧缓冲并进行混合。"}
   ]
   </script></div>
 </section>
@@ -772,7 +772,7 @@ for nom, yadro, mhz, bit, gbps in kartalar:
   <div class="callout info"><span class="ct">你知道吗？</span><p>最后一列是“相对于显存带宽的计算能力”：GPU 对每个字节“能够”执行多少次运算。如果程序对每个字节的运算少于这个值，它就是<b>内存受限</b>（memory-bound）的，TFLOPS 的全部算力就发挥不出来。这就是 Roofline 模型的思想。</p></div>
 
   <div class="w-match" data-title="部件及其作用"><script type="application/json">
-  [["SM / CU","核心，调度器和缓存组成的主块"],["Tensor yadrolari","矩阵操作， AI 加速"],["RT yadrolari","射线跟踪 （ray tracing）"],["TMU","取样并过纹理"],["ROP","将已成像素写入"],["NVENC / NVDEC","设备编码和解码视频"]]
+  [["SM / CU","由核心、调度器和缓存组成的基本模块"],["Tensor yadrolari","矩阵运算、AI 加速"],["RT yadrolari","光线追踪（ray tracing）"],["TMU","纹理采样与过滤"],["ROP","把最终像素写入帧缓冲"],["NVENC / NVDEC","视频硬件编码与解码"]]
   </script></div>
 </section>
 
@@ -889,7 +889,7 @@ print("Warp/blok:", (b + 31) // 32)
     w.querySelector('.m12-go').addEventListener('click',function(){
       clearInterval(timer); clear(c1); clear(c2);
       var d1=sched(8,1,0), d2=sched(192,3,12), T1=d1[N-1], T2=d2[N-1], t=0, i1=0, i2=0, sp=mode==='par'?1:4;
-      w.querySelector('.m12-res').textContent='Hisoblanmoqda…';
+      w.querySelector('.m12-res').textContent='计算中…';
       timer=setInterval(function(){
         t+=sp;
         while(i1<N && d1[i1]<=t){ px(c1,i1); i1++; }
@@ -897,8 +897,8 @@ print("Warp/blok:", (b + 31) // 32)
         w.querySelector('.m12-tc').textContent=Math.min(t,T1); w.querySelector('.m12-tg').textContent=Math.min(t,T2);
         if(i1>=N && i2>=N){ clearInterval(timer);
           var r=w.querySelector('.m12-res');
-          if(mode==='par') r.innerHTML=':ik-tez: Mustaqil piksellar: CPU '+T1+' birlik, GPU '+T2+' 单元 （其中12个是PCIe传输）.'+(T1/T2).toFixed(1)+' 每个原子核都很慢，但它们却是很多！';
-          else r.innerHTML=':ik-ogoh: Zanjir hisob: har piksel oldingisini kutadi, parallellik yo‘q. CPU '+T1+' birlik, GPU '+T2+' birlik — GPU ~'+(T2/T1).toFixed(1)+' 让CPU来处理这些问题.';
+          if(mode==='par') r.innerHTML=':ik-tez: 相互独立的像素：CPU '+T1+' 个单位，GPU '+T2+' 个单位（其中 12 为 PCIe 传输）。GPU 快约'+(T1/T2).toFixed(1)+' 倍。虽然每个核心都慢，但胜在数量多！';
+          else r.innerHTML=':ik-ogoh: 链式计算：每个像素都要等前一个，没有并行性。CPU '+T1+' 个单位，GPU '+T2+' 个单位——GPU 约'+(T2/T1).toFixed(1)+' 倍，反而更慢。这类工作还是交给 CPU。';
         }
       },25);
     });
@@ -958,7 +958,7 @@ else:
     <figcaption><b>图 12.2</b> 图形流水线的主要阶段</figcaption>
   </figure>
   <div class="w-order" data-title="将流水线阶段按顺序排列"><script type="application/json">
-  ["三 （vertex） 阴影： 将3D坐标转换为屏幕坐标","将三角形组合成原始数","排列：确定三角形覆盖的像素","像素分片遮光器：计算每个像素的颜色，纹理 （TMU）","ROP：深度测试，混合和编写到工作人员缓冲区","显示控制器将放到屏幕上"]
+  ["顶点（vertex）着色器：把 3D 坐标变换为屏幕坐标","将顶点装配成三角形（图元）","光栅化：确定三角形覆盖哪些像素","像素（片元）着色器：计算每个像素的颜色，纹理（TMU）","ROP：深度测试、混合并写入帧缓冲","显示控制器把帧输出到显示器"]
   </script></div>
 
   <h3>视频数据处理：为什么用 GPU？</h3>
@@ -1019,27 +1019,27 @@ print(f"Byudjet: {int(tflops * 1e12 / ps)} FLOP/piksel")
     <div><span class="e">:ik-miya:</span><b>人工智能</b>ChatGPT 这类模型的训练，运行在数千块 GPU 的张量核心上。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"在NVIDIA GPU上，形是32个流.","a":true,"e":"是SIMT执行的基本单位."},
-   {"s":"区块可以直接通过共享存储来交换信息.","a":false,"e":"分享存储器只适用于单个区块内的数据流. 区块可以通过全球存储来相互连接."},
-   {"s":"RTX 4090 ning xotira o‘tkazish qobiliyati 384 / 8 × 21 = 1008 GB/s.","a":true,"e":"带宽字节 × 有效速度."},
-   {"s":"由于L1缓存太大，GPU主要隐藏了内存延迟.","a":false,"e":"基本方法是通过多个变速之间快速交换 （latency hiding）."},
-   {"s":"集成的GPU与CPU共享操作内存.","a":true,"e":"因此不需要通过PCIe复制，但存储容量有限."}]
+  [{"s":"在 NVIDIA GPU 中，一个 warp 由 32 个线程组成。","a":true,"e":"warp 是 SIMT 执行的基本单位。"},
+   {"s":"各块之间可以通过 shared 内存直接交换数据。","a":false,"e":"shared 内存只供同一块内的线程使用。块与块之间通过全局内存协作。"},
+   {"s":"RTX 4090 的显存带宽为 384 / 8 × 21 = 1008 GB/s。","a":true,"e":"总线宽度（字节）× 等效速率。"},
+   {"s":"GPU 主要依靠超大的 L1 缓存来掩盖内存延迟。","a":false,"e":"主要方法是在大量 warp 之间快速切换（latency hiding，延迟隐藏）。"},
+   {"s":"集成 GPU 与 CPU 共用主存。","a":true,"e":"因此无需经 PCIe 复制数据，但内存带宽有限。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 12 结业测试"><script type="application/json">
-  [{"q":"什么是NVIDIA GPU的主要计算器？","o":["流式多处理器 （SM）","ALU","ROP","PCH"],"a":0,"e":"在AMD中 ，它的对应物是 CU （计算单位）."},
-   {"q":"什么是 GPU 的理论 FP32 生产率公式？","o":["yadrolar × chastota × 2","yadrolar + chastota","轮胎宽度 × 频率","VRAM × chastota"],"a":0,"e":"× 2  每个拍的 FMA （乘法 + 加法）."},
-   {"q":"3072 核心和 2.46 GHz GPU 的理论 FP32 性能？","o":["≈ 15,1 TFLOPS","≈ 7,6 TFLOPS","≈ 30,2 TFLOPS","≈ 1,5 TFLOPS"],"a":0,"e":"3072 × 2,46 × 2 ≈ 15 114 GFLOPS."},
-   {"q":"一个192位的磁带和15 Gbit/s的GDDR6能提供多少传输量？","o":["360 GB/s","2880 GB/s","180 GB/s","15 GB/s"],"a":0,"e":"192 / 8 = 24 bayt × 15 = 360 GB/s."},
-   {"q":"假如在形中，如果其中一半的变量是真的话？","o":["两个链接连续运行，产量下降","曲线被分成两部分，并行","GPU 返回一个错误","忽略条件"],"a":0,"e":"这就是的分歧."},
-   {"q":"全球流量指数是如何计算的？","o":["区块Idx × 区块Dim + 线程Idx","threadIdx × gridDim","blockIdx + threadIdx","blockDim × gridDim"],"a":0,"e":"区块前的流量加上区块内的数字."},
-   {"q":"什么是GPU隐藏读取延迟的基本方法？","o":["通过多个曲线的快速交换","通过网络预测","通过增加频率","通过写入磁盘"],"a":0,"e":"在SM中，有几十个形准备好."},
-   {"q":"哪个任务最不适合GPU？","o":["每个步骤都依赖于前一步的结果","用于4K视频的颜色过器","训练神经网络","重大图像"],"a":0,"e":"没有并行性 GPU的优势消失了."},
-   {"q":"如果90%的程序在GPU上加速度100倍，那么Amdahl的总加速是多少？","o":["≈ 9,2 marta","100 marta","90 marta","≈ 50 marta"],"a":0,"e":"1 / (0,1 + 0,9/100) ≈ 9,17."},
-   {"q":"在图形传输器上，它会将一个像素的最终颜色记录在屏上的块吗？","o":["ROP","TMU","NVDEC","Vertex shader"],"a":0,"e":"ROP  Render Output Unit：深度测试，混音和写入."}]
+  [{"q":"NVIDIA GPU 的基本计算模块叫什么？","o":["SM（Streaming Multiprocessor）","ALU","ROP","PCH"],"a":0,"e":"AMD 中与之对应的是 CU（Compute Unit）。"},
+   {"q":"GPU 理论 FP32 性能的公式是什么？","o":["核心数 × 频率 × 2","核心数 + 频率","总线宽度 × 频率","VRAM × 频率"],"a":0,"e":"× 2 指每个周期的 FMA（乘加）。"},
+   {"q":"拥有 3072 个核心、频率 2.46 GHz 的 GPU，理论 FP32 性能是多少？","o":["≈ 15,1 TFLOPS","≈ 7,6 TFLOPS","≈ 30,2 TFLOPS","≈ 1,5 TFLOPS"],"a":0,"e":"3072 × 2,46 × 2 ≈ 15 114 GFLOPS."},
+   {"q":"192 位总线搭配 15 Gbit/s 的 GDDR6，带宽是多少？","o":["360 GB/s","2880 GB/s","180 GB/s","15 GB/s"],"a":0,"e":"192 / 8 = 24 bayt × 15 = 360 GB/s."},
+   {"q":"如果 warp 中的 if 条件只对一半线程成立，会发生什么？","o":["两个分支依次执行，性能下降","warp 一分为二并行执行","GPU 报错","条件被忽略"],"a":0,"e":"这就是分支分歧（branch divergence）。"},
+   {"q":"全局线程索引如何计算？","o":["blockIdx × blockDim + threadIdx","threadIdx × gridDim","blockIdx + threadIdx","blockDim × gridDim"],"a":0,"e":"前面各块中的线程数 + 块内编号。"},
+   {"q":"GPU 主要怎样掩盖读内存的延迟？","o":["在大量 warp 之间快速切换","通过分支预测","通过提高频率","通过写磁盘"],"a":0,"e":"SM 中随时有几十个 warp 处于就绪状态。"},
+   {"q":"哪项任务最不适合 GPU？","o":["每一步都依赖上一步结果的串行计算","给 4K 视频加色彩滤镜","训练神经网络","调整图片尺寸"],"a":0,"e":"没有并行性——GPU 的优势荡然无存。"},
+   {"q":"如果程序中 90 % 的部分在 GPU 上加速 100 倍，按阿姆达尔定律总加速比大约是多少？","o":["≈ 9.2 倍","100 倍","90 倍","≈ 50 倍"],"a":0,"e":"1 / (0,1 + 0,9/100) ≈ 9,17."},
+   {"q":"图形流水线中哪个单元把像素的最终颜色写入帧缓冲？","o":["ROP","TMU","NVDEC","Vertex shader"],"a":0,"e":"ROP——Render Output Unit：深度测试、混合、写入。"}]
   </script></div>
 </section>
 
@@ -1068,7 +1068,7 @@ print(f"Byudjet: {int(tflops * 1e12 / ps)} FLOP/piksel")
     <li>用 5–7 句话说明这一代相对上一代出现了哪些架构创新（例如张量/RT 核心、大容量 L2 缓存、AV1 编码）。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["NVIDIA GeForce GTX 1060 （帕斯卡尔版） 的版本","NVIDIA GeForce GTX 1650 （图灵） 提供一个","NVIDIA GeForce RTX 2060 （巡回） 提供一个","在 NVIDIA GeForce RTX 3060 （Ampere） 中","在 NVIDIA GeForce RTX 3080 （Ampere） 中","NVIDIA GeForce RTX 4060 （Ada Lovelace） 提供了一个","NVIDIA GeForce RTX 4070 （Ada Lovelace） 提供了一个","AMD Radeon RX 580 （Polaris， GCN） 提供一个","AMD Radeon RX 6600 （RDNA 2） 提供了","AMD Radeon RX 7600 （RDNA 3） 提供一个","英特尔Arc A750 （炼金术士）","集成的GPU： AMD Radeon 780M或Intel Iris Xe"]
+  ["NVIDIA GeForce GTX 1060 (Pascal)","NVIDIA GeForce GTX 1650 (Turing)","NVIDIA GeForce RTX 2060 (Turing)","NVIDIA GeForce RTX 3060 (Ampere)","NVIDIA GeForce RTX 3080 (Ampere)","NVIDIA GeForce RTX 4060 (Ada Lovelace)","NVIDIA GeForce RTX 4070 (Ada Lovelace)","AMD Radeon RX 580 (Polaris, GCN)","AMD Radeon RX 6600 (RDNA 2)","AMD Radeon RX 7600 (RDNA 3)","Intel Arc A750 (Alchemist)","集成 GPU：AMD Radeon 780M 或 Intel Iris Xe"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1267,7 +1267,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1281,7 +1281,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1413,7 +1413,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

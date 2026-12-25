@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/14_GPU_texnik_parametrlarini_aniqlash_va_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/14_GPU_texnik_parametrlarini_aniqlash_va_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/14_GPU_texnik_parametrlarini_aniqlash_va_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/14_GPU_texnik_parametrlarini_aniqlash_va_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/14_GPU_texnik_parametrlarini_aniqlash_va_tahlil_qilish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "amaliy", "num": 14, "prog": "kte", "title": "确定并分析 GPU 技术参数。（以 NVIDIA Control Panel、AIDA64 程序为例）", "lead": "商店价签上写着“RTX 4060, 8 GB”——但这能说明显卡的真实实力吗？今天你将学会阅读显卡的“档案”：在模拟器中弄清NVIDIA Control Panel、AIDA64和GPU-Z窗口里每一行的含义，亲自计算TFLOPS、显存带宽和填充率（fillrate），然后分析自己电脑的GPU。", "duration": "2 个学时（80 分钟）", "goals": ["在 NVIDIA Control Panel、AIDA64 和 GPU-Z 窗口中找到 GPU 的主要技术参数并正确解读", "计算理论 FP32 性能以及像素和纹理填充率（fillrate）", "根据显存类型和 GPU-Z 显示的频率确定等效速率和带宽", "评估 PCIe 代数和通道数对显卡的重要性", "按参数比较多张显卡，并论证哪一张适合任务", "针对自己电脑的 GPU 撰写技术报告"], "plan": ["确定并分析 GPU 技术参数。（以 NVIDIA Control Panel、AIDA64 程序为例）"], "file": "14_GPU_texnik_parametrlarini_aniqlash_va_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "amaliy", "num": 14, "prog": "kte", "title": "确定并分析 GPU 技术参数。（以 NVIDIA Control Panel、AIDA64 程序为例）", "lead": "商店价签上写着“RTX 4060, 8 GB”——但这能说明显卡的真实实力吗？今天你将学会阅读显卡的“档案”：在模拟器中弄清NVIDIA Control Panel、AIDA64和GPU-Z窗口里每一行的含义，亲自计算TFLOPS、显存带宽和填充率（fillrate），然后分析自己电脑的GPU。", "duration": "2课时（80分钟）", "goals": ["在 NVIDIA Control Panel、AIDA64 和 GPU-Z 窗口中找到 GPU 的主要技术参数并正确解读", "计算理论 FP32 性能以及像素和纹理填充率（fillrate）", "根据显存类型和 GPU-Z 显示的频率确定等效速率和带宽", "评估 PCIe 代数和通道数对显卡的重要性", "按参数比较多张显卡，并论证哪一张适合任务", "针对自己电脑的 GPU 撰写技术报告"], "plan": ["确定并分析 GPU 技术参数。（以 NVIDIA Control Panel、AIDA64 程序为例）"], "file": "14_GPU_texnik_parametrlarini_aniqlash_va_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"GPU 代码名称","d":"图形处理器晶体名称：GA106，AD107，TU117.一个晶体可以用于多个模型的卡."},
-   {"t":"制程工艺（nm）","d":"晶体管的生产技术为12nm，8nm，5nm （TSMC 4N）.较小通常更经济和密集."},
-   {"t":"基础 / 提升时钟","d":"基本和保证的最大 （boost） 频率，MHz.实际频率因温度和功率而有所不同."},
-   {"t":"编辑器 （CUDA核心）","d":"统一计算核心的数量. 在TFLOPS计算中，基本因子"},
-   {"t":"ROP / TMU","d":"ROP — piksellarni kadr buferiga yozuvchi bloklar; TMU — tekstura bloklari. Fillrate shu sonlarga bog‘liq."},
-   {"t":"像素 / 纹理填充率","d":"Sekundiga yoziladigan piksellar (GPixel/s = ROP × chastota) va o‘qiladigan teksellar (GTexel/s = TMU × chastota)."},
-   {"t":"内存时钟 （GPU- Z）","d":"GPU-Z表示的存储频率. 有效速度：GDDR5  ×4，GDDR6  ×8，GDDR6X  ×16 （也需要分为MHz/1000才能转换成Gbit/s）."},
-   {"t":"Bus interface","d":"Kartaning PCIe ulanishi: masalan, «PCIe x16 4.0 @ x8 3.0» — karta x16 4.0 ni qo‘llaydi, hozir x8 3.0 rejimida ishlayapti."}
+   {"t":"GPU 代号（code name）","d":"图形处理器芯片的名称：GA106、AD107、TU117。同一芯片可用于多个型号的显卡。"},
+   {"t":"制程工艺（nm）","d":"制造晶体管所用的工艺：12 nm、8 nm、5 nm（TSMC 4N）。数值越小通常越省电、密度越高。"},
+   {"t":"Base / Boost clock","d":"基础频率和保证的最高（boost）频率，单位 MHz。实际频率随温度和功耗变化。"},
+   {"t":"Shaders (CUDA cores)","d":"统一计算核心的数量。计算 TFLOPS 时的主要乘数。"},
+   {"t":"ROP / TMU","d":"ROP 是把像素写入帧缓冲的单元；TMU 是纹理单元。填充率取决于它们的数量。"},
+   {"t":"Pixel / Texture fillrate","d":"每秒写入的像素数（GPixel/s = ROP × 频率）和读取的纹素数（GTexel/s = TMU × 频率）。"},
+   {"t":"Memory clock (GPU-Z)","d":"GPU-Z 显示的显存频率。等效速率：GDDR5——×4，GDDR6——×8，GDDR6X——×16（换算为 Gbit/s 时还要把 MHz 除以 1000）。"},
+   {"t":"Bus interface","d":"显卡的 PCIe 连接：例如“PCIe x16 4.0 @ x8 3.0”表示显卡支持 x16 4.0，目前工作在 x8 3.0 模式。"}
   ]
   </script></div>
 </section>
@@ -766,14 +766,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     var w=document.getElementById('a14-gpu'); if(!w) return;
     var C=[
       {n:"NVIDIA GeForce RTX 3060",g:"GA106",rev:"A1",nm:"8 nm",die:"276 mm²",tr:"12000M",rel:"Jan 12, 2021",bus:"PCIe x16 4.0 @ x16 4.0",rop:48,tmu:112,sh:3584,dx:"12 (12_2)",mt:"GDDR6 (Samsung)",bw:192,ms:12288,base:1320,boost:1777,mclk:1875,mult:8,tdp:170,dev:"10DE 2504",rt:"28",tc:"112",l2:"3 MB",bios:"94.06.2F.00.9A",idle:[34,2,410,15]},
-      {n:"NVIDIA GeForce RTX 4060 的一个",g:"AD107",rev:"A1",nm:"5 nm",die:"159 mm²",tr:"18900M",rel:"Jun 29, 2023",bus:"PCIe x8 4.0 @ x8 4.0",rop:48,tmu:96,sh:3072,dx:"12 (12_2)",mt:"GDDR6 (Micron)",bw:128,ms:8192,base:1830,boost:2460,mclk:2125,mult:8,tdp:115,dev:"10DE 2882",rt:"24",tc:"96",l2:"24 MB",bios:"95.07.36.00.5C",idle:[32,1,380,9]},
-      {n:"在 NVIDIA GeForce GTX 1650 中",g:"TU117",rev:"A1",nm:"12 nm",die:"200 mm²",tr:"4700M",rel:"Apr 23, 2019",bus:"PCIe x16 3.0 @ x16 3.0",rop:32,tmu:56,sh:896,dx:"12 (12_1)",mt:"GDDR5 (Samsung)",bw:128,ms:4096,base:1485,boost:1665,mclk:2001,mult:4,tdp:75,dev:"10DE 1F82",rt:"—",tc:"—",l2:"1 MB",bios:"90.17.3D.00.4E",idle:[38,3,330,7]}
+      {n:"NVIDIA GeForce RTX 4060",g:"AD107",rev:"A1",nm:"5 nm",die:"159 mm²",tr:"18900M",rel:"Jun 29, 2023",bus:"PCIe x8 4.0 @ x8 4.0",rop:48,tmu:96,sh:3072,dx:"12 (12_2)",mt:"GDDR6 (Micron)",bw:128,ms:8192,base:1830,boost:2460,mclk:2125,mult:8,tdp:115,dev:"10DE 2882",rt:"24",tc:"96",l2:"24 MB",bios:"95.07.36.00.5C",idle:[32,1,380,9]},
+      {n:"NVIDIA GeForce GTX 1650",g:"TU117",rev:"A1",nm:"12 nm",die:"200 mm²",tr:"4700M",rel:"Apr 23, 2019",bus:"PCIe x16 3.0 @ x16 3.0",rop:32,tmu:56,sh:896,dx:"12 (12_1)",mt:"GDDR5 (Samsung)",bw:128,ms:4096,base:1485,boost:1665,mclk:2001,mult:4,tdp:75,dev:"10DE 1F82",rt:"—",tc:"—",l2:"1 MB",bios:"90.17.3D.00.4E",idle:[38,3,330,7]}
     ];
     var body=w.querySelector('.a14-body'), cur=0, tab='gz', timer=null, load=false;
     function f1(x){return x.toFixed(1);}
     function calc(c){ var eff=c.mclk*c.mult/1000; return {eff:eff,bwgs:c.bw/8*eff,pix:c.rop*c.boost/1000,tex:c.tmu*c.boost/1000,tf:c.sh*c.boost*2/1e6}; }
     function gz(c){ var k=calc(c);
-      return '<div class="gz"><div class="hd"><span>图形卡</span><span>学习版</span></div>'+
+      return '<div class="gz"><div class="hd"><span>Graphics Card</span><span>教学仿制版</span></div>'+
       '<div class="r2"><label>Name</label><span>'+c.n+'</span></div>'+
       '<div class="r"><label>GPU</label><span>'+c.g+'</span><label>Revision</label><span>'+c.rev+'</span></div>'+
       '<div class="r"><label>Technology</label><span>'+c.nm+'</span><label>Die Size</label><span>'+c.die+'</span></div>'+
@@ -782,21 +782,21 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       '<div class="r2"><label>Bus Interface</label><span>'+c.bus+'</span></div>'+
       '<div class="r"><label>ROPs/TMUs</label><span>'+c.rop+' / '+c.tmu+'</span><label>Shaders</label><span>'+c.sh+' Unified</span></div>'+
       '<div class="r"><label>DirectX Support</label><span>'+c.dx+'</span><label>Driver</label><span>31.0.15.xxxx</span></div>'+
-      '<div class="r"><label>Pixel Fillrate</label><span>'+f1(k.pix)+' 像素/秒</span><label>纹理填充值</label><span>'+f1(k.tex)+' GTexel/s</span></div>'+
+      '<div class="r"><label>Pixel Fillrate</label><span>'+f1(k.pix)+' GPixel/s</span><label>Texture Fillrate</label><span>'+f1(k.tex)+' GTexel/s</span></div>'+
       '<div class="r"><label>Memory Type</label><span>'+c.mt+'</span><label>Bus Width</label><span>'+c.bw+' bit</span></div>'+
       '<div class="r"><label>Memory Size</label><span>'+c.ms+' MB</span><label>Bandwidth</label><span>'+f1(k.bwgs)+' GB/s</span></div>'+
       '<div class="r"><label>GPU Clock</label><span>'+c.base+' MHz</span><label>Memory</label><span>'+c.mclk+' MHz</span></div>'+
       '<div class="r"><label>Boost</label><span>'+c.boost+' MHz</span><label>TDP</label><span>'+c.tdp+' W</span></div>'+
       '<div class="ck"><b class="y">OpenCL</b><b class="y">CUDA</b><b class="y">DirectCompute</b><b class="'+(c.rt==='—'?'n':'y')+'">Ray Tracing</b><b class="y">Vulkan</b><b class="y">PhysX</b></div></div>'; }
     function nv(c){ var k=calc(c);
-      var rows=[["GPU processor:",c.n.replace('NVIDIA ','')],["Driver version:","5xx.xx (namunaviy)"],["Driver Type:","DCH"],["在 Direct3D 特性级别：",c.dx.replace(/.*\(/,'').replace(')','')],["CUDA Cores:",c.sh],["图形提升时钟：",c.boost+" MHz"],["内存数据速率：",k.eff.toFixed(2)+" Gbps"],["Memory interface:",c.bw+"-bit"],["Memory bandwidth:",k.bwgs.toFixed(2)+" GB/s"],["总可用的图形内存：",(c.ms+16304)+" MB"],["专用视频内存：",c.ms+" MB "+c.mt.split(' ')[0]],["系统视频内存：","0 MB"],["共享系统内存：","16304 MB"],["视频BIOS版本：",c.bios],["IRQ:","Not used"],["Bus:",c.bus.indexOf('x8')>0?"在PCI Express x8 Gen4中":(c.bus.indexOf('3.0')>0?"在PCI Express x16 Gen3中":"在PCI Express x16 Gen4中")]];
-      return '<div class="nv"><div class="t">系统信息</div><table>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</table></div>'; }
+      var rows=[["GPU processor:",c.n.replace('NVIDIA ','')],["Driver version:","5xx.xx（示例）"],["Driver Type:","DCH"],["Direct3D feature level:",c.dx.replace(/.*\(/,'').replace(')','')],["CUDA Cores:",c.sh],["Graphics boost clock:",c.boost+" MHz"],["Memory data rate:",k.eff.toFixed(2)+" Gbps"],["Memory interface:",c.bw+"-bit"],["Memory bandwidth:",k.bwgs.toFixed(2)+" GB/s"],["Total available graphics memory:",(c.ms+16304)+" MB"],["Dedicated video memory:",c.ms+" MB "+c.mt.split(' ')[0]],["System video memory:","0 MB"],["Shared system memory:","16304 MB"],["Video BIOS version:",c.bios],["IRQ:","Not used"],["Bus:",c.bus.indexOf('x8')>0?"PCI Express x8 Gen4":(c.bus.indexOf('3.0')>0?"PCI Express x16 Gen3":"PCI Express x16 Gen4")]];
+      return '<div class="nv"><div class="t">System Information — Display</div><table>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</table></div>'; }
     function ai(c){ var k=calc(c);
       function g(t,rows){ return '<div class="g">'+t+'</div>'+rows.map(function(r){return '<div class="rw"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>';}).join(''); }
-      return '<div class="ai">'+g('图形处理器属性',[["Video Adapter",c.n],["GPU 的代码名称",c.g+" ("+c.rev+")"],["PCI Device",c.dev.replace(' ','-')],["Transistors",(parseInt(c.tr)/1000).toFixed(1)+" billion"],["Process Technology",c.nm],["Die Size",c.die],["Bus Type",c.bus.split(' @')[0]],["Memory Size",(c.ms/1024)+" GB"],["GPU 时钟 （提升）",c.boost+" MHz"],["L2 Cache",c.l2]])+
+      return '<div class="ai">'+g('Graphics Processor Properties',[["Video Adapter",c.n],["GPU Code Name",c.g+" ("+c.rev+")"],["PCI Device",c.dev.replace(' ','-')],["Transistors",(parseInt(c.tr)/1000).toFixed(1)+" billion"],["Process Technology",c.nm],["Die Size",c.die],["Bus Type",c.bus.split(' @')[0]],["Memory Size",(c.ms/1024)+" GB"],["GPU Clock (Boost)",c.boost+" MHz"],["L2 Cache",c.l2]])+
         g('Architecture',[["Unified Shaders",c.sh],["ROP Units",c.rop],["TMU Units",c.tmu],["RT Cores",c.rt],["Tensor Cores",c.tc],["Pixel Fillrate",f1(k.pix)+" GPixel/s"],["Texel Fillrate",f1(k.tex)+" GTexel/s"],["FP32 Performance",(k.tf).toFixed(2)+" TFLOPS"]])+
-        g('内存总线属性',[["Bus Type",c.mt.split(' ')[0]],["Bus Width",c.bw+"-bit"],["Real Clock",c.mclk+" MHz"],["Effective Clock",Math.round(c.mclk*c.mult)+" MHz"],["Bandwidth",Math.round(k.bwgs*1000)+" MB/s"]])+'</div>'; }
-    function sn(c){ return '<div class="sn">'+['GPU Clock','Memory Clock','GPU Temperature','GPU Load','Memory Used','Board Power'].map(function(x,i){return '<div class="rw"><span>'+x+'</span><b class="v'+i+'">—</b><div class="bar"><i class="b'+i+'" style="width:0"></i></div></div>';}).join('')+'<div class="a14-ld"><button class="btn sm primary a14-l" type="button">:ik-olov: Yuklama berish (o‘yin)</button></div></div>'; }
+        g('Memory Bus Properties',[["Bus Type",c.mt.split(' ')[0]],["Bus Width",c.bw+"-bit"],["Real Clock",c.mclk+" MHz"],["Effective Clock",Math.round(c.mclk*c.mult)+" MHz"],["Bandwidth",Math.round(k.bwgs*1000)+" MB/s"]])+'</div>'; }
+    function sn(c){ return '<div class="sn">'+['GPU Clock','Memory Clock','GPU Temperature','GPU Load','Memory Used','Board Power'].map(function(x,i){return '<div class="rw"><span>'+x+'</span><b class="v'+i+'">—</b><div class="bar"><i class="b'+i+'" style="width:0"></i></div></div>';}).join('')+'<div class="a14-ld"><button class="btn sm primary a14-l" type="button">:ik-olov: 施加负载（游戏）</button></div></div>'; }
     function tickS(){
       var c=C[cur], r=function(a,b){return a+Math.random()*(b-a);};
       var v=load?[c.boost+Math.round(r(40,140)),c.mclk,Math.round(r(66,74)),Math.round(r(95,99)),Math.round(c.ms*r(0.62,0.8)),Math.round(c.tdp*r(0.9,1))]:[c.idle[2]+Math.round(r(-20,40)),c.mult===4?405:405,c.idle[0]+Math.round(r(0,2)),c.idle[1]+Math.round(r(0,3)),Math.round(r(500,900)),c.idle[3]+Math.round(r(0,4))];
@@ -806,7 +806,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function render(){
       clearInterval(timer); var c=C[cur];
       body.innerHTML=tab==='gz'?gz(c):tab==='nv'?nv(c):tab==='ai'?ai(c):sn(c);
-      if(tab==='sn'){ var b=body.querySelector('.a14-l'); b.addEventListener('click',function(){ load=!load; b.innerHTML=load?':ik-pauza: Yuklamani olib tashlash':':ik-olov: Yuklama berish (o‘yin)'; tickS(); }); tickS(); timer=setInterval(tickS,1000); }
+      if(tab==='sn'){ var b=body.querySelector('.a14-l'); b.addEventListener('click',function(){ load=!load; b.innerHTML=load?':ik-pauza: 撤除负载':':ik-olov: 施加负载（游戏）'; tickS(); }); tickS(); timer=setInterval(tickS,1000); }
     }
     w.querySelector('.a14-sel').addEventListener('change',function(e){ cur=+e.target.value; render(); });
     w.querySelectorAll('[data-t]').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('[data-t]').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); tab=b.dataset.t; render(); }); });
@@ -816,21 +816,21 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"GDDR5和GDDR6的频率","task":"<p>在GTX 1650上显示GPU-Z Memory 2001 MHz，在RTX 3060上显示1875 MHz.</p>","predict":{"q":"哪个存储卡的内存速度更快 （Gbit/s）？","o":["RTX 3060 （15 Gbit/s） GDDR6扩增器 8","GTX 1650  的频率更高","Ikkalasi teng","Aniqlab bo‘lmaydi"],"a":0},"result":"GTX 1650: 2001 × 4 ≈ 8 Gbit/s; RTX 3060: 1875 × 8 = 15 Gbit/s","why":"GPU-Z表示每个存储类型的密度，每种存储类型在一个节拍中传输不同的比特.","more":"所以不要直接比较不同类型的记忆频率."},
-   {"t":"x8 卡在旧板上","task":"<p>RTX 4060 (PCIe 4.0 x8) PCIe 3.0 li anakartga o‘rnatildi.</p>","predict":{"q":"那么，什么是总线接口和传输能力？","o":["PCIe x8 4.0 @ x8 3.0 — ~7,9 GB/s","PCIe x16 4.0 @ x16 4.0 — 31,5 GB/s","PCIe x8 4.0 @ x16 3.0 — 15,8 GB/s","Karta ishlamaydi"],"a":0},"result":"@ x8 3.0: 8 GT/s × 8 × 128/130 / 8 ≈ 7,9 GB/s","why":"线的数量与卡片本身 （x8） 有限，而后代则向盘子下降.","more":"在较小的 （8 GB） 视频存储卡上，这在游戏中可能是显著的：纹理通过PCIe经常交换."},
-   {"t":"空状态频率","task":"<p>在模拟器中打开\"传感器\"，观察无载状态.</p>","predict":{"q":"为什么GPU的时钟速度要低得多？","o":["节能：没有负载降低频率和电压","Karta buzilgan","Drayver o‘rnatilmagan","Monitor o‘chiq"],"a":0},"result":"在空状态下可能高于~300500 MHz，在充电时也可能高于","why":"现代GPU采用了动态频率控制 （GPU Boost）：如果温度和功率允许，它可以在高于Boost值的频率上运行.","more":"所以在技术报告中，要将频率记录为空的和充电的."}]
+  [{"t":"GDDR5 与 GDDR6 的频率","task":"<p>GPU-Z 在 GTX 1650 上显示“Memory 2001 MHz”，在 RTX 3060 上显示“1875 MHz”。</p>","predict":{"q":"哪张显卡的显存更快（Gbit/s）？","o":["RTX 3060（15 Gbit/s）——GDDR6 的倍数是 8","GTX 1650——它的频率更高","Ikkalasi teng","无法确定"],"a":0},"result":"GTX 1650: 2001 × 4 ≈ 8 Gbit/s; RTX 3060: 1875 × 8 = 15 Gbit/s","why":"GPU-Z 显示该类显存的“内部”频率。各类型每个周期传输的比特数不同。","more":"因此不要在不同显存类型之间直接比较频率。"},
+   {"t":"老主板上的 x8 显卡","task":"<p>RTX 4060（PCIe 4.0 x8）装到了 PCIe 3.0 主板上。</p>","predict":{"q":"Bus Interface 一行会是什么样，带宽是多少？","o":["PCIe x8 4.0 @ x8 3.0 — ~7,9 GB/s","PCIe x16 4.0 @ x16 4.0 — 31,5 GB/s","PCIe x8 4.0 @ x16 3.0 — 15,8 GB/s","显卡无法工作"],"a":0},"result":"@ x8 3.0: 8 GT/s × 8 × 128/130 / 8 ≈ 7,9 GB/s","why":"通道数受显卡本身限制（x8），代数则随主板降低。","more":"在显存较小（8 GB）的显卡上，这在游戏中可能很明显：纹理频繁经 PCIe 交换。"},
+   {"t":"空闲时的频率","task":"<p>在模拟器中打开“Sensors”，观察无负载状态。</p>","predict":{"q":"为什么 GPU Clock 远低于 boost？","o":["节能：没有负载——频率和电压已降低","显卡损坏","未安装驱动程序","显示器关闭"],"a":0},"result":"空闲时约 300–500 MHz，负载下甚至可能高于 boost","why":"现代 GPU 采用动态频率管理（GPU Boost）：只要温度和功耗允许，运行频率甚至会高于“Boost”值。","more":"因此在技术报告中要同时记录空闲和负载时的频率。"}]
   </script></div>
 
   <h3>自主任务</h3>
   <p class="lead-p">7 道练习，按由易 → 难排列。在 Python 中 <code>input()</code> 不要带提示文字。</p>
 
   <div class="w-quiz" data-title="1. 在模拟器中找出答案"><script type="application/json">
-  [{"q":"RTX 4060 是基于哪个GPU晶体？","o":["AD107","GA106","TU117","AD102"],"a":0,"e":"GPU-Z → GPU 的行."},
-   {"q":"GTX 1650 的内存类型和轮宽度？","o":["GDDR5, 128 bit","GDDR6, 192 bit","GDDR6, 128 bit","GDDR6X, 256 bit"],"a":0,"e":"记忆类型和总线宽度行."},
-   {"q":"对于RTX 3060，NVIDIA控制面板表示的内存数据速率是？","o":["15.00 Gbps","1875 MHz","360 GB/s","8.00 Gbps"],"a":0,"e":"1875 × 8 = 15 000 Mbit/s."},
-   {"q":"哪张地图没有RT和电位核？","o":["GTX 1650","RTX 3060","RTX 4060","Hammasida bor"],"a":0,"e":"图灵的GTX 16系列没有RT/tensor块."},
-   {"q":"在 AIDA64 上使用 RTX 4060 的 L2 缓存？","o":["24 MB","3 MB","1 MB","72 MB"],"a":0,"e":"爱德拉夫莱斯用一个大L2缓存来覆盖狭窄的内存链."},
-   {"q":"哪个卡具有PCIe x8连接？","o":["RTX 4060","RTX 3060","GTX 1650","Hech biri"],"a":0,"e":"Bus Interface: PCIe x8 4.0."}]
+  [{"q":"RTX 4060 基于哪款 GPU 芯片？","o":["AD107","GA106","TU117","AD102"],"a":0,"e":"GPU-Z → GPU 一行。"},
+   {"q":"GTX 1650 的显存类型和位宽是什么？","o":["GDDR5, 128 bit","GDDR6, 192 bit","GDDR6, 128 bit","GDDR6X, 256 bit"],"a":0,"e":"Memory Type 和 Bus Width 两行。"},
+   {"q":"NVIDIA Control Panel 为 RTX 3060 显示的 Memory data rate 是多少？","o":["15.00 Gbps","1875 MHz","360 GB/s","8.00 Gbps"],"a":0,"e":"1875 × 8 = 15 000 Mbit/s."},
+   {"q":"哪张显卡没有 RT 核心和张量核心？","o":["GTX 1650","RTX 3060","RTX 4060","Hammasida bor"],"a":0,"e":"Turing 架构的 GTX 16 系列没有 RT/张量单元。"},
+   {"q":"按 AIDA64，RTX 4060 的 L2 缓存是多少？","o":["24 MB","3 MB","1 MB","72 MB"],"a":0,"e":"Ada Lovelace 用大容量 L2 缓存弥补较窄的显存总线。"},
+   {"q":"哪张显卡采用 PCIe x8 连接？","o":["RTX 4060","RTX 3060","GTX 1650","Hech biri"],"a":0,"e":"Bus Interface: PCIe x8 4.0."}]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="2. 理论 FP32 性能" data-desc="输入着色器（CUDA 核心）数量和 boost 频率（MHz）。按“FP32: 12.74 TFLOPS”的形式输出，保留 2 位小数。" data-stdin="3584\n1777">
@@ -909,12 +909,12 @@ print(f"Eng foydali: {eng_nom} ({int(eng)} GFLOPS / mln so‘m)")
   </script></div>
 
   <div class="w-match" data-title="7. 参数及其影响"><script type="application/json">
-  [["Shaders × Boost","理论计算效率 （TFLOPS）"],["总线宽度 × 内存速度","显存带宽"],["Memory Size","纹理，模型容量"],["ROPs","像素写入速度 （在高分辨率）"],["Bus Interface","CPU  GPU 数据交换"],["TDP","功率块和冷却需求"]]
+  [["Shaders × Boost","理论计算性能（TFLOPS）"],["Bus Width × Memory speed","显存带宽"],["Memory Size","纹理和模型的容量"],["ROPs","像素写入速度（高分辨率下）"],["Bus Interface","CPU ↔ GPU 数据交换"],["TDP","对电源和散热的要求"]]
   </script></div>
 
   <h3>在自己的电脑上：操作步骤与报告</h3>
   <div class="w-order" data-title="还原操作顺序"><script type="application/json">
-  ["任务管理器 → 性能 → GPU：模型，驱动程序版本，写入分类和共享内存","NVIDIA 控制面板 → 系统信息： CUDA Cores， boost，数据速率，接口，带宽","AIDA64 → Display → GPU：代号，过程，晶体管， ROP/TMU，实际和有效频率","GPU-Z：在负载状态下检查总线接口并从传感器获取空白值","使用公式计算TFLOPS，带宽和fillrate并将其与应用程序值进行比较","总结结果并将其表格化"]
+  ["Task Manager → Performance → GPU：记录型号、驱动版本、专用内存和共享内存","NVIDIA Control Panel → System Information：CUDA Cores、boost、data rate、接口、bandwidth","AIDA64 → Display → GPU：代号、制程、晶体管数、ROP/TMU、实际频率和等效频率","GPU-Z：在负载下检查 Bus Interface，并从 Sensors 读取空闲值","用公式计算 TFLOPS、bandwidth 和 fillrate，并与软件数值比较","把结果整理成表格并写出结论"]
   </script></div>
   <div class="callout info"><span class="ct">如果是 AMD 或 Intel 的 GPU</span><p>请用 <b>AMD Software: Adrenalin</b>（Performance → Metrics；System → Hardware）或 <b>Intel Arc Control / Graphics Command Center</b> 代替 NVIDIA Control Panel。AIDA64 和 GPU-Z 支持所有厂商。着色器一项改写为“Stream Processors”（AMD）或“Xe-cores × 128”（Intel）。</p></div>
   <ul class="checklist">
@@ -983,11 +983,11 @@ else:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"GPU-Z：GDDR6，内存为1750MHz，256位. 传输能力如何？","o":["448 GB/s","56 GB/s","224 GB/s","896 GB/s"],"a":0,"e":"1750 × 8 = 14 Gbit/s; 256 / 8 × 14 = 448 GB/s."},
-   {"q":"2560 核， 1800 MHz 的提升.","o":["≈ 9,2 TFLOPS","≈ 4,6 TFLOPS","≈ 18,4 TFLOPS","≈ 2,6 TFLOPS"],"a":0,"e":"2560 × 1,8 × 2 = 9216 GFLOPS."},
-   {"q":"«PCIe x16 4.0 @ x16 1.1» bo‘sh holatda nimani bildiradi?","o":["为了节能 ，暂时降低了轮胎发电量","卡安装在错误的插槽中","Karta buzilgan","Anakart faqat PCIe 1.1 ni qo‘llaydi"],"a":0,"e":"Yuklama berilganda 4.0 ga qaytadi."},
-   {"q":"像素率取决于什么块数量？","o":["ROP","TMU","Tensor yadrolar","NVENC"],"a":0,"e":"ROP × chastota."},
-   {"q":"什么是NVIDIA控制面板中的共享系统内存？","o":["需要时 GPU 可以使用的操作内存","视频卡上的额外VRAM","L2 kesh","Disk keshi"],"a":0,"e":"Bu RAM; VRAM’dan ancha sekin."}]
+  [{"q":"GPU-Z：GDDR6，Memory 1750 MHz，256 bit。带宽是多少？","o":["448 GB/s","56 GB/s","224 GB/s","896 GB/s"],"a":0,"e":"1750 × 8 = 14 Gbit/s; 256 / 8 × 14 = 448 GB/s."},
+   {"q":"2560 个核心，boost 1800 MHz。理论 FP32 是多少？","o":["≈ 9,2 TFLOPS","≈ 4,6 TFLOPS","≈ 18,4 TFLOPS","≈ 2,6 TFLOPS"],"a":0,"e":"2560 × 1,8 × 2 = 9216 GFLOPS."},
+   {"q":"空闲时的“PCIe x16 4.0 @ x16 1.1”表示什么？","o":["为节能暂时降低了总线代数","显卡插错了插槽","显卡损坏","主板只支持 PCIe 1.1"],"a":0,"e":"施加负载后会恢复到 4.0。"},
+   {"q":"像素填充率取决于哪种单元的数量？","o":["ROP","TMU","张量核心","NVENC"],"a":0,"e":"ROP × 频率。"},
+   {"q":"NVIDIA Control Panel 中的“Shared system memory”是什么？","o":["GPU 在需要时可以使用的那部分内存","显卡上的附加 VRAM","L2 缓存","Disk keshi"],"a":0,"e":"这是 RAM，比 VRAM 慢得多。"}]
   </script></div>
 </section>
 
@@ -1009,7 +1009,7 @@ else:
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“显存与图形数据存储技术”</b>（2 学时）。分析你题号对应显卡的显存：类型、容量、总线位宽、等效速率和带宽（附计算）、L2 缓存容量；论证这样的显存是否足以应付 4K 视频剪辑和现代游戏。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["GeForce GTX 1060 6 GB （GDDR5） 提供一个","这是一个 GeForce GTX 1660 超级 （GDDR6）","这是一个 GeForce RTX 2060 （GDDR6）","这是一个 GeForce RTX 3050 （GDDR6）","这是一个 GeForce RTX 3070 （GDDR6）","GeForce RTX 3080 10 GB （GDDR6X） 提供了","GeForce RTX 4060 Ti 16 GB （GDDR6） 提供一个","这是一个 GeForce RTX 4070 （GDDR6X）","在Radeon RX 6600 （GDDR6，无限缓存）","雷登RX 7800 XT （GDDR6） 的一个","英特尔Arc A770 16GB （GDDR6）","数据中心加速器 （例如NVIDIA A100）"]
+  ["GeForce GTX 1060 6 GB (GDDR5)","GeForce GTX 1660 Super (GDDR6)","GeForce RTX 2060 (GDDR6)","GeForce RTX 3050 (GDDR6)","GeForce RTX 3070 (GDDR6)","GeForce RTX 3080 10 GB (GDDR6X)","GeForce RTX 4060 Ti 16 GB (GDDR6)","GeForce RTX 4070 (GDDR6X)","Radeon RX 6600 (GDDR6, Infinity Cache)","Radeon RX 7800 XT (GDDR6)","Intel Arc A770 16 GB (GDDR6)","数据中心加速器（配 HBM 显存，例如 NVIDIA A100）"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1207,7 +1207,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1221,7 +1221,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1353,7 +1353,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

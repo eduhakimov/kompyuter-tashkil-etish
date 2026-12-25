@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A12", "kind": "amaliy", "num": 12, "prog": "kte", "title": "分析输入输出设备、端口与控制器的运行", "lead": "讲座中你从理论上认识了控制器、端口和DMA。今天是“侦探”日：借助Windows的<b>设备管理器</b>、<b>msinfo32</b>和USB设备树，你将查出电脑内每个设备占用哪个IRQ、哪个端口和哪段内存地址，计算USB端口的实际速度，并用Python分析结果。", "duration": "2 个学时（80 分钟）", "goals": ["在设备管理器中按类型和资源（IRQ、I/O、Memory、DMA）查看并读懂设备信息", "区分传统（ISA）中断与 MSI 中断、I/O 端口范围与 MMIO 窗口", "判断 USB 设备的速度模式、传输类型（interrupt、bulk、isochronous）和耗电电流", "在考虑编码开销的情况下计算 USB 及其他接口的有效带宽", "用 Python 分析资源列表，自动找出共享（shared）IRQ", "针对自己的电脑撰写 I/O 系统报告"], "plan": ["分析输入输出设备、端口与控制器的运行"], "file": "12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A12", "kind": "amaliy", "num": 12, "prog": "kte", "title": "分析输入输出设备、端口与控制器的运行", "lead": "讲座中你从理论上认识了控制器、端口和DMA。今天是“侦探”日：借助Windows的<b>设备管理器</b>、<b>msinfo32</b>和USB设备树，你将查出电脑内每个设备占用哪个IRQ、哪个端口和哪段内存地址，计算USB端口的实际速度，并用Python分析结果。", "duration": "2课时（80分钟）", "goals": ["在设备管理器中按类型和资源（IRQ、I/O、Memory、DMA）查看并读懂设备信息", "区分传统（ISA）中断与 MSI 中断、I/O 端口范围与 MMIO 窗口", "判断 USB 设备的速度模式、传输类型（interrupt、bulk、isochronous）和耗电电流", "在考虑编码开销的情况下计算 USB 及其他接口的有效带宽", "用 Python 分析资源列表，自动找出共享（shared）IRQ", "针对自己的电脑撰写 I/O 系统报告"], "plan": ["分析输入输出设备、端口与控制器的运行"], "file": "12_Kiritish_chiqarish_qurilmalari_portlar_va_kontrollerlarning_i.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"设备管理器（Device Manager）","d":"Windows vositasi (<code>devmgmt.msc</code>): barcha qurilmalar, ularning drayverlari va resurslarini ko‘rsatadi."},
-   {"t":"Resurs (resource)","d":"设备分配的系统源：连接器 （IRQ），I/O端口范围，内存 （MMIO） 范围，DMA通道."},
-   {"t":"msinfo32","d":"系统信息应用程序. 设备资源部分包含 IRC，I/O，内存，DMA 和冲突/共享列表."},
-   {"t":"MSI IRQ","d":"终止PCIe设备的消息. 在调度器中以负数显示： <code>(PCI) 0xFFFFFFDA (-38)</code>."},
-   {"t":"xHCI","d":"eXtensible Host Controller Interface — USB 3.x xost-kontrolleri; barcha USB tezlik rejimlarini boshqaradi."},
-   {"t":"USB 速率模式","d":"低速 1.5 Mbit/s，全速 12，高速 480，超级速度 5 Gbit/s，超级速度+ 10/20 Gbit/s."},
-   {"t":"USB 传输类型","d":"控制 （设置），中断 （键盘，鼠标主机定期请求），批量 （闪存），同步 （音频，视频）."},
-   {"t":"Kodlash xarajati","d":"Liniyada uzatiladigan qo‘shimcha bitlar: 8b/10b’da 20 % (USB 3.0, SATA), 128b/132b’da ~3 % (USB 3.1 Gen 2 va undan yuqori)."}
+   {"t":"设备管理器（Device Manager）","d":"Windows 工具（<code>devmgmt.msc</code>）：显示所有设备及其驱动程序和资源。"},
+   {"t":"Resurs (resource)","d":"分配给设备的系统资源：中断（IRQ）、I/O 端口范围、内存（MMIO）范围、DMA 通道。"},
+   {"t":"msinfo32","d":"“系统信息”程序。“硬件资源”部分列出 IRQ、I/O、内存、DMA 以及冲突/共享（conflicts/sharing）。"},
+   {"t":"MSI IRQ","d":"PCIe 设备的消息信号中断。在设备管理器中显示为负数：<code>(PCI) 0xFFFFFFDA (-38)</code>。"},
+   {"t":"xHCI","d":"eXtensible Host Controller Interface——USB 3.x 主机控制器；管理所有 USB 速度模式。"},
+   {"t":"USB 速度模式","d":"Low-Speed 1.5 Mbit/s、Full-Speed 12、High-Speed 480、SuperSpeed 5 Gbit/s、SuperSpeed+ 10/20 Gbit/s。"},
+   {"t":"USB 传输类型","d":"Control（配置）、Interrupt（键盘、鼠标——主机定期轮询）、Bulk（U 盘）、Isochronous（音频、视频）。"},
+   {"t":"编码开销","d":"线路上传输的额外比特：8b/10b 为 20 %（USB 3.0、SATA），128b/132b 约 3 %（USB 3.1 Gen 2 及以上）。"}
   ]
   </script></div>
 </section>
@@ -746,44 +746,44 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   (function(){
     var w=document.getElementById('a12-dm'); if(!w) return;
     var D={
-      tim:{n:"System timer",c:"System devices",r:{IRQ:["(ISA) 0x00000000 (00)"],IO:["[00000040 - 00000043]","[00000050 - 00000053]"]},note:"IRQ0 是最优先级的经典断路."},
-      rtc:{n:"系统CMOS/实时钟",c:"System devices",r:{IRQ:["(ISA) 0x00000008 (08)"],IO:["[00000070 - 00000071]"]}},
-      pic:{n:"可编程中断控制器",c:"System devices",r:{IO:["[00000020 - 00000021]","[000000A0 - 000000A1]"]},note:"两个 8259 PIC 的端口： master （0x20） 和 slave （0xA0）."},
-      hpet:{n:"高精度事件定时器",c:"System devices",r:{Memory:["[00000000FED00000 - 00000000FED003FF]"]},note:"只有内存的 HPET 注册表 （MMIO）."},
-      dmac:{n:"直接内存访问控制器",c:"System devices",r:{DMA:["4"],IO:["[00000000 - 0000000F]","[00000081 - 0000008F]","[000000C0 - 000000DF]"]},note:"Meros 8237 DMA kontrolleri; 4-kanal — ikkinchi kontrollerni ulash (kaskad)."},
+      tim:{n:"System timer",c:"System devices",r:{IRQ:["(ISA) 0x00000000 (00)"],IO:["[00000040 - 00000043]","[00000050 - 00000053]"]},note:"IRQ0——优先级最高的经典中断。"},
+      rtc:{n:"System CMOS/real time clock",c:"System devices",r:{IRQ:["(ISA) 0x00000008 (08)"],IO:["[00000070 - 00000071]"]}},
+      pic:{n:"Programmable interrupt controller",c:"System devices",r:{IO:["[00000020 - 00000021]","[000000A0 - 000000A1]"]},note:"两片 8259 PIC 的端口：主片（0x20）和从片（0xA0）。"},
+      hpet:{n:"High precision event timer",c:"System devices",r:{Memory:["[00000000FED00000 - 00000000FED003FF]"]},note:"HPET 寄存器只能通过内存（MMIO）访问。"},
+      dmac:{n:"Direct memory access controller",c:"System devices",r:{DMA:["4"],IO:["[00000000 - 0000000F]","[00000081 - 0000008F]","[000000C0 - 000000DF]"]},note:"Meros 8237 DMA kontrolleri; 4-kanal — ikkinchi kontrollerni ulash (kaskad)."},
       smb:{n:"Intel(R) SMBus - 7AA3",c:"System devices",r:{IRQ:["(PCI) 0x00000010 (16)"],IO:["[0000EFA0 - 0000EFBF]"],Memory:["[00000000A1238000 - 00000000A12380FF]"]}},
-      rp:{n:"PCI Express Root Port",c:"System devices",r:{IRQ:["(PCI) 0x00000010 (16)"],Memory:["[00000000A1100000 - 00000000A11FFFFF]"]},note:"它将与SMBus共享IRQ16  这在PCI线路中断时很常见."},
-      hda:{n:"高清音频控制器",c:"System devices",r:{IRQ:["(PCI) 0xFFFFFFDD (-35)"],Memory:["[00000000A1230000 - 00000000A1233FFF]","[00000000A1000000 - 00000000A10FFFFF]"]}},
-      kb:{n:"Standard PS/2 Keyboard",c:"Keyboards",r:{IRQ:["(ISA) 0x00000001 (01)"],IO:["[00000060 - 00000060]","[00000064 - 00000064]"]},note:"8042 控制器端口： 0x60 数据，0x64 状态/命令."},
-      hkb:{n:"HID Keyboard Device",c:"Keyboards",r:{},note:"USB 键盘没有自己的资源：它通过USB控制器的资源来运行."},
-      mouse:{n:"HID-compliant mouse",c:"鼠标和其他指向设备",r:{}},
-      com:{n:"通信端口 （COM1）",c:"Ports (COM & LPT)",r:{IRQ:["(ISA) 0x00000004 (04)"],IO:["[000003F8 - 000003FF]"]}},
-      gpu:{n:"NVIDIA GeForce RTX 3060",c:"Display adapters",r:{IRQ:["(PCI) 0xFFFFFFDA (-38)"],IO:["[00005000 - 0000507F]","[000003B0 - 000003BB]","[000003C0 - 000003DF]"],Memory:["[00000000A0000000 - 00000000A0FFFFFF]","[0000006000000000 - 00000062FFFFFFFF]","[00000000000A0000 - 00000000000BFFFF]"]},note:"最大的MMIO窗口12 GB：启用Resizable BAR时，处理器可以查看整个视频内存. 0x3B00x3DF和0xA0000 是VGA时代的遗留地址."},
-      gpua:{n:"在 NVIDIA 高清音频",c:"Sound, video and game controllers",r:{IRQ:["(PCI) 0xFFFFFFD9 (-39)"],Memory:["[00000000A1080000 - 00000000A1083FFF]"]},note:"视频卡中的音频：通过HDMI/DP发出声音."},
+      rp:{n:"PCI Express Root Port",c:"System devices",r:{IRQ:["(PCI) 0x00000010 (16)"],Memory:["[00000000A1100000 - 00000000A11FFFFF]"]},note:"与 SMBus 共享 IRQ 16（shared IRQ）——对 PCI 线中断来说很常见。"},
+      hda:{n:"High Definition Audio Controller",c:"System devices",r:{IRQ:["(PCI) 0xFFFFFFDD (-35)"],Memory:["[00000000A1230000 - 00000000A1233FFF]","[00000000A1000000 - 00000000A10FFFFF]"]}},
+      kb:{n:"Standard PS/2 Keyboard",c:"Keyboards",r:{IRQ:["(ISA) 0x00000001 (01)"],IO:["[00000060 - 00000060]","[00000064 - 00000064]"]},note:"8042 控制器端口：0x60——数据，0x64——状态/命令。"},
+      hkb:{n:"HID Keyboard Device",c:"Keyboards",r:{},note:"USB 键盘没有自己的资源：它通过 USB 控制器的资源工作。"},
+      mouse:{n:"HID-compliant mouse",c:"Mice and other pointing devices",r:{}},
+      com:{n:"Communications Port (COM1)",c:"Ports (COM & LPT)",r:{IRQ:["(ISA) 0x00000004 (04)"],IO:["[000003F8 - 000003FF]"]}},
+      gpu:{n:"NVIDIA GeForce RTX 3060",c:"Display adapters",r:{IRQ:["(PCI) 0xFFFFFFDA (-38)"],IO:["[00005000 - 0000507F]","[000003B0 - 000003BB]","[000003C0 - 000003DF]"],Memory:["[00000000A0000000 - 00000000A0FFFFFF]","[0000006000000000 - 00000062FFFFFFFF]","[00000000000A0000 - 00000000000BFFFF]"]},note:"最大的 MMIO 窗口为 12 GB：已启用 Resizable BAR——处理器能看到全部显存。0x3B0–0x3DF 和 0xA0000 是 VGA 时代遗留的地址。"},
+      gpua:{n:"NVIDIA High Definition Audio",c:"Sound, video and game controllers",r:{IRQ:["(PCI) 0xFFFFFFD9 (-39)"],Memory:["[00000000A1080000 - 00000000A1083FFF]"]},note:"显卡内置音频：通过 HDMI/DP 输出声音。"},
       rea:{n:"Realtek(R) Audio",c:"Sound, video and game controllers",r:{}},
-      ahci:{n:"标准的 SATA AHCI 控制器",c:"IDE ATA/ ATAPI 控制器",r:{IRQ:["(PCI) 0xFFFFFFE4 (-28)"],IO:["[00004090 - 00004097]","[00004080 - 00004083]","[00004060 - 0000407F]"],Memory:["[00000000A1236000 - 00000000A12367FF]"]},note:"AHCI ning asosiy registrlari MMIO’da; I/O diapazonlar eski IDE moslik rejimi uchun."},
-      nvme:{n:"标准NVM快速控制器",c:"Storage controllers",r:{IRQ:["(PCI) 0xFFFFFFE1 (-31)"],Memory:["[00000000A1100000 - 00000000A1103FFF]"]},note:"在NVMe中没有I/O端口，只有MMIO和MSI-X."},
-      ssd:{n:"三星SSD 980 500GB",c:"Disk drives",r:{}},
+      ahci:{n:"Standard SATA AHCI Controller",c:"IDE ATA/ATAPI controllers",r:{IRQ:["(PCI) 0xFFFFFFE4 (-28)"],IO:["[00004090 - 00004097]","[00004080 - 00004083]","[00004060 - 0000407F]"],Memory:["[00000000A1236000 - 00000000A12367FF]"]},note:"AHCI 的主要寄存器在 MMIO 中；I/O 范围用于旧式 IDE 兼容模式。"},
+      nvme:{n:"Standard NVM Express Controller",c:"Storage controllers",r:{IRQ:["(PCI) 0xFFFFFFE1 (-31)"],Memory:["[00000000A1100000 - 00000000A1103FFF]"]},note:"NVMe 没有 I/O 端口——只有 MMIO 和 MSI-X。"},
+      ssd:{n:"Samsung SSD 980 500GB",c:"Disk drives",r:{}},
       hdd:{n:"ST1000DM010-2EP102",c:"Disk drives",r:{}},
       nic:{n:"Realtek PCIe GbE Family Controller",c:"Network adapters",r:{IRQ:["(PCI) 0xFFFFFFDE (-34)"],IO:["[00003000 - 000030FF]"],Memory:["[00000000A1004000 - 00000000A1004FFF]","[00000000A1000000 - 00000000A1003FFF]"]}},
-      xhci:{n:"Intel(R) USB 3.20 eXtensible Host Controller - 1.20 (Microsoft)",c:"Universal Serial Bus controllers",r:{IRQ:["(PCI) 0xFFFFFFE6 (-26)"],Memory:["[00000000A1220000 - 00000000A122FFFF]"]},note:"所有的USB端口 （键盘，鼠标，摄像头，闪存卡） 都通过一个控制器."},
+      xhci:{n:"Intel(R) USB 3.20 eXtensible Host Controller - 1.20 (Microsoft)",c:"Universal Serial Bus controllers",r:{IRQ:["(PCI) 0xFFFFFFE6 (-26)"],Memory:["[00000000A1220000 - 00000000A122FFFF]"]},note:"所有 USB 端口（键盘、鼠标、摄像头、U 盘）都通过这一个控制器工作。"},
       hub:{n:"USB Root Hub (USB 3.0)",c:"Universal Serial Bus controllers",r:{}},
-      cam:{n:"这是一个HD USB摄像头",c:"Cameras",r:{}}
+      cam:{n:"HD USB Camera",c:"Cameras",r:{}}
     };
     var USB=[
-      {n:"端口 1： HID Keyboard Device （键盘设备的隐藏端口）",d:{"Tezlik":"Full-Speed (12 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x1A2C / 0x2124","Max quvvat":"100 mA","Endpoint":"EP1 IN  Interrupt，8字节，间隔时间为10毫秒"},note:"USB interrupt传输实际上是主机的周期性请求 （polling）：控制器每 10 ms 请求键盘."},
-      {n:"端口 2： 游戏鼠标",d:{"Tezlik":"Full-Speed (12 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x046D / 0xC08B","Max quvvat":"300 mA","Endpoint":"EP1 IN  Interrupt，8字节，间隔时间为 1 ms （1000 Hz）"}},
-      {n:"端口 3： HD USB 相机",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x0C45 / 0x636B","Max quvvat":"500 mA","Endpoint":"EP1 IN — Isochronous, 3 × 1024 bayt / mikrokadr (video); EP3 IN — Isochronous (mikrofon)"},note:"Izoxron uzatish: har 125 µs da kafolatlangan oyna. 3 × 1024 bayt × 8000 = 24,6 MB/s — kameraga ajratilgan maksimum."},
-      {n:"端口 4： USB闪存驱动器 （超速）",d:{"Tezlik":"SuperSpeed (5 Gbit/s)","bcdUSB":"3.20","VID / PID":"0x0781 / 0x5581","Max quvvat":"896 mA","Endpoint":"EP1 IN，EP2 OUT  大量，1024字节"},note:"大量不保证时间，但无错误 （有转发）. 对于文件来说是理想的."},
-      {n:"Port 5: Generic USB Hub (USB 2.0)",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"2.00","Portlar":"4","Ulangan":"蓝牙适配器 （全速12 Mbit/s）"},note:"核心上的所有设备都会共享480 Mbps的频道."},
-      {n:"Port 6: USB 3.0 flash, USB 2.0 portga ulangan",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"3.20","Max quvvat":"500 mA","Endpoint":"Bulk"},note:"Qurilma USB 3.2 ni qo‘llaydi (bcdUSB 3.20), lekin port USB 2.0 — tezlik 480 Mbit/s ga tushdi."}
+      {n:"Port 1: HID Keyboard Device",d:{"Tezlik":"Full-Speed (12 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x1A2C / 0x2124","最大功率":"100 mA","Endpoint":"EP1 IN——Interrupt，8 字节，间隔 10 ms"},note:"USB 的“interrupt”传输实际上是主机的定期轮询（polling）：控制器每 10 ms 询问一次键盘。"},
+      {n:"Port 2: Gaming Mouse",d:{"Tezlik":"Full-Speed (12 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x046D / 0xC08B","最大功率":"300 mA","Endpoint":"EP1 IN——Interrupt，8 字节，间隔 1 ms（1000 Hz）"}},
+      {n:"Port 3: HD USB Camera",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"2.00","VID / PID":"0x0C45 / 0x636B","最大功率":"500 mA","Endpoint":"EP1 IN — Isochronous, 3 × 1024 bayt / mikrokadr (video); EP3 IN — Isochronous (mikrofon)"},note:"等时传输：每 125 µs 一个有保证的时间窗口。3 × 1024 字节 × 8000 = 24.6 MB/s——分配给摄像头的最大值。"},
+      {n:"Port 4: USB Flash Drive (SuperSpeed)",d:{"Tezlik":"SuperSpeed (5 Gbit/s)","bcdUSB":"3.20","VID / PID":"0x0781 / 0x5581","最大功率":"896 mA","Endpoint":"EP1 IN、EP2 OUT——Bulk，1024 字节"},note:"Bulk——时间无保证，但无差错（有重传）。非常适合传文件。"},
+      {n:"Port 5: Generic USB Hub (USB 2.0)",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"2.00","Portlar":"4","Ulangan":"Bluetooth Adapter (Full-Speed 12 Mbit/s)"},note:"集线器上的所有设备共享其 480 Mbit/s 通道。"},
+      {n:"端口 6：USB 3.0 闪存盘插在 USB 2.0 端口上",d:{"Tezlik":"High-Speed (480 Mbit/s)","bcdUSB":"3.20","最大功率":"500 mA","Endpoint":"Bulk"},note:"设备支持 USB 3.2（bcdUSB 3.20），但端口是 USB 2.0——速度降到 480 Mbit/s。"}
     ];
     var tree=w.querySelector('.a12-tree'), pr=w.querySelector('.a12-pr'), view='type';
     function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
     function showDev(k){
-      var d=D[k], h='<h5>'+esc(d.n)+'</h5><table><tr><td>Turi</td><td>'+esc(d.c)+'</td></tr>';
+      var d=D[k], h='<h5>'+esc(d.n)+'</h5><table><tr><td>类型</td><td>'+esc(d.c)+'</td></tr>';
       var any=false; ['IRQ','IO','Memory','DMA'].forEach(function(t){ (d.r[t]||[]).forEach(function(v){ any=true; h+='<tr><td>'+(t==='IO'?'I/O Range':t==='IRQ'?'IRQ':t==='DMA'?'DMA':'Memory Range')+'</td><td>'+esc(v)+'</td></tr>'; }); });
-      if(!any) h+='<tr><td>其他资源</td><td>这个设备没有使用任何资源.</td></tr>';
+      if(!any) h+='<tr><td>Resources</td><td>This device isn’t using any resources.</td></tr>';
       h+='</table>'; if(d.note) h+='<div class="a12-note">:ik-info: '+esc(d.note)+'</div>'; pr.innerHTML=h;
     }
     function showUsb(i){ var u=USB[i], h='<h5>'+esc(u.n)+'</h5><table>'; for(var k in u.d) h+='<tr><td>'+esc(k)+'</td><td>'+esc(u.d[k])+'</td></tr>'; h+='</table>'; if(u.note) h+='<div class="a12-note">:ik-info: '+esc(u.note)+'</div>'; pr.innerHTML=h; }
@@ -806,7 +806,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       }
       tree.innerHTML=h; bind();
     }
-    w.querySelectorAll('[data-v]').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('[data-v]').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); view=b.dataset.v; render(); pr.innerHTML='<h5>特性：</h5><p style="color:var(--muted)">在左边选择一个设备.</p>'; }); });
+    w.querySelectorAll('[data-v]').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('[data-v]').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); view=b.dataset.v; render(); pr.innerHTML='<h5>属性</h5><p style="color:var(--muted)">请在左侧选择设备。</p>'; }); });
     render();
   })();
   </script>
@@ -821,22 +821,22 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"在 USB 2 端口上的 USB 3 内存","task":"<p>在模拟器中打开Port 6.</p>","predict":{"q":"文件复制速度大约是多少？","o":["35–40 MB/s","400 MB/s","5 GB/s","12 MB/s"],"a":0},"result":"高速 （480 Mbit/s） →实际上是 ~3540 MB/s","why":"Ulanish tezligini eng sekin tomon belgilaydi. Qurilma USB 3.2 ni qo‘llasa ham, port faqat USB 2.0.","more":"USB 3 端口通常可以用蓝色塑料或SS标志来区分."},
-   {"t":"键盘终端点","task":"<p>阅读\"端口 1： HID键盘设备\"的特性.</p>","predict":{"q":"如何让USB键盘向处理器发送断开？","o":["主机控制器会定期请求它，如果有新的数据，则控制器将向处理器发送断开","键盘将信号传送到 IRQ1","处理器每 1 ns 索取一个键盘","键盘可以使用DMA直接记录到屏幕上"],"a":0},"result":"设备无法在USB上自行语：请求主机 （间隔10毫秒）","why":"USB — xost boshqaradigan shina. «Interrupt transfer» — bu kafolatlangan davriy so‘rov; protsessorga esa xHCI kontrollerining MSI uzilishi keladi.","more":"因此 ， USB 键盘本身没有 IRQ 资源 （在模拟器中点击HID Keyboard Device）."},
-   {"t":"视频卡的地址窗口为 12 GB","task":"<p>在 Resources by type → Memory 中找到最大的范围.</p>","predict":{"q":"这个窗口代表什么？","o":["处理器通过 MMIO 完全查看视频内存 （Resizable BAR）","视频卡耗费了12GB的存储空间","这是一个错误，需要关闭设备","这是磁盘缓存"],"a":0},"result":"[6000000000 – 62FFFFFFFF] = 0x300000000 bayt = 12 GiB","why":"MMIO 窗口不占用 RAM 它是地址框中的一个空洞.当启动可缩小 BAR 时，它就等于整个 VRAM 的容量.","more":"当Resizable BAR打开时，这个窗口通常是256 MB."},
-   {"t":"Umumiy IRQ","task":"<p>查看类型的资源 → IRQ.</p>","predict":{"q":"如果两台设备都在相同的 IRQ （16），这是一个错误吗？","o":["不，可以共享PCI线路断裂 司机轮流检查","是的，这两者都没有.","是的，计算机无法启动","这只能在USB上"],"a":0},"result":"在PCI和PCIe中 ， IRC共享的合法机制","why":"每个ISR都会检查自己的设备是否有这个断路，但在旧的ISA系统中，共享可能导致冲突.","more":"对于MIS设备来说，这并不是一个问题 - 每个都有自己的矢量."}]
+  [{"t":"USB 3 U 盘插在 USB 2 端口","task":"<p>在模拟器中打开“Port 6”。</p>","predict":{"q":"文件复制速度大约是多少？","o":["35–40 MB/s","400 MB/s","5 GB/s","12 MB/s"],"a":0},"result":"High-Speed（480 Mbit/s）→ 实际约 35–40 MB/s","why":"连接速度由最慢的一方决定。虽然设备支持 USB 3.2，但端口只是 USB 2.0。","more":"USB 3 端口通常可通过蓝色塑料或“SS”标志辨认。"},
+   {"t":"键盘的“interrupt”端点","task":"<p>阅读“Port 1: HID Keyboard Device”的属性。</p>","predict":{"q":"USB 键盘如何向处理器发出中断？","o":["主机控制器定期轮询它，如有新数据，控制器向处理器发出中断","键盘自己通过 IRQ1 信号线发出信号","处理器每 1 ns 询问一次键盘","键盘通过 DMA 直接写到屏幕上"],"a":0},"result":"在 USB 中设备不能自己“开口”：由主机询问（间隔 10 ms）","why":"USB 是由主机控制的总线。“Interrupt transfer”是有保证的定期轮询；处理器收到的是 xHCI 控制器的 MSI 中断。","more":"因此 USB 键盘本身没有 IRQ 资源（在模拟器中点击“HID Keyboard Device”）。"},
+   {"t":"显卡的 12 GB 地址窗口","task":"<p>在“Resources by type → Memory”中找出最大的范围。</p>","predict":{"q":"这个窗口意味着什么？","o":["处理器通过 MMIO 可看到全部显存（Resizable BAR）","显卡从内存中占用了 12 GB","这是错误，需要禁用设备","这是磁盘缓存"],"a":0},"result":"[6000000000 – 62FFFFFFFF] = 0x300000000 bayt = 12 GiB","why":"MMIO 窗口不占用 RAM——它是地址空间中的一个“空洞”。启用 Resizable BAR 时，它等于全部 VRAM 容量。","more":"若关闭 Resizable BAR，该窗口通常为 256 MB。"},
+   {"t":"Umumiy IRQ","task":"<p>查看“Resources by type → IRQ”。</p>","predict":{"q":"两个设备使用同一个 IRQ（16），这是错误吗？","o":["不是，PCI 线中断可以共享——驱动程序依次检查","是的，两个设备都无法工作","是的，电脑无法启动","这只在 USB 中发生"],"a":0},"result":"在 PCI 和 PCIe 中，IRQ 共享是合法机制","why":"每个 ISR 都检查自己的设备：“这个中断是我的吗？”只有旧的 ISA 设备共享时才会导致冲突。","more":"MSI 设备完全没有这个问题——每个都有自己的向量。"}]
   </script></div>
 
   <h3>自主任务</h3>
   <p class="lead-p">7 道练习，按由易 → 难排列。第 1 题的答案从模拟器中获取；Python 题中 <code>input()</code> 不要带提示文字，然后点击<b>检查</b>按钮。</p>
 
   <div class="w-quiz" data-title="1. 在模拟器中找出答案"><script type="application/json">
-  [{"q":"系统计时器在哪个IRQ工作？","o":["IRQ 0 (ISA)","IRQ 8 (ISA)","IRQ 16 (PCI)","MSI -26"],"a":0,"e":"资源类型 → IRQ： （ISA） 0x00000000 （00） 系统定时器"},
-   {"q":"端口0x0060和0x0064属于哪个设备？","o":["Standard PS/2 Keyboard","通信端口 （COM1）","系统CMOS/实时钟","NVIDIA GeForce RTX 3060"],"a":0,"e":"8042 键盘控制器端口"},
-   {"q":"什么设备没有I/O端口，只有内存和MSI？","o":["标准NVM快速控制器","标准的 SATA AHCI 控制器","Realtek PCIe GbE Family Controller","可编程中断控制器"],"a":0,"e":"这是一个NVMe 纯MMIO和MSI-X设备."},
-   {"q":"哪些设备是IRQ 16？","o":["英特尔 SMBus 和 PCI Express 根端口","视频卡和NVMe","键盘和 COM1","计时器和RTC"],"a":0,"e":"在PCI0x00000010 （16） 两者中 ."},
-   {"q":"网络摄像头使用的是哪种USB传输？","o":["Isochronous","Bulk","Control","Interrupt"],"a":0,"e":"视频和音频的传输时间保证."},
-   {"q":"DMA 资源显示的是哪个频道？","o":["4","0","1","16"],"a":0,"e":"8237 DMA 控制器的连接频道."}]
+  [{"q":"系统定时器工作在哪个 IRQ 上？","o":["IRQ 0 (ISA)","IRQ 8 (ISA)","IRQ 16 (PCI)","MSI -26"],"a":0,"e":"Resources by type → IRQ: (ISA) 0x00000000 (00) System timer."},
+   {"q":"端口 0x0060 和 0x0064 属于哪个设备？","o":["Standard PS/2 Keyboard","Communications Port (COM1)","System CMOS/real time clock","NVIDIA GeForce RTX 3060"],"a":0,"e":"8042 键盘控制器的端口。"},
+   {"q":"哪个设备完全没有 I/O 端口，只有 Memory 和 MSI？","o":["Standard NVM Express Controller","Standard SATA AHCI Controller","Realtek PCIe GbE Family Controller","Programmable interrupt controller"],"a":0,"e":"NVMe 是纯 MMIO 和 MSI-X 设备。"},
+   {"q":"哪些设备共享 IRQ 16？","o":["Intel SMBus 和 PCI Express Root Port","显卡和 NVMe","键盘和 COM1","定时器和 RTC"],"a":0,"e":"两者都是 (PCI) 0x00000010 (16)。"},
+   {"q":"网络摄像头使用哪种 USB 传输类型？","o":["Isochronous","Bulk","Control","Interrupt"],"a":0,"e":"为视频和音频提供时间有保证的传输。"},
+   {"q":"DMA 资源中显示的是哪个通道？","o":["4","0","1","16"],"a":0,"e":"8237 DMA 控制器的级联通道。"}]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="2. 读取 MSI IRQ 编号" data-desc="输入设备管理器中的 PCI IRQ 值，形式为 32 位十六进制数（例如 0xFFFFFFDA）。将其转换为 32 位有符号整数并输出（−38）。如果结果为负，在下一行输出“MSI”，否则输出“Liniya IRQ”。" data-stdin="0xFFFFFFDA">
@@ -923,7 +923,7 @@ else:
 
   <h3>在自己的电脑上：操作步骤与报告</h3>
   <div class="w-order" data-title="还原操作顺序" data-desc="把为报告收集信息的步骤按正确顺序排列。"><script type="application/json">
-  ["devmgmt.msc orqali Qurilmalar dispetcherini ochish","查看 → 依类型下载设备：","查看 → Resources by type： 将至少 10 条记录从 IRQ，IO，Memory 和 DMA 分区移动","msinfo32 → 硬件资源 → 冲突/共享检查","在 USB 设备树查看器中记录每个 USB 设备的速度和传输类型","将 14 GB 文件复制到Flash，测量实际速度并与理论值进行比较"]
+  ["通过 devmgmt.msc 打开设备管理器","View → Devices by type：记录控制器列表","View → Resources by type：从 IRQ、IO、Memory、DMA 部分至少抄录 10 条记录","检查 msinfo32 → Hardware Resources → Conflicts/Sharing","在 USB Device Tree Viewer 中记录每个 USB 设备的速度和传输类型","向 U 盘复制一个 1–4 GB 的文件，测量实际速度并与理论值比较"]
   </script></div>
   <ul class="checklist">
     <li data-pts="2">电脑基本信息（处理器、主板/芯片组、操作系统版本）和控制器清单（USB、SATA/NVMe、音频、网络）</li>
@@ -989,11 +989,11 @@ else:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在调度器中，什么是 （PCI） 0xFFFFFFE4 （-28）？","o":["设备使用 MSI 的消息删除","有一个IRQ冲突","Qurilma ishlamayapti","设备DMA通道 28"],"a":0,"e":"消极的 IRQ 是 MSI."},
-   {"q":"哪个资源不占用RAM，而是指地址框中的窗口？","o":["内存范围 （MMIO）","只有DMA频道","IRQ","没有这样的资源"],"a":0,"e":"MMIO  是对设备注册表的开放窗口."},
-   {"q":"USB 3.2 Gen 1 (5 Gbit/s, 8b/10b) ning kodlashdan keyingi tezligi?","o":["500 MB/s","625 MB/s","5000 MB/s","480 MB/s"],"a":0,"e":"5 × 0,8 / 8 = 0,5 GB/s."},
-   {"q":"bcdUSB = 3.20, tezlik = High-Speed. Bu nimani anglatadi?","o":["如果 USB 3 设备连接到 USB 2 端口 （或电缆）","Qurilma buzilgan","这是一个USB4模式","Drayver eskirgan"],"a":0,"e":"连接是最慢的."},
-   {"q":"哪个USB传输类型可以使用Flash？","o":["Bulk","Isochronous","Interrupt","Faqat Control"],"a":0,"e":"大量时间是不保证的，但没有错误."}]
+  [{"q":"设备管理器中的“(PCI) 0xFFFFFFE4 (-28)”表示什么？","o":["该设备使用 MSI 消息信号中断","存在 IRQ 冲突","设备无法工作","设备使用 DMA 通道 28"],"a":0,"e":"负数 IRQ 即 MSI。"},
+   {"q":"哪种资源不占用 RAM，而是表示地址空间中的一个窗口？","o":["Memory Range (MMIO)","仅 DMA 通道","IRQ","不存在这种资源"],"a":0,"e":"MMIO 是通向设备寄存器的窗口。"},
+   {"q":"USB 3.2 Gen 1（5 Gbit/s，8b/10b）扣除编码后的速度是多少？","o":["500 MB/s","625 MB/s","5000 MB/s","480 MB/s"],"a":0,"e":"5 × 0,8 / 8 = 0,5 GB/s."},
+   {"q":"bcdUSB = 3.20，速度 = High-Speed。这说明什么？","o":["USB 3 设备连接到了 USB 2 端口（或线缆）上","设备已损坏","这是 USB4 模式","驱动程序过旧"],"a":0,"e":"连接按两端中较慢的一方协商。"},
+   {"q":"U 盘使用哪种 USB 传输类型？","o":["Bulk","Isochronous","Interrupt","仅 Control"],"a":0,"e":"Bulk——不保证时间，但无差错。"}]
   </script></div>
 </section>
 
@@ -1015,7 +1015,7 @@ else:
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“USB、HDMI、DisplayPort 和 Thunderbolt 接口的能力”</b>（2 学时）。为你题号对应的工作场景选择所需接口，计算每种接口的标称速度和有效速度，并说明线缆/端口要求和供电（Power Delivery）能力。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["流媒体： 1080p60网络摄像头，USB麦克风，1440p165Hz显示器","视频编辑： 4K 60 Hz （10位） 显示器 ， 外置 2 TB NVMe SSD","笔记本电脑的码头： 2 个显示器，以太网，充电 100 W","音乐录制工作室：USB音频接口 （8通道，96kHz，24位）","网络体育玩家： 360 Hz 1080p 的显示器， 8000 Hz 的鼠标","摄影师： SD卡读取器 （UHS-II）， 5K显示器","Ofis: 3 ta USB 2.0 qurilma bitta hub’da, 1080p monitor","图像接收卡： 4K30 HDMI 在主机上录制","通过 Thunderbolt 的外部显卡 （eGPU）","教育观众室：投影机 （HDMI，距离15米） 和纪录摄像头","虚拟现实模块：通过 DisplayPort / USB-C进行连接","Zaxira nusxa: 4 TB tashqi HDD va USB 3.2 Gen 2 SSD ni solishtirish"]
+  ["主播：1080p60 摄像头、USB 麦克风、1440p 165 Hz 显示器","视频剪辑师：4K 60 Hz 显示器（10 bit）、外置 2 TB NVMe SSD","笔记本扩展坞：2 台显示器、Ethernet、100 W 充电","录音棚：USB 音频接口（8 通道，96 kHz，24 bit）","电竞选手：360 Hz 1080p 显示器、8000 Hz 鼠标","摄影师：SD 读卡器（UHS-II）、5K 显示器","办公室：一个集线器上接 3 个 USB 2.0 设备，1080p 显示器","视频采集卡：录制游戏主机的 4K30 HDMI 信号","通过 Thunderbolt 连接的外置显卡（eGPU）","教室：投影仪（HDMI，距离 15 m）和实物展台","VR 头显：通过 DisplayPort / USB-C 连接","备份：比较 4 TB 外置 HDD 和 USB 3.2 Gen 2 SSD"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1213,7 +1213,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1227,7 +1227,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1359,7 +1359,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

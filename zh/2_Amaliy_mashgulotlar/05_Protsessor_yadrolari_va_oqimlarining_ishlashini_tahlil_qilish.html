@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A05", "kind": "amaliy", "num": 5, "prog": "kte", "title": "分析处理器核心与线程的运行", "lead": "Task Manager显示“6 cores, 12 logical processors”。这12个“处理器”中哪两个其实是同一个核心？可以把程序的线程“锁定”到哪些核心上，这对速度有什么影响？今天我们实际分析核心与线程：用系统命令获取档案，在Task Manager的Details选项卡中清点线程，用<b>affinity</b>（绑定核心）做实验，并用Python计算结果。", "duration": "2 个学时（80 分钟）", "goals": ["在实践中区分物理核心、逻辑处理器和软件线程", "使用任务管理器、Resource Monitor、PowerShell 和 Python 查明核心数与线程数", "观察进程的线程数，并把它与负载曲线联系起来", "构造并解读亲和性掩码（bitmask），把进程绑定到指定的逻辑处理器", "根据测量结果计算 SMT（Hyper-Threading）带来的收益", "分析混合架构处理器的线程数和核心类型"], "plan": ["分析处理器核心与线程的运行"], "file": "05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A05", "kind": "amaliy", "num": 5, "prog": "kte", "title": "分析处理器核心与线程的运行", "lead": "Task Manager显示“6 cores, 12 logical processors”。这12个“处理器”中哪两个其实是同一个核心？可以把程序的线程“锁定”到哪些核心上，这对速度有什么影响？今天我们实际分析核心与线程：用系统命令获取档案，在Task Manager的Details选项卡中清点线程，用<b>affinity</b>（绑定核心）做实验，并用Python计算结果。", "duration": "2课时（80分钟）", "goals": ["在实践中区分物理核心、逻辑处理器和软件线程", "使用任务管理器、Resource Monitor、PowerShell 和 Python 查明核心数与线程数", "观察进程的线程数，并把它与负载曲线联系起来", "构造并解读亲和性掩码（bitmask），把进程绑定到指定的逻辑处理器", "根据测量结果计算 SMT（Hyper-Threading）带来的收益", "分析混合架构处理器的线程数和核心类型"], "plan": ["分析处理器核心与线程的运行"], "file": "05_Protsessor_yadrolari_va_oqimlarining_ishlashini_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"物理核心 （physical core）","d":"晶体中真正的计算器：它有自己的输送机，ALU和L1/L2缓存."},
-   {"t":"逻辑处理器","d":"计算机看到的\"处理器\"：一个物理核心可以提供两个逻辑处理器."},
-   {"t":"软件线程","d":"在一个过程中，有成千上万个流程被计算机分类到逻辑处理器中."},
-   {"t":"Affinity (bog‘lanish)","d":"一个过程或流可以执行的逻辑处理器集. 提供一个位 （mask）."},
-   {"t":"关联面罩 （mask）","d":"Har bir bit bitta mantiqiy protsessorni bildiradi: 0, 2, 4 → 2⁰ + 2² + 2⁴ = 21 = 0x15."},
-   {"t":"Prioritet (priority)","d":"规划者如何控制流动：低，正常以下，正常以上，正常高，实时."},
-   {"t":"切换上下文","d":"在核心中，从一个流转到另一个流：存储注册表的状态并加载其他的."},
-   {"t":"Resource Monitor","d":"在Windows中使用的高级监控工具 （图）：进程数量，流量数量，每个处理器的时间表."}
+   {"t":"物理核心（physical core）","d":"芯片上真实的计算单元：拥有自己的流水线、ALU 和 L1/L2 缓存。"},
+   {"t":"逻辑处理器（logical processor）","d":"操作系统看到的“处理器”：启用 SMT 时，一个物理核心提供 2 个逻辑处理器。"},
+   {"t":"软件线程（software thread）","d":"进程内部的一条执行序列。系统中有成千上万个线程，操作系统轮流把它们放到逻辑处理器上。"},
+   {"t":"Affinity（亲和性）","d":"进程或线程允许运行的逻辑处理器集合，用位掩码（mask）表示。"},
+   {"t":"Affinity 掩码（mask）","d":"每一位代表一个逻辑处理器：0、2、4 → 2⁰ + 2² + 2⁴ = 21 = 0x15。"},
+   {"t":"Prioritet (priority)","d":"调度器对线程的优先照顾程度：Low、Below normal、Normal、Above normal、High、Realtime。"},
+   {"t":"上下文切换（context switch）","d":"核心从一个线程切换到另一个：保存寄存器状态，装入另一个线程的状态。"},
+   {"t":"Resource Monitor","d":"Windows 中的增强型监视工具（resmon）：进程、线程数、每个处理器的图表。"}
   ]
   </script></div>
 </section>
@@ -692,10 +692,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p>Windows 通常用<b>相邻编号</b>标记同一物理核心的两个 SMT 线程：逻辑处理器 0 和 1 属于核心 0，2 和 3 属于核心 1，依此类推（确切顺序可用 Sysinternals Coreinfo 等工具查看）。今天的实验就采用这一常见顺序。</p>
   <div class="callout info"><span class="ct">混合架构处理器</span><p>例如 Intel Core i7-12700：8 个 P 核（带 SMT，共 16 线程）+ 4 个 E 核（无 SMT）= 12 核、20 个逻辑处理器。在这样的处理器上，任务管理器显示“Cores: 12, Logical processors: 20”——而不是 12 × 2！</p></div>
   <div class="w-tf" data-title="热身"><script type="application/json">
-  [{"s":"在任务管理器中，Threads的值等于逻辑处理器的数量.","a":false,"e":"Threads — tizimdagi barcha dastur oqimlari (minglab); mantiqiy protsessorlar esa «Logical processors» qatorida."},
-   {"s":"八个核心的 SMT 是你在处理器中使用的 8 个逻辑处理器.","a":true,"e":"没有CMS，每个核心都是一个逻辑处理器."},
-   {"s":"当关联度为0x3时，这个过程只能在逻辑处理器 0和1中运行.","a":true,"e":"0x3 = 0b11: 0- va 1-bitlar yoqilgan."},
-   {"s":"优先考虑\"实时\"是安全而有益的.","a":false,"e":"实时系统流 （鼠标，键盘） 也可以被压缩，从而导致计算机失灵."}]
+  [{"s":"Task Manager 中的“Threads”值等于逻辑处理器的数量。","a":false,"e":"Threads 是系统中全部软件线程（数以千计）；逻辑处理器数则在“Logical processors”一行。"},
+   {"s":"不带 SMT 的 8 核处理器有 8 个逻辑处理器。","a":true,"e":"没有 SMT 时，每个核心就是一个逻辑处理器。"},
+   {"s":"affinity 掩码为 0x3 时，进程只在 0 号和 1 号逻辑处理器上运行。","a":true,"e":"0x3 = 0b11：第 0 位和第 1 位置 1。"},
+   {"s":"把优先级设为“Realtime”总是安全又有益的。","a":false,"e":"Realtime 可能把系统线程（鼠标、键盘）也挤掉，导致计算机“卡死”。"}]
   </script></div>
 </section>
 
@@ -800,10 +800,10 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
       w.querySelector('.a05-pl').innerHTML=pl;
       Array.prototype.forEach.call(w.querySelectorAll('.a05-pl tr'),function(r){ r.addEventListener('click',function(){ sel=+r.dataset.i; if(P[sel][3]!==null && sel!==0 && sel!==5) sel=0; w.querySelector('.a05-pn').textContent=P[sel][0]; draw(); }); });
       Array.prototype.forEach.call(g.querySelectorAll('.lp'),function(d){ var i=+d.dataset.i, on=m.act.indexOf(i)>=0, allowed=!!(mask>>i&1); d.classList.toggle('off',!allowed); var load=on?96:(3+((i*7)%5)); d.querySelector('i').style.height=load+'%'; });
-      w.querySelector('.a05-mask').textContent='Niqob: 0x'+mask.toString(16).toUpperCase()+' ('+bits(mask).length+' 逻辑处理器）';
-      w.querySelector('.a05-cores').textContent='有关物理核心： '+m.cores;
-      var fps=m.work*6; w.querySelector('.a05-fps').textContent='Ish: '+m.work.toFixed(2)+' birlik · '+fps.toFixed(1)+' kadr/s';
-      w.querySelector('.a05-time').textContent=fps?('1800 kadr: '+(1800/fps).toFixed(0)+' s'):'—';
+      w.querySelector('.a05-mask').textContent='Niqob: 0x'+mask.toString(16).toUpperCase()+' ('+bits(mask).length+' 个逻辑处理器）';
+      w.querySelector('.a05-cores').textContent='忙碌的物理核心： '+m.cores;
+      var fps=m.work*6; w.querySelector('.a05-fps').textContent='Ish: '+m.work.toFixed(2)+' 个单位 · '+fps.toFixed(1)+' 帧/秒';
+      w.querySelector('.a05-time').textContent=fps?('1800 帧： '+(1800/fps).toFixed(0)+' s'):'—';
     }
     cb.addEventListener('change',function(e){ var i=+e.target.dataset.i; var nm=e.target.checked?(mask|(1<<i)):(mask&~(1<<i)); if(!nm){ e.target.checked=true; return; } mask=nm; draw(); });
     Array.prototype.forEach.call(w.querySelectorAll('.pre button'),function(b){ b.addEventListener('click',function(){ mask=+b.dataset.m; draw(); }); });
@@ -812,9 +812,9 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
   </script>
 
   <div class="w-trials" data-title="在仿真界面上试一试：先预测"><script type="application/json">
-  [{"t":"同一个数量  不同的强度","task":"<p>首先按一下0，2，4，6 （4个核心） ，然后点击0，1，2，3 （2个核心）.</p>","predict":{"q":"哪个染方式更快？","o":["0,2,4,6","0,1,2,3","4 个逻辑处理器在同一个中","不是两倍，而是十倍."],"a":0},"result":"0,2,4,6: 4,0 birlik (24 kadr/s); 0,1,2,3: 2,5 birlik (15 kadr/s)","why":"在第一种情况下，有4个独立的物理核心.在第二种情况下，只有2个核，每个核都有两个电流，这只是25%的奖金.","more":"因此，计算机的设计者会先将流量分配到不同的物理核心."},
-   {"t":"SMT qancha qo‘shadi?","task":"<p>比较 0，2，...，10 （6核） 的对数和所有 （12） .</p>","predict":{"q":"12个逻辑处理器比6个快多少倍？","o":["2 marta","1,25 marta","1 marta","6 marta"],"a":1},"result":"6.0 个 → 7.5 个： 1.25 次","why":"增加的6个逻辑处理器并不是新的核心，而是现有核心的第二股.","more":"实际上，这个奖金是30%左右，取决于任务的具体情况."},
-   {"t":"一流应用程序","task":"<p>Jadvalda <code>python.exe</code> qatorini bosing (Threads = 1) va «Hammasi (12)» ni tanlang.</p>","predict":{"q":"有多少逻辑处理器？","o":["12","6","1","0"],"a":2},"result":"只有一个逻辑处理器占用了96%的时间，CPU总量约为8%","why":"如果一个程序是单流的，不管它允许多少处理器在affinity中，只能有一个.","more":"因此，Python中的普通循环在任务管理器中只显示8% （100/12） 的负载."}]
+  [{"t":"数量相同，性能不同","task":"<p>请先点击“0,2,4,6（4 个核心）”，再点击“0,1,2,3（2 个核心）”按钮。</p>","predict":{"q":"哪种方案下渲染更快？","o":["0,2,4,6","0,1,2,3","一样——两者都是 4 个逻辑处理器","差距不是 2 倍而是 10 倍"],"a":0},"result":"0,2,4,6：4.0 个单位（24 帧/秒）；0,1,2,3：2.5 个单位（15 帧/秒）","why":"第一种情况下有 4 个独立的物理核心在工作。第二种是 2 个核心、各带 2 个 SMT 线程——只多出 25% 的收益。","more":"出于同样的原因，操作系统调度器也会尽量先把线程分散到不同的物理核心上。"},
+   {"t":"SMT 能增加多少性能？","task":"<p>比较“偶数号 0,2,…,10（6 个核心）”和“全部（12）”。</p>","predict":{"q":"12 个逻辑处理器比 6 个快多少倍？","o":["2 marta","1.25 倍","1 marta","6 marta"],"a":1},"result":"6.0 个单位 → 7.5 个单位：1.25 倍","why":"新增的 6 个逻辑处理器并不是新核心，而是现有核心的第二个线程。","more":"在实际测量中，这项收益随任务不同约为 0–30%——在任务 7 中您将根据自己的结果计算。"},
+   {"t":"单线程程序","task":"<p>点击表格中的 <code>python.exe</code> 一行（Threads = 1），并选择“全部（12）”。</p>","predict":{"q":"会有几个逻辑处理器处于忙碌状态？","o":["12","6","1","0"],"a":2},"result":"只有一个逻辑处理器占用 96%，总 CPU ≈ 8%","why":"如果程序是单线程的，无论 affinity 允许多少处理器，都只有一个在工作。","more":"因此 Python 中的一个简单循环在 Task Manager 里只显示 8%（100/12）的占用率。"}]
   </script></div>
 
   <h3>第 3 步：在自己的电脑上做实验</h3>
@@ -827,7 +827,7 @@ AMD Ryzen 5 5600X 6-Core Processor                6                        12</p
     <li><div class="st-title">恢复</div><p>实验结束后，把 affinity 恢复为“All processors”（重新打开程序时它也会自动复原）。</p></li>
   </ol>
   <div class="w-match" data-title="工具及其显示的信息"><script type="application/json">
-  [["Task Manager → Performance → CPU","核心，逻辑处理器，缓存"],["任务管理器 → Details → Threads","每个过程的流量数"],["Set affinity","进程在哪些逻辑处理器上运行"],["资源监视器 （图）","每个逻辑处理器的图表和进程流"],["Get-CimInstance Win32_Processor","数字核心和逻辑处理器"],["os.cpu_count()","在 Python 中的逻辑处理器数量"]]
+  [["Task Manager → Performance → CPU","Cores、Logical processors、缓存、总占用率"],["Task Manager → Details → Threads","每个进程的线程数"],["Set affinity","进程在哪些逻辑处理器上运行"],["Resource Monitor（resmon）","每个逻辑处理器的图表以及各进程的线程"],["Get-CimInstance Win32_Processor","NumberOfCores 和 NumberOfLogicalProcessors"],["os.cpu_count()","在 Python 中获取逻辑处理器数"]]
   </script></div>
 </section>
 
@@ -1002,11 +1002,11 @@ print(f"Ish: {ish:.2f} birlik")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"任务管理器：Cores 8，逻辑处理器 16. 这意味着什么？","o":["8个物理核心，启动了SMT","16个物理核","8个核心，两个处理器","Gibrid protsessor"],"a":0,"e":"每个核心都有两个逻辑处理器."},
-   {"q":"对于逻辑处理器 1，3，5 的亲和力：","o":["0x2A","0x15","0x7","0x35"],"a":0,"e":"2 + 8 + 32 = 42 = 0x2A."},
-   {"q":"一个流程程序在一个有16个逻辑处理器的计算机上运行时 ， CPU 总利用率大约为：","o":["6%","100%","50%","16%"],"a":0,"e":"100 / 16 ≈ 6%."},
-   {"q":"对于4个逻辑处理器 （6核， SMT） 最快的亲和度选择：","o":["0, 2, 4, 6","0, 1, 2, 3","8, 9, 10, 11","0, 1, 10, 11"],"a":0,"e":"四个不同的物理核心."},
-   {"q":"在任务管理器中，在哪里可以查看流量？","o":["详情 → 选择列 → 主题","Performance → Memory","Startup apps","Services"],"a":0,"e":"在详细标签中启用线程列"}]
+  [{"q":"Task Manager：Cores 8，Logical processors 16。这表示什么？","o":["8 个物理核心，SMT 已启用","16 个物理核心","8 个核心，2 个处理器","混合架构处理器"],"a":0,"e":"每个核心有 2 个逻辑处理器。"},
+   {"q":"逻辑处理器 1、3、5 的 affinity 掩码为：","o":["0x2A","0x15","0x7","0x35"],"a":0,"e":"2 + 8 + 32 = 42 = 0x2A."},
+   {"q":"单线程程序在 16 个逻辑处理器的计算机上全速运行时，总 CPU Utilization 约为：","o":["6%","100%","50%","16%"],"a":0,"e":"100 / 16 ≈ 6%."},
+   {"q":"为 4 个逻辑处理器选择最快的 affinity（6 核，SMT）：","o":["0, 2, 4, 6","0, 1, 2, 3","8, 9, 10, 11","0, 1, 10, 11"],"a":0,"e":"四个独立的物理核心。"},
+   {"q":"在 Task Manager 的哪里查看进程的线程数？","o":["Details → Select columns → Threads","Performance → Memory","Startup apps","Services"],"a":0,"e":"需要在 Details 选项卡中启用 Threads 列。"}]
   </script></div>
 </section>
 
@@ -1037,7 +1037,7 @@ print(f"Ish: {ish:.2f} birlik")
     <li data-pts="2">结论：哪款处理器更适合哪种多媒体任务，原因是什么</li>
   </ul>
   <div class="w-variant" data-title="个人任务（待比较的处理器）"><script type="application/json">
-  ["英特尔酷睿i5-12400和AMD莱森5 5600","采用英特尔核心 i5-13600K 和AMD Ryzen 5 7600X","基于英特尔的i7-12700K和AMD Ryzen 7 5800X","英特尔酷睿i7-13700K和AMD莱森7 7700X","英特尔核心 i9-13900K 和 AMD Ryzen 9 7950X","英特尔核心 i3-12100 和 AMD Ryzen 3 4100","英特尔酷睿i5-1235U （笔记本电脑） 和AMD莱森 5 5625U","英特尔核心 i7-1360P 和 AMD Ryzen 7 7840U","英特尔酷睿Ultra 7 155H 和AMD瑞生7 8845HS","英特尔核心 i5-14400 和 AMD Ryzen 5 7500F","基于英特尔的 i7-14700K 和 AMD Ryzen 7 7800X3D","英特尔酷睿i9-12900H和AMD莱森9 6900HX"]
+  ["Intel Core i5-12400 与 AMD Ryzen 5 5600","Intel Core i5-13600K 与 AMD Ryzen 5 7600X","Intel Core i7-12700K 与 AMD Ryzen 7 5800X","Intel Core i7-13700K 与 AMD Ryzen 7 7700X","Intel Core i9-13900K 与 AMD Ryzen 9 7950X","Intel Core i3-12100 与 AMD Ryzen 3 4100","Intel Core i5-1235U（笔记本）与 AMD Ryzen 5 5625U","Intel Core i7-1360P 与 AMD Ryzen 7 7840U","Intel Core Ultra 7 155H 与 AMD Ryzen 7 8845HS","Intel Core i5-14400 与 AMD Ryzen 5 7500F","Intel Core i7-14700K 与 AMD Ryzen 7 7800X3D","Intel Core i9-12900H 与 AMD Ryzen 9 6900HX"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1233,7 +1233,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1247,7 +1247,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1379,7 +1379,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/2_Amaliy_mashgulotlar/10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/2_Amaliy_mashgulotlar/10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/2_Amaliy_mashgulotlar/10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/2_Amaliy_mashgulotlar/10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "amaliy", "num": 10, "prog": "kte", "title": "确定 PCI Express 设备的技术参数", "lead": "讲座中我们学习了PCI Express的通道和代数。今天我们读取你电脑中每个PCIe设备的“档案”：<b>Vendor ID</b>和<b>Device ID</b>、最大和当前的<b>链路速度</b>（GT/s）与<b>宽度</b>（x1…x16）。你将学会阅读Device Manager、HWiNFO、GPU-Z以及Linux中<code>lspci</code>的结果，判断设备是在“全功率”运行还是被插槽限制了。", "duration": "2 个学时（80 分钟）", "goals": ["在 Device Manager 中找到 PCIe 设备，并读取其 Hardware Ids 和链路参数", "解读 HWiNFO、GPU-Z、CrystalDiskInfo 和 lspci 输出中的 PCIe 信息", "根据 VEN/DEV 标识符识别制造商和设备", "比较最大链路与当前链路（LnkCap / LnkSta），找出链路降级的原因", "编写 Python 程序，根据 PCIe 代数和链路宽度计算带宽", "从处理器和芯片组通道的角度找出配置瓶颈"], "plan": ["确定 PCI Express 设备的技术参数"], "file": "10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "amaliy", "num": 10, "prog": "kte", "title": "确定 PCI Express 设备的技术参数", "lead": "讲座中我们学习了PCI Express的通道和代数。今天我们读取你电脑中每个PCIe设备的“档案”：<b>Vendor ID</b>和<b>Device ID</b>、最大和当前的<b>链路速度</b>（GT/s）与<b>宽度</b>（x1…x16）。你将学会阅读Device Manager、HWiNFO、GPU-Z以及Linux中<code>lspci</code>的结果，判断设备是在“全功率”运行还是被插槽限制了。", "duration": "2课时（80分钟）", "goals": ["在 Device Manager 中找到 PCIe 设备，并读取其 Hardware Ids 和链路参数", "解读 HWiNFO、GPU-Z、CrystalDiskInfo 和 lspci 输出中的 PCIe 信息", "根据 VEN/DEV 标识符识别制造商和设备", "比较最大链路与当前链路（LnkCap / LnkSta），找出链路降级的原因", "编写 Python 程序，根据 PCIe 代数和链路宽度计算带宽", "从处理器和芯片组通道的角度找出配置瓶颈"], "plan": ["确定 PCI Express 设备的技术参数"], "file": "10_PCI_Express_qurilmalarining_texnik_parametrlarini_aniqlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"提供商ID （VEN）","d":"这是一个由PCI-SIG授予制造商的16位代码：10DE  NVIDIA，8086  Intel，1022  AMD，10EC  Realtek."},
-   {"t":"设备 ID （DEV）","d":"这是一个16位的编码，是制造商给设备的.使用VEN+DEV对来选择驱动程序."},
-   {"t":"Hardware Ids","d":"Windows’dagi to‘liq identifikator satri: PCI\\VEN_xxxx&DEV_xxxx&SUBSYS_xxxxxxxx&REV_xx."},
-   {"t":"Class code","d":"设备类别： 03 显示控制器， 01 存储 （01 08 NVMe）， 02 网络， 06 桥梁 （根端口）."},
-   {"t":"最多 / 当前链接速度","d":"设备支持的最大和当前约定的线路速度 （2.5 / 5 / 8 / 16 / 32 GT/s）."},
-   {"t":"最多 / 当前链接宽度","d":"最多和当前线的数量为：x1，x2，x4，x8，x16."},
-   {"t":"LnkCap / LnkSta","d":"在Linux lspci -vv 输出中的行：链接能力和链接状态 ."},
-   {"t":"Bus:Device.Function (BDF)","d":"PCI qurilmaning manzili, masalan 01:00.0 — 1-shina, 0-qurilma, 0-funksiya."}
+   {"t":"Vendor ID (VEN)","d":"PCI-SIG 分配给厂商的 16 位代码：10DE——NVIDIA，8086——Intel，1022——AMD，10EC——Realtek。"},
+   {"t":"Device ID (DEV)","d":"厂商分配给自家设备的 16 位代码。VEN + DEV 组合用于选择驱动程序。"},
+   {"t":"Hardware Ids","d":"Windows 中的完整标识符字符串：PCI\\VEN_xxxx&DEV_xxxx&SUBSYS_xxxxxxxx&REV_xx。"},
+   {"t":"Class code","d":"设备类别：03——显示控制器，01——存储（01 08——NVMe），02——网络，06——桥（root port）。"},
+   {"t":"Max / Current link speed","d":"设备支持的最大链路速度和当前协商的速度（2.5 / 5 / 8 / 16 / 32 GT/s）。"},
+   {"t":"Max / Current link width","d":"最大和当前的通道数：x1、x2、x4、x8、x16。"},
+   {"t":"LnkCap / LnkSta","d":"Linux lspci -vv 输出中的行：Link Capabilities（能力）和 Link Status（当前状态）。"},
+   {"t":"Bus:Device.Function (BDF)","d":"PCI 设备的地址，例如 01:00.0——总线 1、设备 0、功能 0。"}
   ]
   </script></div>
 </section>
@@ -696,10 +696,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 tezlik      = liniya_MB_s * kenglik
 ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot))</pre>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"这是一个英特尔公司的代码.","a":true,"e":"8086 是英特尔著名的处理器."},
-   {"s":"如果一个空白的显卡当前速度为2.5Gt/s，那么它就是故障.","a":false,"e":"Energiya tejash rejimi; yuklama berilsa ko‘tariladi."},
-   {"s":"当前宽度通常不会随着下载而变化.","a":true,"e":"Kenglik odatda link training paytida aniqlanadi; x16 karta x8 ko‘rsatsa — slot yoki liniyalar bo‘lishilgan."},
-   {"s":"01:00.0 yozuvi 1-shinadagi 0-qurilmaning 0-funksiyasini bildiradi.","a":true,"e":"Bus:Device.Function — PCI manzili."}]
+  [{"s":"VEN_8086 是 Intel 公司的代码。","a":true,"e":"8086 这个代码暗指 Intel 的著名处理器。"},
+   {"s":"如果空闲显卡的当前速度为 2.5 GT/s，说明显卡有故障。","a":false,"e":"节能模式；有负载时会升高。"},
+   {"s":"当前宽度（current width）通常不随负载变化。","a":true,"e":"宽度通常在链路训练（link training）时确定；x16 显卡显示 x8，说明插槽或通道被共享。"},
+   {"s":"01:00.0 表示总线 1 上设备 0 的功能 0。","a":true,"e":"Bus:Device.Function——PCI 地址。"}]
   </script></div>
 </section>
 
@@ -761,22 +761,22 @@ ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot
     var w=document.getElementById('a10-dm'); if(!w) return;
     var SPD={1:'2.5 GT/s',2:'5.0 GT/s',3:'8.0 GT/s',4:'16.0 GT/s',5:'32.0 GT/s'};
     var DEV=[
-      {cat:'Display adapters',n:'在 NVIDIA GeForce GPU 中',hw:'PCI\\VEN_10DE&DEV_2803&SUBSYS_40E81462&REV_A1',loc:'PCI bus 1, device 0, function 0',cs:1,ms:4,cw:16,mw:16,gpu:1,
-       an:':ik-info: Bo‘sh holatda tezlik Gen 1 (2.5 GT/s) — energiya tejash. «Yuklama berish» ni bosing: Gen 4 ga ko‘tariladi. Kenglik x16/x16 — to‘liq.'},
-      {cat:'Storage controllers',n:'标准NVM快速控制器',hw:'PCI\\VEN_144D&DEV_A80A&SUBSYS_A801144D&REV_00',loc:'PCI bus 4, device 0, function 0',cs:3,ms:4,cw:4,mw:4,
-       an:':ik-ogoh: Disk Gen 4 x4 ni qo‘llaydi, lekin Gen 3 x4 da ishlayapti: u chipsetdagi Gen 3 M.2 uyasiga o‘rnatilgan. Tezlik ≈ 7,9 dan ≈ 3,9 GB/s ga tushgan — diskni protsessorga ulangan Gen 4 M.2 uyasiga ko‘chirish tavsiya etiladi.'},
-      {cat:'Storage controllers',n:'标准的 SATA AHCI 控制器',hw:'PCI\\VEN_8086&DEV_7AE2&SUBSYS_7D251462&REV_11',loc:'PCI bus 0, device 23, function 0',cs:0,ms:0,cw:0,mw:0,
-       an:':ik-info: Bu chipset ichidagi integratsiyalashgan kontroller (bus 0) — tashqi PCIe ulanish parametrlari yo‘q. SATA disklar shu orqali ishlaydi.'},
+      {cat:'Display adapters',n:'NVIDIA GeForce GPU（示例）',hw:'PCI\\VEN_10DE&DEV_2803&SUBSYS_40E81462&REV_A1',loc:'PCI bus 1, device 0, function 0',cs:1,ms:4,cw:16,mw:16,gpu:1,
+       an:':ik-info: 空闲时速度为 Gen 1 (2.5 GT/s)——节能。点击“施加负载”：会升到 Gen 4。宽度 x16/x16——完整。'},
+      {cat:'Storage controllers',n:'Standard NVM Express Controller',hw:'PCI\\VEN_144D&DEV_A80A&SUBSYS_A801144D&REV_00',loc:'PCI bus 4, device 0, function 0',cs:3,ms:4,cw:4,mw:4,
+       an:':ik-ogoh: 硬盘支持 Gen 4 x4，却运行在 Gen 3 x4：它装在芯片组的 Gen 3 M.2 插槽中。速度从 ≈ 7.9 降到 ≈ 3.9 GB/s——建议把硬盘移到直连处理器的 Gen 4 M.2 插槽。'},
+      {cat:'Storage controllers',n:'Standard SATA AHCI Controller',hw:'PCI\\VEN_8086&DEV_7AE2&SUBSYS_7D251462&REV_11',loc:'PCI bus 0, device 23, function 0',cs:0,ms:0,cw:0,mw:0,
+       an:':ik-info: 这是芯片组内部的集成控制器（bus 0）——没有外部 PCIe 链路参数。SATA 硬盘通过它工作。'},
       {cat:'Network adapters',n:'Realtek PCIe GbE Family Controller',hw:'PCI\\VEN_10EC&DEV_8168&SUBSYS_7D251462&REV_15',loc:'PCI bus 6, device 0, function 0',cs:1,ms:1,cw:1,mw:1,
-       an:':ik-ok: Gen 1 x1 = 250 MB/s — 1 Gbit/s (125 MB/s) Ethernet uchun yetarli. Hammasi joyida.'},
-      {cat:'Network adapters',n:'英特尔 Wi-Fi 6 适配器 （示例）',hw:'PCI\\VEN_8086&DEV_2725&SUBSYS_00248086&REV_1A',loc:'PCI bus 5, device 0, function 0',cs:2,ms:2,cw:1,mw:1,
-       an:':ik-ok: Gen 2 x1 = 500 MB/s ≈ 4 Gbit/s — Wi-Fi 6 ning 2,4 Gbit/s maksimumi uchun yetarli.'},
-      {cat:'System devices',n:'在PCI Express根端口中',hw:'PCI\\VEN_8086&DEV_A70D&SUBSYS_7D251462&REV_01',loc:'PCI bus 0, device 1, function 0',cs:4,ms:5,cw:16,mw:16,
-       an:':ik-info: Videokarta ulangan protsessor porti. Port Gen 5 ni qo‘llaydi, karta esa Gen 4 — ulanish Gen 4 da kelishiladi (bo‘sh holatda port ham pasayadi).'}];
+       an:':ik-ok: Gen 1 x1 = 250 MB/s——对 1 Gbit/s（125 MB/s）以太网足够。一切正常。'},
+      {cat:'Network adapters',n:'Intel Wi-Fi 6 适配器（示例）',hw:'PCI\\VEN_8086&DEV_2725&SUBSYS_00248086&REV_1A',loc:'PCI bus 5, device 0, function 0',cs:2,ms:2,cw:1,mw:1,
+       an:':ik-ok: Gen 2 x1 = 500 MB/s ≈ 4 Gbit/s——足以满足 Wi-Fi 6 的 2.4 Gbit/s 上限。'},
+      {cat:'System devices',n:'PCI Express Root Port',hw:'PCI\\VEN_8086&DEV_A70D&SUBSYS_7D251462&REV_01',loc:'PCI bus 0, device 1, function 0',cs:4,ms:5,cw:16,mw:16,
+       an:':ik-info: 连接显卡的处理器端口。端口支持 Gen 5，显卡为 Gen 4——链路按 Gen 4 协商（空闲时端口也会降速）。'}];
     var tree=w.querySelector('.dm-tree'),sel=w.querySelector('.dm-sel'),cur=-1,h='',last='';
     DEV.forEach(function(d,i){if(d.cat!==last){h+='<div class="dm-cat">▾ '+d.cat+'</div>';last=d.cat;}h+='<div class="dm-dev" data-i="'+i+'">'+d.n+'</div>';});
     tree.innerHTML=h;
-    var PROPS=['Device description','Hardware Ids','Location information','现在的链接速度','连接速度最大','当前链接宽度','PCI最大链接宽度'];
+    var PROPS=['Device description','Hardware Ids','Location information','PCI current link speed','PCI max link speed','PCI current link width','PCI max link width'];
     sel.innerHTML=PROPS.map(function(p){return '<option>'+p+'</option>';}).join('');
     function val(){
       if(cur<0){w.querySelector('.dm-val').textContent='';return;}
@@ -784,10 +784,10 @@ ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot
       if(p==='Device description')v=d.n;
       else if(p==='Hardware Ids'){var b=d.hw.split('&');v=d.hw+'\n'+b[0]+'&'+b[1]+'&'+b[2]+'\n'+b[0]+'&'+b[1]+'&'+b[3]+'\n'+b[0]+'&'+b[1];}
       else if(p==='Location information')v=d.loc;
-      else if(!d.ms)v='(bu qurilma uchun mavjud emas)';
-      else if(p==='现在的链接速度')v=d.cs+'   ('+SPD[d.cs]+')';
-      else if(p==='连接速度最大')v=d.ms+'   ('+SPD[d.ms]+')';
-      else if(p==='当前链接宽度')v=d.cw+'   (x'+d.cw+')';
+      else if(!d.ms)v='（此设备不提供）';
+      else if(p==='PCI current link speed')v=d.cs+'   ('+SPD[d.cs]+')';
+      else if(p==='PCI max link speed')v=d.ms+'   ('+SPD[d.ms]+')';
+      else if(p==='PCI current link width')v=d.cw+'   (x'+d.cw+')';
       else v=d.mw+'   (x'+d.mw+')';
       w.querySelector('.dm-val').textContent=v;
     }
@@ -796,15 +796,15 @@ ulanish     = (min(avlod_qurilma, avlod_slot), min(kenglik_qurilma, kenglik_slot
       w.querySelector('.dm-name').textContent=DEV[cur].n+' Properties';w.querySelector('.dm-btn').style.display=DEV[cur].gpu?'':'none';
       w.querySelector('.dm-an').innerHTML=DEV[cur].an;val();});
     sel.addEventListener('change',val);
-    w.querySelector('.dm-btn').addEventListener('click',function(){var d=DEV[0];d.cs=d.cs===1?4:1;this.textContent=d.cs===4?'Yuklamani to‘xtatish':'给 GPU 施加负载（render test）';
-      w.querySelector('.dm-an').innerHTML=d.cs===4?':ik-ok: Yuklama ostida ulanish Gen 4 x16 (16.0 GT/s) ga ko‘tarildi — karta to‘liq imkoniyatda. Yuklama tugagach, yana Gen 1 ga tushadi.':d.an;val();});
+    w.querySelector('.dm-btn').addEventListener('click',function(){var d=DEV[0];d.cs=d.cs===1?4:1;this.textContent=d.cs===4?'停止负载':'给 GPU 施加负载（render test）';
+      w.querySelector('.dm-an').innerHTML=d.cs===4?':ik-ok: 负载下链路升到 Gen 4 x16 (16.0 GT/s)——显卡全力运行。负载结束后又降到 Gen 1。':d.an;val();});
   })();
   </script>
   <div class="w-quiz" data-title="关于仿真界面的问题"><script type="application/json">
-  [{"q":"哪个设备受到插槽的限制？","o":["标准NVM快速控制器","这是一个 Realtek PCIe GbE","Wi-Fi adapter","在 SATA AHCI 控制器中"],"a":0,"e":"最多4 （16Gt/s），当前3 （8Gt/s） 持续减速，而不是节能."},
-   {"q":"VEN_144D 是哪个制造商的？","o":["Samsung","NVIDIA","Intel","Realtek"],"a":0,"e":"144D — Samsung Electronics."},
-   {"q":"为什么 SATA AHCI 控制器没有链接速度？","o":["它集成在芯片组 （bus 0） 中","U buzilgan","U USB qurilma","Drayver o‘rnatilmagan"],"a":0,"e":"集成控制器没有通过外部PCIe线路连接."},
-   {"q":"这是一个 Realtek 网络卡 Gen 1 x1.这对一GB Ethernet来说足够吗？","o":["Ha: 250 MB/s > 125 MB/s","不，我们需要基因3","仅适用于Wi-Fi","Bilib bo‘lmaydi"],"a":0,"e":"1 Gbit/s = 125 MB/s."}]
+  [{"q":"哪个设备受插槽限制？","o":["Standard NVM Express Controller","Realtek PCIe GbE","Wi-Fi adapter","SATA AHCI Controller"],"a":0,"e":"Max 4 (16 GT/s)，current 3 (8 GT/s)——是持续降速，而非节能。"},
+   {"q":"VEN_144D 属于哪个厂商？","o":["Samsung","NVIDIA","Intel","Realtek"],"a":0,"e":"144D——Samsung Electronics。"},
+   {"q":"SATA AHCI 控制器为什么没有 link speed？","o":["它集成在芯片组内部（bus 0）","它已损坏","它是 USB 设备","未安装驱动程序"],"a":0,"e":"集成控制器不是通过外部 PCIe 通道连接的。"},
+   {"q":"Realtek 网卡为 Gen 1 x1。对 1 Gbit 以太网够用吗？","o":["Ha: 250 MB/s > 125 MB/s","不够，需要 Gen 3","只够 Wi-Fi 用","无法得知"],"a":0,"e":"1 Gbit/s = 125 MB/s."}]
   </script></div>
 
   <h3>示范任务 2：HWiNFO、GPU-Z、CrystalDiskInfo 和 lspci</h3>
@@ -850,9 +850,9 @@ for nom, mg, mx, cg, cx in qurilmalar:
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"GPU-Z satri","task":"<p><code>Bus Interface: PCIe x16 4.0 @ x8 4.0</code> (o‘yin ishlab turibdi).</p>","predict":{"q":"Nima bo‘lgan?","o":["卡在x8上运行 槽或分线","Energiya tejash","Hammasi normal x16","Drayver eski"],"a":0},"result":"宽度减为x8","why":"Yuklama ostida avlod 4.0 — demak energiya tejash emas. Kenglik x8: karta ikkinchi slotda yoki M.2 uyasi bilan liniyalar bo‘lishilgan.","more":"检查\"地图指南\"中的线条划分表."},
-   {"t":"LnkSta","task":"<p><code>LnkCap: Speed 8GT/s, Width x4</code> / <code>LnkSta: Speed 8GT/s, Width x2 (downgraded)</code></p>","predict":{"q":"Tezlik qancha?","o":["≈ 1,97 GB/s","≈ 3,94 GB/s","≈ 985 MB/s","≈ 7.9 GB/s"],"a":0},"result":"Gen 3 x2 ≈ 1969 MB/s","why":"宽度减半： 984.6 × 2"},
-   {"t":"Hardware Ids","task":"<p><code>PCI\\VEN_1022&amp;DEV_….</code></p>","predict":{"q":"Ishlab chiqaruvchi?","o":["AMD","Intel","NVIDIA","Samsung"],"a":0},"result":"AMD","why":"1022  AMD （处理器和芯片组设备）. 1002 也可以在AMD （前ATI） 的显卡上使用."}]
+  [{"t":"GPU-Z 中的一行","task":"<p><code>Bus Interface: PCIe x16 4.0 @ x8 4.0</code>（游戏正在运行）。</p>","predict":{"q":"发生了什么？","o":["显卡运行在 x8——插槽或通道被共享","节能","一切正常，x16","驱动程序过旧"],"a":0},"result":"宽度降到了 x8","why":"负载下代数为 4.0——说明不是节能。宽度 x8：显卡插在第二个插槽，或与 M.2 插槽共享通道。","more":"请查看主板手册中的通道分配表。"},
+   {"t":"LnkSta","task":"<p><code>LnkCap: Speed 8GT/s, Width x4</code> / <code>LnkSta: Speed 8GT/s, Width x2 (downgraded)</code></p>","predict":{"q":"速度是多少？","o":["≈ 1.97 GB/s","≈ 3.94 GB/s","≈ 985 MB/s","≈ 7.9 GB/s"],"a":0},"result":"Gen 3 x2 ≈ 1969 MB/s","why":"宽度减半：984.6 × 2。"},
+   {"t":"Hardware Ids","task":"<p><code>PCI\\VEN_1022&amp;DEV_….</code></p>","predict":{"q":"制造商是谁？","o":["AMD","Intel","NVIDIA","Samsung"],"a":0},"result":"AMD","why":"1022——AMD（处理器和芯片组设备）。AMD（原 ATI）显卡上也会见到 1002。"}]
   </script></div>
 </section>
 
@@ -1065,11 +1065,11 @@ print("DMI tor bo‘g‘iz" if pch > dmi else "DMI yetarli")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在设备管理器中查看连接树的模式是什么？","o":["查看 → 通过连接的设备","查看 → 依类型的设备","动作 → 对硬件更改进行扫描","查看 → 显示隐藏设备"],"a":0,"e":"这会显示 Root Port → 设备已连接."},
-   {"q":"GPU-Z: «PCIe x16 3.0 @ x16 3.0». Xulosa?","o":["基因3x16，在全容量","在基因1上运行","x8 ga tushgan","卡不是PCIe"],"a":0,"e":"@之后的当前状态与可能相同."},
-   {"q":"在 lspci 中，[0108] 类代码代表什么设备？","o":["NVMe kontroller","Videokarta","Ethernet","USB kontroller"],"a":0,"e":"01  大量存储， 08  非易失性内存 （NVMe）."},
-   {"q":"基因4x4NVMe，机基因4x2.速度如何？","o":["≈ 3,94 GB/s","≈ 7.88 GB/s","≈ 1,97 GB/s","≈ 15.75 GB/s"],"a":0,"e":"1969 × 2 ≈ 3938 MB/s."},
-   {"q":"CrystalDiskInfo: «PCIe 3.0 x4 | PCIe 4.0 x4». Qaysi qism joriy holat?","o":["Chapdagi (PCIe 3.0 x4)","O‘ngdagi","两者相同","Hech biri"],"a":0,"e":"左边是当前模式，右边是最大可用状态."}]
+  [{"q":"在设备管理器中要查看设备连接树，需要哪种视图？","o":["View → Devices by connection","View → Devices by type","Action → Scan for hardware changes","View → Show hidden devices"],"a":0,"e":"这样就能看到 Root Port → 设备 的连接关系。"},
+   {"q":"GPU-Z：“PCIe x16 3.0 @ x16 3.0”。结论是什么？","o":["Gen 3 x16，全力运行","运行在 Gen 1","x8 ga tushgan","该卡不是 PCIe 设备"],"a":0,"e":"“@”后的当前状态与能力一致。"},
+   {"q":"lspci 中的类别代码 [0108] 表示哪种设备？","o":["NVMe kontroller","显卡","Ethernet","USB kontroller"],"a":0,"e":"01——mass storage，08——Non-Volatile memory（NVMe）。"},
+   {"q":"Gen 4 x4 NVMe，插槽 Gen 4 x2。速度是多少？","o":["≈ 3.94 GB/s","≈ 7.88 GB/s","≈ 1.97 GB/s","≈ 15.75 GB/s"],"a":0,"e":"1969 × 2 ≈ 3938 MB/s."},
+   {"q":"CrystalDiskInfo：“PCIe 3.0 x4 | PCIe 4.0 x4”。哪一部分是当前状态？","o":["左边那个（PCIe 3.0 x4）","右边的","两者相同","Hech biri"],"a":0,"e":"左边是当前模式，右边是支持的最大值。"}]
   </script></div>
 </section>
 
@@ -1312,7 +1312,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1326,7 +1326,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1458,7 +1458,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -669,14 +669,14 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Кодовое имя GPU","d":"Название кристалла графического процессора: GA106, AD107, TU117.Один кристалл может использоваться на нескольких моделях карт."},
-   {"t":"Технологический процесс (nm)","d":"Технологии, по которым производятся транзисторы: 12 нм, 8 нм, 5 нм (TSMC 4N)."},
-   {"t":"Base / Boost clock (базовая)","d":"Базовая и гарантированная максимальная (боуст) частота, МГц. Фактическая частота меняется в зависимости от температуры и мощности."},
-   {"t":"Shaders (ядра CUDA)","d":"Количество унифицированных вычислительных ядер."},
-   {"t":"ROP / TMU","d":"ROP — piksellarni kadr buferiga yozuvchi bloklar; TMU — tekstura bloklari. Fillrate shu sonlarga bog‘liq."},
-   {"t":"Размер заполнения пикселей / текстуры","d":"Sekundiga yoziladigan piksellar (GPixel/s = ROP × chastota) va o‘qiladigan teksellar (GTexel/s = TMU × chastota)."},
-   {"t":"Часы памяти (GPU- Z)","d":"Частота памяти, показанная GPU-Z. Эффективная скорость: GDDR5 ×4, GDDR6 ×8, GDDR6X ×16 (для преобразования в Гбит/с необходимо делить на МГц/1000)."},
-   {"t":"Bus interface","d":"Kartaning PCIe ulanishi: masalan, «PCIe x16 4.0 @ x8 3.0» — karta x16 4.0 ni qo‘llaydi, hozir x8 3.0 rejimida ishlayapti."}
+   {"t":"Кодовое имя GPU (code name)","d":"Название кристалла графического процессора: GA106, AD107, TU117. Один кристалл может использоваться в нескольких моделях карт."},
+   {"t":"Техпроцесс (нм)","d":"Технология изготовления транзисторов: 12 нм, 8 нм, 5 нм (TSMC 4N). Меньше — обычно экономичнее и плотнее."},
+   {"t":"Base / Boost clock","d":"Базовая и гарантированная максимальная (boost) частота, МГц. Реальная частота меняется в зависимости от температуры и мощности."},
+   {"t":"Shaders (CUDA cores)","d":"Число унифицированных вычислительных ядер. Главный множитель при расчёте TFLOPS."},
+   {"t":"ROP / TMU","d":"ROP — блоки, записывающие пиксели в буфер кадра; TMU — текстурные блоки. Fillrate зависит от их числа."},
+   {"t":"Pixel / Texture fillrate","d":"Пиксели, записываемые за секунду (GPixel/s = ROP × частота), и тексели, читаемые за секунду (GTexel/s = TMU × частота)."},
+   {"t":"Memory clock (GPU-Z)","d":"Частота памяти, которую показывает GPU-Z. Эффективная скорость: GDDR5 — ×4, GDDR6 — ×8, GDDR6X — ×16 (для перевода в Гбит/с МГц ещё нужно разделить на 1000)."},
+   {"t":"Bus interface","d":"PCIe-подключение карты: например, «PCIe x16 4.0 @ x8 3.0» — карта поддерживает x16 4.0, а сейчас работает в режиме x8 3.0."}
   ]
   </script></div>
 </section>
@@ -773,7 +773,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function f1(x){return x.toFixed(1);}
     function calc(c){ var eff=c.mclk*c.mult/1000; return {eff:eff,bwgs:c.bw/8*eff,pix:c.rop*c.boost/1000,tex:c.tmu*c.boost/1000,tf:c.sh*c.boost*2/1e6}; }
     function gz(c){ var k=calc(c);
-      return '<div class="gz"><div class="hd"><span>Графическая карта</span><span>учебная копия</span></div>'+
+      return '<div class="gz"><div class="hd"><span>Graphics Card</span><span>учебная копия</span></div>'+
       '<div class="r2"><label>Name</label><span>'+c.n+'</span></div>'+
       '<div class="r"><label>GPU</label><span>'+c.g+'</span><label>Revision</label><span>'+c.rev+'</span></div>'+
       '<div class="r"><label>Technology</label><span>'+c.nm+'</span><label>Die Size</label><span>'+c.die+'</span></div>'+
@@ -782,21 +782,21 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
       '<div class="r2"><label>Bus Interface</label><span>'+c.bus+'</span></div>'+
       '<div class="r"><label>ROPs/TMUs</label><span>'+c.rop+' / '+c.tmu+'</span><label>Shaders</label><span>'+c.sh+' Unified</span></div>'+
       '<div class="r"><label>DirectX Support</label><span>'+c.dx+'</span><label>Driver</label><span>31.0.15.xxxx</span></div>'+
-      '<div class="r"><label>Pixel Fillrate</label><span>'+f1(k.pix)+' Пиксели в секунду</span><label>Заполнение текстуры</label><span>'+f1(k.tex)+' GTexel/s</span></div>'+
+      '<div class="r"><label>Pixel Fillrate</label><span>'+f1(k.pix)+' GPixel/s</span><label>Texture Fillrate</label><span>'+f1(k.tex)+' GTexel/s</span></div>'+
       '<div class="r"><label>Memory Type</label><span>'+c.mt+'</span><label>Bus Width</label><span>'+c.bw+' bit</span></div>'+
       '<div class="r"><label>Memory Size</label><span>'+c.ms+' MB</span><label>Bandwidth</label><span>'+f1(k.bwgs)+' GB/s</span></div>'+
       '<div class="r"><label>GPU Clock</label><span>'+c.base+' MHz</span><label>Memory</label><span>'+c.mclk+' MHz</span></div>'+
       '<div class="r"><label>Boost</label><span>'+c.boost+' MHz</span><label>TDP</label><span>'+c.tdp+' W</span></div>'+
       '<div class="ck"><b class="y">OpenCL</b><b class="y">CUDA</b><b class="y">DirectCompute</b><b class="'+(c.rt==='—'?'n':'y')+'">Ray Tracing</b><b class="y">Vulkan</b><b class="y">PhysX</b></div></div>'; }
     function nv(c){ var k=calc(c);
-      var rows=[["GPU processor:",c.n.replace('NVIDIA ','')],["Driver version:","5xx.xx (namunaviy)"],["Driver Type:","DCH"],["Уровень функции Direct3D:",c.dx.replace(/.*\(/,'').replace(')','')],["CUDA Cores:",c.sh],["Графический заряд:",c.boost+" MHz"],["Скорость обработки данных памяти:",k.eff.toFixed(2)+" Gbps"],["Memory interface:",c.bw+"-bit"],["Memory bandwidth:",k.bwgs.toFixed(2)+" GB/s"],["Общая доступная графическая память:",(c.ms+16304)+" MB"],["Выделенная видеопамять:",c.ms+" MB "+c.mt.split(' ')[0]],["Система видео memory:","0 MB"],["Общая системная память:","16304 MB"],["Версия видео BIOS:",c.bios],["IRQ:","Not used"],["Bus:",c.bus.indexOf('x8')>0?"PCI Express x8 Gen4":(c.bus.indexOf('3.0')>0?"PCI Express x16 Gen3":"PCI Express x16 Gen4")]];
-      return '<div class="nv"><div class="t">Информация о системе</div><table>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</table></div>'; }
+      var rows=[["GPU processor:",c.n.replace('NVIDIA ','')],["Driver version:","5xx.xx (пример)"],["Driver Type:","DCH"],["Direct3D feature level:",c.dx.replace(/.*\(/,'').replace(')','')],["CUDA Cores:",c.sh],["Graphics boost clock:",c.boost+" MHz"],["Memory data rate:",k.eff.toFixed(2)+" Gbps"],["Memory interface:",c.bw+"-bit"],["Memory bandwidth:",k.bwgs.toFixed(2)+" GB/s"],["Total available graphics memory:",(c.ms+16304)+" MB"],["Dedicated video memory:",c.ms+" MB "+c.mt.split(' ')[0]],["System video memory:","0 MB"],["Shared system memory:","16304 MB"],["Video BIOS version:",c.bios],["IRQ:","Not used"],["Bus:",c.bus.indexOf('x8')>0?"PCI Express x8 Gen4":(c.bus.indexOf('3.0')>0?"PCI Express x16 Gen3":"PCI Express x16 Gen4")]];
+      return '<div class="nv"><div class="t">System Information — Display</div><table>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</table></div>'; }
     function ai(c){ var k=calc(c);
       function g(t,rows){ return '<div class="g">'+t+'</div>'+rows.map(function(r){return '<div class="rw"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>';}).join(''); }
-      return '<div class="ai">'+g('Свойства графического процессора',[["Video Adapter",c.n],["GPU Code Name (процессор)",c.g+" ("+c.rev+")"],["PCI Device",c.dev.replace(' ','-')],["Transistors",(parseInt(c.tr)/1000).toFixed(1)+" billion"],["Process Technology",c.nm],["Die Size",c.die],["Bus Type",c.bus.split(' @')[0]],["Memory Size",(c.ms/1024)+" GB"],["Часы графического процессора (Boost)",c.boost+" MHz"],["L2 Cache",c.l2]])+
+      return '<div class="ai">'+g('Graphics Processor Properties',[["Video Adapter",c.n],["GPU Code Name",c.g+" ("+c.rev+")"],["PCI Device",c.dev.replace(' ','-')],["Transistors",(parseInt(c.tr)/1000).toFixed(1)+" billion"],["Process Technology",c.nm],["Die Size",c.die],["Bus Type",c.bus.split(' @')[0]],["Memory Size",(c.ms/1024)+" GB"],["GPU Clock (Boost)",c.boost+" MHz"],["L2 Cache",c.l2]])+
         g('Architecture',[["Unified Shaders",c.sh],["ROP Units",c.rop],["TMU Units",c.tmu],["RT Cores",c.rt],["Tensor Cores",c.tc],["Pixel Fillrate",f1(k.pix)+" GPixel/s"],["Texel Fillrate",f1(k.tex)+" GTexel/s"],["FP32 Performance",(k.tf).toFixed(2)+" TFLOPS"]])+
-        g('Свойства шины памяти',[["Bus Type",c.mt.split(' ')[0]],["Bus Width",c.bw+"-bit"],["Real Clock",c.mclk+" MHz"],["Effective Clock",Math.round(c.mclk*c.mult)+" MHz"],["Bandwidth",Math.round(k.bwgs*1000)+" MB/s"]])+'</div>'; }
-    function sn(c){ return '<div class="sn">'+['GPU Clock','Memory Clock','GPU Temperature','GPU Load','Memory Used','Board Power'].map(function(x,i){return '<div class="rw"><span>'+x+'</span><b class="v'+i+'">—</b><div class="bar"><i class="b'+i+'" style="width:0"></i></div></div>';}).join('')+'<div class="a14-ld"><button class="btn sm primary a14-l" type="button">:ik-olov: Yuklama berish (o‘yin)</button></div></div>'; }
+        g('Memory Bus Properties',[["Bus Type",c.mt.split(' ')[0]],["Bus Width",c.bw+"-bit"],["Real Clock",c.mclk+" MHz"],["Effective Clock",Math.round(c.mclk*c.mult)+" MHz"],["Bandwidth",Math.round(k.bwgs*1000)+" MB/s"]])+'</div>'; }
+    function sn(c){ return '<div class="sn">'+['GPU Clock','Memory Clock','GPU Temperature','GPU Load','Memory Used','Board Power'].map(function(x,i){return '<div class="rw"><span>'+x+'</span><b class="v'+i+'">—</b><div class="bar"><i class="b'+i+'" style="width:0"></i></div></div>';}).join('')+'<div class="a14-ld"><button class="btn sm primary a14-l" type="button">:ik-olov: Дать нагрузку (игра)</button></div></div>'; }
     function tickS(){
       var c=C[cur], r=function(a,b){return a+Math.random()*(b-a);};
       var v=load?[c.boost+Math.round(r(40,140)),c.mclk,Math.round(r(66,74)),Math.round(r(95,99)),Math.round(c.ms*r(0.62,0.8)),Math.round(c.tdp*r(0.9,1))]:[c.idle[2]+Math.round(r(-20,40)),c.mult===4?405:405,c.idle[0]+Math.round(r(0,2)),c.idle[1]+Math.round(r(0,3)),Math.round(r(500,900)),c.idle[3]+Math.round(r(0,4))];
@@ -806,7 +806,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
     function render(){
       clearInterval(timer); var c=C[cur];
       body.innerHTML=tab==='gz'?gz(c):tab==='nv'?nv(c):tab==='ai'?ai(c):sn(c);
-      if(tab==='sn'){ var b=body.querySelector('.a14-l'); b.addEventListener('click',function(){ load=!load; b.innerHTML=load?':ik-pauza: Yuklamani olib tashlash':':ik-olov: Yuklama berish (o‘yin)'; tickS(); }); tickS(); timer=setInterval(tickS,1000); }
+      if(tab==='sn'){ var b=body.querySelector('.a14-l'); b.addEventListener('click',function(){ load=!load; b.innerHTML=load?':ik-pauza: Снять нагрузку':':ik-olov: Дать нагрузку (игра)'; tickS(); }); tickS(); timer=setInterval(tickS,1000); }
     }
     w.querySelector('.a14-sel').addEventListener('change',function(e){ cur=+e.target.value; render(); });
     w.querySelectorAll('[data-t]').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('[data-t]').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); tab=b.dataset.t; render(); }); });
@@ -816,9 +816,9 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Частота GDDR5 и GDDR6","task":"<p>На GTX 1650 GPU-Z показывает Memory 2001 MHz, на RTX 3060 - 1875 MHz.</p>","predict":{"q":"Какая карта имеет более быструю память (Gbit / s)?","o":["RTX 3060 (15 Гбит / с) Умножитель GDDR6 8","GTX 1650 с высокой частотой","Ikkalasi teng","Aniqlab bo‘lmaydi"],"a":0},"result":"GTX 1650: 2001 × 4 ≈ 8 Gbit/s; RTX 3060: 1875 × 8 = 15 Gbit/s","why":"GPU-Z - это частота передачи данных типа памяти, каждый тип которой может передавать разные биты за такт.","more":"Поэтому не стоит напрямую сравнивать частоты между различными типами памяти."},
-   {"t":"карта x8 на старой пластинке","task":"<p>RTX 4060 (PCIe 4.0 x8) PCIe 3.0 li anakartga o‘rnatildi.</p>","predict":{"q":"Какой будет интерфейс Bus и пропускная способность?","o":["PCIe x8 4.0 @ x8 3.0 — ~7,9 GB/s","PCIe x16 4.0 @ x16 4.0 — 31,5 GB/s","PCIe x8 4.0 @ x16 3.0 — 15,8 GB/s","Karta ishlamaydi"],"a":0},"result":"@ x8 3.0: 8 GT/s × 8 × 128/130 / 8 ≈ 7,9 GB/s","why":"Число линий ограничено самой картой (x8), а потомство спускается вниз по пластине.","more":"На картах с небольшой видеопамятью (8 ГБ) это может быть заметно в играх: текстуры часто меняются через PCIe."},
-   {"t":"Частота в пустом состоянии","task":"<p>Откройте в симуляторе Sensors, наблюдайте за состоянием без загрузки.</p>","predict":{"q":"Почему графический процессор работает так медленно, чем часы?","o":["Энергосбережение: без нагрузки с пониженной частотой и напряжением","Karta buzilgan","Drayver o‘rnatilmagan","Monitor o‘chiq"],"a":0},"result":"~300500 МГц в пустом состоянии, может быть выше чем Boost при загрузке","why":"Современные графические процессоры работают с динамическим частотным управлением (GPU Boost): при температуре и мощности они могут работать на частоте выше значения Boost.","more":"Поэтому в техническом отчете запишите частоту как пустую, так и загруженную."}]
+  [{"t":"Частоты GDDR5 и GDDR6","task":"<p>GPU-Z показывает «Memory 2001 MHz» у GTX 1650 и «1875 MHz» у RTX 3060.</p>","predict":{"q":"У какой карты память быстрее (Гбит/с)?","o":["RTX 3060 (15 Гбит/с) — множитель GDDR6 равен 8","GTX 1650 — у неё частота больше","Ikkalasi teng","Определить невозможно"],"a":0},"result":"GTX 1650: 2001 × 4 ≈ 8 Gbit/s; RTX 3060: 1875 × 8 = 15 Gbit/s","why":"GPU-Z показывает «внутреннюю» частоту типа памяти. Каждый тип передаёт за такт разное число бит.","more":"Поэтому не сравнивайте напрямую частоты разных типов памяти."},
+   {"t":"Карта x8 на старой плате","task":"<p>RTX 4060 (PCIe 4.0 x8) установили в материнскую плату с PCIe 3.0.</p>","predict":{"q":"Какой будет строка Bus Interface и пропускная способность?","o":["PCIe x8 4.0 @ x8 3.0 — ~7,9 GB/s","PCIe x16 4.0 @ x16 4.0 — 31,5 GB/s","PCIe x8 4.0 @ x16 3.0 — 15,8 GB/s","Карта не работает"],"a":0},"result":"@ x8 3.0: 8 GT/s × 8 × 128/130 / 8 ≈ 7,9 GB/s","why":"Число линий ограничено самой картой (x8), а поколение снижается по плате.","more":"На картах с малым объёмом видеопамяти (8 ГБ) это может быть заметно в играх: текстуры часто гоняются по PCIe."},
+   {"t":"Частота в простое","task":"<p>Откройте в симуляторе «Sensors» и понаблюдайте состояние без нагрузки.</p>","predict":{"q":"Почему GPU Clock намного ниже boost?","o":["Энергосбережение: нагрузки нет — частота и напряжение снижены","Карта неисправна","Не установлен драйвер","Монитор выключен"],"a":0},"result":"В простое ~300–500 МГц, под нагрузкой может быть даже выше boost","why":"Современный GPU работает с динамическим управлением частотой (GPU Boost): если позволяют температура и мощность, он работает на частоте даже выше значения «Boost».","more":"Поэтому в техническом отчёте указывайте частоту и в простое, и под нагрузкой."}]
   </script></div>
 
   <h3>Самостоятельные задания</h3>
@@ -826,11 +826,11 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 
   <div class="w-quiz" data-title="1. Найдите ответ в симуляторе"><script type="application/json">
   [{"q":"На каком кристалле GPU основана RTX 4060?","o":["AD107","GA106","TU117","AD102"],"a":0,"e":"GPU-Z → строка GPU."},
-   {"q":"Тип памяти и ширина шин GTX 1650?","o":["GDDR5, 128 bit","GDDR6, 192 bit","GDDR6, 128 bit","GDDR6X, 256 bit"],"a":0,"e":"Строки Тип памяти и Ширина шины."},
-   {"q":"Скорость обработки данных памяти в панели управления NVIDIA для RTX 3060?","o":["15.00 Gbps","1875 MHz","360 GB/s","8.00 Gbps"],"a":0,"e":"1875 × 8 = 15 000 Mbit/s."},
-   {"q":"На какой карте нет ядер РТ и тензора?","o":["GTX 1650","RTX 3060","RTX 4060","Hammasida bor"],"a":0,"e":"Туринговая серия GTX 16 выпущена без RT/тензорных блоков."},
-   {"q":"Кэш L2 RTX 4060 на AIDA64?","o":["24 MB","3 MB","1 MB","72 MB"],"a":0,"e":"Ada Lovelace покрывает узкую цепь памяти большим кешем L2."},
-   {"q":"Какая карта имеет подключение PCIe x8?","o":["RTX 4060","RTX 3060","GTX 1650","Hech biri"],"a":0,"e":"Bus Interface: PCIe x8 4.0."}]
+   {"q":"Тип памяти и ширина шины у GTX 1650?","o":["GDDR5, 128 bit","GDDR6, 192 bit","GDDR6, 128 bit","GDDR6X, 256 bit"],"a":0,"e":"Строки Memory Type и Bus Width."},
+   {"q":"Memory data rate, который NVIDIA Control Panel показывает для RTX 3060?","o":["15.00 Gbps","1875 MHz","360 GB/s","8.00 Gbps"],"a":0,"e":"1875 × 8 = 15 000 Mbit/s."},
+   {"q":"У какой карты нет RT- и тензорных ядер?","o":["GTX 1650","RTX 3060","RTX 4060","Hammasida bor"],"a":0,"e":"Серия GTX 16 на Turing выпущена без блоков RT и тензорных."},
+   {"q":"L2-кэш RTX 4060 по данным AIDA64?","o":["24 MB","3 MB","1 MB","72 MB"],"a":0,"e":"Ada Lovelace компенсирует узкую шину памяти большим L2-кэшем."},
+   {"q":"У какой карты подключение PCIe x8?","o":["RTX 4060","RTX 3060","GTX 1650","Hech biri"],"a":0,"e":"Bus Interface: PCIe x8 4.0."}]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="2. Теоретическая производительность FP32" data-desc="Вводятся число шейдеров (ядер CUDA) и boost-частота (MHz). Выведите с точностью 2 знака в виде «FP32: 12.74 TFLOPS»." data-stdin="3584\n1777">
@@ -909,12 +909,12 @@ print(f"Eng foydali: {eng_nom} ({int(eng)} GFLOPS / mln so‘m)")
   </script></div>
 
   <div class="w-match" data-title="7. Параметр и на что он влияет"><script type="application/json">
-  [["Shaders × Boost","Теоретическая вычислительная производительность (TFLOPS)"],["Ширина шины × скорость памяти","Пропускная способность памяти"],["Memory Size","Текстуры, емкость моделей"],["ROPs","Скорость записи пикселей (в максимальном разрешении)"],["Bus Interface","Обмен данными CPU GPU"],["TDP","Мощный блок и потребность в охлаждении"]]
+  [["Shaders × Boost","Теоретическая вычислительная производительность (TFLOPS)"],["Bus Width × Memory speed","Пропускная способность памяти"],["Memory Size","Объём для текстур и моделей"],["ROPs","Скорость записи пикселей (при высоком разрешении)"],["Bus Interface","Обмен данными CPU ↔ GPU"],["TDP","Требования к блоку питания и охлаждению"]]
   </script></div>
 
   <h3>На своём компьютере: порядок выполнения и отчёт</h3>
   <div class="w-order" data-title="Восстановите порядок действий"><script type="application/json">
-  ["Task Manager → Performance → GPU: модель, версия драйвера, запись выделенной и общей памяти","NVIDIA Control Panel → System Information: CUDA Cores, boost, data rate, interfaces, bandwidth (Сердечки CUDA), интерфейс и пропускная способность","AIDA64 → Display → GPU: название кода, процесс, транзисторы, ROP/TMU, реальная и эффективная частота","GPU-Z: проверка Bus Interface под нагрузкой и получение значений пустого состояния от сенсора","Формулы для вычисления TFLOPS, полосы пропускания и филлрейт и сравнения с значениями приложения","Выводить результаты в таблицу и делать выводы"]
+  ["Task Manager → Performance → GPU: записать модель, версию драйвера, выделенную и общую память","NVIDIA Control Panel → System Information: CUDA Cores, boost, data rate, интерфейс, bandwidth","AIDA64 → Display → GPU: кодовое имя, техпроцесс, транзисторы, ROP/TMU, реальная и эффективная частота","GPU-Z: проверить Bus Interface под нагрузкой и взять из Sensors значения в простое","Рассчитать по формулам TFLOPS, bandwidth и fillrate и сравнить со значениями программ","Свести результаты в таблицу и написать вывод"]
   </script></div>
   <div class="callout info"><span class="ct">Если у вас GPU AMD или Intel</span><p>Вместо NVIDIA Control Panel используйте <b>AMD Software: Adrenalin</b> (Performance → Metrics; System → Hardware) или <b>Intel Arc Control / Graphics Command Center</b>. AIDA64 и GPU-Z поддерживают всех производителей. Вместо шейдеров указываются «Stream Processors» (AMD) или «Xe-cores × 128» (Intel).</p></div>
   <ul class="checklist">
@@ -983,11 +983,11 @@ else:
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"GPU-Z: GDDR6, память 1750 МГц, 256 бит.","o":["448 GB/s","56 GB/s","224 GB/s","896 GB/s"],"a":0,"e":"1750 × 8 = 14 Gbit/s; 256 / 8 × 14 = 448 GB/s."},
-   {"q":"2560 ядра, 1800 МГц.","o":["≈ 9,2 TFLOPS","≈ 4,6 TFLOPS","≈ 18,4 TFLOPS","≈ 2,6 TFLOPS"],"a":0,"e":"2560 × 1,8 × 2 = 9216 GFLOPS."},
-   {"q":"«PCIe x16 4.0 @ x16 1.1» bo‘sh holatda nimani bildiradi?","o":["Для энергосбережения генерация шин временно снижена","Карта установлена в неправильном слоте","Karta buzilgan","Anakart faqat PCIe 1.1 ni qo‘llaydi"],"a":0,"e":"Yuklama berilganda 4.0 ga qaytadi."},
-   {"q":"Каким количеством блоков зависит частота пикселей?","o":["ROP","TMU","Tensor yadrolar","NVENC"],"a":0,"e":"ROP × chastota."},
-   {"q":"Что такое Shared system memory в панели управления NVIDIA?","o":["Часть оперативной памяти , которую может использовать графический процессор при необходимости","Дополнительная оперативная память видеокарты","L2 kesh","Disk keshi"],"a":0,"e":"Bu RAM; VRAM’dan ancha sekin."}]
+  [{"q":"GPU-Z: GDDR6, Memory 1750 MHz, 256 бит. Пропускная способность?","o":["448 GB/s","56 GB/s","224 GB/s","896 GB/s"],"a":0,"e":"1750 × 8 = 14 Gbit/s; 256 / 8 × 14 = 448 GB/s."},
+   {"q":"2560 ядер, boost 1800 МГц. Теоретический FP32?","o":["≈ 9,2 TFLOPS","≈ 4,6 TFLOPS","≈ 18,4 TFLOPS","≈ 2,6 TFLOPS"],"a":0,"e":"2560 × 1,8 × 2 = 9216 GFLOPS."},
+   {"q":"Что означает «PCIe x16 4.0 @ x16 1.1» в простое?","o":["Поколение шины временно снижено ради энергосбережения","Карта установлена не в тот слот","Карта неисправна","Материнская плата поддерживает только PCIe 1.1"],"a":0,"e":"При нагрузке возвращается к 4.0."},
+   {"q":"От числа каких блоков зависит пиксельный fillrate?","o":["ROP","TMU","Тензорные ядра","NVENC"],"a":0,"e":"ROP × частота."},
+   {"q":"Что такое «Shared system memory» в NVIDIA Control Panel?","o":["Часть оперативной памяти, которую GPU может использовать при необходимости","Дополнительная VRAM на видеокарте","Кэш L2","Disk keshi"],"a":0,"e":"Это RAM; она намного медленнее VRAM."}]
   </script></div>
 </section>
 
@@ -1009,7 +1009,7 @@ else:
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Видеопамять и технологии хранения графических данных»</b> (2 часа). Проанализируйте видеопамять видеокарты вашего варианта: тип, объём, ширину шины, эффективную скорость и пропускную способность (с расчётом), объём кэша L2; обоснуйте, достаточно ли этой памяти для монтажа 4K-видео и современной игры.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["GeForce GTX 1060 6 ГБ (GDDR5)","GeForce GTX 1660 Супер (GDDR6)","GeForce RTX 2060 (GDDR6)","GeForce RTX 3050 (GDDR6)","GeForce RTX 3070 (GDDR6)","GeForce RTX 3080 10 ГБ (GDDR6X)","GeForce RTX 4060 Ti 16 ГБ (GDDR6)","GeForce RTX 4070 (GDDR6X)","Radeon RX 6600 (GDDR6, бесконечная кэша)","Radeon RX 7800 XT (GDDR6)","Intel Arc A770 16 ГБ (GDDR6)","Ускоритель центра обработки данных (например, NVIDIA A100)"]
+  ["GeForce GTX 1060 6 GB (GDDR5)","GeForce GTX 1660 Super (GDDR6)","GeForce RTX 2060 (GDDR6)","GeForce RTX 3050 (GDDR6)","GeForce RTX 3070 (GDDR6)","GeForce RTX 3080 10 GB (GDDR6X)","GeForce RTX 4060 Ti 16 GB (GDDR6)","GeForce RTX 4070 (GDDR6X)","Radeon RX 6600 (GDDR6, Infinity Cache)","Radeon RX 7800 XT (GDDR6)","Intel Arc A770 16 GB (GDDR6)","Ускоритель для дата-центра (с памятью HBM, например NVIDIA A100)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1353,7 +1353,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -631,7 +631,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/08_Tizim_shinalari_va_yuqori_tezlikdagi_malumot_almashinuvi.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/en/1_Maruza_darslari/08_Tizim_shinalari_va_yuqori_tezlikdagi_malumot_almashinuvi.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/ru/1_Maruza_darslari/08_Tizim_shinalari_va_yuqori_tezlikdagi_malumot_almashinuvi.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/zh/1_Maruza_darslari/08_Tizim_shinalari_va_yuqori_tezlikdagi_malumot_almashinuvi.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/kompyuter-tashkil-etish/1_Maruza_darslari/08_Tizim_shinalari_va_yuqori_tezlikdagi_malumot_almashinuvi.html">
 </head>
 <body data-prog="kte">
-<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "kte", "title": "系统总线与高速数据交换", "lead": "处理器、内存、显卡和硬盘一直在相互“交谈”。这些交谈的通道就是<b>总线</b>（bus）。今天我们拆解经典的三总线系统（数据、地址、控制），在动画中逐个时钟周期观察处理器如何从内存读取一个字，学习计算<b>带宽</b>，并亲自判断哪种总线足以支撑4K/8K视频。", "duration": "2 个学时（80 分钟）", "goals": ["解释系统总线的概念、功能和层次结构", "区分数据总线、地址总线和控制总线的作用、传输方向和宽度", "根据地址总线宽度计算可寻址的内存容量", "按时钟阶段描述总线的读周期和写周期", "根据宽度、频率和每个时钟周期的传输次数计算带宽", "计算多媒体数据流所需的速率，并论证应选用的总线或接口"], "plan": ["系统总线的概念及其功能", "数据总线、地址总线和控制总线的组织", "总线带宽与数据交换速度", "总线在高速多媒体数据传输中的作用"], "file": "08_Tizim_shinalari_va_yuqori_tezlikdagi_malumot_almashinuvi.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "kte", "title": "系统总线与高速数据交换", "lead": "处理器、内存、显卡和硬盘一直在相互“交谈”。这些交谈的通道就是<b>总线</b>（bus）。今天我们拆解经典的三总线系统（数据、地址、控制），在动画中逐个时钟周期观察处理器如何从内存读取一个字，学习计算<b>带宽</b>，并亲自判断哪种总线足以支撑4K/8K视频。", "duration": "2课时（80分钟）", "goals": ["解释系统总线的概念、功能和层次结构", "区分数据总线、地址总线和控制总线的作用、传输方向和宽度", "根据地址总线宽度计算可寻址的内存容量", "按时钟阶段描述总线的读周期和写周期", "根据宽度、频率和每个时钟周期的传输次数计算带宽", "计算多媒体数据流所需的速率，并论证应选用的总线或接口"], "plan": ["系统总线的概念及其功能", "数据总线、地址总线和控制总线的组织", "总线带宽与数据交换速度", "总线在高速多媒体数据传输中的作用"], "file": "08_Tizim_shinalari_va_yuqori_tezlikdagi_malumot_almashinuvi.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">⌬</span><span>计算机组成原理</span></a>
@@ -670,16 +670,16 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Shina (bus)","d":"连接计算机设备的通讯线，根据特定规则 （协议） 来传输信号."},
-   {"t":"数据总线","d":"Ma’lumotlarni uzatadigan liniyalar; ikki tomonlama. Kengligi (8, 16, 32, 64 bit) bir uzatishdagi bitlar sonini belgilaydi."},
-   {"t":"地址总线 （address bus）","d":"Murojaat qilinayotgan xotira katagi yoki port manzilini uzatadi; odatda protsessordan bir tomonga. n bit → 2ⁿ manzil."},
-   {"t":"控制总线 （control bus）","d":"Amal turini va vaqtini bildiruvchi signallar: o‘qish/yozish, takt, tayyorlik, uzilish so‘rovi, shina so‘rovi va h.k."},
-   {"t":"线路循环 （bus cycle）","d":"一个完整的传输操作 （比如从内存中读取一个单词） 所需要的节拍序列."},
-   {"t":"传输容量 （带宽）","d":"每秒传输的数据量：MB/s，GB/s或Gbit/s."},
-   {"t":"MT/s","d":"Megatransfers per second — sekundiga million uzatish. DDR xotirada takt boshiga 2 ta uzatish bo‘lgani uchun MT/s = 2 × MHz."},
-   {"t":"Arbitraj","d":"它是指在多个设备同时请求某个链接时，决定哪一个被允许访问."},
-   {"t":"Bus master","d":"一个设备 （处理器，DMA控制器） 接管了线路并可以自行开始传输."},
-   {"t":"点对点连接","d":"单独的通道 （PCIe，UPI，Infinity Fabric） 是直接连接两个设备的替代方案."}
+   {"t":"Shina (bus)","d":"连接计算机各部件、按一定规则（协议）传输信号的一组公共通信线路。"},
+   {"t":"数据总线（data bus）","d":"传输数据的线路，双向传输。其宽度（8、16、32、64 位）决定一次传输的位数。"},
+   {"t":"地址总线（address bus）","d":"传送所访问的存储单元或端口地址；通常由处理器单向发出。n 位 → 2ⁿ 个地址。"},
+   {"t":"控制总线（control bus）","d":"指示操作类型和时序的信号：读/写、时钟、就绪、中断请求、总线请求等。"},
+   {"t":"总线周期（bus cycle）","d":"完成一次完整传输操作（例如从存储器读取一个字）所需的时钟周期序列。"},
+   {"t":"带宽（bandwidth）","d":"单位时间内传输的数据量：MB/s、GB/s 或 Gbit/s。"},
+   {"t":"MT/s","d":"Megatransfers per second——每秒百万次传输。由于 DDR 存储器每个时钟周期传输 2 次，MT/s = 2 × MHz。"},
+   {"t":"Arbitraj","d":"当多个设备同时请求总线时，决定将使用权授予哪一个设备的过程。"},
+   {"t":"Bus master","d":"已获得总线控制权、能够自行发起传输的设备（处理器、DMA 控制器）。"},
+   {"t":"点对点连接（point-to-point）","d":"直接连接两个设备的专用通道（PCIe、UPI、Infinity Fabric）——是共享总线的替代方案。"}
   ]
   </script></div>
 </section>
@@ -731,10 +731,10 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   </tbody></table></div>
   <div class="callout info"><span class="ct">你知道吗？</span><p>现代计算机在物理上几乎已经没有“唯一的系统总线”了：内存控制器在处理器内部，内存通过独立通道与之相连，显卡和 NVMe 用 PCIe 连接，芯片组用 DMI 连接。但数据 / 地址 / 控制这些概念依然保留着——它们现在变成了<b>数据包</b>中的字段（例如 PCIe 包头里就带有地址和命令类型）。</p></div>
   <div class="w-tf" data-title="快速检测：主题 8.1"><script type="application/json">
-  [{"s":"系统链有三个功能组：数据，地址和管理.","a":true,"e":"经典的车型只有这三个轮胎."},
-   {"s":"在通用网络上，两个设备可以同时传输数据.","a":false,"e":"在通用线路上，每次只能有一个发送器，因此需要进行套利."},
-   {"s":"PCI Express 平行通用电路.","a":false,"e":"PCIe 连接是串行，点对点的."},
-   {"s":"现在的处理器里，内存控制器就在处理器内部.","a":true,"e":"俄罗斯联邦安全局和北桥不再需要."}]
+  [{"s":"系统总线由三个功能组组成：数据、地址和控制。","a":true,"e":"经典模型中正是这三条总线。"},
+   {"s":"在共享总线上，两个设备可以同时传输数据。","a":false,"e":"共享总线上同一时刻只能有一个发送方——因此需要仲裁。"},
+   {"s":"PCI Express 是并行共享总线。","a":false,"e":"PCIe 是串行的点对点连接。"},
+   {"s":"现代处理器中，存储控制器位于处理器内部。","a":true,"e":"因此 FSB 和北桥不再需要了。"}]
   </script></div>
 </section>
 
@@ -822,23 +822,23 @@ for n in [16, 20, 24, 32, 36, 48]:
   (function(){
     var w=document.getElementById('m08-sikl'); if(!w) return;
     var OPS=[
-      [["T1","2000h","","ALE","处理器将地址输入到地址字符串中.ALE信号命令设备锁定该地址.所有设备都会解码该地址，然后RAM自行识别."],
-       ["T2","2000h","","MEMR#","在命令上，启动MEMR# （读取内存）. RAM将开始读取请求的单元格."],
-       ["T3","2000h","5A3Ch","MEMR#, READY","RAM将数据输出到一个数据链中，并说\"准备好\"."],
-       ["T4","","5A3Ch","—","Protsessor ma’lumot shinasidagi qiymatni AX registriga yozib oladi, signallar o‘chadi. Sikl tugadi: AX = 5A3Ch.","cpu"]],
-      [["T1","2000h","","ALE","处理器将地址输入到字符串中，而RAM则对其进行解码."],
-       ["T2","2000h","1234h","MEMW#","处理器将AX中的1234h输入数据中，并启动MEMW# （写入内存）. 注意：在写入时，数据来自处理器."],
-       ["T3","2000h","1234h","MEMW#, READY","RAM 将数据写入单元格并返回 READY ."],
-       ["T4","","","—","Signallar o‘chadi. Sikl tugadi: [2000h] = 1234h.","mem"]],
-      [["T1","0060h","","ALE, M/IO#=0","输入地址，但M/IO#表示它不是内存，而是PORT. RAM没有回应，键盘控制器识别了自己."],
-       ["T2","0060h","","IOR#","启动 IOR# （从端口读取）"],
-       ["T3","0060h","1Eh","IOR#, READY","键盘控制器将扫描码 （1Eh  A按） 发送到数据线上."],
-       ["T4","","1Eh","—","处理器将值写入AL. 读取端口完成","io"]],
-      [["T1","2000h","","ALE","将地址放入网页链中"],
-       ["T2","2000h","","MEMR#","激活了MEMR#，但还没有提供缓慢存储器READY."],
-       ["Tw","2000h","","MEMR#, READY=0","KUTISH TAKTI (wait state): READY = 0 bo‘lgani uchun protsessor hech narsa qilmay bir takt kutadi. Sekin qurilmalar shinani shunday «sekinlashtiradi»."],
-       ["T3","2000h","5A3Ch","MEMR#, READY","最后，数据已经准备好了：RAM将其传输到轮胎中并提供READY."],
-       ["T4","","5A3Ch","—","处理器将其记录在AX中，循环时间为5次，而不是4次，速度减慢了25%.","cpu"]]];
+      [["T1","2000h","","ALE","处理器把地址放到地址总线上。ALE 信号命令各设备“锁存”该地址。所有设备对地址进行译码——RAM 认出是自己。"],
+       ["T2","2000h","","MEMR#","控制总线上的 MEMR#（存储器读）有效。RAM 开始读取所请求的单元。"],
+       ["T3","2000h","5A3Ch","MEMR#, READY","RAM 把数据送到数据总线上，并用 READY 表示“就绪”。"],
+       ["T4","","5A3Ch","—","处理器把数据总线上的值存入寄存器 AX，信号撤销。周期结束：AX = 5A3Ch。","cpu"]],
+      [["T1","2000h","","ALE","处理器把地址放到地址总线上，RAM 对其译码。"],
+       ["T2","2000h","1234h","MEMW#","处理器把 AX 中的 1234h 放到数据总线上，并使 MEMW#（存储器写）有效。请注意：写操作时数据来自处理器。"],
+       ["T3","2000h","1234h","MEMW#, READY","RAM 把数据写入存储单元并发出 READY。"],
+       ["T4","","","—","信号撤销。周期结束：[2000h] = 1234h。","mem"]],
+      [["T1","0060h","","ALE, M/IO#=0","地址放到地址总线上，但 M/IO# 信号表明这不是存储器地址，而是端口（PORT）地址。RAM 不响应，键盘控制器认出是自己。"],
+       ["T2","0060h","","IOR#","IOR#（端口读）有效。"],
+       ["T3","0060h","1Eh","IOR#, READY","键盘控制器把扫描码（1Eh——“A”键）放到数据总线上。"],
+       ["T4","","1Eh","—","处理器把该值写入 AL。端口读操作结束。","io"]],
+      [["T1","2000h","","ALE","地址放到地址总线上。"],
+       ["T2","2000h","","MEMR#","MEMR# 已有效，但这是慢速存储器——READY 尚未给出。"],
+       ["Tw","2000h","","MEMR#, READY=0","等待周期（wait state）：由于 READY = 0，处理器什么也不做，等待一个周期。慢速设备就是这样让总线“放慢”的。"],
+       ["T3","2000h","5A3Ch","MEMR#, READY","数据终于就绪：RAM 将其送到总线上并发出 READY。"],
+       ["T4","","5A3Ch","—","处理器将其存入 AX。这个总线周期用了 5 个时钟周期而不是 4 个——慢了 25%。","cpu"]]];
     var op=0,k=-1,sel=w.querySelector('.s-op');
     function show(){
       var st=OPS[op],ts=w.querySelector('.s-t'),h='';
@@ -847,11 +847,11 @@ for n in [16, 20, 24, 32, 36, 48]:
       function set(c,v,col){var l=w.querySelector(c);l.setAttribute('stroke',v?col:'#555');l.setAttribute('stroke-width',v?8:5);}
       set('.s-ab',s[1],'#A78BFA');set('.s-db',s[2],'#22D3EE');set('.s-cb',s[3]&&s[3]!=='—','#FBBF24');
       w.querySelector('.s-av').textContent=s[1]?'manzil: '+s[1]:'';
-      w.querySelector('.s-dv').textContent=s[2]?'ma’lumot: '+s[2]:'';
+      w.querySelector('.s-dv').textContent=s[2]?'数据： '+s[2]:'';
       w.querySelector('.s-cv').textContent=s[3]&&s[3]!=='—'?s[3]:'';
       w.querySelector('.s-cpu').textContent=(op===2)?(k>=3?'AL = 1Eh':'AL = ?'):(op===1?'AX = 1234h':(k===st.length-1?'AX = 5A3Ch':'AX = ?'));
       w.querySelector('.s-mem').textContent=(op===1&&k>=2)?'[2000h] = 1234h':'[2000h] = 5A3Ch';
-      w.querySelector('.s-desc').innerHTML=k<0?'选择操作后点击“下一拍”。':'<b>'+s[0]+':</b> '+s[4]+(k===st.length-1?' <br>:ik-bayroq: Yana bir amalni tanlab ko‘ring.':'');
+      w.querySelector('.s-desc').innerHTML=k<0?'选择操作后点击“下一拍”。':'<b>'+s[0]+':</b> '+s[4]+(k===st.length-1?' <br>:ik-bayroq: 请再选择一种操作试试。':'');
     }
     w.querySelector('.s-next').addEventListener('click',function(){if(k<OPS[op].length-1)k++;show();});
     w.querySelector('.s-reset').addEventListener('click',function(){k=-1;show();});
@@ -868,7 +868,7 @@ for n in [16, 20, 24, 32, 36, 48]:
   <p><b>仲裁方式。</b><b>集中式</b>：由一个仲裁器（例如位于芯片组中）接收请求，按优先级授权；其变体是<b>链式查询（daisy chain）</b>：授权信号在设备间依次传递，位置靠前的设备优先。<b>分布式</b>：每个设备把自己的优先级放到总线上，优先级最高者自行确认胜出。PCI 总线采用中央仲裁器，通过 REQ#/GNT# 信号对工作。</p>
   <p><b>复用总线。</b>为了节省线路，地址和数据通过同一组导线轮流传送（8086 中是 AD0–AD15，PCI 中是 AD[31:0]）：先传地址，再传数据。成本低，但每个周期需要多花一拍。</p>
   <div class="w-match" data-title="信号及其功能"><script type="application/json">
-  [["MEMR#","Xotiradan o‘qish"],["IOW#","Portga yozish"],["READY","装置已准备好 （结束燃烧节奏）"],["HOLD / HLDA","要求和交付 （DMA）"],["ALE","锁定多重连接线上的地址"],["CLK","同步机的时钟信号"]]
+  [["MEMR#","从存储器读"],["IOW#","写入端口"],["READY","设备已就绪（结束等待周期）"],["HOLD / HLDA","请求和授予总线（DMA）"],["ALE","锁存复用线路上的地址"],["CLK","同步总线的时钟信号"]]
   </script></div>
 </section>
 
@@ -931,7 +931,7 @@ for n in [16, 20, 24, 32, 36, 48]:
       q('.b-res').textContent=(GB>=1?GB.toFixed(2)+' GB/s':(Bps/1e6).toFixed(1)+' MB/s')+'  ('+Gbit.toFixed(2)+' Gbit/s)';
       q('.b-bar').style.width=Math.min(100,Math.log10(Bps/1e6+1)/Math.log10(200001)*100)+'%';
       var t20=20e9/Bps;
-      q('.b-note').textContent='Hisob: '+b+'/8 B × '+mts.toLocaleString('uz')+' MT/s × '+c+' × '+e+'\n20 GB li fayl nazariy jihatdan '+(t20<60?t20.toFixed(1)+' soniyada':(t20/60).toFixed(1)+' daqiqada')+' 通过 （如果仅限于该轮胎）.';
+      q('.b-note').textContent='Hisob: '+b+'/8 B × '+mts.toLocaleString('uz')+' MT/s × '+c+' × '+e+'\n一个 20 GB 的文件理论上传输耗时 '+(t20<60?t20.toFixed(1)+' 秒':(t20/60).toFixed(1)+' 分钟')+' （假设仅受此总线限制）。';
     }
     ['.b-w','.b-f','.b-x','.b-c','.b-e'].forEach(function(c){q(c).addEventListener('input',calc);q(c).addEventListener('change',calc);});
     q('.b-pre').addEventListener('change',function(){var v=this.value;if(!v)return;v=v.split(',');q('.b-w').value=v[0];q('.b-f').value=v[1];q('.b-x').value=v[2];q('.b-c').value=v[3];q('.b-e').value=v[4];calc();});
@@ -1057,30 +1057,30 @@ else:
     <li>现代总线是串行、点对点的；未压缩的 4K60 ≈ 12 Gbit/s。</li>
   </ol></div>
   <div class="w-order" data-title="将内存读总线周期按顺序排列"><script type="application/json">
-  ["处理器将地址放入字符串","设备解码地址，RAM自行识别","在控制中激活MEMR#","将数据输出到内存并返回READY","处理器将数据记录到注册表并关闭信号"]
+  ["处理器把地址放到地址总线上","各设备对地址译码，RAM 认出是自己","控制总线上的 MEMR# 有效","RAM 把数据送到数据总线并发出 READY","处理器把数据存入寄存器，信号撤销"]
   </script></div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"网址标签通常是双向的.","a":false,"e":"主 （通常是处理器或DMA） 提供地址."},
-   {"s":"这 36 位的地址字符可以对 64 GB 的内存进行定位.","a":true,"e":"2³⁶ = 64 GiB."},
-   {"s":"当缓慢的设备延迟了 READY 信号时，会加上等待时间.","a":true,"e":"处理器将延长轮胎循环，直到它准备好."},
-   {"s":"PCI （32位，33MG） 的传输速度大约是133MB/s.","a":true,"e":"4 bayt × 33,33 mln = 133 MB/s."},
-   {"s":"Siqilmagan 4K60 video USB 3.2 Gen 2 (10 Gbit/s) orqali bemalol o‘tadi.","a":false,"e":"≈需要12 Gbit/s 10Gbit/s是不够的，需要压缩或分离."}]
+  [{"s":"地址总线通常是双向的。","a":false,"e":"地址由主设备（通常是处理器或 DMA）给出——是单向的。"},
+   {"s":"36 位地址总线可以寻址 64 GB 内存。","a":true,"e":"2³⁶ = 64 GiB."},
+   {"s":"当慢速设备推迟 READY 信号时，会插入等待周期。","a":true,"e":"处理器延长总线周期，直到 READY 到来。"},
+   {"s":"PCI（32 位，33 MHz）的带宽约为 133 MB/s。","a":true,"e":"4 bayt × 33,33 mln = 133 MB/s."},
+   {"s":"未压缩的 4K60 视频可以轻松通过 USB 3.2 Gen 2（10 Gbit/s）传输。","a":false,"e":"需要约 12 Gbit/s——10 Gbit/s 不够，必须压缩或进行色度子采样。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 8 结业测试"><script type="application/json">
-  [{"q":"哪个轮胎是双向的？","o":["数据总线","Adres shinasi","仅限节拍线","Hech biri"],"a":0,"e":"读取时，数据从设备传输到处理器;写入时，数据从处理器传输到设备."},
-   {"q":"英特尔 8086 的 20 位地址字符能处理多少内存？","o":["1 MB","64 KB","16 MB","4 GB"],"a":0,"e":"2²⁰ = 1 048 576 bayt."},
-   {"q":"在端口上读取控制信号？","o":["IOR#","MEMR#","MEMW#","IOW#"],"a":0,"e":"IOR# — I/O Read."},
-   {"q":"在同步机上加什么来缓慢？","o":["待机状态","额外的地址行","Ikkinchi protsessor","Kesh qatori"],"a":0,"e":"READY = 0 bo‘lsa, protsessor kutadi."},
-   {"q":"DDR4-2666，一个通道 （64位） 的传输率大约是多少？","o":["21,3 GB/s","2,66 GB/s","42,6 GB/s","10,6 GB/s"],"a":0,"e":"8 B × 2666 MT/s ≈ 21,3 GB/s."},
-   {"q":"在平行轮胎上，什么会阻碍我们达到更高的频率？","o":["信号移动 （skew） 和交声","是否太多的位数占用了内存","Kodlashning yo‘qligi","Uzilishlar"],"a":0,"e":"这就是为什么高速接口是连续的."},
-   {"q":"在编码8b/10b时，有什么有用的信息？","o":["80%","98,5%","50%","100%"],"a":0,"e":"每10个比特中就有8个是信息."},
-   {"q":"没有压缩的1080p60 （24位） 流量大约是多少？","o":["≈ 3 Gbit/s","≈ 30 Mbit/s","≈ 12 Gbit/s","≈ 48 Gbit/s"],"a":0,"e":"1920 × 1080 × 24 × 60 ≈ 2,99 Gbit/s."},
-   {"q":"传输到DMA控制器的信号对是什么？","o":["HOLD / HLDA","ALE / READY","MEMR# / MEMW#","CLK / RESET"],"a":0,"e":"设备使用HOLD请求，处理器使用HLDA返回."},
-   {"q":"在现代PC中，将处理器与芯片组连接在一起的Intel链是什么？","o":["DMI","AGP","ISA","FSB"],"a":0,"e":"DMI  是基于 PCIe 的芯片链接."}]
+  [{"q":"哪条总线是双向工作的？","o":["数据总线","Adres shinasi","只有时钟线","Hech biri"],"a":0,"e":"读操作时数据从设备传向处理器，写操作时从处理器传向设备。"},
+   {"q":"Intel 8086 的 20 位地址总线能寻址多少内存？","o":["1 MB","64 KB","16 MB","4 GB"],"a":0,"e":"2²⁰ = 1 048 576 bayt."},
+   {"q":"哪个控制信号表示端口读？","o":["IOR#","MEMR#","MEMW#","IOW#"],"a":0,"e":"IOR#——I/O Read。"},
+   {"q":"在同步总线上，会为慢速设备增加什么？","o":["等待周期（wait states）","额外的地址线","第二个处理器","缓存行"],"a":0,"e":"如果 READY = 0，处理器就等待。"},
+   {"q":"DDR4-2666 单通道（64 位）的带宽大约是多少？","o":["21.3 GB/s","2,66 GB/s","42,6 GB/s","10,6 GB/s"],"a":0,"e":"8 B × 2666 MT/s ≈ 21,3 GB/s."},
+   {"q":"是什么阻碍了并行总线达到高频率？","o":["信号偏移（skew）和串扰","大量的位占满了内存","缺少编码","Uzilishlar"],"a":0,"e":"正因如此，高速接口都是串行的。"},
+   {"q":"8b/10b 编码中有效数据占多大比例？","o":["80%","98,5%","50%","100%"],"a":0,"e":"每 10 位中有 8 位是数据。"},
+   {"q":"未压缩的 1080p60（24 位）视频流大约是多少？","o":["≈ 3 Gbit/s","≈ 30 Mbit/s","≈ 12 Gbit/s","≈ 48 Gbit/s"],"a":0,"e":"1920 × 1080 × 24 × 60 ≈ 2,99 Gbit/s."},
+   {"q":"用哪一对信号把总线交给 DMA 控制器？","o":["HOLD / HLDA","ALE / READY","MEMR# / MEMW#","CLK / RESET"],"a":0,"e":"设备用 HOLD 提出请求，处理器用 HLDA 授权。"},
+   {"q":"现代 PC 中连接处理器与芯片组的链路（Intel）叫什么？","o":["DMI","AGP","ISA","FSB"],"a":0,"e":"DMI 是基于 PCIe 的芯片组链路。"}]
   </script></div>
 </section>
 
@@ -1109,18 +1109,18 @@ else:
     <li>将结果整理成表格，并附简短结论（5–7 句）。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["DDR4-2400 (1 kanal) + SATA III SSD + USB 3.2 Gen 1. 1080p60 videoni diskka siqilmagan holda yozish mumkinmi?",
-   "DDR4-3200 (2 kanal) + NVMe PCIe 3.0 x4 + USB 3.2 Gen 2. 4K30 siqilmagan video uchun tor bo‘g‘izni toping.",
-   "DDR5-4800 (2 kanal) + NVMe PCIe 4.0 x4 + Thunderbolt 4. 4K60 10 bitli oqimni tashqi diskka yozish.",
-   "英特尔8086系统：16位数据，20位地址，5MG，4次循环.最大传输和内存容量.",
-   "在PCI 32位/33MG线上，有网卡 （100Mbps） 和SCSI控制器 （80Mbps）. 线是否足够？",
-   "DDR5-6400 (2 kanal) + PCIe 5.0 x4 NVMe + HDMI 2.1. 8K60 montaj stansiyasini tahlil qiling.",
-   "Noutbuk: LPDDR5-6400 (128 bitli umumiy shina) + PCIe 4.0 x4 NVMe + USB4. Tashqi monitor 4K144 ga ulanadimi?",
-   "FSB 64位，266 MGs ×4 + DDR2-800 （2通道）.FSB是一个窄带吗？",
-   "DDR4-3600 (2 kanal) + 2 ta NVMe chipset orqali (DMI 3.0 = PCIe 3.0 x4). Ikkalasidan bir vaqtda nusxa olish tezligi.",
-   "DDR5-5600 （1通道，一个模块） 和DDR5-5600 （2通道，两个模块）.计算游戏和视频编码的差异.",
-   "Capture-karta PCIe 2.0 x1 (≈ 500 MB/s) — 4K60 siqilmagan oqimni qabul qila oladimi? Qaysi slot kerak?",
-   "Audio interfeys: 32 kanal × 24 bit × 96 kGs. Kerakli tezlik va USB 2.0 yetishini asoslang."]
+  ["DDR4-2400（单通道）+ SATA III SSD + USB 3.2 Gen 1。能否将 1080p60 视频不压缩地写入磁盘？",
+   "DDR4-3200（双通道）+ NVMe PCIe 3.0 x4 + USB 3.2 Gen 2。找出处理未压缩 4K30 视频时的瓶颈。",
+   "DDR5-4800（双通道）+ NVMe PCIe 4.0 x4 + Thunderbolt 4。将 10 位 4K60 视频流写入外置磁盘。",
+   "Intel 8086 系统：数据 16 位，地址 20 位，5 MHz，总线周期 4 个时钟。最大带宽和内存容量。",
+   "PCI 32 位/33 MHz 总线上接有网卡（100 Mbit/s）和 SCSI 控制器（80 MB/s）。总线带宽够用吗？",
+   "DDR5-6400（双通道）+ PCIe 5.0 x4 NVMe + HDMI 2.1。分析一台 8K60 剪辑工作站。",
+   "笔记本电脑：LPDDR5-6400（128 位共享总线）+ PCIe 4.0 x4 NVMe + USB4。能否外接一台 4K144 显示器？",
+   "64 位 FSB，266 MHz ×4 + DDR2-800（双通道）。FSB 是瓶颈吗？",
+   "DDR4-3600（双通道）+ 经芯片组连接的 2 块 NVMe（DMI 3.0 = PCIe 3.0 x4）。求同时从两块盘复制的速度。",
+   "DDR5-5600（单通道，单条内存）与 DDR5-5600（双通道，两条内存）。计算两者在游戏和视频编码中的差异。",
+   "采集卡为 PCIe 2.0 x1（≈ 500 MB/s）——能否接收未压缩的 4K60 视频流？需要什么插槽？",
+   "音频接口：32 通道 × 24 位 × 96 kHz。计算所需速率，并论证 USB 2.0 是否够用。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1318,7 +1318,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1332,7 +1332,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1464,7 +1464,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -672,13 +672,13 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
   [
    {"t":"Instruction Set Architecture (ISA)","d":"Instruction Set Architecture — the instructions, registers, data types, addressing modes and memory model that the processor understands. The \"contract\" between software and hardware."},
    {"t":"Mikroarxitektura (microarchitecture)","d":"The internal structure that implements the ISA: pipeline, cache, execution units, predictor. For example, Zen 4, Golden Cove, Cortex-X4."},
-   {"t":"Mashina buyrug‘i","d":"The binary code the processor executes directly: an operation code (opcode) and operands."},
+   {"t":"Machine instruction","d":"The binary code the processor executes directly: an operation code (opcode) and operands."},
    {"t":"Opcode","d":"The part of an instruction that says which operation it is (add, load, jump…)."},
    {"t":"RISC","d":"Reduced Instruction Set Computer — simple, fixed-length instructions, many registers, memory accessed only through LOAD/STORE (ARM, RISC-V)."},
    {"t":"CISC","d":"Complex Instruction Set Computer — complex, variable-length instructions, a single instruction can also work with memory (x86)."},
    {"t":"Mikroamal (µop)","d":"Simple internal operations into which a complex x86 instruction is split inside the processor. CISC on the outside, RISC-like on the inside."},
    {"t":"CPI","d":"Cycles Per Instruction — the average number of clock cycles spent on one instruction. Its inverse is IPC (instructions per cycle)."},
-   {"t":"Clock rate","d":"Protsessor taktlarining soniyadagi soni, GHz da. 4 GHz — soniyasiga 4 milliard takt; bitta takt 0,25 ns."},
+   {"t":"Clock rate","d":"The number of processor clock cycles per second, in GHz. 4 GHz means 4 billion cycles per second; one cycle lasts 0.25 ns."},
    {"t":"Binary compatibility","d":"A program compiled for one processor running unchanged on another. Possible if the ISA is the same."}
   ]
   </script></div>
@@ -889,7 +889,7 @@ body{font-size:17.5px}h1,h2{letter-spacing:.01em}
         '<table><tr><th></th><th>IC (M)</th><th>CPI</th><th>f (GHz)</th><th>Time</th></tr>'+
         '<tr><td>A</td><td>'+A.ic.toFixed(1)+'</td><td>'+A.cpi.toFixed(2)+'</td><td>'+(+ra.value).toFixed(1)+'</td><td>'+A.ms.toFixed(2)+' ms</td></tr>'+
         '<tr><td>B</td><td>'+B.ic.toFixed(1)+'</td><td>'+B.cpi.toFixed(2)+'</td><td>'+(+rb.value).toFixed(1)+'</td><td>'+B.ms.toFixed(2)+' ms</td></tr></table>'+
-        '<p style="margin:8px 0 0">'+tz+' yadro '+k.toFixed(2)+' times faster. IC is the same (same ISA and compiler); the difference is in CPI and frequency — that is, in the microarchitecture.</p>';
+        '<p style="margin:8px 0 0">'+tz+' core '+k.toFixed(2)+' times faster. IC is the same (same ISA and compiler); the difference is in CPI and frequency — that is, in the microarchitecture.</p>';
       }
       tm=setTimeout(step,0);
     });
@@ -950,7 +950,7 @@ AMD64</pre></div>
   <p><code>Architecture</code> field is given as a code: <b>0</b> — x86 (32-bit), <b>5</b> — ARM, <b>9</b> — x64, <b>12</b> — ARM64. An interesting fact: even on an Intel processor, <code>PROCESSOR_ARCHITECTURE</code> = <b>AMD64</b> is displayed — because the 64-bit extension of x86 was created by AMD and Windows calls it by that name. The old way: <code>wmic cpu get name, architecture</code> (wmic is considered deprecated in newer Windows versions).</p>
 
   <div class="w-match" data-title="Architecture or microarchitecture?"><script type="application/json">
-  [["Number and names of registers","Arxitektura (ISA)"],["L2 kesh hajmi","Mikroarxitektura"],["Instruction format and opcodes","Arxitektura (ISA)"],["Number of pipeline stages","Mikroarxitektura"],["Addressing modes","Arxitektura (ISA)"],["Conditional branch predictor","Mikroarxitektura"]]
+  [["Number and names of registers","Arxitektura (ISA)"],["L2 cache size","Mikroarxitektura"],["Instruction format and opcodes","Arxitektura (ISA)"],["Number of pipeline stages","Mikroarxitektura"],["Addressing modes","Arxitektura (ISA)"],["Conditional branch predictor","Mikroarxitektura"]]
   </script></div>
 
   <div class="boss">
@@ -1013,21 +1013,21 @@ else:
    {"s":"Having a 48 KB L1 cache is a requirement of the x86-64 architecture.","a":false,"e":"Kesh hajmi — mikroarxitektura qarori; turli x86 protsessorlarda turlicha."},
    {"s":"Starting with the Pentium Pro, x86 instructions are split into µops internally.","a":true,"e":"This has been the case since the P6 microarchitecture."},
    {"s":"If CPI decreases and the other factors stay the same, the program runs faster.","a":true,"e":"Time is directly proportional to CPI."},
-   {"s":"Win32_Processor.Architecture = 12 bo‘lsa, protsessor x64.","a":false,"e":"12 — ARM64; x64 uchun 9."}]
+   {"s":"If Win32_Processor.Architecture = 12, the processor is x64.","a":false,"e":"12 means ARM64; for x64 it is 9."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 2"><script type="application/json">
-  [{"q":"Which of the following is part of the ISA?","o":["Addressing modes","L3 kesh hajmi","Number of pipeline stages","Transistor technology (nm)"],"a":0,"e":"The rest are microarchitecture and technology."},
-   {"q":"Zen 5 nima?","o":["A microarchitecture of the x86-64 architecture developed by AMD","A new instruction set architecture","Operatsion tizim","A graphics card model"],"a":0,"e":"Zen is a family of AMD microarchitectures."},
-   {"q":"Which feature is characteristic of RISC architecture?","o":["Memory accessed only through LOAD/STORE","1–15 baytli buyruqlar","Adding directly with an operand in memory","Very few registers"],"a":0,"e":"Load/store is the main principle of RISC."},
+  [{"q":"Which of the following is part of the ISA?","o":["Addressing modes","L3 cache size","Number of pipeline stages","Transistor technology (nm)"],"a":0,"e":"The rest are microarchitecture and technology."},
+   {"q":"What is Zen 5?","o":["A microarchitecture of the x86-64 architecture developed by AMD","A new instruction set architecture","Operating system","A graphics card model"],"a":0,"e":"Zen is a family of AMD microarchitectures."},
+   {"q":"Which feature is characteristic of RISC architecture?","o":["Memory accessed only through LOAD/STORE","Instructions of 1–15 bytes","Adding directly with an operand in memory","Very few registers"],"a":0,"e":"Load/store is the main principle of RISC."},
    {"q":"IC = 800 mln, CPI = 1,5, f = 4 GHz. Vaqt qancha?","o":["300 ms","200 ms","533 ms","3 ms"],"a":0,"e":"800 × 1,5 / 4 = 300 ms."},
-   {"q":"Which factors of the equation does microarchitecture mainly affect?","o":["CPI va f","Faqat IC","Only the program's result","Only the instruction format"],"a":0,"e":"IC mainly depends on the ISA and the compiler."},
+   {"q":"Which factors of the equation does microarchitecture mainly affect?","o":["CPI and f","IC only","Only the program's result","Only the instruction format"],"a":0,"e":"IC mainly depends on the ISA and the compiler."},
    {"q":"Why is AVX-512 disabled in Alder Lake consumer processors?","o":["The E-cores lack this extension, and all cores must support the same ISA","AVX-512 is very old","Windows does not know AVX-512","AMD did not grant a license"],"a":0,"e":"Heterogeneous cores require the same ISA."},
    {"q":"At what level is the Spectre vulnerability a problem?","o":["Microarchitecture (traces of speculative execution)","An instruction error in the ISA","The operating system interface","Monitor drayveri"],"a":0,"e":"At the architecture level the results are correct; the leak happens through cache state."},
-   {"q":"Win32_Processor.Architecture = 9 nimani bildiradi?","o":["x64","x86 (32-bit)","ARM64","ARM"],"a":0,"e":"0 — x86, 5 — ARM, 9 — x64, 12 — ARM64."},
+   {"q":"What does Win32_Processor.Architecture = 9 indicate?","o":["x64","x86 (32-bit)","ARM64","ARM"],"a":0,"e":"0 — x86, 5 — ARM, 9 — x64, 12 — ARM64."},
    {"q":"What is meant by \"CISC on the outside, RISC on the inside\" in x86 processors?","o":["Complex instructions are split into simple µops inside","Two different OSes run on the processor","It also executes ARM instructions","The cache is written in the RISC style"],"a":0,"e":"The decoder converts x86 instructions into µops."},
    {"q":"Which architecture is open and can be used without paying license fees?","o":["RISC-V","x86-64","ARMv9-A","IBM z/Architecture"],"a":0,"e":"RISC-V is an open standard."}]
   </script></div>
@@ -1057,7 +1057,7 @@ else:
     <li>Stages of development: show at least 3 generations of the same family on a timeline and write what changed in each.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Intel Core i5-12400 (Golden Cove) and AMD Ryzen 5 7600 (Zen 4)","Apple M1 and Apple M3 processors","Qualcomm Snapdragon 8 Gen 2 and Snapdragon 8 Gen 3 are also available .","Intel Pentium 4 (NetBurst) and Intel Core 2 Duo (Core)","AMD Ryzen 7 5800X (Zen 3) and Ryzen 7 9700X (Zen 5)","Raspberry Pi 4 (Cortex-A72) and Raspberry Pi 5 (Cortex-A76)","Intel Core Ultra (Meteor Lake) and Intel Core 13th generation (Raptor Lake)","ESP32 (Xtensa) and ESP32-C3 (RISC-V) microcontrollers","PlayStation 4 (Jaguar) and PlayStation 5 (Zen 2) processors","Intel 8086 and Intel 80386 (stages of development)","AMD Athlon 64 (the first x86-64) and Intel Core i7 (Nehalem)","MediaTek Dimensity and Samsung Exynos (selected models)"]
+  ["Intel Core i5-12400 (Golden Cove) and AMD Ryzen 5 7600 (Zen 4)","Apple M1 and Apple M3 processors","Qualcomm Snapdragon 8 Gen 2 and Snapdragon 8 Gen 3","Intel Pentium 4 (NetBurst) and Intel Core 2 Duo (Core)","AMD Ryzen 7 5800X (Zen 3) and Ryzen 7 9700X (Zen 5)","Raspberry Pi 4 (Cortex-A72) and Raspberry Pi 5 (Cortex-A76)","Intel Core Ultra (Meteor Lake) and Intel Core 13th generation (Raptor Lake)","ESP32 (Xtensa) and ESP32-C3 (RISC-V) microcontrollers","PlayStation 4 (Jaguar) and PlayStation 5 (Zen 2) processors","Intel 8086 and Intel 80386 (stages of development)","AMD Athlon 64 (the first x86-64) and Intel Core i7 (Nehalem)","MediaTek Dimensity and Samsung Exynos (selected models)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1401,7 +1401,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
